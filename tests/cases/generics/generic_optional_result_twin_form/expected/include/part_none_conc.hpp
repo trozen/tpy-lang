@@ -232,9 +232,9 @@ bool show_ro(::tpy::opt_val_or_cptr_t<T> x) {
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> narrowed_arm(::tpy::opt_val_or_ptr_t<T> o, bool c) {
     if ((::tpy::opt_has_value(o))) {
-        return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (std::move(o)) : (::tpy::opt_val_or_ptr_t<T>{})));
+        return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (std::move(o)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
     }
-    return ::tpy::opt_val_or_ptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 // def none_first[T](x: T, c: bool) -> bool:
 //     if c:
@@ -248,7 +248,7 @@ template<typename T>
 bool none_first(::tpy::param_val_or_ref_t<T> x, bool c) {
     ::tpy::opt_val_or_ptr_t<T> p{};
     if (c) {
-        p = ::tpy::opt_val_or_ptr_t<T>{};
+        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     } else {
         p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
         if ((!::tpy::opt_has_value(p))) {

@@ -175,7 +175,6 @@ codegen_cpp/gen_async -> parse [pkg] <package>
 codegen_cpp/gen_async -> parse/nodes [tc] TpyMatchCase
 codegen_cpp/gen_async -> parse/nodes [top] SourceLocation,TpyCall,TpyExpr,TpyForEach,TpyFunction,TpyMethodCall,TpyName,TpyStmt,TpyWith,TpyWithItem,read_names,walrus_bindings
 codegen_cpp/gen_async -> thir/lower [pkg] <package>
-codegen_cpp/gen_async -> thir/lower/context [top] yield_result_representation
 codegen_cpp/gen_async -> thir/lower/frame [top] FrameBuildDeps,awaited_frame_name,build_resumable_frame,frame_function_info,frame_name_of
 codegen_cpp/gen_async -> thir/lower/resumable [func] lower_resumable
 codegen_cpp/gen_async -> value_category [top] for_source_is_rvalue
@@ -192,7 +191,7 @@ codegen_cpp/generator -> thir/lower [pkg] <package>
 codegen_cpp/generator -> thir/lower/frame [top] frame_name_of
 codegen_cpp/numeric_literals -> sema [pkg] <package>
 codegen_cpp/numeric_literals -> sema/numeric_lattice [top] fixed_int_range_contains
-codegen_cpp/protocols -> emitted_members [top] EmittedMember,MemberKind,MemberSignature,ProtocolParamInfo,protocol_return,record_emitted_members,resolve_protocol_type,return_is_deduced,static_protocol_params
+codegen_cpp/protocols -> emitted_members [top] EmittedMember,MemberKind,MemberSignature,ProtocolParamInfo,is_static_protocol_param,protocol_return,record_emitted_members,resolve_protocol_type,return_is_deduced,static_protocol_params
 codegen_cpp/protocols -> parse [top] TpyCall,TpyFunction,TpyMethodCall,TpyProtocol,TpyRecord
 codegen_cpp/protocols -> sema [pkg] <package>
 codegen_cpp/protocols -> sema/arg_binding [top] callable_with_no_argument

@@ -35,7 +35,7 @@ void main();
 template<typename T>
 std::optional<::tpy::storage_t<T>> own_opt(::tpy::opt_val_or_ptr_t<T> o) {
     if ((!::tpy::opt_has_value(o))) {
-        return std::nullopt;
+        return ::tpy::none_of<std::optional<::tpy::storage_t<T>>>();
     }
     return ::tpy::storage_t<T>((*o));
 }

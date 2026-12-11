@@ -13,7 +13,7 @@ class V(ValueType):
 def f(x: V) -> StrView:
     loc = "L" * 40
     x = V(loc)
-    return x.v  # tpyc: error(/parameter 'x' \(the function's own copy\)/)
+    return x.v  # tpyc: error(/parameter 'x' \(the function's own object\)/)
 
 
 def main() -> None:

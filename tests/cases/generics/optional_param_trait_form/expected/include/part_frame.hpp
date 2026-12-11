@@ -306,7 +306,7 @@ template <typename T>
         (void)std::move(__r0).value();
         __sub_0.reset();
         std::cout << "async_walrus" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(w) << "\n" << ::tpy::check_signals;
-        s = ::tpyapp::part_frame::is_none<::tpy::unowned_t<T>>((w = ::tpy::opt_val_or_ptr_t<T>{}));
+        s = ::tpyapp::part_frame::is_none<::tpy::unowned_t<T>>((w = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>()));
         __sub_1.emplace();
         __state = S_RESUME_1;
         continue;
@@ -682,7 +682,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_walrus<T>::__next__() {
     case S_RESUME_0: {  // after: yield is_none(w := x)  # the first-binding frame walrus  # tpyc: ok
         std::cout << "frame_walrus" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(w) << "\n" << ::tpy::check_signals;
         __state = S_RESUME_1;
-        return ::tpyapp::part_frame::is_none<::tpy::unowned_t<T>>((w = ::tpy::opt_val_or_ptr_t<T>{}));
+        return ::tpyapp::part_frame::is_none<::tpy::unowned_t<T>>((w = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>()));
     }
     case S_RESUME_1: {  // after: yield is_none(w := None)  # the rebinding frame walrus  # tpyc: ok
         __state = S_RESUME_2;

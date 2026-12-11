@@ -71,7 +71,7 @@ inline Container<T> Container<T>::create(::tpy::own_param_t<T> v) {
 //     return None
 template<typename T>
 inline std::optional<Container<T>> Container<T>::wrap_optional(std::optional<::tpy::storage_t<T>> v) {
-    if ((v.has_value())) {
+    if ((::tpy::opt_has_value(v))) {
         return Container<::tpy::unowned_t<T>>(std::move((*v)));
     }
     return std::nullopt;

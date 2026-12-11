@@ -180,8 +180,7 @@ from ...prescan import (
     match_is_none,
     scope_bound_names,
 )
-from ...typesys import (view_family_for_type,
-                        NONE, deduced_borrow_arg, generic_opt_fresh_slot_cpp, generic_opt_trait_cpp, generic_opt_trait_type, union_borrow_form, union_storage_cpp, type_arg_cpp, ArgPos, contains_type_param, open_type_param,
+from ...typesys import (view_family_for_type, NONE, ResultShape, body_param_consts, is_readonly_result_type, frame_result_cpp, result_decl, deduced_borrow_arg, generic_opt_fresh_slot_cpp, generic_opt_trait_cpp, generic_opt_trait_type, union_borrow_form, union_storage_cpp, type_arg_cpp, ArgPos, contains_type_param, open_type_param,
                         protocol_param_alternatives, type_alternatives)
 from ...typesys import (is_polymorphic_subclass_fact, is_readonly_span,
                         polymorphic_source_inner,
@@ -238,7 +237,7 @@ from ..nodes import (HoistDecl, SeatLifetime, declares_temporaries, THIRCall, TH
     THIRTupleElemTarget, THIRTupleUnpack, TupleElemBind, TupleSourceBind,
     THIRUnaryNot, THIRVarDecl, THIRWhile, THIRWith, THIRWithItem, THIRTempRead,
     WithTargetArm)
-from .predicates import (for_consuming_shape, resolved_loop_elem_type, call_source_type,
+from .predicates import (_owning_fi, for_consuming_shape, resolved_loop_elem_type, call_source_type,
                          _borrow_tuple_return_type, _strview_coerce_name, _own_genrec_return,
     place_hops,
     _own_storage_tuple_return, _own_wrapper_return, _record_storage_return,
@@ -306,8 +305,9 @@ from .context import (
     StmtEntry,
     lends_elements,
     async_payload_slot,
+    slot_for,
+    SlotPosition,
     result_hosts_temps,
-    return_slot,
     Slot,
     SlotHolds,
     storage_type,
@@ -372,7 +372,9 @@ from .checks import (_dunder_call_receiver_ok, owned_literal_layout,
 from ..source import (BindingConstruct, BindingForm, BindingRepr, Held,
                       NameFacts, Source, tuple_elems)
 from .bindings import nested_def_incoming, rebind_ptr_frame_field
+from ...frame_capture import param_type_cpp
 from .convert import (_native_nomove, land_paths, land_value, trait_none,
+                      none_at, slot_none,
     Effect, ElemRead, Plan, Refuse, borrowed_path_element_message, convert,
     converted, layout_tuple, local_slot, open_param_convert, spelled,
     store_slot, union_slot_lift)
@@ -2441,6 +2443,60 @@ def _rebind_slot_target(target_t: TpyType, analyzer) -> TpyType:
     if slot_opt is not None:
         slot_t = unwrap_readonly(slot_opt.inner)
     return resolve_pending_container(slot_t, analyzer) or slot_t
+
+
+def return_slot(lc: '_LowerCtx', *,
+                implicit_move: bool = False) -> 'Slot | None':
+    """The slot a `return` in this body hands its value to: its type and
+    how it holds the result from the body's signature; None for a body
+    with no result. It
+    carries nothing per region: the placement a nested region grants is
+    the caller's to read where it lowers. The result is const where the
+    body's own declared result is readonly -- an `@auto_readonly` const
+    twin's, which the twins' shared signature leaves receiver-neutral.
+    `implicit_move`: the return statement's own fact (`Slot`)."""
+    declared = lc.func.return_type if lc.func is not None else None
+    slot = slot_for(None, SlotPosition.RETURN, lc.analyzer,
+                    signature=lc.signature,
+                    result_const=(isinstance(declared, TpyType)
+                                  and is_readonly_result_type(declared)),
+                    implicit_move=implicit_move)
+    if slot is None or not isinstance(declared, TpyType):
+        return slot
+    # A value built at the slot (a None) is built at the type the printer
+    # declares the result with.
+    decl = result_decl(lc.func, lc.analyzer,
+                       member=lc.record_name is not None,
+                       resolve=lc.render_resolve)
+    if decl.shape is not ResultShape.SIGNATURE:
+        return replace(slot, decl_cpp=frame_result_cpp(decl, lc.render_type))
+    return replace(slot, decl_cpp=signature_return_cpp(
+        decl.type, lc.analyzer, const=decl.const, cpp_error=decl.cpp_error,
+        payload=True))
+
+
+def param_slot_cpp(name: str, lc: '_LowerCtx') -> 'str | None':
+    """The C++ type parameter `name` of the body is held at
+    (`frame_capture.param_type_cpp`): in a resumable body its frame
+    capture's, by the kind and const the frame published; else its
+    signature's, at the const verdict the signature is declared with
+    (`body_param_consts`). None where the frame printer spells the capture
+    itself, or for a name that is no parameter of the body."""
+    frame = lc.frame
+    if frame is not None:
+        for param, kind in zip(frame.params, frame.captures):
+            if param.name == name:
+                return param_type_cpp(param.type,
+                                      const=name in frame.const_params,
+                                      kind=kind, render=lc.render_type)
+        return None
+    func = lc.func
+    for i, (pname, ptype) in enumerate(func.params):
+        if pname == name:
+            return param_type_cpp(
+                ptype, const=i in body_param_consts(
+                    _owning_fi(func, lc.analyzer, lc.record_name), func))
+    return None
 
 
 def _rebind_slot_cpp(target_t: TpyType, lc: '_LowerCtx') -> str:
@@ -4771,9 +4827,13 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
     params_cpp = [t.to_cpp_param(incoming.get(n, escape_cpp_name(n)))
                   for n, t in resolved_params]
     rt = func.return_type if isinstance(func.return_type, TpyType) else VoidType()
-    resolved_ret = lc.render_resolve(rt)
-    ret_cpp = (None if isinstance(resolved_ret, VoidType)
-               else signature_return_cpp(resolved_ret, analyzer))
+    decl = (result_decl(func, analyzer, member=False,
+                        resolve=lc.render_resolve)
+            if isinstance(func.return_type, TpyType) else None)
+    ret_cpp = (None if decl is None or isinstance(decl.type, VoidType)
+               else signature_return_cpp(decl.type, analyzer,
+                                         const=decl.const,
+                                         cpp_error=decl.cpp_error))
     with _nested_def_lowering_scope(
             lc, func, scope.declared,
             self_captured="self" in stmt.captured_names,
@@ -6486,10 +6546,9 @@ def _result_value_rows(v: TpyExpr, slot: 'Slot', lc: '_LowerCtx',
         # `nullptr` where the slot is a pointer, else `std::nullopt` /
         # the empty alternative of a union.
         _witness("ret.none_literal")
-        if rh is SlotHolds.TRAIT:
-            none = trait_none(rst, const=slot.const, loc=loc)
-            if none is not None:
-                return none
+        none = slot_none(slot, loc=loc)
+        if none is not None:
+            return none
         return THIRLiteral(
             result_type=_resolve_plain_alias(rst, analyzer), value=None,
             form=(Form.BORROW if rh in (SlotHolds.POINTER, SlotHolds.BORROWS)
@@ -7693,8 +7752,7 @@ def _lower_frame_field_assign(stmt: TpyVarDecl, lc: '_LowerCtx',
                                 cpp_name=lc.name_cpp(stmt.name),
                                 result_type=declared[stmt.name],
                                 loc=stmt.loc),
-                value=THIRLiteral(result_type=declared[stmt.name], value=None,
-                                  form=Form.STORAGE, loc=stmt.loc),
+                value=none_at(declared[stmt.name], loc=stmt.loc),
                 loc=stmt.loc)
     if isinstance(init, (TpyCall, TpyMethodCall)):
         _fu = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
@@ -10797,8 +10855,9 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 # the pointer-repr `A*` optional slot takes nullptr on its own
                 # field-write / OTHER-local arm.
                 _witness("decl.opt_none")
-                init = THIRLiteral(result_type=none_tgt, value=None,
-                                   form=Form.STORAGE, loc=loc)
+                init = none_at(none_tgt, loc=loc, slot_cpp=(
+                    param_slot_cpp(stmt.name, lc)
+                    if lc.binding(stmt.name).is_param else None))
             else:
                 if not _eligible_ptr_value(none_tgt, analyzer):
                     note_detail("decl.none_init_slot")
@@ -11530,8 +11589,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                     # `std::nullopt`, the same spelling the value-repr
                     # optional element and the Optional param slot use --
                     # a None literal carries no source repr to convert.
-                    value = THIRLiteral(result_type=eu, value=None,
-                                        form=Form.STORAGE, loc=loc)
+                    value = none_at(eu, loc=loc)
                     _witness("setitem.optional_none")
                 elif not (isinstance(v, TpyName)
                           and v.name not in lc.narrow.narrowed
@@ -11549,8 +11607,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                     _witness("setitem.borrow_lift")
             elif _value_opt_callable(eu, analyzer) is not None:
                 if isinstance(stmt.value, TpyNoneLiteral):
-                    value = THIRLiteral(result_type=eu, value=None,
-                                        form=Form.STORAGE, loc=loc)
+                    value = none_at(eu, loc=loc)
                 else:
                     value = _lower_expr(
                         stmt.value, lc, declared, allow_whole_optional=True,
@@ -11590,8 +11647,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                     note_detail("setitem.optval_value_shape")
                     raise ThirUnsupported(stmt_reject_reason(stmt))
                 else:
-                    value = THIRLiteral(result_type=eu, value=None,
-                                        form=Form.STORAGE, loc=loc)
+                    value = none_at(eu, loc=loc)
                     _witness("setitem.optval_none")
             elif _value_opt_owned_view(eu, analyzer) is not None:
                 # Value-repr Optional[str/bytes] value slot: the WHOLE
@@ -11601,8 +11657,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 # other sources reject until witnessed.
                 v = stmt.value
                 if isinstance(v, TpyNoneLiteral):
-                    value = THIRLiteral(result_type=eu, value=None,
-                                        form=Form.STORAGE, loc=loc)
+                    value = none_at(eu, loc=loc)
                 elif (isinstance(v, TpyName) and v.name in declared
                       and not lc.binding(v.name).pointer
                       # Occurrence-typed: a NARROWED read renders the

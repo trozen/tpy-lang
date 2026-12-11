@@ -161,7 +161,7 @@ inline Slot<T>::Slot(::tpy::opt_val_or_ptr_t<T> x) : x(::tpy::to_opt_form<std::o
 //         print(tag, s.x)
 template<::tpy::ValueType T>
 void show_slot(std::string_view tag, Slot<T> s) {
-    if ((!s.x.has_value())) {
+    if ((!::tpy::opt_has_value(s.x))) {
         std::cout << tag << " " << "none" << "\n" << ::tpy::check_signals;
     } else {
         std::cout << tag << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(s.x) << "\n" << ::tpy::check_signals;

@@ -36,8 +36,8 @@ from ..parse.nodes import (
 
 
 from ..typesys import (ResultPosition, ResultRepresentation,
-                       classify_result_representation, pointer_repr_optional,
-                       yield_borrow_slot_cpp)
+                       classify_result_representation, frame_result_cpp,
+                       pointer_repr_optional, result_decl)
 from ..typesys import generic_opt_trait_cpp, open_type_param, IntLiteralType, NominalType, OwnType, TpyType, OptionalType, ReadonlyType, TupleType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync, VoidType, is_fn_type, ConcreteFrameType, type_arg_cpp, ArgPos
 from ..value_category import for_source_is_rvalue
 from ..type_def_registry import (is_str_type, is_big_int_type,
@@ -59,7 +59,7 @@ from ..thir.frame import (
     THIRSuspend, THIRTryRegion, THIRFallOff,
     THIRWithEnter, THIRWithRegion, THIRYieldSuspension,
 )
-from ..thir.lower.context import yield_result_representation
+from ..thir.frame import param_type_cpp
 from ..thir.lower.frame import (
     FrameBuildDeps, awaited_frame_name, build_resumable_frame, frame_function_info,
     frame_name_of,
@@ -410,10 +410,12 @@ class AsyncCoroCodegen:
             ptype_inner = unwrap_ref_type(ptype)
             actual = unwrap_readonly(ptype_inner)
             owned_init = ""
+            own_spelling = param_type_cpp(ptype, const=const, kind=kind,
+                                          render=self.types.type_to_cpp)
             if kind is FrameCaptureKind.VALUE:
                 # Value types (incl. explicit views like StrView) store their
                 # own C++ type by value; str/bytes are OWNED_COPY, not here.
-                field_type = ctor_type = self.types.type_to_cpp(ptype_inner)
+                field_type = ctor_type = own_spelling
             elif kind is FrameCaptureKind.OWNED_COPY:
                 # Owned storage field, but the factory/ctor take the borrow form
                 # the call site passes (string_view / BytesView, or their
@@ -455,10 +457,7 @@ class AsyncCoroCodegen:
                 field_type = ctor_type = fn_param_template_name(pname)
             elif kind in (FrameCaptureKind.POINTER, FrameCaptureKind.OWNED_TUPLE):
                 if pointer_repr_optional(actual) is not None:
-                    spell = ptype_inner
-                    if spell is actual and const:
-                        spell = ReadonlyType(actual)
-                    field_type = ctor_type = spell.to_cpp_param_type()
+                    field_type = ctor_type = own_spelling
                 elif isinstance(actual, TupleType):
                     # Borrow form: std::tuple<..., T*> (readonly -> const T*).
                     # The pointers alias the caller; stored by value in the
@@ -487,7 +486,8 @@ class AsyncCoroCodegen:
                         if is_readonly_param
                         else actual.to_cpp_ptr_variant(self.types.type_to_cpp))
             else:  # OWNED_VALUE / REF -- both spell the plain C++ type
-                field_type = ctor_type = self.types.type_to_cpp(ptype_inner)
+                field_type = ctor_type = (own_spelling
+                                          or self.types.type_to_cpp(ptype_inner))
                 # A reference capture is const when the param's declared
                 # verdict const-borrows it (`readonly[T]`, a whole-readonly
                 # callable) -- the same verdict the sync twin's signature
@@ -650,14 +650,16 @@ class AsyncCoroCodegen:
             return bare
         return f"{bare}<{', '.join(all_args)}>"
 
-    def _default_suffix(self, func: TpyFunction, param_index: int) -> str:
+    def _default_suffix(self, func: TpyFunction, param_index: int,
+                        cp: '_CoroParam') -> str:
         """`" = <cpp>"` for a param whose default C++ can express, else `""`.
 
         The one place the resumable emitter spells a default, so the factory
         declaration and the frame constructor cannot drift -- a call that
         omits an argument lands on one or the other. `param_index` indexes
         `func.params`, which has no `__self` cparam, so a caller walking
-        cparams subtracts that offset first.
+        cparams subtracts that offset first; `cp` is that parameter's
+        capture, whose declared type a None default is built at.
         """
         defaults = func.defaults or []
         ptype = func.params[param_index][1]
@@ -666,7 +668,8 @@ class AsyncCoroCodegen:
                                  self.ctx.analyzer.ctx.module_name):
             return ""
         rendered = self.functions.param_default_cpp(
-            defaults[param_index], ptype, func, param_index)
+            defaults[param_index], ptype, func, param_index,
+            slot_cpp=cp.ctor_param_type)
         return f" = {rendered}"
 
     def _emit_params_decl(self, func: TpyFunction, *,
@@ -678,7 +681,7 @@ class AsyncCoroCodegen:
         for i, cp in enumerate(self._classify_params(func, None)):
             decl = cp.factory_param_decl()
             if emit_defaults:
-                decl += self._default_suffix(func, i)
+                decl += self._default_suffix(func, i, cp)
             parts.append(decl)
         return ", ".join(parts)
 
@@ -699,47 +702,15 @@ class AsyncCoroCodegen:
                                if p.cpp_name != "__self"):
             decl = cp.factory_param_decl()
             if emit_defaults:
-                decl += self._default_suffix(method, i)
+                decl += self._default_suffix(method, i, cp)
             parts.append(decl)
         return ", ".join(parts)
 
     def _ret_cpp(self, func: TpyFunction) -> str:
-        """The coro's Poll payload C++ type, per its ASYNC_PAYLOAD result
-        classification (the slot the body's returns convert into):
-        borrow-contract returns (bare reference types and pointer-repr
-        Optionals) use pointer form, matching the sync `to_cpp_return`
-        convention -- so the await binding aliases the source rather than
-        copying. The sync dangling-return check (plus the async Own-param
-        root rule) gates what may be returned as a borrow: sources root
-        in caller-durable storage that outlives the frame. Generic `-> T`
-        defers the split to instantiation via `val_or_ptr_t<T>` (value ->
-        T, object -> T*), mirroring sync's `val_or_ref_t`; a tuple holding
-        such an element is the sync tuple return's form. Pointer-variant
-        Union returns share the root cause but their await-result consumer
-        (frame-slot binding + isinstance narrowing) is not yet borrow-form
-        aware, and recursive-union wrappers have no pointer spelling --
-        both keep storage form (see BUGS.md)."""
-        rt = unwrap_ref_type(func.return_type)
-        form = classify_result_representation(
-            func.return_type, position=ResultPosition.ASYNC_PAYLOAD)
-        if form is ResultRepresentation.ASYNC_POINTER:
-            bare = unwrap_readonly(unwrap_send_sync(rt))
-            if isinstance(bare, OptionalType):
-                return rt.to_cpp_return()
-            const_pfx = "const " if isinstance(rt, ReadonlyType) else ""
-            return f"{const_pfx}{self.types.type_to_cpp(bare)}*"
-        if form is ResultRepresentation.RESULT_TUPLE:
-            return rt.to_cpp_return()
-        if form is ResultRepresentation.ASYNC_TRAIT:
-            bare = unwrap_readonly(unwrap_send_sync(rt))
-            if isinstance(bare, OptionalType):
-                # A generic `T | None`: the sync result's trait form.
-                return (bare.to_cpp_return_const()
-                        if isinstance(rt, ReadonlyType) else bare.to_cpp_return())
-            trait = ("val_or_cptr_t" if isinstance(rt, ReadonlyType)
-                     else "val_or_ptr_t")
-            return f"::tpy::{trait}<{type_arg_cpp(bare, ArgPos.FUNCTION, self.types.type_to_cpp)}>"
-        return self.types.type_to_cpp(rt)
+        """The coro's Poll payload C++ type (`result_decl`)."""
+        return frame_result_cpp(result_decl(func, self.ctx.analyzer,
+                                            member=False),
+                                self.types.type_to_cpp)
 
     def _is_void_return(self, func: TpyFunction) -> bool:
         """True iff func's declared return is `None` -- i.e. the top-level
@@ -1349,7 +1320,8 @@ class AsyncCoroCodegen:
         self_offset = 1 if record_name else 0
         ctor_param_list = ", ".join(
             p.ctor_param_decl()
-            + ("" if i < self_offset else self._default_suffix(func, i - self_offset))
+            + ("" if i < self_offset
+               else self._default_suffix(func, i - self_offset, p))
             for i, p in enumerate(ctor_params))
         init_parts = ["__state(S_INITIAL)", *self._resumable_extra_ctor_inits()]
         init_parts.extend(p.ctor_init() for p in ctor_params)
@@ -1701,17 +1673,11 @@ class AsyncCoroCodegen:
         """The generator's __next__ iterator slot type -- the element type that
         is BOTH the std::expected payload (`_resumable_ret_type_cpp`) and the
         next_iter_mixin element arg (`_generator_iter_base`); the two must stay
-        identical, so they share this single source. The representation is
-        THIR's yield-slot decision, the one the body's yields convert into."""
-        yt = func.generator_yield_type
-        rep = yield_result_representation(yt)
-        if rep is ResultRepresentation.RESULT_TUPLE:
-            return yt.to_cpp_return()
-        cpp = self.types.type_to_cpp(yt)
-        if rep in (ResultRepresentation.YIELD_BORROW,
-                   ResultRepresentation.YIELD_TRAIT):
-            return yield_borrow_slot_cpp(yt, cpp)
-        return cpp
+        identical, so they share this single source (`result_decl`, the
+        decision the body's yields convert into)."""
+        return frame_result_cpp(result_decl(func, self.ctx.analyzer,
+                                            member=False),
+                                self.types.type_to_cpp)
 
     def _generator_iter_base(self, func: TpyFunction,
                              record_name: str | None = None) -> str:

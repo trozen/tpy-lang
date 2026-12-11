@@ -12,7 +12,7 @@ class Inner(ValueType):
 def last_name(xs: Own[list[Ptr[Inner]]]) -> StrView:
     zs = [Inner("n" * 40)]
     xs.append(zs[0])
-    return xs[len(xs) - 1].s  # tpyc: error(/Cannot return StrView referencing parameter 'xs' \(the function's own copy\)/)
+    return xs[len(xs) - 1].s  # tpyc: error(/Cannot return StrView referencing parameter 'xs' \(the function's own object\)/)
 
 
 def main() -> None:

@@ -28,7 +28,8 @@ from ...parse.nodes import (
     TpyValuePattern,
     TpyWildcardPattern,
 )
-from ...typesys import pointer_repr_optional, union_borrow_form
+from ...typesys import (open_none_test_pieces,
+                        pointer_repr_optional, union_borrow_form)
 from ...typesys import (
     LiteralType,
     NominalType,
@@ -85,6 +86,8 @@ from ..nodes import (
 from .convert import converted, local_slot
 from .predicates import (
     _call_lends_held_storage,
+    open_none_operand,
+    open_none_field,
     _tuple_opt_elem_subscript,
     _container_scalar_read,
     _native_cond_scalar,
@@ -441,6 +444,11 @@ def _match_field_cond(pattern: TpyClassPattern, field_name: str, value,
     cannot spell it -- sema's nullable check makes that unreachable)."""
     if value is None:
         ft = _match_record_field_type(pattern, field_name, analyzer)
+        if open_none_field(pattern.resolved_type, ft):
+            # A field whose C++ type depends on the type parameter: the
+            # test `is None` takes on it (`open_none_test_pieces`).
+            pre, suf = open_none_test_pieces(negate=True)
+            return (pre, f".{field_name}{suf}")
         if isinstance(ft, OptionalType):
             return ("!", f".{field_name}.has_value()")
         if isinstance(ft, UnionType):
@@ -2566,6 +2574,25 @@ def _lent_variant_subject(subject: THIRExpr) -> bool:
             and union_borrow_form(t) is not None)
 
 
+def _optional_split_pieces(stmt: TpyMatch, lc: _LowerCtx,
+                           declared: dict[str, TpyType], *, pointer: bool
+                           ) -> 'tuple[tuple[str, str], tuple[str, str]]':
+    """The None test of an Optional match subject, as (prefix, suffix)
+    pieces around it -- `is None`, then `is not None`: on a subject whose
+    C++ type depends on the type parameter the runtime's form-neutral
+    reader, the test `THIRIsNone` renders on the same value
+    (`open_none_test_pieces`); else the null compare of a `pointer`
+    subject, or a value Optional's `has_value`. The chain tiers' per-arm
+    conditions; the partition tier publishes the same decision as
+    `THIRMatch.none_trait_repr` / `none_value_repr`."""
+    if open_none_operand(stmt.subject, declared, lc.analyzer):
+        return (open_none_test_pieces(negate=True),
+                open_none_test_pieces(negate=False))
+    if pointer:
+        return ("", " == nullptr"), ("", " != nullptr")
+    return ("!", ".has_value()"), ("", ".has_value()")
+
+
 def _lower_optional_subject(stmt: TpyMatch, lc: _LowerCtx,
                             declared: dict[str, TpyType],
                             ) -> 'tuple[THIRExpr, bool]':
@@ -2697,6 +2724,7 @@ def _lower_match_optional(stmt: TpyMatch, lc: _LowerCtx,
     o1_subject, o1_ref = _lower_optional_subject(stmt, lc, declared)
     return THIRMatch(
         strategy="optional_partition",
+        none_trait_repr=open_none_operand(stmt.subject, declared, lc.analyzer),
         subject=o1_subject,
         subject_ref=o1_ref,
         arms=(arm,),
@@ -2801,6 +2829,7 @@ def _lower_optional_inner_record(
     o1_subject, o1_ref = _lower_optional_subject(stmt, lc, declared)
     return THIRMatch(
         strategy="optional_partition",
+        none_trait_repr=open_none_operand(stmt.subject, declared, lc.analyzer),
         subject=o1_subject,
         subject_ref=o1_ref,
         arms=tuple(arms),
@@ -2874,8 +2903,11 @@ def _lower_optional_value_dispatch(
     if synthetic_default:
         _witness("match.synthetic_default")
     emit_unreachable = _unreachable_tail(stmt, arms, none_entry)
+    open_subject = open_none_operand(stmt.subject, declared, lc.analyzer)
     return THIRMatch(
         strategy="optional_partition",
+        none_trait_repr=open_subject,
+        none_value_repr=not open_subject,
         # The match head reads the RAW optional into the subject binding
         # (the has_value split is the null check), so the bare read admits.
         subject=_lower_expr(stmt.subject, lc, declared,
@@ -2888,7 +2920,6 @@ def _lower_optional_value_dispatch(
         synthetic_default=synthetic_default,
         default_goto=default_goto,
         none_entry=none_entry,
-        optional_value_repr=True,
         inner_strategy=kind,
         loc=loc,
     )
@@ -2980,10 +3011,8 @@ def _lower_match_optional_chain(stmt: TpyMatch, lc: _LowerCtx,
     subj_type = unwrap_readonly(stmt.subject_type)
     uses_ptr = subj_type.uses_pointer_repr()
     inner_type = subj_type.inner
-    null_piece = (("", " == nullptr") if uses_ptr
-                  else ("!", ".has_value()"))
-    hasval_piece = (("", " != nullptr") if uses_ptr
-                    else ("", ".has_value()"))
+    null_piece, hasval_piece = _optional_split_pieces(stmt, lc, declared,
+                                                      pointer=uses_ptr)
     arms: list[THIRMatchArm] = []
     always_arms = 0
     for i, case in enumerate(_bindings.scoped(lc, stmt.cases)):
@@ -3176,7 +3205,6 @@ def _lower_match_optional_chain(stmt: TpyMatch, lc: _LowerCtx,
         is_exhaustive=stmt.is_exhaustive,
         emit_unreachable=emit_unreachable,
         synthetic_default=False,
-        optional_value_repr=not uses_ptr,
         loc=loc,
     )
 

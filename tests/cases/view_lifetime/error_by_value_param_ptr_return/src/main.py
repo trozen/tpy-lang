@@ -4,7 +4,7 @@ from tpy import Ptr, int32, take_ptr
 
 
 def addr(n: int32) -> Ptr[int32]:
-    return take_ptr(n)  # tpyc: error(/Cannot return pointer to parameter 'n' \(the function's own copy\); the returned pointer would dangle/)
+    return take_ptr(n)  # tpyc: error(/Cannot return pointer to parameter 'n' \(the function's own object\); the returned pointer would dangle/)
 
 
 def main() -> None:

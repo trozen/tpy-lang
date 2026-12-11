@@ -159,7 +159,7 @@ inline ::tpy::opt_val_or_ptr_t<V> GenBox<K, V>::__getitem__(int32_t want) {
     if ((want > 0)) {
         return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<V>>(this->_v);
     }
-    return ::tpy::opt_val_or_ptr_t<V>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
 }
 
 // def __getitem__(self, want: int32) -> V | None:
@@ -171,7 +171,7 @@ inline ::tpy::opt_val_or_cptr_t<V> GenBox<K, V>::__getitem__(int32_t want) const
     if ((want > 0)) {
         return ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<V>>(this->_v);
     }
-    return ::tpy::opt_val_or_cptr_t<V>{};
+    return ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>();
 }
 
 template<typename K, typename V>

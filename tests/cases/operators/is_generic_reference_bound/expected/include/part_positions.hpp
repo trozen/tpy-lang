@@ -315,7 +315,7 @@ inline ::tpy::opt_val_or_ptr_t<V> Map<V>::find(std::string_view key) {
             return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<V>>(e.level);
         }
     }
-    return ::tpy::opt_val_or_ptr_t<V>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
 }
 
 // # generic class method: a field read against a parameter
@@ -363,7 +363,7 @@ inline void Slot<T>::fill(::tpy::own_param_t<T> v) {
 //     return False
 template<::tpy::ReferenceType T>
 inline bool Slot<T>::holds(::tpy::param_val_or_ref_t<T> v) {
-    if ((this->item.has_value())) {
+    if ((::tpy::opt_has_value(this->item))) {
         return ::tpy::same_object_checked(::tpy::optional_to_ptr(this->item), &(v));
     }
     return false;

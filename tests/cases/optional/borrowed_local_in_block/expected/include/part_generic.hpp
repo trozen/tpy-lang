@@ -58,7 +58,7 @@ inline ::tpy::opt_val_or_ptr_t<V> G<V>::first() {
     if (::tpy::truthy(this->items)) {
         return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(this->items, 0));
     }
-    return ::tpy::opt_val_or_ptr_t<V>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
 }
 
 // def generic_body[T](g: G[T], k: int) -> None:

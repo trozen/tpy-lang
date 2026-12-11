@@ -38,7 +38,7 @@ from ..type_def_registry import (
     is_list,
     is_set, is_str_type, is_string_type, view_to_owned_conv,
 )
-from ..typesys import (NoneType, borrow_like_cpp, call_spelling, generic_opt_trait_cpp, qualify_shadowed_nominals, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
+from ..typesys import (NoneType, none_of_cpp, opt_has_value_cpp, borrow_like_cpp, call_spelling, generic_opt_trait_cpp, qualify_shadowed_nominals, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
                        TypeParamRef, UnionType, VoidType, is_void_like_type,
                        unwrap_qualifiers, view_family_for_type)
 from .source import BindingRepr, TraitAbi
@@ -1803,6 +1803,8 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
     if isinstance(e, THIRLiteral):
         return _emit_literal(e)
     if isinstance(e, THIRDefaultConstruct):
+        if e.none:
+            return none_of_cpp(e.cpp_type)
         return f"{e.cpp_type}{{}}"
     if isinstance(e, THIRStrLiteral):
         lit = cpp_string_literal_expr(e.value)
@@ -2034,7 +2036,7 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         if e.trait_repr or e.tests_held_none:
             # A generic `T | None` slot, or an optional of a wrapper that can
             # hold None: the form-neutral runtime reader.
-            check = f"::tpy::opt_has_value({inner})"
+            check = opt_has_value_cpp(inner)
             return f"({check})" if e.negate else f"(!{check})"
         if e.value_repr:
             # `std::optional<T>` param: `is None` -> `(!p.has_value())`,
@@ -3983,10 +3985,15 @@ def _emit_match_optional(out: TextIO, stmt: THIRMatch, indent_level: int,
     inner = INDENT * (indent_level + 1)
     inner2 = INDENT * (indent_level + 2)
     inner_name = f"__match_inner_{state.match_counter}"
-    null_cond = (f"!{subject}.has_value()" if stmt.optional_value_repr
-                 else f"{subject} == nullptr")
-    has_value_cond = (f"{subject}.has_value()" if stmt.optional_value_repr
-                      else f"{subject} != nullptr")
+    if stmt.none_trait_repr:
+        null_cond = opt_has_value_cpp(subject, negate=True)
+        has_value_cond = opt_has_value_cpp(subject)
+    elif stmt.none_value_repr:
+        null_cond = f"!{subject}.has_value()"
+        has_value_cond = f"{subject}.has_value()"
+    else:
+        null_cond = f"{subject} == nullptr"
+        has_value_cond = f"{subject} != nullptr"
     if stmt.none_entry is not None:
         out.write(f"{indent}if ({null_cond}) {{\n")
         _emit_match_arm_body(out, stmt.none_entry, indent_level + 1, state)

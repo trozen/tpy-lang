@@ -56,7 +56,7 @@ template<typename T>
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x);
     }
-    return ::tpy::opt_val_or_ptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 
 void __tpy_init();

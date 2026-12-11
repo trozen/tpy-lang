@@ -11,7 +11,7 @@ class V(ValueType):
 
 
 def names(x: V) -> Iterator[StrView]:
-    yield x.name  # tpyc: error(/StrView referencing parameter 'x' \(the function's own copy\)/)
+    yield x.name  # tpyc: error(/StrView referencing parameter 'x' \(the function's own object\)/)
 
 
 def main() -> None:

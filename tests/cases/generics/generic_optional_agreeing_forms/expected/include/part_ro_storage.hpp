@@ -349,10 +349,10 @@ void opt_field_kept(::tpy::opt_val_or_ptr_t<T> o, std::vector<C>& ys) {
     OptKeep<::tpy::unowned_t<T>> k = OptKeep<::tpy::unowned_t<T>>(o);
     OptKeep<T> e = OptKeep<T>(o);
     ::tpyapp::part_ro_storage::clobber(ys);
-    if ((k.v.has_value())) {
+    if ((::tpy::opt_has_value(k.v))) {
         std::cout << "ro opt field" << " " << std::string(::tpy::__str__((*k.v))) << "\n" << ::tpy::check_signals;
     }
-    if ((e.v.has_value())) {
+    if ((::tpy::opt_has_value(e.v))) {
         std::cout << "ro opt field explicit" << " " << std::string(::tpy::__str__((*e.v))) << "\n" << ::tpy::check_signals;
     }
 }

@@ -127,7 +127,7 @@ inline Holder<V>::Holder(::tpy::opt_val_or_ptr_t<V> v) : val(::tpy::to_opt_form<
 template<typename V>
 int32_t after_none(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
     ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     if ((k != "")) {
         ::tpy::opt_write_fresh(m, __slot_1, ::tpy::dict_get_default(d, k, dflt));
@@ -149,7 +149,7 @@ int32_t after_none(::tpy::ordered_map<std::string, std::optional<::tpy::storage_
 //     return read(m)
 template<typename V>
 int32_t copied(::tpy::param_val_or_ref_t<V> x, bool c, const std::function<void(::tpy::param_val_or_ref_t<V>)>& bump, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     if (c) {
         ::tpy::opt_write_fresh(m, __slot_1, ::tpy::storage_t<V>(x));
@@ -171,7 +171,7 @@ int32_t copied(::tpy::param_val_or_ref_t<V> x, bool c, const std::function<void(
 template<typename V>
 int32_t walrus(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
     ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     if ((::tpy::opt_has_value((::tpy::opt_write_fresh(m, __slot_1, ::tpy::dict_get_default(d, k, dflt)))))) {
         return read(::tpy::param_pass_last<V>((*m)));
@@ -188,7 +188,7 @@ int32_t walrus(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>
 //     return read(m)
 template<typename V>
 int32_t field_reassign(::tpy::opt_val_or_ptr_t<V> o, bool c, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     if (c) {
         ::tpy::opt_write_fresh(m, __slot_1, Holder<V>(o).val);
@@ -251,7 +251,7 @@ int32_t mix(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>&
 //     return f()
 template<typename V>
 bool lam(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k) {
-    std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, k, ::tpy::opt_val_or_cptr_t<V>{});
+    std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, k, ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>());
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
     std::function<bool()> f = [m]() mutable -> bool { return (!::tpy::opt_has_value(m)); };
     return f();
@@ -263,7 +263,7 @@ bool lam(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d,
 //     return -1 if m is None else read(m)
 template<typename V>
 int32_t lent(::tpy::ordered_map<std::string, ::tpy::storage_t<V>>& d, std::string_view k, ::tpy::param_val_or_ref_t<V> dflt, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     ::tpy::opt_write_fresh(m, __slot_1, ::tpy::dict_get_default(d, k, ::tpy::param_pass_last<V>(dflt)));
     return (((!::tpy::opt_has_value(m))) ? (-1) : (read(::tpy::param_pass<V>((*m)))));
@@ -279,7 +279,7 @@ int32_t lent(::tpy::ordered_map<std::string, ::tpy::storage_t<V>>& d, std::strin
 //             out.append(m)  # tpyc: warning(/may copy V/)
 template<typename V>
 void walk(::tpy::ordered_map<std::string, ::tpy::storage_t<V>>& d, ::tpy::param_val_or_ref_t<V> x, std::vector<std::string>& keys, std::vector<::tpy::storage_t<V>>& out) {
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     ::tpy::opt_write_fresh(m, __slot_1, ::tpy::dict_get_default(d, std::string_view("q"), ::tpy::param_pass_last<V>(x)));
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_2;

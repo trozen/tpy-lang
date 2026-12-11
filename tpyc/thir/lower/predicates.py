@@ -63,7 +63,7 @@ from ...sema.call_lends import expr_lends_storage
 from ...typesys import (drop_own_marker, make_readonly, peel_binding, peel_slot,
                        pointer_repr_optional, readonly_access, repr_shape)
 from ...typesys import CallSpellingKind, call_spelling, is_binding
-from ...typesys import element_access, element_access_getitem, generic_opt_trait_type, open_type_param
+from ...typesys import element_access, element_access_getitem, generic_opt_trait_type, open_none_type, open_type_param
 from ...typesys import NONE, pending_view_of, protocol_param_alternatives
 from ...typesys import (
     RecordInfo, body_function_info, body_method_info,
@@ -4162,18 +4162,32 @@ def _optional_ptr_borrow_name(e: TpyExpr, declared: dict[str, TpyType],
         return None
     return _optional_ptr_borrow(declared[e.name], analyzer)
 
-def generic_opt_trait_operand(e: TpyExpr, lc: '_LowerCtx') -> bool:
-    """`e` reads a generic `T | None` in its trait form: a name or a walrus
-    by its binding (`BindingRepr.trait_form`; a narrowed read keeps its
-    binding's), a call by its own result. A field or element read is
-    storage, never the trait form."""
-    if isinstance(e, TpyName):
-        return lc.binding(e.name).trait_form
-    if isinstance(e, TpyNamedExpr):
-        return lc.binding(e.target).trait_form
-    return (isinstance(e, (TpyCall, TpyMethodCall))
-            and generic_opt_trait_type(lc.analyzer.get_expr_type(e))
-            is not None)
+def open_none_operand(e: TpyExpr, declared: dict[str, TpyType],
+                      analyzer) -> bool:
+    """`e` reads a value whose C++ type depends on the type parameter
+    (`open_none_type`: a generic `T | None`, an owned one) -- a parameter,
+    local, field, element or call result, in its trait or its storage form:
+    its None test is the runtime's form-neutral reader whatever the form
+    (`THIRIsNone.trait_repr`). A name or a field answers by its declaration
+    too, since a flow-narrowed read is typed as the payload."""
+    if open_none_type(analyzer.get_expr_type(e)) is not None:
+        return True
+    subj = as_name_read(e)
+    if isinstance(subj, TpyName):
+        return open_none_type(declared.get(subj.name)) is not None
+    return (isinstance(e, TpyFieldAccess)
+            and open_none_field(analyzer.get_expr_type(e.obj),
+                                _field_decl_type(e, declared, analyzer)))
+
+
+def open_none_field(recv_t: 'TpyType | None',
+                    field_t: 'TpyType | None') -> bool:
+    """A field declared `field_t` of a receiver of type `recv_t` holds an
+    open slot (`open_none_type`). A field of a generic record read at a
+    concrete instantiation is none: only a receiver whose own type is open
+    declares one."""
+    return (isinstance(recv_t, TpyType) and contains_type_param(recv_t)
+            and open_none_type(field_t) is not None)
 
 
 def _ptr_value_none_name(e: TpyExpr, declared: dict[str, TpyType],

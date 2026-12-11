@@ -77,7 +77,8 @@ from ...codegen_cpp.frame_names import (recursive_delegation_error,
                                         sub_struct_qualname)
 from ..frame import (
     frame_embedding_edge, frame_struct_edge, same_module_dep_unit,
-    AwaitMode, FrameCaptureKind, classify_param_kind, FrameLoopOwner,
+    AwaitMode, FrameCaptureKind, capture_const_names, capture_kind,
+    classify_param_kind, frame_const_params, FrameLoopOwner,
     FrameLocalKind, FrameLocalLayout, GeneratorForInfo, HolderRole,
     POINTER_LOCAL_KINDS, THIRFrameHolder, WITH_POINTER_KINDS,
     THIRAwaitSuspension, THIRFrameLocal,
@@ -556,66 +557,11 @@ def frame_name_of(analyzer, func: TpyFunction, record_name: 'str | None') -> str
 def frame_capture_const_names(
         analyzer, is_static_protocol_param: 'Callable[[TpyType], bool]',
         func: TpyFunction, record_name: 'str | None') -> 'tuple[set[str], set[str], set[str]]':
-    """The frame's per-capture const verdict by NAME: `(const_ref, deep)`.
-
-    The ONE reading of the const-borrow verdict for a resumable frame: the
-    captured field spelling, the const sets the prescan types alias locals
-    against, and the frame's const bindings all take it from here, so one
-    capture cannot come out const in one of them and mutable in another.
-    `readonly[T]` is the explicit half of the same verdict. A capture that
-    holds no borrow (`Own[T]`, an owned view copy, a deduced template arg)
-    is excluded whatever the verdict says; the pointer-repr forms carry
-    their const inside the spelling, so they join `deep` only.
-
-    The third set is the `*args` packs bound to const storage. The builder
-    records all three as the frame's const bindings (the loop and alias
-    prescans add theirs as they classify).
-    """
-    const_ref: set[str] = set()
-    deep: set[str] = set()
-    # A `*args` pack binds const storage without the CAPTURE being a const
-    # borrow: an unmutated pack is emitted `varargs<const T>`
-    # (`pack_emits_const`) and the pack's own spelling carries it, so the
-    # field stays as it was and only the lifts rooted at it turn const.
-    pack: set[str] = set()
-    if func.emits_const and (record_name is not None or func.is_method):
-        const_ref.add("self")
-    verdict = frame_deep_const_verdict(analyzer, func, record_name)
-    for pidx, (pname, ptype) in enumerate(func.params):
-        if vararg_pack_is_const(pname, func):
-            pack.add(pname)
-            continue
-        outer = unwrap_send_sync(unwrap_ref_type(ptype))
-        if is_readonly_ptr(outer):
-            # `Ptr[readonly[T]]` captures as `const T*` whatever the param
-            # verdict says -- its const is on the POINTEE, so like the
-            # other pointer-repr forms it joins `deep` only.
-            deep.add(pname)
-            continue
-        explicit = isinstance(unwrap_ref_type(ptype), ReadonlyType)
-        if not explicit and (verdict is None or pidx not in verdict):
-            continue
-        kind = classify_param_kind(ptype, is_static_protocol_param)
-        if explicit or kind is FrameCaptureKind.REF:
-            const_ref.add(pname)
-            deep.add(pname)
-            continue
-        bare = unwrap_readonly(unwrap_ref_type(ptype))
-        if ((isinstance(bare, TupleType) and bare.has_pointer_repr_element())
-                or union_borrow_form(bare) is not None):
-            deep.add(pname)
-    return const_ref, deep, pack
-
-
-def capture_kind(func: TpyFunction, pname: str, ptype: 'TpyType',
-                 is_static_protocol_param: 'Callable[[TpyType], bool]',
-                 ) -> FrameCaptureKind:
-    """How the frame of `func` holds parameter `pname`: a lexical capture
-    of a genexpr's function is the deduced-type forwarding slot whatever
-    its type; any other parameter takes `classify_param_kind`."""
-    if func.is_capture(pname):
-        return FrameCaptureKind.CAPTURE
-    return classify_param_kind(ptype, is_static_protocol_param)
+    """The frame's per-capture const verdict by NAME (`capture_const_names`),
+    off the raw FunctionInfo of `func`'s body."""
+    return capture_const_names(
+        func, frame_deep_const_verdict(analyzer, func, record_name),
+        is_static_protocol_param, member=record_name is not None)
 
 
 def awaited_frame_name(await_node: TpyAwait) -> str:
@@ -829,15 +775,9 @@ class FrameBuilder:
                        for (pname, ptype), passing in zip(func.params, passings))
         captures = tuple(capture_kind(func, pname, ptype, self.deps.is_static_protocol_param)
                          for pname, ptype in func.params)
-        # A reference capture is const as its parameter is passed. Any other
-        # capture (a pointer-repr union or tuple, a `Ptr[readonly[T]]`) holds
-        # its const inside its own spelling, which a POINTER or VALUE passing
-        # does not carry: that is the capture's own fact.
-        const_params = frozenset(
-            p.name for p, kind in zip(params, captures)
-            if (p.passing is ParamPassing.CONST_REF
-                if kind is FrameCaptureKind.REF
-                else p.name in self.env.deep_const_borrow_params))
+        const_params = frame_const_params(
+            func, tuple(p.passing for p in params), captures,
+            self.env.deep_const_borrow_params)
         frame_locals = self.frame_locals
         nested_defs = collect_frame_nested_defs(func.body)
         resolve = self.deps.resolve_type

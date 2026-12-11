@@ -10,7 +10,7 @@ class V(ValueType):
 
 
 def direct(x: V) -> StrView:
-    return x.name  # tpyc: error(/Cannot return StrView referencing parameter 'x' \(the function's own copy\); use str or String to return an owned copy/)
+    return x.name  # tpyc: error(/Cannot return StrView referencing parameter 'x' \(the function's own object\); use str or String to return an owned copy/)
 
 
 def main() -> None:

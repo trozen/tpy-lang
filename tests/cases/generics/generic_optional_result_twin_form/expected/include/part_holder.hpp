@@ -136,7 +136,7 @@ struct K {
     K() = default;
 
     // def f(self, x: T | None = None) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> f(::tpy::opt_val_or_ptr_t<T> x = {});
+    ::tpy::opt_val_or_ptr_t<T> f(::tpy::opt_val_or_ptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
     static constexpr std::string_view __tpy_class_name__ = "part_holder.K";
 };
 
@@ -280,7 +280,7 @@ template <typename T>
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         t.emplace(Taker<::tpy::readonly_arg_t<T>>());
-        __sub_0.emplace((*t), ::tpy::opt_val_or_ptr_t<T>{});
+        __sub_0.emplace((*t), ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
         __state = S_RESUME_0;
         continue;
     }
@@ -456,7 +456,7 @@ inline ::tpy::opt_val_or_ptr_t<U> Holder<T>::other(::tpy::param_val_or_ref_t<U> 
 template<typename T>
 template<typename U>
 inline ::tpy::opt_val_or_ptr_t<U> Holder<T>::other_none(::tpy::param_val_or_ref_t<U> u) {
-    return ::tpy::opt_val_or_ptr_t<U>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<U>>();
 }
 
 // @property
@@ -482,10 +482,10 @@ inline ::tpy::opt_val_or_cptr_t<T> Holder<T>::val() const {
 //     return None  # a getter's None: the method form, not the field's
 template<typename T>
 inline ::tpy::opt_val_or_ptr_t<T> Holder<T>::val_if() {
-    if ((this->_val.has_value())) {
+    if ((::tpy::opt_has_value(this->_val))) {
         return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(this->_val);
     }
-    return ::tpy::opt_val_or_ptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 
 // @property
@@ -495,10 +495,10 @@ inline ::tpy::opt_val_or_ptr_t<T> Holder<T>::val_if() {
 //     return None  # a getter's None: the method form, not the field's
 template<typename T>
 inline ::tpy::opt_val_or_cptr_t<T> Holder<T>::val_if() const {
-    if ((this->_val.has_value())) {
+    if ((::tpy::opt_has_value(this->_val))) {
         return ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<T>>(this->_val);
     }
-    return ::tpy::opt_val_or_cptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>();
 }
 
 // def __init__(self, v: T) -> None:
@@ -535,7 +535,7 @@ inline Taker<T>::Taker() {
 template<typename T>
 void ro_gen(::tpy::param_val_or_cref_t<T> x) {
     Taker<::tpy::readonly_arg_t<T>> t = Taker<::tpy::readonly_arg_t<T>>();
-    std::cout << "ro frame gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(t.gen(::tpy::opt_val_or_ptr_t<T>{}))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(t.gen_send(::tpy::opt_val_or_ptr_t<T>{}))) << "\n" << ::tpy::check_signals;
+    std::cout << "ro frame gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(t.gen(::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>()))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(t.gen_send(::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>()))) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init();

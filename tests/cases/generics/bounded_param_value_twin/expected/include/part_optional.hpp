@@ -207,7 +207,7 @@ template<::tpy::ValueType T>
 template<::tpy::ValueType T>
 ::tpy::storage_t<T> describe(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d) {
     auto& __match_subject_1 = x;
-    if (!__match_subject_1.has_value()) {
+    if (!::tpy::opt_has_value(__match_subject_1)) {
         return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(d));
     } else {
         auto& __match_inner_1 = (*__match_subject_1);
@@ -232,7 +232,7 @@ template<::tpy::ValueType T>
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         return ::tpy::param_to_storage<T>(x);
     }
-    return std::nullopt;
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 // # a plain `T` parameter into a `T | None` return, with a live argument
 // def via[T: ValueType](x: T) -> T | None:

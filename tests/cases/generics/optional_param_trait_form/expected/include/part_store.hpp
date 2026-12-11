@@ -125,7 +125,7 @@ inline Holder<T>::Holder(::tpy::opt_val_or_ptr_t<T> v) : _v(::tpy::to_opt_form<s
 //     return self._v is not None
 template<typename T>
 inline bool Holder<T>::has() {
-    return (this->_v.has_value());
+    return (::tpy::opt_has_value(this->_v));
 }
 
 // def __init__(self, v: Send[T] | None) -> None:
@@ -141,7 +141,7 @@ inline SendHolder<T>::SendHolder(::tpy::opt_val_or_ptr_t<T> v) : _v(::tpy::to_op
 template<typename T>
 inline void SendHolder<T>::show() {
     std::cout << "send_store" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(this->_v) << "\n" << ::tpy::check_signals;
-    if ((this->_v.has_value())) {
+    if ((::tpy::opt_has_value(this->_v))) {
         std::cout << "send_store_narrowed" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(this->_v) << "\n" << ::tpy::check_signals;
     }
 }
@@ -170,7 +170,7 @@ inline SyncValueHolder<T>::SyncValueHolder(::tpy::opt_val_or_ptr_t<T> v) : _v(::
 template<::tpy::ValueType T>
 inline void SyncValueHolder<T>::show() {
     std::cout << "sync_store" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(this->_v) << "\n" << ::tpy::check_signals;
-    if ((this->_v.has_value())) {
+    if ((::tpy::opt_has_value(this->_v))) {
         std::cout << "sync_store_narrowed" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(this->_v) << "\n" << ::tpy::check_signals;
     }
 }
@@ -182,7 +182,7 @@ inline void SyncValueHolder<T>::show() {
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
     if ((::tpy::__len__(xs) == 0)) {
-        return ::tpy::opt_val_or_ptr_t<T>{};
+        return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     }
     return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
 }
@@ -206,7 +206,7 @@ template<::tpy::ValueType U>
 void bounded(std::vector<::tpy::storage_t<U>>& xs) {
     std::cout << "bounded" << " " << ::tpy::print_bool((::tpy::opt_has_value(::tpyapp::part_store::first<::tpy::unowned_t<U>>(xs)))) << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<U>>, ::tpy::storage_t<U>>(::tpyapp::part_store::first<::tpy::unowned_t<U>>(xs)) << "\n" << ::tpy::check_signals;
     std::optional<::tpy::storage_t<U>> y = ::tpyapp::part_store::first<::tpy::unowned_t<U>>(xs);
-    std::cout << "bounded_local" << " " << ::tpy::print_bool((y.has_value())) << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<U>>, ::tpy::storage_t<U>>(y) << "\n" << ::tpy::check_signals;
+    std::cout << "bounded_local" << " " << ::tpy::print_bool((::tpy::opt_has_value(y))) << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<U>>, ::tpy::storage_t<U>>(y) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init();

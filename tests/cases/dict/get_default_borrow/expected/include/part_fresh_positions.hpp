@@ -115,7 +115,7 @@ inline Box<V>::Box(::tpy::ordered_map<std::string, std::optional<::tpy::storage_
 template<typename V>
 inline bool Box<V>::look(std::string_view k, std::string_view fk) {
     ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(this->d, fk));
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     if ((k != "")) {
         ::tpy::opt_write_fresh(m, __slot_1, ::tpy::dict_get_default(this->d, k, dflt));
@@ -136,7 +136,7 @@ inline bool Box<V>::look(std::string_view k, std::string_view fk) {
 template<typename V>
 int32_t in_loop(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::vector<std::string>& ks, std::string_view fk) {
     ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     int32_t n = 0;
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     auto& __obj_0 = ks;
@@ -166,8 +166,8 @@ int32_t in_loop(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V
 //     return out
 template<typename V>
 std::string loop_alias(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::vector<std::string>& ks, ::tpy::opt_val_or_ptr_t<V> dflt, const std::function<std::string(::tpy::param_val_or_ref_t<V>)>& rd) {
-    ::tpy::opt_val_or_ptr_t<V> prev = ::tpy::opt_val_or_ptr_t<V>{};
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> prev = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::string out = "";
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     auto& __obj_0 = ks;
@@ -197,7 +197,7 @@ template<typename V>
 bool in_closure(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk) {
     ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
     auto inner = [&d, &dflt, &k]() -> bool {
-        ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+        ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
         std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
         if ((k != "")) {
             ::tpy::opt_write_fresh(m, __slot_1, ::tpy::dict_get_default(d, k, dflt));
@@ -219,7 +219,7 @@ bool in_closure(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V
 template<typename V>
 bool in_match(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk) {
     ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     auto& __match_subject_1 = k;
     if (__match_subject_1 == "a") {
@@ -240,7 +240,7 @@ bool in_match(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>
 template<typename V>
 bool in_try(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk) {
     ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     {
         try {
@@ -261,7 +261,7 @@ bool in_try(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>&
 //     return m is None
 template<typename V>
 bool copied(::tpy::param_val_or_ref_t<V> x, bool c) {
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
+    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     if (c) {
         ::tpy::opt_write_fresh(m, __slot_1, ::tpy::storage_t<V>(x));

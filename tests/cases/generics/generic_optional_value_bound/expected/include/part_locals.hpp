@@ -145,7 +145,7 @@ template <typename T>
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::string>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        first = (!m.has_value());
+        first = (!::tpy::opt_has_value(m));
         m = std::nullopt;
         __sub_1.emplace();
         __state = S_RESUME_1;
@@ -157,7 +157,7 @@ template <typename T>
         (void)std::move(__r1).value();
         __sub_1.reset();
         __state = S_DONE;
-        std::string __tpy_async_ret = std::format("{} {}", ::tpy::bool_to_str(first), ::tpy::bool_to_str((!m.has_value())));
+        std::string __tpy_async_ret = std::format("{} {}", ::tpy::bool_to_str(first), ::tpy::bool_to_str((!::tpy::opt_has_value(m))));
         return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -212,12 +212,12 @@ std::expected<bool, ::tpy::StopIteration> __gen_frame_local<T>::__next__() {
         __state = S_DONE;  // until a yield sets where to resume
         m = ::tpyapp::part_locals::mk_opt<::tpy::unowned_t<T>>(x, true);
         __state = S_RESUME_0;
-        return (!m.has_value());
+        return (!::tpy::opt_has_value(m));
     }
     case S_RESUME_0: {  // after: yield m is None
         m = o;
         __state = S_RESUME_1;
-        return (!m.has_value());
+        return (!::tpy::opt_has_value(m));
     }
     case S_RESUME_1: {  // after: yield m is None
         __state = S_DONE;
@@ -254,7 +254,7 @@ std::optional<::tpy::storage_t<T>> mk_opt(::tpy::param_val_or_ref_t<T> x, bool c
     if (c) {
         return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
     }
-    return std::nullopt;
+    return ::tpy::none_of<std::optional<::tpy::storage_t<T>>>();
 }
 // # A walrus hoisted out of its branch, bound to a parameter.
 // def walrus_param[T: ValueType](c: bool, o: T | None) -> bool:
@@ -274,7 +274,7 @@ bool walrus_param(bool c, ::tpy::opt_val_or_ptr_t<T> o) {
         m = std::nullopt;
         r = true;
     }
-    return (r && (!m.has_value()));
+    return (r && (!::tpy::opt_has_value(m)));
 }
 // # A walrus hoisted out of its branch, bound to a fresh call result.
 // def walrus_fresh[T: ValueType](c: bool, x: T) -> bool:
@@ -294,7 +294,7 @@ bool walrus_fresh(bool c, ::tpy::param_val_or_ref_t<T> x) {
         m = std::nullopt;
         r = true;
     }
-    return (r && (!m.has_value()));
+    return (r && (!::tpy::opt_has_value(m)));
 }
 // # A sync local declared from a fresh result, then reassigned.
 // def sync_local[T: ValueType](x: T, o: T | None) -> tuple[bool, bool]:
@@ -305,9 +305,9 @@ bool walrus_fresh(bool c, ::tpy::param_val_or_ref_t<T> x) {
 template<::tpy::ValueType T>
 std::tuple<bool, bool> sync_local(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) {
     std::optional<::tpy::storage_t<T>> m = ::tpyapp::part_locals::mk_opt<::tpy::unowned_t<T>>(x, true);
-    bool first = (!m.has_value());
+    bool first = (!::tpy::opt_has_value(m));
     m = o;
-    return std::tuple<bool, bool>{first, (!m.has_value())};
+    return std::tuple<bool, bool>{first, (!::tpy::opt_has_value(m))};
 }
 // # A declaration-only local written in one branch.
 // def decl_only[T: ValueType](x: T, c: bool) -> bool:
@@ -319,11 +319,11 @@ std::tuple<bool, bool> sync_local(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val
 //     return m is None
 template<::tpy::ValueType T>
 bool decl_only(::tpy::param_val_or_ref_t<T> x, bool c) {
-    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::opt_val_or_ptr_t<T>{};
+    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     if (c) {
         m = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
     } else {
-        m = ::tpy::opt_val_or_ptr_t<T>{};
+        m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     }
     return (!::tpy::opt_has_value(m));
 }

@@ -264,7 +264,7 @@ inline ::tpy::opt_val_or_ptr_t<T> Cell<T>::find(::tpy::param_val_or_ref_t<T> v) 
     if (::tpy::value_eq<T, T>(this->v, v)) {
         return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(this->v);
     }
-    return ::tpy::opt_val_or_ptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 
 // def echo[T](v: T) -> T:

@@ -7,6 +7,10 @@
 #include "tpystd/coro.hpp"
 #include "fixtures.hpp"
 #include "part_dunders.hpp"
+#include "part_none.hpp"
+#include "part_none_decls.hpp"
+#include "part_none_forms.hpp"
+#include "part_none_sites.hpp"
 #include "part_observers.hpp"
 
 namespace tpyapp::main {

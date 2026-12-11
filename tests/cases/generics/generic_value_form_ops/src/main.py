@@ -4,6 +4,10 @@ from tpy import int32
 from fixtures import Rec
 import part_observers
 import part_dunders
+import part_none
+import part_none_sites
+import part_none_forms
+import part_none_decls
 
 
 def same[T](a: T, b: T) -> bool:
@@ -32,6 +36,10 @@ def main() -> None:
           differ_at(xs, 2, 3), differ_at(xs, 0, 4))
     part_observers.main()
     part_dunders.main()
+    part_none.main()
+    part_none_sites.main()
+    part_none_forms.main()
+    part_none_decls.main()
 
 
 main()

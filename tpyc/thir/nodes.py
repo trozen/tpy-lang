@@ -475,8 +475,11 @@ class THIRLiteral(THIRExpr):
 class THIRDefaultConstruct(THIRExpr):
     """A `T()` default-construction filling an omitted generic param
     (`three_params[int32](10, c=5)` -> `int32_t{}`): the resolved type's
-    brace-init, rendered at the arg position."""
+    brace-init, rendered at the arg position. With `none`, the None of a
+    slot `cpp_type` whose C++ type depends on a type parameter
+    (`convert.trait_none`), rendered `::tpy::none_of<cpp_type>()`."""
     cpp_type: str = ""
+    none: bool = False
 
 
 @dataclass(frozen=True)
@@ -4988,15 +4991,18 @@ class THIRMatch(THIRStmt):
     # `{ }` block; sema's unreachable-arm rule caps the unguarded inner
     # dispatch at one). Its binding binds vs the inner alias.
     none_entry: 'THIRMatchArmEntry | None' = None
-    # optional_partition, value-repr widening (O2): a value-repr scalar/str
-    # Optional subject spells the split `!subj.has_value()` / `subj.has_value()`
-    # instead of the pointer nullptr compares, and `inner_strategy` selects the
-    # multi-arm inner dispatch over the `__match_inner_N` alias --
+    # optional_partition: the None test the split takes on the subject, as
+    # THIRIsNone decides it -- the null compare of a pointer subject by
+    # default, a value Optional's `has_value` (`none_value_repr`), or on a
+    # subject whose C++ type depends on a type parameter the runtime's
+    # form-neutral reader `opt_has_value` (`none_trait_repr`).
+    none_value_repr: bool = False
+    none_trait_repr: bool = False
+    # optional_partition, value-repr widening (O2): `inner_strategy` selects
+    # the multi-arm inner dispatch over the `__match_inner_N` alias --
     # 'switch_enum' / 'switch_primitive' reuse the grouped-switch emit,
     # 'if_elif' the unguarded `==` chain (the inner-dispatch calls). None
-    # keeps the O1
-    # single-arm pointer-repr shape.
-    optional_value_repr: bool = False
+    # keeps the O1 single-arm shape.
     inner_strategy: 'str | None' = None
     # The chain-optional tiers (if_elif_optional / if_elif_optional_guarded)
     # cover the non-partitioned

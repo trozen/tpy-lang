@@ -6,7 +6,7 @@ from tpy import StrView
 
 
 async def view(s: str) -> StrView:
-    return s  # tpyc: error(/Cannot return StrView referencing parameter 's' \(the function's own copy\)/)
+    return s  # tpyc: error(/Cannot return StrView referencing parameter 's' \(the function's own object\)/)
 
 
 def main() -> None:

@@ -51,7 +51,7 @@ inline C::C(int32_t n) : n(n) {}
 //     return None  # the trait form's empty value  # tpyc: ok
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> empty() {
-    return ::tpy::opt_val_or_ptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 // def is_def[T](o: T | None) -> bool:
 //     return o is not None
@@ -76,7 +76,7 @@ void show(::tpy::opt_val_or_ptr_t<T> o) {
 //     show[T](None)  # None at the trait parameter, T fixed explicitly  # tpyc: ok
 template<typename T>
 void relay(::tpy::param_val_or_ref_t<T> x) {
-    ::tpyapp::main::show<T>(::tpy::opt_val_or_ptr_t<T>{});
+    ::tpyapp::main::show<T>(::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
 }
 
 void __tpy_init();

@@ -108,7 +108,7 @@ template<typename T>
 //     return None
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> nothing(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::opt_val_or_ptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 // def show[T](tag: str, o: T | None) -> None:
 //     if o is None:

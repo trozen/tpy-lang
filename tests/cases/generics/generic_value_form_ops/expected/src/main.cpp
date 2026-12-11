@@ -2,6 +2,7 @@
 #include "main.hpp"
 #include "tpystd/io_inl.hpp"
 #include "tpystd/os_inl.hpp"
+#include "part_none_sites_inl.hpp"
 
 namespace tpyapp::main {
 
@@ -16,17 +17,29 @@ namespace tpyapp::main {
 //           differ_at(xs, 2, 3), differ_at(xs, 0, 4))
 //     part_observers.main()
 //     part_dunders.main()
+//     part_none.main()
+//     part_none_sites.main()
+//     part_none_forms.main()
+//     part_none_decls.main()
 void main() {
     std::vector<std::optional<::tpyapp::fixtures::Rec>> xs = {::tpyapp::fixtures::Rec(1), ::tpyapp::fixtures::Rec(1), std::nullopt, std::nullopt, ::tpyapp::fixtures::Rec(2)};
     std::cout << "eq/opt_rec/fn" << " " << ::tpy::print_bool(::tpyapp::main::same_at<std::optional<::tpyapp::fixtures::Rec>>(xs, 0, 1)) << " " << ::tpy::print_bool(::tpyapp::main::same_at<std::optional<::tpyapp::fixtures::Rec>>(xs, 0, 0)) << " " << ::tpy::print_bool(::tpyapp::main::same_at<std::optional<::tpyapp::fixtures::Rec>>(xs, 0, 2)) << " " << ::tpy::print_bool(::tpyapp::main::same_at<std::optional<::tpyapp::fixtures::Rec>>(xs, 2, 3)) << " " << ::tpy::print_bool(::tpyapp::main::same_at<std::optional<::tpyapp::fixtures::Rec>>(xs, 0, 4)) << "\n" << ::tpy::check_signals;
     std::cout << "ne/opt_rec/fn" << " " << ::tpy::print_bool(::tpyapp::main::differ_at<std::optional<::tpyapp::fixtures::Rec>>(xs, 0, 1)) << " " << ::tpy::print_bool(::tpyapp::main::differ_at<std::optional<::tpyapp::fixtures::Rec>>(xs, 0, 2)) << " " << ::tpy::print_bool(::tpyapp::main::differ_at<std::optional<::tpyapp::fixtures::Rec>>(xs, 2, 3)) << " " << ::tpy::print_bool(::tpyapp::main::differ_at<std::optional<::tpyapp::fixtures::Rec>>(xs, 0, 4)) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_observers::main();
     ::tpyapp::part_dunders::main();
+    ::tpyapp::part_none::main();
+    ::tpyapp::part_none_sites::main();
+    ::tpyapp::part_none_forms::main();
+    ::tpyapp::part_none_decls::main();
 }
 
 // from fixtures import Rec
 // import part_observers
 // import part_dunders
+// import part_none
+// import part_none_sites
+// import part_none_forms
+// import part_none_decls
 //
 // main()
 void __tpy_init() {
@@ -37,6 +50,10 @@ void __tpy_init() {
     ::tpyapp::fixtures::__tpy_init();
     ::tpyapp::part_observers::__tpy_init();
     ::tpyapp::part_dunders::__tpy_init();
+    ::tpyapp::part_none::__tpy_init();
+    ::tpyapp::part_none_sites::__tpy_init();
+    ::tpyapp::part_none_forms::__tpy_init();
+    ::tpyapp::part_none_decls::__tpy_init();
     ::tpyapp::main::main();
 }
 

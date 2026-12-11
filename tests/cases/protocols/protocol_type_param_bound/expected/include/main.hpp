@@ -1027,7 +1027,7 @@ inline Slot<T>::Slot(::tpy::opt_val_or_ptr_t<T> x) : x(::tpy::to_opt_form<std::o
 //         print("slot method", s.x)  # the narrowed field prints
 template<::tpy::ValueType T>
 inline void Slot<T>::show_other(Slot<T> s) const {
-    if ((s.x.has_value())) {
+    if ((::tpy::opt_has_value(s.x))) {
         std::cout << "slot method" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(s.x) << "\n" << ::tpy::check_signals;
     }
 }
@@ -1135,7 +1135,7 @@ int32_t sub_top(T_r&& r) {
 //         print("slot function", s.x)  # the narrowed field prints
 template<::tpy::ValueType T>
 void show_slot(Slot<T> s) {
-    if ((s.x.has_value())) {
+    if ((::tpy::opt_has_value(s.x))) {
         std::cout << "slot function" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(s.x) << "\n" << ::tpy::check_signals;
     }
 }

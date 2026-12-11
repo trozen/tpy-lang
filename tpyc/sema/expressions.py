@@ -8910,7 +8910,7 @@ class ExpressionAnalyzer:
             if leaf.kind is LeafKind.PLACE and leaf.name in own_params:
                 raise self.ctx.error(
                     f"Cannot return parameter '{leaf.name}' (the lambda's "
-                    f"own copy) as '{shown}'. The returned {form} would "
+                    f"own object) as '{shown}'. The returned {form} would "
                     f"dangle. Declare the result 'Own[{shown}]' to return "
                     f"it by value.", lam)
             if leaf.kind is LeafKind.TEMPORARY:

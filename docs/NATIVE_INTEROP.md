@@ -1011,7 +1011,9 @@ returns: `std::optional<X>` holding a copy at a value `X`, `X*` at a
 reference one, as `tpy::dict_get` does for `dict.get(k)`. A binding that
 returns a bare `T*` fails the C++ build at a value instantiation; build the
 value with `::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x)` and the
-empty one with `::tpy::opt_val_or_ptr_t<T>{}`.
+empty one with `::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>()`, the None a
+TPy function's generic slot takes (an empty `std::optional` at the Optional
+form, the null pointer at the pointer one).
 
 ### Declaring a check point: `checks_signals=True`
 

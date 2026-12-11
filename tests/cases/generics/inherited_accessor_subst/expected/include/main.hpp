@@ -183,7 +183,7 @@ inline ::tpy::opt_val_or_ptr_t<V> Holder<K, V>::find(int32_t want) {
     if ((want > 0)) {
         return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<V>>(this->_v);
     }
-    return ::tpy::opt_val_or_ptr_t<V>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
 }
 
 void __tpy_init();

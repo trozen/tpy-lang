@@ -16,7 +16,7 @@ class V(ValueType):
 
 
 def widen(x: V) -> V | Sq:
-    return x  # tpyc: error(/Cannot return parameter 'x' \(the function's own copy\) as reference/)
+    return x  # tpyc: error(/Cannot return parameter 'x' \(the function's own object\) as reference/)
 
 
 def main() -> None:

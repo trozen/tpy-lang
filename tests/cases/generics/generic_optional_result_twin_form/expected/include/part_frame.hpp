@@ -118,10 +118,10 @@ template<typename T>
 bool relay(::tpy::param_val_or_ref_t<T> x);
 // def ro_default[T](tag: T, x: readonly[T | None] = None) -> bool:
 template<typename T>
-bool ro_default(::tpy::param_val_or_ref_t<T> tag, ::tpy::opt_val_or_cptr_t<T> x = {});
+bool ro_default(::tpy::param_val_or_ref_t<T> tag, ::tpy::opt_val_or_cptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>());
 // def ro_default2[T](tag: T, x: readonly[T] | None = None) -> bool:
 template<typename T>
-bool ro_default2(::tpy::param_val_or_ref_t<T> tag, ::tpy::opt_val_or_cptr_t<T> x = {});
+bool ro_default2(::tpy::param_val_or_ref_t<T> tag, ::tpy::opt_val_or_cptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>());
 // def value_for[T](v: T) -> T | None:
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> value_for(::tpy::param_val_or_ref_t<T> v);
@@ -325,7 +325,7 @@ template <typename T>
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::opt_val_or_ptr_t<T> __tpy_async_ret = ::tpy::opt_val_or_ptr_t<T>{};
+        ::tpy::opt_val_or_ptr_t<T> __tpy_async_ret = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
         return ::tpystd::tpy::Poll<::tpy::opt_val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -731,7 +731,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen<T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        q = ::tpy::opt_val_or_ptr_t<T>{};
+        q = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
         __state = S_RESUME_0;
         return (!::tpy::opt_has_value(q));
     }
@@ -797,7 +797,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_ann<T>::__next__() {
         return (!::tpy::opt_has_value(p));
     }
     case S_RESUME_0: {  // after: yield p is None
-        p = ::tpy::opt_val_or_ptr_t<T>{};
+        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
         __state = S_RESUME_1;
         return (!::tpy::opt_has_value(p));
     }
@@ -963,7 +963,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_ro_gen<T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = ::tpy::opt_val_or_cptr_t<T>{};
+        p = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>();
         __state = S_RESUME_0;
         return (!::tpy::opt_has_value(p));
     }
@@ -1007,7 +1007,7 @@ inline void Ctx::__exit__(std::monostate a, ::tpy::BaseException* b, std::monost
 //     return None  # a zero-argument result at an explicit T
 template<typename T>
 inline ::tpy::opt_val_or_ptr_t<T> Maker<T>::empty() {
-    return ::tpy::opt_val_or_ptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 
 // def take(self, o: T | None) -> bool:
@@ -1040,7 +1040,7 @@ template<typename T>
                 std::cout << "try finally" << "\n" << ::tpy::check_signals;
                 return __tpy_ret_0;
             } catch (const ::tpy::ValueError&) {
-                ::tpy::opt_val_or_ptr_t<T> __tpy_ret_1 = ::tpy::opt_val_or_ptr_t<T>{};
+                ::tpy::opt_val_or_ptr_t<T> __tpy_ret_1 = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
                 __fin_ran_1 = true;
                 std::cout << "try finally" << "\n" << ::tpy::check_signals;
                 return __tpy_ret_1;
@@ -1068,7 +1068,7 @@ template<typename T>
         bool __fin_ran_2 = false;
         try {
             if (fail) {
-                p = ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{};
+                p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>();
             }
             ::tpy::opt_val_or_ptr_t<T> __tpy_ret_0 = p;
             __fin_ran_2 = true;
@@ -1099,7 +1099,7 @@ template<typename T>
             __ctx_1.__exit__({}, nullptr, {});
             return __tpy_ret_0;
         }
-        ::tpy::opt_val_or_ptr_t<T> __tpy_ret_1 = ::tpy::opt_val_or_ptr_t<T>{};
+        ::tpy::opt_val_or_ptr_t<T> __tpy_ret_1 = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
         __fin_ran_3 = true;
         __ctx_1.__exit__({}, nullptr, {});
         return __tpy_ret_1;
@@ -1144,7 +1144,7 @@ bool ro_branch(const std::vector<::tpy::storage_t<T>>& xs, bool keep) {
     if (keep) {
         p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<T>>(::tpy::__getitem__(xs, 0));
     } else {
-        p = ::tpy::opt_val_or_cptr_t<T>{};
+        p = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>();
     }
     return (::tpy::opt_has_value(p));
 }
@@ -1158,7 +1158,7 @@ bool take_none(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) {
 //     return take_none(x, None)  # None at a trait parameter, T from x  # tpyc: ok
 template<typename T>
 bool relay(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::part_frame::take_none<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{});
+    return ::tpyapp::part_frame::take_none<::tpy::unowned_t<T>>(x, ::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>());
 }
 // def ro_default[T](tag: T, x: readonly[T | None] = None) -> bool:
 //     return x is None

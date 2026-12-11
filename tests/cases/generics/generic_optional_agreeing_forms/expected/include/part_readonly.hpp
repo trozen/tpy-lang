@@ -210,7 +210,7 @@ bool ro_walrus(::tpy::param_val_or_ref_t<V> x, bool c) {
     if (c) {
         r = ::tpyapp::part_readonly::is_none_ro<::tpy::unowned_t<V>>((::tpy::opt_write_fresh(m, __slot_1, ::tpyapp::part_readonly::mk_ro<::tpy::unowned_t<V>>(x)), m));
     } else {
-        m = ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<V>>{};
+        m = ::tpy::none_of<::tpy::opt_val_or_cptr_t<::tpy::unowned_t<V>>>();
         r = true;
     }
     return (r && (!::tpy::opt_has_value(m)));

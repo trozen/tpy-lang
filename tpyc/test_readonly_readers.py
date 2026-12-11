@@ -30,12 +30,11 @@ FACTS = ("declared_readonly", "readonly_causes", "declares_whole_readonly",
          *sorted(EMITTED), *sorted(WRITE_FACT))
 
 READERS: dict[tuple[str, str], str] = {
-    ("tpyc/codegen_cpp/functions.py", "_gen_function_forward_decl_single"): EMISSION,
     ("tpyc/codegen_cpp/param_const.py", "populate_const_borrow_params"): EMISSION,
     ("tpyc/codegen_cpp/functions.py", "compute_body_const_sets"): EMISSION,
-    ("tpyc/codegen_cpp/functions.py", "gen_function_decl"): EMISSION,
-    ("tpyc/codegen_cpp/functions.py", "gen_function_def"): EMISSION,
-    ("tpyc/codegen_cpp/functions.py", "param_consts"): EMISSION,
+    ("tpyc/typesys.py", "body_param_consts"): EMISSION,
+    ("tpyc/typesys.py", "result_decl"): EMISSION,
+    ("tpyc/frame_capture.py", "capture_const_names"): EMISSION,
     ("tpyc/codegen_cpp/records.py", "_gen_record_decl"): EMISSION,
     ("tpyc/emitted_members.py", "clone_families"): EMISSION,
     ("tpyc/emitted_members.py", "readonly"): EMISSION,
@@ -107,7 +106,6 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/thir/lower/callables.py", "method_callee"): EMISSION,
     ("tpyc/thir/lower/callables.py", "method_receiver"): EMISSION,
     ("tpyc/thir/lower/frame.py", "_receiver"): EMISSION,
-    ("tpyc/thir/lower/frame.py", "frame_capture_const_names"): EMISSION,
     ("tpyc/thir/lower/expressions.py", "_body_self_receiver"): EMISSION,
     ("tpyc/thir/lower/expressions.py", "_landed_operands"): EMISSION,
     ("tpyc/thir/lower/functions.py", "lower_function"): EMISSION,

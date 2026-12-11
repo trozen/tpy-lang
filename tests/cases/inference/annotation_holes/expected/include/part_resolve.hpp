@@ -336,14 +336,14 @@ inline ::tpy::val_or_ref_t<V> Holder<T>::apply_ro(::tpy::opt_val_or_cptr_t<T> x,
 //     return self.apply(None, 7) + self.pick(None, 1)  # tpyc: ok
 template<typename T>
 inline int32_t Holder<T>::run() {
-    return (::tpy::add_check<int32_t>(this->apply<int32_t>(::tpy::opt_val_or_ptr_t<T>{}, 7), this->pick<int32_t>(std::nullopt, 1)));
+    return (::tpy::add_check<int32_t>(this->apply<int32_t>(::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>(), 7), this->pick<int32_t>(std::nullopt, 1)));
 }
 
 // def run_wrapped(self) -> int32:
 //     return self.apply_own(None, 7) + self.apply_ro(None, 20)  # tpyc: ok
 template<typename T>
 inline int32_t Holder<T>::run_wrapped() {
-    return (::tpy::add_check<int32_t>(this->apply_own<int32_t>(std::nullopt, 7), this->apply_ro<int32_t>(::tpy::opt_val_or_cptr_t<T>{}, 20)));
+    return (::tpy::add_check<int32_t>(this->apply_own<int32_t>(std::nullopt, 7), this->apply_ro<int32_t>(::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>(), 20)));
 }
 
 // def apply[V](self, x: list[T] | None, v: V) -> V:

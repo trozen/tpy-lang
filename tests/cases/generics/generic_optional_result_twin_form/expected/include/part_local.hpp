@@ -195,7 +195,7 @@ inline void VBox<T>::clear() {
 //     return p
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> local_of(::tpy::param_val_or_ref_t<T> x, bool keep) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::opt_val_or_ptr_t<T>{};
+    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     if (keep) {
         p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
     }
@@ -210,11 +210,11 @@ template<typename T>
 //     return p
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> local_noinit(::tpy::param_val_or_ref_t<T> x, bool keep) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::opt_val_or_ptr_t<T>{};
+    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     if (keep) {
         p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
     } else {
-        p = ::tpy::opt_val_or_ptr_t<T>{};
+        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     }
     return p;
 }
@@ -225,7 +225,7 @@ template<typename T>
 //     return p
 template<::tpy::ValueType T>
 ::tpy::opt_val_or_ptr_t<T> local_bound(::tpy::param_val_or_ref_t<T> x, bool keep) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::opt_val_or_ptr_t<T>{};
+    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     if (keep) {
         p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
     }
@@ -258,7 +258,7 @@ template<typename T>
 ::tpy::opt_val_or_ptr_t<T> local_call(::tpy::param_val_or_ref_t<T> x) {
     ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x);
     ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>> q = p;
-    p = ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{};
+    p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>();
     if ((::tpy::opt_has_value(q))) {
         return q;
     }
@@ -271,7 +271,7 @@ template<typename T>
 //     return m
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> lent_select(::tpy::param_val_or_ref_t<T> x, bool take) {
-    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((take) ? (::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x)) : (::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{})));
+    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((take) ? (::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>())));
     return m;
 }
 // def get_select[T](d: dict[str, T], take: bool) -> T | None:
@@ -279,7 +279,7 @@ template<typename T>
 //     return m
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> get_select(::tpy::ordered_map<std::string, ::tpy::storage_t<T>>& d, bool take) {
-    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((take) ? (::tpy::dict_get(d, std::string_view("k"))) : (::tpy::opt_val_or_ptr_t<T>{})));
+    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((take) ? (::tpy::dict_get(d, std::string_view("k"))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
     return m;
 }
 // def bound_opt[T: Named](x: T) -> T | None:
@@ -298,13 +298,13 @@ template<typename T>
 //     return None
 template<typename T>
 ::tpy::opt_val_or_cptr_t<T> ro_none(::tpy::param_val_or_cref_t<T> x) {
-    return ::tpy::opt_val_or_cptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>();
 }
 // def send_none[T](x: Send[T]) -> T | None:
 //     return None
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> send_none(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::opt_val_or_ptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 // def send_opt[T](x: Send[T]) -> T | None:
 //     return x

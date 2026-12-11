@@ -43,7 +43,7 @@ template<typename T>
     if (c) {
         p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
     } else {
-        p = ::tpy::opt_val_or_ptr_t<T>{};
+        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     }
     return ::tpy::BigInt((((!::tpy::opt_has_value(p))) ? (0) : (1)));
 }
@@ -83,7 +83,7 @@ bool ro_generic(const std::vector<::tpy::storage_t<T>>& xs, bool keep) {
     if (keep) {
         p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<T>>(::tpy::__getitem__(xs, 0));
     } else {
-        p = ::tpy::opt_val_or_cptr_t<T>{};
+        p = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>();
     }
     return (::tpy::opt_has_value(p));
 }

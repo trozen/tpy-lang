@@ -22,7 +22,7 @@ from ...sema.landings import Boundary, lookup as lookup_landing
 from ...value_category import ElemPath
 from ...prescan import scan_reassigned_vars
 from ...typesys import (contains_type_param, generic_opt_trait_type, trait_form_local, pointer_repr_optional, union_borrow_form,
-                        yield_uses_borrow_slot)
+                        yield_uses_borrow_slot, yield_result_representation, frame_result_cpp, result_decl)
 from ...type_def_registry import ParamPassing, has_view_param_form
 from ...typesys import (
     AnyType,
@@ -771,6 +771,14 @@ class Slot:
     # pointer-repr payload holds a pointer, `trait` None); `trait_arg` only
     # names the callee's parameter type for the None the call passes.
     trait_arg: 'TraitArg | None' = None
+    # The C++ type the destination is declared with, as its printer spells
+    # it, where a None built at it must name it: a body's result
+    # (`typesys.result_decl`). None where the slot's form spells it.
+    decl_cpp: 'str | None' = field(default=None, compare=False)
+    # A storage slot -- a yielded element held as `std::optional<storage_t<T>>`
+    # at every `T` -- whose None a statement writes disengages it in place;
+    # a None operand inside an expression still takes `decl_cpp`.
+    none_in_place: bool = field(default=False, compare=False)
     # The slot is a union's member, whose storage the union holds: a borrow
     # converts into it, as into any part of a union or Optional.
     union_part: bool = False
@@ -1474,44 +1482,6 @@ def field_slot_use(slot: 'TpyType | None', construct: SlotConstruct,
         lifetime=slot_lifetime(slot), allow_temps=True)
 
 
-def return_slot(lc: '_LowerCtx', *,
-                implicit_move: bool = False) -> 'Slot | None':
-    """The slot a `return` in this body hands its value to: its type and
-    how it holds the result from the body's signature; None for a body
-    with no result. It
-    carries nothing per region: the placement a nested region grants is
-    the caller's to read where it lowers. The result is const where the
-    body's own declared result is readonly -- an `@auto_readonly` const
-    twin's, which the twins' shared signature leaves receiver-neutral.
-    `implicit_move`: the return statement's own fact (`Slot`)."""
-    declared = lc.func.return_type if lc.func is not None else None
-    return slot_for(None, SlotPosition.RETURN, lc.analyzer,
-                    signature=lc.signature,
-                    result_const=(isinstance(declared, TpyType)
-                                  and is_readonly_result_type(declared)),
-                    implicit_move=implicit_move)
-
-
-def yield_result_representation(yt: TpyType) -> 'ResultRepresentation':
-    """How a generator's `__next__` hands out its element, from the declared
-    yield type alone -- the frame's signature, never its body: a tuple in
-    its result form (`std::tuple<T&, ...>` / `std::tuple<P*, ...>`; readonly
-    peeled first, or a readonly tuple would collapse to a copying storage
-    slot); a bare reference element, or an open `T`, through the borrow
-    slot (`val_or_ref<T>` / `yield_slot_t<T>`, `std::optional<T&>` being
-    ill-formed pre-C++26); anything else -- a value, an `Own` move, an
-    Optional / union with a representation of its own -- as storage. The
-    printer spells the frame's slot from this same answer."""
-    bare = unwrap_ref_type(unwrap_readonly(yt))
-    if isinstance(bare, TupleType):
-        return ResultRepresentation.RESULT_TUPLE
-    if yield_uses_borrow_slot(yt):
-        return (ResultRepresentation.YIELD_TRAIT
-                if isinstance(bare, TypeParamRef)
-                else ResultRepresentation.YIELD_BORROW)
-    return ResultRepresentation.STORAGE
-
-
 def yield_slot(lc: '_LowerCtx') -> 'Slot | None':
     """The slot a generator's `yield` hands its value to: the yielded
     element held as `yield_result_representation` says. A frame member
@@ -1520,9 +1490,15 @@ def yield_slot(lc: '_LowerCtx') -> 'Slot | None':
     yt = lc.func.generator_yield_type
     if not isinstance(yt, TpyType):
         return None
-    return slot_for(yt, SlotPosition.RETURN, lc.analyzer,
-                    result=yield_result_representation(yt),
+    rep = yield_result_representation(yt)
+    slot = slot_for(yt, SlotPosition.RETURN, lc.analyzer, result=rep,
                     implicit_move=False)
+    if slot is None:
+        return None
+    # A storage element slot is `std::optional<storage_t<T>>` at every `T`.
+    return replace(slot, decl_cpp=frame_result_cpp(
+        result_decl(lc.func, lc.analyzer, member=False), lc.render_type),
+                   none_in_place=rep is ResultRepresentation.STORAGE)
 
 
 def async_payload_slot(lc: '_LowerCtx') -> 'Slot | None':
@@ -1535,10 +1511,13 @@ def async_payload_slot(lc: '_LowerCtx') -> 'Slot | None':
     if not isinstance(rt, TpyType) or isinstance(
             unwrap_readonly(unwrap_ref_type(rt)), VoidType):
         return None
-    return slot_for(rt, SlotPosition.RETURN, lc.analyzer,
+    slot = slot_for(rt, SlotPosition.RETURN, lc.analyzer,
                     result=classify_result_representation(
                         rt, position=ResultPosition.ASYNC_PAYLOAD),
                     implicit_move=False)
+    return (replace(slot, decl_cpp=frame_result_cpp(
+        result_decl(lc.func, lc.analyzer, member=False), lc.render_type))
+            if slot is not None else None)
 
 
 def narrow_alias_taken(bound_names, frame_field_names, *,

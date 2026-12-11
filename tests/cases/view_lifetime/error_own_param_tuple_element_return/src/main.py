@@ -10,7 +10,7 @@ class R:
 
 
 def pair(x: Own[R]) -> tuple[R, int32]:
-    return (x, 1)  # tpyc: error(/Cannot return parameter 'x' \(the function's own copy\) as tuple element 0/)
+    return (x, 1)  # tpyc: error(/Cannot return parameter 'x' \(the function's own object\) as tuple element 0/)
 
 
 def main() -> None:

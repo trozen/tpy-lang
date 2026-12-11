@@ -26,3 +26,105 @@ ge/le_only/fn True False
 lt/int_result/fn 5
 ne/eq_int_result/fn False
 eq/two_params/fn True False
+default/rec/fn True False
+default/int/fn True False
+default/str/fn True False
+return/rec/fn True 9
+return/int/fn True False
+return/str/fn True False
+rebind/rec/fn True
+rebind/int/fn True
+rebind/str/fn True
+test/rec/fn True False
+test/int/fn True False
+test/str/fn True False
+get/rec/fn False True
+get/int/fn False True
+get/str/fn False True
+test/rec/lambda False True
+test/int/lambda False True
+test/str/lambda False True
+yield/rec/gen [True] []
+yield/int/gen [True]
+yield/str/gen [None] []
+return/rec/async True True
+return/int/async True
+default/rec/method True False True 0
+store/rec/method False 1
+store/rec/method True 0
+store/int/method False 1
+store/int/method True False True 0
+store/str/method False 1
+store/str/method True False True 0
+elem/rec/fn False True 2
+elem/int/fn False True 2
+elem/str/fn False True 2
+walrus/rec/fn True
+walrus/int/fn True
+local/rec/fn True False
+local/str/fn True False
+local/rec/gen [True, False]
+local/int/gen [True, False]
+local/rec/async True
+local/int/async True
+call/rec/fn True
+call/str/fn True
+setitem/int/fn True [None, 2]
+setitem/str/fn True [None]
+setkey/int/fn True True 2
+guard/int/fn 0 1 2
+guard/str/fn 0 1 2
+own_outer/int/fn True
+own_outer/str/fn True
+call/int/gen [True]
+shim/rec/gen [True] [False] [True]
+shim/int/gen [True] [False] [True]
+shim/int/gen [True] [False]
+vt_default/union/gen [True] [False]
+vt_default/int/gen [True] [False]
+vt_return/int/fn True False
+vt_return/str/fn True False
+vt_rebind/int/fn True True
+vt_rebind/str/fn True True
+ro_default/rec/fn True False True True
+ro_default/int/fn True True True
+ro_default/rec/gen [True]
+ro_default/int/gen [True]
+ro_default/rec/method True True False
+ro_default/int/method True
+vt_default/union/async True
+vt_default/int/async False
+vt_select/int/async True False
+ro_default/rec/async True
+ro_default/int/async True
+vt_select/str/async True False
+own/rec/fn True True 0 1 True
+own/int/fn True True
+pattern/rec/method True True
+pattern/rec/method False False
+pattern/int/method True
+pattern/int/method False False
+clear/pin/fn True
+clear/int/fn True
+ro_ret/rec/fn True True
+ro_ret/int/fn True True
+err_ret/int/fn True
+err_ret/str/fn True
+nested/rec/fn True
+nested/int/fn True
+yield_pick/int/gen [1, None] [None, None]
+yield_pick/str/gen ['s', None] [None, None]
+arg/rec/method True
+arg/rec/gen [True]
+arg/int/gen [True] [True]
+arg/str/gen [True]
+arg_ro/rec/fn True arg_ro/int/fn True
+arg_ro/rec/method True arg_ro/str/method True
+arg_nested/int/method True True
+arg_nested/rec/method True
+arg/rec/pure [True]
+arg/int/pure [True]
+arg/int/async True
+arg/str/async True
+arg/rec/async True
+arg/int/async True

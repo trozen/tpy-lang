@@ -50,7 +50,8 @@ from ..parse.nodes import (
 from .context import INDENT, module_to_cpp_namespace, escape_cpp_name, forward_param, qualified_cpp_name, expand_cpp_template, module_variable_cpp, CodeGenError, module_init_function, module_init_namespace, native_init_namespace
 from . import emit_prims
 from .param_const import signature_passings
-from ..typesys import declared_param_consts
+from ..typesys import ResultShape, body_param_consts, result_decl
+from ..thir.frame import param_type_cpp
 from .type_resolution import (resolve_global_binding_type,
                               resolve_stmt_type_cascade)
 from ..emitted_members import (
@@ -145,12 +146,17 @@ NULL_PROTOCOL_ARG_CPP = "static_cast<std::nullptr_t*>(nullptr)"
 
 def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
                    role: SlotKind, owner: object, key: object, *,
-                   render_type: 'Callable[[TpyType], str]') -> str:
+                   render_type: 'Callable[[TpyType], str]',
+                   slot_cpp: 'str | None' = None,
+                   storage: bool = False) -> str:
     """The C++ of written default `expr` at a slot of type `ptype`: the twin
     sema analyzed at that slot (`DefaultJudge.land_*`), stored with it --
     `role` with `owner` and `key` name it (`DefaultLandings`) -- rendered
     through THIR (`thir.constants.lower_default`). A `T()` default is
-    spelled per instantiation."""
+    spelled per instantiation; a `None` at a slot whose C++ type depends on
+    a type parameter is a field's storage None (`storage`), or built at
+    `slot_cpp`, the C++ type a parameter is declared with
+    (`thir.constants.open_none_default`)."""
     analyzer = ctx.analyzer
     landing = analyzer.ctx.default_landings.get(role, owner, key)
     if (landing is None
@@ -168,13 +174,16 @@ def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
         # instantiation's parameter form decides: a mutable reference is
         # lent the temporary, any other form takes it as it is.
         return f"::tpy::param_pass<{expr.param_name}>({expr.param_name}{{}})"
+    # Imported here: `thir.constants` reaches this module back through the
+    # THIR lowering.
+    from ..thir.constants import (final_global_scope, lower_default,
+                                  open_none_default)
     judged = judged_of(expr)
     if (contains_type_param(ptype) and judged is not None
             and judged.has_value and judged.value is None):
-        return none_default_cpp_spelling(ptype)
-    # Imported here: `thir.constants` reaches this module back through the
-    # THIR lowering.
-    from ..thir.constants import final_global_scope, lower_default
+        none = open_none_default(ptype, slot_cpp, storage=storage,
+                                 loc=expr.loc)
+        return none if none is not None else none_default_cpp_spelling(ptype)
     scope = final_global_scope(analyzer, ctx.final_globals)
     return lower_default(
         landing, analyzer, const_scope=scope,
@@ -198,14 +207,17 @@ class FunctionGenerator:
         self.protocols = protocols
 
     def param_default_cpp(self, default: TpyExpr, ptype: TpyType,
-                          func: 'TpyFunction | None', index: int) -> str:
+                          func: 'TpyFunction | None', index: int, *,
+                          slot_cpp: str) -> str:
         """The C++ default of parameter `index` of declaration `func`
-        (`default_to_cpp`, the slot keyed by the declaration's body)."""
+        (`default_to_cpp`, the slot keyed by the declaration's body), which
+        the declaration spells `slot_cpp`."""
         if func is None:
             raise CodeGenError("internal error: a parameter default rendered "
                                "with no declaration", default.loc)
         return default_to_cpp(self.ctx, default, ptype, SlotKind.PARAM, func,
-                              index, render_type=self.types.type_to_cpp)
+                              index, render_type=self.types.type_to_cpp,
+                              slot_cpp=slot_cpp)
 
     def _collect_fn_params(self, params: list[tuple[str, TpyType]]) -> list[tuple[int, str, CallableType]]:
         """Collect Fn-typed parameters: returns (fn_index, param_name, fn_type)."""
@@ -376,16 +388,20 @@ class FunctionGenerator:
             cpp_pname = escape_cpp_name(pname)
             # Fn params become forwarding-ref template params
             if is_fn_type(ptype):
-                part = f"__F{fn_idx}&& {cpp_pname}"
+                decl_cpp = f"__F{fn_idx}&&"
+                part = f"{decl_cpp} {cpp_pname}"
                 fn_idx += 1
                 if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                    part += " = " + self.param_default_cpp(defaults[i], ptype, func, i)
+                    part += " = " + self.param_default_cpp(
+                        defaults[i], ptype, func, i, slot_cpp=decl_cpp)
                 parts.append(part)
                 continue
             own = unwrap_readonly(unwrap_ref_type(ptype))
-            if (part := self._vararg_pack_param(pname, ptype, func)) is not None:
+            if (pack_cpp := self._vararg_pack_cpp(pname, ptype, func)) is not None:
+                part = f"{pack_cpp} {cpp_pname}"
                 if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                    part += " = " + self.param_default_cpp(defaults[i], ptype, func, i)
+                    part += " = " + self.param_default_cpp(
+                        defaults[i], ptype, func, i, slot_cpp=pack_cpp)
                 elif emit_defaults and empty_variadic_default(
                         func, params, defaults, i, member,
                         self.ctx.analyzer.ctx.module_name):
@@ -394,10 +410,12 @@ class FunctionGenerator:
                 continue
             mut_ref = False
             if incoming and pname in incoming:
-                part = ptype.to_cpp_param(incoming[pname])
+                decl_cpp = param_type_cpp(ptype, const=False)
+                decl_name = incoming[pname]
             else:
                 const = i in param_consts
-                part = self._emit_param(const, ptype, cpp_pname)
+                decl_cpp = param_type_cpp(ptype, const=const)
+                decl_name = cpp_pname
                 mut_ref = (not const
                            and ptype.param_passing() is ParamPassing.MUT_REF)
             # Own[T] where T is a class-level type param: std::type_identity_t is
@@ -407,9 +425,11 @@ class FunctionGenerator:
                     and class_type_params is not None
                     and ptype.wrapped.name in class_type_params):
                 tp_cpp = ptype.wrapped.to_cpp()
-                part = part.replace(f"std::type_identity_t<{tp_cpp}>&&", f"{tp_cpp}&&")
+                decl_cpp = decl_cpp.replace(f"std::type_identity_t<{tp_cpp}>&&", f"{tp_cpp}&&")
+            part = f"{decl_cpp} {decl_name}"
             if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                part += " = " + self.param_default_cpp(defaults[i], ptype, func, i)
+                part += " = " + self.param_default_cpp(
+                    defaults[i], ptype, func, i, slot_cpp=decl_cpp)
             elif emit_defaults and empty_variadic_default(
                     func, params, defaults, i, member,
                     self.ctx.analyzer.ctx.module_name):
@@ -420,19 +440,19 @@ class FunctionGenerator:
             parts.append(part)
         return ", ".join(parts)
 
-    def _vararg_pack_param(self, pname: str, ptype: TpyType,
-                           func: 'TpyFunction | None') -> str | None:
-        """`func`'s `*args` parameter `pname` as `tpy::varargs<T>`
-        (`varargs<const T>` for a pack emitted const, `vararg_pack_is_const`:
-        the element's readonly-ness drives const access), or None when
-        `pname` is not its pack."""
+    def _vararg_pack_cpp(self, pname: str, ptype: TpyType,
+                         func: 'TpyFunction | None') -> str | None:
+        """The C++ type of `func`'s `*args` parameter `pname`,
+        `tpy::varargs<T>` (`varargs<const T>` for a pack emitted const,
+        `vararg_pack_is_const`: the element's readonly-ness drives const
+        access), or None when `pname` is not its pack."""
         bare = unwrap_ref_type(ptype)
         if not (func and func.vararg_name and pname == func.vararg_name
                 and is_varargs(bare)):
             return None
         pack = varargs_as_const(bare) if vararg_pack_is_const(pname, func) else bare
         inner_cpp = self.types.varargs_elem_cpp(pack.type_args[0])
-        return f"::tpy::varargs<{inner_cpp}> {escape_cpp_name(pname)}"
+        return f"::tpy::varargs<{inner_cpp}>"
 
     def gen_c_params(self, params: list[tuple[str, TpyType]]) -> str:
         """Generate parameter list for extern \"C\" declarations.
@@ -480,17 +500,20 @@ class FunctionGenerator:
         member = is_member or bool(func and func.is_method)
         for i, (pname, ptype) in enumerate(params):
             cpp_pname = escape_cpp_name(pname)
+            decl_name = cpp_pname
             # Fn params become forwarding-ref template params (same as gen_params)
             if is_fn_type(ptype):
-                part = f"__F{fn_idx}&& {cpp_pname}"
+                decl_cpp = f"__F{fn_idx}&&"
+                part = f"{decl_cpp} {cpp_pname}"
                 fn_idx += 1
                 if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                    part += " = " + self.param_default_cpp(defaults[i], ptype, func, i)
+                    part += " = " + self.param_default_cpp(
+                        defaults[i], ptype, func, i, slot_cpp=decl_cpp)
                 result.append(part)
                 continue
             unwrapped = unwrap_readonly(unwrap_ref_type(ptype))
-            if (part := self._vararg_pack_param(pname, ptype, func)) is not None:
-                pass
+            if (pack_cpp := self._vararg_pack_cpp(pname, ptype, func)) is not None:
+                decl_cpp = pack_cpp
             elif self.protocols.is_static_protocol_param(ptype):
                 # Unified static protocol handling (single, optional, or union)
                 info = self._find_protocol_param_info(pname, ptype)
@@ -501,7 +524,7 @@ class FunctionGenerator:
                 owning = owning_element_slot(unwrapped, self.ctx.analyzer.registry)
                 if info and info.has_none:
                     const_kw = "const " if i in param_consts else ""
-                    part = f"{const_kw}T_{pname}* {cpp_pname}"
+                    decl_cpp = f"{const_kw}T_{pname}*"
                 elif (is_own_protocol or owning
                       or not _const_ref(passings[pname])):
                     # A deduced parameter the callee writes binds what its
@@ -509,9 +532,9 @@ class FunctionGenerator:
                     # caller's object for a reference twin -- as a frame
                     # factory's deduced parameter does: a `T&` binds no
                     # prvalue.
-                    part = f"T_{pname}&& {cpp_pname}"
+                    decl_cpp = f"T_{pname}&&"
                 else:
-                    part = f"const T_{pname}& {cpp_pname}"
+                    decl_cpp = f"const T_{pname}&"
             else:
                 # Check for @dynamic protocol
                 inner_unwrapped = unwrapped.inner if isinstance(unwrapped, OptionalType) else unwrapped
@@ -531,15 +554,18 @@ class FunctionGenerator:
                         # Nullable @dynamic protocol param needs pointer-repr (a
                         # reference can't be null), mirroring Optional[concrete
                         # polymorphic root].
-                        part = f"{const_kw}{base_type}* {cpp_pname}"
+                        decl_cpp = f"{const_kw}{base_type}*"
                     else:
-                        part = f"{const_kw}{base_type}& {cpp_pname}"
+                        decl_cpp = f"{const_kw}{base_type}&"
                 elif incoming and pname in incoming:
-                    part = ptype.to_cpp_param(incoming[pname])
+                    decl_cpp = param_type_cpp(ptype, const=False)
+                    decl_name = incoming[pname]
                 else:
-                    part = self._emit_param(i in param_consts, ptype, cpp_pname)
+                    decl_cpp = param_type_cpp(ptype, const=i in param_consts)
+            part = f"{decl_cpp} {decl_name}"
             if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                part += " = " + self.param_default_cpp(defaults[i], ptype, func, i)
+                part += " = " + self.param_default_cpp(
+                    defaults[i], ptype, func, i, slot_cpp=decl_cpp)
             result.append(part)
         return ", ".join(result)
 
@@ -580,9 +606,20 @@ class FunctionGenerator:
     def shim_return_cpp(self, method: TpyFunction) -> str:
         """The return a shim delegating to `method` (an operator, the call
         operator) spells: the method's own, so the delegation binds whatever
-        the method hands back."""
+        the method hands back -- a resumable method's frame type, not the
+        value its body hands out (`declared_return_cpp`)."""
         return self._resolve_return_type(method.return_type,
                                          error_return=method.error_return)
+
+    def declared_return_cpp(self, func: TpyFunction, *,
+                            member: bool = False) -> str:
+        """The C++ return `func`'s signature declares (`result_decl`, the
+        decision its lowering builds a returned None at)."""
+        decl = result_decl(func, self.ctx.analyzer, member=member)
+        assert decl.shape is ResultShape.SIGNATURE, func.name
+        return signature_return_cpp(decl.type, self.ctx.analyzer,
+                                    const=decl.const,
+                                    cpp_error=decl.cpp_error)
 
     def _resolve_return_type(self, return_type: TpyType, *, const: bool = False,
                              error_return: str | None = None) -> str:
@@ -593,22 +630,6 @@ class FunctionGenerator:
         cpp_error = error_return_to_cpp(error_return, self.ctx.analyzer.ctx.module_name, self.ctx.analyzer.registry) if error_return else None
         return signature_return_cpp(return_type, self.ctx.analyzer,
                                     const=const, cpp_error=cpp_error)
-
-    @staticmethod
-    def _emit_param(
-        const: bool,
-        ptype: 'TpyType',
-        cpp_pname: str,
-    ) -> str:
-        """Emit the C++ spelling of a param given its const verdict.
-
-        One spelling per verdict for every type: a pointer-variant union's
-        const form is the const-pointee one, which `to_cpp_const_param`
-        renders, so the family needs no branch of its own.
-        """
-        if not const:
-            return ptype.to_cpp_param(cpp_pname)
-        return ptype.to_cpp_const_param(cpp_pname)
 
     def _build_param_const_sets(
         self,
@@ -666,14 +687,9 @@ class FunctionGenerator:
         `FunctionInfo.const_borrow_params` call sites read too, or, for a
         declaration with no analyzed body, what the declaration states
         (`declared_param_consts`)."""
-        fi = (self._func_body_info(func) if record_name is None
-              else self._method_body_info(func, record_name))
-        if fi is not None and fi.const_borrow_params is not None:
-            return fi.const_borrow_params
-        consts = declared_param_consts(
-            tuple(t for _, t in func.params), is_pure=func.is_pure,
-            is_readonly=func.declares_whole_readonly)
-        return frozenset(i for i, c in enumerate(consts) if c)
+        return body_param_consts(
+            self._func_body_info(func) if record_name is None
+            else self._method_body_info(func, record_name), func)
 
     def _func_body_info(self, func: TpyFunction) -> FunctionInfo | None:
         """The FunctionInfo carrying `func`'s analysis facts; None for a
@@ -747,14 +763,12 @@ class FunctionGenerator:
         has_fn_params = any(is_fn_type(pt) for _, pt in func.params)
 
         dfl = func.defaults if func.defaults else None
-        effective_ret = func.return_type
         if is_generic or has_proto_params or has_fn_params:
             # Forward decl must carry the same Fn requires clause as the
             # definition; otherwise C++ treats them as two distinct overloads
             # and calls become ambiguous.
             out.write(self._gen_template_header_with_fn(func, proto_params))
-            ret_type = self._resolve_return_type(effective_ret, const=func.emits_const,
-                                                  error_return=func.error_return)
+            ret_type = self.declared_return_cpp(func)
             params = (self.gen_params_with_protocols(func.params, func.type_params,
                                                      param_consts=pc,
                                                      defaults=dfl, emit_defaults=True,
@@ -767,8 +781,7 @@ class FunctionGenerator:
                                            defaults=dfl, emit_defaults=True, func=func))
             out.write(f"{ret_type} {name}({params});\n")
         else:
-            ret_type = self._resolve_return_type(effective_ret, const=func.emits_const,
-                                                  error_return=func.error_return)
+            ret_type = self.declared_return_cpp(func)
             params = (self.gen_params_with_protocols(func.params,
                                                      param_consts=pc,
                                                      defaults=dfl, emit_defaults=True,
@@ -839,8 +852,7 @@ class FunctionGenerator:
         # Non-template non-stub: already forward-declared
         if not func.is_stub:
             return False
-        ret_type = self._resolve_return_type(func.return_type, const=func.emits_const,
-                                              error_return=func.error_return)
+        ret_type = self.declared_return_cpp(func)
         params = (self.gen_params_with_protocols(func.params, param_consts=pc,
                                                  func=func,
                                                  passings=self.published_passings(func),
@@ -900,8 +912,7 @@ class FunctionGenerator:
             out.write(self._gen_template_header_with_fn(
                 func, proto_params, emit_defaults=False,
             ))
-            ret_type = self._resolve_return_type(func.return_type, const=func.emits_const,
-                                                  error_return=func.error_return)
+            ret_type = self.declared_return_cpp(func)
             params = (self.gen_params_with_protocols(func.params, func.type_params,
                                                      param_consts=pc, func=func,
                                                      passings=self.published_passings(func),
@@ -912,8 +923,7 @@ class FunctionGenerator:
                                            func=func))
             out.write(f"{ret_type} {escape_cpp_name(self.emitted_name(func))}({params}) {{\n")
         else:
-            ret_type = self._resolve_return_type(func.return_type, const=func.emits_const,
-                                                  error_return=func.error_return)
+            ret_type = self.declared_return_cpp(func)
             params = (self.gen_params_with_protocols(func.params, param_consts=pc,
                                                      func=func,
                                                      passings=self.published_passings(func),
@@ -1080,15 +1090,13 @@ class FunctionGenerator:
                            else self.types.type_to_cpp(inner))
                 ret_type = f"const {storage}&" if const else f"{storage}&"
             else:
-                ret_type = self._resolve_return_type(cpp_return_type,
-                                                      error_return=method.error_return)
+                ret_type = self.declared_return_cpp(method, member=True)
         elif override and is_any_str_type(cpp_return_type):
             # @dynamic protocol virtual returns std::string; override must match
             # even if the impl declares -> StrView or -> String.
             ret_type = "std::string"
         else:
-            ret_type = self._resolve_return_type(cpp_return_type,
-                                                  error_return=method.error_return)
+            ret_type = self.declared_return_cpp(method, member=True)
         return ret_type
 
     def _gen_method_overload(

@@ -461,7 +461,7 @@ template<typename T>
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
     if ((::tpy::__len__(xs) == 0)) {
-        return ::tpy::opt_val_or_ptr_t<T>{};
+        return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     }
     return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
 }
@@ -539,7 +539,7 @@ template<typename T>
 //     return ident_o(x) if c else None  # a borrowing call arm  # tpyc: ok
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> call_arm(::tpy::opt_val_or_ptr_t<T> x, bool c) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpyapp::part_calls::ident_o<::tpy::unowned_t<T>>(x)) : (::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{})));
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpyapp::part_calls::ident_o<::tpy::unowned_t<T>>(x)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>())));
 }
 // def accept[T](g: Getter[T], x: T) -> bool:
 //     return True

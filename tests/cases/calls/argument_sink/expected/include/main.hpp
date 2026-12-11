@@ -1978,7 +1978,7 @@ bool poke_gen(::tpy::opt_val_or_ptr_t<U> o, const std::function<void(::tpy::para
 //     return None
 template<typename T>
 std::optional<Crate<T>> wrap_crate(std::optional<::tpy::storage_t<T>> v) {
-    if ((v.has_value())) {
+    if ((::tpy::opt_has_value(v))) {
         return Crate<::tpy::unowned_t<T>>(std::move((*v)));
     }
     return std::nullopt;

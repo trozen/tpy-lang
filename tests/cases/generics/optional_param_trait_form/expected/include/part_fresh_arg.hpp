@@ -144,7 +144,7 @@ std::optional<::tpy::storage_t<T>> mk(::tpy::param_val_or_ref_t<T> x, bool keep)
     if (keep) {
         return ::tpy::storage_t<T>(x);
     }
-    return std::nullopt;
+    return ::tpy::none_of<std::optional<::tpy::storage_t<T>>>();
 }
 // def mk_ro[T](x: T) -> Own[readonly[T] | None]:
 //     return copy(x)

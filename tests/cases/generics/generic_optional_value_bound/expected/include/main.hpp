@@ -60,7 +60,7 @@ inline ::tpy::opt_val_or_ptr_t<T> Box<T>::get() {
     if (this->_has) {
         return this->_value;
     }
-    return std::nullopt;
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 
 // def clear(self) -> None:

@@ -180,7 +180,8 @@ def _expr(e: THIRExpr) -> str:
         tag = "" if e.form is Form.VALUE else f" [{e.form.name.lower()}]"
         return f"lit({e.value!r}){tag}"
     if isinstance(e, THIRDefaultConstruct):
-        return f"default({e.cpp_type})"
+        return (f"none_of({e.cpp_type})" if e.none
+                else f"default({e.cpp_type})")
     if isinstance(e, THIRStrLiteral):
         return f"str({e.value!r})" + ("" if e.form is Form.VALUE else " [view]")
     if isinstance(e, THIRBytesLiteral):

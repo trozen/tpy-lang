@@ -23,7 +23,7 @@ template<typename T>
 bool show_opt(::tpy::opt_val_or_ptr_t<T> o);
 // def gen_walrus[T](x: T, o: T | None = None) -> Iterator[bool]:
 template <typename T>
-__gen_gen_walrus<T> gen_walrus(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o = {});
+__gen_gen_walrus<T> gen_walrus(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
 // def main() -> None:
 void main();
 
@@ -76,7 +76,7 @@ struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<T>, boo
         S_DONE = 3,
     };
 
-    __gen_gen_walrus(::tpy::param_val_or_ref_t<T> x_, ::tpy::opt_val_or_ptr_t<T> o_ = {})
+    __gen_gen_walrus(::tpy::param_val_or_ref_t<T> x_, ::tpy::opt_val_or_ptr_t<T> o_ = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())
         : __state(S_INITIAL),
           x(::tpy::param_handoff<T>(x_)),
           o(o_) {}
@@ -100,7 +100,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_walrus<T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = ::tpy::opt_val_or_ptr_t<T>{};
+        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
         __state = S_RESUME_0;
         return ::tpyapp::part_positions::show_opt<::tpy::unowned_t<T>>((p = o));
     }

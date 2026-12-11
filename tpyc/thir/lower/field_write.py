@@ -73,7 +73,7 @@ from .context import (
                       SlotPlacement, SlotClass, field_slot_use, lends_elements,
                       opt_callable_slot)
 from .convert import (Refuse, convert, land_paths, landing, spelled,
-                      storage_type)
+                      storage_type, none_at)
 from .checks import (
     _borrow_tuple_local_type,
     _bytes_field_write_ok,
@@ -214,8 +214,7 @@ def _lower_opt_none(stmt: TpyAssign, plan: _OptNonePlan,
                     slot: _ExprUse, lc: _LowerCtx,
                     declared: dict[str, TpyType], loc) -> THIRExpr:
     _witness("field_write.opt_none")
-    return THIRLiteral(result_type=plan.ftype, value=None, form=Form.STORAGE,
-                       loc=loc)
+    return none_at(plan.ftype, loc=loc)
 
 
 @dataclass(frozen=True)
@@ -829,8 +828,7 @@ def _lower_residual_field(stmt: TpyAssign, plan: _ResidualPlan,
                           declared: dict[str, TpyType], loc) -> THIRExpr:
     if plan.rows:
         if isinstance(stmt.value, TpyNoneLiteral):
-            return THIRLiteral(result_type=plan.ftype, value=None,
-                               form=Form.STORAGE, loc=loc)
+            return none_at(plan.ftype, loc=loc)
         return _storage_source(
             stmt, replace(slot, dest=replace(
                 slot.dest, holds=SlotHolds.OWNS,

@@ -33,7 +33,8 @@ from typing import TYPE_CHECKING, NamedTuple, Union
 
 from ..identity_map import IdentityMap, IdentitySet
 from ..resumable_shape import ResumableShape
-from ..frame_capture import FrameCaptureKind, classify_param_kind  # noqa: F401 (re-exported)
+from ..frame_capture import (FrameCaptureKind, capture_const_names, capture_kind,  # noqa: F401 (re-exported)
+                             classify_param_kind, frame_const_params, param_type_cpp)
 from ..typesys import (ConcreteFrameType, body_function_info, frame_module_qual,
                        unwrap_own, unwrap_readonly, unwrap_ref_type)
 from ..value_category import peel_coerce

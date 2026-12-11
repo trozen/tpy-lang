@@ -199,7 +199,7 @@ inline std::ostream& operator<<(std::ostream& os, const GBag<T>& obj) {
 template<typename T>
 struct GBagTwin {
     // v: T | None = None
-    std::optional<::tpy::storage_t<T>> v = {};
+    std::optional<::tpy::storage_t<T>> v = std::nullopt;
 
     // def __init__(self) -> None:
     GBagTwin();

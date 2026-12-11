@@ -1,1 +1,1 @@
-main.py:21: error: Cannot return parameter 'r' (the lambda's own copy) as 'Rec | None'. The returned pointer would dangle. Declare the result 'Own[Rec | None]' to return it by value.
+main.py:21: error: Cannot return parameter 'r' (the lambda's own object) as 'Rec | None'. The returned pointer would dangle. Declare the result 'Own[Rec | None]' to return it by value.

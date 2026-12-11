@@ -6346,7 +6346,7 @@ class TypeCompatibility:
         leaf lives in: a parameter the function holds its own copy of by
         name, anything else by the site's own `local` phrase."""
         if self._roots_in_callee_copy(leaf):
-            return f"parameter '{leaf.name}' (the function's own copy)"
+            return f"parameter '{leaf.name}' (the function's own object)"
         return local
 
     def _roots_in_callee_copy(self, leaf: Leaf) -> bool:

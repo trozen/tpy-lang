@@ -37,6 +37,7 @@ from ...typesys import (union_borrow_form, readonly_access,
     open_type_param,
     generic_opt_trait_type,
     generic_opt_trait_cpp,
+    open_none_type,
     by_value_optional_payload,
     contains_type_param,
     UnownedParam,
@@ -1509,22 +1510,65 @@ def _trait_const_read(s: Source, expr: THIRExpr) -> bool:
 def trait_none(slot_t: 'TpyType | None', *, const: bool = False,
                targ_cpp: 'str | None' = None,
                result_type: 'TpyType | None' = None,
-               loc=None) -> 'THIRDefaultConstruct | None':
-    """None at a slot holding a generic `T | None` in its trait form
-    (`opt_val_or_ptr_t<T>`): the empty value of whichever form the
-    instantiation picks, `Dest{}` -- neither `nullptr` nor `std::nullopt`
-    is well-formed on both sides. `slot_t` is the slot's declared generic
-    `T | None`; at a call's parameter `targ_cpp` is the template argument
-    that call emits for `T`, which the trait is spelled at, and
-    `result_type` the parameter as that call instantiates it. None for any
+               storage: bool = False,
+               slot_cpp: 'str | None' = None,
+               loc=None) -> 'THIRExpr | None':
+    """None at a slot whose C++ type depends on a type parameter
+    (`open_none_type`: a generic `T | None`, an owned one): the one producer
+    of an open slot's None. A storage slot (`storage`: a field, an element,
+    a yielded value, a local held as its storage) and an owned one are
+    `std::optional<storage_t<T>>` at every `T`, so their None is the literal
+    `std::nullopt`, which disengages the slot in place. Any other slot's
+    form varies with `T`, and its None is `::tpy::none_of<Slot>()`, a value
+    of the slot's own type at whichever form the instantiation picks.
+    `Slot` is the slot's declared C++ type: `slot_cpp` where the caller
+    holds what its declaration renders (`frame_capture.param_type_cpp`,
+    `typesys.result_decl`); else the trait form (`opt_val_or_ptr_t<T>`,
+    const where the slot is; at a call's parameter, at `targ_cpp`, the
+    template argument that call emits for `T`). `result_type`: at a call's
+    parameter, the parameter as that call instantiates it. None for any
     other slot type."""
-    cpp = generic_opt_trait_cpp(slot_t, const, targ_cpp)
-    if cpp is None:
+    opt = open_none_type(slot_t)
+    if opt is None:
         return None
-    return THIRDefaultConstruct(result_type=(result_type
-                                             or generic_opt_trait_type(slot_t)),
-                                cpp_type=cpp,
-                                form=Form.VALUE, loc=loc)
+    if storage or generic_opt_trait_type(slot_t) is None:
+        return THIRLiteral(result_type=result_type or slot_t, value=None,
+                           form=Form.STORAGE, loc=loc)
+    cpp = (slot_cpp if slot_cpp is not None
+           else generic_opt_trait_cpp(slot_t, const, targ_cpp))
+    return THIRDefaultConstruct(result_type=result_type or opt,
+                                cpp_type=cpp, none=True, form=Form.VALUE,
+                                loc=loc)
+
+
+def none_at(slot_t: TpyType, *, slot_cpp: 'str | None' = None,
+            loc=None) -> THIRExpr:
+    """None at a slot of type `slot_t`: a slot declared `slot_cpp` (a
+    parameter, `frame_capture.param_type_cpp`) takes the open slot's None
+    built at that type; any other -- a field, an element, a local, an
+    argument held as its storage -- its storage None (`trait_none`), else
+    the None literal the slot's own repr spells (`std::nullopt`, a union's
+    None member)."""
+    return (trait_none(slot_t, storage=slot_cpp is None, slot_cpp=slot_cpp,
+                       loc=loc)
+            or THIRLiteral(result_type=slot_t, value=None,
+                           form=Form.STORAGE, loc=loc))
+
+
+def slot_none(slot: 'Slot', *, loc=None) -> 'THIRExpr | None':
+    """None a statement writes to value slot `slot` -- a `return`'s, a
+    `yield`'s, an async payload's destination -- holding an open
+    `T | None`: at the C++ type its builder recorded from the declaration
+    (`Slot.decl_cpp`, `typesys.result_decl`), else at the form it holds --
+    the trait form for a TRAIT slot, const where it is, its storage
+    otherwise; a storage slot (`Slot.none_in_place`) disengages in place.
+    None at a borrow slot or another type."""
+    if slot.holds in (SlotHolds.POINTER, SlotHolds.BORROWS):
+        return None
+    return trait_none(slot.type, const=slot.const, slot_cpp=slot.decl_cpp,
+                      storage=((slot.decl_cpp is None or slot.none_in_place)
+                               and slot.holds is not SlotHolds.TRAIT),
+                      loc=loc)
 
 
 # --- the union member a value lands in ----------------------------------------

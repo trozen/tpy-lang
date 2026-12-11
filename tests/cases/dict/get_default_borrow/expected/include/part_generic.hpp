@@ -61,7 +61,7 @@ int32_t generic_opt(::tpy::ordered_map<std::string, std::optional<::tpy::storage
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_2;
     ::tpy::opt_write_fresh(m, __slot_2, ::tpy::dict_get_default(d, k, dflt));
-    std::optional<::tpy::storage_t<V>> __slot_3 = ::tpy::dict_get_default(d, std::string_view("zz"), ::tpy::opt_val_or_cptr_t<V>{});
+    std::optional<::tpy::storage_t<V>> __slot_3 = ::tpy::dict_get_default(d, std::string_view("zz"), ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>());
     ::tpy::opt_val_or_ptr_t<V> w = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_3);
     if ((::tpy::opt_has_value(w))) {
         return -2;

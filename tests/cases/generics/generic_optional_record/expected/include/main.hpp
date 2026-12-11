@@ -92,7 +92,7 @@ inline ::tpy::opt_val_or_ptr_t<T> Container<T>::get() {
     if (this->_has) {
         return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(this->_value);
     }
-    return ::tpy::opt_val_or_ptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 
 void __tpy_init();

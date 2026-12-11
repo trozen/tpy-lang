@@ -626,21 +626,28 @@ constexpr bool opt_has_value(const T& x) {
     }
 }
 
-// None in the slot form `Slot` of a generic `T | None`: the empty Optional,
-// the null pointer, a union's None member (the first, as `make_union` orders
-// it), None itself; `Any`'s None cell is specialized in any.hpp, since an
-// empty `Any` is the moved-from state, not None.
+// None in the slot form `Slot` of a generic `T | None`, as a value of the
+// slot's own type (a declared slot type, so a reference or const on it is
+// looked through): the empty Optional, the null pointer, a union's None
+// member (the first, as `make_union` orders it), None itself; `Any`'s None
+// cell is specialized in any.hpp, since an empty `Any` is the moved-from
+// state, not None.
 template<typename Slot>
-constexpr Slot none_of() {
-    static_assert(is_std_optional_v<Slot> || std::is_pointer_v<Slot>
-                      || std::is_same_v<Slot, std::monostate>
-                      || detail::union_holds_none_v<Slot>,
-                  "none_of: the slot form holds no None");
-    if constexpr (detail::union_holds_none_v<Slot>) {
-        static_assert(detail::union_none_first_v<Slot>,
-                      "none_of: a union slot holds None as its first member");
+constexpr std::remove_cvref_t<Slot> none_of() {
+    using S = std::remove_cvref_t<Slot>;
+    if constexpr (!std::is_same_v<S, Slot>) {
+        return none_of<S>();
+    } else {
+        static_assert(is_std_optional_v<S> || std::is_pointer_v<S>
+                          || std::is_same_v<S, std::monostate>
+                          || detail::union_holds_none_v<S>,
+                      "none_of: the slot form holds no None");
+        if constexpr (detail::union_holds_none_v<S>) {
+            static_assert(detail::union_none_first_v<S>,
+                          "none_of: a union slot holds None as its first member");
+        }
+        return S{};
     }
-    return Slot{};
 }
 
 // The narrowed read of a generic `T | None` slot `p` (`x is not None`): the

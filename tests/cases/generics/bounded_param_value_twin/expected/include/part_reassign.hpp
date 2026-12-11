@@ -164,7 +164,7 @@ inline Clr<T>::Clr() {
 //     return x
 template<::tpy::ValueType T>
 inline ::tpy::opt_val_or_ptr_t<T> Clr<T>::clear(::tpy::opt_val_or_ptr_t<T> x) {
-    x = std::nullopt;
+    x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     return x;
 }
 
@@ -227,7 +227,7 @@ template<::tpy::ValueType T>
 template<::tpy::ValueType T>
 ::tpy::opt_val_or_ptr_t<T> clear(::tpy::opt_val_or_ptr_t<T> x, bool flag) {
     if (flag) {
-        x = std::nullopt;
+        x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     }
     return x;
 }

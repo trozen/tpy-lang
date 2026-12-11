@@ -1,5 +1,5 @@
 # A lambda handing back its own `Own[Rec]` parameter at a `Rec | None`
-# borrow result would return a pointer into its own copy.
+# borrow result would return a pointer into its own object.
 # Rule: docs/LANGUAGE_FEATURES.md "A callable's return reads as a `def`'s".
 from typing import Callable
 from tpy import Own, int32
@@ -18,7 +18,7 @@ def run(f: Callable[[Own[Rec]], Rec | None]) -> None:
 
 def main() -> None:
     # The subject: `r` is the lambda's own, not the caller's.
-    run(lambda r: r)  # tpyc: error(/Cannot return parameter 'r' \(the lambda's own copy\) as 'Rec \| None'.*Own\[Rec \| None\]/)
+    run(lambda r: r)  # tpyc: error(/Cannot return parameter 'r' \(the lambda's own object\) as 'Rec \| None'.*Own\[Rec \| None\]/)
 
 
 main()

@@ -381,7 +381,7 @@ template<typename T>
     if ((::tpy::__len__(xs) > 0)) {
         return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
     }
-    return ::tpy::opt_val_or_ptr_t<T>{};
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
 }
 
 void __tpy_init();

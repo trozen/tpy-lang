@@ -827,36 +827,41 @@ class TpyType:
         return (self,) + tuple(arg for arg in self.type_args
                                if isinstance(arg, TpyType))
 
-    def to_cpp_param(self, name: str) -> str:
-        """Return the C++ mutable-context parameter declaration for this type.
+    def param_decl_cpp(self, const: bool = False) -> str:
+        """The C++ type a parameter of this type is declared with -- the one
+        spelling `to_cpp_param` / `to_cpp_const_param` name, and a value
+        built for the parameter (an open slot's None) is typed by.
 
-        Value types (primitives, views): T name (no &).
-        Object types (containers, records): T& name.
-        Types with param_mut_cpp_formatter (e.g. bytearray): use the
-        registered mutable form (`std::vector<uint8_t>&`) -- their
-        param_cpp_formatter encodes the const form for non-mutating use.
-
-        Caller (gen_params) selects between this and to_cpp_const_param
-        based on whether the param is in the function's mutated set.
+        Mutable (`const` False): value types (primitives, views) `T`, object
+        types (containers, records) `T&`; a type with a
+        param_mut_cpp_formatter (bytearray) its registered mutable form
+        (`::tpy::ByteArray&`) -- its param_cpp_formatter encodes the const
+        form for non-mutating use. Const: value types by value `T`, object
+        types by const reference `const T&`. Every class overriding the
+        parameter render overrides this.
         """
         td = self._nominal_td()
-        if td is not None and td.param_mut_cpp_formatter is not None:
-            return f"{td.param_mut_cpp_formatter(self.type_args)} {name}"
-        return f"{self.to_cpp_param_type()} {name}"
+        if not const:
+            if td is not None and td.param_mut_cpp_formatter is not None:
+                return td.param_mut_cpp_formatter(self.type_args)
+            return self.to_cpp_param_type()
+        if td is not None and td.param_cpp_formatter is not None:
+            return td.param_cpp_formatter(self.type_args)
+        if self.is_value_type():
+            return self.to_cpp()
+        return f"const {self.to_cpp()}&"
+
+    def to_cpp_param(self, name: str) -> str:
+        """The C++ mutable-context parameter declaration for this type
+        (`param_decl_cpp`). Caller (gen_params) selects between this and
+        to_cpp_const_param by the parameter's const verdict."""
+        return f"{self.param_decl_cpp(False)} {name}"
 
     def to_cpp_const_param(self, name: str) -> str:
-        """Return the C++ const parameter declaration for this type.
-
-        Value types are passed by value: T name
-        Object types are passed by const reference: const T& name
-        Use for constructor params and other contexts where mutation is not needed.
-        """
-        td = self._nominal_td()
-        if td is not None and td.param_cpp_formatter is not None:
-            return f"{td.param_cpp_formatter(self.type_args)} {name}"
-        if self.is_value_type():
-            return f"{self.to_cpp()} {name}"
-        return f"const {self.to_cpp()}& {name}"
+        """The C++ const parameter declaration for this type
+        (`param_decl_cpp`), for constructor params and other contexts where
+        mutation is not needed."""
+        return f"{self.param_decl_cpp(True)} {name}"
 
     def to_cpp_tag(self) -> str:
         """This type spelled as a C++ template or form-trait ARGUMENT
@@ -1089,11 +1094,8 @@ class LiteralType(TpyType):
     def param_passing(self, signature_const: bool = False) -> 'ParamPassing':
         return self.base_type.param_passing(signature_const)
 
-    def to_cpp_param(self, name: str) -> str:
-        return self.base_type.to_cpp_param(name)
-
-    def to_cpp_const_param(self, name: str) -> str:
-        return self.base_type.to_cpp_const_param(name)
+    def param_decl_cpp(self, const: bool = False) -> str:
+        return self.base_type.param_decl_cpp(const)
 
     def to_cpp_return(self) -> str:
         return self.base_type.to_cpp_return()
@@ -1276,24 +1278,22 @@ class TypeParamRef(TpyType):
     def param_passing(self, signature_const: bool = False) -> 'ParamPassing':
         return ParamPassing.VALUE if self.kind == TypeParamKind.INT else ParamPassing.TRAIT
 
-    def to_cpp_param(self, name: str) -> str:
+    def param_decl_cpp(self, const: bool = False) -> str:
         if self.kind == TypeParamKind.INT:
             # INT params are passed by value (they're std::size_t)
-            return f"std::size_t {name}"
-        # The trait answers the instantiation's own parameter form: the
-        # value, a view or a const reference at a value type, `T&` otherwise.
-        return f"::tpy::param_val_or_ref_t<{self.to_cpp_tag()}> {name}"
-
-    def to_cpp_const_param(self, name: str) -> str:
-        if self.kind == TypeParamKind.INT:
-            return f"std::size_t {name}"
+            return "std::size_t"
+        if not const:
+            # The trait answers the instantiation's own parameter form: the
+            # value, a view or a const reference at a value type, `T&`
+            # otherwise.
+            return f"::tpy::param_val_or_ref_t<{self.to_cpp_tag()}>"
         # Not `const T&`: at a type whose parameter form is a distinct view
         # (`str`, `bytes`) that slot cannot bind the caller's read, and inside a
         # generic body there is nothing to materialize because `T` is not fixed.
         # `param_val_or_cref_t` const-qualifies a mutable reference and passes
         # every other form through, so a reference instantiation keeps
         # `const T&`.
-        return f"::tpy::param_val_or_cref_t<{self.to_cpp_tag()}> {name}"
+        return f"::tpy::param_val_or_cref_t<{self.to_cpp_tag()}>"
 
     def to_cpp_return(self) -> str:
         if self.kind == TypeParamKind.INT:
@@ -1421,8 +1421,10 @@ class UnownedParam(TypeParamRef):
     def substituted(self, replacement: 'TpyType') -> 'TpyType':
         return unowned(replacement)
 
-    def to_cpp_const_param(self, name: str) -> str:
-        return f"::tpy::param_val_or_cref_t<{self.to_cpp()}> {name}"
+    def param_decl_cpp(self, const: bool = False) -> str:
+        if not const:
+            return super().param_decl_cpp(const)
+        return f"::tpy::param_val_or_cref_t<{self.to_cpp()}>"
 
 
 def stored_element(t: 'TpyType | int') -> 'TpyType | int':
@@ -2641,18 +2643,16 @@ class OwnType(TpyType):
             return ()
         return (self.wrapped,)
 
-    def to_cpp_param(self, name: str) -> str:
+    def param_decl_cpp(self, const: bool = False) -> str:
+        # An owned parameter is the callee's own: no const form.
         if is_dyn_protocol(self.wrapped):
-            return f"{spell_std('std::unique_ptr')}<{self.wrapped.to_cpp()}> {name}"
+            return f"{spell_std('std::unique_ptr')}<{self.wrapped.to_cpp()}>"
         if self.wrapped.is_value_type():
-            return f"{self.wrapped.to_cpp()} {name}"
+            return self.wrapped.to_cpp()
         cpp_type = self.wrapped.to_cpp()
         if (tp := self._open_param()) is not None:
-            return f"::tpy::own_param_t<{tp.to_cpp_tag()}> {name}"
-        return f"{cpp_type}&& {name}"
-
-    def to_cpp_const_param(self, name: str) -> str:
-        return self.to_cpp_param(name)
+            return f"::tpy::own_param_t<{tp.to_cpp_tag()}>"
+        return f"{cpp_type}&&"
 
     def to_cpp_return(self) -> str:
         # Lazy dispatch via own_return_t<T>: T for concrete, unique_ptr<T>
@@ -2719,9 +2719,7 @@ class ReadonlyType(TpyType):
         return self.wrapped.is_movable()
 
     def to_cpp_param_type(self) -> str:
-        # Readonly params use the const version of the wrapped type
-        dummy = self.wrapped.to_cpp_const_param("__x")
-        return dummy.rsplit(" __x", 1)[0]
+        return self.wrapped.param_decl_cpp(True)
 
     def param_passing(self, signature_const: bool = False) -> 'ParamPassing':
         return self.wrapped.param_passing(True)
@@ -2729,11 +2727,8 @@ class ReadonlyType(TpyType):
     def held_by_value(self) -> tuple['TpyType', ...]:
         return (self.wrapped,)
 
-    def to_cpp_param(self, name: str) -> str:
-        return self.wrapped.to_cpp_const_param(name)
-
-    def to_cpp_const_param(self, name: str) -> str:
-        return self.wrapped.to_cpp_const_param(name)
+    def param_decl_cpp(self, const: bool = False) -> str:
+        return self.wrapped.param_decl_cpp(True)
 
     def to_cpp_return(self) -> str:
         return self.wrapped.to_cpp_return_const()
@@ -3441,11 +3436,8 @@ class _MarkerType(TpyType):
     def held_by_value(self) -> tuple['TpyType', ...]:
         return (self.wrapped,)
 
-    def to_cpp_param(self, name: str) -> str:
-        return self.wrapped.to_cpp_param(name)
-
-    def to_cpp_const_param(self, name: str) -> str:
-        return self.wrapped.to_cpp_const_param(name)
+    def param_decl_cpp(self, const: bool = False) -> str:
+        return self.wrapped.param_decl_cpp(const)
 
     def to_cpp_return(self) -> str:
         return self.wrapped.to_cpp_return()
@@ -3764,14 +3756,13 @@ class RefType(TpyType):
         # `val_or_ref<T>` in storage.
         return ()
 
-    def to_cpp_param(self, name: str) -> str:
-        return f"{self.to_cpp_param_type()} {name}"
-
-    def to_cpp_const_param(self, name: str) -> str:
+    def param_decl_cpp(self, const: bool = False) -> str:
+        if not const:
+            return self.to_cpp_param_type()
         if (tp := self._open_param()) is not None:
-            # Not `const T&` -- see TypeParamRef.to_cpp_const_param.
-            return tp.to_cpp_const_param(name)
-        return f"const {self.wrapped.to_cpp()}& {name}"
+            # Not `const T&` -- see TypeParamRef.param_decl_cpp.
+            return tp.param_decl_cpp(True)
+        return f"const {self.wrapped.to_cpp()}&"
 
     def to_cpp_stored(self) -> str:
         """C++ type for storage in containers that cannot hold references
@@ -4066,6 +4057,50 @@ def generic_opt_trait_cpp(t: 'TpyType | None', const: bool,
     return opt.to_cpp_return_const() if const else opt.to_cpp_return()
 
 
+def open_none_type(t: 'TpyType | None') -> 'OptionalType | None':
+    """The Optional a slot of type `t` holds where its C++ type depends on
+    an open type parameter -- a generic `T | None` (`generic_opt_trait_type`)
+    or an owned one (`Own[T | None]`, `Own[T] | None`) -- or None. Its None
+    is `none_of<Slot>()` and its None test `opt_has_value`, which answer
+    for whichever C++ type the instantiation gives the slot."""
+    opt = generic_opt_trait_type(t)
+    if opt is not None:
+        return opt
+    if not isinstance(t, TpyType):
+        return None
+    bare = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
+    if isinstance(bare, OwnType):
+        bare = unwrap_readonly(unwrap_send_sync(bare.wrapped))
+        return bare if generic_opt_trait_type(bare) is not None else None
+    if (isinstance(bare, OptionalType)
+            and (own := unwrap_optional_own(bare)) is not None
+            and open_type_param(own.wrapped) is not None):
+        return bare
+    return None
+
+
+def none_of_cpp(slot_cpp: str) -> str:
+    """None in a slot declared `slot_cpp` whose C++ type depends on a type
+    parameter: the runtime's `none_of`, which answers for every form the
+    slot takes (the empty Optional, the null pointer, a union's None
+    member). The one spelling of an open slot's None."""
+    return f"::tpy::none_of<{slot_cpp}>()"
+
+
+def open_none_test_pieces(negate: bool) -> tuple[str, str]:
+    """The None test of an open value (`open_none_type`), as the text
+    around its operand: `opt_has_value`, the runtime's form-neutral
+    reader; `negate` tests `is None`. The one spelling of that test."""
+    return ("!" if negate else "") + "::tpy::opt_has_value(", ")"
+
+
+def opt_has_value_cpp(operand: str, *, negate: bool = False) -> str:
+    """`operand is not None` (`is None` with `negate`) on a value whose C++
+    type depends on a type parameter (`open_none_test_pieces`)."""
+    pre, suf = open_none_test_pieces(negate)
+    return f"{pre}{operand}{suf}"
+
+
 def generic_opt_fresh_slot_cpp(t: 'TpyType | None', *,
                                constructed: bool) -> 'str | None':
     """The payload spelling of the storage a fresh value written to a slot
@@ -4303,6 +4338,137 @@ def _sync_result_is_reference(ret_type: TpyType | None,
     if dyn_protocol_borrow_result(peeled) is not None:
         return fi is None or not (fi.is_async or fi.is_generator)
     return isinstance(peeled, UnionType) and peeled.needs_wrapper()
+
+
+def async_payload_cpp(ret_type: 'TpyType',
+                      render: 'Callable[[TpyType], str]') -> str:
+    """A coroutine declared `-> ret_type`'s Poll payload C++ type, per its ASYNC_PAYLOAD result
+    classification (the slot the body's returns convert into):
+    borrow-contract returns (bare reference types and pointer-repr
+    Optionals) use pointer form, matching the sync `to_cpp_return`
+    convention -- so the await binding aliases the source rather than
+    copying. The sync dangling-return check (plus the async Own-param
+    root rule) gates what may be returned as a borrow: sources root
+    in caller-durable storage that outlives the frame. Generic `-> T`
+    defers the split to instantiation via `val_or_ptr_t<T>` (value ->
+    T, object -> T*), mirroring sync's `val_or_ref_t`; a tuple holding
+    such an element is the sync tuple return's form. Pointer-variant
+    Union returns share the root cause but their await-result consumer
+    (frame-slot binding + isinstance narrowing) is not yet borrow-form
+    aware, and recursive-union wrappers have no pointer spelling --
+    both keep storage form (see BUGS.md)."""
+    rt = unwrap_ref_type(ret_type)
+    form = classify_result_representation(
+        ret_type, position=ResultPosition.ASYNC_PAYLOAD)
+    if form is ResultRepresentation.ASYNC_POINTER:
+        bare = unwrap_readonly(unwrap_send_sync(rt))
+        if isinstance(bare, OptionalType):
+            return rt.to_cpp_return()
+        const_pfx = "const " if isinstance(rt, ReadonlyType) else ""
+        return f"{const_pfx}{render(bare)}*"
+    if form is ResultRepresentation.RESULT_TUPLE:
+        return rt.to_cpp_return()
+    if form is ResultRepresentation.ASYNC_TRAIT:
+        bare = unwrap_readonly(unwrap_send_sync(rt))
+        if isinstance(bare, OptionalType):
+            # A generic `T | None`: the sync result's trait form.
+            return (bare.to_cpp_return_const()
+                    if isinstance(rt, ReadonlyType) else bare.to_cpp_return())
+        trait = ("val_or_cptr_t" if isinstance(rt, ReadonlyType)
+                 else "val_or_ptr_t")
+        return f"::tpy::{trait}<{type_arg_cpp(bare, ArgPos.FUNCTION, render)}>"
+    return render(rt)
+
+
+def yield_result_representation(yt: TpyType) -> 'ResultRepresentation':
+    """How a generator's `__next__` hands out its element, from the declared
+    yield type alone -- the frame's signature, never its body: a tuple in
+    its result form (`std::tuple<T&, ...>` / `std::tuple<P*, ...>`; readonly
+    peeled first, or a readonly tuple would collapse to a copying storage
+    slot); a bare reference element, or an open `T`, through the borrow
+    slot (`val_or_ref<T>` / `yield_slot_t<T>`, `std::optional<T&>` being
+    ill-formed pre-C++26); anything else -- a value, an `Own` move, an
+    Optional / union with a representation of its own -- as storage. The
+    printer spells the frame's slot from this same answer."""
+    bare = unwrap_ref_type(unwrap_readonly(yt))
+    if isinstance(bare, TupleType):
+        return ResultRepresentation.RESULT_TUPLE
+    if yield_uses_borrow_slot(yt):
+        return (ResultRepresentation.YIELD_TRAIT
+                if isinstance(bare, TypeParamRef)
+                else ResultRepresentation.YIELD_BORROW)
+    return ResultRepresentation.STORAGE
+
+
+def generator_slot_cpp(yt: TpyType, render: 'Callable[[TpyType], str]') -> str:
+    """A generator yielding `yt`'s `__next__` element slot: both the
+    `std::expected` payload and the iterator mixin's element, held as
+    `yield_result_representation` says."""
+    rep = yield_result_representation(yt)
+    if rep is ResultRepresentation.RESULT_TUPLE:
+        return yt.to_cpp_return()
+    cpp = render(yt)
+    if rep in (ResultRepresentation.YIELD_BORROW,
+               ResultRepresentation.YIELD_TRAIT):
+        return yield_borrow_slot_cpp(yt, cpp)
+    return cpp
+
+
+class ResultShape(Enum):
+    """Where a body hands out its value (`ResultDecl.shape`)."""
+    # The function's own C++ return (`signature_return_cpp`).
+    SIGNATURE = auto()
+    # A coroutine's Poll payload (`async_payload_cpp`).
+    ASYNC_PAYLOAD = auto()
+    # A generator's element slot (`generator_slot_cpp`).
+    GENERATOR_SLOT = auto()
+
+
+class ResultDecl(NamedTuple):
+    """How a function declares the value its body hands out (`result_decl`):
+    the shape, the type, whether the return is spelled const, and the C++
+    error type an `@error_return` wraps it with."""
+    shape: ResultShape
+    type: TpyType
+    const: bool = False
+    cpp_error: 'str | None' = None
+
+
+def result_decl(func: 'TpyFunction', analyzer, *, member: bool,
+                resolve: 'Callable[[TpyType], TpyType] | None' = None
+                ) -> ResultDecl:
+    """The one decision of the C++ type `func` declares the value its body
+    hands out with, which its printer spells and its lowering builds a
+    returned or yielded None at. `member`: a record's method, whose return
+    is never const-qualified by the receiver's const (`emits_const`). A
+    nested def's lambda spells its return at the type `resolve` gives it,
+    neither const nor wrapped."""
+    if func.is_generator:
+        return ResultDecl(ResultShape.GENERATOR_SLOT,
+                          func.generator_yield_type)
+    if func.is_async:
+        return ResultDecl(ResultShape.ASYNC_PAYLOAD, func.return_type)
+    if func.is_nested_def:
+        rt = func.return_type
+        return ResultDecl(ResultShape.SIGNATURE,
+                          resolve(rt) if resolve is not None else rt)
+    cpp_error = (error_return_to_cpp(func.error_return,
+                                     analyzer.ctx.module_name,
+                                     analyzer.registry)
+                 if func.error_return else None)
+    return ResultDecl(ResultShape.SIGNATURE, func.return_type,
+                      const=func.emits_const and not member,
+                      cpp_error=cpp_error)
+
+
+def frame_result_cpp(decl: ResultDecl,
+                     render: 'Callable[[TpyType], str]') -> str:
+    """The spelling of a resumable body's result slot `decl` (an async
+    payload or a generator's element slot)."""
+    if decl.shape is ResultShape.GENERATOR_SLOT:
+        return generator_slot_cpp(decl.type, render)
+    assert decl.shape is ResultShape.ASYNC_PAYLOAD, decl
+    return async_payload_cpp(decl.type, render)
 
 
 def classify_result_representation(
@@ -6218,25 +6384,15 @@ class OptionalType(TpyType):
     def held_by_value(self) -> tuple['TpyType', ...]:
         return (self.inner,)
 
-    def to_cpp_param(self, name: str) -> str:
+    def param_decl_cpp(self, const: bool = False) -> str:
         if self.uses_generic_param_trait():
-            return f"{self._generic_param_trait_cpp()} {name}"
+            return self._generic_param_trait_cpp(const=const)
         if self.uses_pointer_repr():
-            return f"{self.inner.to_cpp()}* {name}"
+            return f"{'const ' if const else ''}{self.inner.to_cpp()}*"
         fam = view_family_for_type(self.inner)
         if fam is not None:
-            return f"std::optional<{fam.view_type.to_cpp()}> {name}"
-        return f"{self.to_cpp()} {name}"
-
-    def to_cpp_const_param(self, name: str) -> str:
-        if self.uses_generic_param_trait():
-            return f"{self._generic_param_trait_cpp(const=True)} {name}"
-        if self.uses_pointer_repr():
-            return f"const {self.inner.to_cpp()}* {name}"
-        fam = view_family_for_type(self.inner)
-        if fam is not None:
-            return f"std::optional<{fam.view_type.to_cpp()}> {name}"
-        return f"{self.to_cpp()} {name}"
+            return f"std::optional<{fam.view_type.to_cpp()}>"
+        return self.to_cpp()
 
     def param_needs_copy_for_reassign(self) -> bool:
         # A borrow-form view param (str -> string_view, bytes -> span) aliases
@@ -6817,23 +6973,17 @@ class UnionType(TpyType):
         # wrapper around it); `None` has no C++ class.
         return tuple(m for m in self.members if not is_void_like_type(m))
 
-    def to_cpp_param(self, name: str) -> str:
+    def param_decl_cpp(self, const: bool = False) -> str:
         if self.needs_wrapper():
-            return f"{self.to_cpp()}& {name}"
-        if union_borrow_form(self) is not None:
-            return f"{self.to_cpp_ptr_variant()} {name}"
-        return f"const {self.to_cpp()}& {name}"
-
-    def to_cpp_const_param(self, name: str) -> str:
-        if self.needs_wrapper():
-            return f"const {self.to_cpp()}& {name}"
+            return f"{'const ' if const else ''}{self.to_cpp()}&"
         if union_borrow_form(self) is not None:
             # DEEP const: the const belongs on the pointees. On the by-value
             # borrow union itself it would freeze the union and nothing it
             # points at, and a const-bound source could not reach the slot at
             # all.
-            return f"{self.to_cpp_const_ptr_variant()} {name}"
-        return f"const {self.to_cpp()}& {name}"
+            return (self.to_cpp_const_ptr_variant() if const
+                    else self.to_cpp_ptr_variant())
+        return f"const {self.to_cpp()}&"
 
     def to_cpp_return(self) -> str:
         # A recursive-alias wrapper is a single nominal struct (not a
@@ -7309,11 +7459,8 @@ class TupleType(TpyType):
     def held_by_value(self) -> tuple['TpyType', ...]:
         return self.element_types
 
-    def to_cpp_param(self, name: str) -> str:
-        return f"{self._param_spelling(const=False)} {name}"
-
-    def to_cpp_const_param(self, name: str) -> str:
-        return f"{self._param_spelling(const=True)} {name}"
+    def param_decl_cpp(self, const: bool = False) -> str:
+        return self._param_spelling(const=const)
 
     def __str__(self) -> str:
         parts = ", ".join(str(t) for t in self.element_types)
@@ -8232,8 +8379,10 @@ class CallableType(TpyType):
             return ParamPassing.TRAIT
         return ParamPassing.VALUE if signature_const else ParamPassing.CONST_REF
 
-    def to_cpp_param(self, name: str) -> str:
-        return f"const {self._std_function_sig()}& {name}"
+    def param_decl_cpp(self, const: bool = False) -> str:
+        if const:
+            return super().param_decl_cpp(True)
+        return f"const {self._std_function_sig()}&"
 
     def is_value_type(self) -> bool:
         return True
@@ -9252,13 +9401,9 @@ def none_default_cpp_spelling(ptype: TpyType) -> str:
     (a target-less render can reproduce that and nothing else) asks the same
     function that emits it. `Own[T]` forces value form regardless of the inner
     repr, and a None-including union keeps `std::monostate` first in BOTH reprs,
-    so `{}` default-constructs to None either way.
+    so `{}` default-constructs to None either way. A generic `T | None`
+    slot's None is the open slot's (`thir.constants.open_none_default`).
     """
-    if (not isinstance(ptype, OwnType)
-            and generic_opt_trait_type(ptype) is not None):
-        # The trait form's empty value, whichever form it takes; a
-        # readonly qualifier on either side of the Optional changes no form.
-        return "{}"
     inner = ptype.wrapped if isinstance(ptype, OwnType) else ptype
     if isinstance(inner, OptionalType):
         if isinstance(ptype, OwnType) or not inner.uses_pointer_repr():
@@ -11472,6 +11617,20 @@ def readonly_elements(typ: 'NominalType') -> bool:
     """A view whose element argument is readonly (`Span[readonly[T]]`):
     no write goes through it."""
     return any(isinstance(a, ReadonlyType) for a in typ.type_args)
+
+
+def body_param_consts(fi: 'FunctionInfo | None',
+                      func: 'TpyFunction') -> frozenset[int]:
+    """The one const verdict of `func`'s parameters, which its signature is
+    declared with: the stored `FunctionInfo.const_borrow_params` call sites
+    read too (`fi`, the body's analyzed info), or, for a declaration with no
+    analyzed body, what the declaration states (`declared_param_consts`)."""
+    if fi is not None and fi.const_borrow_params is not None:
+        return fi.const_borrow_params
+    consts = declared_param_consts(
+        tuple(t for _, t in func.params), is_pure=func.is_pure,
+        is_readonly=func.declares_whole_readonly)
+    return frozenset(i for i, c in enumerate(consts) if c)
 
 
 def declared_param_consts(types: 'tuple[TpyType, ...]', *, is_pure: bool,

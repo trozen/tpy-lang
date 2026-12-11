@@ -71,10 +71,10 @@ template<typename T>
 ::tpy::val_or_ref_t<T> kw_after_args(::tpy::varargs<T> xs, ::tpy::param_val_or_ref_t<T> k);
 // def opt[T](x: T, *, k: T | None = None) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> opt(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = {});
+::tpy::val_or_ref_t<T> opt(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
 // def optp[T](x: T, k: T | None = None) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> optp(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = {});
+::tpy::val_or_ref_t<T> optp(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
 // @dispatch
 // def fk[T](*, k: T, fn: Fn[[int64], int64]) -> T:
 template<typename T, typename __F0>
@@ -255,7 +255,7 @@ struct OptPick {
 
     // def pick[T](self, x: T, *, k: T | None = None) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = {});
+    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptPick";
 };
 
@@ -272,7 +272,7 @@ struct OptBox {
 
     // def __init__(self, x: T, *, k: T | None = None) -> None:
     OptBox() = default;
-    explicit OptBox(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = {});
+    explicit OptBox(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptBox";
 };
 

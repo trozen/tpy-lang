@@ -443,7 +443,7 @@ inline bool Container<T>::probe(::tpy::opt_val_or_ptr_t<T> val) {
 //     return self._val is not None
 template<typename T>
 inline bool Container<T>::held() {
-    return (this->_val.has_value());
+    return (::tpy::opt_has_value(this->_val));
 }
 
 // def probe_gen[T](val: T | None) -> bool:

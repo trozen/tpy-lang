@@ -46,7 +46,7 @@ from .nodes import (Form, THIRClassConstant, THIREnumMember, THIRExpr,
 from .reject import ThirUnsupported, _strict_error, note
 from .lower import bindings
 from .lower.context import SlotConstruct, _ExprUse, _LowerCtx
-from .lower.convert import _view_copied_owner, land_paths
+from .lower.convert import _view_copied_owner, land_paths, trait_none
 from .lower.checks import _plain_call_arg_ok, _record_method_arg_ok
 from .lower.expressions import (
     _frame_taken,
@@ -70,6 +70,7 @@ from .lower.statements import _lower_stmt
 from .param_contract import frame_captured, param_const
 
 if TYPE_CHECKING:
+    from ..parse.nodes import SourceLocation
     from ..sema.analyzer import SemanticAnalyzer
 
 
@@ -332,6 +333,28 @@ def lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
         raise _strict_error("ctor" if landing.kind is SlotKind.FIELD
                             else "function", None, what, landing.source.loc,
                             f"default:{ex.reason}") from None
+
+
+def open_none_default(ptype: TpyType, slot_cpp: 'str | None', *,
+                      storage: bool = False,
+                      loc: 'SourceLocation | None' = None) -> 'str | None':
+    """A `None` default at a slot whose C++ type depends on a type parameter
+    (`convert.open_none_type`): the open slot's None (`trait_none`) -- at a
+    field (`storage`) its storage None, at a parameter built at `slot_cpp`,
+    the C++ type its signature or its frame capture declares it with. None
+    for any other slot type, or a parameter with no declared type given.
+    Not the call-argument lowering `lower_default` takes: that builds the
+    None a CALL passes, at the callee's parameter as the call instantiates
+    it, where this is the declaration's own slot."""
+    if slot_cpp is None and not storage:
+        return None
+    node = trait_none(ptype, slot_cpp=slot_cpp, storage=storage, loc=loc)
+    if node is None:
+        return None
+    return _emit_expr(node, _EmitState(
+        name_cpp={}, temps=_ConstPositionSink(),
+        with_counter=_ConstPositionSink(), try_counter=_ConstPositionSink(),
+        finally_guard_counter=_ConstPositionSink()))
 
 
 def _default_argument(node: TpyExpr, landing: DefaultLanding,

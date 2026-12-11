@@ -32,11 +32,11 @@ void main();
 //     return str(first) + " " + str(m is not None)
 template<typename V>
 std::string present(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view k2) {
-    std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, k, ::tpy::opt_val_or_cptr_t<V>{});
+    std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, k, ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>());
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
     bool first = (::tpy::opt_has_value(m));
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_2;
-    ::tpy::opt_write_fresh(m, __slot_2, ::tpy::dict_get_default(d, k2, ::tpy::opt_val_or_cptr_t<V>{}));
+    ::tpy::opt_write_fresh(m, __slot_2, ::tpy::dict_get_default(d, k2, ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>()));
     return (::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(first)), " ")), std::string(::tpy::__str__((::tpy::opt_has_value(m))))));
 }
 

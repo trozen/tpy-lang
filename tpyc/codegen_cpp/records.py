@@ -494,7 +494,8 @@ class RecordGenerator:
             elif fld.default_expr is not None:
                 rendered = default_to_cpp(
                     self.ctx, fld.default_expr, fld.type, SlotKind.FIELD,
-                    info, fld.name, render_type=self.types.type_to_cpp)
+                    info, fld.name, render_type=self.types.type_to_cpp,
+                    storage=True)
                 # The storage twin's member-init value direct-initializes
                 # the member; a generic field's value is converted by each
                 # instantiation.

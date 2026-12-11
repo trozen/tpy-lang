@@ -85,7 +85,7 @@ ordered_map<K, V> dict_construct(Arg&& arg) {
 template<typename K, typename V, typename KeyArg>
 opt_val_or_ptr_t<V> dict_get(ordered_map<K, V>& m, const KeyArg& key) {
     auto it = m.find(key);
-    if (it == m.items_end()) return opt_val_or_ptr_t<V>{};
+    if (it == m.items_end()) return none_of<opt_val_or_ptr_t<V>>();
     return to_val_or_ptr<opt_val_or_ptr_t<V>>((*it).second);
 }
 
@@ -93,7 +93,7 @@ opt_val_or_ptr_t<V> dict_get(ordered_map<K, V>& m, const KeyArg& key) {
 template<typename K, typename V, typename KeyArg>
 opt_val_or_cptr_t<V> dict_get(const ordered_map<K, V>& m, const KeyArg& key) {
     auto it = m.find(key);
-    if (it == m.items_end()) return opt_val_or_cptr_t<V>{};
+    if (it == m.items_end()) return none_of<opt_val_or_cptr_t<V>>();
     return to_val_or_ptr<opt_val_or_cptr_t<V>>((*it).second);
 }
 

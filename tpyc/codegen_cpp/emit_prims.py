@@ -40,7 +40,7 @@ from ..parse.nodes import (
 from ..sema.literal_utils import fixed_int_literal_value_from_expr
 from ..sema.registration import receiver_self_type
 from ..type_def_registry import is_fixed_int_type
-from ..typesys import pointer_repr_optional, union_borrow_form
+from ..typesys import pointer_repr_optional, result_decl, union_borrow_form
 from ..typesys import (
     AnyType, LiteralType,
     NominalType, OptionalType,
@@ -98,17 +98,20 @@ def nested_def_signature(types: 'TypeResolver', func: TpyFunction,
                          ) -> 'tuple[str, str | None]':
     """(params_str, ret_cpp-or-None-for-void) for a nested def emitted as a
     resumable-frame member; its return spells as every signature's does
-    (`signature_return_cpp`), the lambda's included. `incoming` names the
-    incoming storage of the rebound parameters the frame published
-    (`THIRResumableFrame.nested_def_incoming`)."""
+    (`result_decl`, `signature_return_cpp`), the lambda's included.
+    `incoming` names the incoming storage of the rebound parameters the
+    frame published (`THIRResumableFrame.nested_def_incoming`)."""
     params = []
     for pname, ptype in func.params:
         resolved = types.resolve_type(ptype)
         cpp_name = incoming.get(pname, escape_cpp_name(pname))
         params.append(resolved.to_cpp_param(cpp_name))
-    return_type = types.resolve_type(func.return_type)
-    ret_cpp = (None if isinstance(return_type, VoidType)
-               else signature_return_cpp(return_type, analyzer))
+    decl = result_decl(func, analyzer, member=False,
+                       resolve=types.resolve_type)
+    ret_cpp = (None if isinstance(decl.type, VoidType)
+               else signature_return_cpp(decl.type, analyzer,
+                                         const=decl.const,
+                                         cpp_error=decl.cpp_error))
     return ", ".join(params), ret_cpp
 
 

@@ -196,6 +196,22 @@ void none_helpers() {
     Any av = make_any(int32_t{1});
     check(opt_has_value(av), "Any holding a value");
     check(!opt_has_value(std::monostate{}), "None has no value");
+
+    // A declared slot type's reference and const are looked through: the
+    // None is a prvalue of the slot's own type, which initializes even a
+    // payload that cannot move.
+    struct Pinned {
+        int32_t n = 0;
+        Pinned() = default;
+        Pinned(const Pinned&) = delete;
+        Pinned(Pinned&&) = delete;
+    };
+    static_assert(std::is_same_v<decltype(none_of<const std::optional<Pinned>&>()),
+                                 std::optional<Pinned>>);
+    std::optional<Pinned> pn = none_of<std::optional<Pinned>&&>();
+    check(!opt_has_value(pn), "None is built for a payload that cannot move");
+    Any any_none = none_of<const Any&>();
+    check(!opt_has_value(any_none), "Any's None through a declared reference");
 }
 
 }  // namespace

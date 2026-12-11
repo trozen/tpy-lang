@@ -535,7 +535,7 @@ from .predicates import (span_result, _resolve_plain_alias,
     _storage_optional_return_wide,
     _optional_ptr_borrow_name,
     _ptr_value_none_name,
-    generic_opt_trait_operand,
+    open_none_operand,
     _optional_checked_field,
     _optional_checked_field_over_call_ok,
     _optional_checked_recv_call,
@@ -672,7 +672,8 @@ from .predicates import (span_result, _resolve_plain_alias,
 )
 from .convert import (converted, copied_union, land_paths, land_value,
                       layout_tuple, lend_held_union, local_slot,
-                      param_tuple_slot, return_moves, store_slot, trait_none)
+                      param_tuple_slot, return_moves, store_slot, trait_none,
+                      none_at)
 from .context import (ParamSlotClass, Slot, SlotHolds, SlotLifetime,
                       TraitArg, at_boundary,
                       deduced_slot,
@@ -4779,6 +4780,12 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                 union_monostate=True,
                 form=Form.VALUE,
                 loc=loc)
+        # A generic `T | None` -- in its trait form or its storage form -- is
+        # an optional at a value `T` and a pointer at a reference one: its
+        # test is the runtime's form-neutral reader at every arm below.
+        open_none = open_none_operand(operand, declared, analyzer)
+        if open_none:
+            _witness("isnone.generic_opt_trait")
         # A value-repr Optional binding (param OR declared local -- e.g. a
         # try-hoisted `std::optional<T> r;` slot) None-tests via has_value;
         # pointer-repr bindings via `!= nullptr`. An Optional FIELD subject
@@ -4800,22 +4807,8 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                 result_type=rtype, operand=elem,
                 negate=e.op == "is not",
                 value_repr=not elem.reads_raw_pointer,
+                trait_repr=open_none,
                 form=Form.VALUE, loc=loc)
-        if generic_opt_trait_operand(operand, lc):
-            # A generic `T | None` slot: the runtime's form-neutral reader,
-            # since the template cannot know whether the slot is an optional
-            # or a pointer at this instantiation.
-            _witness("isnone.generic_opt_trait")
-            return THIRIsNone(
-                result_type=rtype,
-                operand=_lower_expr(
-                    operand, lc, declared,
-                    use=_operand_use_of(e, operand, analyzer),
-                    allow_whole_optional=True),
-                negate=e.op == "is not",
-                trait_repr=True,
-                form=Form.VALUE,
-                loc=loc)
         # A @property subject's None-test is has_value over the storage
         # optional the getter returns BY REFERENCE, whatever the repr -- the
         # storage-ref return convention, which the plain-method twin does
@@ -4899,6 +4892,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
             operand=lowered_operand,
             negate=e.op == "is not",
             value_repr=value_repr,
+            trait_repr=open_none,
             form=Form.VALUE,
             loc=loc)
     if e.op in COMPARISON_OPS and ptr_tuple_pair is not None:
@@ -9504,8 +9498,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             # a REUSE of the same target is the reassign on the
             # predeclared slot.
             if isinstance(e.value, TpyNoneLiteral):
-                lowered_value = THIRLiteral(result_type=vtu, value=None,
-                                            form=Form.STORAGE, loc=loc)
+                lowered_value = none_at(vtu, loc=loc)
             elif (wal_value_opt is ValueOptKind.VIEW
                   and isinstance(e.value, TpyName)
                   and _opt_view_arg_shim(
@@ -13539,8 +13532,7 @@ def _lower_container_elem_impl(e: TpyExpr, slot: TpyType | None,
         # STORAGE-form None renders `std::nullopt` (the None-into-
         # optional-target render).
         su = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(slot)))
-        return THIRLiteral(result_type=su, value=None, form=Form.STORAGE,
-                           loc=getattr(e, "loc", None))
+        return none_at(su, loc=getattr(e, "loc", None))
     su_tup = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(slot))) \
         if slot is not None else None
     _tname = storage_tuple_name_source(e, lc.analyzer)
@@ -17728,7 +17720,10 @@ def _arg_converted(a: TpyExpr, slot: Slot, ptype: TpyType, inst: TpyType,
                     if slot.type.is_value_type() else
                     _container_literal_at_slot(a, slot, ptype, callee_fi, lc,
                                                declared, temps=temps))
-            if (isinstance(read, THIRLiteral) and read.result_type == slot.type
+            # A literal, or an open slot's None (`convert.trait_none`).
+            if ((isinstance(read, THIRLiteral)
+                 or (isinstance(read, THIRDefaultConstruct) and read.none))
+                    and read.result_type == slot.type
                     # A deduced slot takes it as its twin does (`convert`).
                     and slot.materializer is not Materializer.DEDUCED):
                 return read
@@ -17765,7 +17760,8 @@ def _arg_converted(a: TpyExpr, slot: Slot, ptype: TpyType, inst: TpyType,
                                            temps=temps)
         if built is not None:
             read = _spell_brace(built, inner, lc)
-    if (isinstance(read, (THIRLiteral, THIRUnionArgLift, THIROptionalPtrArg))
+    if ((isinstance(read, (THIRLiteral, THIRUnionArgLift, THIROptionalPtrArg))
+         or (isinstance(read, THIRDefaultConstruct) and read.none))
             and read.result_type == slot.type
             and slot.materializer is not Materializer.DEDUCED):
         # A scalar literal built at the slot is the slot's own value; a
@@ -18146,8 +18142,7 @@ def _literal_at_slot(a: TpyExpr, slot: Slot, ptype: TpyType,
                   else _none_value_opt_arg(a, ptype, lc.analyzer)
                   or _none_unit_arg(a, ptype))
         if none_t is not None:
-            return THIRLiteral(result_type=none_t, value=None,
-                               form=Form.STORAGE, loc=loc)
+            return none_at(none_t, loc=loc)
         unit = (next((m for m in slot.type.members if is_void_like_type(m)),
                      None) if isinstance(slot.type, UnionType) else None)
         if unit is not None:
@@ -18837,8 +18832,7 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
         # value-optional target. A bare None
         # has no `_lower_expr` arm, so this must intercept before the tail.
         _witness("call.none_value_opt")
-        return THIRLiteral(result_type=none_opt, value=None, form=Form.STORAGE,
-                           loc=getattr(a, "loc", None))
+        return none_at(none_opt, loc=getattr(a, "loc", None))
     proto_tup = _native_protocol_tuple_literal_arg(a, ptype, lc.analyzer)
     if proto_tup is not None:
         # The monomorphized protocol slot threads no target, so the literal
@@ -21209,13 +21203,19 @@ def _lower_trait_opt_ternary_arm(arm: TpyExpr, slot_t: TpyType,
                                  declared: dict[str, TpyType],
                                  loc: 'SourceLocation | None',
                                  dest: Slot) -> THIRExpr:
-    """One arm of a ternary whose result is a generic `T | None` in its
-    trait form (`opt_val_or_ptr_t<T>`): None is the form's empty value,
-    anything else is read for the slot and converts into the trait as a
-    `return` of it alone does."""
+    """One arm of a ternary whose result is a generic `T | None`: None is
+    a value of the select's type -- the trait form of `slot_t` where the
+    select converts into a fed trait slot, else (a form that does not vary
+    with `T`, landing in `dest` as it is) the type `dest` is declared with
+    (`dest.decl_cpp`, a body's result) -- anything else is read for the
+    slot and converts into it as a `return` of it alone does."""
+    arm_slot = local_slot(slot_t, BindingForm.VALUE, lc.analyzer,
+                          const=dest.const)
     if isinstance(_peel_coerce(arm), TpyNoneLiteral):
+        # A `?:` operand is a typed value, never the storage literal.
         none = trait_none(slot_t, const=dest.const, result_type=slot_t,
-                          loc=loc)
+                          slot_cpp=(dest.decl_cpp if dest.trait is None
+                                    else None), loc=loc)
         assert none is not None
         return none
     from . import field_write as _field_write  # cycle: it imports us
@@ -21230,9 +21230,7 @@ def _lower_trait_opt_ternary_arm(arm: TpyExpr, slot_t: TpyType,
     _check_cond_eager_temps(read.expr)
     # A const result (a getter's const twin) holds the const form, which a
     # const receiver's field converts into.
-    lowered = converted(read.expr, local_slot(slot_t, BindingForm.VALUE,
-                                              lc.analyzer, const=dest.const),
-                        lc.analyzer).expr
+    lowered = converted(read.expr, arm_slot, lc.analyzer).expr
     if (isinstance(lowered, THIRName) and not lowered.reads_unwrapped
             and lc.binding(lowered.name).trait_form):
         # A trait local or parameter read whole is the slot's value
@@ -21256,8 +21254,7 @@ def _lower_value_opt_ternary_arm(arm: TpyExpr, vopt: 'OptionalType',
     over whatever the arm renders. Only the witnessed literal arms and a
     scalar name are in the slice; other shapes keep the named reject."""
     if isinstance(arm, TpyNoneLiteral):
-        inner: THIRExpr = THIRLiteral(result_type=vopt, value=None,
-                                      form=Form.STORAGE, loc=loc)
+        inner: THIRExpr = none_at(vopt, loc=loc)
     elif isinstance(arm, (TpyStrLiteral, TpyBytesLiteral)):
         inner = _lower_expr(arm, lc, declared,
                             use=_ExprUse(slot_target=vopt))

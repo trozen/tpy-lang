@@ -5,19 +5,21 @@ importing the IR."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Collection, Iterable
 from enum import Enum
 from typing import TYPE_CHECKING
 
-from .type_def_registry import is_owned_in_coro_frame
+from .type_def_registry import ParamPassing, is_owned_in_coro_frame
 from .typesys import (
     open_type_param,
     CallableType, OwnType, TupleType, copy_owns_storage,
-    is_fn_type, param_takes_ownership, union_borrow_form,
-    pointer_repr_optional, unwrap_readonly, unwrap_ref_type,
+    is_fn_type, is_readonly_ptr, param_takes_ownership, union_borrow_form,
+    pointer_repr_optional, unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
+    vararg_pack_is_const, ReadonlyType,
 )
 
 if TYPE_CHECKING:
+    from .parse.nodes import TpyFunction
     from .typesys import TpyType
 
 
@@ -97,6 +99,91 @@ def classify_param_kind(
     return FrameCaptureKind.REF
 
 
+def capture_kind(func: 'TpyFunction', pname: str, ptype: 'TpyType',
+                 is_static_protocol_param: 'Callable[[TpyType], bool]',
+                 ) -> FrameCaptureKind:
+    """How the frame of `func` holds parameter `pname`: a lexical capture
+    of a genexpr's function is the deduced-type forwarding slot whatever
+    its type; any other parameter takes `classify_param_kind`."""
+    if func.is_capture(pname):
+        return FrameCaptureKind.CAPTURE
+    return classify_param_kind(ptype, is_static_protocol_param)
+
+
+def capture_const_names(
+        func: 'TpyFunction', verdict: 'frozenset[int] | None',
+        is_static_protocol_param: 'Callable[[TpyType], bool]', *,
+        member: bool) -> 'tuple[set[str], set[str], set[str]]':
+    """The frame's per-capture const verdict by NAME: `(const_ref, deep)`,
+    from the body's per-parameter deep-const `verdict`.
+
+    The ONE reading of the const-borrow verdict for a resumable frame: the
+    captured field spelling, the const sets the prescan types alias locals
+    against, and the frame's const bindings all take it from here, so one
+    capture cannot come out const in one of them and mutable in another.
+    `readonly[T]` is the explicit half of the same verdict. A capture that
+    holds no borrow (`Own[T]`, an owned view copy, a deduced template arg)
+    is excluded whatever the verdict says; the pointer-repr forms carry
+    their const inside the spelling, so they join `deep` only.
+
+    The third set is the `*args` packs bound to const storage. The builder
+    records all three as the frame's const bindings (the loop and alias
+    prescans add theirs as they classify).
+    """
+    const_ref: set[str] = set()
+    deep: set[str] = set()
+    # A `*args` pack binds const storage without the CAPTURE being a const
+    # borrow: an unmutated pack is emitted `varargs<const T>`
+    # (`pack_emits_const`) and the pack's own spelling carries it, so the
+    # field stays as it was and only the lifts rooted at it turn const.
+    pack: set[str] = set()
+    if func.emits_const and (member or func.is_method):
+        const_ref.add("self")
+    for pidx, (pname, ptype) in enumerate(func.params):
+        if vararg_pack_is_const(pname, func):
+            pack.add(pname)
+            continue
+        outer = unwrap_send_sync(unwrap_ref_type(ptype))
+        if is_readonly_ptr(outer):
+            # `Ptr[readonly[T]]` captures as `const T*` whatever the param
+            # verdict says -- its const is on the POINTEE, so like the
+            # other pointer-repr forms it joins `deep` only.
+            deep.add(pname)
+            continue
+        explicit = isinstance(unwrap_ref_type(ptype), ReadonlyType)
+        if not explicit and (verdict is None or pidx not in verdict):
+            continue
+        kind = classify_param_kind(ptype, is_static_protocol_param)
+        if explicit or kind is FrameCaptureKind.REF:
+            const_ref.add(pname)
+            deep.add(pname)
+            continue
+        bare = unwrap_readonly(unwrap_ref_type(ptype))
+        if ((isinstance(bare, TupleType) and bare.has_pointer_repr_element())
+                or union_borrow_form(bare) is not None):
+            deep.add(pname)
+    return const_ref, deep, pack
+
+
+
+
+def frame_const_params(func: 'TpyFunction',
+                       passings: 'Iterable[ParamPassing]',
+                       captures: 'Iterable[FrameCaptureKind]',
+                       deep: 'Collection[str]') -> frozenset[str]:
+    """The captured parameters of `func` a frame holds const
+    (`THIRResumableFrame.const_params`): a reference capture as its
+    parameter is passed; any other (a pointer-repr union or tuple, a
+    `Ptr[readonly[T]]`) holds its const inside its own spelling, which a
+    POINTER or VALUE passing does not carry, as the deep-const verdict
+    (`capture_const_names`) says."""
+    return frozenset(
+        pname for (pname, _t), passing, kind in zip(func.params, passings,
+                                                    captures, strict=True)
+        if (passing is ParamPassing.CONST_REF
+            if kind is FrameCaptureKind.REF else pname in deep))
+
+
 def frame_owns_param_copy(ptype: 'TpyType') -> bool:
     """Whether a coroutine frame holds its own copy of a parameter declared
     `ptype` that owns storage, by the frame's storage decision
@@ -117,3 +204,38 @@ def frame_owns_param_copy(ptype: 'TpyType') -> bool:
     if isinstance(bare, CallableType):
         return False
     return copy_owns_storage(bare)
+
+
+def frame_param_cpp(kind: FrameCaptureKind, ptype: 'TpyType', const: bool,
+                    render: 'Callable[[TpyType], str]') -> 'str | None':
+    """The C++ type a frame's field and constructor parameter hold captured
+    parameter `ptype` at, for the kinds whose spelling is the type's own: a
+    VALUE or an OWNED_VALUE capture its storage type (`render`), a POINTER
+    capture of a pointer-repr Optional the parameter's spelling (const where
+    the frame holds it const). None for the kinds the frame printer spells
+    itself."""
+    inner = unwrap_ref_type(ptype)
+    actual = unwrap_readonly(inner)
+    if kind in (FrameCaptureKind.VALUE, FrameCaptureKind.OWNED_VALUE):
+        return render(inner)
+    if (kind is FrameCaptureKind.POINTER
+            and pointer_repr_optional(actual) is not None):
+        spell = ReadonlyType(actual) if inner is actual and const else inner
+        return spell.to_cpp_param_type()
+    return None
+
+
+def param_type_cpp(ptype: 'TpyType', *, const: bool,
+                   kind: 'FrameCaptureKind | None' = None,
+                   render: 'Callable[[TpyType], str] | None' = None
+                   ) -> 'str | None':
+    """The C++ type a parameter declared `ptype` is held at, at its const
+    verdict `const` (`body_param_consts`, or the frame's const capture): a
+    resumable body's frame capture of kind `kind` (`frame_param_cpp`, its
+    storage spelled by `render`; None for the kinds the frame printer
+    spells itself), else the signature's (`TpyType.param_decl_cpp`). The
+    one spelling of a parameter's declared type."""
+    if kind is not None:
+        assert render is not None
+        return frame_param_cpp(kind, ptype, const, render)
+    return ptype.param_decl_cpp(const)

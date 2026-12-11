@@ -146,7 +146,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_for<T>::__next__() {
         }
         x = *((*__for_it_0))++;
         __state = S_RESUME_0;
-        return (!x.has_value());
+        return (!::tpy::opt_has_value(x));
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -214,11 +214,11 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_loop_decl<T>::__next__() {
         if ((*__for_it_0) == (*__for_end_0)) {
             p = ::tpy::__getitem__(xs, 0);
             __state = S_RESUME_1;
-            return (!p.has_value());
+            return (!::tpy::opt_has_value(p));
         }
         p = *((*__for_it_0))++;
         __state = S_RESUME_0;
-        return (!p.has_value());
+        return (!::tpy::opt_has_value(p));
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -384,7 +384,7 @@ inline D::D(int32_t n) : n(n) {}
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
     if ((::tpy::__len__(xs) == 0)) {
-        return ::tpy::opt_val_or_ptr_t<T>{};
+        return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     }
     return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
 }
@@ -395,7 +395,7 @@ template<typename T>
 //     return p is None
 template<typename T>
 bool held(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::opt_val_or_ptr_t<T>{};
+    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     if ((::tpy::__len__(xs) > 0)) {
         p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
     }
@@ -414,7 +414,7 @@ template<typename T>
 //     return p
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> held_ref(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::opt_val_or_ptr_t<T>{};
+    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     if ((::tpy::__len__(xs) > 0)) {
         p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
     }
@@ -439,7 +439,7 @@ bool nested_copy(::tpy::param_val_or_ref_t<T> v, ::tpy::opt_val_or_ptr_t<T> o) {
 //     return p is None
 template<typename T>
 bool none_first(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::opt_val_or_ptr_t<T>{};
+    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
     return (!::tpy::opt_has_value(p));
 }
@@ -449,7 +449,7 @@ bool none_first(::tpy::param_val_or_ref_t<T> x) {
 //     return p
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> none_first_ref(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::opt_val_or_ptr_t<T>{};
+    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
     p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
     return p;
 }
@@ -464,7 +464,7 @@ bool capture(::tpy::opt_val_or_ptr_t<T> o) {
     {
         auto& p = __match_subject_1;
         if (true) {
-            return (!p.has_value());
+            return (!::tpy::opt_has_value(p));
         }
     }
     ::std::unreachable();

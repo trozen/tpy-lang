@@ -31,8 +31,8 @@ from ..type_def_registry import (
 from ..sema.protocols import Vtable, protocol_is_const
 from ..emitted_members import (
     EmittedMember, MemberKind, MemberSignature, ProtocolParamInfo,
-    protocol_return, record_emitted_members, resolve_protocol_type,
-    return_is_deduced, static_protocol_params,
+    is_static_protocol_param, protocol_return, record_emitted_members,
+    resolve_protocol_type, return_is_deduced, static_protocol_params,
 )
 from ..sema.dyn_erasure import (DynEntry, DynSlotEntry, dyn_forward_ok,
                                 record_inherits_dynamic)
@@ -271,10 +271,14 @@ def return_slot_kind(return_type: TpyType, *, error_return: bool) -> ReturnSlot:
 
 def signature_return_cpp(return_type: TpyType, analyzer, *,
                          const: bool = False,
-                         cpp_error: str | None = None) -> str:
+                         cpp_error: str | None = None,
+                         payload: bool = False) -> str:
     """A function signature's C++ return spelling, `Base&` for a @dynamic
     protocol: one spelling for every function form, a nested def's lambda
-    included. `cpp_error` wraps it in `std::expected<T, E>`."""
+    included. `cpp_error` wraps it in `std::expected<T, E>`; `payload`
+    spells instead the type a returned value is built at -- inside the
+    `std::expected` its success value (`val_or_ref`'s referent where the
+    payload is a borrow)."""
     slot = return_slot_kind(return_type, error_return=cpp_error is not None)
     if slot is ReturnSlot.PROTOCOL:
         unwrapped = protocol_return(return_type)
@@ -284,7 +288,7 @@ def signature_return_cpp(return_type: TpyType, analyzer, *,
                 ret = f"const {base}&"
             else:
                 ret = f"{base}&"
-            if cpp_error:
+            if cpp_error and not payload:
                 if const or isinstance(unwrap_ref_type(return_type), ReadonlyType):
                     inner = f"::tpy::val_or_ref<const {base}>"
                 else:
@@ -306,9 +310,12 @@ def signature_return_cpp(return_type: TpyType, analyzer, *,
     if slot is ReturnSlot.EXPECTED_BORROW:
         inner = type_arg_cpp(inner_type, ArgPos.BORROW, lambda t: t.to_cpp())
         if const or isinstance(unwrap_ref_type(return_type), ReadonlyType):
-            inner = f"::tpy::val_or_ref<const {inner}>"
-        else:
-            inner = f"::tpy::val_or_ref<{inner}>"
+            inner = f"const {inner}"
+        if payload:
+            return inner
+        inner = f"::tpy::val_or_ref<{inner}>"
+    if payload:
+        return inner
     return f"std::expected<{inner}, {cpp_error}>"
 
 
@@ -488,11 +495,7 @@ class ProtocolGenerator:
         return resolve_protocol_type(typ)
 
     def is_static_protocol_param(self, typ: TpyType) -> bool:
-        """A static-protocol template parameter (`protocol_param_alternatives`
-        with the codegen resolution): a bare protocol, `P | None` or a
-        protocol union; never @dynamic, never a concrete frame struct."""
-        return protocol_param_alternatives(
-            typ, self.resolve_type_for_codegen) is not None
+        return is_static_protocol_param(typ)
 
     def get_all_protocol_params(
         self, params: list[tuple[str, TpyType]]

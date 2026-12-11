@@ -45,6 +45,13 @@ def resolve_protocol_type(typ: TpyType) -> TpyType:
     return typ
 
 
+def is_static_protocol_param(typ: TpyType) -> bool:
+    """A static-protocol template parameter (`protocol_param_alternatives`
+    with the codegen resolution): a bare protocol, `P | None` or a
+    protocol union; never @dynamic, never a concrete frame struct."""
+    return protocol_param_alternatives(typ, resolve_protocol_type) is not None
+
+
 def static_protocol_params(
         params: list[tuple[str, TpyType]]) -> list[ProtocolParamInfo]:
     """Every static (non-@dynamic) protocol parameter of a signature:
