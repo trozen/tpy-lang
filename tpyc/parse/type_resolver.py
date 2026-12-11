@@ -15,6 +15,7 @@ intra-package (parser + resolver evolve together) and does not surface
 in sema.
 """
 from __future__ import annotations
+from dataclasses import replace as dc_replace
 import ast
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Callable, Iterator
@@ -29,10 +30,11 @@ from ..typesys import (
     INT32, VOID, NONE, STR, STRING, STRVIEW, CHAR, BYTES, BYTEARRAY, BYTESVIEW,
     BOOL, FLOAT, FLOAT32, BIGINT, SELF, BASIC_SLICE, SLICE, ANY, AnyType,
     ALL_FIXED_INTS,
-    substitute_type_params_structural, TypeAliasInfo,
+    substitute_type_params_structural, TypeAliasInfo, PENDING_ALIAS_BODY, alias_optional,
 )
 from .. import qnames
 from ..compilation_context import get_current_compiler
+from ..facts import is_published
 from ..facts import FactError
 from ..type_def_registry import (
     TypeDef, get_type_def, find_factory_by_simple_name, find_factory_in_module,
@@ -134,7 +136,6 @@ class TypeResolver:
         # so same-body self-references (e.g. `list[X]` inside X's RHS)
         # produce a NominalType(name) placeholder rather than an "Unknown
         # type" error.  Recursive calls inside resolve() inherit this naturally.
-        self._pending_alias: str | None = None
         # Aliases an assignment alias being resolved cannot see yet: CPython
         # evaluates its body at once, before the aliases declared after it.
         self._hidden_aliases: frozenset[str] = frozenset()
@@ -168,6 +169,10 @@ class TypeResolver:
         # Whether a Send / Sync assertion is taken as holding, for a
         # filled annotation resolved before the records are solved.
         self._assume_markers = False
+        # While an alias body resolves ahead of its component's `types`
+        # seal (`deferring_markers`): each Send / Sync assertion it makes,
+        # taken as holding meanwhile, as (inner, trait, loc).
+        self._deferred_markers: list[tuple[TpyType, str, SourceLocation | None]] | None = None
 
     @property
     def registry(self):
@@ -231,8 +236,7 @@ class TypeResolver:
     def resolve(
         self, ref: ResolverInputNode,
         type_param_scope: dict[str, TypeParamKind] | None = None,
-        *, pending_alias: str | None = None,
-        is_type_arg: bool = False,
+        *, is_type_arg: bool = False,
     ) -> TpyType:
         """Resolve a parser-walker-emitted type reference to a TpyType.
 
@@ -241,12 +245,6 @@ class TypeResolver:
         is deliberately *not* a valid input -- it's a field-storage marker
         that sema catches explicitly in its field loop and never routes
         through the resolver.
-
-        `pending_alias`, when set (typically by sema's alias pass), enables
-        same-body self-ref placeholder behaviour for recursive aliases like
-        `type JsonValue = str | list[JsonValue]`.  It is saved on the
-        resolver for the duration of this call so recursive re-entries
-        inherit the context, and restored on exit.
 
         `is_type_arg=True` flips bare `None` resolution from `VoidType`
         (the function-return-shape singleton) to `NoneType` (the value-
@@ -258,13 +256,6 @@ class TypeResolver:
         flag name is historical and worth renaming to `is_value_position`
         if/when this materializes as a THIR-level mark.
         """
-        if pending_alias is not None:
-            prev = self._pending_alias
-            self._pending_alias = pending_alias
-            try:
-                return self._resolve_ref(ref, type_param_scope, is_type_arg=is_type_arg)
-            finally:
-                self._pending_alias = prev
         return self._resolve_ref(ref, type_param_scope, is_type_arg=is_type_arg)
 
     def resolve_lenient(
@@ -303,9 +294,7 @@ class TypeResolver:
         type_param_scope: dict[str, TypeParamKind] | None,
         *, is_type_arg: bool = False,
     ) -> TpyType:
-        """Internal resolver.  Recursive calls to `self.resolve(...)` without
-        `pending_alias` re-enter the public method, which skips the
-        save/restore and forwards straight here.
+        """Internal resolver behind `resolve`.
 
         `is_type_arg` see `resolve()` docstring -- forwarded into the
         bare-`None` branch and into `_resolve_primitive_type`.
@@ -387,15 +376,15 @@ class TypeResolver:
                 unwrapped = [
                     t.wrapped if isinstance(t, ReadonlyType) else t for t in parsed
                 ]
-                return ReadonlyType(make_union(*unwrapped))
+                return ReadonlyType(self._union_of(unwrapped))
             # Readonly sits on a union as a whole, so the marker that applies
             # it does too: `auto_readonly[V] | None` is `auto_readonly[V | None]`.
             if non_none_count and all(isinstance(t, (AutoReadonlyType, VoidType))
                                       for t in parsed):
-                return AutoReadonlyType(make_union(*(
+                return AutoReadonlyType(self._union_of([
                     t.wrapped if isinstance(t, AutoReadonlyType) else t
-                    for t in parsed)))
-            return make_union(*parsed)
+                    for t in parsed]))
+            return self._union_of(parsed)
 
         # Callable / Fn
         if isinstance(ref, TpyCallableRef):
@@ -458,12 +447,17 @@ class TypeResolver:
                     inner_arg, type_param_scope, is_type_arg=inner_is_type_arg,
                 )
             if name in ("tpy:Send", "tpy:Sync"):
+                deferred = self._deferred_markers
+                if deferred is not None:
+                    deferred.append((inner, name[4:], ref.loc))
                 try:
                     if name == "tpy:Send":
                         return make_send_marker(
-                            inner, assume_holds=self._assume_markers)
+                            inner, assume_holds=(self._assume_markers
+                                                 or deferred is not None))
                     return make_sync_marker(
-                        inner, assume_holds=self._assume_markers)
+                        inner, assume_holds=(self._assume_markers
+                                             or deferred is not None))
                 except MarkerAssertionError as e:
                     raise ParseError(str(e), loc=ref.loc)
             if name == "tpy:Ptr":
@@ -614,33 +608,11 @@ class TypeResolver:
 
         # Generic form (name + args) -- bare or dotted
 
-        # Self-reference inside the body of the alias currently being
-        # resolved (`type Tree[T] = T | list[Tree[T]]` -- the inner
-        # `Tree[T]`).  The alias isn't yet registered, so the normal
-        # lookup path would fail.  Emit an `AliasRef` placeholder so
-        # `_contains_self_reference` detects it and tags the alias
-        # recursive.  Resolve and carry the `[...]` args (restoring the
-        # "Unknown type" diagnostic for malformed args like
-        # `list[Tree[Undefined]]`) and arity-check against the alias's
-        # declared params; the same-args identity rule is enforced later
-        # by the recursive-union validator.
-        if self._pending_alias is not None and name == self._pending_alias:
-            expected = len(type_param_scope) if type_param_scope else 0
-            actual = len(ref.args)
-            if actual != expected:
-                raise ResolutionFailure(
-                    f"Recursive alias '{name}' self-reference takes "
-                    f"{expected} type argument{'s' if expected != 1 else ''}, "
-                    f"got {actual}",
-                    loc=ref.loc,
-                )
-            resolved_args = tuple(
-                a if isinstance(a, int)
-                else self.resolve(a, type_param_scope, is_type_arg=True)
-                for a in ref.args
-            )
-            return AliasRef(
-                name, module=parser._public_module(), args=resolved_args)
+        self._refuse_star_reexported_alias(name, ref.loc)
+        decl = self.bound_alias_of(name)
+        if decl is not None and decl.body is PENDING_ALIAS_BODY:
+            return self._generic_alias_ref_use(ref, name, decl, type_param_scope)
+        decl_hook = decl
 
         if "." in name:
             resolved = self._module_member(name)
@@ -715,11 +687,8 @@ class TypeResolver:
         # substitute non-recursive generic aliases at use sites; recursive
         # ones stay rejected for Phase 2.  Handle local, short-name-imported,
         # and dotted-qualified forms via one helper.
-        alias_info = self._lookup_generic_alias_info(name, resolved_container, resolved)
-        if alias_info is not None and alias_info.type_params:
-            return self._resolve_generic_alias_use(
-                ref, name, alias_info, type_param_scope, resolved,
-            )
+        if decl_hook is not None:
+            return self._generic_alias_ref_use(ref, name, decl_hook, type_param_scope)
 
         # Unresolved bare (non-dotted) name -- helpful import hint
         if not resolved and "." not in name and name:
@@ -751,107 +720,6 @@ class TypeResolver:
             )
 
         raise ResolutionFailure(f"Unknown generic type: {name}", loc=ref.loc)
-
-    def _lookup_generic_alias_info(
-        self, name: str, resolved_container: str,
-        resolved: 'tuple[str, str] | None',
-    ) -> TypeAliasInfo | None:
-        """Find a generic alias's TypeAliasInfo across local + imported forms.
-
-        Handles:
-        - Local: `type Pair[T] = ...` in the current module.
-        - Imported short name: `from lib_a import Pair` then `Pair[int]`.
-        - Dotted qualified: `lib_a.Pair[int]` (resolved is the
-          (source_module, original_name) tuple).
-
-        Returns None if the name isn't a registered alias anywhere; the
-        caller then continues with the record / unknown-name fallback.
-        """
-        parser = self._parser
-        # Cross-module: the source module's ModuleInfo holds the
-        # original-named alias, for both short-name imports
-        # (`resolved == (source_module, original_name)`) and dotted
-        # qualification; a local alias of the same short name is not it.
-        if resolved is not None:
-            source_module, original_name = resolved
-            mod_info = parser.registry.modules.get(source_module)
-            if mod_info is not None and mod_info.type_aliases:
-                return mod_info.type_aliases.get(original_name)
-            return None
-        if name in self._hidden_aliases:
-            return None
-        return parser.registry.get_type_alias_info(name)
-
-    def _resolve_generic_alias_use(
-        self, ref: 'TpyTypeRef', use_name: str, alias_info: 'TypeAliasInfo',
-        type_param_scope: 'dict[str, TypeParamKind] | None',
-        resolved: 'tuple[str, str] | None',
-    ) -> TpyType:
-        """Expand a use of a generic type alias at the use site.
-
-        Two outcomes:
-        - Non-recursive aliases (`type Pair[T] = tuple[T, T]`): build
-          `{T_i: arg_i}` and apply structural substitution to the body.
-          The alias name disappears from the type tree downstream.
-        - Recursive aliases (`type Tree[T] = T | list[Tree[T]]`): emit an
-          `AliasRef(name, args)` placeholder (parse-resolve runs against a
-          separate registry and cannot mint the semantic
-          `RecursiveAliasInstanceType`). Sema's finalize pass converts it
-          using the sema-registry alias_info. See
-          docs/GENERIC_RECURSIVE_ALIASES_DESIGN.md.
-
-        `use_name` is the use-site spelling (`"T2"`, `"Tree"`, or dotted
-        `"treelib.Tree"`); `resolved` is the `(source_module, original_name)`
-        of a cross-module reference (None for a local alias). The emitted
-        `AliasRef` carries the *local* short spelling -- the key that
-        `imported_type_alias_info` / `native_cpp_names` are registered under in
-        sema -- so an aliased import (`from m import Tree as T2`) resolves under
-        `T2`, not the original `Tree`."""
-        local_name = use_name.rsplit(".", 1)[-1] if "." in use_name else use_name
-        expected = len(alias_info.type_params)
-        actual = len(ref.args)
-        if actual != expected:
-            raise ResolutionFailure(
-                f"Type alias '{local_name}' takes {expected} type "
-                f"argument{'s' if expected != 1 else ''}, got {actual}",
-                loc=ref.loc,
-            )
-        # Resolve each type arg.  int args (Array's N slot) shouldn't
-        # appear here -- v1 aliases reject int-kind type params at parse
-        # time -- but pass them through unchanged for forward compatibility.
-        resolved_args: list[TpyType | int] = []
-        for arg in ref.args:
-            if isinstance(arg, int):
-                resolved_args.append(arg)
-            else:
-                resolved_args.append(
-                    self.resolve(arg, type_param_scope, is_type_arg=True)
-                )
-        if alias_info.is_recursive:
-            # A qualified reference (`treelib.Tree[int]`) stamps the *defining*
-            # module so sema's finalize resolves it against that module's alias
-            # table directly -- collision-proof when the current module also has
-            # a local/imported alias of the same short name. Bare references
-            # (local, `from m import Tree`, `... as T2`) keep the current module
-            # and resolve through `imported_type_alias_info` / the local
-            # registry, both keyed by `local_name`.
-            defining_module = (
-                resolved[0] if ("." in use_name and resolved is not None)
-                else self._parser._public_module()
-            )
-            return AliasRef(
-                local_name, module=defining_module,
-                args=tuple(resolved_args),
-            )
-        subst: dict[str, TpyType] = {}
-        for tp_name, arg in zip(alias_info.type_params, resolved_args):
-            if isinstance(arg, TpyType):
-                subst[tp_name] = arg
-        return substitute_type_params_structural(alias_info.body, subst)
-
-    # ------------------------------------------------------------------
-    # Helpers
-    # ------------------------------------------------------------------
 
     def _upgrade_from_type_def(
         self, registered: TpyType, resolved: tuple[str, str],
@@ -994,12 +862,19 @@ class TypeResolver:
         Either `node` or `loc` may be passed for error reporting.
         """
         parser = self._parser
-        # Self-reference in a recursive type alias (e.g. list[JsonValue] inside
-        # the definition of JsonValue). Return an AliasRef placeholder that
-        # survives inside container types and is detected by an
-        # `isinstance(typ, AliasRef)` check rather than a name-set lookup.
-        if self._pending_alias is not None and name == self._pending_alias:
-            return AliasRef(name, module=parser._public_module())
+        self._refuse_star_reexported_alias(
+            spelled or name, loc if loc is not None or node is None
+            else SourceLocation(node.lineno, node.col_offset))
+        decl = self._bound_alias(name, resolved, spelled)
+        if decl is not None:
+            if decl.type_params:
+                from ..diagnostics import SemanticError
+                raise SemanticError(
+                    f"Generic type alias '{name}' requires type arguments: "
+                    f"{name}[{', '.join(decl.type_params)}]",
+                    loc=loc,
+                )
+            return self._alias_use(decl, (), loc)
         # Resolve short nested type names: Kind -> Message.Kind
         if name in parser._nested_type_scope:
             dotted = parser._nested_type_scope[name]
@@ -1029,19 +904,6 @@ class TypeResolver:
             )
         elif (enum_type := parser.registry.get_enum(name)) is not None:
             return enum_type
-        elif (alias_info := self._visible_alias(name, resolved, spelled)) is not None:
-            if alias_info.type_params:
-                # Bare reference to a generic alias -- mirror the protocol
-                # arm above: require type arguments at the use site rather
-                # than letting the body's TypeParamRefs leak into the
-                # annotation.  See docs/GENERIC_RECURSIVE_ALIASES_DESIGN.md.
-                from ..diagnostics import SemanticError
-                raise SemanticError(
-                    f"Generic type alias '{name}' requires type arguments: "
-                    f"{name}[{', '.join(alias_info.type_params)}]",
-                    loc=loc,
-                )
-            return alias_info.body
         else:
             parser._raise_unresolved_import_error(name, node, loc=loc)
         if (resolved or parser.registry.is_known_type(name)
@@ -1065,48 +927,126 @@ class TypeResolver:
             return NominalType(name)
         return None
 
-    def _visible_alias(
+    def _refuse_star_reexported_alias(self, spelled: str,
+                                      loc: SourceLocation | None) -> None:
+        """Refuse a use of a generic recursive alias a star import took
+        from a module that only re-exports it
+        (BUGS.md#alias-reexport-not-found)."""
+        lookup = getattr(self._module_tables, "star_refused_alias", None)
+        if lookup is None or "." in spelled or lookup(self._current_module, spelled) is None:
+            return
+        raise ResolutionFailure(
+            f"generic recursive type alias '{spelled}' is not supported through a "
+            f"star re-export yet: import it from the module that declares it",
+            loc=loc)
+
+    def bound_alias_of(self, spelled: str) -> TypeAliasInfo | None:
+        """The alias declaration the spelling `spelled` (`Tree`, `q.Tree`)
+        binds in this module, or None."""
+        if "." in spelled:
+            member = self._module_member(spelled)
+            return self._bound_alias(member[1], member, spelled) if member else None
+        return self._bound_alias(spelled, self._parser._resolve_type_name(spelled), spelled)
+
+    def _bound_alias(
         self, name: str, resolved: tuple[str, str] | None,
         spelled: str | None = None,
     ) -> TypeAliasInfo | None:
-        """The alias `name` denotes here. The registry's alias table is keyed
-        by short name, so an alias this module declares must not answer for
-        a name spelled through another module under a different name
-        (`Item as Foreign`, `m.Item`): the import's module is authoritative,
-        as for an enum or a record. An alias `hiding_aliases` hides is not
-        declared yet."""
-        if name in self._hidden_aliases:
+        """The alias declaration `name` binds here, or None. A bare name
+        with no import binds this module's own alias; an import or a
+        dotted path binds the alias its source module declares
+        (`Compiler.own_alias_decl`), never one the source itself imports
+        (BUGS.md#alias-reexport-not-found)."""
+        own_alias_decl = getattr(self._module_tables, "own_alias_decl", None)
+        if own_alias_decl is None:
             return None
-        if (resolved is not None and resolved[0] != self._current_module
-                and spelled is not None and spelled != resolved[1]
-                and name in self.local_alias_names):
-            return None
-        return self._parser.registry.get_type_alias_info(name)
+        if resolved is None:
+            if name in self._hidden_aliases or name not in self.local_alias_names:
+                return None
+            return own_alias_decl(self._current_module, name)
+        if (resolved[0] == self._current_module
+                or resolved[0] == self._parser._public_module()):
+            if resolved[1] in self._hidden_aliases:
+                return None
+        return own_alias_decl(resolved[0], resolved[1])
+
+    def _defining_module(self) -> str | None:
+        """This module's name as its alias declarations carry it."""
+        public = self._parser._public_module()
+        return public if public == "__main__" else self._current_module
+
+    def _owns(self, decl: TypeAliasInfo) -> bool:
+        """`decl` is this module's own declaration (an unpublished one,
+        outside the alias step, counts as this module's)."""
+        if not is_published(decl, TypeAliasInfo.decl_module):
+            return True
+        return self._is_own_decl(decl)
+
+    def _is_own_decl(self, decl: TypeAliasInfo) -> bool:
+        return decl.decl_module == self._defining_module()
+
+    def _generic_alias_ref_use(self, ref: TpyTypeRef, name: str, decl: TypeAliasInfo,
+                               type_param_scope: 'dict[str, TypeParamKind] | None'
+                               ) -> TpyType:
+        local = name.rsplit(".", 1)[-1]
+        expected = len(decl.type_params)
+        if len(ref.args) != expected and decl.body is PENDING_ALIAS_BODY:
+            raise ResolutionFailure(
+                f"Recursive alias '{local}' self-reference takes "
+                f"{expected} type argument{'s' if expected != 1 else ''}, "
+                f"got {len(ref.args)}", loc=ref.loc)
+        if len(ref.args) != expected:
+            if not decl.type_params:
+                raise ResolutionFailure(
+                    f"Type alias '{local}' is not generic, but type "
+                    f"arguments were provided", loc=ref.loc)
+            raise ResolutionFailure(
+                f"Type alias '{local}' takes {expected} type "
+                f"argument{'s' if expected != 1 else ''}, got {len(ref.args)}",
+                loc=ref.loc,
+            )
+        args = tuple(
+            a if isinstance(a, int)
+            else self.resolve(a, type_param_scope, is_type_arg=True)
+            for a in ref.args)
+        return self._alias_use(decl, args, ref.loc, spelled=local)
+
+    def _union_of(self, members: 'list[TpyType]') -> TpyType:
+        """The union of resolved `members` (qualifiers already lifted off):
+        `X | None` over another module's alias X read by name is
+        `alias_optional`'s; every other union is `make_union`'s."""
+        non_none = [t for t in members if not isinstance(t, VoidType)]
+        if len(non_none) == 1 and len(non_none) < len(members):
+            optional = alias_optional(non_none[0], self._defining_module())
+            if optional is not None:
+                return optional
+        return make_union(*members)
+
+    def _alias_use(self, decl: TypeAliasInfo, args: tuple,
+                   loc: 'SourceLocation | None',
+                   spelled: str | None = None) -> TpyType:
+        """A use of `decl` with `args`: a reference carrying the declaration
+        while its body is pending or the alias is a generic recursive one;
+        else its body, substituted."""
+        if decl.body is PENDING_ALIAS_BODY or (decl.is_recursive and decl.type_params):
+            return AliasRef(decl.decl_name, module=decl.decl_module, args=args, decl=decl,
+                            spelled=spelled)
+        if not decl.type_params:
+            return _pending_body(decl, decl.body, self._owns(decl))
+        subst = {tp: a for tp, a in zip(decl.type_params, args)
+                 if isinstance(a, TpyType)}
+        return substitute_type_params_structural(decl.body, subst)
 
     def _imported_type(
         self, name: str, resolved: tuple[str, str],
         *, loc: SourceLocation | None,
     ) -> TpyType | None:
-        """The `type` alias, protocol or enum `resolved`'s module binds
-        `name` to, or None (a class, a recursive alias, or a name that
-        module's tables do not hold yet), which the caller mints from
-        `resolved` alone."""
+        """The protocol or enum `resolved`'s module binds `name` to, or None
+        (a class, or a name that module's tables do not hold yet), which the
+        caller mints from `resolved` alone. An alias is the caller's
+        (`_bound_alias`)."""
         module, original = resolved
         info = self._parser.registry.get_module(module)
-        # A recursive alias is expanded by sema through the import's own
-        # table (`_resolve_imported_aliases`), not from its body here.
-        if (info is not None and original in info.type_aliases
-                and original not in info.recursive_union_names
-                and not info.type_aliases[original].is_recursive):
-            alias_info = info.type_aliases[original]
-            if alias_info.type_params:
-                from ..diagnostics import SemanticError
-                raise SemanticError(
-                    f"Generic type alias '{name}' requires type arguments: "
-                    f"{name}[{', '.join(alias_info.type_params)}]",
-                    loc=loc,
-                )
-            return alias_info.body
         if (user_protocol := self._named_protocol(name, resolved)) is not None:
             if user_protocol.type_params:
                 from ..diagnostics import SemanticError
@@ -1455,6 +1395,19 @@ class TypeResolver:
             self._hidden_aliases = prev
 
     @contextmanager
+    def deferring_markers(
+            self, out: list[tuple[TpyType, str, SourceLocation | None]]
+    ) -> Iterator[None]:
+        """Resolve with every Send / Sync assertion taken as holding and
+        appended to `out`, for the caller to ask once the records it can
+        reach are solved: the type is then the one it has once they hold."""
+        prev, self._deferred_markers = self._deferred_markers, out
+        try:
+            yield
+        finally:
+            self._deferred_markers = prev
+
+    @contextmanager
     def evaluated(self, kind: EvalKind) -> Iterator[None]:
         """Resolve the refs of a position CPython evaluates as `kind`."""
         prev, self._eval_kind = self._eval_kind, kind
@@ -1611,3 +1564,17 @@ class TypeResolver:
                 type_args.append(
                     self.resolve(arg, type_param_scope, is_type_arg=True))
         return tuple(type_args)
+
+
+def _pending_body(decl: TypeAliasInfo, body: TpyType, own: bool) -> TpyType:
+    """`decl`'s union body as read by name: marked with the declaration it
+    denotes (`UnionType.denotes`). A rename keeps what it renames, except
+    another module's alias of a wrapper that holds None: there `| None`
+    adds nothing, and the union is that wrapper, the body the alias
+    expands to."""
+    if not isinstance(body, UnionType):
+        return body
+    if body.denotes is None or (not own and body.denotes is not decl
+                                and body.has_none_member()):
+        return dc_replace(body, denotes=decl)
+    return body

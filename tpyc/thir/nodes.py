@@ -37,7 +37,9 @@ from ..typesys import (
     certified_primitive_comparison, certified_primitive_conversion, certified_primitive_op,
     certified_primitive_promotion, certified_primitive_subscript, is_inert_leaf, is_owned_leaf,
     return_representation, unwrap_own, unwrap_readonly, unwrap_ref_type, view_family_of,
-    is_void_like_type,
+    is_void_like_type, alternative_can_hold_none,
+    is_recursive_alias_value,
+    union_holds_nested_none,
 )
 from .scalar_leaves import view_compatible
 from .source import BindingRepr, SelectResult, Source, TraitAbi
@@ -1018,6 +1020,23 @@ class THIRIsNone(THIRExpr):
     union_monostate: bool = False
     union_wrapper: bool = False
     trait_repr: bool = False
+
+    @property
+    def tests_held_none(self) -> bool:
+        """The operand is an optional of a recursive alias's wrapper whose
+        union holds None: a held None is None too (`::tpy::opt_has_value`)."""
+        outer = unwrap_qualifiers(self.operand.result_type)
+        if not isinstance(outer, OptionalType):
+            return False
+        inner = unwrap_qualifiers(outer.inner)
+        return is_recursive_alias_value(inner) and alternative_can_hold_none(inner)
+
+    @property
+    def nested_none(self) -> bool:
+        """A union (or wrapper) operand whose alternative can itself be None
+        (`union_holds_nested_none`): the test reads the value through
+        `::tpy::value_is_none`, not only the monostate index."""
+        return union_holds_nested_none(self.operand.result_type)
 
 
 @dataclass(frozen=True)

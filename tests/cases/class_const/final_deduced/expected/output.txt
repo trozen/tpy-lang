@@ -11,9 +11,9 @@ generic: 7
 field default: 10
 scope: 5 3
 dataclass: 3 1 2 9
-alias: 4 s 9 5 word
-alias bare: 6 2.5
-alias qualified: 11 12 13 15 late 1.5 0.5
+alias: 4 s 9 5
+alias bare: 6
+alias qualified: 11 12 13 15
 holes: 1 5000000000 2 6000000000
 underscore: 4 3
 reads import shadow: 4 4
@@ -28,4 +28,3 @@ builtin head: 2.0
 nested def: 2.0 1
 walrus after: 4.0
 assert message walrus: 3.75
-import after: 3

@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from enum import Enum, auto
 from dataclasses import dataclass, field, replace as dc_replace, fields as _dc_fields
 from collections.abc import Iterable, Iterator, Mapping
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Callable
 
 
 def _adopt_skeleton(skeleton, full):
@@ -5325,6 +5325,13 @@ class TypeRegistrar:
         self._default_sites.append(site)
         if self._drained_peers is not None:
             self.resolve_defaults(self._drained_peers)
+
+    def map_queued_default_slots(self, fix: Callable[[TpyType], TpyType]) -> None:
+        """Rewrite the slot types of the defaults still queued -- an import
+        cycle's, judged at its close -- as their declarations' types were."""
+        for site in self._default_sites:
+            site.slots = [(name, fix(typ) if typ is not None else None, default)
+                          for name, typ, default in site.slots]
 
     def resolve_defaults(self,
                          cycle_peers: frozenset[str] = frozenset(),

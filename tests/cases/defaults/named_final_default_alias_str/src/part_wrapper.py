@@ -43,12 +43,10 @@ def g[T](a: T, x: S = DEFAULT_GREETING) -> str:
 type Tree[T] = T | list[Tree[T]]
 
 
-# `isinstance` on the generic alias renders false
+# Prints the wrapper's payload: `isinstance` on the generic alias is refused
 # (BUGS.md#isinstance-generic-recursive-alias-false).
-def leaf_count(t: Tree[int32]) -> int32:
-    if isinstance(t, list):
-        return len(t)
-    return 1
+def leaf_count(t: Tree[int32]) -> str:
+    return str(t)
 
 
 class Inner:

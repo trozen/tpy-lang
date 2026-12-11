@@ -24,14 +24,12 @@ int32_t y{};
 //     print("nested def:", NESTED, local_conv())
 //     print("walrus after:", WALRUS)
 //     print("assert message walrus:", ASSERTED)
-//     print("import after:", KX)
 void main() {
     std::cout << "rebound ctor:" << " " << K << " " << int32 << "\n" << ::tpy::check_signals;
     std::cout << "builtin head:" << " " << ::tpy::print_float(F) << "\n" << ::tpy::check_signals;
     std::cout << "nested def:" << " " << ::tpy::print_float(NESTED) << " " << ::tpyapp::part_rebound_ctor::local_conv() << "\n" << ::tpy::check_signals;
     std::cout << "walrus after:" << " " << ::tpy::print_float(WALRUS) << "\n" << ::tpy::check_signals;
     std::cout << "assert message walrus:" << " " << ::tpy::print_float(ASSERTED) << "\n" << ::tpy::check_signals;
-    std::cout << "import after:" << " " << KX << "\n" << ::tpy::check_signals;
 }
 
 // int32 = 7  # tpyc: warning(/shadows the tpy type 'int32'/)
@@ -42,14 +40,14 @@ void main() {
 //
 // y = (conv := 7)
 //
-// from part_consts import STEP as XS
-//
 // if True:
 //     BX: Final[int] = 1
 //     # A block Final reading an earlier Final of the same block; the block
 //     # Final's value is not readable yet (BUGS.md#block-final-value-dropped),
 //     # so compiling is the check.
 //     BK: Final[int] = BX + 1  # tpyc: ok
+//
+// from part_consts import STEP as PX
 //
 // if True:
 //     PX: Final[int] = 1

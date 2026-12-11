@@ -1,0 +1,2 @@
+b.py:4: warning: CPython copies the 'C' that 'a' holds here ('seed.C'), as 'a' is still being imported -- main.py imports 'a', and 'a' imports 'b' (a.py:3); TPy reads 'a''s later class 'C' (a.py:6). Declare 'C' once in 'a'.
+b.py:4: error: 'from a import C' (line 4) rebinds 'C', which line 1 binds to an import of 'seed.C'; rebinding a module-level name by a later import is not supported yet

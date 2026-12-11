@@ -7,9 +7,9 @@ Main orchestrator that wires all components together.
 from __future__ import annotations
 from dataclasses import replace as dc_replace
 from contextlib import AbstractContextManager, nullcontext
-from typing import Callable, Iterator, Optional, Sequence
+from typing import Any, Callable, Iterator, Optional, Sequence
 
-from ..typesys import contains_hole, make_iterator, readonly_reason, resolve_int_literals
+from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals
 from ..typesys import (
     make_readonly,
     TpyType, TypeRegistry, NominalType, AliasRef, UnionType, FinalType, ClassVarType, STR, VoidType, VOID,
@@ -20,10 +20,9 @@ from ..typesys import (
     make_ref, unwrap_ref_type, RefType, TypeParamKind, TypeParamRef, TupleType,
     ReadonlyType, generic_opt_trait_type, open_type_param,
     param_has_mutable_borrow_surface,
-    TypeAliasInfo, substitute_inner_types,
+    TypeAliasInfo,
     is_void_like_type,
     span_as_const, varargs_is_readonly, varargs_as_const,
-    _contains_self_reference,
     contains_type_param, contains_type_kind_param,
     BaseInitDuty,
     PendingListType, PendingDictType, PendingSetType, PendingViewType,
@@ -36,7 +35,7 @@ from ..module_names import public_module_name
 from ..namespace import (BindingKind, Blocked, ConstantDecl, ConstantKind,
                          Namespace, NameBinding)
 from ..parse import TpyModule, TpyRecord, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, is_super_del_call, is_base_init_call, is_init_trivia, init_leading_run_end, ParseError
-from ..parse.nodes import RecordLinkage, value_capture_lambdas
+from ..parse.nodes import ImportRecord, RecordLinkage, value_capture_lambdas
 from .registration import (
     receiver_self_type, _vararg_span_type, skipped_base_ctor_error,
     skipped_base_init_warning, skipped_base_inits, publish_written_type,
@@ -492,6 +491,17 @@ def _body_name_binding(name: str, head: 'DefaultScopeName') -> NameBinding:
     return NameBinding(kind=BindingKind.VARIABLE, name=name,
                        class_body=head.body)
 
+def _alias_definer(decl: TypeAliasInfo, source: str) -> str:
+    """The module an imported alias's cell names as its definer: the
+    declaration's own module by its file name (`source` when the
+    declaration is unpublished)."""
+    if not is_published(decl, TypeAliasInfo.decl_module):
+        return source
+    compiler = get_current_compiler()
+    declarer = compiler.compiled_module(decl.decl_module) if compiler is not None else None
+    return declarer.name if declarer is not None else decl.decl_module
+
+
 class SemanticAnalyzer:
     """Semantic analyzer for TurboPython."""
 
@@ -855,14 +865,21 @@ class SemanticAnalyzer:
         if module.tpy_star_import:
             self.registrar.register_tpy_star_import()
             self._register_all_tpy_type_aliases()
+        # The pairs a named from-import statement binds: beside a star
+        # import of the same module they are still named imports.
+        named_pairs = {(st.node.from_module, pair) for st in module.run_statements
+                       if isinstance(st.node, ImportRecord) and not st.node.star
+                       for pair in st.node.names}
         for import_module_name, names in self.ctx.imports.items():
             if isinstance(names, set):
                 if module.tpy_star_import and import_module_name == "tpy":
                     continue  # already fully registered above
                 # "from X import Y" or "from X import Y as Z"
                 # Stored as (original_name, local_name) tuples to support aliases
-                is_star = import_module_name in module.star_imports
+                star_module = import_module_name in module.star_imports
                 for original_name, local_name in names:
+                    is_star = star_module and (
+                        import_module_name, (original_name, local_name)) not in named_pairs
                     is_user_module = import_module_name in module.user_module_imports
                     # Generic IMPORTED_NAME goes in first so the
                     # kind-specific binding installed by
@@ -883,14 +900,15 @@ class SemanticAnalyzer:
                             # re-imports it from tpy). `_bind_star_reexport`
                             # rewrites `imported_names` and the namespace
                             # binding to point at the actual definer.
-                            self._bind_star_reexport(original_name, local_name)
+                            self._bind_star_reexport(
+                                import_module_name, original_name, local_name)
                         continue
 
                     if is_user_module:
                         self._register_user_module_import(import_module_name, original_name, local_name)
                     # Register tpy type aliases from .py stubs (no-op for non-alias names)
                     elif import_module_name == "tpy":
-                        self._register_tpy_type_alias(original_name, local_name)
+                        self._bind_imported_alias(import_module_name, original_name, local_name)
                         # Re-exported module-level variables from tpy/__init__.py
                         # need explicit promotion to VARIABLE bindings (the implicit
                         # path otherwise leaves them as IMPORTED_NAME, which use
@@ -902,10 +920,6 @@ class SemanticAnalyzer:
                 # "import X" for special modules (tpy, typing, etc.)
                 alias = module.module_aliases.get(import_module_name)
                 self.ctx.global_ns.bind_module(import_module_name, alias)
-                # Register tpy type aliases for qualified annotation resolution
-                # (e.g. import tpy; x: tpy.float64)
-                if import_module_name == "tpy":
-                    self._register_all_tpy_type_aliases()
 
         # Bind modules for bare `import X` statements (user modules)
         for mod_name in module.bare_module_imports:
@@ -968,13 +982,6 @@ class SemanticAnalyzer:
         # base-resolution errors from the resolve phase fire first.
         self._validate_record_method_linkage(module)
         # Resolve imported type aliases in AST type annotations.
-        # The parser creates NominalType("Shape") for imported aliases since it
-        # doesn't know about cross-module aliases at parse time. Substitute them
-        # with the resolved types before registration/analysis. Outside the
-        # trait window: an imported alias names solved types only, and the
-        # marker it is expanded under is canonicalized again.
-        if self.ctx.registry.imported_type_alias_info:
-            self._resolve_imported_aliases(module)
         with self.ctx.deferring_trait_checks():
             self._register_module_shapes(module)
             # The `types` seal: every field and base type is final, so the
@@ -1143,7 +1150,7 @@ class SemanticAnalyzer:
         # An alias body is a written type: formed (`check_type_args`) before
         # the union wrappers, the registry and `isinstance` key on it.
         for name, (typ, loc, type_params, kinds) in list(module.type_aliases.items()):
-            formed = self.type_ops.check_type_args(typ, loc, bounds=False)
+            formed = keep_anchor(typ, self.type_ops.check_type_args(typ, loc, bounds=False))
             if formed is not typ:
                 module.type_aliases[name] = (formed, loc, type_params, kinds)
         self._register_union_wrappers(module)
@@ -1159,20 +1166,19 @@ class SemanticAnalyzer:
         compiler = get_current_compiler()
         display_names = compiler.union_display_names if compiler is not None else None
         for name, entry in module.type_aliases.items():
-            typ, loc, type_params, type_param_kinds = entry
+            typ, loc = entry[0], entry[1]
             is_recursive = name in module.recursive_union_names
             self._validate_type_alias_members(name, typ, loc)
-            info = TypeAliasInfo(
-                body=typ,
-                type_params=list(type_params),
-                type_param_kinds=list(type_param_kinds),
-                loc=loc,
-                is_recursive=is_recursive,
-            )
-            self.ctx.registry.register_type_alias(name, typ, info=info)
+            # The declaration the alias step published (a module's aliases
+            # resolve only in a compilation, `resolve_refs`): filled in
+            # place, so every holder of it reads the same object.
+            info = compiler.own_alias_decl(self.ctx.module_name, name)
+            assert info is not None, f"alias '{name}' was not published"
+            info.body = typ
+            info.is_recursive = is_recursive
             install_binding(
                 self.ctx.module_attributes, name,
-                SymbolKind.TYPE_ALIAS, typ,
+                SymbolKind.TYPE_ALIAS, info,
             )
             # Register the defining-module's canonical short name for
             # `UnionType.__str__` so diagnostics print "Shape" instead
@@ -1182,7 +1188,7 @@ class SemanticAnalyzer:
             # their display name is only meaningful parameterized
             # (`Either[int32]`), and keying on the unsubstituted members
             # would mislabel an unrelated concrete union of the same shape.
-            if (display_names is not None and not type_params
+            if (display_names is not None and not info.type_params
                     and isinstance(typ, UnionType)):
                 display_names.setdefault(typ.members, name)
         # Convert the parser's AliasRef placeholders for generic recursive
@@ -3081,7 +3087,7 @@ class SemanticAnalyzer:
                     raise SemanticError(
                         f"alias '{alias_name}' participates in a type "
                         f"cycle{through}; mutual recursion across generic "
-                        f"aliases is not supported in v1",
+                        f"aliases is not supported",
                         alias_locs.get(alias_name),
                     )
                 module.recursive_union_names.add(alias_name)
@@ -3171,7 +3177,7 @@ class SemanticAnalyzer:
         """
         # Build reverse map: frozenset(alias non-None members) -> (alias name, alias_has_none)
         alias_by_members: dict[frozenset, tuple[str, bool]] = {}
-        for name in module.recursive_union_names:
+        for name in sorted(module.recursive_union_names):
             entry = module.type_aliases.get(name)
             if entry is not None:
                 # Generic recursive aliases have parameterized use sites
@@ -3189,10 +3195,11 @@ class SemanticAnalyzer:
                         m for m in typ.members
                         if not is_void_like_type(m)
                     )
-                    alias_by_members[non_none] = (name, alias_has_none)
+                    alias_by_members.setdefault(non_none, (name, alias_has_none))
 
         if not alias_by_members:
             return
+        compiler = get_current_compiler()
 
         def _fix(typ: TpyType) -> TpyType:
             if not isinstance(typ, UnionType):
@@ -3200,13 +3207,26 @@ class SemanticAnalyzer:
             non_none = [m for m in typ.members if not is_void_like_type(m)]
             if len(non_none) == len(typ.members):
                 return typ.map_inner_types(lambda t: _fix(t))
+            # A keyed wrapper body holding None is its alias itself; the
+            # member-set view could name another alias with equal members.
+            if typ.wrapper_key is not None:
+                return typ
             entry = alias_by_members.get(frozenset(non_none))
+            own = typ.none_of
+            if (own is not None and compiler is not None
+                    and own[1] in module.recursive_union_names):
+                d = compiler.own_alias_decl(*own)
+                if d is not None and d.decl_module == self.ctx.module_name:
+                    return OptionalType(AliasRef(d.decl_name, module=d.decl_module, decl=d))
             if entry is None:
                 return typ.map_inner_types(lambda t: _fix(t))
             alias_name, alias_has_none = entry
             if alias_has_none:
                 return typ
-            return OptionalType(AliasRef(alias_name, module=self.ctx.module_name))
+            own_decl = (compiler.own_alias_decl(self.ctx.module_name, alias_name)
+                        if compiler is not None else None)
+            return OptionalType(AliasRef(alias_name, module=self.ctx.module_name,
+                                         decl=own_decl))
 
         def _fix_func(func: TpyFunction) -> None:
             for i, (pname, typ) in enumerate(func.params):
@@ -3260,78 +3280,11 @@ class SemanticAnalyzer:
                         loc,
                     )
 
-    @staticmethod
-    def _resolve_alias(typ: TpyType, aliases: dict[str, TpyType],
-                        _seen: frozenset[str] = frozenset(),
-                        _skip: frozenset[str] = frozenset()) -> TpyType:
-        """Recursively substitute alias NominalTypes with their resolved types.
-
-        Uses _seen to prevent infinite recursion on self-referencing aliases.
-        _skip contains recursive union alias names that must not be expanded
-        (their NominalType placeholders are structural).
-        """
-        # Alias placeholders are bare parser NominalTypes (no _module_qname,
-        # no TypeDef entry). Exclude protocols and anything already resolved.
-        if (isinstance(typ, NominalType) and not typ.is_protocol
-                and not typ._module_qname):
-            if typ.name in _seen or typ.name in _skip:
-                return typ
-            resolved = aliases.get(typ.name)
-            if resolved is not None:
-                new_seen = _seen | {typ.name}
-                return substitute_inner_types(
-                    resolved,
-                    lambda t: SemanticAnalyzer._resolve_alias(t, aliases, new_seen, _skip))
-        return substitute_inner_types(
-            typ, lambda t: SemanticAnalyzer._resolve_alias(t, aliases, _seen, _skip))
-
-    def _alias_pool(self) -> dict[str, TpyType]:
-        """The aliases `_resolve_alias` expands, by name."""
-        # Generic aliases stay out: their bodies contain unbound
-        # TypeParamRefs that would leak into annotations if `_resolve_alias`
-        # rewrote a bare NominalType(name) placeholder. Their use sites go
-        # through the parse-resolution path (`_resolve_generic_alias_use`),
-        # which substitutes the supplied type args.
-        return {
-            n: info.body
-            for n, info in self.ctx.registry.type_aliases.items()
-            if not info.type_params
-        }
-
-    def _resolve_imported_aliases(self, module: TpyModule) -> None:
-        """Substitute imported alias NominalTypes in module AST type annotations."""
-        aliases = self._alias_pool()
-        skip = frozenset(module.recursive_union_names)
-        for func in module.functions:
-            self._resolve_func_aliases(func, aliases, skip)
-        for record in module.all_records():
-            for f in record.fields:
-                f.type = self._resolve_alias(f.type, aliases, _skip=skip)
-            for method in record.methods:
-                self._resolve_func_aliases(method, aliases, skip)
-        for stmt in module.top_level_stmts:
-            if isinstance(stmt, TpyVarDecl) and stmt.type is not None:
-                stmt.type = self._resolve_alias(stmt.type, aliases, _skip=skip)
-
     def _finalize_written_type(self, typ: TpyType) -> TpyType:
         """`typ`, resolved from a written annotation after the module's
-        annotations were finalized, finalized as they were: an imported
-        alias expanded (`_resolve_imported_aliases`), a generic recursive
-        alias minted (`_finalize_alias_refs`)."""
-        typ = self._resolve_alias(
-            typ, self._alias_pool(), _skip=frozenset(self._module.recursive_union_names))
+        annotations were finalized, finalized as they were: a generic
+        recursive alias minted (`_finalize_alias_refs`)."""
         return self._finalize_alias_refs(typ)
-
-    @staticmethod
-    def _resolve_func_aliases(func: TpyFunction, aliases: dict[str, TpyType],
-                               skip: frozenset[str] = frozenset()) -> None:
-        """Resolve alias types in a function's signature."""
-        if func.return_type is not None:
-            func.return_type = SemanticAnalyzer._resolve_alias(func.return_type, aliases, _skip=skip)
-        for i, (name, typ) in enumerate(func.params):
-            resolved = SemanticAnalyzer._resolve_alias(typ, aliases, _skip=skip)
-            if resolved is not typ:
-                func.params[i] = (name, resolved)
 
     def _alias_lookup_for_finalize(
         self, name: str, defining_module: 'str | None' = None,
@@ -3355,24 +3308,17 @@ class SemanticAnalyzer:
         a local entry, so a local-first lookup would mis-stamp the importer's
         module name onto the qname (diverging from the defining module's body,
         which the importer inherits via the shared alias_info)."""
+        decl = None
         if defining_module is not None and defining_module != self.ctx.module_name:
-            mi = self.ctx.registry.modules.get(defining_module)
-            qinfo = mi.type_aliases.get(name) if mi is not None else None
-            if qinfo is not None:
-                return qinfo, f"{defining_module}.{name}", name
-        imp = self.ctx.registry.imported_type_alias_info.get(name)
-        if imp is not None:
-            decl_mod, orig = imp
-            mod_info = self.ctx.registry.modules.get(decl_mod)
-            iinfo = mod_info.type_aliases.get(orig) if mod_info is not None else None
-            if iinfo is None:
-                iinfo = self.ctx.registry.get_type_alias_info(name)
-            if iinfo is not None:
-                return iinfo, f"{decl_mod}.{orig}", orig
-        info = self.ctx.registry.get_type_alias_info(name)
-        if info is not None:
-            return info, f"{self.ctx.module_name}.{name}", name
-        return None
+            compiler = get_current_compiler()
+            decl = compiler.own_alias_decl(defining_module, name) if compiler is not None else None
+        if decl is None:
+            decl = self.ctx.bound_alias(name)
+        if decl is None:
+            return None
+        if is_published(decl, TypeAliasInfo.decl_module):
+            return decl, f"{decl.decl_module}.{decl.decl_name}", decl.decl_name
+        return decl, f"{self.ctx.module_name}.{name}", name
 
     def _finalize_alias_refs(self, typ: TpyType,
                              loc: 'SourceLocation | None' = None) -> TpyType:
@@ -3384,7 +3330,10 @@ class SemanticAnalyzer:
         Non-generic recursive aliases keep their bare `AliasRef` self-ref
         (their use sites stay UnionType + union_wrapper_index)."""
         if isinstance(typ, AliasRef):
-            looked = self._alias_lookup_for_finalize(typ.name, typ.module)
+            looked = (
+                (typ.decl, f"{typ.decl.decl_module}.{typ.decl.decl_name}", typ.decl.decl_name)
+                if typ.decl is not None and is_published(typ.decl, TypeAliasInfo.decl_module)
+                else self._alias_lookup_for_finalize(typ.name, typ.module))
             if (looked is not None and looked[0].type_params
                     and looked[0].is_recursive):
                 info, qname, _short = looked
@@ -3392,21 +3341,33 @@ class SemanticAnalyzer:
                     self._finalize_alias_refs(a) if isinstance(a, TpyType) else a
                     for a in typ.args
                 )
-                # Identity AND the C++ render key are the qname: codegen keys
-                # `recursive_alias_cpp_names` by qname, so a same-module alias
+                # Identity AND the C++ render key are the qname: codegen
+                # qualifies another module's alias from it, so a same-module alias
                 # and an imported same-short-named one never collide on
                 # rendering. `typ.name` is carried only as the local display
                 # short (`_short()` / `__str__` / same-module bare fallback).
-                minted = RecursiveAliasInstanceType(qname, new_args, typ.name,
-                                                    info)
+                minted = RecursiveAliasInstanceType(qname, new_args,
+                                                    typ.spelled or typ.name, info)
                 if loc is not None:
                     # Forming a class answers its copy obligations, which
                     # read record traits: after the `types` seal.
                     self.ctx.after_types(
                         lambda: self.type_ops.note_class_formations(minted, loc))
                 return minted
-        return typ.map_inner_types(
-            lambda t: self._finalize_alias_refs(t, loc))
+        return keep_anchor(typ, typ.map_inner_types(
+            lambda t: self._finalize_alias_refs(t, loc)))
+
+    def _reachable_alias_decls(self, module: TpyModule, compiler: Any
+                               ) -> 'Iterator[TypeAliasInfo]':
+        """The alias declarations a use site in `module` can name: those
+        its own cells bind and those the modules it imports declare
+        (`m.Tree`)."""
+        for cell in (self.ctx.module_attributes or {}).values():
+            if (decl := cell_alias_decl(cell)) is not None:
+                yield decl
+        for m in module.user_module_imports:
+            if (c := compiler.modules.get(m)) is not None:
+                yield from c.exports.type_aliases.values()
 
     def _finalize_generic_recursive_aliases(self, module: TpyModule) -> None:
         """Convert the parser's generic-recursive `AliasRef` placeholders into
@@ -3419,32 +3380,23 @@ class SemanticAnalyzer:
         recursive aliases (whose bodies get finalized) and for modules that
         merely *use* an imported one (use sites still need conversion). See
         docs/GENERIC_RECURSIVE_ALIASES_DESIGN.md."""
-        generic_rec = {
-            n for n in module.recursive_union_names
-            if (gi := self.ctx.registry.get_type_alias_info(n)) is not None
-            and gi.type_params
-        }
-        imports_generic_rec = any(
-            (lk := self._alias_lookup_for_finalize(n)) is not None
-            and lk[0].type_params and lk[0].is_recursive
-            for n in self.ctx.registry.imported_type_alias_info
-        )
-        # The qualified `import m; m.Tree[...]` form binds only the module name,
-        # so it leaves no `imported_type_alias_info` entry -- detect it via the
-        # imported user modules that define a generic recursive alias, else the
-        # pass would skip and the use-site AliasRef would never be finalized.
-        qualified_generic_rec = any(
-            (mi := self.ctx.registry.modules.get(m)) is not None
-            and any((ai := mi.type_aliases.get(n)) is not None and ai.type_params
-                    for n in mi.recursive_union_names)
-            for m in module.user_module_imports
-        )
-        if not generic_rec and not imports_generic_rec and not qualified_generic_rec:
+        compiler = get_current_compiler()
+        own = {n: d for n in module.type_aliases
+               if compiler is not None
+               and (d := compiler.own_alias_decl(self.ctx.module_name, n)) is not None}
+        generic_rec = {n for n in module.recursive_union_names
+                       if (d := own.get(n)) is not None and d.type_params}
+        # A use site can name any generic recursive alias this module or a
+        # module it imports declares or binds (a re-export reaches past
+        # the modules it imports).
+        if compiler is None or not any(
+                d.is_recursive and d.type_params
+                for d in self._reachable_alias_decls(module, compiler)):
             return
         # Alias bodies: the registered TypeAliasInfo (read by alternatives
         # expansion) and the cross-phase tuple (read by codegen + export).
         for n in generic_rec:
-            info = self.ctx.registry.get_type_alias_info(n)
+            info = own[n]
             info.body = self._finalize_alias_refs(info.body)
             entry = module.type_aliases.get(n)
             if entry is not None:
@@ -4279,48 +4231,81 @@ class SemanticAnalyzer:
         )
         return True
 
-    def _register_tpy_type_alias(self, original_name: str, local_name: str) -> None:
-        """Register a single tpy type alias from the compiled tpy module_info."""
-        # AST-level type aliases (e.g. float64 = float)
-        tpy_info = self.ctx.registry.get_module("tpy")
-        if not tpy_info or not tpy_info.type_aliases:
-            return
-        alias_info = tpy_info.type_aliases.get(original_name)
-        if alias_info is not None:
-            self.ctx.registry.register_type_alias(local_name, alias_info.body,
-                                                  imported_from=("tpy", original_name),
-                                                  info=alias_info)
-            if local_name != original_name:
-                self.ctx.registry.register_type_alias(original_name, alias_info.body,
-                                                      info=alias_info)
+    def _source_cell(self, module: str, name: str) -> 'Any':
+        """`module`'s attribute cell for `name`, or None."""
+        compiler = get_current_compiler()
+        source = compiler.compiled_module(module) if compiler is not None else None
+        return source.module_attributes.get(name) if source is not None else None
+
+    def _bind_imported_alias(self, module: str, original_name: str,
+                             local_name: str, *, through_star: bool = False,
+                             relay_ok: bool = False) -> bool:
+        """Bind `local_name` to the alias `module`'s cell `original_name`
+        records: the declaration it names, with the declarer it records.
+        A named import takes only an alias `module` declares; a star import
+        also one `module` imported, except a generic recursive alias, whose
+        uses the resolver refuses (BUGS.md#alias-reexport-not-found)."""
+        cell = self._source_cell(module, original_name)
+        decl = cell_alias_decl(cell)
+        if decl is None:
+            return False
+        relayed = reexported_alias(cell.binding) is not None
+        if relayed and not relay_ok:
+            return False
+        definer = cell.binding.defining_module or _alias_definer(decl, module)
+        canonical = cell.binding.canonical_name or original_name
+        if relayed and decl.is_recursive and decl.type_params:
+            # Kept bound through the relay: the resolver refuses each use
+            # (`Compiler.star_refused_alias`).
+            definer, canonical = module, original_name
+        if through_star:
+            if get_current_compiler().bind_star_alias(
+                    self.ctx.module_attributes, local_name, decl, definer, canonical):
+                self.ctx.imported_names[local_name] = (definer, canonical)
+                self.ctx.global_ns.bind_imported_name(local_name, definer, canonical)
+            else:
+                # The binding the module keeps: the star's import record
+                # must not name the relay for it.
+                held = self.ctx.module_attributes[local_name].binding
+                if held.defining_module is not None:
+                    kept = (held.defining_module, held.canonical_name or local_name)
+                    self.ctx.imported_names[local_name] = kept
+                    self.ctx.global_ns.bind_imported_name(local_name, *kept)
+                else:
+                    self.ctx.imported_names.pop(local_name, None)
+            return True
+        install_binding(
+            self.ctx.module_attributes, local_name, SymbolKind.TYPE_ALIAS, decl,
+            defining_module=definer, canonical_name=canonical)
+        return True
 
     def _register_all_tpy_type_aliases(self) -> None:
-        """Register all tpy type aliases (for bare 'import tpy' and star imports)."""
-        tpy_info = self.ctx.registry.get_module("tpy")
-        if not tpy_info or not tpy_info.type_aliases:
+        """Bind every alias `tpy` declares (`from tpy import *`)."""
+        compiler = get_current_compiler()
+        tpy = compiler.compiled_module("tpy") if compiler is not None else None
+        for name in (tpy.exports.type_aliases if tpy is not None else ()):
+            self._bind_imported_alias("tpy", name, name, through_star=True)
+
+    def _source_alias_body(self, module: str, name: str) -> 'TpyType':
+        """The body of the alias `module`'s cell `name` records."""
+        return cell_alias_decl(self._source_cell(module, name)).body
+
+    def _bind_star_reexport(self, module: str, original_name: str, local_name: str) -> None:
+        """Bind a star-imported name `module` only re-exports to what
+        `module`'s cell records: the declaration of an alias, or the
+        definer's export of anything else (`from utils import *` where
+        utils re-imports it)."""
+        if self._bind_imported_alias(module, original_name, local_name,
+                                     through_star=True, relay_ok=True):
             return
-        for name, alias_info in tpy_info.type_aliases.items():
-            self.ctx.registry.register_type_alias(name, alias_info.body,
-                                                  imported_from=("tpy", name),
-                                                  info=alias_info)
-
-    def _bind_star_reexport(self, original_name: str, local_name: str) -> None:
-        """Try to bind a star-imported re-export from a known module.
-
-        When 'from utils import *' brings in a name like int32 that utils
-        imported from tpy, we need to find the original source and bind it
-        correctly so the name is usable.
-        """
-        for mod_name, mod_info in self.ctx.registry.modules.items():
-            if mod_info.is_builtin:
-                continue
-            if mod_info.has_export(original_name):
-                self.ctx.imported_names[local_name] = (mod_name, original_name)
-                self.ctx.global_ns.bind_imported_name(local_name, mod_name, original_name)
-                self._register_user_module_import(mod_name, original_name, local_name)
-                return
-        # Fallback: tpy type aliases (e.g. int32, float64)
-        self._register_tpy_type_alias(original_name, local_name)
+        cell = self._source_cell(module, original_name)
+        definer = cell.binding.defining_module if cell is not None else None
+        if definer is None or self.ctx.registry.modules.get(definer) is None:
+            return
+        canonical = cell.binding.canonical_name or original_name
+        self.ctx.imported_names[local_name] = (definer, canonical)
+        self.ctx.global_ns.bind_imported_name(local_name, definer, canonical)
+        self._register_user_module_import(definer, canonical, local_name)
 
     def _register_nested_with_alias(self, items, register_fn,
                                     original_name: str, local_name: str) -> None:
@@ -4541,12 +4526,9 @@ class SemanticAnalyzer:
             return True
 
         # Check for type alias
-        if module_info.type_aliases and original_name in module_info.type_aliases:
-            alias_info = module_info.type_aliases[original_name]
-            typ = alias_info.body
-            self.ctx.registry.register_type_alias(local_name, typ,
-                                                  imported_from=(module_name, original_name),
-                                                  info=alias_info)
+        if self._bind_imported_alias(module_name, original_name, local_name,
+                                     through_star=from_star_import):
+            typ = self._source_alias_body(module_name, original_name)
             # Implicitly import member record types so codegen can qualify them
             if isinstance(typ, UnionType) and module_info.records:
                 for member in typ.members:
@@ -4554,11 +4536,6 @@ class SemanticAnalyzer:
                         if self.ctx.registry.get_record(member.name) is None:
                             rec = module_info.records[member.name]
                             self.ctx.registry.register_record(rec, member.name)
-            install_binding(
-                self.ctx.module_attributes, local_name,
-                SymbolKind.TYPE_ALIAS, typ,
-                defining_module=module_name, canonical_name=original_name,
-            )
             return True
 
         # Check for enum

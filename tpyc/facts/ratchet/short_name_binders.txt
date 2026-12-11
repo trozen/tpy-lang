@@ -1,0 +1,1 @@
+# Reads and writes of a short-name alias table in tpyc/, per (file, def, table) (tpyc/facts/test_ratchets.py); only shrinks.

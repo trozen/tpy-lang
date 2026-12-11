@@ -1,0 +1,1 @@
+main.py:9: error: isinstance() does not accept the type alias 'Sized' -- a `type` alias is not a runtime class; test the class itself

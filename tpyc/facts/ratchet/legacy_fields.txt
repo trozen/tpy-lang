@@ -294,7 +294,5 @@ TypeRegistry._qname_index
 TypeRegistry._user_qname_index
 TypeRegistry.enums
 TypeRegistry.functions
-TypeRegistry.imported_type_alias_info
 TypeRegistry.modules
 TypeRegistry.records
-TypeRegistry.type_aliases

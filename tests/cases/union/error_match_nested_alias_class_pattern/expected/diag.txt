@@ -1,0 +1,1 @@
+main.py:11: error: a class pattern on 'Outer' is not supported yet: its member 'Inner[int32]' is itself a recursive type alias, which may hold a value of any of its own members

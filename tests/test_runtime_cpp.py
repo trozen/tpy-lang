@@ -89,6 +89,8 @@ _SELFCHECKS = [
      "value_eq / value_ne / value_cmp over two values of one type parameter: the bare operator at today's slot forms, a declared != and a reflected ordering, and the borrow forms read through the storage type"),
     ("test_union_convert_forms.cpp",
      "union_convert's plan admission, each op's copies and moves by index, a field write, and a valueless source"),
+    ("test_opt_has_value_wrapper.cpp",
+     "opt_has_value answers no-value for a wrapper holding None behind a pointer, an optional or a union's pointer"),
     ("test_none_access_host.cpp",
      "a failed None check is caught as NoneAccessError with its message, and keeps the marker through clone/__raise__"),
 ]

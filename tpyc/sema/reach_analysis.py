@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ..compilation_context import get_current_compiler
 from ..module_names import module_from_qname
 from ..parse.nodes import (
     TpyFunction,
@@ -27,9 +28,12 @@ from ..parse.nodes import (
     TpyVarDecl,
 )
 from ..typesys import (
+    AliasRef,
     FunctionInfo,
     NominalType,
+    RecursiveAliasInstanceType,
     TpyType,
+    UnionType,
 )
 
 if TYPE_CHECKING:
@@ -61,6 +65,25 @@ def compute_reached_symbols(
     def visit_type(t: object) -> None:
         if not isinstance(t, TpyType):
             return
+        # A recursive alias's wrapper is a C++ type of its defining module.
+        if isinstance(t, AliasRef):
+            compiler = get_current_compiler()
+            info = (compiler.wrapper_of_key.get((t.module, t.name))
+                    if compiler is not None and t.module else None)
+            if info is not None:
+                add_module(info.origin)
+            for arg in t.args:
+                visit_type(arg)
+            return
+        if isinstance(t, RecursiveAliasInstanceType):
+            add_module(t._origin())
+            for arg in t.type_args:
+                visit_type(arg)
+            return
+        if isinstance(t, UnionType):
+            winfo = t.wrapper_info()
+            if winfo is not None and winfo.origin:
+                add_module(winfo.origin)
         if isinstance(t, NominalType):
             qname = t._module_qname
             if qname:

@@ -1,0 +1,1 @@
+main.py:8: error: isinstance() on 'Ptr[T | int64]' is not supported yet

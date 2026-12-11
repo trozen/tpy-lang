@@ -12,9 +12,9 @@ from typing import TYPE_CHECKING
 from ..typesys import (
     call_result_form,
     make_readonly, store_slot_type,
-    TpyType, OptionalType, NoneType, VoidType, PtrType, OwnType, NominalType, AliasRef,
+    TpyType, OptionalType, NoneType, VoidType, PtrType, OwnType, NominalType, AliasRef, RecursiveAliasInstanceType,
     TypeParamRef, IntLiteralType, AnyType,
-    UnionType, repr_shape, readonly_access, unwrap_readonly, unwrap_qualifiers, unwrap_ref_type, make_union, union_none_narrow,
+    UnionType, repr_shape, readonly_access, unwrap_readonly, unwrap_qualifiers, unwrap_ref_type, make_union, narrow_union, union_none_narrow,
     is_protocol_type, is_dynamic_dispatch_inner, polymorphic_source_inner,
     LiteralType, LiteralValue, is_any_int_type, binds_runtime_symbol,
 )
@@ -163,6 +163,10 @@ class NarrowingTracker:
             alias = self.ctx.registry.resolve_alias_ref(effective)
             if alias is not None:
                 return alias
+        if isinstance(effective, RecursiveAliasInstanceType):
+            substituted = effective.substituted_body()
+            if isinstance(substituted, UnionType):
+                return substituted
         return effective
 
     # -- Declared type resolution for expressions ------------------------
@@ -301,7 +305,7 @@ class NarrowingTracker:
                                  if isinstance(check_type, UnionType)
                                  else (check_type,))
                 remaining = [m for m in effective.members if m not in check_members]
-                false_type = (make_union(*remaining) if remaining else check_type)
+                false_type = (narrow_union(effective, remaining) if remaining else check_type)
                 return ({name: check_type}, {name: false_type},
                         frozenset((name,)))
             # Optional[Protocol] isinstance narrows to the inner protocol type.

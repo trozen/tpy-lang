@@ -1,0 +1,4 @@
+self star 1
+class after set 7
+other module 1
+all not literal 1

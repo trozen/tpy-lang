@@ -1,0 +1,3 @@
+selfq.py:4: warning: CPython copies the 'v' that 'selfq' holds here ('seed.v'), as 'selfq' imports from itself while it runs; TPy reads 'selfq''s later function 'v' (selfq.py:7). Declare 'v' once in 'selfq'.
+ob.py:2: warning: CPython copies the 'g' that 'oa' holds here ('oa.g', oa.py:6), as 'oa' is still being imported -- main.py imports 'oa', and 'oa' imports 'ob' (oa.py:9); TPy reads 'oa''s later function 'g' (oa.py:16). Declare 'g' once in 'oa'.
+wb.py:2: warning: CPython's star import copies 'abs' from 'wa' here, as 'wa' is still being imported -- main.py imports 'wa', and 'wa' imports 'wb' (wa.py:5); 'wa''s final `__all__` leaves it out, so TPy's star import does not bind it: a use reads the module's earlier binding of the name, or the builtin.

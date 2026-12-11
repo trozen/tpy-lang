@@ -11,8 +11,9 @@ import contextlib
 import heapq
 import io
 
-from ..typesys import default_read, TpyType, TypeRegistry, NominalType, qualify_shadowed_nominals, UnionType, OwnType, PendingListType, PtrType, NoneType, VoidType, BIGINT, RecordInfo, ProtocolInfo, clear_codegen_state, register_native_cpp_name, register_recursive_alias_cpp_name, register_union_alias, resolve_int_literals, is_void_like_type, bare_name, has_body, is_binding
+from ..typesys import default_read, TpyType, TypeAliasInfo, TypeRegistry, NominalType, qualify_shadowed_nominals, UnionType, OwnType, PendingListType, PtrType, NoneType, VoidType, BIGINT, RecordInfo, ProtocolInfo, clear_codegen_state, register_native_cpp_name, register_union_alias, resolve_int_literals, is_void_like_type, bare_name, has_body, is_binding, RecursiveUnionInfo
 from ..identity_map import IdentityMap
+from ..facts import is_published
 from ..compilation_context import require_current_compiler
 from ..type_def_registry import type_def_of, enum_info_of, protocol_info_of
 from ..parse import TpyModule, TpyRecord, TpyFunction, TpyVarDecl, VarLinkage, TpyFieldAccess, TpyEnum
@@ -124,6 +125,8 @@ class CodeGenerator:
     def __init__(self, analyzer: SemanticAnalyzer, options: CodeGenOptions | None = None):
         self.analyzer = analyzer
         self.options = options or CodeGenOptions()
+        self._imported_alias_list: list[tuple[str, str, str, TypeAliasInfo]] | None = None
+        self._reexport_bucket_cache: dict | None = None
 
         # Create context (shared state)
         self.ctx = CodeGenContext(analyzer=analyzer, options=self.options)
@@ -440,51 +443,23 @@ class CodeGenerator:
                 self.ctx.all_user_modules):
             if record_info.name not in local_record_names:
                 register_native_cpp_name(record_info.name, record_info.native_name)
-        # Register imported union type aliases so UnionType.to_cpp() can use
-        # the alias name instead of expanding to std::variant<...>. Skip
-        # recursive aliases here; the iter_imported_recursive_unions loop
-        # below registers them with their qualified C++ name so cross-module
-        # consumers emit the right type.
-        for local_name, (source_module, original_name) in self.analyzer.registry.imported_type_alias_info.items():
-            alias_info = self.analyzer.registry.get_type_alias_info(local_name)
-            if alias_info is not None and alias_info.type_params:
-                # Generic recursive aliases DO have a C++ identity (the wrapper
-                # template). Map the canonical qname to the defining module's
-                # qualified name so RecursiveAliasInstanceType.to_cpp() emits
-                # `::tpyapp::lib::Tree<...>` -- for both the use-site instance
-                # AND the wrapper body's self-reference, which carries the
-                # *defining* module's short name (`Tree`), not the local import
-                # spelling (`T2`). Keying by qname keeps these consistent and
-                # collision-proof. Generic non-recursive aliases are expanded at
-                # use sites and have no C++-level identity -- skip them.
-                src = self.analyzer.registry.modules.get(source_module)
-                if src is not None and original_name in src.recursive_union_names:
-                    register_recursive_alias_cpp_name(
-                        f"{source_module}.{original_name}",
-                        qualified_cpp_name(source_module, original_name))
+        # An imported plain union alias renders by its local name, through
+        # the `using` the header declares for it (a recursive one renders by
+        # its declaration's qname, below).
+        for local_name, src, _orig, decl in self._imported_aliases():
+            if decl.type_params or decl.is_recursive:
                 continue
-            alias_type = alias_info.body if alias_info is not None else None
-            if not isinstance(alias_type, UnionType):
+            if not isinstance(decl.body, UnionType):
                 continue
-            source_info = self.analyzer.registry.modules.get(source_module)
-            if source_info is not None and original_name in source_info.recursive_union_names:
+            # A cycle peer's plain alias has no `using` here (its header is
+            # not complete when this one is read): the union is spelled out.
+            if src in self.ctx.cycle_peers:
                 continue
-            register_union_alias(alias_type.members, local_name)
-        # Qualified `import m; m.Tree[...]` use sites leave no
-        # imported_type_alias_info entry (only the module name is bound), so
-        # register each imported user module's generic recursive aliases by
-        # qname here too -- harmless over-registration (keyed by qname, no
-        # short-name collision) that lets their wrappers render qualified.
-        for imported_module in module.user_module_imports:
-            mi = self.analyzer.registry.modules.get(imported_module)
-            if mi is None:
-                continue
-            for alias_name in mi.recursive_union_names:
-                ainfo = mi.type_aliases.get(alias_name)
-                if ainfo is not None and ainfo.type_params:
-                    register_recursive_alias_cpp_name(
-                        f"{imported_module}.{alias_name}",
-                        qualified_cpp_name(imported_module, alias_name))
+            register_union_alias(decl.body.members, local_name)
+        # Every other module's recursive alias renders by its declaration's
+        # qname: a reference carries the declaration, not a local spelling.
+        require_current_compiler().recursive_alias_render_scope = (
+            self.analyzer.ctx.module_name, frozenset(self.ctx.all_user_modules))
         self.ctx.top_level_decls = dict(self.analyzer.ctx.top_level_decls)
         self.ctx.macro_dep_modules = set(self.analyzer.ctx.macro_dep_modules)
         # Recursive-union wrapper metadata is populated during sema
@@ -505,9 +480,13 @@ class CodeGenerator:
                 typ = entry[0]
                 if isinstance(typ, UnionType):
                     register_union_alias(typ.members, name)
+                    if typ.wrapper_key is not None:
+                        require_current_compiler().wrapper_cpp_by_key[typ.wrapper_key] = name
         for info in self.ctx.iter_imported_recursive_unions():
             qual = qualified_cpp_name(info.origin, info.name)
             register_union_alias(info.full_members, qual)
+            if is_published(info, RecursiveUnionInfo.anchor_key):
+                require_current_compiler().wrapper_cpp_by_key[info.anchor_key] = qual
             # Also map the short name so AliasRef.to_cpp() (the self-references
             # inside the wrapper's list[Alias] / dict[_, Alias] members) renders
             # the qualified type cross-module -- not just the outer UnionType
@@ -1769,25 +1748,26 @@ class CodeGenerator:
         # Imported type alias using-declarations (before function forward
         # decls so signatures can reference alias names like Shape)
         emitted_imported_alias = False
-        for local_name, (src_mod, original_name) in sorted(
-                self.analyzer.registry.imported_type_alias_info.items()):
+        for local_name, src_mod, original_name, alias_info in sorted(
+                self._imported_aliases(), key=lambda e: e[0]):
+            # A cycle peer declares only its wrappers ahead of its header
+            # (`<peer>_fwd.hpp`); its plain aliases are spelled out here.
+            if src_mod in self.ctx.cycle_peers and not alias_info.is_recursive:
+                continue
+            if alias_info.type_params:
+                # Generic non-recursive aliases have no C++-level identity
+                # (the source module skipped emission), so `using Local =
+                # Src::Original;` would dangle; a generic recursive one
+                # renders by its qname. See
+                # docs/GENERIC_RECURSIVE_ALIASES_DESIGN.md.
+                continue
+            alias_type = alias_info.body
             # Skip aliases whose C++ emission bypasses the Python name --
-            # the `using PythonName = ...;` would be dead code. See
-            # _emits_own_cpp above.
-            alias_info = self.analyzer.registry.get_type_alias_info(local_name)
-            if alias_info is not None:
-                if alias_info.type_params:
-                    # Generic non-recursive aliases have no C++-level
-                    # identity (the source module skipped emission), so
-                    # emitting `using Local = Src::Original;` would
-                    # dangle. See
-                    # docs/GENERIC_RECURSIVE_ALIASES_DESIGN.md.
-                    continue
-                alias_type = alias_info.body
-                if isinstance(alias_type, NominalType) and _emits_own_cpp(alias_type):
-                    continue
-                if not isinstance(alias_type, (NominalType, UnionType)):
-                    continue
+            # the `using PythonName = ...;` would be dead code.
+            if isinstance(alias_type, NominalType) and _emits_own_cpp(alias_type):
+                continue
+            if not isinstance(alias_type, (NominalType, UnionType)):
+                continue
             qualified = qualified_cpp_name(src_mod, original_name)
             if local_name == original_name:
                 hpp.write(f"using {qualified};\n")
@@ -2051,18 +2031,37 @@ class CodeGenerator:
             hpp.write("\n")
         return sorted_records
 
-    def _gen_reexport_using_decls(self, hpp: TextIO) -> None:
-        """Emit `using` declarations for re-exported symbols (functions /
-        records / enums / variables). One pass over the per-module
-        attribute table buckets cells by kind; each block below emits
-        its `using` / `inline auto&` shape from the bucketed entry.
-        """
+    def _imported_aliases(self) -> 'list[tuple[str, str, str, TypeAliasInfo]]':
+        """(local name, source module, name there, declaration) of every
+        type alias the module imports, in import order -- an import a later
+        definition shadows included, as its `using` was emitted before."""
+        if self._imported_alias_list is None:
+            compiler = require_current_compiler()
+            out: list[tuple[str, str, str, TypeAliasInfo]] = []
+            own = self.analyzer.ctx.module_name
+            for local, (src, orig) in self.analyzer.ctx.imported_names.items():
+                # The module's own alias of the name is the one its header
+                # declares.
+                if compiler.own_alias_decl(own, local) is not None:
+                    continue
+                # The declarer an import records (a star import of a
+                # re-exported alias records the alias's own declarer).
+                decl = compiler.own_alias_decl(src, orig)
+                if decl is not None:
+                    out.append((local, src, orig, decl))
+            self._imported_alias_list = out
+        return self._imported_alias_list
+
+    def _reexport_buckets(self) -> 'dict[SymbolKind, list[tuple[str, str, str, object]]]':
+        """The module's imported names by kind, from its attribute cells,
+        bucketed once per module."""
+        if self._reexport_bucket_cache is not None:
+            return self._reexport_bucket_cache
         table = self.analyzer.ctx.module_attributes or {}
-        func_reexports: list[tuple[str, str, str, object]] = []
-        record_reexports: list[tuple[str, str, str, object]] = []
-        protocol_reexports: list[tuple[str, str, str, object]] = []
-        enum_reexports: list[tuple[str, str, str, object]] = []
-        var_reexports: list[tuple[str, str, str, object]] = []
+        buckets: dict[SymbolKind, list[tuple[str, str, str, object]]] = {
+            kind: [] for kind in (SymbolKind.FUNCTION, SymbolKind.RECORD,
+                                  SymbolKind.PROTOCOL_DYNAMIC, SymbolKind.ENUM,
+                                  SymbolKind.VARIABLE)}
         for name, cell in table.items():
             bd = cell.binding
             if bd.defining_module is None:
@@ -2081,27 +2080,30 @@ class CodeGenerator:
             # from implicit-stdlib roots where the consumer module's
             # registry isn't populated.
             entry = (name, bd.defining_module, bd.canonical_name, bd.info)
-            if bd.kind == SymbolKind.FUNCTION:
-                func_reexports.append(entry)
-            elif bd.kind == SymbolKind.RECORD:
-                record_reexports.append(entry)
-            elif bd.kind == SymbolKind.PROTOCOL_DYNAMIC:
-                # @dynamic protocols compile to abstract base classes
-                # (real types), so a `using X = ns::Base;` alias works.
-                # Static protocols compile to C++ concepts, which need
-                # template-form alias syntax incompatible with the
-                # bucketing emit path; consumers reach them via full
-                # qualification instead.
-                protocol_reexports.append(entry)
-            elif bd.kind == SymbolKind.ENUM:
-                enum_reexports.append(entry)
-            elif bd.kind == SymbolKind.VARIABLE:
-                var_reexports.append(entry)
-        func_reexports.sort()
-        record_reexports.sort()
-        protocol_reexports.sort()
-        enum_reexports.sort()
-        var_reexports.sort()
+            # @dynamic protocols compile to abstract base classes (real
+            # types), so a `using X = ns::Base;` alias works. Static
+            # protocols compile to C++ concepts, which need template-form
+            # alias syntax incompatible with the bucketing emit path;
+            # consumers reach them via full qualification instead.
+            bucket = buckets.get(bd.kind)
+            if bucket is not None:
+                bucket.append(entry)
+        for bucket in buckets.values():
+            bucket.sort()
+        self._reexport_bucket_cache = buckets
+        return buckets
+
+    def _gen_reexport_using_decls(self, hpp: TextIO) -> None:
+        """Emit `using` declarations for re-exported symbols (functions /
+        records / enums / variables), each block from its bucket of the
+        final attribute cells (`_reexport_buckets`); the alias bucket is
+        emitted ahead of the function forward declarations."""
+        buckets = self._reexport_buckets()
+        func_reexports = buckets[SymbolKind.FUNCTION]
+        record_reexports = buckets[SymbolKind.RECORD]
+        protocol_reexports = buckets[SymbolKind.PROTOCOL_DYNAMIC]
+        enum_reexports = buckets[SymbolKind.ENUM]
+        var_reexports = buckets[SymbolKind.VARIABLE]
 
         # Re-exported functions
         if func_reexports:
@@ -2961,6 +2963,16 @@ class CodeGenerator:
         # Top-level types only: `struct Outer::Inner;` is ill-formed C++.
         for record in module.records:
             out_buf.write(f"struct {record.name};\n")
+        # A recursive alias's wrapper is declarable like a record: a peer
+        # spells it at a reference position (`Tree&`) through this header.
+        for name, entry in module.type_aliases.items():
+            if name not in module.recursive_union_names:
+                continue
+            if entry[2]:
+                header = self.protocols.gen_record_template_header(entry[2], {}, entry[3])
+                out_buf.write(f"{header} struct {name};\n")
+            else:
+                out_buf.write(f"struct {name};\n")
         if own_enums and module.records:
             out_buf.write("\n")
         for enum in own_enums:

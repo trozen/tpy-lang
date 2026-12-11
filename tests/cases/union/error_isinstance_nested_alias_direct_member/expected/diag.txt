@@ -1,0 +1,1 @@
+main.py:10: error: isinstance() on 'Tree[int32] | bool' is not supported yet: its member 'Tree[int32]' is itself a recursive type alias, which may hold a value of any of its own members

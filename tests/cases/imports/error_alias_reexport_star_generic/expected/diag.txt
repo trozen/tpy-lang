@@ -1,0 +1,1 @@
+main.py:7: error: generic recursive type alias 'list' is not supported through a star re-export yet: import it from the module that declares it

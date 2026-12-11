@@ -1,0 +1,1 @@
+main.py:5: error: isinstance() on 'T | str' is not supported yet

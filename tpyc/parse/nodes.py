@@ -3233,11 +3233,8 @@ class TpyModule:
     # (`type Tree[T] = ...`); v1 of generic aliases keeps storage
     # extensible without consuming type_params yet -- see
     # `docs/GENERIC_RECURSIVE_ALIASES_DESIGN.md`.
-    # Between parse and the post-parse resolve_refs pass, alias
-    # RHS values may hold TypeRefNode in place of TpyType.  Sema resolves
-    # each alias passing `pending_alias=alias_name` through the resolver
-    # API so same-body self-refs become NominalType(name) placeholders,
-    # then detects recursive unions post-resolution.
+    # Between parse and the component alias step, alias RHS values hold
+    # TypeRefNode in place of TpyType (`sema.alias_step`).
     type_aliases: 'dict[str, tuple[TpyType | TypeRefNode, SourceLocation | None, list[str], list[TypeParamKind]]]' = field(default_factory=dict)
     # Parser warnings, and the warnings resolving its type refs adds
     parse_warnings: list[ParseWarning] = field(default_factory=list)
@@ -3996,3 +3993,64 @@ def as_name_read(expr: TpyExpr) -> TpyExpr:
     if isinstance(expr, TpyNamedExpr) and expr.binding is not None:
         return walrus_binding_read(expr)
     return expr
+
+
+def bound_names_in(body: 'list[TpyStmt]', params: 'Iterable[str]' = (),
+                   excluded: 'Iterable[str]' = (), *,
+                   extra: 'Callable[[TpyStmt], Iterable[str]] | None' = None,
+                   held_after: bool = False,
+                   ) -> 'dict[str, SourceLocation | None]':
+    """CPython's local set of a function body, order-free: `params` plus
+    every name the body binds anywhere (`written_names`: an assignment, an
+    augmented assignment, `del`, a loop / `with` / `except` / match target,
+    a nested def, a walrus outside a lambda), minus the names it declares
+    `global` / `nonlocal` and `excluded`. Each maps to the location of
+    its first binding that is not a `del` (None for a parameter, and for a
+    name only `del` binds): a read of the name anywhere in the body is a
+    read of this local, whichever line binds it.
+    `extra` names more of a statement's bindings (a caller's own walrus
+    reading). `held_after` keeps only the names still bound once the
+    statements ran: no `except ... as` name (deleted where its handler
+    ends), no bare annotation (`x: int` binds nothing), no `del`."""
+    found: dict[str, SourceLocation | None] = {}
+
+    def bind(name: str, loc: SourceLocation | None) -> None:
+        prior = found.get(name)
+        if name not in found or prior is None or (
+                loc is not None
+                and (loc.line, loc.column) < (prior.line, prior.column)):
+            found[name] = loc
+
+    declared_outside: set[str] = set(excluded)
+
+    def on_stmt(s: TpyStmt) -> None:
+        if isinstance(s, (TpyGlobal, TpyNonlocal)):
+            declared_outside.update(s.names)
+        if isinstance(s, TpyTry):
+            for h in s.handlers:
+                if h.binding is not None and not held_after:
+                    bind(h.binding, h.loc or s.loc)
+        elif isinstance(s, TpyMatch):
+            for case in s.cases:
+                for cap in iter_capture_bindings(case.pattern):
+                    bind(cap.name, cap.loc or case.loc or s.loc)
+        elif isinstance(s, TpyDelVar):
+            if not held_after:
+                for name in s.names:
+                    found.setdefault(name, None)
+        elif not (held_after and isinstance(s, TpyVarDecl) and s.init is None):
+            for name in written_names(s, walrus=False):
+                bind(name, s.loc)
+        for ne in walrus_bindings(s):
+            bind(ne.target, ne.loc or s.loc)
+        if extra is not None:
+            for name in extra(s):
+                bind(name, s.loc)
+
+    walk_body_stmts(body, lambda e: None, on_stmt)
+    out: dict[str, SourceLocation | None] = {p: None for p in params}
+    for name, loc in found.items():
+        out.setdefault(name, loc)
+    for name in declared_outside:
+        out.pop(name, None)
+    return out

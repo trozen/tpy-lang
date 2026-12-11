@@ -1,0 +1,2 @@
+part_cycle_a.py:28: warning: copies Leaf into Tree parameter 'x'; use copy() to make this explicit
+part_cycle_a.py:29: warning: copies Leaf into Tree parameter 'x'; use copy() to make this explicit

@@ -4,7 +4,7 @@
 namespace tpyapp::p::aux_user {
 
 
-// def show(x: ns.B, y: leaf.L) -> int:  # tpyc: ok -- aux: `leaf` qualifies a type
+// def show(x: B, y: leaf.L) -> int:  # tpyc: ok -- aux: `leaf` qualifies a type
 //     return 3 + y.v
 ::tpy::BigInt show(::tpyapp::bb::B& x, ::tpyapp::p::auxpkg::leaf::L& y) {
     return ((::tpy::BigInt(::tpy::BigInt(3))) + (y.v));
@@ -16,10 +16,9 @@ void main() {
     std::cout << "aux:" << " " << ::tpyapp::p::aux_user::show(::tpy::as_mut_lvalue(::tpyapp::bb::B()), ::tpy::as_mut_lvalue(::tpyapp::p::auxpkg::leaf::L())) << "\n" << ::tpy::check_signals;
 }
 
-// # A promoted relative from-list before them leaves `ns` to the later import.
+// # A promoted relative from-list qualifies a type.
 // from .auxpkg import leaf
-//
-// import bb as ns  # tpyc: ok -- aux: `ns` is `bb` from here on
+// from bb import B
 void __tpy_init() {
 }
 

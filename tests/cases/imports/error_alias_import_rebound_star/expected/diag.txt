@@ -1,0 +1,1 @@
+main.py:14: error: 'from q import *' (line 14) rebinds 'C', which line 6 binds to its definition; rebinding a module-level name by a later import is not supported yet

@@ -259,7 +259,7 @@ def handler_exception_record(handler: 'TpyExceptHandler', registry: 'TypeRegistr
 
 # Per-compilation maps for type-name resolution
 # (`Compiler.native_cpp_names` / `union_alias_names` / `protocol_modules` /
-# `recursive_alias_cpp_names`) live on the active `Compiler` (see
+# `recursive_alias_render_scope`) live on the active `Compiler` (see
 # `tpyc/compilation_context.py`).
 # Readers below use `get_current_compiler()` with an empty-default
 # fallback so the type system stays usable from contexts without an
@@ -329,20 +329,31 @@ def register_native_cpp_name(py_name: str, cpp_name: str) -> None:
     require_current_compiler().native_cpp_names[py_name] = ensure_qualified(cpp_name)
 
 
-def _recursive_alias_cpp_names_view() -> dict[str, str]:
-    """Read-side accessor for the active compiler's qname-keyed render map for
-    generic recursive alias wrappers (see Compiler.recursive_alias_cpp_names).
-    Empty when no compilation is active."""
+def recursive_alias_cpp_name(qname: str) -> str | None:
+    """The C++ name of the generic recursive alias `qname` (`module.name`)
+    in the module being generated (`Compiler.recursive_alias_render_scope`):
+    another user module's alias qualified from its qname, None for the
+    module's own (rendered by its spelling) or outside a codegen pass."""
+    # codegen_cpp imports this module, so its spelling helper is imported here.
+    from tpyc.codegen_cpp.context import qualified_cpp_name
+    compiler = get_current_compiler()
+    scope = compiler.recursive_alias_render_scope if compiler is not None else None
+    if scope is None or "." not in qname:
+        return None
+    own, user_modules = scope
+    module, name = qname.rsplit(".", 1)
+    if module == own or module not in user_modules:
+        return None
+    return qualified_cpp_name(module, name)
+
+
+def _wrapper_cpp_by_key_view() -> dict:
+    """The active compiler's C++ name of each non-generic recursive alias's
+    wrapper in the module being generated, keyed by (defining module, name)."""
     compiler = get_current_compiler()
     if compiler is None:
-        return _EMPTY_NATIVE_CPP_NAMES
-    return compiler.recursive_alias_cpp_names
-
-
-def register_recursive_alias_cpp_name(qname: str, cpp_name: str) -> None:
-    """Map a generic recursive alias's canonical qname to its qualified C++
-    wrapper name (collision-proof across same-short-named aliases)."""
-    require_current_compiler().recursive_alias_cpp_names[qname] = ensure_qualified(cpp_name)
+        return {}
+    return compiler.wrapper_cpp_by_key
 
 
 def union_storage_cpp(ptr_u: 'UnionType') -> str:
@@ -480,12 +491,10 @@ def clear_codegen_state() -> None:
     if compiler is not None:
         compiler.native_cpp_names.clear()
         compiler.union_alias_names.clear()
-        # Presence in `recursive_alias_cpp_names` is itself the per-module
-        # signal: only *imported* aliases are registered, so the defining
-        # module's own alias must be absent to render bare. Qname keying makes
-        # entries collision-proof, not module-independent -- a stale entry from
-        # an importer's pass would qualify the definer against itself.
-        compiler.recursive_alias_cpp_names.clear()
+        compiler.wrapper_cpp_by_key.clear()
+        # A stale scope from another module's pass would qualify the
+        # definer's own alias against itself.
+        compiler.recursive_alias_render_scope = None
 
 
 def clear_all_compilation_state() -> None:
@@ -3111,7 +3120,9 @@ def types_held_by_value(typ: 'TpyType', *,
 
     `stop_at_indirecting` keeps to what a class LAYOUT needs complete: a
     type whose binding stores its arguments on the heap (TypeDef
-    `is_indirecting`) is held, its arguments are not."""
+    `is_indirecting`) is held, its arguments are not; a recursive alias's
+    wrapper (its union, an instance, or an `AliasRef` to it) is yielded as
+    the class it is, and a wrapper's own members are walked too."""
     seen = IdentitySet()
     # A generic record's (or alias's) parts are built anew under its
     # arguments, so a self-referential one (`children: list[Tree[T]]`)
@@ -3128,6 +3139,12 @@ def types_held_by_value(typ: 'TpyType', *,
         else:
             seen.add(t)
         if stop_at_indirecting:
+            if isinstance(t, AliasRef):
+                yield t
+                return
+            if isinstance(t, RecursiveAliasInstanceType) or (
+                    isinstance(t, UnionType) and t.wrapper_info() is not None):
+                yield t
             td = t._nominal_td()
             if td is not None and td.is_indirecting:
                 yield t
@@ -3378,7 +3395,13 @@ class MarkerAssertionError(Exception):
     """A Send[T] / Sync[T] static assertion failed at canonicalization time.
 
     Callers holding a source location convert it to ParseError/SemanticError.
+    `trait_failed`: the trait does not hold for the type (else the marker is
+    refused over this kind of type, `Fn`).
     """
+
+    def __init__(self, message: str, trait_failed: bool = False) -> None:
+        super().__init__(message)
+        self.trait_failed = trait_failed
 
 
 @dataclass(frozen=True)
@@ -3611,7 +3634,7 @@ def _make_marker(inner: 'TpyType', trait: str, *, lenient: bool,
     if lenient:
         return SendType(inner) if is_send_marker else SyncType(inner)
     raise MarkerAssertionError(
-        f"`{trait}[{inner}]`: '{inner}' is not {trait}"
+        f"`{trait}[{inner}]`: '{inner}' is not {trait}", trait_failed=True
     )
 
 
@@ -6262,6 +6285,13 @@ class RecursiveUnionInfo:
     full_members: tuple[TpyType, ...]  # canonical wrapper-struct variant ordering
     origin: str  # defining module name
 
+    @fact(Seal.TYPES, Kind.DERIVED)
+    def anchor_key(self) -> tuple[str, str]:  # type: ignore[empty-body]
+        """The declaration identity of the anchor this wrapper is, (defining
+        module as sema names it, alias name): `Compiler.wrapper_of_key`'s
+        key. Published for an anchor's wrapper when its alias group
+        settles; a wrapper indexed only by its member tuple has none."""
+
 
 @dataclass(frozen=True)
 class AliasRef(TpyType):
@@ -6277,8 +6307,8 @@ class AliasRef(TpyType):
 
     Resolution: callers that need the underlying type use
     `registry.resolve_alias_ref(ref)` -- the single module-aware entry
-    point (a bare `get_type_alias(name)` is caller-local and misses a
-    cross-module alias used without importing it). The C++ rendering is
+    point (a module's own name table misses a cross-module alias used
+    without importing it). The C++ rendering is
     the alias name -- recursive aliases emit a wrapper struct named
     identically.
 
@@ -6293,13 +6323,21 @@ class AliasRef(TpyType):
     name: str  # alias short name (e.g. "Tree")
     module: Optional[str] = None  # defining module; None for current-module local
     args: tuple['TpyType', ...] = ()  # generic self-ref type args; () for non-generic
+    # The declaration this reference names: identity, never a lookup key.
+    decl: Optional['TypeAliasInfo'] = field(default=None, compare=False, hash=False, repr=False)
+    # The use site's spelling (`T2` for `from lib import Tree as T2`):
+    # display only, never identity.
+    spelled: Optional[str] = field(default=None, compare=False, hash=False, repr=False)
 
     def to_cpp(self) -> str:
         # Recursive-alias wrapper struct shares the alias's short name.
-        # Cross-module references go through the per-compilation
-        # native_cpp_names map (populated for imports during codegen),
-        # which already routes the name to the qualified C++ form.
-        base = _native_cpp_names_view().get(self.name, self.name)
+        # Another module's alias renders by its qname (registered per
+        # module codegen); the module's own renders bare.
+        base = None
+        if self.module is not None:
+            base = _wrapper_cpp_by_key_view().get((self.module, self.name))
+        if base is None:
+            base = _native_cpp_names_view().get(self.name, self.name)
         if self.args:
             rendered = ", ".join(a.to_cpp_tag() for a in self.args)
             return f"{base}<{rendered}>"
@@ -6309,7 +6347,7 @@ class AliasRef(TpyType):
         return self.args
 
     def with_inner_types(self, types: tuple['TpyType', ...]) -> 'TpyType':
-        return AliasRef(self.name, self.module, types)
+        return AliasRef(self.name, self.module, types, self.decl, self.spelled)
 
     # Conservative defaults matching the prior bare-NominalType
     # placeholder behavior. The wrapper struct itself is value-type,
@@ -6358,9 +6396,8 @@ class RecursiveAliasInstanceType(TpyType):
     Identity is `(qname, type_args)`: `qname` is the alias's fully-qualified
     name (defining module + short name), collision-proof across modules that
     define same-short-named aliases. It is also the C++ render key:
-    `to_cpp()` looks `qname` up in the per-compilation
-    `recursive_alias_cpp_names` map (qualified for imported aliases, absent ->
-    bare short for same-module ones). `name` (the local render short, used by
+    `to_cpp()` qualifies it from `qname` when another user module declares
+    it (`recursive_alias_cpp_name`); the module's own renders bare. `name` (the local render short, used by
     `_short()` / `__str__`) and `alias_info` (the semantic payload -- body +
     type_params, used to expand alternatives / value-ness) are carried but
     excluded from eq/hash.
@@ -6440,7 +6477,7 @@ class RecursiveAliasInstanceType(TpyType):
         # renders the defining module's qualified wrapper name. Mixing the two
         # in one module (local `Tree` + imported `other.Tree`) stays correct
         # because the key is the qname, not the short name.
-        base = (_recursive_alias_cpp_names_view().get(self.qname)
+        base = (recursive_alias_cpp_name(self.qname)
                 or shadowed_local_cpp_name(self.qname) or self._short())
         if self.type_args:
             # The alias is a template TPy emits: its arguments take the
@@ -6480,6 +6517,66 @@ class RecursiveAliasInstanceType(TpyType):
         if self.type_args:
             return f"{self._short()}[{', '.join(str(a) for a in self.type_args)}]"
         return self._short()
+
+
+def alternative_can_hold_none(t: 'TpyType', _seen: 'frozenset[int]' = frozenset()) -> bool:
+    """Whether a value of type `t` can be None to Python: None itself, an
+    optional (`inner | None`), a pointer, a type parameter (decided per
+    instantiation), a union with such a member, or a recursive alias whose
+    alternatives include one -- a wrapper holds None only through its
+    members. Read by the `is None` render (`THIRIsNone.tests_held_none`,
+    `union_holds_nested_none`) and the match refusals."""
+    t = unwrap_qualifiers(t)
+    if is_void_like_type(t) or isinstance(t, (OptionalType, PtrType, TypeParamRef)):
+        return True
+    if isinstance(t, AliasRef):
+        decl = t.decl
+        body = decl.body if decl is not None else None
+        if body is None or body is PENDING_ALIAS_BODY:
+            return True
+        t = body
+    alternatives = union_or_wrapper_alternatives(t)
+    if alternatives is None or id(t) in _seen:
+        return False
+    seen = _seen | {id(t)}
+    return any(alternative_can_hold_none(m, seen) for m in alternatives)
+
+
+def union_holds_nested_none(t: 'TpyType') -> bool:
+    """Whether a union (or a recursive alias's wrapper) has, besides any
+    None member, an alternative that can itself be None to Python (an
+    optional, a pointer, a wrapper holding None): its `is None` /
+    `case None` test reads the value, not only the variant index."""
+    members = union_or_wrapper_alternatives(t)
+    return members is not None and any(
+        not is_void_like_type(m) and alternative_can_hold_none(m) for m in members)
+
+
+def is_recursive_alias_value(t: 'TpyType') -> bool:
+    """Whether `t` is a recursive type alias's value: the alias named
+    (`AliasRef`), an anchor's wrapper union or a generic instance."""
+    t = unwrap_qualifiers(t)
+    return isinstance(t, AliasRef) or t.needs_wrapper()
+
+
+def nested_recursive_alias_member(t: 'TpyType') -> 'TpyType | None':
+    """The first alternative of union (or wrapper) `t` that is itself a
+    recursive type alias's value. Such a member can hold a value of any
+    of its own members, so a test of the outer alternatives alone
+    (`isinstance`, a class pattern, `case None`) has no answer."""
+    members = union_or_wrapper_alternatives(t)
+    return next((m for m in members or () if is_recursive_alias_value(m)), None)
+
+
+def union_or_wrapper_alternatives(t: 'TpyType') -> 'tuple[TpyType, ...] | None':
+    """The alternatives a value of type `t` may hold: a recursive alias's
+    (`recursive_union_alternatives`), else a union's members; None for
+    any other type."""
+    t = unwrap_qualifiers(t)
+    alternatives = recursive_union_alternatives(t)
+    if alternatives is None and isinstance(t, UnionType):
+        alternatives = t.members
+    return alternatives
 
 
 def recursive_union_alternatives(typ: 'TpyType') -> 'tuple[TpyType, ...] | None':
@@ -6527,6 +6624,25 @@ class UnionType(TpyType):
     NoneType is always first if present (maps to std::monostate).
     """
     members: tuple[TpyType, ...]
+    # The anchor this union is the settled body of, by value: (defining
+    # module, alias name). Part of equality and hash, so two anchors with
+    # equal members are two types and the relation stays transitive; set
+    # only on the exact settled body (never on `A | None` or `A | S`).
+    wrapper_key: Optional[tuple[str, str]] = field(default=None, repr=False)
+    # `A | None` over anchor A: the anchor whose body the non-None members
+    # are. Part of equality and hash like `wrapper_key`, so `A | None` and
+    # `B | None` over equal-member anchors stay two types; the members are
+    # the flattened union's. Read by the None narrowing and the Optional rewrite.
+    none_of: Optional[tuple[str, str]] = field(default=None, repr=False)
+    # Identity, never equality. `denotes`: the alias declaration this union
+    # was read as by name -- through renames (`type My = q.Tree`, `import
+    # as`) and type-parameter substitution, never through a union expression
+    # (`make_union` drops it). `alias_none_of`: the declaration `A` this
+    # union is the flattened `A | None` of, read while A's recursion through
+    # classes may still be undecided; the cycle's settle
+    # (`sema.alias_settle`) makes it A's optional once A is recursive.
+    denotes: Optional['TypeAliasInfo'] = field(default=None, compare=False, repr=False)
+    alias_none_of: Optional['TypeAliasInfo'] = field(default=None, compare=False, repr=False)
 
     def wrapper_info(self) -> 'RecursiveUnionInfo | None':
         """Return the wrapper-struct identity if this union needs a C++
@@ -6538,6 +6654,10 @@ class UnionType(TpyType):
         compiler = get_current_compiler()
         if compiler is None:
             return None
+        if self.wrapper_key is not None:
+            by_key = compiler.wrapper_of_key.get(self.wrapper_key)
+            if by_key is not None:
+                return by_key
         index = compiler.union_wrapper_index
         if not index:
             return None
@@ -6560,6 +6680,8 @@ class UnionType(TpyType):
         compiler = get_current_compiler()
         if compiler is not None:
             alias = compiler.union_alias_names.get(self.members)
+            if self.wrapper_key is not None:
+                alias = compiler.wrapper_cpp_by_key.get(self.wrapper_key, alias)
             # A plain alias is a `using` of this very union: where a body
             # name may shadow the alias, the expansion is spelled, its
             # leaves qualified. A recursive alias names its wrapper struct.
@@ -6753,6 +6875,8 @@ class UnionType(TpyType):
         # instead of "Circle | Rect"). Falls back to the expanded form
         # outside a compilation context or for unnamed unions.
         compiler = get_current_compiler()
+        if self.wrapper_key is not None:
+            return self.wrapper_key[1]
         if compiler is not None:
             display = compiler.union_display_names.get(self.members)
             if display is not None:
@@ -6776,19 +6900,17 @@ class UnionType(TpyType):
         return self.members
 
     def with_inner_types(self, types: tuple['TpyType', ...]) -> 'TpyType':
-        return make_union(*types)
-
-
-def _contains_self_reference(typ: 'TpyType', name: str) -> bool:
-    """Check if a type tree contains an AliasRef self-reference to the given name.
-
-    Walks an alias body where self-references are emitted by the parser
-    as `AliasRef` placeholders. Plain NominalTypes are never confused
-    with the placeholder.
-    """
-    if isinstance(typ, AliasRef) and typ.name == name:
-        return True
-    return any(_contains_self_reference(inner, name) for inner in typ.inner_types())
+        rebuilt = make_union(*types)
+        # A rewrite that leaves the members as they were keeps the anchor.
+        if ((self.wrapper_key is not None or self.none_of is not None)
+                and isinstance(rebuilt, UnionType)
+                and rebuilt.members == self.members):
+            return self
+        if ((self.denotes is not None or self.alias_none_of is not None)
+                and isinstance(rebuilt, UnionType) and rebuilt.members == self.members):
+            return dc_replace(rebuilt, denotes=self.denotes,
+                              alias_none_of=self.alias_none_of)
+        return rebuilt
 
 
 # validate_recursive_union_paths now lives in tpyc.cycle_detection so it can
@@ -7279,7 +7401,54 @@ def make_union(*types: TpyType) -> TpyType:
         return OptionalType(deduped[0])
     else:
         members = ((NoneType(),) if has_none else ()) + tuple(deduped)
+        # A union adding nothing to an anchor's body is that anchor
+        # (`B | B`, `B | int32` over `type B = int32 | ...`); two different
+        # anchors with these members leave the union anchorless.
+        same = {t.wrapper_key: t for t in types
+                if isinstance(t, UnionType) and t.wrapper_key is not None
+                and t.members == members}
+        if len(same) == 1:
+            anchor = next(iter(same.values()))
+            # A union expression is not a read of the anchor by name.
+            return (dc_replace(anchor, denotes=None, alias_none_of=None)
+                    if anchor.denotes is not None or anchor.alias_none_of is not None
+                    else anchor)
+        # `A | None` over one anchor, whatever else adds nothing to it
+        # (`Opt | None`, `A | int32 | None`): A's optional.
+        if has_none:
+            keys = {t.wrapper_key for t in types
+                    if isinstance(t, UnionType) and t.wrapper_key is not None
+                    and t.members == members[1:]}
+            keys |= {t.none_of for t in types
+                     if isinstance(t, UnionType) and t.none_of is not None
+                     and t.members == members}
+            if len(keys) == 1:
+                return UnionType(members, none_of=next(iter(keys)))
         return UnionType(members)
+
+
+def alias_optional(member: TpyType, own_module: 'str | None') -> 'TpyType | None':
+    """`member | None` where `member` (a union, under no qualifier) denotes
+    another module's non-generic alias declaration D by name
+    (`UnionType.denotes`): D's optional when D is recursive -- the form
+    an imported recursive alias has; else the flattened union
+    `make_union` gives, marked with D (`alias_none_of`) so an import cycle's
+    settle makes it D's optional if D turns out recursive through classes
+    -- in a peer that reads it, also through D's module's own alias body
+    (`type Public = Expr | None`).
+    None where the rule does not apply (`make_union` decides)."""
+    decl = member.denotes if isinstance(member, UnionType) else None
+    if (decl is None or decl.type_params
+            or not is_published(decl, TypeAliasInfo.decl_module)):
+        return None
+    if decl.is_recursive:
+        # This module's own recursive alias is rewritten by its module's post-pass
+        # (`_fix_recursive_optional_annotations`).
+        return None if decl.decl_module == own_module else OptionalType(member)
+    flat = make_union(member, NoneType())
+    if isinstance(flat, UnionType):
+        return dc_replace(flat, alias_none_of=decl)
+    return None
 
 
 def union_none_narrow(union: UnionType) -> tuple[TpyType, TpyType]:
@@ -7289,7 +7458,37 @@ def union_none_narrow(union: UnionType) -> tuple[TpyType, TpyType]:
     with NoneType/VoidType members removed.
     """
     non_none = [m for m in union.members if not is_void_like_type(m)]
-    return make_union(*non_none), NoneType()
+    narrowed = make_union(*non_none)
+    if union.none_of is not None and isinstance(narrowed, UnionType):
+        narrowed = UnionType(narrowed.members, wrapper_key=union.none_of)
+    return narrowed, NoneType()
+
+
+def keep_anchor(old: 'TpyType', new: 'TpyType') -> 'TpyType':
+    """`new`, a rewrite of `old`'s members (a generic member formed or
+    finalized), still naming the anchor `old` names."""
+    if not (isinstance(old, UnionType) and isinstance(new, UnionType) and new is not old
+            and len(new.members) == len(old.members)):
+        return new
+    carried: dict[str, object] = {}
+    if ((old.wrapper_key is not None or old.none_of is not None)
+            and new.wrapper_key is None and new.none_of is None):
+        carried.update(wrapper_key=old.wrapper_key, none_of=old.none_of)
+    # The declaration a union is read as by name (an alias's body, a
+    # rename) is an identity too.
+    if ((old.denotes is not None or old.alias_none_of is not None)
+            and new.denotes is None and new.alias_none_of is None):
+        carried.update(denotes=old.denotes, alias_none_of=old.alias_none_of)
+    return dc_replace(new, **carried) if carried else new
+
+
+def narrow_union(subject: 'UnionType', kept: 'list[TpyType]') -> 'TpyType':
+    """The union of the `kept` members of `subject`: `subject` itself when
+    every member is kept, so an anchor's identity survives a test that
+    excludes nothing."""
+    if kept and set(kept) == set(subject.members):
+        return subject
+    return make_union(*kept)
 
 
 def make_array(element_type: 'TpyType', size: 'int | TypeParamRef') -> 'NominalType':
@@ -9132,13 +9331,34 @@ def slot_wrapper(ptype: TpyType) -> 'TpyType | None':
 def wrapper_complete_at(ptype: TpyType, module: 'str | None'
                         ) -> 'bool | None':
     """Whether the wrapper a slot of type `ptype` builds (`slot_wrapper`)
-    is complete at a declaration in `module`: another module's is, the
-    declaring module's is emitted after its records and free-function
-    prototypes. None where the slot builds no wrapper."""
+    is complete at a declaration in `module`: another module's is, unless
+    it is an import-cycle peer (whose header only forward-declares it
+    there); the declaring module's is emitted after its records and
+    free-function prototypes. None where the slot builds no wrapper."""
     wrapper = slot_wrapper(ptype)
     if wrapper is None:
         return None
-    return module is None or not wrapper_declared_in(wrapper, module)
+    return module is None or not (wrapper_declared_in(wrapper, module)
+                                  or _wrapper_of_cycle_peer(wrapper, module))
+
+
+def _wrapper_of_cycle_peer(t: TpyType, module: str) -> bool:
+    """Whether `t` is the wrapper of a recursive alias declared by another
+    member of `module`'s import cycle."""
+    compiler = get_current_compiler()
+    here = compiled_module(module)
+    if compiler is None or here is None:
+        return False
+    if isinstance(t, AliasRef):
+        origin = t.module
+    else:
+        info = t.wrapper_info()
+        origin = info.origin if info is not None else None
+    there = compiled_module(origin)
+    if there is None or there is here:
+        return False
+    return any(here.name in c and there.name in c
+               for c in compiler.compile_components if len(c) > 1)
 
 
 def _builds_wrapper_default(ptype: TpyType, default: Any) -> bool:
@@ -9613,12 +9833,8 @@ def _type_fact(typ: TpyType, visiting: set) -> tuple[CppDefaultInit, bool]:
 def _first_alternative(t: TpyType) -> TpyType | None:
     """The alternative a union's variant (a recursive alias's wrapper
     included) default-constructs, or None for a non-union."""
-    alts = recursive_union_alternatives(t)
-    if alts is not None:
-        return alts[0] if alts else None
-    if isinstance(t, UnionType):
-        return t.members[0]
-    return None
+    alts = union_or_wrapper_alternatives(t)
+    return alts[0] if alts else None
 
 
 def init_is_default_ctor(rec: 'RecordInfo') -> bool:
@@ -11980,6 +12196,82 @@ class TypeAliasInfo:
     loc: Optional[Any] = None  # SourceLocation from parse.py (avoid circular import)
     is_recursive: bool = False
 
+    @fact(Seal.TYPES, Kind.DERIVED)
+    def is_type_statement(self) -> bool:  # type: ignore[empty-body]
+        """A `type X = ...` statement (a runtime TypeAliasType), not an
+        assignment alias (`X = ...`, which binds the aliased object
+        itself); published with the declaration."""
+
+    @fact(Seal.TYPES, Kind.DERIVED)
+    def decl_module(self) -> str:  # type: ignore[empty-body]
+        """The declaring module as sema names it (`__main__` for the entry
+        point, else the compiled module's name, never the public name a
+        private submodule folds into), published with the declaration
+        before any body resolves."""
+
+    @fact(Seal.TYPES, Kind.DERIVED)
+    def decl_name(self) -> str:  # type: ignore[empty-body]
+        """The alias's name in its declaring module; with `decl_module`, the
+        declaration's identity."""
+
+    __hash__ = object.__hash__
+
+    def __eq__(self, other: object) -> bool:
+        return self is other
+
+    # A declaration is an identity: a copied type keeps naming it.
+    def __copy__(self) -> 'TypeAliasInfo':
+        return self
+
+    def __deepcopy__(self, memo: dict) -> 'TypeAliasInfo':
+        return self
+
+
+class _PendingAliasBody(TpyType):
+    """The body of an alias declaration published before its body is
+    resolved. Never reaches a reader: a reference to a pending declaration
+    is an `AliasRef` carrying it."""
+
+    def to_cpp(self) -> str:
+        raise AssertionError("pending alias body rendered")
+
+    def __str__(self) -> str:
+        return "<pending>"
+
+
+PENDING_ALIAS_BODY = _PendingAliasBody()
+
+
+def cell_alias_decl(cell: 'Any') -> 'TypeAliasInfo | None':
+    """The alias declaration an attribute cell binds (a TYPE_ALIAS cell's
+    `TypeAliasInfo`), or None for no cell or another kind."""
+    return binding_alias_decl(cell.binding) if cell is not None else None
+
+
+def alias_declared_in_tpy(alias_info: 'TypeAliasInfo') -> bool:
+    """`alias_info` is one the `tpy` package declares (`float64`), which
+    keeps its class's behavior (BUGS.md#tpy-float64-alias-callable)."""
+    return (is_published(alias_info, TypeAliasInfo.decl_module)
+            and alias_info.decl_module == "tpy")
+
+
+def binding_alias_decl(binding: 'Any') -> 'TypeAliasInfo | None':
+    """The alias declaration a TYPE_ALIAS binding names, or None."""
+    if binding is None or binding.kind is not SymbolKind.TYPE_ALIAS:
+        return None
+    info = binding.info
+    return info if isinstance(info, TypeAliasInfo) else None
+
+
+def reexported_alias(binding: 'Any') -> 'TypeAliasInfo | None':
+    """The alias a module's binding holds only because the module imported
+    it (`from q import A` in a relay), or None. A named or dotted import
+    through such a binding is refused, and a star import through it binds
+    a generic recursive alias to a refusal, until re-exports are admitted
+    (BUGS.md#alias-reexport-not-found)."""
+    decl = binding_alias_decl(binding)
+    return decl if decl is not None and binding.defining_module is not None else None
+
 
 @dataclass
 class ModuleInfo:
@@ -12042,12 +12334,6 @@ class ModuleInfo:
             return None
         return self.module_attributes.get(name)
 
-    def has_export(self, name: str) -> bool:
-        """Check if a name is exported by this module."""
-        return (name in self.functions or name in self.records or
-                name in self.protocols or name in self.enums or
-                name in self.type_aliases or name in self.variables)
-
 
 
 def method_definer_in_mro(
@@ -12093,12 +12379,6 @@ class TypeRegistry:
         self.modules: dict[str, ModuleInfo] = (
             shared_modules if shared_modules is not None else {}
         )
-        self.type_aliases: dict[str, TypeAliasInfo] = {}  # alias_name -> resolved info
-        # Source tracking for imported aliases: local_name -> (declaring_module, original_name).
-        # Type alias bodies (UnionType, OptionalType, ...) have no `_module_qname` of
-        # their own -- an alias is a pure name-binding in the module that declared it --
-        # so provenance must be stored here. Populated via register_type_alias(imported_from=...).
-        self.imported_type_alias_info: dict[str, tuple[str, str]] = {}
         self.enums: dict[str, 'NominalType'] = {}  # enum_name -> NominalType (enum-kind)
         # Fundamental types not in module system (pointer wrappers)
         self._fundamental_types = {"Own"}
@@ -12206,51 +12486,24 @@ class TypeRegistry:
         qname = f"{module}.{name}"
         self.enums[name] = NominalType(name=name, _module_qname=qname)
 
-    def register_type_alias(self, name: str, typ: 'TpyType',
-                            *, imported_from: tuple[str, str] | None = None,
-                            info: 'TypeAliasInfo | None' = None) -> None:
-        """Register a type alias (e.g., Shape = Circle | Rect).
-
-        `info` carries generic-alias metadata (type_params, type_param_kinds,
-        loc, is_recursive); pass None for non-generic aliases and a bare-body
-        `TypeAliasInfo(body=typ)` is constructed.
-
-        imported_from: (declaring_module, alias_name) if the alias was imported
-            from another user module; None for locally-defined aliases.
-        """
-        self.type_aliases[name] = info if info is not None else TypeAliasInfo(body=typ)
-        if imported_from is not None:
-            self.imported_type_alias_info[name] = imported_from
-
-    def get_type_alias(self, name: str) -> 'TpyType | None':
-        """Get a type alias body by name, or None if not found.
-
-        Returns the resolved body type; for generic-alias metadata (type
-        params, recursion flag, loc) use `get_type_alias_info`.
-        """
-        entry = self.type_aliases.get(name)
-        return entry.body if entry is not None else None
-
-    def get_type_alias_info(self, name: str) -> 'TypeAliasInfo | None':
-        """Get the full type alias info by name, or None if not found."""
-        return self.type_aliases.get(name)
-
     def resolve_alias_ref(self, ref: 'AliasRef') -> 'TpyType | None':
         """Resolve a recursive-union `AliasRef`'s body by its defining module.
 
         Canonical entry point: every recursive-union `AliasRef` resolution
         (coercion, codegen elem-target, match dispatch, narrowing) must route
-        here, not a bare caller-local `get_type_alias`, which misses a
-        cross-module alias used without importing it (e.g. `json.dumps([...])`).
+        here, not a module's own name table, which misses a cross-module
+        alias used without importing it (e.g. `json.dumps([...])`).
         Defining-module-first (the `AliasRef` carries it) is collision-proof
         across same-short-named aliases -- matching `_alias_lookup_for_finalize`.
         Returns the alias body, or None if not a known alias."""
+        if ref.decl is not None and ref.decl.body is not PENDING_ALIAS_BODY:
+            return ref.decl.body
         if ref.module is not None:
             mi = self.modules.get(ref.module)
             info = mi.type_aliases.get(ref.name) if mi is not None else None
             if info is not None:
                 return info.body
-        return self.get_type_alias(ref.name)
+        return None
 
     def resolve_recursive_refs(self, typ: 'TpyType') -> 'TpyType':
         """`typ` with every recursive-union `AliasRef` placeholder -- bare
@@ -13156,7 +13409,7 @@ class TypeRegistry:
         """Check if a name refers to a known type."""
         if name in self._fundamental_types:
             return True
-        if name in self.records or name in self._protocols_by_local_name or name in self.type_aliases or name in self.enums:
+        if name in self.records or name in self._protocols_by_local_name or name in self.enums:
             return True
         # Check the TypeDef registry for builtin types defined in .py stubs.
         # `td.type_factory is not None` matches the old factory-table membership

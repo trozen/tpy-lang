@@ -483,6 +483,124 @@ template<typename X> inline constexpr bool is_std_optional_v<std::optional<X>> =
 template<class... Ts> struct Union;
 struct Any;
 
+// Here, beside `Union`'s forward declaration, so the traits below can ask
+// it before union_type.hpp defines `Union`.
+// Whether `T` is a `Union` specialization (not merely a `std::variant`).
+template<class T> struct is_tpy_union : std::false_type {};
+template<class... Ts> struct is_tpy_union<Union<Ts...>> : std::true_type {};
+template<class T> inline constexpr bool is_tpy_union_v = is_tpy_union<T>::value;
+
+// The wrapper struct of a recursive union alias (`type Tree = int32 |
+// list[Tree]`): its union is the `value` member. The wrapper carries no tag
+// of its own; its `variant_type` being a `::tpy::Union` is what tells it
+// from a C++ class that happens to declare the same member names.
+template<typename T>
+concept recursive_union_wrapper = requires {
+    typename T::variant_type;
+    requires is_tpy_union_v<typename T::variant_type>;
+    requires std::same_as<decltype(T::value), typename T::variant_type>;
+};
+
+// Whether a value is None to Python: the monostate alternative, or an
+// empty optional / null pointer alternative (a type argument that holds
+// None, `Tree[int32 | None]`), at any variant or wrapper depth.
+template<typename V>
+constexpr bool value_is_none(const V& v);
+
+namespace detail {
+// Deduce the std::variant a type IS or DERIVES FROM; void for anything else.
+// A partial specialisation on `std::variant<Ts...>` misses a derived class,
+// and every storage-form union (`::tpy::Union<Ts...>`) is one.
+template<typename... Ts> std::variant<Ts...> variant_base_of(const std::variant<Ts...>&);
+void variant_base_of(...);
+}  // namespace detail
+
+template<typename T>
+using variant_base_t =
+    decltype(detail::variant_base_of(std::declval<const std::remove_cvref_t<T>&>()));
+
+namespace detail {
+template<typename T> inline constexpr bool is_std_variant_v = false;
+template<typename... Ts> inline constexpr bool is_std_variant_v<std::variant<Ts...>> = true;
+
+// A union whose alternatives `value_is_none` looks through: a `Union`, a
+// `std::variant`; a class only privately or incidentally deriving one is
+// not asked.
+template<typename V>
+inline constexpr bool none_visible_union_v = is_tpy_union_v<V> || is_std_variant_v<V>;
+
+template<typename V>
+constexpr bool may_hold_none();
+}  // namespace detail
+
+// Whether a value of type `V` can be None to Python at all: what
+// `value_is_none` looks through (a pointer's or optional's payload, a
+// wrapper's or union's alternatives). A variable template, so a type
+// shared by nested wrappers is answered once. Instantiate only where a
+// wrapper `V` is complete: the answer is cached.
+template<typename V>
+inline constexpr bool may_hold_none_v = detail::may_hold_none<std::remove_cv_t<V>>();
+
+namespace detail {
+template<typename... Ts>
+constexpr bool any_may_hold_none(std::variant<Ts...>*) {
+    return (may_hold_none_v<Ts> || ...);
+}
+
+template<typename V>
+constexpr bool may_hold_none() {
+    if constexpr (std::is_void_v<V>) {
+        // A `void*` payload (`Ptr[None]`) is no value to look through.
+        return false;
+    } else if constexpr (std::is_same_v<V, std::monostate> || std::is_pointer_v<V>
+                         || is_std_optional_v<V>) {
+        return true;
+    } else if constexpr (recursive_union_wrapper<V>) {
+        return may_hold_none_v<typename V::variant_type>;
+    } else if constexpr (none_visible_union_v<V>) {
+        return any_may_hold_none(static_cast<variant_base_t<V>*>(nullptr));
+    } else {
+        return false;
+    }
+}
+}  // namespace detail
+
+template<typename V>
+constexpr bool value_is_none(const V& v) {
+    if constexpr (std::is_same_v<std::remove_cv_t<V>, std::monostate>) {
+        return true;
+    } else if constexpr (recursive_union_wrapper<std::remove_cv_t<V>>) {
+        if constexpr (may_hold_none_v<V>) {
+            return ::tpy::value_is_none(v.value);
+        } else {
+            return false;
+        }
+    } else if constexpr (std::is_pointer_v<std::remove_cv_t<V>>) {
+        using P = std::remove_cv_t<std::remove_pointer_t<std::remove_cv_t<V>>>;
+        if constexpr (may_hold_none_v<P>) {
+            return v == nullptr || ::tpy::value_is_none(*v);
+        } else {
+            return v == nullptr;
+        }
+    } else if constexpr (is_std_optional_v<std::remove_cv_t<V>>) {
+        if constexpr (may_hold_none_v<typename std::remove_cv_t<V>::value_type>) {
+            return !v.has_value() || ::tpy::value_is_none(*v);
+        } else {
+            return !v.has_value();
+        }
+    } else if constexpr (detail::none_visible_union_v<std::remove_cv_t<V>>) {
+        if constexpr (may_hold_none_v<V>) {
+            return std::visit([](const auto& a) { return ::tpy::value_is_none(a); },
+                              static_cast<const variant_base_t<V>&>(v));
+        } else {
+            return false;
+        }
+    } else {
+        return false;
+    }
+}
+
+
 namespace detail {
     template<typename S> inline constexpr bool union_holds_none_v = false;
     template<typename... Ts> inline constexpr bool union_holds_none_v<Union<Ts...>> =
@@ -495,14 +613,14 @@ namespace detail {
 // optional form, a null test on the pointer form, the None member's absence
 // on a union holding None; None itself has no value, and `Any` answers in
 // any.hpp. Spelled once here so a generic body's null test is form-neutral.
+// A payload that is a wrapper holding None is None too, so every form
+// answers as the flattened union does: `value_is_none` decides them all.
 template<typename T>
 constexpr bool opt_has_value(const T& x) {
-    if constexpr (std::is_pointer_v<T>) {
-        return x != nullptr;
-    } else if constexpr (std::is_same_v<T, std::monostate>) {
-        return false;
-    } else if constexpr (detail::union_holds_none_v<T>) {
-        return !std::holds_alternative<std::monostate>(x);
+    if constexpr (std::is_pointer_v<T> || is_std_optional_v<T>
+                  || std::is_same_v<T, std::monostate>
+                  || detail::union_holds_none_v<T>) {
+        return !::tpy::value_is_none(x);
     } else {
         return x.has_value();
     }

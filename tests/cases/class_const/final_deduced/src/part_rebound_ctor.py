@@ -29,11 +29,6 @@ ASSERTED: Final[float] = conv(3.75)  # tpyc: ok
 WALRUS: Final = conv(4)  # tpyc: ok
 y = (conv := 7)
 
-XS: Final = 3
-# An import rebinding a module Final after the constant reading it.
-KX: Final = XS  # tpyc: ok
-from part_consts import STEP as XS
-
 if True:
     BX: Final[int] = 1
     # A block Final reading an earlier Final of the same block; the block
@@ -55,4 +50,3 @@ def main() -> None:
     print("nested def:", NESTED, local_conv())
     print("walrus after:", WALRUS)
     print("assert message walrus:", ASSERTED)
-    print("import after:", KX)

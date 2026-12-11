@@ -75,7 +75,7 @@ void main() {
     int64_t d = ::tpystd::os::dup(fd);
     std::cout << "dup-read" << " " << ::tpy::BytesPrinter(::tpystd::os::read(d, 5)) << "\n" << ::tpy::check_signals;
     ::tpystd::os::close(d);
-    int64_t fd2 = ::tpystd::os::open(::tpystd::os::devnull, ::tpy::stdlib::os::kc_o_rdonly);
+    int64_t fd2 = ::tpystd::os::open(::tpystd::os::path::devnull, ::tpy::stdlib::os::kc_o_rdonly);
     ::tpystd::os::dup2(fd, fd2);
     std::cout << "dup2-read" << " " << ::tpy::BytesPrinter(::tpystd::os::read(fd2, 5)) << "\n" << ::tpy::check_signals;
     ::tpystd::os::close(fd2);

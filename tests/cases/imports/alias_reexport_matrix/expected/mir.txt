@@ -1,0 +1,40 @@
+cycle_a::__tpy_init: uncovered (module initialization)
+cycle_a::peer_name@8:0: covered (storage: no_proof_required), summary: known
+cycle_b::__tpy_init: uncovered (module initialization)
+cycle_b::name@5:0: covered (storage: no_proof_required), summary: known
+cycle_b::push@9:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+gen_fns::__tpy_init: uncovered (module initialization)
+gen_fns::make@7:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+gen_fns::consume@11:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+gen_fns::pair@19:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+hop::__tpy_init: uncovered (module initialization)
+main::__tpy_init: uncovered (module initialization)
+main::grow@21:0: covered (storage: no_proof_required), summary: known
+main::add_leaf@28:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::size@33:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::node_size@39:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::gmake@45:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::gsize@49:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::qmake@57:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::qsize@61:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::push_row@69:0: covered (storage: no_proof_required), summary: known
+main::half@73:0: covered (storage: no_proof_required), summary: known
+main::big@77:0: covered (storage: no_proof_required), summary: known
+main::precise@81:0: covered (storage: no_proof_required), summary: known
+main::main@85:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_star::__tpy_init: uncovered (module initialization)
+part_star::widen@5:0: covered (storage: no_proof_required), summary: known
+part_star::add_leaf@10:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_star::half@15:0: covered (storage: no_proof_required), summary: known
+part_star::size@19:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_star::main@25:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_star_hop::__tpy_init: uncovered (module initialization)
+part_star_hop::hop_add@5:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_star_hop::size@10:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_star_hop::main@16:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_width::__tpy_init: uncovered (module initialization)
+part_width::narrow@9:0: covered (storage: no_proof_required), summary: known
+shapes::__tpy_init: uncovered (module initialization)
+shapes::Circle.__init__@6:4: covered (storage: no_proof_required), summary: known
+shapes::Rect.__init__@11:4: covered (storage: no_proof_required), summary: known
+star_relay::__tpy_init: uncovered (module initialization)

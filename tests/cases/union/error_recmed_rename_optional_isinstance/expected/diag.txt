@@ -1,0 +1,2 @@
+q.py:9: warning: copies list[Expr] into field; use copy() to make this explicit
+main.py:8: error: isinstance() is only supported on union types, got 'Expr | None'

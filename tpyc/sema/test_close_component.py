@@ -600,8 +600,6 @@ _DIRECT_DEF_WALKS = {
     ("SemanticAnalyzer._finalize_generic_recursive_aliases", "methods"),
     ("SemanticAnalyzer._fix_recursive_optional_annotations", "functions"),
     ("SemanticAnalyzer._fix_recursive_optional_annotations", "methods"),
-    ("SemanticAnalyzer._resolve_imported_aliases", "functions"),
-    ("SemanticAnalyzer._resolve_imported_aliases", "methods"),
     ("SemanticAnalyzer._register_module_shapes", "functions"),
     ("SemanticAnalyzer._resumable_function_infos", "functions"),
     ("SemanticAnalyzer._validate_record_method_linkage", "methods"),

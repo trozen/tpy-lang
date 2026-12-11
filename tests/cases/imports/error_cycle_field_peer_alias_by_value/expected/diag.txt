@@ -1,0 +1,1 @@
+a.py:6: error: Cyclic import: field 'R.t' stores 'Tree' from 'b' by value. A field holds its value inside the class, so a recursive type alias of another module in the cycle can be stored only in a container, e.g. `list[Tree]`; or move one of them out of the cycle. Cycle: a <-> b

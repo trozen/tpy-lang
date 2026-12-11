@@ -1,0 +1,23 @@
+bridge::__tpy_init: uncovered (module initialization)
+config::__tpy_init: uncovered (module initialization)
+held::__tpy_init: uncovered (module initialization)
+lpkg::__tpy_init: uncovered (module initialization)
+lpkg.C::__tpy_init: uncovered (module initialization)
+lpkg.C::v@1:0: covered (storage: no_proof_required), summary: known
+m::__tpy_init: uncovered (module initialization)
+main::__tpy_init: uncovered (module initialization)
+main::main@24:0: uncovered (unsupported metadata: cpp), summary: opaque (unsupported metadata: cpp)
+part_held::__tpy_init: uncovered (module initialization)
+part_held::main@14:0: uncovered (unsupported view source), summary: opaque (unsupported view source)
+part_os_star::__tpy_init: uncovered (module initialization)
+part_os_star::main@6:0: uncovered (unsupported view source), summary: opaque (unsupported view source)
+pkgre::__tpy_init: uncovered (module initialization)
+pkgre.C::__tpy_init: uncovered (module initialization)
+pkgre.C::v@1:0: covered (storage: no_proof_required), summary: known
+pkgre.helpers::__tpy_init: uncovered (module initialization)
+pkgre.helpers::helpers@1:0: covered (storage: no_proof_required), summary: known
+q::__tpy_init: uncovered (module initialization)
+q::pick@1:0: covered (storage: no_proof_required), summary: known
+spkg::__tpy_init: uncovered (module initialization)
+spkg.D::__tpy_init: uncovered (module initialization)
+spkg.D::v@1:0: covered (storage: no_proof_required), summary: known

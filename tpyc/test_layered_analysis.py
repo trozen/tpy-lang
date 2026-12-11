@@ -9,7 +9,7 @@ import pytest
 
 from . import get_lib_dir
 from .codegen_cpp import CodeGenOptions
-from .compiler import CompiledModule, Compiler, LayerReuseRefused
+from .compiler import CompiledModule, CompileError, Compiler, LayerReuseRefused
 from .diagnostics import format_diagnostics
 from .frontend_ir import (
     BoolLit, FromImport, FrontendModule, Function, Import, ImportName, NamedType,
@@ -1804,3 +1804,25 @@ def test_resolution_drift_keeps_a_resolved_module_at_its_file(tmp_path):
     assert resolution_drift(resolver, {"helper": str(old / "helper.py")}, [],
                             recorded_base=old) == (
         f"'helper' resolves to {new / 'helper.py'}, not {old / 'helper.py'}")
+
+
+# A module a prepared layer analyzed rebinds a name by a later import; the
+# run of the imports walks it from the entry point only in the last layer.
+_PREPARED_REBIND = {
+    "q.py": "K = 20\n",
+    "r.py": "K = 30\n",
+    "relay.py": ("from q import K\nA = K\nfrom r import K\n\n\n"
+                 "def show() -> None:\n    print(A, K)\n"),
+    "main.py": "import relay\nrelay.show()\n",
+}
+
+
+def test_prepared_layer_import_rebind_is_refused(tmp_path):
+    entry = _write(tmp_path, _PREPARED_REBIND)
+    refusal = r"'from r import K' \(line 3\) rebinds 'K'"
+    with pytest.raises(CompileError, match=refusal):
+        Compiler(entry, lib_dirs=list(_LIB_DIRS)).compile()
+    layered = Compiler(entry, lib_dirs=list(_LIB_DIRS))
+    layered.prepare([["relay"]])
+    with pytest.raises(CompileError, match=refusal):
+        layered.finish()

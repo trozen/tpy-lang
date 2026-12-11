@@ -1,0 +1,1 @@
+main.py:7: error: 'from consts import STEP as XS' (line 7) rebinds 'XS', which line 5 binds to its assignment; rebinding a module-level name by a later import is not supported yet

@@ -1,0 +1,2 @@
+declarer 1
+declarer_after 1

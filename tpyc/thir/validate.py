@@ -52,7 +52,7 @@ from contextvars import ContextVar
 from dataclasses import fields as dc_fields
 
 from ..codegen_cpp.forms import is_plain_nonvalue
-from ..typesys import union_borrow_form
+from ..typesys import is_recursive_alias_value, union_borrow_form
 from ..type_def_registry import (
     ParamPassing,
     is_basic_slice_type, is_bytearray_type, is_bytes_type, is_bytes_view_type,
@@ -64,7 +64,7 @@ from ..sema.own_copy import OptTraitKey
 from ..typesys import generic_opt_trait_type, pointer_repr_optional, property_getter_returns_storage_ref
 from ..typesys import (
     AliasRef, NoneType, AnyType, NominalType, OptionalType, OwnType, PtrType, ReadonlyType,
-    RecursiveAliasInstanceType, Representation, method_definer_in_mro, same_class,
+    Representation, method_definer_in_mro, same_class,
     TupleType, receiver_neutral_return,
     UnionType, TpyType,
     TypeParamRef,
@@ -1258,8 +1258,7 @@ def _check_landed_elements(owner: str, node: THIRNode) -> None:
             target = unwrap_readonly(target.inner)
         # A recursive alias's wrapper builds each element from the member
         # sema landed it in too; its self-reference names the alias only.
-        wrapper = isinstance(target, (AliasRef, RecursiveAliasInstanceType)) or (
-            isinstance(target, UnionType) and target.needs_wrapper())
+        wrapper = is_recursive_alias_value(target)
         if not wrapper and (members is None or not isinstance(target, UnionType)
                             or not target.is_value_type()):
             continue

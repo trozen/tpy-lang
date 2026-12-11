@@ -29,12 +29,12 @@ from typing import TYPE_CHECKING, Callable, Mapping
 from .parse.imports import EvalKind
 from .parse.nodes import (
     AllUpdate, ImportRecord, RelativeImportKey, RunStatement, SourceLocation,
-    TpyVarDecl,
+    OverloadForm, TpyEnum, TpyFunction, TpyProtocol, TpyRecord,
 )
 from .run_bindings import (
     RunBindingKind, import_bindings, statement_at, statement_bindings,
 )
-from .symbol_binding import lookup_imported, star_exportable
+from .symbol_binding import star_exportable
 
 if TYPE_CHECKING:
     from .compiler import CompiledModule
@@ -80,11 +80,37 @@ class OriginKind(Enum):
 class Origin:
     """One binding of a name: at global step `step`, by run statement
     `stmt` of the namespace's module (None for a submodule's attachment);
-    `module` is the module the name is bound to, when it is one."""
+    `module` is the module the name is bound to, when it is one. `source`:
+    for a from-import or star copy, the (module, name) it copies; `at`: for
+    an attachment, the package statement running when it happened."""
     kind: OriginKind
     step: int
     stmt: RunStatement | None
     module: str | None = None
+    source: tuple[str, str] | None = None
+    at: RunStatement | None = None
+    # For an attachment: the item of `at` whose import attached it (its
+    # position in the from-list or `import` list; None for a from-import's
+    # source module, which every item of the statement imports).
+    item: int | None = None
+    # A copy of a binding a compound statement made (it may not exist).
+    uncertain: bool = False
+
+
+# An attachment no item of the running statement made itself.
+FOREIGN_ITEM = -1
+
+
+@dataclass(frozen=True)
+class Rebind:
+    """An import statement `stmt` binding `name` over the binding `prior`
+    the module held: `new` is its own binding, by the statement's item
+    `item` (None for a star import)."""
+    stmt: RunStatement
+    name: str
+    prior: Origin
+    new: Origin
+    item: int | None
 
 
 class _Cause(Enum):
@@ -113,6 +139,9 @@ class Frame:
     stmt: RunStatement
     target: str
     parent: Frame | None
+    # The item of `stmt` importing `target` (its position in the `import`
+    # or from-list; None for a from-import's source module).
+    item: int | None = None
 
     @property
     def line(self) -> int:
@@ -185,15 +214,59 @@ class _StarCopy:
     missing: tuple[str, ...]
 
 
+def _declaration_kind(stmt: RunStatement) -> str | None:
+    """How a message names what run statement `stmt` declares: a def, class,
+    protocol, enum (`RunBindingKind.DEFINITION`) or type alias, else None."""
+    kinds = {b.kind for b in statement_bindings(0, stmt)}
+    if RunBindingKind.TYPE_ALIAS in kinds:
+        return "type alias"
+    if RunBindingKind.DEFINITION not in kinds:
+        return None
+    node = stmt.node
+    return ("function" if isinstance(node, TpyFunction)
+            else "class" if isinstance(node, TpyRecord)
+            else "protocol" if isinstance(node, TpyProtocol)
+            else "enum")
+
+
+def _one_overload_set(a_module: str, a: RunStatement | None,
+                      b_module: str, b: RunStatement) -> bool:
+    """Whether two run statements are `@dispatch` variants of one overload
+    set -- one module's variants of one name: one declaration, not a
+    redeclaration. (`typing.overload` stubs bind the name to each stub in
+    turn under CPython.)"""
+    return (a is not None and a_module == b_module
+            and isinstance(a.node, TpyFunction) and isinstance(b.node, TpyFunction)
+            and a.node.name == b.node.name
+            and a.node.overload_form is OverloadForm.DISPATCH
+            and b.node.overload_form is OverloadForm.DISPATCH)
+
+
+@dataclass(frozen=True)
+class _Copy:
+    """A from-import (named or star) in `reader` copying `name` of `source`,
+    bound there to `held`, at global step `step`."""
+    reader: str
+    stmt: RunStatement
+    source: str
+    name: str
+    held: Origin
+    step: int
+
+
 class ImportOrder:
     """CPython's run of a program's imports: each program module's
     namespace over time, the modules suspended below each one while it
     runs (`stacks`), and the reads of them CPython fails."""
 
     def __init__(self, modules: Mapping[str, CompiledModule], entry: str,
-                 walkable: Callable[[str], bool], base_dir: Path | None,
+                 walkable: Callable[[str], bool],
+                 identity: Callable[[str, str], tuple[str, str] | None],
+                 base_dir: Path | None,
                  cycles: Mapping[str, frozenset[str]]):
         self._modules = modules
+        # What `from module import name` binds (`Compiler._import_identity`).
+        self._import_identity = identity
         # Each import-cycle member's cycle, as the cycle gate sees it.
         self._cycles = cycles
         self._walkable = walkable
@@ -213,6 +286,9 @@ class ImportOrder:
                                   SourceLocation | None]] = []
         self._from_misses: list[tuple[str, RunStatement, str, str, int]] = []
         self._stars: list[_StarCopy] = []
+        self._rebinds: dict[str, list[Rebind]] = {}
+        self._copies: list[_Copy] = []
+        self._copy_warnings: list[tuple[str, SourceLocation | None, str]] = []
         self._failed: list[_FailedRead] = []
         self._views: dict[str, ReaderView] = {}
         self._reorders: dict[tuple[str, str], str | None] = {}
@@ -235,19 +311,45 @@ class ImportOrder:
         parent, _, child = name.rpartition(".")
         parent_space = self._spaces.get(parent)
         if parent_space is not None:
+            at = (parent_space.statements[len(parent_space.steps) - 1]
+                  if parent_space.finish is None and parent_space.steps else None)
+            # The package statement's own item attached it, or a module
+            # that statement started did (`FOREIGN_ITEM`: no item's own).
+            own = frame is not None and frame.module == parent and frame.stmt is at
             self._bind(parent_space, child, OriginKind.SUBMODULE, None,
-                       module=name)
+                       module=name, at=at,
+                       item=frame.item if own and frame is not None else FOREIGN_ITEM)
 
     def _bind(self, space: _Namespace, name: str, kind: OriginKind,
-              stmt: RunStatement | None, module: str | None = None) -> None:
-        space.names.setdefault(name, []).append(
-            Origin(kind, self._tick(), stmt, module))
+              stmt: RunStatement | None, module: str | None = None,
+              source: tuple[str, str] | None = None,
+              at: RunStatement | None = None, item: int | None = None,
+              uncertain: bool = False) -> None:
+        prior = space.bound(name)
+        if (prior is not None and prior.kind is OriginKind.SUBMODULE and stmt is not None
+                and prior.at is stmt and prior.item != FOREIGN_ITEM
+                and (prior.item is None or prior.item == item)):
+            # A submodule this import item attached itself (`from pkg.sub
+            # import sub`) is part of its binding: it replaces what the
+            # name held before the attachment.
+            prior = space.bound(name, prior.step)
+        origin = Origin(kind, self._tick(), stmt, module, source, at, item, uncertain)
+        space.names.setdefault(name, []).append(origin)
+        if (prior is not None and stmt is not None and kind is not OriginKind.SUBMODULE
+                and isinstance(stmt.node, ImportRecord)):
+            self._rebinds.setdefault(space.name, []).append(
+                Rebind(stmt, name, prior, origin, item))
+
+    def rebinds(self, module: str) -> list[Rebind]:
+        """The import statements of `module` that bound a name it already
+        held, in the order they ran."""
+        return self._rebinds.get(module, [])
 
     def _started(self, name: str) -> bool:
         return name in self._spaces or name in self._opaque
 
     def _load(self, space: _Namespace, stmt: RunStatement,
-              target: str) -> None:
+              target: str, item: int | None = None) -> None:
         """Import `target` from `space`'s statement `stmt`: its parent
         packages first, a module already started returning at once."""
         parts = target.split(".")
@@ -262,7 +364,7 @@ class ImportOrder:
                 self._opaque.add(name)
                 continue
             self._run(name, Frame(space.name, stmt, name,
-                                  self.stacks[space.name]))
+                                  self.stacks[space.name], item))
 
     def _execute(self, space: _Namespace, stmt: RunStatement) -> None:
         node = stmt.node
@@ -289,8 +391,7 @@ class ImportOrder:
                     elif b.name not in space.names:
                         space.declared.setdefault(b.name, (space.name, stmt))
                     continue
-                bound = (b.kind is not RunBindingKind.ASSIGNMENT
-                         or isinstance(b.node, TpyVarDecl))
+                bound = b.kind is not RunBindingKind.ASSIGNMENT or b.certain
                 self._bind(space, b.name,
                            OriginKind.BOUND if bound else OriginKind.UNCERTAIN,
                            stmt)
@@ -299,17 +400,19 @@ class ImportOrder:
                         record: ImportRecord) -> None:
         bindings = import_bindings(len(space.steps) - 1, stmt, record)
         if record.from_module is None:
-            for (dotted, _alias), b in zip(record.modules, bindings):
-                self._load(space, stmt, dotted)
+            for k, ((dotted, _alias), b) in enumerate(zip(record.modules, bindings)):
+                self._load(space, stmt, dotted, k)
                 assert b.target is not None
                 self._bind(space, b.name, OriginKind.BOUND, stmt,
-                           module=b.target.module)
+                           module=b.target.module, item=k)
             return
         source = record.from_module
         if RelativeImportKey.is_placeholder(source) or source not in self._modules:
-            for b in bindings:
+            for k, b in enumerate(bindings):
                 if b.kind is RunBindingKind.IMPORT:
-                    self._bind(space, b.name, OriginKind.BOUND, stmt)
+                    assert b.target is not None and b.target.name is not None
+                    self._bind(space, b.name, OriginKind.BOUND, stmt,
+                               source=(source, b.target.name), item=k)
             return
         self._reads.add((space.name, source))
         self._load(space, stmt, source)
@@ -317,12 +420,31 @@ class ImportOrder:
         # A module whose `__all__` is not a literal at this step copies
         # what no one can tell: TPy's star binds it.
         if src is None or (record.star and src.all_unknown):
-            locals_ = ([local for _o, local in
-                        self._star_bucket(space.name, source)]
-                       if record.star else
-                       [local for _o, local in record.names])
-            for local in locals_:
-                self._bind(space, local, OriginKind.BOUND, stmt)
+            # A star copies the names its source exports under their own
+            # names; the import table also holds what later named imports
+            # of the module bind (`from math import sqrt as _other`).
+            source_ast = self._modules[source].ast if source in self._modules else None
+            source_all = source_ast.module_all if source_ast is not None else None
+            pairs = ([(original, local) for original, local in
+                      sorted(self._star_bucket(space.name, source))
+                      if original == local and star_exportable(local, source_all)]
+                     if record.star else
+                     [(original, local) for original, local in record.names])
+            if src is not None:
+                # `__all__` is no literal here: every public name the module
+                # holds is taken as copied, as with no `__all__`.
+                for original, _local in pairs:
+                    held = src.bound(original)
+                    if held is not None and star_exportable(original, None):
+                        self._copies.append(_Copy(space.name, stmt, source, original,
+                                                  held, self._step))
+            for k, (original, local) in enumerate(pairs):
+                held = src.bound(original) if src is not None else None
+                self._bind(space, local, OriginKind.BOUND, stmt,
+                           source=(source, original),
+                           item=None if record.star else k,
+                           uncertain=held is not None and (
+                               held.kind is OriginKind.UNCERTAIN or held.uncertain))
             return
         if record.star:
             self._execute_star(space, stmt, source, src)
@@ -330,20 +452,23 @@ class ImportOrder:
         # CPython loads the whole from-list (a name that is no attribute
         # of a package is imported as its submodule), then binds it.
         if self._is_package(source):
-            for original, _local in record.names:
+            for k, (original, _local) in enumerate(record.names):
                 if src.bound(original) is None:
-                    self._load(space, stmt, f"{source}.{original}")
-        for b in bindings:
+                    self._load(space, stmt, f"{source}.{original}", k)
+        for k, b in enumerate(bindings):
             assert b.target is not None and b.target.name is not None
             original, local = b.target.name, b.name
             origin = src.bound(original)
             sub = f"{source}.{original}"
             if origin is not None:
+                self._copies.append(_Copy(space.name, stmt, source, original,
+                                          origin, self._step))
                 self._bind(space, local, OriginKind.BOUND, stmt,
-                           module=origin.module)
+                           module=origin.module, source=(source, original), item=k,
+                           uncertain=origin.kind is OriginKind.UNCERTAIN or origin.uncertain)
             elif self._started(sub):
                 # Not attached yet: CPython takes it from `sys.modules`.
-                self._bind(space, local, OriginKind.BOUND, stmt, module=sub)
+                self._bind(space, local, OriginKind.BOUND, stmt, module=sub, item=k)
             else:
                 self._from_misses.append(
                     (space.name, stmt, source, original, space.steps[-1]))
@@ -351,7 +476,8 @@ class ImportOrder:
                 if declared is not None:
                     space.declared.setdefault(local, declared)
                 else:
-                    self._bind(space, local, OriginKind.BOUND, stmt)
+                    self._bind(space, local, OriginKind.BOUND, stmt,
+                               source=(source, original), item=k)
 
     def _execute_star(self, space: _Namespace, stmt: RunStatement,
                       source: str, src: _Namespace) -> None:
@@ -366,8 +492,12 @@ class ImportOrder:
         missing = tuple(n for n in names if src.bound(n) is None)
         copied = [n for n in names if src.bound(n) is not None]
         for name in copied:
-            self._bind(space, name, OriginKind.BOUND, stmt,
-                       module=src.bound(name).module)
+            held = src.bound(name)
+            self._copies.append(_Copy(space.name, stmt, source, name, held,
+                                      self._step))
+            self._bind(space, name, OriginKind.BOUND, stmt, module=held.module,
+                       source=(source, name),
+                       uncertain=held.kind is OriginKind.UNCERTAIN or held.uncertain)
         for name, declared in src.declared.items():
             if star_exportable(name, listed) and space.bound(name) is None:
                 space.declared.setdefault(name, declared)
@@ -461,11 +591,114 @@ class ImportOrder:
             self._run(self._entry, None)
             self._judge_from_misses()
             self._judge_stars()
+            self._judge_copies()
         pending, self._pending = self._pending, []
         for reader, start, names, kind, loc in pending:
             self._judge_path(reader, start, names, kind, loc)
         failed, self._failed = self._failed, []
-        return [(f.reader, f.loc, self._message(f)) for f in failed]
+        out = [(f.reader, f.loc, self._message(f)) for f in failed]
+        copies, self._copy_warnings = self._copy_warnings, []
+        return out + copies
+
+    def _judge_copies(self) -> None:
+        """Warn at a from-import (named or star) from a module still being
+        imported -- the importing module itself included -- that copies a
+        name the module declares again later (TPy reads the later
+        declaration, CPython the binding copied), and at a star import that
+        copies names the module's final `__all__` leaves out (TPy's star
+        import binds none of them; the dropped form alone names such a
+        name). The import-order check's star warnings name names the star
+        does not copy, so the two never name one name."""
+        dropped: dict[tuple[str, int], tuple[_Copy, str, list[str]]] = {}
+        for copy in self._copies:
+            src = self._spaces[copy.source]
+            if src.finish is not None and src.finish < copy.step:
+                continue
+            chain = self._copy_chain(copy)
+            if chain is None:
+                continue
+            record = copy.stmt.node
+            key = (copy.reader, id(copy.stmt))
+            module_all = self._modules[copy.source].ast.module_all
+            if (isinstance(record, ImportRecord) and record.star
+                    and module_all is not None and copy.name not in module_all):
+                names = dropped.setdefault(key, (copy, chain, []))[2]
+                if copy.name not in names:
+                    names.append(copy.name)
+                continue
+            # Later variants of the copied overload set are the same
+            # declaration (`@dispatch`), and a `typing.overload` stub is
+            # not what TPy reads (its set's implementation is): the search
+            # goes past both.
+            # One overload set is declared in one module.
+            held_module, held_stmt = self._declaring_statement(copy.source, copy.held)
+            later = next((o for o in src.names.get(copy.name, ())
+                          if o.step > copy.step and o.stmt is not None
+                          and _declaration_kind(o.stmt) is not None
+                          and not _one_overload_set(held_module, held_stmt,
+                                                    copy.source, o.stmt)
+                          and not (isinstance(o.stmt.node, TpyFunction)
+                                   and o.stmt.node.overload_form is OverloadForm.OVERLOAD)),
+                         None)
+            if later is None:
+                continue
+            assert later.stmt is not None
+            self._copy_warnings.append((copy.reader, record.loc, (
+                f"CPython copies the '{copy.name}' that '{copy.source}' holds "
+                f"here ({self._held_spelling(copy)}), as {chain}; TPy reads "
+                f"'{copy.source}''s later {_declaration_kind(later.stmt)} "
+                f"'{copy.name}' ({self._file(copy.source)}:{later.stmt.line}). "
+                f"Declare '{copy.name}' once in '{copy.source}'.")))
+        for copy, chain, names in dropped.values():
+            listed = ", ".join(f"'{n}'" for n in sorted(names))
+            them = "it" if len(names) == 1 else "them"
+            self._copy_warnings.append((copy.reader, copy.stmt.node.loc, (
+                f"CPython's star import copies {listed} from '{copy.source}' "
+                f"here, as {chain}; '{copy.source}''s final `__all__` leaves "
+                f"{them} out, so TPy's star import does not bind {them}: a use "
+                f"reads the module's earlier binding of the name, or the builtin.")))
+
+    def _declaring_statement(self, module: str, origin: Origin
+                             ) -> tuple[str, RunStatement | None]:
+        """The module and statement declaring what `module`'s binding
+        `origin` holds, followed back through the from- and star imports
+        that copied it."""
+        seen: set[int] = set()
+        while (origin.stmt is not None and isinstance(origin.stmt.node, ImportRecord)
+               and origin.source is not None and id(origin) not in seen):
+            seen.add(id(origin))
+            space = self._spaces.get(origin.source[0])
+            prior = space.bound(origin.source[1], origin.step) if space is not None else None
+            if prior is None:
+                break
+            module, origin = origin.source[0], prior
+        return module, origin.stmt
+
+    def _copy_chain(self, copy: '_Copy') -> str | None:
+        """Why `copy.source` is still running at the copy, for a message, or
+        None when it is not."""
+        if copy.source == copy.reader:
+            return f"'{copy.source}' imports from itself while it runs"
+        frame = self.suspended_frame(copy.reader, copy.source)
+        if frame is None:
+            return None
+        return (f"'{copy.source}' is still being imported -- "
+                f"{self._chain(copy.reader, frame)}")
+
+    def _held_spelling(self, copy: '_Copy') -> str:
+        """What `copy.source`'s name was bound to when it was copied."""
+        held = copy.held
+        if held.module is not None:
+            return f"module '{held.module}'"
+        node = held.stmt.node if held.stmt is not None else None
+        if isinstance(node, ImportRecord) and node.from_module is not None:
+            original = (copy.name if node.star else
+                        next((o for o, local in node.names if local == copy.name),
+                             copy.name))
+            return f"'{node.from_module}.{original}'"
+        line = held.stmt.line if held.stmt is not None else None
+        return (f"'{copy.source}.{copy.name}', "
+                f"{self._file(copy.source)}:{line}")
 
     def _known_absent(self, module: str, name: str) -> bool:
         """Whether a program statement accounts for `name` in `module`:
@@ -585,12 +818,11 @@ class ImportOrder:
         return out
 
     def _identity(self, module: str, name: str) -> tuple[str, str]:
-        """What TPy binds `name` to in `module`: its defining module and
-        its name there."""
-        # A local definition is its own identity; a name with no table entry
-        # gets the same key, which no run statement's `_provenance` matches.
-        return (lookup_imported(self._modules[module].module_attributes, name)
-                or (module, name))
+        """What TPy binds `name` to in `module`: the identity the rebind
+        check reads (`Compiler._import_identity`)."""
+        # A name with no table entry gets its own key, which no run
+        # statement's `_provenance` matches.
+        return self._import_identity(module, name) or (module, name)
 
     def _binds_object(self, module: str, stmt: RunStatement,
                       name: str) -> tuple[str, str] | None:

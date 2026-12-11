@@ -1,0 +1,1 @@
+main.py:30: error: a class pattern on 'A | Leaf[A]' is not supported yet: its member 'Leaf[A]' is itself a recursive type alias, which may hold a value of any of its own members

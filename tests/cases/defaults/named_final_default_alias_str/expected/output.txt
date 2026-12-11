@@ -5,9 +5,9 @@ hi
 generic class gv gv
 plain class dv dv dv
 generic fn hello hello hello
-chain 1 5
-param chain 1 5
-subscript 1 4
+chain 5 5
+param chain 5 5
+subscript 4 4
 written elem 4 99
 written field 5 77
 same-module generic class lgv lgv

@@ -17,16 +17,12 @@ std::string show(::tpyapp::consts::S& x) {
     return "list";
 }
 
-// # `isinstance` on the generic alias renders false
+// # Prints the wrapper's payload: `isinstance` on the generic alias is refused
 // # (BUGS.md#isinstance-generic-recursive-alias-false).
-// def leaf_count(t: Tree[int32]) -> int32:
-//     if isinstance(t, list):
-//         return len(t)
-//     return 1
-int32_t leaf_count(Tree<int32_t>& t) {
-    if (false) {
-    }
-    return 1;
+// def leaf_count(t: Tree[int32]) -> str:
+//     return str(t)
+std::string leaf_count(Tree<int32_t>& t) {
+    return std::string(::tpy::__str__(t));
 }
 
 // def main() -> None:

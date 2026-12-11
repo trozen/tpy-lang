@@ -1,0 +1,1 @@
+main.py:9: error: 'from source import X' (line 9) rebinds 'X', which line 7 binds to its assignment; rebinding a module-level name by a later import is not supported yet

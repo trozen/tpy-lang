@@ -65,7 +65,4 @@ def compiled_module(name: "str | None") -> "CompiledModule | None":  # noqa: F82
     compiler = _current_compiler.get()
     if compiler is None or not name:
         return None
-    if name == "__main__":
-        return next((m for m in compiler.modules.values()
-                     if m.is_entry_point), None)
-    return compiler.modules.get(name)
+    return compiler.compiled_module(name)

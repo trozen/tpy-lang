@@ -89,7 +89,7 @@ under "As-built gaps (revision 4)" near the end of this doc.
   contain `Box[Expr[T]]` fields). Out of scope. The validator must
   detect both direct and transitive cycles (e.g. `type Forest[T] =
   list[Tree[T]]; type Tree[T] = T | Forest[T]`) and emit a distinct
-  "mutual recursion across generic aliases not supported in v1"
+  "mutual recursion across generic aliases is not supported"
   diagnostic.
 - **Parameterized `isinstance`** (`isinstance(x, Tree[int32])`). Bare
   alias name only.
@@ -307,8 +307,10 @@ aliases are rejected outright) but become load-bearing once Phase 2
 stops rejecting them:
 
 1. **Self-reference type args are dropped.** Phase 1's generic-form
-   self-ref placeholder (`tpyc/parse/type_resolver.py`, the
-   `name == self._pending_alias` branch) emits a bare
+   self-ref placeholder (then a `_pending_alias` branch of the resolver;
+   today every use, the self-reference included, is
+   `TypeResolver._alias_use` over the declaration `bound_alias_of`
+   finds) emitted a bare
    `AliasRef(name, module=...)` -- master's `AliasRef` carries no type
    args, and Phase 1 doesn't need them (the alias is rejected). Phase 2's
    wrapper-struct emission *does* need to know what the recursive
@@ -355,17 +357,19 @@ self-references go through a container. Phase 2 extends:
    the current alias (`Tree`), that's mutual recursion across generic
    aliases -- emit a distinct diagnostic: `"alias 'Tree' transitively
    recurses through 'Forest'; mutual recursion across generic aliases
-   is not supported in v1"`.
+   is not supported"`.
 
-   **As-built:** the distinct diagnostic fires for cycles that *resolve*
-   far enough to be tagged by `_detect_recursive_unions` -- in practice the
-   generic-alias <-> generic-*record* cycle (`type Expr[T] = Lit[T] | Op[T]`
-   with `Op[T]` holding `Box[Expr[T]]`), where the records register before
-   aliases. A pure alias <-> alias cycle (`Forest`/`Tree`) is *also* rejected,
-   but earlier and with a coarser message: neither alias can be defined first
-   without the other being an "Unknown generic type" forward reference, so it
-   dies at parse-resolution before the validator runs. Both are rejected;
-   only the message quality differs for the alias-alias path.
+   **As-built:** the generic-alias <-> generic-*record* cycle (`type
+   Expr[T] = Lit[T] | Op[T]` with `Op[T]` holding `Box[Expr[T]]`) is refused
+   with "alias 'Expr' participates in a type cycle (through Op); mutual
+   recursion across generic aliases is not supported". An alias <-> alias
+   cycle is resolved as one group by the component alias step: where one
+   alias is plain (`type Forest[T] = list[Tree[T]]; type Tree[T] = T |
+   Forest[T]`) it compiles and runs, `Forest` naming `Tree`'s wrapper;
+   where neither union refers to itself (`type A = int32 | list[B]; type B
+   = str | list[A]`) it is refused: "type aliases 'A' and 'B' refer to each
+   other but neither refers to itself; mutual recursion of this shape is not
+   supported yet".
 
 3. **Conflicting recursive args** (`type Bad[T] = T | list[Bad[int]]`,
    `type Pair[K, V] = ... | dict[V, Pair[V, K]]`): caught by check (1)
@@ -434,10 +438,12 @@ re-registers each alias from a cross-phase tuple), and use-site type
 resolution runs in the **parse** phase -- which cannot see the sema-registry
 `alias_info`. So the as-built flow is **Option D**:
 
-1. **Parse-resolution emits `AliasRef(name, args)`** for both the in-body
-   self-reference (`type_resolver._resolve_ref`, the `_pending_alias` branch)
-   *and* every use site (`_resolve_generic_alias_use`, the `is_recursive`
-   branch). Arity is checked here; args are resolved (restoring the
+1. **Parse-resolution emits `AliasRef(name, args)`** for the in-body
+   self-reference *and* every use site: the resolver finds the declaration
+   the spelling binds (`TypeResolver.bound_alias_of`: the module's own
+   declaration, or the one an import's source module declares,
+   `Compiler.own_alias_decl`) and `_generic_alias_ref_use` /
+   `_alias_use` mint the reference (its `decl` carried). Arity is checked here; args are resolved (restoring the
    "Unknown type" diagnostic for malformed args). `AliasRef` is a pure
    forward placeholder -- never the semantic carrier for a value.
 2. **One early-sema pass `_finalize_generic_recursive_aliases`**
@@ -619,18 +625,16 @@ qualified.
   imported alias of the same short name never shadows it. Bare references
   (local, `from`-import, aliased) fall through to the imported-first / local
   path.
-- The finalize *run-trigger* also fires when an imported user module defines a
-  generic recursive alias (the qualified `import m` form leaves no
-  `imported_type_alias_info` entry, so the old trigger would skip the pass).
+- The finalize *run-trigger* fires when the module's TYPE_ALIAS cells bind,
+  or a module it imports declares, a generic recursive alias (the qualified
+  `import m` form binds no alias cell in the importer).
 - Rendering is keyed by **canonical qname**, not the short name:
-  `Compiler.recursive_alias_cpp_names` maps `defining_module.original_name` to
-  the qualified C++ wrapper, populated per codegen-module pass for *imported*
-  aliases (from both `imported_type_alias_info` and qualified module imports)
-  and reset by `clear_codegen_state` at the head of each pass.
-  `RecursiveAliasInstanceType.to_cpp` looks up by `self.qname`; a same-module
-  alias is absent and renders bare -- so the reset is load-bearing, not
-  cosmetic: an importer's leftover entry would qualify the definer against
-  itself on any later pass over it. This is collision-proof: a module with a
+  `RecursiveAliasInstanceType.to_cpp` qualifies another user module's alias
+  from its qname (`typesys.recursive_alias_cpp_name`, within the pass's
+  `Compiler.recursive_alias_render_scope`), so an alias reached only through
+  another module's signatures renders qualified too; the module's own
+  renders bare. `clear_codegen_state` resets the scope at the head of each
+  pass, so no pass reads another's. This is collision-proof: a module with a
   local `Tree[T]` and a qualified `other.Tree[int]` emits a bare `Tree<...>`
   and `::tpyapp::other::Tree<...>` respectively (the qualified form is the only
   one that lets two same-short-named wrappers coexist in one module, which the
@@ -708,8 +712,9 @@ All existing non-generic recursive alias tests keep passing unchanged.
    `tuple[int32, Str]`.
 4. **Reach + container + field support (done)** -- generic non-recursive
    aliases work as field types, param types, return types, container element
-   types. `_lookup_generic_alias_info` unifies local / short-import /
-   dotted-qualified lookup. Codex-flavored isinstance diagnostic for
+   types. `TypeResolver.bound_alias_of` answers local, imported and
+   dotted-qualified spellings alike, from the declaring module (an alias
+   a module only imported is not re-exported, BUGS.md#alias-reexport-not-found). Codex-flavored isinstance diagnostic for
    `isinstance(x, BareGenericAlias)`.
 5. **Cross-module wiring (done)** -- subsumed into step 4 via the unified
    lookup helper.
@@ -837,10 +842,11 @@ What shipped vs. the v1 plan, for the next person:
   qualified same-short-named alias stay distinct. See the cross-module section
   above for the as-built mechanism. Tests: `generic_recursive_cross_module_qualified`,
   `_aliased`, `generic_recursive_alias_name_collision`.
-- **Alias <-> alias mutual-recursion diagnostic**: rejected via a coarse
-  `Unknown generic type` forward-ref error rather than the distinct "mutual
-  recursion across generic aliases" message (which the alias <-> record cycle
-  does get).
+- **Alias <-> alias mutual recursion**: supported where one alias is plain
+  (`type Forest[T] = list[Tree[T]]`); two unions naming each other and
+  neither itself are refused ("refer to each other but neither refers to
+  itself"). Only the alias <-> record cycle gets the "mutual recursion
+  across generic aliases" refusal.
 - **Generic narrowing to the leaf**: a fully generic `[T]` traversal can't
   bind the `T` leaf value (`case _` only); leaf extraction needs a concrete
   leaf type + class pattern (`case int()`). Bare `isinstance(x, list)` is
@@ -913,7 +919,7 @@ Captured here so they don't get lost:
   finalize pass), `_alias_lookup_for_finalize`, transitive-cycle rejection in
   `_detect_recursive_unions`, gate removal in the alias-registration loop.
 - `tpyc/parse/type_resolver.py` -- self-ref + use-site `AliasRef` emission
-  (`_resolve_generic_alias_use`).
+  (`_generic_alias_ref_use`, `_alias_use`).
 - `tpyc/cycle_detection.py` -- `validate_recursive_union_paths`
   identity-recursion check.
 - `tpyc/codegen_cpp/generator.py` -- `_gen_recursive_union_struct` templated

@@ -47,7 +47,7 @@ if TYPE_CHECKING:
 from ..typesys import (
     DefaultLandings,
     FieldInfo, ModuleVarInfo,
-    unwrap_send_sync, FinalType,
+    unwrap_send_sync, FinalType, TypeAliasInfo, cell_alias_decl,
     CallArgWrites, body_open_type_params, is_value_type_bound, LiteralValue, contains_type_kind_param,
     nests_pending_view, generic_opt_trait_type, open_type_param, NoneType, CallableType,
     global_tuple_binding_type, disambiguated_pair,
@@ -6811,6 +6811,28 @@ class SemanticContext:
         from it."""
         head = self.resolve_type_head(path, node)
         return head, self.type_ref_bound_path(head, path)
+
+    def bound_alias(self, name: str) -> 'TypeAliasInfo | None':
+        """The alias declaration the module-level name `name` binds: its
+        TYPE_ALIAS attribute cell's (own, imported or re-exported)."""
+        return cell_alias_decl(self.module_attributes.get(name)
+                               if self.module_attributes else None)
+
+    def type_operand_alias(self, path: 'list[str]', head: 'NameBinding | None'
+                           ) -> 'TypeAliasInfo | None':
+        """The alias a bare type operand (an isinstance type, a class
+        pattern) names through the module's binding, own or imported, read
+        before the builtin class or protocol of that spelling; None when a
+        function-local binding or a non-alias definition holds the name."""
+        if len(path) != 1:
+            return None
+        decl = self.bound_alias(path[0])
+        if decl is None:
+            return None
+        if (head is None or head.kind == BindingKind.IMPORTED_NAME
+                or self.builtin_target(head)):
+            return decl
+        return None
 
     _TYPE_SYMBOLS = (SymbolKind.RECORD, SymbolKind.ENUM, SymbolKind.TYPE_ALIAS,
                      SymbolKind.PROTOCOL_STATIC, SymbolKind.PROTOCOL_DYNAMIC)

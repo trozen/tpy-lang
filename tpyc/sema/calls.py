@@ -10,10 +10,12 @@ from dataclasses import dataclass, replace as dc_replace
 from typing import Callable, Iterable, Iterator, Mapping, NamedTuple, NoReturn, TYPE_CHECKING
 
 from ..identity_map import IdentitySet
-from ..compilation_context import require_current_compiler
+from ..compilation_context import get_current_compiler, require_current_compiler
 
 import math
-from ..typesys import (
+from ..module_names import public_module_name
+from ..typesys import (alias_declared_in_tpy, nested_recursive_alias_member,
+    RecursiveAliasInstanceType, TypeAliasInfo,
     judged_of, record_self_type, written_default,
     contains_reference_type, lands_in_indirection, make_readonly, hole_needs_value_message,
     pointer_param_form,
@@ -29,7 +31,7 @@ from ..typesys import (
     PtrType, is_readonly_ptr, VoidType, is_void_like_type, ParamInfo, ReadonlyType,
     strip_auto_readonly, apply_auto_readonly,
     UNKNOWN_ELEMENT, UnknownElementType, PendingDictType, DictLiteralInfo, PendingSetType, SetLiteralInfo,
-    UnionType, FunctionLinkage, VOID, BIGINT, BOOL, AnyType, ANY, is_protocol_type, bare_protocol_param, unwrap_readonly, unwrap_own, unwrap_optional_own, make_union, ensure_qualified,
+    UnionType, FunctionLinkage, VOID, BIGINT, BOOL, AnyType, ANY, is_protocol_type, bare_protocol_param, unwrap_readonly, unwrap_own, unwrap_optional_own, make_union, narrow_union, ensure_qualified,
     ConcreteCoroType,
     is_any_str_type, error_return_matches,
     is_protocol_union, protocol_union_protocols,
@@ -144,7 +146,7 @@ from ..macro_api import MacroArg, MacroFStringPart, CallMacroContext, TypeInfo, 
 from ..macro_loader import expand_call_macro
 
 if TYPE_CHECKING:
-    from ..typesys import TypeAliasInfo, TypeRegistry
+    from ..typesys import TypeRegistry
     from .context import SemanticContext
     from .type_ops import TypeOperations
     from .protocols import ProtocolChecker
@@ -1661,13 +1663,13 @@ class CallAnalyzer:
         and an import is the alias it imports; any other binding of the
         name -- a nested def, a local, a class -- shadows every alias."""
         if binding is None:
-            return self.ctx.registry.get_type_alias_info(name)
-        if (binding.kind != BindingKind.IMPORTED_NAME
-                or binding.import_source is None):
-            return None
-        module, original = binding.import_source
-        info = self.ctx.registry.get_module(module)
-        return info.type_aliases.get(original) if info is not None else None
+            return self.ctx.bound_alias(name)
+        if binding.kind == BindingKind.IMPORTED_NAME and binding.import_source is not None:
+            # A function-local import binds no module cell: read the
+            # source's.
+            compiler = get_current_compiler()
+            return compiler.own_alias_decl(*binding.import_source) if compiler is not None else None
+        return None
 
     def _record_for_local_name(self, name: str,
                                binding: 'NameBinding | None'
@@ -1920,30 +1922,22 @@ class CallAnalyzer:
         callee = self._callee_binding(expr)
         self.ctx.record_builtin_callee(expr, self.ctx.builtin_target(callee))
 
-        # Type aliases: builtin type aliases (e.g. float64 = float) resolve
-        # to the underlying type's constructor. Other aliases are not callable.
-        # Exception: recursive union aliases are callable as wrapper constructors.
+        # A type alias is not callable (CPython: `TypeAliasType` objects are
+        # not), except the `tpy` package's own `type float64 = float`
+        # (BUGS.md#tpy-float64-alias-callable).
         alias_info = (self._callee_type_alias(expr.func_name, callee)
                       if expr.call_type is None else None)
         if alias_info is not None:
             alias_type = alias_info.body
             if alias_type is not None:
-                # Recursive union alias: Tree(value) wraps value in the union
-                # Only this module's own recursive alias (its name binds no
-                # namespace entry here) has a wrapper this call constructs.
-                if alias_info.is_recursive and callee is None:
-                    return self._analyze_recursive_union_constructor(expr, alias_type)
-                record = self.ctx.registry.get_record_for_type(alias_type)
-                if record and record.builtin_type_key and record.get_method_overloads("__init__"):
-                    return self._analyze_record_constructor(expr, record)
-                # `expanded_str()` (not str()) so the suggestion shows the
-                # structural form rather than the rejected alias name.
-                suggestion = (alias_type.expanded_str()
-                              if isinstance(alias_type, UnionType)
-                              else str(alias_type))
+                if (not alias_info.type_params and not alias_info.is_recursive
+                        and alias_declared_in_tpy(alias_info)):
+                    record = self.ctx.registry.get_record_for_type(alias_type)
+                    if record and record.get_method_overloads("__init__"):
+                        return self._analyze_record_constructor(expr, record)
                 raise self.ctx.error(
                     f"Type alias '{expr.func_name}' is not callable. "
-                    f"Use {suggestion} directly, or let the type be inferred from an annotation",
+                    f"{self._alias_call_hint(expr.func_name, alias_info)}",
                     expr
                 )
 
@@ -1977,7 +1971,8 @@ class CallAnalyzer:
                 # name isn't a known type/function and we have a subscript
                 # callee, rewrite as expression callee.
                 if expr.subscript_callee is not None:
-                    if not self.ctx.registry.is_known_type(expr.func_name):
+                    if (not self.ctx.registry.is_known_type(expr.func_name)
+                            and self.ctx.bound_alias(expr.func_name) is None):
                         return self._rewrite_subscript_callee(expr)
                 # A builtin type instantiation: only the type arguments' range
                 # and bounds are checked here, not the annotation position
@@ -2967,6 +2962,7 @@ class CallAnalyzer:
         self, name: str, expr: TpyCall, *, allow_any: bool = False,
         allow_bare_generic: bool = False,
         target: 'tuple[str | None, str] | None' = None,
+        refuse_type_alias: bool = False,
     ) -> TpyType:
         """Resolve a type name used as the second argument to isinstance()
         (or as the first arg to typing.cast). `target` is what the name
@@ -2990,7 +2986,16 @@ class CallAnalyzer:
         generic"). Off for typing.cast.
         """
         module, spelled = target if target is not None else (None, name)
-        if (spelled == "Any"
+        if module is None:
+            alias_info = self.ctx.bound_alias(spelled)
+        else:
+            alias_info = require_current_compiler().own_alias_decl(module, spelled)
+        # A `tpy` alias is its body's class, however spelled here
+        # (`from tpy import float64 as str`, `... as Any`).
+        if alias_info is not None and alias_declared_in_tpy(alias_info):
+            return alias_info.body
+        if alias_info is None and (
+                spelled == "Any"
                 or self.ctx.imported_names.get(name) == ("typing", "Any")):
             if allow_any:
                 return ANY
@@ -2999,22 +3004,18 @@ class CallAnalyzer:
                 "Any is not a runtime class",
                 expr,
             )
-        # Builtin type names
-        resolved = _resolve_concrete_type_name(spelled)
-        if resolved is not None:
-            return resolved
+        # Builtin type names, unless the name binds a user alias spelled
+        # like one (`type str = bytes` imported as `F`).
+        if alias_info is None:
+            resolved = _resolve_concrete_type_name(spelled)
+            if resolved is not None:
+                return resolved
         # Generic type alias used as an isinstance second arg.  A non-
         # recursive generic alias (`type Pair[T] = ...`) has no runtime
         # identity -- the resolver expanded `Pair[T]` use sites to the
         # body, so there's no `Pair` class to test against.  Direct the
         # user to test the body's expanded members instead.  See Codex
         # review point B in docs/GENERIC_RECURSIVE_ALIASES_DESIGN.md.
-        if module is None:
-            alias_info = self.ctx.registry.get_type_alias_info(spelled)
-        else:
-            defining = self.ctx.registry.get_module(module)
-            alias_info = (defining.type_aliases.get(spelled)
-                          if defining is not None else None)
         if alias_info is not None and alias_info.type_params:
             raise self.ctx.error(
                 f"isinstance() does not support generic type alias "
@@ -3036,7 +3037,16 @@ class CallAnalyzer:
                         f"'{body.name}': `isinstance(x, {body.name})`.",
                         expr,
                     )
-                # Alias of a complete concrete type (`type Foo = MyRecord`):
+                # A `type` alias is a TypeAliasType at run time, no class:
+                # CPython raises where the body's test would answer.
+                if (refuse_type_alias and alias_info.is_type_statement
+                        and not alias_declared_in_tpy(alias_info)):
+                    raise self.ctx.error(
+                        f"isinstance() does not accept the type alias '{name}' -- a "
+                        f"`type` alias is not a runtime class; test the class itself",
+                        expr,
+                    )
+                # Alias of a complete concrete type (`Foo = MyRecord`):
                 # resolve to the body so the check tests that type.
                 if not body.is_protocol:
                     return body
@@ -3058,17 +3068,25 @@ class CallAnalyzer:
         self, arg: TpyExpr, expr: TpyCall, *, allow_any: bool = False,
         allow_bare_generic: bool = False,
         position: str = "an isinstance() type",
+        refuse_type_alias: bool = False,
     ) -> TpyType | None:
         """The type an isinstance / cast type operand names: a class
         through the type-path resolver (`C`, `m.Outer.Inner`), else a bare
         builtin or alias name (`_resolve_isinstance_type`). None when the
         operand is no name at all, so the caller reports its own shape
         error. `position` names the operand where an unbound `_` is
-        refused."""
+        refused; `refuse_type_alias` refuses a `type` alias, where CPython
+        reaches the operand for certain."""
         path = name_path(arg)
         if path is None:
             return None
         head, ref = self.ctx.type_ref_of_head(path, arg)
+        # A module alias named like a builtin class or protocol is the alias.
+        if self.ctx.type_operand_alias(path, head) is not None:
+            return self._resolve_isinstance_type(
+                arg.name, expr, allow_any=allow_any,
+                allow_bare_generic=allow_bare_generic, target=(None, arg.name),
+                refuse_type_alias=refuse_type_alias)
         # A type form (`Any`) is no runtime class; its name says so below.
         if (ref is not None and ref.kind == SymbolKind.RECORD
                 and not ref.info.is_keyword_stub):
@@ -3081,7 +3099,8 @@ class CallAnalyzer:
         if target is not None:
             return self._resolve_isinstance_type(
                 arg.name, expr, allow_any=allow_any,
-                allow_bare_generic=allow_bare_generic, target=target)
+                allow_bare_generic=allow_bare_generic, target=target,
+                refuse_type_alias=refuse_type_alias)
         raise self.ctx.error(
             f"isinstance() second argument must be a type, got '{'.'.join(path)}'",
             expr)
@@ -3103,7 +3122,11 @@ class CallAnalyzer:
                 )
             types: list[TpyType] = []
             for elem in second_arg.elements:
-                elem_type = self._type_operand(elem, expr, allow_bare_generic=True)
+                # A `type` alias is refused anywhere in the tuple, also where
+                # an earlier class answers first
+                # (BUGS.md#isinstance-alias-after-matching-class-refused).
+                elem_type = self._type_operand(
+                    elem, expr, allow_bare_generic=True, refuse_type_alias=True)
                 if elem_type is None:
                     raise self.ctx.error(
                         "isinstance() tuple elements must be type names", expr
@@ -3112,7 +3135,8 @@ class CallAnalyzer:
             return types
         if isinstance(second_arg, TpyBinOp) and second_arg.op == "|":
             return self._resolve_inline_union_check_types(second_arg, expr)
-        single = self._type_operand(second_arg, expr, allow_bare_generic=True)
+        single = self._type_operand(second_arg, expr, allow_bare_generic=True,
+                                    refuse_type_alias=True)
         if single is not None:
             return [single]
         raise self.ctx.error(
@@ -3151,7 +3175,8 @@ class CallAnalyzer:
                     expr,
                 )
             elif (operand_type := self._type_operand(
-                    operand, expr, allow_bare_generic=True)) is not None:
+                    operand, expr, allow_bare_generic=True,
+                    refuse_type_alias=True)) is not None:
                 types.append(operand_type)
             else:
                 # A non-type operand (literal / expression); a parameterized
@@ -3178,18 +3203,41 @@ class CallAnalyzer:
             inner = unwrap_readonly(inner.pointee)
         return inner
 
-    def _is_union_alias(self, typ: TpyType) -> bool:
-        """True if a placeholder type stands in for a union alias.
-
-        Covers two cases: parser-emitted `AliasRef` self-references inside
-        a recursive alias body, and bare NominalType forward-references
-        to a same-module alias that resolves to a union/optional shape."""
-        if isinstance(typ, AliasRef):
-            return True
-        if not (isinstance(typ, NominalType) and not typ.is_protocol):
+    @staticmethod
+    def _holds_open_union(typ: TpyType, seen: 'list[TpyType] | None' = None) -> bool:
+        """`typ`, through Own / readonly / Send / Sync / Ptr layers at any
+        depth, is a union (a generic recursive alias's body included) with
+        a member that is an open type parameter. `seen` stops a recursive
+        alias reached through its own body (`T | Ptr[Tree[T]]`)."""
+        seen = [] if seen is None else seen
+        # By equality: a recursive alias instance is rebuilt by each
+        # substitution of its body.
+        if typ in seen:
             return False
-        alias = self.ctx.registry.get_type_alias(typ.name)
-        return isinstance(alias, (UnionType, OptionalType))
+        seen.append(typ)
+
+        def strip(t: TpyType) -> TpyType:
+            while True:
+                peeled = peel_match_qualifiers(t)[0]
+                if isinstance(peeled, PtrType):
+                    peeled = peeled.pointee
+                if peeled is t:
+                    return t
+                t = peeled
+
+        t = strip(typ)
+        if isinstance(t, RecursiveAliasInstanceType):
+            t = t.substituted_body()
+        if not isinstance(t, UnionType):
+            return False
+        return any(isinstance(strip(m), TypeParamRef)
+                   or CallAnalyzer._holds_open_union(m, seen)
+                   for m in t.members)
+
+    def _is_union_alias(self, typ: TpyType) -> bool:
+        """True if a placeholder type stands in for a union alias: a
+        recursive alias's `AliasRef` self-reference."""
+        return isinstance(typ, AliasRef)
 
     # Builtin container generics that have a bare runtime identity: a value
     # either holds a `dict` alternative or it does not. Matches CPython, where
@@ -3234,8 +3282,11 @@ class CallAnalyzer:
         analyzed once but instantiated per concrete type.
         """
         reg = self.ctx.registry
-        # A container literal not decided yet is the container it spells.
-        var_type = bound_as_spelled(var_type, lists=True)
+        # A container literal not decided yet is the container it spells; a
+        # float literal is a float (an int literal's width is
+        # BUGS.md#isinstance-fixed-int-not-int).
+        var_type = resolve_int_literals(bound_as_spelled(var_type, lists=True),
+                                        lambda t: t)
         result = False
         for ct in check_types:
             relation = class_relation(reg, var_type, ct, self.protocols)
@@ -3393,7 +3444,10 @@ class CallAnalyzer:
 
         # Check if second arg is a static protocol name
         second_arg = expr.args[1]
-        if isinstance(second_arg, TpyName):
+        if (isinstance(second_arg, TpyName)
+                and self.ctx.type_operand_alias(
+                    [second_arg.name],
+                    self.ctx.resolve_type_head([second_arg.name], second_arg)) is None):
             protocol_info = self.ctx.registry.scan_by_short_name(second_arg.name)
             if protocol_info is not None and not protocol_info.is_dynamic:
                 if not isinstance(first_arg, TpyName):
@@ -3479,12 +3533,20 @@ class CallAnalyzer:
             # A loop head re-tests a name its body rebinds: no fold.
             narrowed_inner = self._isinstance_unwrap(narrowed)
             if not self._is_union_alias(narrowed_inner) and not isinstance(
-                    narrowed_inner, (UnionType, OptionalType)):
+                    narrowed_inner, (UnionType, OptionalType, RecursiveAliasInstanceType)):
                 static_fold = self._evaluate_static_isinstance(
                     narrowed_inner, check_types, expr)
 
         effective_type = (self.expr.narrowing.effective_union_type(key)
                           if key is not None else value_type)
+        # A union holding an open type parameter is decided before the
+        # instantiation is known
+        # (BUGS.md#generic-isinstance-open-recursive-alias-folds,
+        # BUGS.md#isinstance-typeparam-union-member-folds).
+        if effective_type is not None and self._holds_open_union(effective_type):
+            raise self.ctx.error(
+                f"isinstance() on '{declared_param_type or effective_type}' is not "
+                f"supported yet", expr)
         if effective_type is not None:
             effective_type = self._isinstance_unwrap(effective_type)
 
@@ -3546,6 +3608,17 @@ class CallAnalyzer:
             expr.isinstance_var = key
             return BOOL
 
+        if isinstance(effective_type, RecursiveAliasInstanceType):
+            # A generic recursive alias instance tests its substituted
+            # body's members; a body that substitution made an optional
+            # (`Tree[None]`) has no member form here yet.
+            substituted = effective_type.substituted_body()
+            if not isinstance(substituted, UnionType):
+                raise self.ctx.error(
+                    f"isinstance() on '{effective_type}' is not supported yet: "
+                    f"its type argument makes the alias's union an optional",
+                    expr)
+            effective_type = substituted
         if not isinstance(effective_type, UnionType):
             # Generic type-parameter subject: a generic body is analyzed once
             # but instantiated per concrete type, so the answer is decided at
@@ -3569,6 +3642,12 @@ class CallAnalyzer:
             self._fold_isinstance(expr, static_fold)
             return BOOL
 
+        nested = nested_recursive_alias_member(effective_type)
+        if nested is not None:
+            raise self.ctx.error(
+                f"isinstance() on '{effective_type}' is not supported yet: its "
+                f"member '{nested}' is itself a recursive type alias, which "
+                f"may hold a value of any of its own members", expr)
         # Union case: validate that check types select a member. A bare
         # container generic (`dict`) matches the member of that kind; record
         # the matched member so narrowing/codegen use the union's own
@@ -3635,7 +3714,7 @@ class CallAnalyzer:
 
         expr.isinstance_var = key
         expr.isinstance_type = (matched[0] if len(matched) == 1
-                                else make_union(*matched))
+                                else narrow_union(effective_type, matched))
         if static_fold is not None:
             # Folded at the call site, but keep isinstance_var/isinstance_type
             # so the surrounding if/elif still narrows and codegen emits the
@@ -8068,30 +8147,45 @@ class CallAnalyzer:
         self.commit_facts(expr, func)
         return resolved_return
 
-    def _analyze_recursive_union_constructor(
-        self, expr: TpyCall, union_type: UnionType,
-    ) -> TpyType:
-        """Analyze Tree(value) -- wrapping a value in a recursive union type."""
-        name = expr.func_name
-        self.reject_keywords(expr, name)
-        if len(expr.args) != 1:
-            raise self.ctx.error(
-                f"Recursive union constructor '{name}' takes exactly 1 argument, "
-                f"got {len(expr.args)}",
-                expr,
-            )
-        arg = expr.args[0]
-        arg_type = self.expr.analyze_expr(arg)
-        # The argument must be compatible with one of the union members
-        # (check_type_compatible raises SemanticError on incompatibility)
-        self.compat.check_type_compatible(arg_type, union_type, "argument 'value'", expr,
-                                          boundary=param_boundary(expr, 0))
-        expr.resolved_function_info = FunctionInfo(
-            name=name,
-            params=[("value", union_type)],
-            return_type=union_type,
-        )
-        return union_type
+    def _alias_call_hint(self, spelled: str, alias_info: TypeAliasInfo) -> str:
+        """What to write instead of calling the alias `spelled`: the class it
+        names, imported under the alias's name; for a recursive alias (no
+        class to import) an annotation; otherwise the type itself."""
+        alias_type = alias_info.body
+        # `expanded_str()` (not str()) so the suggestion shows the
+        # structural form rather than the rejected alias name.
+        shown = (alias_type.expanded_str() if isinstance(alias_type, UnionType)
+                 else str(alias_type))
+        if alias_info.is_recursive:
+            return (f"Use {shown} directly, or annotate a variable with the "
+                    f"alias: `x: {spelled} = ...`")
+        record = (self.ctx.registry.get_record_for_type(alias_type)
+                  if isinstance(alias_type, NominalType) and not alias_type.type_args
+                  else None)
+        module = None
+        if record is not None:
+            raw = record.defining_module or getattr(record, "module", None)
+            module = public_module_name(raw) if raw else None
+            if module == "__main__":
+                module = None
+        if record is not None and module and "." not in record.name:
+            modules = require_current_compiler().modules
+            builtins_mod = modules.get("builtins")
+            if (record.builtin_type_key and builtins_mod is not None
+                    and builtins_mod.ast is not None
+                    and record.name in (builtins_mod.ast.module_all or ())):
+                # A Python builtin class (`float`, `int`) is imported from
+                # `builtins` (the stub's `__all__`); the `tpy` package exports
+                # the fixed-width ones.
+                module = "builtins"
+            exporter = modules.get(module)
+            if module == "builtins" or (exporter is not None
+                                        and record.name in exporter.module_attributes):
+                return (f"Use {record.name} directly, or import it under that name: "
+                        f"from {module} import {record.name} as {spelled}")
+            return (f"Use {record.name} directly, or let the type be inferred "
+                    f"from an annotation")
+        return f"Use {shown} directly, or let the type be inferred from an annotation"
 
     def _ctor_group_candidate(
             self, expr: TpyCall, record: RecordInfo,

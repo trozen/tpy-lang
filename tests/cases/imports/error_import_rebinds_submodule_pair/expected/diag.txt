@@ -1,0 +1,1 @@
+main.py:4: error: 'from q import a as m, b as m' (line 4) rebinds 'm', which line 4 binds to module 'q.a'; rebinding a module-level name by a later import is not supported yet

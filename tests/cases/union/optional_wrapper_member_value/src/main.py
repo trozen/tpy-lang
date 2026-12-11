@@ -9,7 +9,6 @@ from part_narrowed import main as narrowed_main
 from part_positions import main as positions_main
 from part_rebind import main as rebind_main
 
-# Not `Local`: part_defaults declares one (BUGS.md#same-name-recursive-alias-two-modules-gpp).
 type Here = int32 | list[Here]
 
 

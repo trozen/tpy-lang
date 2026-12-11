@@ -8,11 +8,11 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from .parse.nodes import (
-    ImportRecord, RunStatement, SourceLocation, TpyExpr, TpyFunction,
-    TpyNamedExpr, TpyStmt, TpyVarDecl, sure_walrus_targets, walk_expr_tree,
-    walrus_bindings, written_names,
+    ImportRecord, RunStatement, SourceLocation, TpyBreak, TpyContinue, TpyDelVar,
+    TpyExpr, TpyForEach, TpyFunction, TpyIf, TpyWhile, bound_names_in,
+    TpyNamedExpr, TpyStmt, TpyVarDecl, sure_walrus_targets, walk_body_stmts,
+    walk_expr_tree, walrus_bindings, written_names,
 )
-from .prescan import local_names_of
 
 
 class RunBindingKind(Enum):
@@ -121,6 +121,44 @@ def walrus_outcome(stmt: TpyStmt) -> tuple[set[str], set[str]]:
             raising - reached - otherwise)
 
 
+def _skips_rest(loop: TpyStmt) -> bool:
+    """Whether a `break` / `continue` in `loop` may skip the rest of a
+    block of it."""
+    found = False
+
+    def on_stmt(s: TpyStmt) -> None:
+        nonlocal found
+        found = found or isinstance(s, (TpyBreak, TpyContinue))
+
+    walk_body_stmts([loop], lambda e: None, on_stmt)
+    return found
+
+
+def _held_after(stmts: list[TpyStmt], held: frozenset[str]) -> frozenset[str]:
+    """The names `stmts` may leave bound, `held` bound before them: a `del`
+    unbinds, an `if` holds what either arm may, a loop what running its
+    body none or some times may. A statement whose flow may skip a `del`
+    -- a `try`, `with` or `match`, a loop with a `break` / `continue` --
+    holds every name it binds."""
+    for st in stmts:
+        if isinstance(st, TpyDelVar):
+            held = held - set(st.names)
+            continue
+        if isinstance(st, (TpyIf, TpyWhile, TpyForEach)) and not (
+                isinstance(st, (TpyWhile, TpyForEach)) and _skips_rest(st)):
+            held = held | {ne.target for ne in walrus_bindings(st)}
+            if isinstance(st, TpyIf):
+                held = (_held_after(st.then_body, held)
+                        | _held_after(st.else_body, held))
+            else:
+                head = {st.var} if isinstance(st, TpyForEach) else set()
+                ran = held | _held_after(st.body, held | head)
+                held = _held_after(st.orelse, ran)
+            continue
+        held = held | set(bound_names_in([st], held_after=True))
+    return held
+
+
 def statement_bindings(index: int, stmt: RunStatement) -> list[RunBinding]:
     """The names run statement `stmt` (the module's `index`-th) binds,
     in its order."""
@@ -148,11 +186,15 @@ def statement_bindings(index: int, stmt: RunStatement) -> list[RunBinding]:
             compound = bool(s.sub_bodies())
             unsure, unbound = (walrus_outcome(s) if not compound
                                else (set(), set()))
+            if compound:
+                # A name the statement binds and then deletes is not held.
+                unbound = unbound | (set(bound_names_in([s], held_after=True))
+                                     - _held_after([s], frozenset()))
             out.extend(RunBinding(name, index, stmt,
                                   RunBindingKind.ASSIGNMENT,
                                   not compound and name not in unsure,
                                   node=s)
-                       for name in local_names_of([s])
+                       for name in bound_names_in([s], held_after=True)
                        if name not in unbound)
         return out
     if node is None or not hasattr(node, "name"):

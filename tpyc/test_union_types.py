@@ -1,6 +1,9 @@
 """Tests for UnionType and make_union normalization."""
 
+from dataclasses import replace as dc_replace
+
 from .typesys import (
+    TypeAliasInfo, keep_anchor,
     UnionType, make_union, OptionalType, VoidType, NoneType,
     INT32, STR, BOOL, VOID,
     ReadonlyType, TypeParamRef, NominalType, ReturnPassing,
@@ -156,3 +159,28 @@ class TestOptionalOpenTypeParamResult:
         assert isinstance(out, OptionalType)
         assert out.uses_pointer_repr() is False
         assert out.to_cpp_return() == "std::optional<int32_t>"
+
+
+class TestKeepAnchor:
+    def test_rebuilt_union_keeps_denoted_declaration(self):
+        # A union read by name re-formed member by member (a generic member
+        # finalized) still denotes the declaration it was read as.
+        decl = TypeAliasInfo(body=STR)
+        none_decl = TypeAliasInfo(body=STR)
+        old = dc_replace(make_union(INT32, STR), denotes=decl, alias_none_of=none_decl)
+        new = make_union(INT32, BOOL)
+        kept = keep_anchor(old, new)
+        assert kept.denotes is decl
+        assert kept.alias_none_of is none_decl
+        assert kept.members == new.members
+
+    def test_rebuilt_union_keeps_anchor_key(self):
+        old = dc_replace(make_union(INT32, STR), wrapper_key=("m", "Tree"))
+        kept = keep_anchor(old, make_union(INT32, BOOL))
+        assert kept.wrapper_key == ("m", "Tree")
+
+    def test_other_member_count_drops_identity(self):
+        decl = TypeAliasInfo(body=STR)
+        old = dc_replace(make_union(INT32, STR), denotes=decl)
+        new = make_union(INT32, STR, BOOL)
+        assert keep_anchor(old, new) is new

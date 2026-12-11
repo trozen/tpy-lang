@@ -1,0 +1,13 @@
+plain 11
+recursive 3 1
+generic 1 1
+signatures 1 1 2
+row 4
+cycle 2
+tpy 1.5
+star 6
+star_recursive 2
+star_tpy 1.5 2.5
+star_two_hop 2
+width True 1.5
+dotted_same 5000000000

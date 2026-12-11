@@ -2534,9 +2534,14 @@ class ExpressionAnalyzer:
             if not open_hint and inner_hint.needs_wrapper():
                 list_member = _find_list_member(inner_hint)
                 if list_member is not None:
-                    result = self._analyze_array_literal(expr, inner)
+                    # The element is the list member's element, which is
+                    # this union only for a self-recursive one.
+                    resolve = self.ctx.registry.resolve_recursive_refs
+                    result = self._analyze_array_literal(
+                        expr, inner.map(_find_list_member).map(type_arg(0)).map(resolve))
                     self._mark_list_annotated(
-                        result, inner.map(_find_list_member), inner_hint)
+                        result, inner.map(_find_list_member),
+                        resolve(list_member.get_element_type()))
                     self.ctx.set_expr_type(expr, result)
                     return result
 
@@ -2577,9 +2582,10 @@ class ExpressionAnalyzer:
             if not open_hint and inner_hint.needs_wrapper():
                 dict_member = _find_dict_member(inner_hint)
                 if dict_member is not None:
+                    resolve = self.ctx.registry.resolve_recursive_refs
                     result = self._analyze_dict_literal(
                         expr, inner.map(_find_dict_member).map(type_arg(0)),
-                        inner)
+                        inner.map(_find_dict_member).map(type_arg(1)).map(resolve))
                     self.ctx.set_expr_type(expr, result)
                     return result
 

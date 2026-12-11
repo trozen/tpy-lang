@@ -1,0 +1,1 @@
+b.py:2: error: 'from a import *' (line 2) rebinds 'X', which line 1 binds to an import of 'seed.X'; rebinding a module-level name by a later import is not supported yet

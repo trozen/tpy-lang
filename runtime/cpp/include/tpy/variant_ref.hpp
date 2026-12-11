@@ -24,21 +24,11 @@
 #include <utility>
 #include <variant>
 
+#include "type_traits.hpp"
 #include "union_type.hpp"
 
 namespace tpy {
 
-namespace detail {
-// Deduce the std::variant a type IS or DERIVES FROM; void for anything else.
-// A partial specialisation on `std::variant<Ts...>` misses a derived class,
-// and every storage-form union (`::tpy::Union<Ts...>`) is one.
-template<typename... Ts> std::variant<Ts...> variant_base_of(const std::variant<Ts...>&);
-void variant_base_of(...);
-}  // namespace detail
-
-template<typename T>
-using variant_base_t =
-    decltype(detail::variant_base_of(std::declval<const std::remove_cvref_t<T>&>()));
 
 
 // --- union_convert: one union form into another, alternative by alternative ---

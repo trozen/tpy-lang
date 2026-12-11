@@ -23,10 +23,6 @@ inline constexpr double NESTED = static_cast<double>(2);
 inline constexpr double ASSERTED = 3.75;
 // WALRUS: Final = conv(4)  # tpyc: ok
 inline constexpr double WALRUS = static_cast<double>(4);
-// XS: Final = 3
-inline constexpr int32_t XS = 3;
-// KX: Final = XS  # tpyc: ok
-inline constexpr int32_t KX = XS;
 
 // def local_conv() -> int:
 ::tpy::BigInt local_conv();

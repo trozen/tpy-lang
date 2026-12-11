@@ -1,0 +1,8 @@
+variable 1 False
+module 3
+package 1 7
+after finish 1
+same submodule 2
+math 2.0
+held True 0.0 7
+star os True

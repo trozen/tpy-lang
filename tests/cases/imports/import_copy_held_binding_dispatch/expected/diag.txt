@@ -1,0 +1,3 @@
+yb.py:3: warning: CPython copies the 'g' that 'ya' holds here ('ya.g', ya.py:6), as 'ya' is still being imported -- main.py imports 'ya', and 'ya' imports 'yb' (ya.py:10); TPy reads 'ya''s later class 'g' (ya.py:18). Declare 'g' once in 'ya'.
+zc.py:1: warning: CPython copies the 'g' that 'zb' holds here ('za.g'), as 'zb' is still being imported -- main.py imports 'zb', and 'zb' imports 'zc' (zb.py:5); TPy reads 'zb''s later function 'g' (zb.py:9). Declare 'g' once in 'zb'.
+lb.py:1: warning: CPython copies the 'v' that 'la' holds here ('za.one'), as 'la' is still being imported -- main.py imports 'la', and 'la' imports 'lb' (la.py:6); TPy reads 'la''s later function 'v' (la.py:9). Declare 'v' once in 'la'.

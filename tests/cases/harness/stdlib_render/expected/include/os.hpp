@@ -48,20 +48,8 @@ inline constexpr int64_t _S_IFREG = 32768;
 inline constexpr int64_t _S_IFLNK = 40960;
 // name: Final[str] = "posix"
 inline constexpr std::string_view name = "posix";
-// sep: Final[str] = "/"
-inline constexpr std::string_view sep = "/";
-// extsep: Final[str] = "."
-inline constexpr std::string_view extsep = ".";
-// pathsep: Final[str] = ":"
-inline constexpr std::string_view pathsep = ":";
 // linesep: Final[str] = "\n"
 inline constexpr std::string_view linesep = "\n";
-// curdir: Final[str] = "."
-inline constexpr std::string_view curdir = ".";
-// pardir: Final[str] = ".."
-inline constexpr std::string_view pardir = "..";
-// devnull: Final[str] = "/dev/null"
-inline constexpr std::string_view devnull = "/dev/null";
 
 struct __gen_walk;
 

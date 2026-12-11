@@ -378,6 +378,16 @@ def test_standalone_analysis(source: str) -> None:
         assert F.current_state() is None
 
 
+def test_standalone_analysis_alias_refused() -> None:
+    """A `type` alias body resolves in the component alias step, which a
+    standalone `resolve_refs` has no compilation for: it is a located
+    error, not a crash on the unresolved body."""
+    with activate_compiler(None):  # type: ignore[arg-type]
+        module = Parser().parse("type A = str\n", module_name="__main__")
+        with pytest.raises(SemanticError, match="type alias 'A' needs a compilation"):
+            resolve_refs(module)
+
+
 _CASES = Path(__file__).resolve().parents[2] / "tests" / "cases"
 
 

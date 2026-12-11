@@ -1,0 +1,12 @@
+generic none
+nested none none
+nested no none none
+list False
+pointer none
+alias pointer none some
+pointer member other other
+names False False False True
+flat True False
+optional field absent
+void pointer True
+void held True False False

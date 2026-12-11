@@ -1,0 +1,2 @@
+a.py:13: warning: CPython cannot import this: 'C' is imported from 'b' while 'b' is still being imported -- main.py imports 'b', and 'b' imports 'a' (b.py:2) before it defines 'C' (b.py:5); CPython raises ImportError (cannot import name 'C' from partially initialized module 'b'). Define 'C' above that import in b.py, or import 'a' before 'b' in main.py.
+a.py:13: error: 'from b import C' (line 13) rebinds 'C', which line 4 binds to its definition; rebinding a module-level name by a later import is not supported yet

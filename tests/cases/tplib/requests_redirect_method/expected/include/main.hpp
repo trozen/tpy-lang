@@ -7,6 +7,7 @@
 #include "tpystd/tpy/version.hpp"
 #include "tpystd/http.hpp"
 #include "tpystd/http/client.hpp"
+#include "tpystd/json.hpp"
 #include "tpystd/socket.hpp"
 #include "tpystd/tplib.hpp"
 #include "tpystd/tplib/box.hpp"

@@ -1,0 +1,1 @@
+main.py:6: error: type aliases 'A' and 'B' refer to each other but neither refers to itself; mutual recursion of this shape is not supported yet

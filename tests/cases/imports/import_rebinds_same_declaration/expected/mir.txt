@@ -1,0 +1,16 @@
+bridge::__tpy_init: uncovered (module initialization)
+bridge::C.v@8:4: covered (storage: no_proof_required), summary: known
+bridge::C.__init__@5:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::main@25:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+main::D.v@13:4: covered (storage: no_proof_required), summary: known
+main::D.__init__@10:4: covered (storage: no_proof_required), summary: known
+main::C.__init__@18:4: covered (storage: no_proof_required), summary: known
+q::__tpy_init: uncovered (module initialization)
+q::make@5:0: covered (storage: no_proof_required), summary: known
+r::__tpy_init: uncovered (module initialization)
+r::seven@11:0: covered (storage: no_proof_required), summary: known
+r::C.__init__@7:4: covered (storage: no_proof_required), summary: known
+s::__tpy_init: uncovered (module initialization)
+s::D.v@8:4: covered (storage: no_proof_required), summary: known
+s::D.__init__@5:4: covered (storage: no_proof_required), summary: known

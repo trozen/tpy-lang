@@ -741,9 +741,9 @@ class TestCodegenStateIsolation:
         return compiler, compiler.compile()
 
     def test_definer_reemit_after_importer_is_stable(self, tmp_path):
-        """A generic recursive alias renders bare in its DEFINING module. Only
-        importers register it in `recursive_alias_cpp_names`, so a stale entry
-        would make the definer qualify against itself on a second pass."""
+        """A generic recursive alias renders bare in its DEFINING module. Each
+        pass sets its own render scope, so an importer's pass leaves no
+        state that would make the definer qualify against itself."""
         compiler, modules = self._compile(tmp_path)
         treelib = next(m for m in modules if m.name == "treelib")
 

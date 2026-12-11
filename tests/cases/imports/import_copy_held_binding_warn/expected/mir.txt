@@ -1,0 +1,29 @@
+aa::__tpy_init: uncovered (module initialization)
+aa::base@6:0: covered (storage: no_proof_required), summary: known
+aa::extra@10:0: covered (storage: no_proof_required), summary: known
+ab::__tpy_init: uncovered (module initialization)
+ab::get@5:0: covered (storage: no_proof_required), summary: known
+ka::__tpy_init: uncovered (module initialization)
+ka::f@7:0: covered (storage: no_proof_required), summary: known
+ka::M.v@16:4: covered (storage: no_proof_required)
+kb::__tpy_init: uncovered (module initialization)
+kb::get@14:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::__tpy_init: uncovered (module initialization)
+main::main@14:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+na::__tpy_init: uncovered (module initialization)
+na::C.v@10:4: covered (storage: no_proof_required), summary: known
+na::C.__init__@7:4: covered (storage: no_proof_required), summary: known
+nb::__tpy_init: uncovered (module initialization)
+nb::get@6:0: covered (storage: no_proof_required), summary: known
+sa::__tpy_init: uncovered (module initialization)
+sa::C.v@10:4: covered (storage: no_proof_required), summary: known
+sa::C.__init__@7:4: covered (storage: no_proof_required), summary: known
+sb::__tpy_init: uncovered (module initialization)
+sb::get@5:0: covered (storage: no_proof_required), summary: known
+seed::__tpy_init: uncovered (module initialization)
+seed::f@20:0: covered (storage: no_proof_required), summary: known
+seed::v@24:0: covered (storage: no_proof_required), summary: known
+seed::C.v@8:4: covered (storage: no_proof_required), summary: known
+seed::S.v@16:4: covered (storage: no_proof_required), summary: known
+seed::C.__init__@5:4: covered (storage: no_proof_required), summary: known
+seed::S.__init__@13:4: covered (storage: no_proof_required), summary: known

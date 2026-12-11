@@ -757,7 +757,8 @@ separate follow-up.
 to a C++ wrapper struct with a `.value` variant field, forwarding constructor,
 and `operator==`. isinstance narrowing and match/case work through the wrapper.
 Safety validation rejects direct and fixed-size recursion. The alias name is
-callable as a constructor (e.g. `Tree(42)`). Annotation-driven inference works
+not callable (`Tree(42)` is the "not callable" error, as in CPython); annotate
+instead (`t: Tree = 42`). Annotation-driven inference works
 for nested list/dict literals (`x: Tree = [1, [3, 4]]` infers as `list[Tree]`).
 
 **Phase 1 shipped (generic non-recursive aliases)**: `type Pair[T] = tuple[T, T]`,

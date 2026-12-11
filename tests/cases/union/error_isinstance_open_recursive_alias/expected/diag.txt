@@ -1,0 +1,1 @@
+main.py:14: error: isinstance() on 'Tree[T]' is not supported yet

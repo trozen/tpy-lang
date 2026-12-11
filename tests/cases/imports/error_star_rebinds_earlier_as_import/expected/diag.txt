@@ -1,0 +1,1 @@
+main.py:6: error: 'from math import *' (line 6) rebinds 'cos', which line 5 binds to an import of 'math.sin'; rebinding a module-level name by a later import is not supported yet

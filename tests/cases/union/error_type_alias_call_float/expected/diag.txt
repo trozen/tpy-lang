@@ -1,0 +1,1 @@
+main.py:7: error: Type alias 'F' is not callable. Use float directly, or import it under that name: from builtins import float as F

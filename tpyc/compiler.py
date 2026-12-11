@@ -24,13 +24,17 @@ from .parse.imports import (
     route_stdlib_name,
 )
 from .parse.module_settings import NATIVE_MODULE as _NATIVE_MODULE, read_source_settings
-from .parse.nodes import ImportRecord
+from .parse.nodes import ImportRecord, RunStatement
 from .identity_map import IdentityMap, IdentitySet
-from .import_order import ImportOrder
+from .import_order import ImportOrder, Origin, OriginKind
 from .scc import strongly_connected_components
 from .module_names import public_module_name as _public_module_name_of
 from .sema import SemanticAnalyzer, SemanticError, Diagnostic, DiagnosticLevel
 from .sema.analyzer import analyze_component_bodies, close_component
+from .sema.alias_settle import settle_alias_optionals
+from .sema.alias_step import (
+    AliasStepError, check_deferred_markers, publish_aliases, resolve_component_aliases,
+)
 from .namespace import ConstantDecl
 from .sema.context import PHASE_PHASE2_FIXPOINT
 from .diagnostics import insert_in_source_order
@@ -63,7 +67,7 @@ from .codegen_cpp.context import (
 )
 from .compilation_context import activate_compiler
 from .facts import FactError, FactState, is_published, note_seal, provides
-from .typesys import (CallSpellingKind, ModuleVarInfo, call_spelling, is_binding,
+from .typesys import (AliasRef, binding_alias_decl, cell_alias_decl, reexported_alias, RecursiveAliasInstanceType, CallSpellingKind, ModuleVarInfo, call_spelling, is_binding,
     TpyType, INT32, INT64, BIGINT, VOID, NominalType,
     RecordInfo, FunctionInfo, ModuleInfo, ProtocolInfo, TypeAliasInfo,
     OwnType, OptionalType, UnionType, TupleType, PtrType, RefType, ReadonlyType,
@@ -89,9 +93,10 @@ from .toolchain import (  # noqa: F401 -- re-exported: external callers import t
     _resolve_compiler, _auto_detect_compiler, _cxx_aliases,
 )
 from .symbol_binding import (
-    BindingCell, SymbolKind, install_binding, protocol_kind_for,
+    BindingCell, SymbolBinding, SymbolKind, install_binding, protocol_kind_for,
     resolve_definer, star_exportable,
 )
+from .run_bindings import statement_bindings
 from .mir.collect import call_definitions
 from .mir.definitions import MIRDefinitions
 from .mir_workspace import MIRProgram, analyze_call_workspace
@@ -787,6 +792,8 @@ class Compiler:
     def _init_shared(self) -> None:
         """Initialize state shared by both file and stdin compilation paths."""
         self.modules: dict[str, CompiledModule] = {}
+        # The entry module, found once (`compiled_module("__main__")`).
+        self._entry_compiled: CompiledModule | None = None
         # Workspace-wide ModuleInfo dict aliased into every analyzer's
         # TypeRegistry.modules. See SemanticAnalyzer.__init__ for the
         # ownership rule: per-module short-name bindings stay
@@ -977,6 +984,9 @@ class Compiler:
         # the canonical name) and gets cleared between codegen passes.
         self.union_display_names: dict[tuple[TpyType, ...], str] = {}
         self.union_wrapper_index: dict[tuple[TpyType, ...], RecursiveUnionInfo] = {}
+        # Non-generic recursive alias anchors by (defining module, name).
+        self.wrapper_of_key: dict[tuple[str, str], RecursiveUnionInfo] = {}
+        self.wrapper_cpp_by_key: dict[tuple[str, str], str] = {}
         self.native_cpp_names: dict[str, str] = {}
         # `typesys.cpp_default_init` per record, keyed by the instantiation's
         # type args (`()` for a record's own definition).
@@ -986,13 +996,10 @@ class Compiler:
         # (a record whose member shadows a same-named type -- see typesys), never
         # by default; local records otherwise render as their bare short name.
         self.local_qualified_cpp_names: dict[str, str] = {}
-        # Cross-module render names for generic recursive alias wrappers, keyed
-        # by canonical qname (`defining_module.original_name`) rather than the
-        # short name -- the qualified `import m; m.Tree` form lets two distinct
-        # same-short-named `Tree`s coexist in one module, which a short-name map
-        # cannot represent. Populated per codegen-module pass for *imported*
-        # aliases only; a same-module alias is absent and renders bare.
-        self.recursive_alias_cpp_names: dict[str, str] = {}
+        # The module being generated and the user modules, from which a
+        # generic recursive alias instance qualifies its render name by its
+        # qname (`typesys.recursive_alias_cpp_name`); None between passes.
+        self.recursive_alias_render_scope: tuple[str, frozenset[str]] | None = None
         self.dynamic_type_defs: dict[str, _TypeDef] = {}
         self.dynamic_created_qnames: set[str] = set()
 
@@ -1118,10 +1125,15 @@ class Compiler:
             self.native_cpp_names = {}
             self.default_ctor_facts = IdentityMap()
             self.local_qualified_cpp_names = {}
-            self.recursive_alias_cpp_names = {}
+            self.recursive_alias_render_scope = None
             self.union_alias_names = {}
             self.union_display_names = {}
             self.union_wrapper_index = {}
+            self.wrapper_of_key = {}
+            self.wrapper_cpp_by_key = {}
+            # The current import component's alias-body Send / Sync
+            # assertions, asked once its records are solved.
+            self.deferred_alias_markers = []
             self.protocol_modules = {}
             self.return_exception_names = set(BUILTIN_RETURN_EXCEPTIONS)
             clear_all_compilation_state()
@@ -1211,7 +1223,7 @@ class Compiler:
             return not compiled.path.resolve().is_relative_to(stdlib_root)
 
         self.import_order = ImportOrder(
-            self.modules, entry, walkable,
+            self.modules, entry, walkable, self._import_identity,
             self.resolver.base_dir if self.resolver else None,
             {member: frozenset(cycle)
              for member, cycle in self._import_cycles().items()})
@@ -1311,13 +1323,40 @@ class Compiler:
                     continue
                 for name in component:
                     self._pre_populate_decl_exports(self.modules[name])
+                members = [self.modules[name] for name in component]
+                # Every alias declaration of the component is in its module's
+                # attribute table before re-exports are copied, so a peer
+                # re-exporting it inside an import cycle binds it too.
+                publish_aliases(self, members)
                 # Second pre-pop pass: install re-export bindings so cycle
                 # peers' bind_imports finds names re-exported from other
                 # peers (whose own bind_imports may not have run yet).
                 self._pre_populate_reexport_bindings(component)
+                in_cycle = component[0] in cycles
+                # Every alias of the component is resolved before any member
+                # resolves its other positions.
+                self.deferred_alias_markers = []
+                if not in_cycle:
+                    self._expand_star_imports_for_module(members[0])
+                    self._canonicalize_import_sources(members[0])
+                else:
+                    # A peer's exports are not final yet: only the import
+                    # table is canonicalized ahead of the member's turn.
+                    for member in members:
+                        if member.ast.resolver is not None:
+                            member.ast.resolver.canonicalize_import_table(
+                                self._lookup_defining_module)
+                try:
+                    resolve_component_aliases(self, members)
+                except AliasStepError as e:
+                    raise CompileError(e.message, e.compiled.name,
+                                       e.compiled.path, lineno=e.lineno) from None
                 for name in component:
                     compiled = self.modules[name]
-                    self._expand_star_imports_for_module(compiled)
+                    if in_cycle:
+                        self._expand_star_imports_for_module(compiled)
+                    # Canonicalizing again is a no-op for a module the alias
+                    # step already canonicalized.
                     self._resolve_types_for_module(compiled)
                     cycle = cycles.get(name)
                     self.facts.cycle_peers = (frozenset(cycle) - {name}
@@ -1327,6 +1366,16 @@ class Compiler:
                                                     resolve_defaults=cycle is None)
                     finally:
                         self.facts.cycle_peers = frozenset()
+                # Every member's records are solved: the alias bodies'
+                # Send / Sync assertions are asked now.
+                checks, self.deferred_alias_markers = self.deferred_alias_markers, []
+                try:
+                    check_deferred_markers(checks)
+                except AliasStepError as e:
+                    raise CompileError(e.message, e.compiled.name,
+                                       e.compiled.path, lineno=e.lineno) from None
+                if in_cycle:
+                    self._settle_cycle_alias_optionals(component)
                 if component[0] in self._front_modules:
                     self._close_and_check(component)
                     if component is front[-1]:
@@ -1344,6 +1393,13 @@ class Compiler:
             # Every import-time read is a declaration's, so all are known
             # here -- also when one failed: the warnings before it stand.
             self._warn_import_order()
+        # After the run of the imports, which needs every module's surface
+        # (the closes interleave with bodies, so a body's error comes
+        # first): a star import rebinds what CPython's star copies at that
+        # statement. An earlier layer's module is checked too, as this
+        # run is the first to walk it from the entry point.
+        for name in self.compile_order:
+            self._check_import_rebinds(self.modules[name])
 
     def _close_and_check(self, component: list[str]) -> None:
         """Close one import component and run the checks that need what
@@ -1365,6 +1421,90 @@ class Compiler:
             lambda i: self._errors_attributed_to(members[i]))
         for compiled in members:
             self._add_reached_exports(compiled)
+
+    def own_alias_decl(self, module: str, name: str) -> 'TypeAliasInfo | None':
+        """The alias module `module` itself declares as `name`, whatever
+        its cell binds now (an import of the same name it shadows is
+        another declaration, never written through)."""
+        compiled = self.compiled_module(module)
+        return compiled.exports.type_aliases.get(name) if compiled else None
+
+    def bind_star_alias(self, table: 'dict[str, BindingCell]', local_name: str,
+                        decl: TypeAliasInfo, definer: str, canonical: str) -> bool:
+        """Bind `local_name` in `table` to the alias a star import brings,
+        recorded as coming from `definer`. A binding the module holds
+        otherwise -- its own definition, another import, the same
+        declaration from another module -- stays (CPython's final binding
+        for a later one; an earlier one is the import-rebind check's).
+        False when it stays."""
+        held = table.get(local_name)
+        if held is not None and not (cell_alias_decl(held) is decl
+                                     and held.binding.defining_module == definer):
+            # The declarer's own star import supplies the declaration a
+            # relay's star bound to a refusal: it takes the name.
+            upgrade = (cell_alias_decl(held) is decl
+                       and self.star_refused_alias_cell(held, local_name)
+                       and self.own_alias_decl(definer, canonical) is decl)
+            if not upgrade:
+                return False
+        install_binding(table, local_name, SymbolKind.TYPE_ALIAS, decl,
+                        defining_module=definer, canonical_name=canonical)
+        return True
+
+    def star_refused_alias(self, module: str, name: str) -> 'TypeAliasInfo | None':
+        """The generic recursive alias `module`'s binding of `name` holds
+        through a module that does not declare it (a star import of a
+        relay binds it so), whose every use is refused
+        (BUGS.md#alias-reexport-not-found); None otherwise."""
+        compiled = self.compiled_module(module)
+        cell = compiled.module_attributes.get(name) if compiled is not None else None
+        return self.star_refused_alias_cell(cell, name)
+
+    def star_refused_alias_cell(self, cell: 'BindingCell | None', name: str
+                                ) -> 'TypeAliasInfo | None':
+        """`star_refused_alias` of one attribute cell."""
+        decl = cell_alias_decl(cell)
+        if decl is None or not (decl.is_recursive and decl.type_params):
+            return None
+        via = cell.binding.defining_module
+        if via is None or self.own_alias_decl(via, cell.binding.canonical_name or name) is decl:
+            return None
+        return decl
+
+    def compiled_module(self, name: str) -> 'CompiledModule | None':
+        """This compilation's module sema names `name` (`__main__` is the
+        entry point)."""
+        if name != "__main__":
+            return self.modules.get(name)
+        if self._entry_compiled is None:
+            self._entry_compiled = next(
+                (m for m in self.modules.values() if m.is_entry_point), None)
+        return self._entry_compiled
+
+    def _settle_cycle_alias_optionals(self, cycle: list[str]) -> None:
+        """Every member of an import cycle is finalized: each alias's
+        recursion through classes is decided. A member that read a later
+        peer's alias as `A | None` before that peer registered its classes
+        holds the flattened union (`alias_none_of` names A); where A is
+        recursive it becomes what an importer reading the settled alias
+        writes, the optional of A's union. Only a union that spelled A
+        carries the mark; a union written member by member keeps its form."""
+        for member in cycle:
+            compiled = self.modules[member]
+            analyzer = compiled.analyzer
+            if analyzer is None:
+                continue
+            settle_alias_optionals(analyzer, compiled.ast,
+                                   "__main__" if compiled.is_entry_point else compiled.name)
+        # Peers' views of a member's globals were copied at their own
+        # finalize; refresh them from the settled exports.
+        for member in cycle:
+            compiled = self.modules[member]
+            info = self._exports_to_module_info(member, compiled.exports, compiled)
+            for peer in cycle:
+                peer_analyzer = self.modules[peer].analyzer
+                if peer_analyzer is not None:
+                    peer_analyzer.registry.register_module(info)
 
     def single_method_body(self, owning_type_qname: str | None, name: str):
         """The one source body registered under (owning type, name), or None
@@ -2533,6 +2673,30 @@ class Compiler:
                     return (module, t.name)
             return None
 
+        def _held_peer_wrapper(
+            typ: TpyType, current_module: str,
+        ) -> tuple[str, str] | None:
+            """(peer_module, alias_name) of the first cycle peer's recursive
+            alias wrapper that the storage form of `typ` holds by value, or
+            None. A wrapper is a class: held directly, under `| None` or in
+            a tuple it must be complete; behind a heap-storing container
+            (`list[a.Tree]`) or `Ptr` its forward declaration suffices."""
+            for t in types_held_by_value(typ, stop_at_indirecting=True):
+                origin = name = None
+                if isinstance(t, UnionType) and t.wrapper_info() is not None:
+                    info = t.wrapper_info()
+                    origin, name = info.origin, info.name
+                elif isinstance(t, RecursiveAliasInstanceType):
+                    origin, name = t._origin(), t.qname.rsplit('.', 1)[-1]
+                elif isinstance(t, AliasRef):
+                    info = self.wrapper_of_key.get((t.module, t.name))
+                    if info is not None:
+                        origin, name = info.origin, info.name
+                if (origin is not None and name is not None
+                        and origin != current_module and origin in scc):
+                    return (origin, name)
+            return None
+
         def _named_types(typ: TpyType) -> Iterator[TpyType]:
             """`typ` and every type it names, at any depth."""
             seen = IdentitySet()
@@ -2637,6 +2801,21 @@ class Compiler:
                     lineno_n = field.loc.line if field.loc else None
                     found = _first_held_peer(
                         types_held_by_value(unwrap_ref_type(field.type)), member)
+                    wrapper = (None if found is not None
+                               else _held_peer_wrapper(unwrap_ref_type(field.type), member))
+                    if wrapper is not None:
+                        peer_mod, peer_name = wrapper
+                        raise CompileError(
+                            f"Cyclic import: field "
+                            f"'{record_name}.{field.name}' stores "
+                            f"'{peer_name}' from '{peer_mod}' by value. "
+                            f"A field holds its value inside the class, so "
+                            f"a recursive type alias of another module in "
+                            f"the cycle can be stored only in a container, "
+                            f"e.g. `list[{peer_name}]`; or move one of them "
+                            f"out of the cycle. Cycle: {cycle_repr}",
+                            member, compiled.path, lineno=lineno_n,
+                        )
                     if found is not None:
                         peer_mod, peer_name = found
                         raise CompileError(
@@ -2729,6 +2908,11 @@ class Compiler:
                 lineno_n = alias_loc.line if alias_loc else None
                 found = _first_held_peer(
                     types_held_by_value(unwrap_ref_type(alias_type)), member)
+                if found is None and isinstance(alias_type, UnionType):
+                    for m in alias_type.members:
+                        found = _held_peer_wrapper(unwrap_ref_type(m), member)
+                        if found is not None:
+                            break
                 if found is not None:
                     peer_mod, peer_name = found
                     raise CompileError(
@@ -2737,8 +2921,9 @@ class Compiler:
                         f"'{peer_name}' from '{peer_mod}' by value. "
                         f"Recursive aliases store their members directly, "
                         f"which is not allowed across an import cycle. "
-                        f"Use `Ptr[{peer_name}]` or move the alias out of "
-                        f"the cycle. Cycle: {cycle_repr}",
+                        f"Store it in a container (e.g. `list[{peer_name}]`) "
+                        f"or through `Ptr[{peer_name}]`, or move the alias out "
+                        f"of the cycle. Cycle: {cycle_repr}",
                         member, compiled.path, lineno=lineno_n,
                     )
                 generic = _generic_over_peer(alias_type, member)
@@ -3855,15 +4040,25 @@ class Compiler:
                     exports.enums[local_name] = module_info.enums[original_name]
 
         # Export type aliases
+        public = analyzer.ctx.module_name
+        renamed: list[TypeAliasInfo] = []
         for name, entry in compiled.ast.type_aliases.items():
-            typ, loc, type_params, type_param_kinds = entry
-            exports.type_aliases[name] = TypeAliasInfo(
-                body=typ,
-                type_params=list(type_params),
-                type_param_kinds=list(type_param_kinds),
-                loc=loc,
-                is_recursive=name in compiled.ast.recursive_union_names,
-            )
+            typ = entry[0]
+            decl = self.own_alias_decl(public, name)
+            assert decl is not None, f"alias '{name}' was not published"
+            target = getattr(decl.body, "denotes", None)
+            if (name in compiled.ast.recursive_union_names
+                    and target is not None and target is not decl
+                    and target.decl_module == decl.decl_module):
+                renamed.append(target)
+            decl.body = typ
+            decl.is_recursive = name in compiled.ast.recursive_union_names
+            exports.type_aliases[name] = decl
+        # The detector names one alias per member set; a rename it named
+        # (`type Public = Expr`) stands for the declaration it renames,
+        # which is recursive too.
+        for target in renamed:
+            target.is_recursive = True
         exports.recursive_union_names = set(compiled.ast.recursive_union_names)
         # The annotated globals `register_globals` declared: a cycle peer
         # imports them before this module's statements are analyzed.
@@ -3985,6 +4180,8 @@ class Compiler:
                     if src_cell is None:
                         continue
                     src_bd = src_cell.binding
+                    if reexported_alias(src_bd) is not None:
+                        continue
                     install_binding(
                         table, local_name, src_bd.kind, src_bd.info,
                         defining_module=src_bd.defining_module or src_module,
@@ -4014,7 +4211,11 @@ class Compiler:
         ast = compiled.ast
         if ast is None or not ast.star_imports:
             return
-        for src_module in ast.star_imports:
+        # In statement order (`ast.imports` keeps it): a later star's binding
+        # is the one that stays.
+        ordered = [m for m in ast.imports if m in ast.star_imports]
+        ordered += sorted(m for m in ast.star_imports if m not in ast.imports)
+        for src_module in ordered:
             # Implicit-stdlib stars (`from tpy/builtins/typing import *`)
             # are expanded at parse time by `ImportProcessor`, so
             # `ast.imports[src_module]` is already populated and the
@@ -4049,31 +4250,164 @@ class Compiler:
         src_bucket = ast.imports[src_module]
         if not isinstance(src_bucket, set):
             return
+        seen_locals = {local for (_, local) in src_bucket}
+        for source, original, local, binding in self._star_exports(src_module):
+            if local in seen_locals:
+                continue
+            self._record_star_imported_name(
+                compiled, source, original, local, binding)
+            seen_locals.add(local)
+
+    def _star_exports(self, src_module: str
+                      ) -> 'Iterator[tuple[str, str, str, SymbolBinding | None]]':
+        """What `from src_module import *` binds, as (source module, original
+        name, local name, binding): the names its attribute table holds,
+        then the ones only its parsed imports bind (parser-keyword and
+        builtin re-exports, `binding` None), filtered by its `__all__` and
+        the leading-underscore rule; first one per local name."""
         src_compiled = self.modules.get(src_module)
         if src_compiled is None or src_compiled.ast is None:
             return
         src_module_all = src_compiled.ast.module_all
-        seen_locals = {local for (_, local) in src_bucket}
+        seen: set[str] = set()
         for name, cell in src_compiled.module_attributes.items():
-            if name in seen_locals:
-                continue
             binding = cell.binding
-            if not star_exportable(name, src_module_all, binding):
+            if name in seen or not star_exportable(name, src_module_all, binding):
                 continue
-            self._record_star_imported_name(
-                compiled, src_module, name, name, binding)
-            seen_locals.add(name)
+            seen.add(name)
+            yield src_module, name, name, binding
         for other_src, names in src_compiled.ast.imports.items():
             if not isinstance(names, set):
                 continue
-            for orig, local in names:
-                if local in seen_locals:
+            for orig, local in sorted(names):
+                if local in seen or not star_exportable(local, src_module_all):
                     continue
-                if not star_exportable(local, src_module_all):
-                    continue
-                self._record_star_imported_name(
-                    compiled, other_src, orig, local, binding=None)
-                seen_locals.add(local)
+                seen.add(local)
+                yield other_src, orig, local, None
+
+    def _check_import_rebinds(self, compiled: 'CompiledModule') -> None:
+        """Refuse an import statement that rebinds a module-level name the
+        module held, unless both bindings are known to be one declaration or
+        object. Names resolve once per module, where CPython reads each
+        statement's binding; until bindings follow statement order, the
+        rebinding is refused. Read from the binding events of the run of the
+        imports (`ImportOrder.rebinds`): the binding the import replaces -- a
+        submodule CPython attached to a package included -- against the one
+        it brings in, each identified by `_origin_identity`. A submodule an
+        import item attaches itself (`from pkg.sub import sub`) is part of
+        that item's binding."""
+        order = self.import_order
+        if order is None:
+            return
+        module = compiled.name
+        for event in order.rebinds(module):
+            prior_origin = event.prior
+            new = self._origin_identity(module, event.name, event.new)
+            prior = self._origin_identity(module, event.name, prior_origin)
+            if new is not None and new == prior:
+                continue
+            stmt = prior_origin.stmt or prior_origin.at
+            line = stmt.line if stmt is not None else None
+            unbound = (event.new.source is not None and event.new.module is None
+                       and self._import_identity(*event.new.source) is None)
+            tail = "; TPy does not bind it there, where CPython does" if unbound else ""
+            raise CompileError(
+                f"{self._import_spelling(event.stmt)} (line {event.stmt.line}) "
+                f"rebinds '{event.name}', which line {line} binds to "
+                f"{self._origin_word(prior_origin, prior, event.name)}{tail}; "
+                f"rebinding a module-level name by a later import is not "
+                f"supported yet",
+                compiled.name, compiled.path, lineno=event.stmt.line)
+
+    def _origin_identity(self, module: str, name: str, origin: 'Origin'
+                         ) -> tuple[str, str] | None:
+        """What binding `origin` of `module`'s `name` binds: a module, the
+        declaration an import copies (`_import_identity`; a copy the final
+        tables do not resolve is the source module's name itself), or the
+        module's own; None for a copy of a compound statement's binding."""
+        if origin.uncertain:
+            # A copy of a compound statement's binding: which object it is,
+            # or whether there is one, the run cannot tell -- unless TPy binds
+            # the name in its source module, whose attribute it then is.
+            if origin.source is not None:
+                source = self.modules.get(origin.source[0])
+                if source is not None and origin.source[1] in source.module_attributes:
+                    return origin.source
+            return None
+        if origin.module is not None:
+            return ("<module>", origin.module)
+        if origin.source is not None:
+            return self._import_identity(*origin.source) or origin.source
+        return (module, name)
+
+    @staticmethod
+    def _origin_word(origin: 'Origin', ident: 'tuple[str, str] | None', name: str) -> str:
+        """How a rebinding refusal names the binding an import replaces."""
+        if origin.kind is OriginKind.SUBMODULE and ident is not None:
+            return f"its submodule '{ident[1]}'"
+        if ident is not None and ident[0] == "<module>":
+            return f"module '{ident[1]}'"
+        stmt = origin.stmt
+        if stmt is not None and isinstance(stmt.node, ImportRecord):
+            return (f"an import of '{ident[0]}.{ident[1]}'" if ident is not None
+                    else "an import")
+        kind = next((b.kind for b in statement_bindings(0, stmt) if b.name == name),
+                    None) if stmt is not None else None
+        return f"its {kind.value}" if kind is not None else "a binding"
+
+    def _import_identity(self, module: str, name: str,
+                         _seen: 'frozenset[tuple[str, str]]' = frozenset()
+                         ) -> tuple[str, str] | None:
+        """What `from module import name` binds once `module` has run, read
+        from the final tables value reads use: a module (an attribute that
+        is one, `import q as name`, or the submodule `module.name`), the
+        declaration it re-exports, or, for a name only the module's parsed
+        imports bind, what that import binds. None when unresolved."""
+        compiled = self.modules.get(module)
+        if compiled is None or (module, name) in _seen:
+            return None
+        table = compiled.module_attributes
+        cell = table.get(name)
+        if cell is not None and cell.binding.kind in (SymbolKind.MODULE, SymbolKind.SUBMODULE):
+            info = cell.binding.info
+            return ("<module>", info.name if isinstance(info, ModuleInfo)
+                    else cell.binding.canonical_name)
+        ast = compiled.ast
+        if cell is None and ast is not None:
+            dotted = next((d for d, local in ast.module_aliases.items() if local == name), None)
+            if dotted is not None:
+                return ("<module>", dotted)
+        sub = f"{module}.{name}"
+        if cell is None and sub in self.modules:
+            return ("<module>", sub)
+        if cell is not None:
+            # A re-export's table entry may name an intermediate facade
+            # (`typing`): follow it, one hop at a time, to the definition.
+            found = resolve_definer(self, module, name)
+            if found == (module, name):
+                return found
+            return self._import_identity(*found, _seen | {(module, name)}) or found
+        if ast is not None:
+            for other, names in ast.imports.items():
+                if isinstance(names, set):
+                    for original, local in names:
+                        if local == name:
+                            return self._import_identity(other, original,
+                                                         _seen | {(module, name)})
+        return None
+
+    @staticmethod
+    def _import_spelling(stmt: RunStatement) -> str:
+        """Import statement `stmt`, quoted as written."""
+        record = stmt.node
+        assert isinstance(record, ImportRecord)
+        if record.from_module is None:
+            return "'import " + ", ".join(
+                d + (f" as {a}" if a else "") for d, a in record.modules) + "'"
+        if record.star:
+            return f"'from {record.from_module} import *'"
+        return f"'from {record.from_module} import " + ", ".join(
+            o + (f" as {l}" if l != o else "") for o, l in record.names) + "'"
 
     def _record_star_imported_name(
         self, compiled: 'CompiledModule', src_module: str,
@@ -4100,6 +4434,28 @@ class Compiler:
             bucket.add((original_name, local_name))
         if ast.resolver is None:
             return
+        decl = reexported_alias(binding)
+        if decl is not None and decl.is_recursive and decl.type_params:
+            # Bound through the relay, never its declarer: every use is
+            # refused (`star_refused_alias`).
+            if self.bind_star_alias(compiled.module_attributes, local_name, decl,
+                                    src_module, original_name):
+                # Indexed to the declaration: the refusal is the binding's
+                # (`star_refused_alias`), so a declarer's star taking the name
+                # later needs no other index.
+                declarer = self.compiled_module(decl.decl_module)
+                ast.resolver.index_imported_name(
+                    local_name, declarer.name if declarer is not None else src_module,
+                    decl.decl_name)
+            return
+        own = binding_alias_decl(binding)
+        if (own is not None and binding.defining_module is None
+                and own.is_recursive and own.type_params):
+            # The declarer's star of a generic recursive alias binds it here,
+            # so a relay's star of the same declaration, before or after it,
+            # meets it (`bind_star_alias`) before any annotation resolves.
+            self.bind_star_alias(compiled.module_attributes, local_name, own,
+                                 src_module, original_name)
         if binding is not None and binding.defining_module is not None:
             index_module, index_orig = (
                 binding.defining_module, binding.canonical_name)
@@ -4220,7 +4576,7 @@ class Compiler:
         for name, alias_info in exports.type_aliases.items():
             if name in table:
                 continue
-            install_binding(table, name, SymbolKind.TYPE_ALIAS, alias_info.body)
+            install_binding(table, name, SymbolKind.TYPE_ALIAS, alias_info)
 
     def _exports_to_module_info(self, name: str, exports: ModuleExports,
                                compiled: 'CompiledModule | None' = None) -> 'ModuleInfo':

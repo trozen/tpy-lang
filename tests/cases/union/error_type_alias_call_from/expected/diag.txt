@@ -1,0 +1,1 @@
+main.py:7: error: Type alias 'Num' is not callable. Use int32 directly, or import it under that name: from tpy import int32 as Num

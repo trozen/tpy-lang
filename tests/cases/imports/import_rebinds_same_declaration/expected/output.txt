@@ -1,0 +1,3 @@
+roundtrip 1 1
+class after star 3
+all leaves C out 7

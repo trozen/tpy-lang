@@ -1,0 +1,1 @@
+main.py:4: error: 'from json import *' (line 4) rebinds 'loads', which line 3 binds to an import of 'json.dumps'; rebinding a module-level name by a later import is not supported yet

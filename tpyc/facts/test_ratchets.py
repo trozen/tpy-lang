@@ -234,6 +234,40 @@ def test_dict_access_sites() -> None:
     _check("dict_access.txt", dict_access_sites(), "__dict__ / vars() / object.__setattr__ sites")
 
 
+# The name-keyed alias tables (and their accessors) a binding by short name
+# reads: an alias is read from its module's attribute cell, so a site of one
+# of these is a short-name lookup brought back.
+SHORT_NAME_ALIAS_TABLES = {"imported_type_alias_info", "register_type_alias",
+                           "get_type_alias", "get_type_alias_info", "alias_decls"}
+
+
+def scan_short_name_binders(tree: ast.AST, rel: str) -> set[str]:
+    """`short_name_binder_sites` over one module's tree."""
+    owner = _enclosing(tree)
+    counts: Counter[tuple[str, str]] = Counter()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr in SHORT_NAME_ALIAS_TABLES:
+            counts[(owner.get(id(node), "?"), node.attr)] += 1
+    return {f"{rel}:{site}: .{attr} x{n}" for (site, attr), n in counts.items()}
+
+
+def short_name_binder_sites() -> set[str]:
+    """Every read or write of a short-name alias table in tpyc/, by site
+    (`file:Qualified.def: .table xN`)."""
+    out: set[str] = set()
+    for path in _source_files(""):
+        rel = path.relative_to(TPYC)
+        out |= scan_short_name_binders(ast.parse(path.read_text(), str(path)), str(rel))
+    return out
+
+
+def test_short_name_binder_sites() -> None:
+    """No new site reads an alias by its short name: the listed ones are
+    the remaining short-name reads, and the list only shrinks."""
+    _check("short_name_binders.txt", short_name_binder_sites(),
+           "short-name alias table sites")
+
+
 _MUTATORS = {"append", "extend", "insert", "add", "update", "pop", "clear",
              "remove", "discard", "setdefault", "popitem", "sort", "reverse",
              "difference_update", "intersection_update",
@@ -458,7 +492,9 @@ def write_ratchets() -> None:
             ("dict_access.txt", dict_access_sites(),
              "__dict__ / vars() / object.__setattr__ sites outside tpyc/facts/, per (file, def, token)"),
             ("post_sema_ast_writes.txt", post_sema_ast_writes(),
-             "Stores to a parse-node field name in thir/, mir/, codegen_cpp/, per (file, def, operation, target)")):
+             "Stores to a parse-node field name in thir/, mir/, codegen_cpp/, per (file, def, operation, target)"),
+            ("short_name_binders.txt", short_name_binder_sites(),
+             "Reads and writes of a short-name alias table in tpyc/, per (file, def, table)")):
         (RATCHET / name).write_text(header.format(what) + "".join(
             f"{line}\n" for line in sorted(found)))
 

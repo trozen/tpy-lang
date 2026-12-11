@@ -1,0 +1,1 @@
+main.py:5: error: 'from a import *' (line 5) rebinds 'q', which line 4 binds to module 'r'; rebinding a module-level name by a later import is not supported yet

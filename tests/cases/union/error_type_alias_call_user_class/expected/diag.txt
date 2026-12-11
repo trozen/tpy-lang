@@ -1,0 +1,1 @@
+main.py:9: error: Type alias 'MyRange' is not callable. Use Range directly, or import it under that name: from geom import Range as MyRange

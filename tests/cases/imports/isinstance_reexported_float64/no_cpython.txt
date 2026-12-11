@@ -1,0 +1,1 @@
+TPy answers by its own types (a float32 is no float64), the decided answer of BUGS.md#isinstance-fixed-int-not-int; CPython, where both are float, prints True.

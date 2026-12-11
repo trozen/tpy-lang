@@ -17,12 +17,12 @@ part_wrapper::__tpy_init: uncovered (module initialization)
 part_wrapper::show@9:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 part_wrapper::g@39:0: uncovered (generic body)
 part_wrapper::leaf_count@48:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_wrapper::main@68:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_wrapper::main@66:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
 part_wrapper::G.m@19:4: uncovered (generic body)
 part_wrapper::G.twin@24:4: uncovered (generic body)
 part_wrapper::D.m@32:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_wrapper::Inner.__init__@57:4: covered (storage: no_proof_required), summary: known
-part_wrapper::Holder.__init__@64:4: covered (storage: no_proof_required), summary: known
+part_wrapper::Inner.__init__@55:4: covered (storage: no_proof_required), summary: known
+part_wrapper::Holder.__init__@62:4: covered (storage: no_proof_required), summary: known
 part_wrapper_reads::__tpy_init: uncovered (module initialization)
 part_wrapper_reads::value_of@9:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 part_wrapper_reads::use@15:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

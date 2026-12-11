@@ -486,9 +486,14 @@ module's `register_protocol` runs. A second pre-pop pass
 (`_pre_populate_reexport_bindings`) fixpoint-resolves cycle re-export
 bindings on the per-module attribute table so a cycle peer's
 `bind_imports` finds names re-exported from another peer (whose own
-`bind_imports` may not have run yet). Variable and type alias
-re-export *from* a cycle peer is the one remaining gap (BUGS.md
-entries) -- their bodies aren't TpyType-resolved at pre-pop time.
+`bind_imports` may not have run yet). Variable re-export *from* a cycle
+peer is a remaining gap (BUGS.md). Type alias declarations are published
+into their modules' TYPE_ALIAS attribute cells (`alias_step.publish_aliases`)
+before this pass. A bare alias name reads the module's cell
+(`SemanticContext.bound_alias`); an import or a dotted path reads the alias
+its source module declares (`Compiler.own_alias_decl`), so an alias is
+imported only from its declaring module, as before the binder
+(BUGS.md#alias-reexport-not-found); a star import still binds one.
 A cycle member's parameter defaults are resolved after the last member
 is finalized (`TypeRegistrar.resolve_defaults`), and a default reading a
 peer's storage has no C++ spelling in the member's header, which sees
@@ -1270,6 +1275,30 @@ trait windows, the audit log, the import-cycle peers. A solve answers only on
 the thread that opened it and only while it is open. A bare
 `SemanticAnalyzer().analyze(...)` with no compiler active opens a standalone
 fact scope (`facts.standalone_facts`).
+
+**Component alias step.** Before any member of an import component (a
+module, or an import cycle) resolves its other positions,
+every `type` alias declaration of the component is published
+(`sema.alias_step.publish_aliases`: its `TypeAliasInfo`, in its module's
+TYPE_ALIAS attribute cell and exports; an import binds the declaring
+module's, a star import of a module that only imported it the
+declaration its cell records), and
+`resolve_component_aliases` resolves the bodies in
+one order across the component, and settles recursion per strongly
+connected group of aliases (`settle_group`): an anchor's settled body
+carries its declaration key (`UnionType.wrapper_key`), its wrapper is
+indexed by that key (`Compiler.wrapper_of_key`), and a union read by name
+carries the declaration it denotes (`UnionType.denotes`), which the one
+`X | None` rule reads (`typesys.alias_optional`). Send / Sync assertions
+in alias bodies are taken as holding and asked once the component's last
+member is finalized (`check_deferred_markers`), when every record they
+can reach is solved. A cycle member that read a peer's alias before the
+peer decided its recursion through classes holds the flattened union
+marked `alias_none_of`; the cycle's settle (`sema.alias_settle`) rewrites
+it once every member is finalized. After a layer's run of the imports
+(`ImportOrder`), `Compiler._check_import_rebinds` refuses an import that
+rebinds a module-level name to another declaration: names bind once per
+module, not per statement (BUGS.md#import-rebinds-module-name-refused).
 
 **Shape step, seal, inheritance step.** Declaration sub-phase 2
 (`SemanticAnalyzer.register_records_and_protocols`) is split at the `types`

@@ -7,14 +7,13 @@ int32_t rebound{};
 int32_t q_rebound{};
 
 // def main() -> None:
-//     print("alias:", ident(LIMIT), ident("s"), rebound, EARLY, LATE)
-//     print("alias bare:", EARLY_BARE, LATE_BARE)
-//     print("alias qualified:", Q_EARLY, Q_EARLY_BARE, QEarly.N, q_rebound,
-//           Q_LATE, Q_LATE_BARE, QLate.N)
+//     print("alias:", ident(LIMIT), ident("s"), rebound, EARLY)
+//     print("alias bare:", EARLY_BARE)
+//     print("alias qualified:", Q_EARLY, Q_EARLY_BARE, QEarly.N, q_rebound)
 void main() {
-    std::cout << "alias:" << " " << ::tpyapp::part_alias::ident<int32_t>(LIMIT) << " " << ::tpyapp::part_alias::ident<std::string>("s") << " " << rebound << " " << EARLY << " " << LATE << "\n" << ::tpy::check_signals;
-    std::cout << "alias bare:" << " " << EARLY_BARE << " " << ::tpy::print_float(LATE_BARE) << "\n" << ::tpy::check_signals;
-    std::cout << "alias qualified:" << " " << Q_EARLY << " " << Q_EARLY_BARE << " " << QEarly::N << " " << q_rebound << " " << Q_LATE << " " << ::tpy::print_float(Q_LATE_BARE) << " " << ::tpy::print_float(QLate::N) << "\n" << ::tpy::check_signals;
+    std::cout << "alias:" << " " << ::tpyapp::part_alias::ident<int32_t>(LIMIT) << " " << ::tpyapp::part_alias::ident<std::string>("s") << " " << rebound << " " << EARLY << "\n" << ::tpy::check_signals;
+    std::cout << "alias bare:" << " " << EARLY_BARE << "\n" << ::tpy::check_signals;
+    std::cout << "alias qualified:" << " " << Q_EARLY << " " << Q_EARLY_BARE << " " << QEarly::N << " " << q_rebound << "\n" << ::tpy::check_signals;
 }
 
 // # `Final` is the alias here: a plain int32 global, which a later statement

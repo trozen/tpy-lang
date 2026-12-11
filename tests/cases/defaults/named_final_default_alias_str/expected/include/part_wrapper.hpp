@@ -25,8 +25,8 @@ std::string show(::tpyapp::consts::S& x);
 // def g[T](a: T, x: S = DEFAULT_GREETING) -> str:
 template<typename T>
 std::string g(::tpy::param_val_or_ref_t<T> a, ::tpyapp::consts::S& x = ::tpy::as_mut_lvalue(::tpyapp::consts::S(std::string(::tpyapp::consts::DEFAULT_GREETING))));
-// def leaf_count(t: Tree[int32]) -> int32:
-int32_t leaf_count(Tree<int32_t>& t);
+// def leaf_count(t: Tree[int32]) -> str:
+std::string leaf_count(Tree<int32_t>& t);
 // def main() -> None:
 void main();
 

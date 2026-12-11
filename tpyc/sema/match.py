@@ -8,7 +8,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import TYPE_CHECKING, Iterator
 
-from ..typesys import (
+from ..typesys import (alias_declared_in_tpy, alternative_can_hold_none, union_or_wrapper_alternatives, nested_recursive_alias_member, union_holds_nested_none, 
     make_readonly, record_type_arg_subst,
     TpyType,
     NominalType, AliasRef, RecursiveAliasInstanceType, ReadonlyType,
@@ -18,7 +18,7 @@ from ..typesys import (
     unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_qualifiers,
     is_any_str_type, is_numeric_type, is_protocol_type,
     polymorphic_source_inner,
-    same_class, record_owner,
+    same_class, record_owner, record_self_type,
 )
 from ..modules import _resolve_concrete_type_name
 from .flow_facts import FlowFacts
@@ -298,6 +298,7 @@ class MatchAnalyzer:
         for case in stmt.cases:
             # A read of a capture in its arm resolves to the case.
             pushed: list[tuple[str, Scope, object]] = []
+            self._refuse_untestable_patterns(case.pattern, effective_type)
             if (not had_wildcard and not saw_irrefutable_arm
                     and (covered_by_class or self._case_cannot_match(
                         case.pattern, effective_type, stmt,
@@ -1066,6 +1067,11 @@ class MatchAnalyzer:
         head, ref = (self.ctx.type_ref_of_head(path, pattern.cls)
                      if path is not None else (None, None))
         if ref is None:
+            alias = self.ctx.type_operand_alias(path, head) if path else None
+            if alias is not None:
+                # An alias is no class (CPython refuses it as a pattern),
+                # except one the `tpy` package declares (`float64`).
+                return spelled, None, (alias.body if alias_declared_in_tpy(alias) else None)
             target = (self.ctx.spelled_type_target(head, path[0])
                       if path and len(path) == 1 else None)
             scalar = (_resolve_concrete_type_name(target[1])
@@ -1345,6 +1351,123 @@ class MatchAnalyzer:
                 "Unsupported pattern type in match on union", pattern
             )
 
+    def _refuse_untestable_patterns(self, pattern: TpyPattern, subject_type: TpyType,
+                                    top: bool = True) -> None:
+        """Refuse a class pattern or a `None` pattern, at the top or at a
+        record field, whose subject the variant test cannot answer: a union
+        with a member that is itself a recursive alias (it may hold a value
+        of any of its own members), or -- for `None` -- one another member of
+        which can itself be None. An optional subject is read through its
+        inner type once, as the optional pattern analysis reads it; `None`
+        on it is refused when the inner value can itself be None. Decided
+        once per arm, before an arm is pruned as unable to match or a
+        generic record's candidate is picked."""
+        if isinstance(pattern, TpyAsPattern) and pattern.pattern is not None:
+            self._refuse_untestable_patterns(pattern.pattern, subject_type, top)
+            return
+        if isinstance(pattern, TpyOrPattern):
+            for alt in pattern.patterns:
+                self._refuse_untestable_patterns(alt, subject_type, top)
+            return
+        what = "'case None:'" if top else "a 'None' sub-pattern"
+        bare = unwrap_qualifiers(subject_type)
+        while isinstance(bare, OptionalType):
+            inner = bare.inner
+            # An optional of a type parameter keeps its plain optional test.
+            if (isinstance(pattern, TpyLiteralPattern) and pattern.value is None
+                    and not isinstance(unwrap_qualifiers(inner), TypeParamRef)
+                    and alternative_can_hold_none(inner)):
+                raise self.ctx.error(
+                    f"{what} on '{subject_type}' is not supported yet: the "
+                    f"value '{inner}' it holds can itself be None; test it "
+                    f"with 'is None' before the match", pattern)
+            subject_type = inner
+            bare = unwrap_qualifiers(inner)
+        if isinstance(pattern, TpyLiteralPattern) and pattern.value is None:
+            self._refuse_held_none_test(pattern, subject_type, what)
+        elif isinstance(pattern, TpyClassPattern):
+            self._refuse_nested_alias_test(pattern, subject_type, "a class pattern")
+            _name, record, _ptype = self._pattern_class(pattern)
+            if record is None or not (pattern.keywords or pattern.positional):
+                return
+            candidates = self._record_candidates(bare, record) or [None]
+            for candidate in candidates:
+                for _name, sub, field_type in self._field_sub_patterns(record, pattern, candidate):
+                    if field_type is not None:
+                        self._refuse_untestable_patterns(sub, field_type, top=False)
+
+    def _record_candidates(self, t: TpyType, record: 'RecordInfo',
+                           _seen: 'frozenset[int]' = frozenset()) -> list[TpyType]:
+        """The instances of `record`'s class a value of type `t` may be,
+        through optionals and union or recursive-alias alternatives."""
+        t = unwrap_qualifiers(t)
+        while isinstance(t, OptionalType):
+            t = unwrap_qualifiers(t.inner)
+        if isinstance(t, NominalType):
+            return [t] if self._is_instance_of(t, record) else []
+        alternatives = union_or_wrapper_alternatives(t)
+        if alternatives is None or id(t) in _seen:
+            return []
+        return [c for m in alternatives
+                for c in self._record_candidates(m, record, _seen | {id(t)})]
+
+    @staticmethod
+    def _match_args(record: 'RecordInfo') -> tuple[str, ...]:
+        """The fields positional sub-patterns name, in order: the record's
+        `__match_args__` (set by a class macro), else its own fields."""
+        return (tuple(record.match_args) if record.match_args is not None
+                else tuple(f.name for f in record.fields))
+
+    def _field_sub_patterns(self, record: 'RecordInfo', pattern: TpyClassPattern,
+                            candidate: TpyType | None
+                            ) -> list[tuple[str, TpyPattern, TpyType | None]]:
+        """A class pattern's field sub-patterns as (field name, sub-pattern,
+        field type at `candidate`'s type arguments; None for no such field):
+        positional ones by `match_args` (the record's own fields when it sets
+        none; past their count dropped), then keyword ones."""
+        registry = self.ctx.registry
+
+        def field_type(name: str) -> TpyType | None:
+            # Each field is read at the type arguments `candidate` gives the
+            # class that declares it (`class Child[T](Base[int])`: Child's
+            # `v` is Base's, at `int`).
+            found = registry.declaring_record(record, name)
+            if found is None:
+                return None
+            owner_record, field = found
+            # No concrete candidate (a protocol or base subject): the record
+            # at its own type parameters still gives its bases' arguments.
+            instance = candidate if candidate is not None else record_self_type(record)
+            owner = record_owner(owner_record)
+            if isinstance(instance, NominalType) and owner is not None:
+                instance = registry.ancestor_instance(instance, owner) or instance
+            return self.expr.type_ops.field_type_at(
+                field.type, self._build_type_subst(owner_record, instance))
+
+        pairs = [*zip(self._match_args(record), pattern.positional), *pattern.keywords]
+        return [(name, sub, field_type(name)) for name, sub in pairs]
+
+    def _refuse_held_none_test(self, pattern: TpyPattern, subject_type: TpyType,
+                               what: str) -> None:
+        self._refuse_nested_alias_test(pattern, subject_type, what)
+        if union_holds_nested_none(subject_type):
+            # The arm tests the variant's None slot, not a None held by
+            # another alternative (an optional, a pointer, a type parameter
+            # instantiated with one).
+            raise self.ctx.error(
+                f"{what} on '{subject_type}' is not supported yet: "
+                f"another of its members can itself be None; test it "
+                f"with 'is None' before the match", pattern)
+
+    def _refuse_nested_alias_test(self, pattern: TpyPattern, subject_type: TpyType,
+                                  what: str) -> None:
+        nested = nested_recursive_alias_member(subject_type)
+        if nested is not None:
+            raise self.ctx.error(
+                f"{what} on '{subject_type}' is not supported yet: its member "
+                f"'{nested}' is itself a recursive type alias, which may hold "
+                f"a value of any of its own members", pattern)
+
     def _analyze_class_pattern(
         self, pattern: TpyClassPattern, subject_type: UnionType,
         seen_types: set[PatternKey], bindings: dict[str, TpyType], stmt: TpyMatch,
@@ -1469,16 +1592,9 @@ class MatchAnalyzer:
         path = name_path(pattern.cls)
         cls_name = ".".join(path) if path is not None else "?"
 
-        # Use match_args for positional resolution (if set by macro), own fields otherwise.
-        # For field type lookup, include inherited fields.
-        all_fields = self.ctx.registry.get_all_fields(record)
-        match_args = record.match_args if record.match_args is not None else tuple(
-            f.name for f in record.fields
-        )
-
-        # Resolve positional patterns to keyword patterns via match_args order
+        subs = self._field_sub_patterns(record, pattern, pattern.resolved_type)
         if pattern.positional:
-            n = len(match_args)
+            n = len(self._match_args(record))
             if len(pattern.positional) > n:
                 noun = "positional pattern" if n == 1 else "positional patterns"
                 raise self.ctx.error(
@@ -1486,36 +1602,23 @@ class MatchAnalyzer:
                     f"but {len(pattern.positional)} were given", pattern
                 )
             kwd_names = {name for name, _ in pattern.keywords}
-            resolved: list[tuple[str, TpyPattern]] = []
-            for i, sub_pat in enumerate(pattern.positional):
-                field_name = match_args[i]
+            for field_name, _sub, _t in subs[:len(pattern.positional)]:
                 if field_name in kwd_names:
                     raise self.ctx.error(
                         f"field '{field_name}' is bound both positionally and by keyword "
                         f"in pattern for '{cls_name}'", pattern
                     )
-                resolved.append((field_name, sub_pat))
-            resolved.extend(pattern.keywords)
-            pattern.keywords = resolved
+            # Codegen reads the positional sub-patterns by field name.
+            pattern.keywords = [(name, sub) for name, sub, _t in subs]
             pattern.positional = []
 
-        # Build type param substitution map for generic records
-        type_subst = self._build_type_subst(record, pattern.resolved_type)
-
-        # Validate keyword field bindings
-        for field_name, sub_pattern in pattern.keywords:
-            field_info = None
-            for f in all_fields:
-                if f.name == field_name:
-                    field_info = f
-                    break
-            if field_info is None:
+        # Validate keyword field bindings, each at the pattern's type arguments
+        for field_name, sub_pattern, found_type in subs:
+            if found_type is None:
                 raise self.ctx.error(
                     f"'{cls_name}' has no field '{field_name}'", pattern
                 )
-            # Resolve field type with type param substitution
-            field_type = self.expr.type_ops.field_type_at(field_info.type,
-                                                          type_subst)
+            field_type = found_type
             # Sub-pattern bindings
             if isinstance(sub_pattern, TpyCapturePattern):
                 bindings[sub_pattern.name] = field_type
@@ -2227,10 +2330,9 @@ class MatchAnalyzer:
         if not self._has_type_sub_patterns(pattern, record):
             return None
 
-        all_fields = self.ctx.registry.get_all_fields(record)
         matching: list[TpyType] = []
         for candidate in candidates:
-            if self._pattern_matches_candidate(record, candidate, all_fields, pattern):
+            if self._pattern_matches_candidate(record, candidate, pattern):
                 matching.append(candidate)
 
         if len(matching) == 1:
@@ -2246,55 +2348,21 @@ class MatchAnalyzer:
         self, pattern: TpyClassPattern, record: 'RecordInfo',
     ) -> bool:
         """Check if a class pattern has any type sub-patterns (TpyClassPattern in fields)."""
-        match_args = record.match_args if record.match_args is not None else tuple(
-            f.name for f in record.fields
-        )
-        for i, sub_pat in enumerate(pattern.positional):
-            if i >= len(match_args):
-                break
-            inner = sub_pat
-            if isinstance(inner, TpyAsPattern):
-                inner = inner.pattern
-            if isinstance(inner, TpyClassPattern):
-                return True
-        for _, sub_pat in pattern.keywords:
-            inner = sub_pat
-            if isinstance(inner, TpyAsPattern):
-                inner = inner.pattern
-            if isinstance(inner, TpyClassPattern):
-                return True
-        return False
+        return any(isinstance(sub.pattern if isinstance(sub, TpyAsPattern) else sub,
+                              TpyClassPattern)
+                   for _n, sub, _t in self._field_sub_patterns(record, pattern, None))
 
     def _pattern_matches_candidate(
         self, record: 'RecordInfo', candidate: TpyType,
-        all_fields: list, pattern: TpyClassPattern,
+        pattern: TpyClassPattern,
     ) -> bool:
         """Recursively check if all type sub-patterns in a class pattern match a candidate."""
-        subst = self._build_type_subst(record, candidate)
-
-        # Build combined keyword list (positional resolved via match_args + explicit keywords)
-        match_args = record.match_args if record.match_args is not None else tuple(
-            f.name for f in record.fields
-        )
-        keywords: list[tuple[str, TpyPattern]] = [
-            (match_args[i], sub_pat)
-            for i, sub_pat in enumerate(pattern.positional)
-            if i < len(match_args)
-        ]
-        keywords.extend(pattern.keywords)
-
-        for field_name, sub_pat in keywords:
-            inner = sub_pat
-            if isinstance(inner, TpyAsPattern):
-                inner = inner.pattern
+        for _name, sub_pat, resolved in self._field_sub_patterns(record, pattern, candidate):
+            inner = sub_pat.pattern if isinstance(sub_pat, TpyAsPattern) else sub_pat
             if not isinstance(inner, TpyClassPattern):
                 continue
-
-            field_type = next((f.type for f in all_fields if f.name == field_name), None)
-            if field_type is None:
+            if resolved is None:
                 return False
-            resolved = self.expr.type_ops.field_type_at(field_type, subst)
-
             if not self._type_pattern_compatible(inner, resolved):
                 return False
         return True
@@ -2321,10 +2389,9 @@ class MatchAnalyzer:
         # If the inner pattern has further type sub-patterns, use them to narrow
         has_inner = (inner_pattern.keywords or inner_pattern.positional) and self._has_type_sub_patterns(inner_pattern, inner_record)
         if has_inner:
-            inner_fields = self.ctx.registry.get_all_fields(inner_record)
             candidates = [c for c in candidates
                           if self._pattern_matches_candidate(
-                              inner_record, c, inner_fields, inner_pattern)]
+                              inner_record, c, inner_pattern)]
 
         return len(candidates) >= 1
 

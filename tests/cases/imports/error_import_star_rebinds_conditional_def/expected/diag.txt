@@ -1,0 +1,1 @@
+main.py:8: error: 'from a import *' (line 8) rebinds 'f', which line 4 binds to its definition; TPy does not bind it there, where CPython does; rebinding a module-level name by a later import is not supported yet

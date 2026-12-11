@@ -14,6 +14,7 @@ attribute on the owner class; a read before publication raises
 
 | Fact | Owner.attribute | Type | Kind | Seal | Provider |
 |---|---|---|---|---|---|
+| `recursiveunion.anchor_key` | `RecursiveUnionInfo.anchor_key` | `tuple[str, str]` | derived | `types` | `sema.alias_step._register_wrapper` |
 | `field.written_type` | `FieldInfo.written_type` | `TpyType` | derived | `signatures` | `sema.registration.publish_written_type` |
 | `field.constant_value` | `FieldInfo.constant_value` | `object` | derived | `signatures` | `sema.registration.publish_constant_value` |
 | `defaultdecl.judged` | `DefaultDecl.judged` | `JudgedDefault` | derived | `bodies` | `sema.default_judge.DefaultJudge.publish` |
@@ -26,10 +27,14 @@ attribute on the owner class; a read before publication raises
 | `function.may_interrupt` | `FunctionInfo.may_interrupt` | `bool` | body | `bodies` | `sema.may_interrupt.stamp_may_interrupt` |
 | `function.frame_close_runs_user_code` | `FunctionInfo.frame_close_runs_user_code` | `bool` | fixpoint | `bodies` | `sema.frame_close.decide_frame_close` |
 | `modulevar.final_value` | `ModuleVarInfo.final_value` | `object` | derived | `signatures` | `compiler._publish_final_value` |
+| `typealias.type_statement` | `TypeAliasInfo.is_type_statement` | `bool` | derived | `types` | `sema.alias_step.publish_aliases` |
+| `typealias.decl_module` | `TypeAliasInfo.decl_module` | `str` | derived | `types` | `sema.alias_step.publish_aliases` |
+| `typealias.decl_name` | `TypeAliasInfo.decl_name` | `str` | derived | `types` | `sema.alias_step.publish_aliases` |
 | `module.has_runtime_init` | `ModuleInfo.has_runtime_init` | `bool` | workspace | `workspace` | `compiler.Compiler._decide_init_work` |
 | `module.init_calls` | `ModuleInfo.init_calls` | `tuple[tuple[TpyImport, tuple[str, ...]], ...]` | workspace | `workspace` | `compiler.Compiler._decide_init_work` |
 | `constantdecl.folded_value` | `ConstantDecl.folded_value` | `object` | derived | `signatures` | `sema.registration.publish_constant_value` |
 
+- **`recursiveunion.anchor_key`**: The declaration identity of the anchor this wrapper is, (defining module as sema names it, alias name): `Compiler.wrapper_of_key`'s key. Published for an anchor's wrapper when its alias group settles; a wrapper indexed only by its member tuple has none.
 - **`field.written_type`**: A class constant's type as its declaration writes it, its `_` filled, where `type` is its storage (`Final[str]` writes `str` and stores a view). Published where the type is settled: a spelled one's at its class's registration, a filled one's by the constants step. Instance fields have none.
 - **`field.constant_value`**: A compile-time class constant's folded value (int, float, bool, str, bytes or None), which a default narrowing it or constructing a number from it reads. Published by the constants step for a constant that folds to one; a mutable ClassVar's and instance fields have none.
 - **`defaultdecl.judged`**: The default as the expression analyzer judged it once, where it is written: its type, its folded value and the constant it reads. Every declaration and call using the default reads it at its own slot. Published before the module's top-level statements; a signature registered during body analysis is judged at once.
@@ -42,6 +47,9 @@ attribute on the owner class; a read before publication raises
 - **`function.may_interrupt`** (a view reads its root's): Running the function's body may reach a Ctrl-C check point: false only for an inert body. Published for analyzed bodies only; a function with no body is answered from its declaration (`FunctionInfo.may_interrupt_answer`, the one accessor).
 - **`function.frame_close_runs_user_code`** (a view reads its root's): Destroying a started frame of this generator / coroutine may run user code: the least fixed point over the import component's resumable bodies; true for a function whose body is never analyzed.
 - **`modulevar.final_value`**: A compile-time Final's folded value (int, float, bool, str, bytes or None), which a default in an importing module narrowing it or constructing a number from it reads. Published with the module's exports for a Final that folds to one.
+- **`typealias.type_statement`**: A `type X = ...` statement (a runtime TypeAliasType), not an assignment alias (`X = ...`, which binds the aliased object itself); published with the declaration.
+- **`typealias.decl_module`**: The declaring module as sema names it (`__main__` for the entry point, else the compiled module's name, never the public name a private submodule folds into), published with the declaration before any body resolves.
+- **`typealias.decl_name`**: The alias's name in its declaring module; with `decl_module`, the declaration's identity.
 - **`module.has_runtime_init`**: Running the module's init does something: one of its own top-level statements runs code, or an import it runs does.
 - **`module.init_calls`**: Each top-level import with the module inits it runs, in order; decided with has_runtime_init.
 - **`constantdecl.folded_value`**: A compile-time `Final`'s folded value, landed in its declared type (int, float, bool, str, bytes or None), which a default narrowing it or constructing a number from it reads through the binding its read resolves to. Published by the constants step for a constant that folds to one, also one computed at program start.

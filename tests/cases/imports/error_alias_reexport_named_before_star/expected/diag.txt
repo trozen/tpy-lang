@@ -1,0 +1,1 @@
+main.py:14: error: Type mismatch in argument 'x': expected Shape, got str

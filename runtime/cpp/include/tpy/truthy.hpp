@@ -103,17 +103,6 @@ std::variant<Ts...>& as_variant(std::variant<Ts...>& v) noexcept { return v; }
 template<typename T>
 concept variant_like = requires(T& t) { as_variant(t); };
 
-// The wrapper struct of a recursive union alias (`type Tree = int32 |
-// list[Tree]`): its union is the `value` member. The wrapper carries no tag
-// of its own; its `variant_type` being a `::tpy::Union` is what tells it
-// from a C++ class that happens to declare the same member names.
-template<typename T>
-concept recursive_union_wrapper = requires {
-    typename T::variant_type;
-    requires is_tpy_union_v<typename T::variant_type>;
-    requires std::same_as<decltype(T::value), typename T::variant_type>;
-};
-
 template<typename T>
 concept tuple_like = requires { std::tuple_size<T>::value; };
 

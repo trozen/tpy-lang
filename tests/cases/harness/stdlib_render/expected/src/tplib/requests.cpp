@@ -240,7 +240,7 @@ std::tuple<std::optional<::tpy::Bytes>, std::optional<std::string>> _encode_body
             }
         }
     }
-    if ((json != nullptr)) {
+    if ((::tpy::opt_has_value(json))) {
         return std::tuple<std::optional<::tpy::Bytes>, std::optional<std::string>>{::tpy::bytes_from_str(::tpystd::json::dumps((*json), 0, false)), "application/json"};
     }
     return std::tuple<std::optional<::tpy::Bytes>, std::optional<std::string>>{std::nullopt, std::nullopt};

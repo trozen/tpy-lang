@@ -1,6 +1,7 @@
 # Static evaluation of isinstance() on non-union variables.
 # Uses the declared type to fold the check to a compile-time bool.
 from tpy import int32
+import part_alias
 
 
 class A:
@@ -71,6 +72,7 @@ def main() -> None:
     print(compound(int32(1), True))
     print(compound(int32(1), False))
     print(match_guard(int32(1)))
+    part_alias.main()
 
 
 main()

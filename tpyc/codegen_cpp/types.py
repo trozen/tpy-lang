@@ -431,6 +431,8 @@ class TypeResolver:
         if isinstance(typ, UnionType):
             compiler = get_current_compiler()
             alias = compiler.union_alias_names.get(typ.members) if compiler is not None else None
+            if compiler is not None and typ.wrapper_key is not None:
+                alias = compiler.wrapper_cpp_by_key.get(typ.wrapper_key, alias)
             if alias is not None:
                 return alias
             cpp_members = [

@@ -1166,15 +1166,6 @@ class TypeOperations:
                     )
             elif self.ctx.registry.get_enum(typ.name) is not None:
                 pass  # imported enum -- NominalType will be resolved to EnumType
-            elif self.ctx.registry.get_type_alias(typ.name) is not None:
-                # Type alias name. Recursive aliases like
-                # `type Tree = int | list[Tree]` leave a bare
-                # NominalType("Tree") placeholder inside the body that
-                # resolve_type expands but validate_type still encounters
-                # during deep recursion -- accept it as a known alias
-                # without further validation (the alias's body is itself
-                # validated when registered).
-                pass
             elif not allow_forward_ref:
                 raise SemanticError(f"Unknown type: {typ.name}", loc)
             # Container element validation (containers are NominalType + TypeDef)

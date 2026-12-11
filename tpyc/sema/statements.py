@@ -7073,40 +7073,6 @@ class StatementAnalyzer:
 
     def resolve_decl_type(self, stmt: TpyVarDecl) -> None:
         """Resolve and validate declaration `stmt`'s annotation in place."""
-        # Type alias expansion: replace NominalType("Shape") with the alias
-        # target (one level; recurses into the target's inner types; _seen
-        # guards self-referential aliases). Must run before `resolve_type`
-        # because alias targets can contain further type references that
-        # resolve_type wants to process uniformly. Enum substitution is
-        # handled by `resolve_type` itself -- it replaces bare
-        # NominalType("Color") placeholders with the registered enum
-        # NominalType (which carries `_module_qname`), whether the enum
-        # appears directly or is the target of a resolved alias.
-        if stmt.type and self.ctx.registry.type_aliases:
-            registry = self.ctx.registry
-            recursive_names = self.ctx.recursive_union_names
-
-            def _expand_aliases(t: TpyType, _seen: frozenset[str] = frozenset()) -> TpyType:
-                # Alias references are bare parser NominalType placeholders
-                # (no _module_qname, no TypeDef entry) -- the qname guard
-                # enforces "unresolved only," matching `_resolve_alias` in
-                # analyzer.py. `get_type_alias` is the specific check.
-                if (isinstance(t, NominalType)
-                        and not t.is_protocol
-                        and not t._module_qname
-                        and t.name not in _seen
-                        and t.name not in recursive_names):
-                    alias = registry.get_type_alias(t.name)
-                    if alias is not None:
-                        new_seen = _seen | {t.name}
-                        return substitute_inner_types(
-                            alias, lambda inner: _expand_aliases(inner, new_seen))
-                # An alias expanded under a marker canonicalizes it again.
-                return substitute_inner_types(
-                    t, lambda inner: _expand_aliases(inner, _seen))
-
-            stmt.type = _expand_aliases(stmt.type)
-
         # resolve_type sets is_protocol flag, upgrades NominalType -> TypeParamRef
         # in generic scopes and substitutes enum placeholders.
         if stmt.type:
@@ -7638,7 +7604,14 @@ class StatementAnalyzer:
                     if ann and isinstance(stmt.init, (TpyArrayLiteral, TpyListComprehension)):
                         info = self.ctx.container_literals[init_type.literal_id]
                         info.has_explicit_annotation = True
-                        info.explicit_type = ann
+                        # A wrapper union whose list member holds another
+                        # alias keeps the member the literal was analyzed
+                        # against (`_analyze_hinted_shape`).
+                        lm = (_find_list_member(ann)
+                              if ann.needs_wrapper() else None)
+                        if (lm is None or self.ctx.registry.resolve_recursive_refs(
+                                lm.get_element_type()) == ann):
+                            info.explicit_type = ann
 
             # Track pending generic instance to variable mapping
             if isinstance(init_type, PendingGenericInstanceType):

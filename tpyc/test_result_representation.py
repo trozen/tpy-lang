@@ -37,8 +37,8 @@ TUPLE = AsyncReturnForm.TUPLE
 
 @pytest.fixture(autouse=True)
 def _recursive_alias_render_context(monkeypatch: pytest.MonkeyPatch) -> None:
-    # The shared unit context lacks this compiler-owned name map.
-    monkeypatch.setattr(get_current_compiler(), "recursive_alias_cpp_names", {},
+    # The shared unit context lacks this compiler-owned render scope.
+    monkeypatch.setattr(get_current_compiler(), "recursive_alias_render_scope", None,
                         raising=False)
 
 

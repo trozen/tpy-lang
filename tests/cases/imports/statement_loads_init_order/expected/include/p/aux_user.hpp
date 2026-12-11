@@ -6,7 +6,6 @@
 #include "tpystd/typing/_typing.hpp"
 #include "bb.hpp"
 #include "p.hpp"
-#include "p/a.hpp"
 #include "p/auxpkg.hpp"
 #include "p/auxpkg/leaf.hpp"
 
@@ -16,7 +15,7 @@ using ::tpyapp::bb::B;
 
 inline constexpr std::string_view __name__ = "p.aux_user";
 
-// def show(x: ns.B, y: leaf.L) -> int:  # tpyc: ok -- aux: `leaf` qualifies a type
+// def show(x: B, y: leaf.L) -> int:  # tpyc: ok -- aux: `leaf` qualifies a type
 ::tpy::BigInt show(::tpyapp::bb::B& x, ::tpyapp::p::auxpkg::leaf::L& y);
 // def main() -> None:
 void main();

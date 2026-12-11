@@ -1,0 +1,1 @@
+main.py:5: error: Send[Fn[...]] is not supported -- Fn lowers to a template parameter; constrain it with a generic bound instead (e.g. `def f[F: Send](fn: F)`)

@@ -6,7 +6,6 @@
 #include "tpystd/typing/_typing.hpp"
 #include "p.hpp"
 #include "p/aux_user.hpp"
-#include "p/user.hpp"
 #include "pkg.hpp"
 #include "pkg/h.hpp"
 

@@ -1,0 +1,1 @@
+__init__.py:3: error: 'import pkg.C as ignored, other as C' (line 3) rebinds 'C', which line 3 binds to its submodule 'pkg.C'; rebinding a module-level name by a later import is not supported yet

@@ -13,12 +13,12 @@ namespace tpyapp::main {
         auto& __v = std::get<::tpy::BigInt>(v.value);
         return ::tpy::BigInt(0);
     }
-    auto& __v = std::get<std::vector<::tpystd::json::JsonValue>>(v.value);
+    auto& __v = std::get<std::vector<JsonValue>>(v.value);
     return ::tpy::BigInt(1);
 }
 
 // def main() -> None:
-//     # entry module: scalar only, no recursion, because of BUGS.md#program-alias-shares-library-alias-name
+//     # entry module: a scalar value of its alias beside json's
 //     v: JsonValue = 4  # tpyc: ok
 //     print("main:", depth(v), json.dumps([1, 2]))
 //     # non-entry module: shapes' alias beside json's

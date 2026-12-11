@@ -2031,14 +2031,20 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
             check = (f"({inner}.value.has_value() && "
                      f"{inner}.value.type() == typeid(std::monostate))")
             return f"(!{check})" if e.negate else check
-        if e.trait_repr:
-            # A generic `T | None` slot: the form-neutral runtime reader.
+        if e.trait_repr or e.tests_held_none:
+            # A generic `T | None` slot, or an optional of a wrapper that can
+            # hold None: the form-neutral runtime reader.
             check = f"::tpy::opt_has_value({inner})"
             return f"({check})" if e.negate else f"(!{check})"
         if e.value_repr:
             # `std::optional<T>` param: `is None` -> `(!p.has_value())`,
             # `is not None` -> `(p.has_value())`.
             return f"({inner}.has_value())" if e.negate else f"(!{inner}.has_value())"
+        if e.union_monostate and e.nested_none:
+            # An alternative that is itself None (a wrapper or optional
+            # holding None) answers too.
+            check = f"::tpy::value_is_none({inner})"
+            return f"(!{check})" if e.negate else f"({check})"
         if e.union_monostate:
             # Union binding: the monostate holds test.
             # A wrapper binding reads the variant through `.value`

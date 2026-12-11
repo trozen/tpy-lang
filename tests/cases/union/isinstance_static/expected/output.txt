@@ -8,3 +8,10 @@ True
 True
 False
 int32
+alias_float64 True False
+alias_closed True
+alias_renamed_tpy True False
+alias_renamed_any True False
+alias_patterns True False True False
+alias_ptr_tree False
+float_literal True True

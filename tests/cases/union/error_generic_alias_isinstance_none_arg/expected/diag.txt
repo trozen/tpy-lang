@@ -1,0 +1,1 @@
+main.py:9: error: isinstance() on 'Tree[None]' is not supported yet: its type argument makes the alias's union an optional

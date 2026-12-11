@@ -19,7 +19,7 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 struct JsonValue {
-    using variant_type = ::tpy::Union<::tpy::BigInt, std::vector<::tpystd::json::JsonValue>>;
+    using variant_type = ::tpy::Union<::tpy::BigInt, std::vector<JsonValue>>;
     variant_type value;
 
     JsonValue() = default;

@@ -592,7 +592,7 @@ void unlink(std::string_view path) {
 
 // from tpy.extern import native_global
 //
-// from .path import join as _join
+// from .path import join as _join, curdir, devnull, extsep, pardir, pathsep, sep
 // from ._native import (
 //     getcwd, chdir, rmdir, remove, rename, symlink, readlink,
 //     listdir as _listdir, scandir_raw as _scandir_raw,

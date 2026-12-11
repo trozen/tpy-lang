@@ -26,6 +26,7 @@ from ..parse.imports import (
 from ..parse.nodes import ParseError
 from ..parse.type_resolver import TypeResolver
 from ..typesys import TypeRegistry
+from ..module_names import public_module_name
 
 
 class _PluginParserAdapter:
@@ -71,6 +72,12 @@ class _PluginParserAdapter:
 
     # ------------------------------------------------------------------
     # Methods TypeResolver calls on the parser
+
+    def _public_module(self) -> str:
+        # The parser's rule: a plugin module has no `__tpy__` namespace.
+        if self._is_entry_point:
+            return "__main__"
+        return public_module_name(self._module_name, None) or "__main__"
 
     def _resolve_type_name(self, local_name: str) -> tuple[str, str] | None:
         """Mirror `Parser._resolve_type_name` for plugin-lowered modules.

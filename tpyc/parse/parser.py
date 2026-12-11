@@ -34,7 +34,7 @@ if TYPE_CHECKING:
     from ..typesys import TpyType
 from .nodes import (
     ParseError, SourceLocation, ParseWarning, RecordLinkage, FunctionLinkage, OverloadForm,
-    binding_linkage,
+    binding_linkage, bound_names_in,
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef, TpyInferFromDefaultRef,
     ResolverInputNode, TypeRefNode, quoted_ref,
     TpyExpr, TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral, TpyBytesLiteral,
@@ -812,8 +812,9 @@ class Parser:
                 return True
             if original == "Self":
                 return True
-        # Also check registry directly for user-defined types
-        return self.registry.is_known_type(name)
+        # Also check registry directly for user-defined types; a module
+        # alias counts once its declaration is reached.
+        return self.registry.is_known_type(name) or name in self._live_type_aliases
 
     def _could_be_type(self, name: str) -> bool:
         """Check if a name could plausibly refer to a type.
@@ -849,7 +850,7 @@ class Parser:
                 return False
             if self._is_type_name(arm.id):
                 has_confirmed_type = True
-            elif arm.id not in self._module_class_names and arm.id not in self._module_type_alias_names:
+            elif arm.id not in self._module_class_names:
                 all_module_classes = False
         return has_confirmed_type or all_module_classes
 
@@ -917,15 +918,12 @@ class Parser:
         rejects further use until generic-alias substitution lands; see
         `docs/GENERIC_RECURSIVE_ALIASES_DESIGN.md`.
 
-        The post-parse `resolve_refs` pass resolves the ref with a
-        `pending_alias` kwarg so same-body self-references produce a
-        `NominalType(name)` placeholder.  Sema then detects recursive
-        unions and registers the resolved alias in parser.registry so
-        later alias bodies can reference it.
+        The component alias step (`sema.alias_step`) resolves the body.
         """
         type_params = list(type_params or [])
         type_param_kinds = list(type_param_kinds or [])
-        loc = SourceLocation(line=type_node.lineno) if hasattr(type_node, 'lineno') else None
+        loc = (SourceLocation(line=type_node.lineno, column=type_node.col_offset)
+               if hasattr(type_node, 'lineno') else None)
         if type_params:
             # `_parse_type_ref` defaults its scope arg to `self._type_param_scope`,
             # so setting the attribute is enough -- no explicit pass needed.
@@ -993,10 +991,13 @@ class Parser:
         for node, all_update in zip(tree.body, all_updates):
             # What the statement binds when CPython runs it (`RunStatement`).
             run_node: RunNode = None
+            parsed_from = len(top_level_stmts)
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 self._live_type_aliases.difference_update(
                     alias.asname or alias.name.split(".", 1)[0]
                     for alias in node.names)
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                self._live_type_aliases.discard(node.name)
             if isinstance(node, ast.ImportFrom):
                 recorded = len(self._imports.records)
                 self._imports.process_import_from(node, imports, user_module_imports, top_level_stmts, module_aliases)
@@ -1116,6 +1117,10 @@ class Parser:
                 top_level_stmts.extend(stmts)
                 run_node = stmts
             decorators = getattr(node, "decorator_list", None)
+            # A statement that rebinds a name ends a `type` alias of it for
+            # the statements after it.
+            self._live_type_aliases.difference_update(
+                bound_names_in(top_level_stmts[parsed_from:]))
             run_statements.append(RunStatement(
                 SourceLocation(decorators[0].lineno, 0) if decorators
                 else SourceLocation(node.lineno, node.col_offset),

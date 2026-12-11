@@ -1,0 +1,21 @@
+da::__tpy_init: uncovered (module initialization)
+da::f@6:0: uncovered (no body to lower)
+da::f@14:0: uncovered (no body to lower)
+db::__tpy_init: uncovered (module initialization)
+db::get@4:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::__tpy_init: uncovered (module initialization)
+main::main@14:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+oa::__tpy_init: uncovered (module initialization)
+oa::g@6:0: uncovered (no body to lower)
+oa::g@13:0: uncovered (no body to lower)
+ob::__tpy_init: uncovered (module initialization)
+ob::get@5:0: covered (storage: no_proof_required), summary: known
+seed::__tpy_init: uncovered (module initialization)
+seed::v@1:0: covered (storage: no_proof_required), summary: known
+selfq::__tpy_init: uncovered (module initialization)
+selfq::v@7:0: covered (storage: no_proof_required), summary: known
+selfq::get@11:0: covered (storage: no_proof_required), summary: known
+wa::__tpy_init: uncovered (module initialization)
+wa::abs@9:0: covered (storage: no_proof_required), summary: known
+wb::__tpy_init: uncovered (module initialization)
+wb::get@5:0: covered (storage: no_proof_required), summary: known

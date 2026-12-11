@@ -1,0 +1,1 @@
+__init__.py:2: error: 'from s import C' (line 2) rebinds 'C', which line 1 binds to its submodule 'pkg.C'; rebinding a module-level name by a later import is not supported yet

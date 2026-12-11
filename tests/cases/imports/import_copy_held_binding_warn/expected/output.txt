@@ -1,0 +1,4 @@
+named 1
+star 1
+all 3
+kinds 1 2 1 1

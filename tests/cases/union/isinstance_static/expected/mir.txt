@@ -1,13 +1,24 @@
 main::__tpy_init: uncovered (module initialization)
-main::match_int@18:0: covered (storage: no_proof_required), summary: known
-main::mismatch@22:0: covered (storage: no_proof_required), summary: known
-main::tuple_contains@26:0: covered (storage: no_proof_required), summary: known
-main::tuple_miss@30:0: covered (storage: no_proof_required), summary: known
-main::record_self@34:0: covered (storage: no_proof_required), summary: known
-main::record_other@41:0: covered (storage: no_proof_required), summary: known
-main::negate@47:0: covered (storage: no_proof_required), summary: known
-main::compound@51:0: covered (storage: no_proof_required), summary: known
-main::match_guard@55:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::main@63:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::A.__init__@8:4: covered (storage: no_proof_required), summary: known
-main::B.__init__@14:4: covered (storage: no_proof_required), summary: known
+main::match_int@19:0: covered (storage: no_proof_required), summary: known
+main::mismatch@23:0: covered (storage: no_proof_required), summary: known
+main::tuple_contains@27:0: covered (storage: no_proof_required), summary: known
+main::tuple_miss@31:0: covered (storage: no_proof_required), summary: known
+main::record_self@35:0: covered (storage: no_proof_required), summary: known
+main::record_other@42:0: covered (storage: no_proof_required), summary: known
+main::negate@48:0: covered (storage: no_proof_required), summary: known
+main::compound@52:0: covered (storage: no_proof_required), summary: known
+main::match_guard@56:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@64:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::A.__init__@9:4: covered (storage: no_proof_required), summary: known
+main::B.__init__@15:4: covered (storage: no_proof_required), summary: known
+part_alias::__tpy_init: uncovered (module initialization)
+part_alias::is_wide@17:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_alias::renamed_tpy@22:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_alias::renamed_any@27:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_alias::pattern_float64@32:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_alias::pattern_renamed@41:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_alias::ptr_tree@52:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_alias::closed@57:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_alias::leaf@62:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_alias::main@66:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_alias::Box.__init__@13:4: uncovered (generic constructor)

@@ -1,0 +1,1 @@
+main.py:10: error: Type alias 'Tree' is not callable. Use int32 | list[Tree] directly, or annotate a variable with the alias: `x: Tree = ...`

@@ -8,7 +8,6 @@
 namespace tpyapp::part_alias {
 
 struct QEarly;
-struct QLate;
 
 extern int32_t rebound;
 extern int32_t q_rebound;
@@ -19,18 +18,10 @@ inline constexpr int32_t LIMIT = 4;
 inline constexpr int32_t EARLY = 5;
 // EARLY_BARE: Final = 6  # tpyc: type(int32)
 inline constexpr int32_t EARLY_BARE = 6;
-// LATE: Final[str] = "word"  # tpyc: type(StrView)
-inline constexpr std::string_view LATE = "word";
-// LATE_BARE: Final = 2.5  # tpyc: type(float)
-inline constexpr double LATE_BARE = 2.5;
 // Q_EARLY: t.Final[int32] = 11  # tpyc: type(int32)
 inline constexpr int32_t Q_EARLY = 11;
 // Q_EARLY_BARE: t.Final = 12  # tpyc: type(int32)
 inline constexpr int32_t Q_EARLY_BARE = 12;
-// Q_LATE: t.Final[str] = "late"  # tpyc: type(StrView)
-inline constexpr std::string_view Q_LATE = "late";
-// Q_LATE_BARE: t.Final = 1.5  # tpyc: type(float)
-inline constexpr double Q_LATE_BARE = 1.5;
 
 // def ident[T](x: T) -> T:  # tpyc: ok
 template<typename T>
@@ -49,20 +40,6 @@ struct QEarly {
 
 inline std::ostream& operator<<(std::ostream& os, const QEarly& obj) {
     ::tpy::print_object_default(os, QEarly::__tpy_class_name__, obj);
-    return os;
-}
-
-// class QLate:
-struct QLate {
-    // N: t.ClassVar[float] = 0.5
-    static inline double N = 0.5;
-
-    QLate() = default;
-    static constexpr std::string_view __tpy_class_name__ = "part_alias.QLate";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const QLate& obj) {
-    ::tpy::print_object_default(os, QLate::__tpy_class_name__, obj);
     return os;
 }
 

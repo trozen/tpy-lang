@@ -1841,7 +1841,7 @@ class CodeGenContext:
         if compiler is None:
             return
         seen: set[int] = set()
-        for info in compiler.union_wrapper_index.values():
+        for info in list(compiler.union_wrapper_index.values()) + list(compiler.wrapper_of_key.values()):
             if (info.origin == self.module_name
                     or info.origin not in self.all_user_modules):
                 continue

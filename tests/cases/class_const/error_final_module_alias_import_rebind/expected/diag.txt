@@ -1,0 +1,1 @@
+main.py:10: error: 'import typing as t' (line 10) rebinds 't', which line 7 binds to its type alias; rebinding a module-level name by a later import is not supported yet

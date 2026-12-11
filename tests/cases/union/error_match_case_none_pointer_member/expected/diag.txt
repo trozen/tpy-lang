@@ -1,0 +1,1 @@
+main.py:13: error: 'case None:' on 'None | A | Ptr[int32]' is not supported yet: another of its members can itself be None; test it with 'is None' before the match

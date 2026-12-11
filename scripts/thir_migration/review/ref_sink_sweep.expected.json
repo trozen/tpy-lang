@@ -24212,7 +24212,7 @@
  "ru_wrap__ctor__closure_capture__decl_alias": [
   "ok",
   "",
-  "%x: None | bool | int32 | list[Json] | str = %s0 print(lit(1) [raw]) call(inner, [])"
+  "%x: Json = %s0 print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__ctor__closure_capture__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24242,7 +24242,7 @@
  "ru_wrap__ctor__param__decl_alias": [
   "ok",
   "",
-  "%x: None | bool | int32 | list[Json] | str = %pv print(lit(1) [raw])"
+  "%x: Json = %pv print(lit(1) [raw])"
  ],
  "ru_wrap__ctor__param__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24252,7 +24252,7 @@
  "ru_wrap__fn__closure_capture__decl_alias": [
   "ok",
   "",
-  "%x: None | bool | int32 | list[Json] | str = %s0 print(lit(1) [raw]) call(inner, [])"
+  "%x: Json = %s0 print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__fn__closure_capture__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24282,7 +24282,7 @@
  "ru_wrap__fn__param__decl_alias": [
   "ok",
   "",
-  "%x: None | bool | int32 | list[Json] | str = %pv print(lit(1) [raw])"
+  "%x: Json = %pv print(lit(1) [raw])"
  ],
  "ru_wrap__fn__param__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24332,7 +24332,7 @@
  "ru_wrap__meth__closure_capture__decl_alias": [
   "ok",
   "",
-  "%x: None | bool | int32 | list[Json] | str = %s0 print(lit(1) [raw]) call(inner, [])"
+  "%x: Json = %s0 print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__meth__closure_capture__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24362,7 +24362,7 @@
  "ru_wrap__meth__param__decl_alias": [
   "ok",
   "",
-  "%x: None | bool | int32 | list[Json] | str = %pv print(lit(1) [raw])"
+  "%x: Json = %pv print(lit(1) [raw])"
  ],
  "ru_wrap__meth__param__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",

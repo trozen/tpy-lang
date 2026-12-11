@@ -1,0 +1,1 @@
+main.py:22: error: a class pattern on 'A | Tree[A]' is not supported yet: its member 'Tree[A]' is itself a recursive type alias, which may hold a value of any of its own members

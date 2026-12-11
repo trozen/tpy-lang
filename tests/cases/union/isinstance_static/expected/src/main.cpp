@@ -91,6 +91,7 @@ std::string match_guard(int32_t x) {
 //     print(compound(int32(1), True))
 //     print(compound(int32(1), False))
 //     print(match_guard(int32(1)))
+//     part_alias.main()
 void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::match_int(1)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpyapp::main::mismatch(1)) << "\n" << ::tpy::check_signals;
@@ -102,8 +103,11 @@ void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::compound(1, true)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpyapp::main::compound(1, false)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::match_guard(1) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_alias::main();
 }
 
+// import part_alias
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

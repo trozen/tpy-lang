@@ -1,0 +1,1 @@
+main.py:9: error: 'from bridge import *' (line 9) rebinds 'q', which line 3 binds to its definition; rebinding a module-level name by a later import is not supported yet

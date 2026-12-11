@@ -14,7 +14,7 @@ from typing import Final, Iterator, Callable
 from tpy import int64, Own, readonly, dispatch
 from tpy.extern import native_global
 from . import path
-from .path import join as _join
+from .path import join as _join, curdir, devnull, extsep, pardir, pathsep, sep
 from ._native import (
     getcwd, chdir, rmdir, remove, rename, symlink, readlink,
     listdir as _listdir, scandir_raw as _scandir_raw,
@@ -457,14 +457,8 @@ def unlink(path: str) -> None:
 
 
 # POSIX path/line separators and special names (os.name is "posix"). altsep is
-# None on POSIX (omitted; matches the os.path decision). These mirror the
-# os.path constants for the values shared between the two modules.
+# None on POSIX (omitted; matches the os.path decision). The values shared
+# with os.path are its own objects, as in CPython.
 name: Final[str] = "posix"
-sep: Final[str] = "/"
-extsep: Final[str] = "."
-pathsep: Final[str] = ":"
 linesep: Final[str] = "\n"
-curdir: Final[str] = "."
-pardir: Final[str] = ".."
-devnull: Final[str] = "/dev/null"
 
