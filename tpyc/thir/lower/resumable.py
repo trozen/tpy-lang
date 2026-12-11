@@ -234,7 +234,6 @@ from .statements import (
     _append_assert_narrow,
     stamp_bindings,
     _handler_binding_type,
-    _lower_alias_bind,
     _lower_borrow_tuple_frame_write,
     _lower_erased_handle_write,
     _lower_frame_field_assign,
@@ -2298,7 +2297,8 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
                 return _lower_erased_handle_write(stmt, init, lc, declared)
             if lc.binding(stmt.name).frame_slot:
                 return _lower_frame_slot_write(stmt, lc, declared)
-            # An Optional-ptr frame local writes through the SYNC ladder's
+            # A pointer-family frame local (a plain `T*` alias, an
+            # Optional, a rebound pointer) writes through the SYNC ladder's
             # reseat arms: pass-1 registered the name, so the sync dispatch
             # sees a reassign and takes the assign-only renders --
             # `x = nullptr;` and the `x = &(b);` lvalue (both
@@ -2309,12 +2309,6 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
             # holders stay a named rung: the sync arm's `&*(__slot_N = ..)`
             # references a slot only the sync THIRPtrLocalDecl pre-declares
             # -- no such decl exists on a frame.
-            # A pointer-ALIAS bind renders the address of the live source
-            # lvalue at its own arm (the sync ladder has no alias flavor
-            # -- sync bodies bind these as reference DECLS, not member
-            # assigns).
-            if fcls is FrameLocalClass.ALIAS_PTR:
-                return _lower_alias_bind(stmt, lc, declared)
             if lc.binding(stmt.name).pointer:
                 if (lc.binding(stmt.name).rebind_slot
                         and not _slot_free_ptr_reseat_ok(stmt.init, lc)):

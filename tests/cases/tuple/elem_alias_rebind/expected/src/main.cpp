@@ -510,7 +510,7 @@ void del_walrus(std::vector<Box>& ps) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &((*std::get<0>(p)));
+        a = std::get<0>(p);
         a->n = 4;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;

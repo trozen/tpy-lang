@@ -1165,8 +1165,8 @@ class AsyncCoroCodegen:
                 edge(lname, root)
         for slot in state.ptr_slot_fields:
             edge(slot.local, slot.name)
-        for root, targets in state.const_source_edges.items():
-            for target in targets:
+        for target, roots in state.borrow_source_edges.items():
+            for root in roots:
                 edge(target, root)
         by_loop: dict[int, list[str]] = {}
         for holder in state.for_fields:

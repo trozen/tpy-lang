@@ -21,7 +21,7 @@ namespace tpyapp::part_frames_more_async {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<int32_t>{1});
-        ys = &((*xs));
+        ys = xs;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -113,7 +113,7 @@ __coro_a_for_walrus a_for_walrus() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        y = &((*x));
+        y = x;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -140,43 +140,6 @@ __coro_a_for_walrus a_for_walrus() {
 // async def a_sub() -> None:
 __coro_a_sub a_sub() {
     return __coro_a_sub();
-}
-
-// async def a_const(h: readonly[A]) -> None:
-//     # a readonly parameter's alias, then a fresh object into the const field
-//     x: A | None = h
-//     await asyncio.sleep(0)                                                    # -> S_RESUME_0
-//     x = A(5)  # tpyc: ok
-//     # read in place (BUGS.md#frame-const-field-fresh-rebind-mutable-arg-gpp)
-//     print("async const", x.n if x is not None else -1, h.n)
-::tpystd::tpy::Poll<::std::monostate> __coro_a_const::__poll__(::tpystd::coro::Waker waker) {
-    while (true) switch (__state) {
-    case S_INITIAL: {  // entry
-        __state = S_DONE;  // until a yield sets where to resume
-        x = &(h);
-        __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
-        __state = S_RESUME_0;
-        continue;
-    }
-    case S_RESUME_0: {  // after: await asyncio.sleep(0)
-        auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
-        (void)std::move(__r0).value();
-        __sub_0.reset();
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(5));
-        std::cout << "async const" << " " << (((x != nullptr)) ? (x->n) : (-1)) << " " << h.n << "\n" << ::tpy::check_signals;
-        __state = S_DONE;
-        return ::tpystd::tpy::Poll<::std::monostate>::ready(::std::monostate{});
-    }
-    case S_DONE: ::tpy::tpy_panic("poll after Ready");
-    }
-    __builtin_unreachable();
-}
-
-
-// async def a_const(h: readonly[A]) -> None:
-__coro_a_const a_const(const ::tpyapp::fixtures::A& h) {
-    return __coro_a_const(h);
 }
 
 // async def a_poly() -> None:
@@ -241,7 +204,7 @@ __coro_a_poly a_poly() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         v = &*(__ptr_slot_f0 = ::tpystd::json::loads("[1]"));
-        w = &((*v));
+        w = v;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -566,7 +529,7 @@ __coro_a_while_hear a_while_hear(::tpyapp::frame_fixtures::Calls& calls) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        y = &((*x));
+        y = x;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -780,20 +743,19 @@ __coro_a_rebind_while a_rebind_while() {
 //     await a_concat([1])                        # -> S_RESUME_0
 //     await a_for_walrus()                       # -> S_RESUME_1
 //     await a_sub()                              # -> S_RESUME_2
-//     await a_const(A(2))                        # -> S_RESUME_3
-//     await a_poly()                             # -> S_RESUME_4
-//     await a_union()                            # -> S_RESUME_5
-//     await a_nested_branch_types(True, True)    # -> S_RESUME_6
-//     await a_nested_branch_types(False, True)   # -> S_RESUME_7
-//     await a_nested_branch_walrus(True, True)   # -> S_RESUME_8
-//     await a_nested_branch_walrus(False, True)  # -> S_RESUME_9
-//     await a_join(True)                         # -> S_RESUME_10
-//     await a_join(False)                        # -> S_RESUME_11
-//     await a_while_hear(Calls())                # -> S_RESUME_12
-//     await a_if_varargs()                       # -> S_RESUME_13
-//     await a_scalar_while()                     # -> S_RESUME_14
-//     await a_first_while()                      # -> S_RESUME_15
-//     await a_rebind_while()                     # -> S_RESUME_16
+//     await a_poly()                             # -> S_RESUME_3
+//     await a_union()                            # -> S_RESUME_4
+//     await a_nested_branch_types(True, True)    # -> S_RESUME_5
+//     await a_nested_branch_types(False, True)   # -> S_RESUME_6
+//     await a_nested_branch_walrus(True, True)   # -> S_RESUME_7
+//     await a_nested_branch_walrus(False, True)  # -> S_RESUME_8
+//     await a_join(True)                         # -> S_RESUME_9
+//     await a_join(False)                        # -> S_RESUME_10
+//     await a_while_hear(Calls())                # -> S_RESUME_11
+//     await a_if_varargs()                       # -> S_RESUME_12
+//     await a_scalar_while()                     # -> S_RESUME_13
+//     await a_first_while()                      # -> S_RESUME_14
+//     await a_rebind_while()                     # -> S_RESUME_15
 ::tpystd::tpy::Poll<::std::monostate> __coro_run_all::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
@@ -825,11 +787,11 @@ __coro_a_rebind_while a_rebind_while() {
         if (__r2.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r2).value();
         __sub_2.reset();
-        __sub_3.emplace(__head_arg_1.emplace(::tpyapp::fixtures::A(2)));
+        __sub_3.emplace();
         __state = S_RESUME_3;
         continue;
     }
-    case S_RESUME_3: {  // after: await a_const(A(2))
+    case S_RESUME_3: {  // after: await a_poly()
         auto __r3 = ::tpy::poll_with_cancel(__sub_3, __cancel_pending, waker);
         if (__r3.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r3).value();
@@ -838,79 +800,79 @@ __coro_a_rebind_while a_rebind_while() {
         __state = S_RESUME_4;
         continue;
     }
-    case S_RESUME_4: {  // after: await a_poly()
+    case S_RESUME_4: {  // after: await a_union()
         auto __r4 = ::tpy::poll_with_cancel(__sub_4, __cancel_pending, waker);
         if (__r4.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r4).value();
         __sub_4.reset();
-        __sub_5.emplace();
+        __sub_5.emplace(true, true);
         __state = S_RESUME_5;
         continue;
     }
-    case S_RESUME_5: {  // after: await a_union()
+    case S_RESUME_5: {  // after: await a_nested_branch_types(True, True)
         auto __r5 = ::tpy::poll_with_cancel(__sub_5, __cancel_pending, waker);
         if (__r5.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r5).value();
         __sub_5.reset();
-        __sub_6.emplace(true, true);
+        __sub_6.emplace(false, true);
         __state = S_RESUME_6;
         continue;
     }
-    case S_RESUME_6: {  // after: await a_nested_branch_types(True, True)
+    case S_RESUME_6: {  // after: await a_nested_branch_types(False, True)
         auto __r6 = ::tpy::poll_with_cancel(__sub_6, __cancel_pending, waker);
         if (__r6.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r6).value();
         __sub_6.reset();
-        __sub_7.emplace(false, true);
+        __sub_7.emplace(true, true);
         __state = S_RESUME_7;
         continue;
     }
-    case S_RESUME_7: {  // after: await a_nested_branch_types(False, True)
+    case S_RESUME_7: {  // after: await a_nested_branch_walrus(True, True)
         auto __r7 = ::tpy::poll_with_cancel(__sub_7, __cancel_pending, waker);
         if (__r7.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r7).value();
         __sub_7.reset();
-        __sub_8.emplace(true, true);
+        __sub_8.emplace(false, true);
         __state = S_RESUME_8;
         continue;
     }
-    case S_RESUME_8: {  // after: await a_nested_branch_walrus(True, True)
+    case S_RESUME_8: {  // after: await a_nested_branch_walrus(False, True)
         auto __r8 = ::tpy::poll_with_cancel(__sub_8, __cancel_pending, waker);
         if (__r8.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r8).value();
         __sub_8.reset();
-        __sub_9.emplace(false, true);
+        __sub_9.emplace(true);
         __state = S_RESUME_9;
         continue;
     }
-    case S_RESUME_9: {  // after: await a_nested_branch_walrus(False, True)
+    case S_RESUME_9: {  // after: await a_join(True)
         auto __r9 = ::tpy::poll_with_cancel(__sub_9, __cancel_pending, waker);
         if (__r9.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r9).value();
         __sub_9.reset();
-        __sub_10.emplace(true);
+        __sub_10.emplace(false);
         __state = S_RESUME_10;
         continue;
     }
-    case S_RESUME_10: {  // after: await a_join(True)
+    case S_RESUME_10: {  // after: await a_join(False)
         auto __r10 = ::tpy::poll_with_cancel(__sub_10, __cancel_pending, waker);
         if (__r10.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r10).value();
         __sub_10.reset();
-        __sub_11.emplace(false);
+        __sub_11.emplace(__head_arg_1.emplace(::tpyapp::frame_fixtures::Calls()));
         __state = S_RESUME_11;
         continue;
     }
-    case S_RESUME_11: {  // after: await a_join(False)
+    case S_RESUME_11: {  // after: await a_while_hear(Calls())
         auto __r11 = ::tpy::poll_with_cancel(__sub_11, __cancel_pending, waker);
         if (__r11.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r11).value();
         __sub_11.reset();
-        __sub_12.emplace(__head_arg_2.emplace(::tpyapp::frame_fixtures::Calls()));
+        __sub_12.emplace();
         __state = S_RESUME_12;
         continue;
     }
-    case S_RESUME_12: {  // after: await a_while_hear(Calls())
+    case S_RESUME_12: {  // after: await a_if_varargs()
         auto __r12 = ::tpy::poll_with_cancel(__sub_12, __cancel_pending, waker);
         if (__r12.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r12).value();
@@ -919,7 +881,7 @@ __coro_a_rebind_while a_rebind_while() {
         __state = S_RESUME_13;
         continue;
     }
-    case S_RESUME_13: {  // after: await a_if_varargs()
+    case S_RESUME_13: {  // after: await a_scalar_while()
         auto __r13 = ::tpy::poll_with_cancel(__sub_13, __cancel_pending, waker);
         if (__r13.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r13).value();
@@ -928,7 +890,7 @@ __coro_a_rebind_while a_rebind_while() {
         __state = S_RESUME_14;
         continue;
     }
-    case S_RESUME_14: {  // after: await a_scalar_while()
+    case S_RESUME_14: {  // after: await a_first_while()
         auto __r14 = ::tpy::poll_with_cancel(__sub_14, __cancel_pending, waker);
         if (__r14.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r14).value();
@@ -937,20 +899,11 @@ __coro_a_rebind_while a_rebind_while() {
         __state = S_RESUME_15;
         continue;
     }
-    case S_RESUME_15: {  // after: await a_first_while()
+    case S_RESUME_15: {  // after: await a_rebind_while()
         auto __r15 = ::tpy::poll_with_cancel(__sub_15, __cancel_pending, waker);
         if (__r15.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r15).value();
         __sub_15.reset();
-        __sub_16.emplace();
-        __state = S_RESUME_16;
-        continue;
-    }
-    case S_RESUME_16: {  // after: await a_rebind_while()
-        auto __r16 = ::tpy::poll_with_cancel(__sub_16, __cancel_pending, waker);
-        if (__r16.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
-        (void)std::move(__r16).value();
-        __sub_16.reset();
         __state = S_DONE;
         return ::tpystd::tpy::Poll<::std::monostate>::ready(::std::monostate{});
     }

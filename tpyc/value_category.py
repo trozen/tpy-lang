@@ -1756,7 +1756,8 @@ def const_place(expr: TpyExpr, type_of: "ExprTypeOf",
     element -- is storage of what it is taken off, so the place is const
     when a node the walk reaches is: `const_node(node, stepped)` is the
     consumer's verdict for one node (`stepped` once it is reached through a
-    step rather than being `expr` itself)."""
+    step rather than being `expr` itself). A subscript through class code
+    is its `__getitem__` call (`class_getitem_const`)."""
     stepped = False
     while True:
         referent = deref_step_const(expr, type_of, const_referent)
@@ -1767,10 +1768,30 @@ def const_place(expr: TpyExpr, type_of: "ExprTypeOf",
             return True
         if not isinstance(expr, (TpyFieldAccess, TpySubscript)):
             return False
+        declared = class_getitem_const(expr, type_of)
+        if declared is not None:
+            return declared
         referent = handle_referent_const(expr.obj, type_of, const_referent)
         if referent is not None:
             return referent
         expr, stepped = expr.obj, True
+
+
+def class_getitem_const(expr: TpyExpr, type_of: "ExprTypeOf") -> bool | None:
+    """The access of a subscript through class code (a record's
+    `__getitem__` declaring no element access), which is that call: its
+    declared result access (`call_result_const`), None when the result
+    follows the receiver -- the receiver's access then answers, as for an
+    element -- or when `expr` reads an element."""
+    if not isinstance(expr, TpySubscript):
+        return None
+    fi = expr.dunder(SubscriptDunder.GET)
+    if fi is None or element_access(expr, SubscriptDunder.GET) is not None:
+        return None
+    recv = type_of(expr.obj)
+    if recv is None or not answers_as_call(recv):
+        return None
+    return result_access_const(fi, type_of(expr), lambda: None)
 
 
 def deref_step(expr: TpyExpr) -> 'TpyCoerce | None':
@@ -1830,11 +1851,23 @@ def call_result_const(call: TpyMethodCall, type_of: "ExprTypeOf",
     (`dict_values[K, auto_readonly[V]]`) counts though readonly does not
     attach to a view: its elements are the receiver's storage, and the C++
     overload set hands a const receiver a const view."""
-    fi = call.resolved_function_info
-    if isinstance(type_of(call), ReadonlyType) or declared_result_readonly(fi):
+    return bool(result_access_const(
+        call.resolved_function_info, type_of(call),
+        lambda: receiver_const(call.receiver, type_of, place_const,
+                               const_referent)))
+
+
+def result_access_const(fi: 'FunctionInfo | None',
+                        result_type: 'TpyType | None',
+                        receiver: Callable[[], bool | None]) -> bool | None:
+    """The one result-access rule of a call (`call_result_const`) and of a
+    subscript through class code (`class_getitem_const`): const when sema
+    typed the result readonly or the callee declares it so; else, when the
+    whole result follows the receiver, the receiver's access (`receiver`,
+    None when the caller's walk answers it); else mutable."""
+    if isinstance(result_type, ReadonlyType) or declared_result_readonly(fi):
         return True
-    return (result_access_follows_receiver(fi)
-            and receiver_const(call.receiver, type_of, place_const, const_referent))
+    return receiver() if result_access_follows_receiver(fi) else False
 
 
 def result_access_follows_receiver(fi: 'FunctionInfo | None') -> bool:
@@ -1920,9 +1953,12 @@ def const_indirect_local(analyzer: ValueCategoryAnalyzer,
     # container is const storage.
     if isinstance(init, TpyMethodCall):
         return call_result_const(init, analyzer.get_expr_type, storage_const)
-    if isinstance(init, TpySubscript) and receiver_const(
-            init.obj, analyzer.get_expr_type, storage_const):
-        return True
+    if isinstance(init, TpySubscript):
+        declared = class_getitem_const(init, analyzer.get_expr_type)
+        if declared is not None:
+            return declared
+        if receiver_const(init.obj, analyzer.get_expr_type, storage_const):
+            return True
     # An alias of a const source must also bind const, else a mutable
     # reference/pointer would be taken from a const source. Sound because a
     # const source is declared readonly, which refuses a write through the

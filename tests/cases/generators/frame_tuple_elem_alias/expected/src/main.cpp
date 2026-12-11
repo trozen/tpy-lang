@@ -29,7 +29,7 @@ __gen_mut_param mut_param(std::tuple<A*, A*> p) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &((*std::get<0>(p)));
+        a = std::get<0>(p);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -211,7 +211,7 @@ __coro_co_copy co_copy(bool c) {
             std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::get<1>(__tup_2);
         }
-        saved = &((*std::get<0>(t)));
+        saved = std::get<0>(t);
         __sub_1.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_1;
         continue;

@@ -75,7 +75,7 @@ from .elem_paths import (
 from .dyn_erasure import DynEntry, dyn_binding_owns, dyn_entry
 from ..value_category import (binds_owned_value, call_operands, origin_open,
                               declared_result_paths, leaves_hold_no_pointer,
-                              may_hold_pointer, peel_coerce,
+                              may_hold_pointer, peel_coerce, select_arms,
                               tuple_subscript_index)
 from .call_lends import (
     ContractLend, MayLend, borrowing_ctor_arg, frame_operand_keys,
@@ -569,6 +569,20 @@ def alias_sources(value: TpyExpr | None) -> 'list[str] | None':
         b = alias_sources(e.else_expr)
         return a + b if a is not None and b is not None else None
     return None
+
+
+def whole_object_names(value: TpyExpr) -> list[str]:
+    """Every name a binding's value may be as a whole object -- the value
+    itself, an operand of a select (`select_arms`) or the value of a
+    walrus, through conversions -- whatever its other operands are. A part
+    of a name (a field, an element, a call's result) is not one."""
+    e = peel_coerce(value)
+    if isinstance(e, TpyName):
+        return [e.name]
+    if isinstance(e, TpyNamedExpr):
+        return whole_object_names(e.value)
+    return [n for arm in select_arms(e) or ()
+            for n in whole_object_names(arm)]
 
 
 class _Form(Enum):

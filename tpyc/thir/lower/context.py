@@ -207,8 +207,6 @@ class SinkPos(Enum):
     GLOBAL_SLOT_WRITE = auto()
     # The `auto __tup_N = <expr>;` capture a tuple unpack binds through.
     UNPACK_SOURCE = auto()
-    # A resumable alias bind's source.
-    ALIAS_BIND = auto()
     # An operand of a binop, a comparison or a value select.
     OPERAND = auto()
     # `(m = pick(nodes, i))` -- a walrus target's source.
@@ -441,7 +439,6 @@ _POS_FORMS: dict[SinkPos, frozenset[SinkForm]] = {
     SinkPos.MIL_INIT: _ONLY_TUPLE_SOURCE,
     SinkPos.GLOBAL_SLOT_WRITE: _ONLY_PTR_OPT_PASSTHROUGH,
     SinkPos.UNPACK_SOURCE: _ONLY_TUPLE_SOURCE,
-    SinkPos.ALIAS_BIND: _ONLY_INDIRECT_READ,
     SinkPos.OPERAND: _TRANSIENT_OK,
     SinkPos.WALRUS_TARGET: _ONLY_TUPLE_SOURCE,
     SinkPos.FRAME_SLOT_WRITE: _ONLY_TUPLE_SOURCE,
@@ -2831,6 +2828,14 @@ class _LowerCtx:
             self.stmt_entry = saved_stmt_entry
 
 
+class UnpackElem(NamedTuple):
+    """A tuple-unpack target's source (`binding_source_sites`): the element
+    at its own position, so a repeated name (`a, a = t`) is each of its
+    elements."""
+    stmt: TpyTupleUnpack
+    index: int
+
+
 class BindingSourceSite(NamedTuple):
     """One binding source of a body (`binding_source_sites`): the name it
     binds, its source, the statement it sits in, whether it is a walrus,
@@ -2853,21 +2858,21 @@ def binding_source_sites(body, *, all_binders: bool = False,
     statement's own expressions; with `all_binders`, each match capture
     too, its source the subject, and each `with ... as` target, its source
     the with item (the bound value is its `__enter__` result); with
-    `unpack_targets`, each tuple-unpack target, its source the whole
-    tuple; with `every_binder_kind`, each `for` variable, its source the
-    iterable, each `except ... as` name, its source the handler, and each
-    nested def's name, its source the def. A statement in `skip` is left
-    out with its nested ones."""
+    `unpack_targets`, each tuple-unpack target, its source the element
+    it binds (`UnpackElem`); with `every_binder_kind`, each `for`
+    variable, its source the iterable, each `except ... as` name, its
+    source the handler, and each nested def's name, its source the def. A
+    statement in `skip` is left out with its nested ones."""
     for stmt in body:
         if skip is not None and stmt in skip:
             continue
         if isinstance(stmt, TpyVarDecl) and stmt.init is not None:
             yield BindingSourceSite(stmt.name, stmt.init, stmt, False, stmt)
         elif unpack_targets and isinstance(stmt, TpyTupleUnpack):
-            for name in stmt.targets:
+            for i, name in enumerate(stmt.targets):
                 if name is not None:
-                    yield BindingSourceSite(name, stmt.value, stmt, False,
-                                            stmt)
+                    yield BindingSourceSite(name, UnpackElem(stmt, i), stmt,
+                                            False, stmt)
         for w in walrus_bindings(stmt):
             if w.binding is not None:
                 # A rebinding walrus is its binding statement.

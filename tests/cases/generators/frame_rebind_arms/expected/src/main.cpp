@@ -91,7 +91,7 @@ __gen_walrus_alias_gen walrus_alias_gen() {
         (void)std::move(__r0).value();
         __sub_0.reset();
         xs = &*(__ptr_slot_f1 = std::vector<int32_t>{1, 2});
-        if ((::tpy::__len__((ys = &((*xs)), *ys)) > 1)) {
+        if ((::tpy::__len__((ys = xs, *ys)) > 1)) {
             ys->push_back(9);
             std::cout << "walrus_alias co:" << " " << ::tpy::ListPrinter((*xs)) << "\n" << ::tpy::check_signals;
         }
@@ -140,7 +140,7 @@ __gen_unpack_gen unpack_gen() {
         (void)std::move(__r0).value();
         __sub_0.reset();
         p = &*(__ptr_slot_f1 = P(2));
-        old = &((*p));
+        old = p;
         auto __tup_1 = ::tpyapp::main::mk(3);
         p = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_1)));
         k = std::get<1>(__tup_1);
@@ -188,7 +188,7 @@ __gen_unpack_only_gen unpack_only_gen() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         a = &*(__ptr_slot_f0 = P(1));
-        keep = &((*a));
+        keep = a;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -239,7 +239,7 @@ __gen_unpack_only_loop_gen unpack_only_loop_gen() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         a = &*(__ptr_slot_f0 = P(1));
-        keep = &((*a));
+        keep = a;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -312,7 +312,7 @@ __gen_walrus_first_gen walrus_first_gen() {
         if ((::tpy::__len__((zs = &*(__ptr_slot_f0 = std::vector<int32_t>{5, 6, 7}), *zs)) > 2)) {
             n = ::tpy::__len__((*zs));
         }
-        ys = &((*zs));
+        ys = zs;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -397,7 +397,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_with_rvalue_gen::__next__() {
     }
     case S_JOIN_1: {
         try {
-            q = &((*p));
+            q = p;
             __state = S_RESUME_0;
             return 0;
         } catch (::tpy::BaseException& __exc_0) {
@@ -556,7 +556,7 @@ __gen_with_lvalue_gen with_lvalue_gen() {
     }
     case S_JOIN_1: {
         try {
-            q = &((*p));
+            q = p;
             __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_0;
             continue;
@@ -647,7 +647,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_with_lent_gen::__next__() {
     }
     case S_JOIN_1: {
         try {
-            q = &((*p));
+            q = p;
             __state = S_RESUME_0;
             return 0;
         } catch (::tpy::BaseException& __exc_0) {
@@ -722,7 +722,7 @@ __gen_with_lent_gen with_lent_gen(LentCtx& c) {
     }
     case S_JOIN_1: {
         try {
-            q = &((*p));
+            q = p;
             __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_0;
             continue;
@@ -809,7 +809,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_with_lent_param_gen::__next__
     }
     case S_JOIN_1: {
         try {
-            q = &((*p));
+            q = p;
             __state = S_RESUME_0;
             return 0;
         } catch (::tpy::BaseException& __exc_0) {
@@ -886,7 +886,7 @@ __gen_with_lent_param_gen with_lent_param_gen(LentCtx& c, P& o) {
     }
     case S_JOIN_1: {
         try {
-            q = &((*p));
+            q = p;
             __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_0;
             continue;
@@ -911,181 +911,6 @@ __gen_with_lent_param_gen with_lent_param_gen(LentCtx& c, P& o) {
 // async def with_lent_param_co(c: LentCtx, o: P) -> int32:
 __coro_with_lent_param_co with_lent_param_co(LentCtx& c, P& o) {
     return __coro_with_lent_param_co(c, o);
-}
-
-// # with-as over an `__enter__` that lends a readonly object, rebound to an
-// # existing one: a const pointer the rebind re-points; writes to the objects
-// # themselves show through both names
-// def with_readonly_gen(c: RoCtx) -> Iterator[int32]:
-//     other = P(7)
-//     with c as p:
-//         q = p
-//         yield 0                                       # -> S_RESUME_0
-//         p = other  # tpyc: ok
-//         other.n += 100
-//         c.p.n += 10
-//         print("with_readonly gen:", q.n, p.n, c.p.n)
-//         yield 1                                       # -> S_RESUME_1
-std::expected<int32_t, ::tpy::StopIteration> __gen_with_readonly_gen::__next__() {
-    try {
-    while (true) switch (__state) {
-    case S_INITIAL: {  // entry
-        __state = S_DONE;  // until a yield sets where to resume
-        other.emplace(P(7));
-        __with_ctx_0 = &(c);
-        p = &((*__with_ctx_0).__enter__());
-        __state = S_JOIN_1;
-        continue;
-    }
-    case S_RESUME_0: {  // after: yield 0
-        try {
-            p = &((*other));
-            (*other).n = ::tpy::add_check<int32_t>((*other).n, 100);
-            c.p.n = ::tpy::add_check<int32_t>(c.p.n, 10);
-            std::cout << "with_readonly gen:" << " " << q->n << " " << p->n << " " << c.p.n << "\n" << ::tpy::check_signals;
-            __state = S_RESUME_1;
-            return 1;
-        } catch (::tpy::BaseException& __exc_0) {
-            (*__with_ctx_0).__exit__({}, &__exc_0, {});
-            throw;
-        } catch (...) {
-            (*__with_ctx_0).__exit__({}, nullptr, {});
-            throw;
-        }
-    }
-    case S_RESUME_1: {  // after: yield 1
-        bool __fin_ran_21 = false;
-        try {
-            __fin_ran_21 = true;
-            (*__with_ctx_0).__exit__({}, nullptr, {});
-            __state = S_JOIN_0;
-            continue;
-        } catch (::tpy::BaseException& __exc_0) {
-            if (__fin_ran_21) throw;
-            (*__with_ctx_0).__exit__({}, &__exc_0, {});
-            throw;
-        } catch (...) {
-            if (__fin_ran_21) throw;
-            (*__with_ctx_0).__exit__({}, nullptr, {});
-            throw;
-        }
-    }
-    case S_JOIN_0: {
-        __state = S_DONE;
-        return ::tpy::make_unexpected(::tpy::StopIteration{});
-    }
-    case S_JOIN_1: {
-        try {
-            q = &((*p));
-            __state = S_RESUME_0;
-            return 0;
-        } catch (::tpy::BaseException& __exc_0) {
-            (*__with_ctx_0).__exit__({}, &__exc_0, {});
-            throw;
-        } catch (...) {
-            (*__with_ctx_0).__exit__({}, nullptr, {});
-            throw;
-        }
-    }
-    case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
-    }
-    } catch (...) {
-        __state = S_DONE;
-        throw;
-    }
-    __builtin_unreachable();
-}
-
-
-// def with_readonly_gen(c: RoCtx) -> Iterator[int32]:
-__gen_with_readonly_gen with_readonly_gen(RoCtx& c) {
-    return __gen_with_readonly_gen(c);
-}
-
-// async def with_readonly_co(c: RoCtx) -> int32:
-//     other = P(8)
-//     with c as p:
-//         q = p
-//         await asyncio.sleep(0)                       # -> S_RESUME_0
-//         p = other  # tpyc: ok
-//         other.n += 100
-//         c.p.n += 10
-//         print("with_readonly co:", q.n, p.n, c.p.n)
-//     return p.n
-::tpystd::tpy::Poll<int32_t> __coro_with_readonly_co::__poll__(::tpystd::coro::Waker waker) {
-    try {
-    while (true) switch (__state) {
-    case S_INITIAL: {  // entry
-        __state = S_DONE;  // until a yield sets where to resume
-        other.emplace(P(8));
-        __with_ctx_0 = &(c);
-        p = &((*__with_ctx_0).__enter__());
-        __state = S_JOIN_1;
-        continue;
-    }
-    case S_RESUME_0: {  // after: await asyncio.sleep(0)
-        bool __fin_ran_23 = false;
-        try {
-            auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-            if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
-            (void)std::move(__r0).value();
-            __sub_0.reset();
-            p = &((*other));
-            (*other).n = ::tpy::add_check<int32_t>((*other).n, 100);
-            c.p.n = ::tpy::add_check<int32_t>(c.p.n, 10);
-            std::cout << "with_readonly co:" << " " << q->n << " " << p->n << " " << c.p.n << "\n" << ::tpy::check_signals;
-            __fin_ran_23 = true;
-            (*__with_ctx_0).__exit__({}, nullptr, {});
-            __state = S_JOIN_0;
-            continue;
-        } catch (::tpy::BaseException& __exc_0) {
-            if (__fin_ran_23) throw;
-            (*__with_ctx_0).__exit__({}, &__exc_0, {});
-            throw;
-        } catch (...) {
-            if (__fin_ran_23) throw;
-            (*__with_ctx_0).__exit__({}, nullptr, {});
-            throw;
-        }
-    }
-    case S_JOIN_0: {
-        __state = S_DONE;
-        int32_t __tpy_async_ret = p->n;
-        return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
-    }
-    case S_JOIN_1: {
-        try {
-            q = &((*p));
-            __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
-            __state = S_RESUME_0;
-            continue;
-        } catch (::tpy::BaseException& __exc_0) {
-            (*__with_ctx_0).__exit__({}, &__exc_0, {});
-            throw;
-        } catch (...) {
-            (*__with_ctx_0).__exit__({}, nullptr, {});
-            throw;
-        }
-    }
-    case S_DONE: ::tpy::tpy_panic("poll after Ready");
-    }
-    } catch (...) {
-        __state = S_DONE;
-        throw;
-    }
-    __builtin_unreachable();
-}
-
-
-// async def with_readonly_co(c: RoCtx) -> int32:
-__coro_with_readonly_co with_readonly_co(RoCtx& c) {
-    return __coro_with_readonly_co(c);
-}
-
-
-// def with_readonly_leaf_gen() -> Iterator[int32]:
-__gen_with_readonly_leaf_gen with_readonly_leaf_gen() {
-    return __gen_with_readonly_leaf_gen();
 }
 
 // # with-as over a generic `__enter__ -> T`: the target lends the manager's
@@ -1126,18 +951,18 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_with_generic_gen::__next__() 
         }
     }
     case S_RESUME_1: {  // after: yield 1
-        bool __fin_ran_27 = false;
+        bool __fin_ran_21 = false;
         try {
-            __fin_ran_27 = true;
+            __fin_ran_21 = true;
             (*__with_ctx_0).__exit__({}, nullptr, {});
             __state = S_JOIN_0;
             continue;
         } catch (::tpy::BaseException& __exc_0) {
-            if (__fin_ran_27) throw;
+            if (__fin_ran_21) throw;
             (*__with_ctx_0).__exit__({}, &__exc_0, {});
             throw;
         } catch (...) {
-            if (__fin_ran_27) throw;
+            if (__fin_ran_21) throw;
             (*__with_ctx_0).__exit__({}, nullptr, {});
             throw;
         }
@@ -1148,7 +973,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_with_generic_gen::__next__() 
     }
     case S_JOIN_1: {
         try {
-            q = &((*p));
+            q = p;
             __state = S_RESUME_0;
             return 0;
         } catch (::tpy::BaseException& __exc_0) {
@@ -1208,18 +1033,18 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_with_generic_rvalue_gen::__ne
         }
     }
     case S_RESUME_1: {  // after: yield 1
-        bool __fin_ran_30 = false;
+        bool __fin_ran_24 = false;
         try {
-            __fin_ran_30 = true;
+            __fin_ran_24 = true;
             (*__with_ctx_0).__exit__({}, nullptr, {});
             __state = S_JOIN_0;
             continue;
         } catch (::tpy::BaseException& __exc_0) {
-            if (__fin_ran_30) throw;
+            if (__fin_ran_24) throw;
             (*__with_ctx_0).__exit__({}, &__exc_0, {});
             throw;
         } catch (...) {
-            if (__fin_ran_30) throw;
+            if (__fin_ran_24) throw;
             (*__with_ctx_0).__exit__({}, nullptr, {});
             throw;
         }
@@ -1230,7 +1055,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_with_generic_rvalue_gen::__ne
     }
     case S_JOIN_1: {
         try {
-            q = &((*p));
+            q = p;
             __state = S_RESUME_0;
             return 0;
         } catch (::tpy::BaseException& __exc_0) {
@@ -1276,7 +1101,7 @@ __gen_with_generic_rvalue_gen with_generic_rvalue_gen(GCtx<P>& c) {
         continue;
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
-        bool __fin_ran_32 = false;
+        bool __fin_ran_26 = false;
         try {
             auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
             if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
@@ -1286,16 +1111,16 @@ __gen_with_generic_rvalue_gen with_generic_rvalue_gen(GCtx<P>& c) {
             p->n = ::tpy::add_check<int32_t>(p->n, 100);
             q->n = ::tpy::add_check<int32_t>(q->n, 10);
             std::cout << "with_generic co:" << " " << q->n << " " << p->n << " " << o.n << " " << c.v.n << "\n" << ::tpy::check_signals;
-            __fin_ran_32 = true;
+            __fin_ran_26 = true;
             (*__with_ctx_0).__exit__({}, nullptr, {});
             __state = S_JOIN_0;
             continue;
         } catch (::tpy::BaseException& __exc_0) {
-            if (__fin_ran_32) throw;
+            if (__fin_ran_26) throw;
             (*__with_ctx_0).__exit__({}, &__exc_0, {});
             throw;
         } catch (...) {
-            if (__fin_ran_32) throw;
+            if (__fin_ran_26) throw;
             (*__with_ctx_0).__exit__({}, nullptr, {});
             throw;
         }
@@ -1307,7 +1132,7 @@ __gen_with_generic_rvalue_gen with_generic_rvalue_gen(GCtx<P>& c) {
     }
     case S_JOIN_1: {
         try {
-            q = &((*p));
+            q = p;
             __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_0;
             continue;
@@ -1353,7 +1178,7 @@ __gen_with_target_bound_gen with_target_bound_gen() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         t = &*(__ptr_slot_f0 = Res(1));
-        keep = &((*t));
+        keep = t;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -1364,19 +1189,19 @@ __gen_with_target_bound_gen with_target_bound_gen() {
         (void)std::move(__r0).value();
         __sub_0.reset();
         __with_ctx_0.emplace(Res(6));
-        auto& __ctx_4 = (*__with_ctx_0);
-        t = &(__ctx_4.__enter__());
+        auto& __ctx_3 = (*__with_ctx_0);
+        t = &(__ctx_3.__enter__());
         try {
-            goto __with_exit_4;
-        } catch (::tpy::BaseException& __exc_4) {
-            __ctx_4.__exit__({}, &__exc_4, {});
+            goto __with_exit_3;
+        } catch (::tpy::BaseException& __exc_3) {
+            __ctx_3.__exit__({}, &__exc_3, {});
             throw;
         } catch (...) {
-            __ctx_4.__exit__({}, nullptr, {});
+            __ctx_3.__exit__({}, nullptr, {});
             throw;
         }
-        __with_exit_4:
-        __ctx_4.__exit__({}, nullptr, {});
+        __with_exit_3:
+        __ctx_3.__exit__({}, nullptr, {});
         std::cout << "with_target_bound co:" << " " << ::tpy::__getitem__(t->n, 0) << " " << ::tpy::__getitem__(keep->n, 0) << "\n" << ::tpy::check_signals;
         __state = S_DONE;
         int32_t __tpy_async_ret = ::tpy::__getitem__(t->n, 0);
@@ -1423,21 +1248,21 @@ __gen_with_target_rebound_gen with_target_rebound_gen() {
         (void)std::move(__r0).value();
         __sub_0.reset();
         p = &*(__ptr_slot_f1 = Res(2));
-        keep = &((*p));
+        keep = p;
         __with_ctx_0.emplace(Res(3));
-        auto& __ctx_6 = (*__with_ctx_0);
-        p = &(__ctx_6.__enter__());
+        auto& __ctx_5 = (*__with_ctx_0);
+        p = &(__ctx_5.__enter__());
         try {
-            goto __with_exit_6;
-        } catch (::tpy::BaseException& __exc_6) {
-            __ctx_6.__exit__({}, &__exc_6, {});
+            goto __with_exit_5;
+        } catch (::tpy::BaseException& __exc_5) {
+            __ctx_5.__exit__({}, &__exc_5, {});
             throw;
         } catch (...) {
-            __ctx_6.__exit__({}, nullptr, {});
+            __ctx_5.__exit__({}, nullptr, {});
             throw;
         }
-        __with_exit_6:
-        __ctx_6.__exit__({}, nullptr, {});
+        __with_exit_5:
+        __ctx_5.__exit__({}, nullptr, {});
         std::cout << "with_target_rebound co:" << " " << ::tpy::__getitem__(p->n, 0) << " " << ::tpy::__getitem__(keep->n, 0) << "\n" << ::tpy::check_signals;
         __state = S_DONE;
         int32_t __tpy_async_ret = ::tpy::__getitem__(p->n, 0);
@@ -1501,7 +1326,7 @@ std::expected<::tpy::val_or_ref<P>, ::tpy::StopIteration> __gen_loop_gen::__next
         }
         xs = &(*((*__for_it_1))++);
         std::cout << "loop gen:" << " " << ::tpy::ListPrinter((*xs)) << "\n" << ::tpy::check_signals;
-        if ((::tpy::__len__((ys = &((*xs)), *ys)) > 0)) {
+        if ((::tpy::__len__((ys = xs, *ys)) > 0)) {
             ys->push_back(9);
         }
         __state = S_RESUME_2;
@@ -1569,18 +1394,18 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_compare_gen::__next__() {
         }
     }
     case S_RESUME_1: {  // after: yield 1
-        bool __fin_ran_39 = false;
+        bool __fin_ran_33 = false;
         try {
-            __fin_ran_39 = true;
+            __fin_ran_33 = true;
             (*__with_ctx_0).__exit__({}, nullptr, {});
             __state = S_JOIN_0;
             continue;
         } catch (::tpy::BaseException& __exc_0) {
-            if (__fin_ran_39) throw;
+            if (__fin_ran_33) throw;
             (*__with_ctx_0).__exit__({}, &__exc_0, {});
             throw;
         } catch (...) {
-            if (__fin_ran_39) throw;
+            if (__fin_ran_33) throw;
             (*__with_ctx_0).__exit__({}, nullptr, {});
             throw;
         }
@@ -1590,7 +1415,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_compare_gen::__next__() {
         auto __tup_1 = ::tpyapp::main::mkc(6);
         q = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_1)));
         k = std::get<1>(__tup_1);
-        keep = &((*q));
+        keep = q;
         keep->n = ::tpy::add_check<int32_t>(keep->n, 1);
         std::cout << "compare gen:" << " " << ::tpy::print_bool(((Cl(6)) < ((*q)))) << " " << ::tpy::print_bool((((*q)) < (Cl(7)))) << " " << ::tpy::print_bool((((Cl(0)) < ((*q))) && (((*q)) < (Cl(9))))) << " " << k << "\n" << ::tpy::check_signals;
         __state = S_DONE;
@@ -1666,12 +1491,6 @@ __gen_compare_gen compare_gen() {
 //         print("with_lent_param:", x)
 //     r = asyncio.run(with_lent_param_co(LentCtx(), P(4)))
 //     print("with_lent_param:", r)
-//     for x in with_readonly_gen(RoCtx()):
-//         print("with_readonly:", x)
-//     r = asyncio.run(with_readonly_co(RoCtx()))
-//     print("with_readonly:", r)
-//     for x in with_readonly_leaf_gen():
-//         print("with_readonly_leaf:", x)
 //     for x in with_generic_gen(GCtx(P(1)), P(3)):
 //         print("with_generic:", x)
 //     for x in with_generic_rvalue_gen(GCtx(P(1))):
@@ -1850,75 +1669,51 @@ void main() {
     r = ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::with_lent_param_co(__tmp_5, __tmp_6)));
     std::cout << "with_lent_param:" << " " << r << "\n" << ::tpy::check_signals;
     {
-        RoCtx __tmp_7 = RoCtx();
-        auto __src_26 = ::tpyapp::main::with_readonly_gen(__tmp_7);
+        GCtx<P> __tmp_7 = GCtx<P>(P(1));
+        P __tmp_8 = P(3);
+        auto __src_26 = ::tpyapp::main::with_generic_gen(__tmp_7, __tmp_8);
         auto&& __itr_26 = ::tpy::__iter__(__src_26);
         for (;;) {
             auto __r_27 = __itr_26.__next__();
             if (!__r_27.has_value()) break;
             int32_t x = ::tpy::unwrap_ref(*__r_27);
-            std::cout << "with_readonly:" << " " << x << "\n" << ::tpy::check_signals;
+            std::cout << "with_generic:" << " " << x << "\n" << ::tpy::check_signals;
         }
     }
-    RoCtx __tmp_8 = RoCtx();
-    r = ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::with_readonly_co(__tmp_8)));
-    std::cout << "with_readonly:" << " " << r << "\n" << ::tpy::check_signals;
     {
-        auto __src_28 = ::tpyapp::main::with_readonly_leaf_gen();
+        GCtx<P> __tmp_9 = GCtx<P>(P(1));
+        auto __src_28 = ::tpyapp::main::with_generic_rvalue_gen(__tmp_9);
         auto&& __itr_28 = ::tpy::__iter__(__src_28);
         for (;;) {
             auto __r_29 = __itr_28.__next__();
             if (!__r_29.has_value()) break;
             int32_t x = ::tpy::unwrap_ref(*__r_29);
-            std::cout << "with_readonly_leaf:" << " " << x << "\n" << ::tpy::check_signals;
+            std::cout << "with_generic_rvalue:" << " " << x << "\n" << ::tpy::check_signals;
         }
     }
+    GCtx<P> __tmp_10 = GCtx<P>(P(1));
+    P __tmp_11 = P(4);
+    r = ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::with_generic_co(__tmp_10, __tmp_11)));
+    std::cout << "with_generic:" << " " << r << "\n" << ::tpy::check_signals;
     {
-        GCtx<P> __tmp_9 = GCtx<P>(P(1));
-        P __tmp_10 = P(3);
-        auto __src_30 = ::tpyapp::main::with_generic_gen(__tmp_9, __tmp_10);
+        auto __src_30 = ::tpyapp::main::with_target_bound_gen();
         auto&& __itr_30 = ::tpy::__iter__(__src_30);
         for (;;) {
             auto __r_31 = __itr_30.__next__();
             if (!__r_31.has_value()) break;
             int32_t x = ::tpy::unwrap_ref(*__r_31);
-            std::cout << "with_generic:" << " " << x << "\n" << ::tpy::check_signals;
-        }
-    }
-    {
-        GCtx<P> __tmp_11 = GCtx<P>(P(1));
-        auto __src_32 = ::tpyapp::main::with_generic_rvalue_gen(__tmp_11);
-        auto&& __itr_32 = ::tpy::__iter__(__src_32);
-        for (;;) {
-            auto __r_33 = __itr_32.__next__();
-            if (!__r_33.has_value()) break;
-            int32_t x = ::tpy::unwrap_ref(*__r_33);
-            std::cout << "with_generic_rvalue:" << " " << x << "\n" << ::tpy::check_signals;
-        }
-    }
-    GCtx<P> __tmp_12 = GCtx<P>(P(1));
-    P __tmp_13 = P(4);
-    r = ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::with_generic_co(__tmp_12, __tmp_13)));
-    std::cout << "with_generic:" << " " << r << "\n" << ::tpy::check_signals;
-    {
-        auto __src_34 = ::tpyapp::main::with_target_bound_gen();
-        auto&& __itr_34 = ::tpy::__iter__(__src_34);
-        for (;;) {
-            auto __r_35 = __itr_34.__next__();
-            if (!__r_35.has_value()) break;
-            int32_t x = ::tpy::unwrap_ref(*__r_35);
             std::cout << "with_target_bound:" << " " << x << "\n" << ::tpy::check_signals;
         }
     }
     r = ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::with_target_bound_co()));
     std::cout << "with_target_bound:" << " " << r << "\n" << ::tpy::check_signals;
     {
-        auto __src_36 = ::tpyapp::main::with_target_rebound_gen();
-        auto&& __itr_36 = ::tpy::__iter__(__src_36);
+        auto __src_32 = ::tpyapp::main::with_target_rebound_gen();
+        auto&& __itr_32 = ::tpy::__iter__(__src_32);
         for (;;) {
-            auto __r_37 = __itr_36.__next__();
-            if (!__r_37.has_value()) break;
-            int32_t x = ::tpy::unwrap_ref(*__r_37);
+            auto __r_33 = __itr_32.__next__();
+            if (!__r_33.has_value()) break;
+            int32_t x = ::tpy::unwrap_ref(*__r_33);
             std::cout << "with_target_rebound:" << " " << x << "\n" << ::tpy::check_signals;
         }
     }
@@ -1927,35 +1722,30 @@ void main() {
     std::vector<P> ps = {P(1), P(5)};
     std::vector<std::vector<int32_t>> xss = {{1}, {2, 3}};
     {
-        auto __src_38 = ::tpyapp::main::loop_gen(ps, xss, true);
-        auto&& __itr_38 = ::tpy::__iter__(__src_38);
+        auto __src_34 = ::tpyapp::main::loop_gen(ps, xss, true);
+        auto&& __itr_34 = ::tpy::__iter__(__src_34);
         for (;;) {
-            auto __r_39 = __itr_38.__next__();
-            if (!__r_39.has_value()) break;
-            auto&& c = ::tpy::unwrap_ref(*__r_39);
+            auto __r_35 = __itr_34.__next__();
+            if (!__r_35.has_value()) break;
+            auto&& c = ::tpy::unwrap_ref(*__r_35);
             c.n = ::tpy::add_check<int32_t>(c.n, 100);
         }
     }
     std::cout << "loop:" << " " << ::tpy::__getitem__(ps, 0).n << " " << ::tpy::__getitem__(ps, 1).n << " " << ::tpy::ListPrinter(xss) << "\n" << ::tpy::check_signals;
     {
-        auto __src_40 = ::tpyapp::main::compare_gen();
-        auto&& __itr_40 = ::tpy::__iter__(__src_40);
+        auto __src_36 = ::tpyapp::main::compare_gen();
+        auto&& __itr_36 = ::tpy::__iter__(__src_36);
         for (;;) {
-            auto __r_41 = __itr_40.__next__();
-            if (!__r_41.has_value()) break;
-            int32_t x = ::tpy::unwrap_ref(*__r_41);
+            auto __r_37 = __itr_36.__next__();
+            if (!__r_37.has_value()) break;
+            int32_t x = ::tpy::unwrap_ref(*__r_37);
             std::cout << "compare:" << " " << x << "\n" << ::tpy::check_signals;
         }
     }
 }
 
-// # A rebound reference local of a generator / async frame (a `T*` over storage
-// # of its own per binding site) at the yield ternary, print, walrus, unpack and
-// # with-as arms (an unpack that is the sole rebind included, an `__enter__` that
-// # owns, lends, lends readonly or is generic, a rebind to a parameter, a with
-// # target over a local bound earlier); a loop variable at the same arms rides
-// # the same frame-storage check, and a rebound with / unpack target reads as a
-// # compare operand.
+// # A rebound frame reference local (a `T*` over per-site storage) at the yield
+// # ternary, print, walrus, unpack and with-as arms, and a loop variable at them.
 // import asyncio
 //
 // main()

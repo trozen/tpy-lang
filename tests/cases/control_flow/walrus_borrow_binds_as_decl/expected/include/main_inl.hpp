@@ -24,7 +24,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_owned_elem::__next
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
         std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
-        if (((a = &((*std::get<0>(p))), *a).n > 0)) {
+        if (((a = std::get<0>(p), *a).n > 0)) {
             __state = S_RESUME_0;
             return 0;
         } else {

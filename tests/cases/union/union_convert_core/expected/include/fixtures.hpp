@@ -8,6 +8,7 @@
 namespace tpyapp::fixtures {
 
 struct Json;
+template<typename T> struct MaybeTree;
 struct Node;
 struct Holder;
 struct Leaf;
@@ -24,6 +25,30 @@ int32_t peek(::tpy::Union<Node*, int32_t*> u, Node& w);
 int32_t val(::tpy::Union<Leaf*, Node*> u);
 // def mk(n: int32) -> Own[Json]:
 Json mk(int32_t n);
+
+template<typename T>
+struct MaybeTree {
+    using variant_type = ::tpy::Union<std::monostate, ::tpy::storage_t<T>, std::vector<MaybeTree<T>>>;
+    variant_type value;
+
+    MaybeTree() requires std::default_initializable<variant_type> = default;
+    template<typename _TpyAliasCtorArg>
+        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
+    MaybeTree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+
+    bool operator==(const MaybeTree&) const requires std::equality_comparable<variant_type> = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const MaybeTree& v) {
+        return os << v.__str__();
+    }
+};
 
 // class Node:
 struct Node {

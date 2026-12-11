@@ -195,7 +195,6 @@ Iterable[T]` holds a hedged copy; `xs: list[T]` is the container spelling).
 `BUGS.md#generic-open-t-eq-ill-formed`,
 `BUGS.md#generic-tuple-yield-slot-borrow-form`,
 `BUGS.md#generic-unpack-relay-borrow-tuple-step`,
-`BUGS.md#generic-step-part-alias-yield-rejects`,
 `BUGS.md#open-t-head-target-rebind-twin-gap`,
 `BUGS.md#generic-hole-at-view-t-keeps-view` -- the concrete body owns a copy, the generic one
 keeps the view) The language contract is

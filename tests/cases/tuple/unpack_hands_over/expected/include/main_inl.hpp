@@ -105,7 +105,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_own_rebind::__next
         auto __tup_1 = ::tpyapp::main::mk_whole(1);
         a = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         k = std::get<1>(__tup_1);
-        keep = &((*a));
+        keep = a;
         __state = S_RESUME_0;
         return a->v;
     }

@@ -46,7 +46,6 @@ from ...value_category import (
     const_indirect_local, const_storage_source, unpack_source_const_slots,
     is_rvalue_source, call_value_optional,
     declared_call_const, for_source_is_rvalue, for_hands_source_over, peel_coerce,
-    result_access_follows_receiver,
     call_returns_cpp_ref, property_access_returns_cpp_ref,
     is_value_emit_rvalue, head_kept_argument,
 )
@@ -58,6 +57,8 @@ from ...symbol_binding import SymbolKind, lookup_imported
 from ...sema.binding_ownership import holds_open_result, site_bind_kind
 from ...sema.source_records import publish_source_record, read_record
 from ...sema.storage_policy import first_binding_storage
+from ...sema.storage_walk import Use, storage_roots
+from ...sema.call_lends import MayLend
 from ...type_def_registry import (
     is_str_type, is_str_category, is_big_int_type, is_bytes_type,
     is_bytes_category, is_str_view_type,
@@ -236,6 +237,8 @@ class FrameBuildState:
     const_frame_bindings: 'set[str]' = field(default_factory=set)
     # root -> the bindings borrowing out of it (const whenever it is).
     const_source_edges: 'dict[str, list[str]]' = field(default_factory=dict)
+    # binding -> the storage roots holding what it borrows (LIFETIME).
+    borrow_source_edges: 'dict[str, set[str]]' = field(default_factory=dict)
     try_finally_prescanned: bool = False
     try_finally_uid_map: IdentityMap = field(default_factory=IdentityMap)
     try_finally_fields: 'tuple[THIRFrameHolder, ...]' = ()
@@ -885,7 +888,7 @@ class FrameBuilder:
             ptr_slot_map=state.ptr_slot_map,
             declares=state.declares,
             try_finally_fields=state.try_finally_fields,
-            const_source_edges=state.const_source_edges,
+            borrow_source_edges=state.borrow_source_edges,
             const_bindings=frozenset(state.const_frame_bindings),
             embedding_edges=tuple(edges),
             abandonment_cleanup=tuple(
@@ -1803,20 +1806,31 @@ class FrameBuilder:
             return cur.name if isinstance(cur, TpyName) else None
 
         def borrows_from(target: str, src: 'TpyExpr | None') -> None:
-            # A binding whose storage comes out of `src` is const whenever
-            # `src` is, however late that is settled (a loop var's own verdict
-            # lands in the for prescan, which runs after this pass). A
-            # borrow-declared call's const-ness is its lenders', which sema
-            # already folded into the result type -- its receiver may not lend.
+            # Two facts, two deciders. LIFETIME: the binding lives in the
+            # storage holding `src` (the HOLDER climb), whatever its access
+            # -- the const query may answer before reaching that root.
+            # CONST: the binding is const whenever a name the one source
+            # rule (`const_storage_source`) asks about is, however late that
+            # is settled (a loop var's own verdict lands in the for prescan,
+            # which runs after this pass): each name it asks is recorded as
+            # an edge. A borrow-declared call's const-ness is its lenders',
+            # which sema already folded into the result type -- its receiver
+            # may not lend.
+            if src is None:
+                return
+            holders = storage_roots(src, Use.HOLDER, None,
+                                    MayLend(self.analyzer.ctx)).names
+            state.borrow_source_edges.setdefault(target, set()).update(
+                r for r in holders if r != target)
             if declared_call_const(self.analyzer, src) is not None:
                 return
-            # A method result that does not take its receiver's access is
-            # as const as its declared type, whatever its receiver is.
-            if (isinstance(src, TpyMethodCall)
-                    and not result_access_follows_receiver(
-                        src.resolved_function_info)):
-                return
-            record_const_source_edge(state, target, root_name(src))
+
+            def edge(name: str) -> bool:
+                record_const_source_edge(state, target, name)
+                return False
+
+            const_storage_source(self.analyzer, src,
+                                 root_const=edge, name_const=edge)
 
         def aliases_live_storage(ltype_bare: 'TpyType | None',
                                  init: 'TpyExpr') -> bool:
@@ -1884,7 +1898,7 @@ class FrameBuilder:
                         # that fills the frame's own slot borrows nothing
                         # from its receiver.
                         if not self._fills_own_storage(s, s.name, s.init,
-                                                       ltype):
+                                                       ltype, func):
                             borrows_from(s.name, s.init)
                         if init_is_const():
                             mark_frame_const(state, s.name)
@@ -1978,7 +1992,7 @@ class FrameBuilder:
                         if pointer_repr_optional(ltype_bare) is not None:
                             # As the declaration's pointer-repr Optional.
                             if not self._fills_own_storage(
-                                    ne, ne.target, ne.value, ltype):
+                                    ne, ne.target, ne.value, ltype, func):
                                 borrows_from(ne.target, ne.value)
                             if (env.is_const_indirect(ltype_bare, ne.value,
                                                       ne)
@@ -2247,7 +2261,7 @@ class FrameBuilder:
                 # pointer in place.
                 an = self.analyzer
                 if (not frame_write(stmt, name, init, target_type, cls, an,
-                                    state.declares).fresh
+                                    state.declares, func).fresh
                         or frame_write_in_place(
                             stmt, name, init, target_type, an,
                             state.declares,
@@ -3386,7 +3400,7 @@ class FrameBuilder:
         return owning
 
     def _fills_own_storage(self, site: object, name: str, init: TpyExpr,
-                           ltype: TpyType) -> bool:
+                           ltype: TpyType, func: TpyFunction) -> bool:
         """Whether the write of pointer-repr Optional local `name` at `site`
         (a declaration or a walrus) takes storage of its own rather than
         borrowing its source (`statements.frame_write`); a write sema
@@ -3395,7 +3409,7 @@ class FrameBuilder:
         if site_bind_kind(self.analyzer.ctx, site) is None:
             return self.ptr_write_fills_slot(init)
         return frame_write(site, name, init, ltype, FrameLocalClass.OPT_PTR,
-                           self.analyzer, self.state.declares).fresh
+                           self.analyzer, self.state.declares, func).fresh
 
     def ptr_write_fills_slot(self, init: 'TpyExpr') -> bool:
         """Whether a write of `init` into a pointer-form frame local

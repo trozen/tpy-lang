@@ -1,0 +1,2 @@
+main.py:13: warning: copies MaybeTree[int32] into owned storage; use copy() to make this explicit ('x' is bound to existing storage at line 9)
+main.py:11: error: in function 'count': this construct is not yet supported by C++ code generation (stmt.var_decl:reseat.borrow_source)

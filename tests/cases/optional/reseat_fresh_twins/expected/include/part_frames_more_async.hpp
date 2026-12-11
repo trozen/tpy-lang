@@ -33,7 +33,6 @@ inline constexpr std::string_view __name__ = "part_frames_more_async";
 struct __coro_a_concat;
 struct __coro_a_for_walrus;
 struct __coro_a_sub;
-struct __coro_a_const;
 struct __coro_a_poly;
 struct __coro_a_union;
 struct __coro_a_nested_branch_types;
@@ -52,8 +51,6 @@ __coro_a_concat a_concat(std::vector<int32_t>& a);
 __coro_a_for_walrus a_for_walrus();
 // async def a_sub() -> None:
 __coro_a_sub a_sub();
-// async def a_const(h: readonly[A]) -> None:
-__coro_a_const a_const(const ::tpyapp::fixtures::A& h);
 // async def a_poly() -> None:
 __coro_a_poly a_poly();
 // async def a_union() -> None:
@@ -164,34 +161,6 @@ struct __coro_a_sub {
 
     friend std::ostream& operator<<(std::ostream& os, const __coro_a_sub&) {
         return os << "<coroutine a_sub>";
-    }
-};
-
-// async def a_const(h: readonly[A]) -> None:
-struct __coro_a_const {
-    ::tpy::frame_state __state;
-    bool __cancel_pending;
-    const ::tpyapp::fixtures::A& h;
-    const ::tpyapp::fixtures::A* x = nullptr;
-    std::optional<::tpyapp::fixtures::A> __ptr_slot_f0;
-    std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_DONE = 2,
-    };
-
-    __coro_a_const(const ::tpyapp::fixtures::A& h)
-        : __state(S_INITIAL),
-          __cancel_pending(false),
-          h(h) {}
-
-    ::tpystd::tpy::Poll<::std::monostate> __poll__(::tpystd::coro::Waker waker);
-    void cancel() { __cancel_pending = true; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __coro_a_const&) {
-        return os << "<coroutine a_const>";
     }
 };
 
@@ -514,25 +483,23 @@ struct __coro_run_all {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     ::tpy::frame_slot<std::vector<int32_t>> __head_arg_0;
-    ::tpy::frame_slot<::tpyapp::fixtures::A> __head_arg_1;
-    ::tpy::frame_slot<::tpyapp::frame_fixtures::Calls> __head_arg_2;
+    ::tpy::frame_slot<::tpyapp::frame_fixtures::Calls> __head_arg_1;
     std::optional<__coro_a_concat> __sub_0;
     std::optional<__coro_a_for_walrus> __sub_1;
     std::optional<__coro_a_sub> __sub_2;
-    std::optional<__coro_a_const> __sub_3;
-    std::optional<__coro_a_poly> __sub_4;
-    std::optional<__coro_a_union> __sub_5;
+    std::optional<__coro_a_poly> __sub_3;
+    std::optional<__coro_a_union> __sub_4;
+    std::optional<__coro_a_nested_branch_types> __sub_5;
     std::optional<__coro_a_nested_branch_types> __sub_6;
-    std::optional<__coro_a_nested_branch_types> __sub_7;
+    std::optional<__coro_a_nested_branch_walrus> __sub_7;
     std::optional<__coro_a_nested_branch_walrus> __sub_8;
-    std::optional<__coro_a_nested_branch_walrus> __sub_9;
+    std::optional<__coro_a_join> __sub_9;
     std::optional<__coro_a_join> __sub_10;
-    std::optional<__coro_a_join> __sub_11;
-    std::optional<__coro_a_while_hear> __sub_12;
-    std::optional<__coro_a_if_varargs> __sub_13;
-    std::optional<__coro_a_scalar_while> __sub_14;
-    std::optional<__coro_a_first_while> __sub_15;
-    std::optional<__coro_a_rebind_while> __sub_16;
+    std::optional<__coro_a_while_hear> __sub_11;
+    std::optional<__coro_a_if_varargs> __sub_12;
+    std::optional<__coro_a_scalar_while> __sub_13;
+    std::optional<__coro_a_first_while> __sub_14;
+    std::optional<__coro_a_rebind_while> __sub_15;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -552,8 +519,7 @@ struct __coro_run_all {
         S_RESUME_13 = 14,
         S_RESUME_14 = 15,
         S_RESUME_15 = 16,
-        S_RESUME_16 = 17,
-        S_DONE = 18,
+        S_DONE = 17,
     };
 
     __coro_run_all()

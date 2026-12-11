@@ -2,12 +2,12 @@
  "array_i__async__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
  ],
  "array_i__async__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]"
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) "
  ],
  "array_i__async__borrow_method__field_write": [
   "ok",
@@ -37,12 +37,12 @@
  "array_i__async__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
+  "[1] %x = %G [2] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "array_i__async__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len ["
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], [*%G]) [r"
  ],
  "array_i__async__global_name__field_write": [
   "ok",
@@ -72,12 +72,12 @@
  "array_i__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] *%x[coerce(lit(0) -> int32)] = lit(9) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] *%x[coerce(lit(0) -> int32)] = lit(9) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
  ],
  "array_i__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] *%x[coerce(lit(0) -> int32)] = lit(9) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__], ["
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[coerce(lit(0) -> int32)] = lit(9) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__], [*%"
  ],
  "array_i__async__local__field_write": [
   "ok",
@@ -102,12 +102,12 @@
  "array_i__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] *%x[coerce(lit(0) -> int32)] = lit(9)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] *%x[coerce(lit(0) -> int32)] = lit(9)"
  ],
  "array_i__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] *%x[coerce(lit(0) -> int32)] = lit(9) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[coerce(lit(0) -> int32)] = lit(9) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
  ],
  "array_i__async__local_last__field_write": [
   "ok",
@@ -132,12 +132,12 @@
  "array_i__async__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
  ],
  "array_i__async__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] pri"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print"
  ],
  "array_i__async__obj_field__field_write": [
   "ok",
@@ -170,7 +170,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32)"
  ],
  "array_i__async__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -200,14 +200,14 @@
   "[1] frame_slot %t <- tuple(call(mk, []), lit(1)) [2] *%t[0] [borrow][coerce(lit(0) -> int32)] = coerce(lit(9) -> int32)"
  ],
  "array_i__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [%pv]) [raw])"
  ],
  "array_i__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tp"
  ],
  "array_i__async__param__field_write": [
   "ok",
@@ -1122,12 +1122,12 @@
  "array_i__gen__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yield_values:"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yield_values: "
  ],
  "array_i__gen__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]"
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) "
  ],
  "array_i__gen__borrow_method__field_write": [
   "ok",
@@ -1157,12 +1157,12 @@
  "array_i__gen__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[1] %x = %G [2] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "array_i__gen__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len ["
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], [*%G]) [r"
  ],
  "array_i__gen__global_name__field_write": [
   "ok",
@@ -1192,12 +1192,12 @@
  "array_i__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] *%x[coerce(lit(0) -> int32)] = lit(9) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] *%x[coerce(lit(0) -> int32)] = lit(9) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "array_i__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] *%x[coerce(lit(0) -> int32)] = lit(9) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__], ["
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[coerce(lit(0) -> int32)] = lit(9) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__], [*%"
  ],
  "array_i__gen__local__field_write": [
   "ok",
@@ -1222,12 +1222,12 @@
  "array_i__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] *%x[coerce(lit(0) -> int32)] = lit(9) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] *%x[coerce(lit(0) -> int32)] = lit(9) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "array_i__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] *%x[coerce(lit(0) -> int32)] = lit(9) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_values: [0] coerce(lit(0) -> i"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[coerce(lit(0) -> int32)] = lit(9) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_values: [0] coerce(lit(0) -> int"
  ],
  "array_i__gen__local_last__field_write": [
   "ok",
@@ -1252,12 +1252,12 @@
  "array_i__gen__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] coerce(lit(0)"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] coerce(lit(0) "
  ],
  "array_i__gen__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] pri"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print"
  ],
  "array_i__gen__obj_field__field_write": [
   "ok",
@@ -1290,7 +1290,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "array_i__gen__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -1320,14 +1320,14 @@
   ""
  ],
  "array_i__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [%pv]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "array_i__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tp"
  ],
  "array_i__gen__param__field_write": [
   "ok",
@@ -2257,12 +2257,12 @@
  "bytearray__async__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
  ],
  "bytearray__async__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [ra"
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]"
  ],
  "bytearray__async__borrow_method__field_write": [
   "ok",
@@ -2292,12 +2292,12 @@
  "bytearray__async__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
+  "[1] %x = %G [2] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "bytearray__async__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], [*%G]) "
  ],
  "bytearray__async__global_name__field_write": [
   "ok",
@@ -2327,12 +2327,12 @@
  "bytearray__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
  ],
  "bytearray__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(le"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len "
  ],
  "bytearray__async__local__field_write": [
   "ok",
@@ -2357,12 +2357,12 @@
  "bytearray__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(*%x, native tpy::bytearray_append, [lit(9)])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(*%x, native tpy::bytearray_append, [lit(9)])"
  ],
  "bytearray__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
  ],
  "bytearray__async__local_last__field_write": [
   "ok",
@@ -2387,12 +2387,12 @@
  "bytearray__async__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
  ],
  "bytearray__async__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] p"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] pri"
  ],
  "bytearray__async__obj_field__field_write": [
   "ok",
@@ -2425,7 +2425,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] method_call(*%x, native tpy::bytearray_append, [lit(9)])"
  ],
  "bytearray__async__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -2455,14 +2455,14 @@
   ""
  ],
  "bytearray__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [3] print(call(len [tpy::__len__], [%pv]) [raw])"
  ],
  "bytearray__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len ["
  ],
  "bytearray__async__param__field_write": [
   "ok",
@@ -3667,12 +3667,12 @@
  "bytearray__gen__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yield_value"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yield_values"
  ],
  "bytearray__gen__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [ra"
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]"
  ],
  "bytearray__gen__borrow_method__field_write": [
   "ok",
@@ -3702,12 +3702,12 @@
  "bytearray__gen__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[1] %x = %G [2] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "bytearray__gen__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], [*%G]) "
  ],
  "bytearray__gen__global_name__field_write": [
   "ok",
@@ -3737,12 +3737,12 @@
  "bytearray__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "bytearray__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(le"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len "
  ],
  "bytearray__gen__local__field_write": [
   "ok",
@@ -3767,12 +3767,12 @@
  "bytearray__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "bytearray__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_values: [0]"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_values: [0] c"
  ],
  "bytearray__gen__local_last__field_write": [
   "ok",
@@ -3797,12 +3797,12 @@
  "bytearray__gen__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] coerce(lit("
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] coerce(lit(0"
  ],
  "bytearray__gen__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] p"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] pri"
  ],
  "bytearray__gen__obj_field__field_write": [
   "ok",
@@ -3835,7 +3835,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] method_call(*%x, native tpy::bytearray_append, [lit(9)]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "bytearray__gen__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -3865,14 +3865,14 @@
   ""
  ],
  "bytearray__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [3] print(call(len [tpy::__len__], [%pv]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "bytearray__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(*%x, native tpy::bytearray_append, [lit(9)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len ["
  ],
  "bytearray__gen__param__field_write": [
   "ok",
@@ -5107,12 +5107,12 @@
  "deref_list__async__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [method_call(*%b"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [method_call(*%b,"
  ],
  "deref_list__async__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref "
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [t"
  ],
  "deref_list__async__borrow_method__field_write": [
   "ok",
@@ -5142,12 +5142,12 @@
  "deref_list__async__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%G])]) [raw])"
+  "[1] %x = %G [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%G])]) [raw])"
  ],
  "deref_list__async__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%s1])]) [raw]) [6] print"
  ],
  "deref_list__async__global_name__field_write": [
   "ok",
@@ -5177,12 +5177,12 @@
  "deref_list__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%s0])]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%s0])]) [raw])"
  ],
  "deref_list__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], ["
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%"
  ],
  "deref_list__async__local__field_write": [
   "ok",
@@ -5207,12 +5207,12 @@
  "deref_list__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)])"
  ],
  "deref_list__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], ["
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%"
  ],
  "deref_list__async__local_last__field_write": [
   "ok",
@@ -5237,12 +5237,12 @@
  "deref_list__async__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%b._v [storage]])]) [ra"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%b._v [storage]])]) [raw"
  ],
  "deref_list__async__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::der"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::deref"
  ],
  "deref_list__async__obj_field__field_write": [
   "ok",
@@ -5275,7 +5275,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] method_call(*%x, push_back, [coerce(lit(9) -> int32)])"
  ],
  "deref_list__async__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -5305,14 +5305,14 @@
   ""
  ],
  "deref_list__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%pv])]) [raw])"
  ],
  "deref_list__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%s"
  ],
  "deref_list__async__param__field_write": [
   "ok",
@@ -5342,12 +5342,12 @@
  "deref_list__async__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%x"
  ],
  "deref_list__async__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__],"
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], ["
  ],
  "deref_list__async__subscript__field_write": [
   "ok",
@@ -6517,12 +6517,12 @@
  "deref_list__gen__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [method_call(*%b"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [method_call(*%b,"
  ],
  "deref_list__gen__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref "
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [t"
  ],
  "deref_list__gen__borrow_method__field_write": [
   "ok",
@@ -6552,12 +6552,12 @@
  "deref_list__gen__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%G])]) [raw]) yield_values: [0] coer"
+  "[1] %x = %G [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%G])]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_list__gen__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%s1])]) [raw]) [6] print"
  ],
  "deref_list__gen__global_name__field_write": [
   "ok",
@@ -6587,12 +6587,12 @@
  "deref_list__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%s0])]) [raw]) yield_values: [0] co"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%s0])]) [raw]) yield_values: [0] coe"
  ],
  "deref_list__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], ["
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%"
  ],
  "deref_list__gen__local__field_write": [
   "ok",
@@ -6617,12 +6617,12 @@
  "deref_list__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_list__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], ["
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%"
  ],
  "deref_list__gen__local_last__field_write": [
   "ok",
@@ -6647,12 +6647,12 @@
  "deref_list__gen__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%b._v [storage]])]) [ra"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%b._v [storage]])]) [raw"
  ],
  "deref_list__gen__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::der"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [call(deref [tpy::deref"
  ],
  "deref_list__gen__obj_field__field_write": [
   "ok",
@@ -6685,7 +6685,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] method_call(*%x, push_back, [coerce(lit(9) -> int32)]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_list__gen__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -6715,14 +6715,14 @@
   ""
  ],
  "deref_list__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%pv])]) [raw]) yield_values: [0] coerc"
  ],
  "deref_list__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%s"
  ],
  "deref_list__gen__param__field_write": [
   "ok",
@@ -6752,12 +6752,12 @@
  "deref_list__gen__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%x"
  ],
  "deref_list__gen__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__],"
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], ["
  ],
  "deref_list__gen__subscript__field_write": [
   "ok",
@@ -7992,12 +7992,12 @@
  "deref_rec__async__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] %x->x = coerce(lit(9) -> int32) [3] print(%G->x [raw])"
+  "[1] %x = %G [2] %x->x = coerce(lit(9) -> int32) [3] print(%G->x [raw])"
  ],
  "deref_rec__async__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] %x->x = coerce(lit(9) -> int32) [5] print(*%s1.x [raw]) [6] print(%G->x [raw])"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] %x->x = coerce(lit(9) -> int32) [5] print(*%s1.x [raw]) [6] print(%G->x [raw])"
  ],
  "deref_rec__async__global_name__field_write": [
   "ok",
@@ -8027,12 +8027,12 @@
  "deref_rec__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] %x->x = coerce(lit(9) -> int32) [4] print(*%s0.x [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] %x->x = coerce(lit(9) -> int32) [4] print(*%s0.x [raw])"
  ],
  "deref_rec__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%s0.x [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%s0.x [raw])"
  ],
  "deref_rec__async__local__field_write": [
   "ok",
@@ -8057,12 +8057,12 @@
  "deref_rec__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] %x->x = coerce(lit(9) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] %x->x = coerce(lit(9) -> int32)"
  ],
  "deref_rec__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw])"
  ],
  "deref_rec__async__local_last__field_write": [
   "ok",
@@ -8087,12 +8087,12 @@
  "deref_rec__async__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] %x->x = coerce(lit(9) -> int32) [4] print(*%b._v [storage].x [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] %x->x = coerce(lit(9) -> int32) [4] print(*%b._v [storage].x [raw])"
  ],
  "deref_rec__async__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%b._v [storage].x [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%b._v [storage].x [raw])"
  ],
  "deref_rec__async__obj_field__field_write": [
   "ok",
@@ -8125,7 +8125,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] *%x.x = coerce(lit(9) -> int32)"
  ],
  "deref_rec__async__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -8155,14 +8155,14 @@
   "[1] frame_slot %t <- tuple(call(mk, []), lit(1)) [2] *%t[0] [borrow].x = coerce(lit(9) -> int32)"
  ],
  "deref_rec__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] %x->x = coerce(lit(9) -> int32) [3] print(%pv.x [raw])"
  ],
  "deref_rec__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] %x->x = coerce(lit(9) -> int32) [5] print(*%s1.x [raw]) [6] print(%pv.x [raw])"
  ],
  "deref_rec__async__param__field_write": [
   "ok",
@@ -8192,12 +8192,12 @@
  "deref_rec__async__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] %x->x = coerce(lit(9) -> int32) [4] print(*%xs[coerce(lit(0) -> int32)] [borrow].x [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] %x->x = coerce(lit(9) -> int32) [4] print(*%xs[coerce(lit(0) -> int32)] [borrow].x [raw])"
  ],
  "deref_rec__async__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%xs[coerce(lit(0) -> in"
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%xs[coerce(lit(0) -> int3"
  ],
  "deref_rec__async__subscript__field_write": [
   "ok",
@@ -9402,12 +9402,12 @@
  "deref_rec__gen__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] %x->x = coerce(lit(9) -> int32) [3] print(%G->x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[1] %x = %G [2] %x->x = coerce(lit(9) -> int32) [3] print(%G->x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_rec__gen__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] %x->x = coerce(lit(9) -> int32) [5] print(*%s1.x [raw]) [6] print(%G->x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] %x->x = coerce(lit(9) -> int32) [5] print(*%s1.x [raw]) [6] print(%G->x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_rec__gen__global_name__field_write": [
   "ok",
@@ -9437,12 +9437,12 @@
  "deref_rec__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] %x->x = coerce(lit(9) -> int32) [4] print(*%s0.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] %x->x = coerce(lit(9) -> int32) [4] print(*%s0.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_rec__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%s0.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%s0.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_rec__gen__local__field_write": [
   "ok",
@@ -9467,12 +9467,12 @@
  "deref_rec__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] %x->x = coerce(lit(9) -> int32) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] %x->x = coerce(lit(9) -> int32) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_rec__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_rec__gen__local_last__field_write": [
   "ok",
@@ -9497,12 +9497,12 @@
  "deref_rec__gen__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] %x->x = coerce(lit(9) -> int32) [4] print(*%b._v [storage].x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] %x->x = coerce(lit(9) -> int32) [4] print(*%b._v [storage].x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_rec__gen__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%b._v [storage].x [raw]) yield_values: [0] co"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%b._v [storage].x [raw]) yield_values: [0] coer"
  ],
  "deref_rec__gen__obj_field__field_write": [
   "ok",
@@ -9535,7 +9535,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] *%x.x = coerce(lit(9) -> int32) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_rec__gen__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -9565,14 +9565,14 @@
   ""
  ],
  "deref_rec__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] %x->x = coerce(lit(9) -> int32) [3] print(%pv.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_rec__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] %x->x = coerce(lit(9) -> int32) [5] print(*%s1.x [raw]) [6] print(%pv.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "deref_rec__gen__param__field_write": [
   "ok",
@@ -9602,12 +9602,12 @@
  "deref_rec__gen__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] %x->x = coerce(lit(9) -> int32) [4] print(*%xs[coerce(lit(0) -> int32)] [borrow].x [raw]) yield_values: [0] coerce(lit(0) -> i"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] %x->x = coerce(lit(9) -> int32) [4] print(*%xs[coerce(lit(0) -> int32)] [borrow].x [raw]) yield_values: [0] coerce(lit(0) -> in"
  ],
  "deref_rec__gen__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%xs[coerce(lit(0) -> in"
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = coerce(lit(9) -> int32) [6] print(*%s1.x [raw]) [7] print(*%xs[coerce(lit(0) -> int3"
  ],
  "deref_rec__gen__subscript__field_write": [
   "ok",
@@ -10807,12 +10807,12 @@
  "dict_si__async__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] *%x[str('z')] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] *%x[str('z')] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
  ],
  "dict_si__async__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(cal"
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call("
  ],
  "dict_si__async__borrow_method__field_write": [
   "ok",
@@ -10842,12 +10842,12 @@
  "dict_si__async__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] *%x[str('z')] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
+  "[1] %x = %G [2] *%x[str('z')] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "dict_si__async__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] *%x[str('z')] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], "
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] *%x[str('z')] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "dict_si__async__global_name__field_write": [
   "ok",
@@ -10877,12 +10877,12 @@
  "dict_si__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] *%x[str('z')] = lit(9) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] *%x[str('z')] = lit(9) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
  ],
  "dict_si__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__],"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__], ["
  ],
  "dict_si__async__local__field_write": [
   "ok",
@@ -10907,12 +10907,12 @@
  "dict_si__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] *%x[str('z')] = lit(9)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] *%x[str('z')] = lit(9)"
  ],
  "dict_si__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
  ],
  "dict_si__async__local_last__field_write": [
   "ok",
@@ -10937,12 +10937,12 @@
  "dict_si__async__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] *%x[str('z')] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] *%x[str('z')] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
  ],
  "dict_si__async__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tp"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy:"
  ],
  "dict_si__async__obj_field__field_write": [
   "ok",
@@ -10975,7 +10975,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] *%x[str('z')] = coerce(lit(9) -> int32)"
  ],
  "dict_si__async__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -11005,14 +11005,14 @@
   "[1] frame_slot %t <- tuple(call(mk, []), lit(1)) [2] *%t[0] [borrow][str('z')] = coerce(lit(9) -> int32)"
  ],
  "dict_si__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] *%x[str('z')] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [%pv]) [raw])"
  ],
  "dict_si__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] *%x[str('z')] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], [%"
  ],
  "dict_si__async__param__field_write": [
   "ok",
@@ -11042,12 +11042,12 @@
  "dict_si__async__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] *%x[str('z')] = lit(9) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] *%x[str('z')] = lit(9) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw])"
  ],
  "dict_si__async__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) "
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7"
  ],
  "dict_si__async__subscript__field_write": [
   "ok",
@@ -12087,12 +12087,12 @@
  "dict_si__gen__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] *%x[str('z')] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yield_values: [0] coerce(lit"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] *%x[str('z')] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yield_values: [0] coerce(lit("
  ],
  "dict_si__gen__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(cal"
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call("
  ],
  "dict_si__gen__borrow_method__field_write": [
   "ok",
@@ -12122,12 +12122,12 @@
  "dict_si__gen__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] *%x[str('z')] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[1] %x = %G [2] *%x[str('z')] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "dict_si__gen__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] *%x[str('z')] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], "
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] *%x[str('z')] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], [*%G]) [raw]) yield_valu"
  ],
  "dict_si__gen__global_name__field_write": [
   "ok",
@@ -12157,12 +12157,12 @@
  "dict_si__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] *%x[str('z')] = lit(9) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] *%x[str('z')] = lit(9) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "dict_si__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__],"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__], ["
  ],
  "dict_si__gen__local__field_write": [
   "ok",
@@ -12187,12 +12187,12 @@
  "dict_si__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] *%x[str('z')] = lit(9) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] *%x[str('z')] = lit(9) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "dict_si__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_values: [0] coerce(lit(0) ->"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_values: [0] coerce(lit(0) -> i"
  ],
  "dict_si__gen__local_last__field_write": [
   "ok",
@@ -12217,12 +12217,12 @@
  "dict_si__gen__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] *%x[str('z')] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] *%x[str('z')] = coerce(lit(9) -> int32) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "dict_si__gen__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tp"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy:"
  ],
  "dict_si__gen__obj_field__field_write": [
   "ok",
@@ -12255,7 +12255,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] *%x[str('z')] = coerce(lit(9) -> int32) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "dict_si__gen__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -12285,14 +12285,14 @@
   ""
  ],
  "dict_si__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] *%x[str('z')] = coerce(lit(9) -> int32) [3] print(call(len [tpy::__len__], [%pv]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "dict_si__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] *%x[str('z')] = coerce(lit(9) -> int32) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], [%"
  ],
  "dict_si__gen__param__field_write": [
   "ok",
@@ -12322,12 +12322,12 @@
  "dict_si__gen__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] *%x[str('z')] = lit(9) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw]) yield_values: [0] c"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] *%x[str('z')] = lit(9) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw]) yield_values: [0] co"
  ],
  "dict_si__gen__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) "
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] *%x[str('z')] = coerce(lit(9) -> int32) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7"
  ],
  "dict_si__gen__subscript__field_write": [
   "ok",
@@ -13387,12 +13387,12 @@
  "gen_rec__async__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(method_call(*%b, v"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(method_call(*%b, v_"
  ],
  "gen_rec__async__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] "
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] pr"
  ],
  "gen_rec__async__borrow_method__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -13422,12 +13422,12 @@
  "gen_rec__async__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [3] print(method_call(%G, ->get, []).x [raw])"
+  "[1] %x = %G [2] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [3] print(method_call(%G, ->get, []).x [raw])"
  ],
  "gen_rec__async__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [5] print(method_call(*%s1"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [5] print(method_call(*%s1, get, []).x [raw]) [6] "
  ],
  "gen_rec__async__global_name__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -13457,12 +13457,12 @@
  "gen_rec__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%s0, get, []).x [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%s0, get, []).x [raw])"
  ],
  "gen_rec__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(method_call(*%s"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(method_call(*%s1,"
  ],
  "gen_rec__async__local__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -13487,12 +13487,12 @@
  "gen_rec__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(method_call(*%s"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(method_call(*%s1,"
  ],
  "gen_rec__async__local_last__field_write": [
   "ok",
@@ -13517,12 +13517,12 @@
  "gen_rec__async__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%b._v [storage], get, [])."
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%b._v [storage], get, []).x"
  ],
  "gen_rec__async__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(met"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(metho"
  ],
  "gen_rec__async__obj_field__field_write": [
   "ok",
@@ -13555,7 +13555,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] held [%argtmp(auto&& #N){method_call(*%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__async__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -13585,14 +13585,14 @@
   "[1] frame_slot %t <- tuple(call(mk, []), lit(1)) [2] held [%argtmp(auto&& #N){method_call(*%t[0] [borrow], get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [3] print(method_call(%pv, get, []).x [raw])"
  ],
  "gen_rec__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [5] print(method_call(*%s1, "
  ],
  "gen_rec__async__param__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -13622,12 +13622,12 @@
  "gen_rec__async__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%xs["
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%xs[c"
  ],
  "gen_rec__async__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +,"
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, l"
  ],
  "gen_rec__async__subscript__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -14732,12 +14732,12 @@
  "gen_rec__gen__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(method_call(*%b, v"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(method_call(*%b, v_"
  ],
  "gen_rec__gen__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] "
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] pr"
  ],
  "gen_rec__gen__borrow_method__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -14767,12 +14767,12 @@
  "gen_rec__gen__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [3] print(method_call(%G, ->get, []).x [raw]) yield_values: [0"
+  "[1] %x = %G [2] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [3] print(method_call(%G, ->get, []).x [raw]) yield_values: [0] coerce(lit(0) -> int3"
  ],
  "gen_rec__gen__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [5] print(method_call(*%s1"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [5] print(method_call(*%s1, get, []).x [raw]) [6] "
  ],
  "gen_rec__gen__global_name__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -14802,12 +14802,12 @@
  "gen_rec__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%s0, get, []).x [raw]) yield_values: ["
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%s0, get, []).x [raw]) yield_values: [0"
  ],
  "gen_rec__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(method_call(*%s"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(method_call(*%s1,"
  ],
  "gen_rec__gen__local__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -14832,12 +14832,12 @@
  "gen_rec__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "gen_rec__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(method_call(*%s"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(method_call(*%s1,"
  ],
  "gen_rec__gen__local_last__field_write": [
   "ok",
@@ -14862,12 +14862,12 @@
  "gen_rec__gen__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%b._v [storage], get, [])."
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%b._v [storage], get, []).x"
  ],
  "gen_rec__gen__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(met"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [6] print(metho"
  ],
  "gen_rec__gen__obj_field__field_write": [
   "ok",
@@ -14900,7 +14900,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] held [%argtmp(auto&& #N){method_call(*%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "gen_rec__gen__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -14930,14 +14930,14 @@
   ""
  ],
  "gen_rec__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [3] print(method_call(%pv, get, []).x [raw]) yield_values: [0] "
  ],
  "gen_rec__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [5] print(method_call(*%s1, "
  ],
  "gen_rec__gen__param__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -14967,12 +14967,12 @@
  "gen_rec__gen__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%xs["
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) [4] print(method_call(*%xs[c"
  ],
  "gen_rec__gen__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +,"
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, l"
  ],
  "gen_rec__gen__subscript__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -16102,12 +16102,12 @@
  "list_i__async__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
  ],
  "list_i__async__borrow_method__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw"
+  ""
  ],
  "list_i__async__borrow_method__field_write": [
   "ok",
@@ -16137,12 +16137,12 @@
  "list_i__async__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
+  "[1] %x = %G [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "list_i__async__global_name__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len "
+  ""
  ],
  "list_i__async__global_name__field_write": [
   "ok",
@@ -16172,12 +16172,12 @@
  "list_i__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
  ],
  "list_i__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__], "
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__], [*"
  ],
  "list_i__async__local__field_write": [
   "reject:stmt.assign:field_write.lift.borrow",
@@ -16202,12 +16202,12 @@
  "list_i__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [lit(9)])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [lit(9)])"
  ],
  "list_i__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
  ],
  "list_i__async__local_last__field_write": [
   "reject:stmt.assign:field_write.lift.borrow",
@@ -16232,12 +16232,12 @@
  "list_i__async__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
  ],
  "list_i__async__obj_field__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] pr"
+  ""
  ],
  "list_i__async__obj_field__field_write": [
   "ok",
@@ -16270,7 +16270,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] method_call(*%x, push_back, [coerce(lit(9) -> int32)])"
  ],
  "list_i__async__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -16300,12 +16300,12 @@
   ""
  ],
  "list_i__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [%pv]) [raw])"
  ],
  "list_i__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -16337,12 +16337,12 @@
  "list_i__async__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] method_call(%x, ->push_back, [lit(9)]) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] method_call(%x, ->push_back, [lit(9)]) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw])"
  ],
  "list_i__async__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) ["
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7]"
  ],
  "list_i__async__subscript__field_write": [
   "ok",
@@ -17447,12 +17447,12 @@
  "list_i__gen__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yield_values"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yield_values:"
  ],
  "list_i__gen__borrow_method__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw"
+  ""
  ],
  "list_i__gen__borrow_method__field_write": [
   "ok",
@@ -17482,12 +17482,12 @@
  "list_i__gen__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[1] %x = %G [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "list_i__gen__global_name__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len "
+  ""
  ],
  "list_i__gen__global_name__field_write": [
   "ok",
@@ -17517,12 +17517,12 @@
  "list_i__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "list_i__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__], "
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy::__len__], [*"
  ],
  "list_i__gen__local__field_write": [
   "reject:stmt.assign:field_write.lift.borrow",
@@ -17547,12 +17547,12 @@
  "list_i__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [lit(9)]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [lit(9)]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "list_i__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_values: [0] coerce(lit(0) -> "
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_values: [0] coerce(lit(0) -> in"
  ],
  "list_i__gen__local_last__field_write": [
   "reject:stmt.assign:field_write.lift.borrow",
@@ -17577,12 +17577,12 @@
  "list_i__gen__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] coerce(lit(0"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] coerce(lit(0)"
  ],
  "list_i__gen__obj_field__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] pr"
+  ""
  ],
  "list_i__gen__obj_field__field_write": [
   "ok",
@@ -17615,7 +17615,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] method_call(*%x, push_back, [coerce(lit(9) -> int32)]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "list_i__gen__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -17645,12 +17645,12 @@
   ""
  ],
  "list_i__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [%pv]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "list_i__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -17682,12 +17682,12 @@
  "list_i__gen__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] method_call(%x, ->push_back, [lit(9)]) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw]) yie"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] method_call(%x, ->push_back, [lit(9)]) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw]) yiel"
  ],
  "list_i__gen__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) ["
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [lit(9)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7]"
  ],
  "list_i__gen__subscript__field_write": [
   "ok",
@@ -18817,12 +18817,12 @@
  "list_r__async__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
  ],
  "list_r__async__borrow_method__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], ["
+  ""
  ],
  "list_r__async__borrow_method__field_write": [
   "ok",
@@ -18852,12 +18852,12 @@
  "list_r__async__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
+  "[1] %x = %G [2] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "list_r__async__global_name__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] prin"
+  ""
  ],
  "list_r__async__global_name__field_write": [
   "ok",
@@ -18887,12 +18887,12 @@
  "list_r__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
  ],
  "list_r__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] pri"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print"
  ],
  "list_r__async__local__field_write": [
   "reject:stmt.assign:field_write.lift.borrow",
@@ -18917,12 +18917,12 @@
  "list_r__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])])"
  ],
  "list_r__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
  ],
  "list_r__async__local_last__field_write": [
   "reject:stmt.assign:field_write.lift.borrow",
@@ -18947,12 +18947,12 @@
  "list_r__async__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
  ],
  "list_r__async__obj_field__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], [*%s1]) [r"
+  ""
  ],
  "list_r__async__obj_field__field_write": [
   "ok",
@@ -18985,7 +18985,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] method_call(*%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])])"
  ],
  "list_r__async__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -19015,12 +19015,12 @@
   ""
  ],
  "list_r__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [3] print(call(len [tpy::__len__], [%pv]) [raw])"
  ],
  "list_r__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -20002,12 +20002,12 @@
  "list_r__gen__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) y"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yi"
  ],
  "list_r__gen__borrow_method__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], ["
+  ""
  ],
  "list_r__gen__borrow_method__field_write": [
   "ok",
@@ -20037,12 +20037,12 @@
  "list_r__gen__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[1] %x = %G [2] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "list_r__gen__global_name__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] prin"
+  ""
  ],
  "list_r__gen__global_name__field_write": [
   "ok",
@@ -20072,12 +20072,12 @@
  "list_r__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "list_r__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] pri"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print"
  ],
  "list_r__gen__local__field_write": [
   "reject:stmt.assign:field_write.lift.borrow",
@@ -20102,12 +20102,12 @@
  "list_r__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "list_r__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_v"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_val"
  ],
  "list_r__gen__local_last__field_write": [
   "reject:stmt.assign:field_write.lift.borrow",
@@ -20132,12 +20132,12 @@
  "list_r__gen__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] c"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] co"
  ],
  "list_r__gen__obj_field__decl_reassigned": [
-  "ok",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [6] print(call(len [tpy::__len__], [*%s1]) [r"
+  ""
  ],
  "list_r__gen__obj_field__field_write": [
   "ok",
@@ -20170,7 +20170,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] method_call(*%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "list_r__gen__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -20200,12 +20200,12 @@
   ""
  ],
  "list_r__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] method_call(%x, ->push_back, [ctor(R, [coerce(lit(9) -> int32)])]) [3] print(call(len [tpy::__len__], [%pv]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "list_r__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -21207,12 +21207,12 @@
  "rec__async__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] %x->x = binop(%x->x, +, lit(1)) [4] print(method_call(*%b, v_m, []).x [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] %x->x = binop(%x->x, +, lit(1)) [4] print(method_call(*%b, v_m, []).x [raw])"
  ],
  "rec__async__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(method_call(*%b, v_m, []).x [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(method_call(*%b, v_m, []).x [raw])"
  ],
  "rec__async__borrow_method__field_write": [
   "ok",
@@ -21242,12 +21242,12 @@
  "rec__async__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] %x->x = binop(%x->x, +, lit(1)) [3] print(%G->x [raw])"
+  "[1] %x = %G [2] %x->x = binop(%x->x, +, lit(1)) [3] print(%G->x [raw])"
  ],
  "rec__async__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] %x->x = binop(%x->x, +, lit(1)) [5] print(*%s1.x [raw]) [6] print(%G->x [raw])"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] %x->x = binop(%x->x, +, lit(1)) [5] print(*%s1.x [raw]) [6] print(%G->x [raw])"
  ],
  "rec__async__global_name__field_write": [
   "ok",
@@ -21277,12 +21277,12 @@
  "rec__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%s0.x [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%s0.x [raw])"
  ],
  "rec__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%s0.x [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%s0.x [raw])"
  ],
  "rec__async__local__field_write": [
   "ok",
@@ -21307,12 +21307,12 @@
  "rec__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] %x->x = binop(%x->x, +, lit(1))"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] %x->x = binop(%x->x, +, lit(1))"
  ],
  "rec__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw])"
  ],
  "rec__async__local_last__field_write": [
   "ok",
@@ -21337,12 +21337,12 @@
  "rec__async__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%b._v [storage].x [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%b._v [storage].x [raw])"
  ],
  "rec__async__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%b._v [storage].x [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%b._v [storage].x [raw])"
  ],
  "rec__async__obj_field__field_write": [
   "ok",
@@ -21375,7 +21375,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] *%x.x = binop(*%x.x, +, lit(1))"
  ],
  "rec__async__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -21405,14 +21405,14 @@
   "[1] frame_slot %t <- tuple(call(mk, []), lit(1)) [2] *%t[0] [borrow].x = binop(*%t[0] [borrow].x, +, lit(1))"
  ],
  "rec__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] %x->x = binop(%x->x, +, lit(1)) [3] print(%pv.x [raw])"
  ],
  "rec__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] %x->x = binop(%x->x, +, lit(1)) [5] print(*%s1.x [raw]) [6] print(%pv.x [raw])"
  ],
  "rec__async__param__field_write": [
   "ok",
@@ -21442,12 +21442,12 @@
  "rec__async__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%xs[coerce(lit(0) -> int32)] [borrow].x [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%xs[coerce(lit(0) -> int32)] [borrow].x [raw])"
  ],
  "rec__async__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%xs[coerce(lit(0) -> in"
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%xs[coerce(lit(0) -> int3"
  ],
  "rec__async__subscript__field_write": [
   "ok",
@@ -22677,12 +22677,12 @@
  "rec__gen__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] %x->x = binop(%x->x, +, lit(1)) [4] print(method_call(*%b, v_m, []).x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] %x->x = binop(%x->x, +, lit(1)) [4] print(method_call(*%b, v_m, []).x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(method_call(*%b, v_m, []).x [raw]) yi"
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(method_call(*%b, v_m, []).x [raw]) yiel"
  ],
  "rec__gen__borrow_method__field_write": [
   "ok",
@@ -22712,12 +22712,12 @@
  "rec__gen__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] %x->x = binop(%x->x, +, lit(1)) [3] print(%G->x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[1] %x = %G [2] %x->x = binop(%x->x, +, lit(1)) [3] print(%G->x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] %x->x = binop(%x->x, +, lit(1)) [5] print(*%s1.x [raw]) [6] print(%G->x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] %x->x = binop(%x->x, +, lit(1)) [5] print(*%s1.x [raw]) [6] print(%G->x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__global_name__field_write": [
   "ok",
@@ -22747,12 +22747,12 @@
  "rec__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%s0.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%s0.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%s0.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%s0.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__local__field_write": [
   "ok",
@@ -22777,12 +22777,12 @@
  "rec__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] %x->x = binop(%x->x, +, lit(1)) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] %x->x = binop(%x->x, +, lit(1)) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__local_last__field_write": [
   "ok",
@@ -22807,12 +22807,12 @@
  "rec__gen__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%b._v [storage].x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%b._v [storage].x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%b._v [storage].x [raw]) yield_values: [0] co"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%b._v [storage].x [raw]) yield_values: [0] coer"
  ],
  "rec__gen__obj_field__field_write": [
   "ok",
@@ -22845,7 +22845,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] *%x.x = binop(*%x.x, +, lit(1)) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -22875,14 +22875,14 @@
   ""
  ],
  "rec__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] %x->x = binop(%x->x, +, lit(1)) [3] print(%pv.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] %x->x = binop(%x->x, +, lit(1)) [5] print(*%s1.x [raw]) [6] print(%pv.x [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "rec__gen__param__field_write": [
   "ok",
@@ -22912,12 +22912,12 @@
  "rec__gen__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%xs[coerce(lit(0) -> int32)] [borrow].x [raw]) yield_values: [0] coerce(lit(0) -> i"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] %x->x = binop(%x->x, +, lit(1)) [4] print(*%xs[coerce(lit(0) -> int32)] [borrow].x [raw]) yield_values: [0] coerce(lit(0) -> in"
  ],
  "rec__gen__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%xs[coerce(lit(0) -> in"
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] %x->x = binop(%x->x, +, lit(1)) [6] print(*%s1.x [raw]) [7] print(*%xs[coerce(lit(0) -> int3"
  ],
  "rec__gen__subscript__field_write": [
   "ok",
@@ -24177,32 +24177,32 @@
  "ru_wrap__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] print(lit(1) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] print(lit(1) [raw])"
  ],
  "ru_wrap__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] print(lit(1) [raw]) [6] print(lit(1) [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] print(lit(1) [raw]) [6] print(lit(1) [raw])"
  ],
  "ru_wrap__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0"
  ],
  "ru_wrap__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] print(lit(1) [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] print(lit(1) [raw])"
  ],
  "ru_wrap__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] print(lit(1) [raw])"
  ],
  "ru_wrap__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] print(lit(1) [raw]) [5] print(lit(1) [raw])"
  ],
  "ru_wrap__async__param__return_borrow": [
   "reject:res.return_type",
@@ -24215,9 +24215,9 @@
   "%x: Json = %s0 print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__ctor__closure_capture__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__ctor__local__decl_alias": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24225,9 +24225,9 @@
   ""
  ],
  "ru_wrap__ctor__local__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) print(lit(1) [raw])"
  ],
  "ru_wrap__ctor__local_last__decl_alias": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24235,9 +24235,9 @@
   ""
  ],
  "ru_wrap__ctor__local_last__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw])"
  ],
  "ru_wrap__ctor__param__decl_alias": [
   "ok",
@@ -24245,9 +24245,9 @@
   "%x: Json = %pv print(lit(1) [raw])"
  ],
  "ru_wrap__ctor__param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %pv ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) print(lit(1) [raw])"
  ],
  "ru_wrap__fn__closure_capture__decl_alias": [
   "ok",
@@ -24255,9 +24255,9 @@
   "%x: Json = %s0 print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__fn__closure_capture__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__fn__local__decl_alias": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24265,9 +24265,9 @@
   ""
  ],
  "ru_wrap__fn__local__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) print(lit(1) [raw])"
  ],
  "ru_wrap__fn__local_last__decl_alias": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24275,9 +24275,9 @@
   ""
  ],
  "ru_wrap__fn__local_last__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw])"
  ],
  "ru_wrap__fn__param__decl_alias": [
   "ok",
@@ -24285,9 +24285,9 @@
   "%x: Json = %pv print(lit(1) [raw])"
  ],
  "ru_wrap__fn__param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %pv ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) print(lit(1) [raw])"
  ],
  "ru_wrap__fn__param__return_borrow": [
   "ok",
@@ -24297,32 +24297,32 @@
  "ru_wrap__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] print(lit(1) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] print(lit(1) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "ru_wrap__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] print(lit(1) [raw]) [6] print(lit(1) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] print(lit(1) [raw]) [6] print(lit(1) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "ru_wrap__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "ru_wrap__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] print(lit(1) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] print(lit(1) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "ru_wrap__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] print(lit(1) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "ru_wrap__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] print(lit(1) [raw]) [5] print(lit(1) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "ru_wrap__gen__param__yield_borrow": [
   "reject:stmt.yield:return.lift.borrow",
@@ -24335,9 +24335,9 @@
   "%x: Json = %s0 print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__meth__closure_capture__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__meth__local__decl_alias": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24345,9 +24345,9 @@
   ""
  ],
  "ru_wrap__meth__local__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) print(lit(1) [raw])"
  ],
  "ru_wrap__meth__local_last__decl_alias": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24355,9 +24355,9 @@
   ""
  ],
  "ru_wrap__meth__local_last__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw])"
  ],
  "ru_wrap__meth__param__decl_alias": [
   "ok",
@@ -24365,9 +24365,9 @@
   "%x: Json = %pv print(lit(1) [raw])"
  ],
  "ru_wrap__meth__param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %pv ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) print(lit(1) [raw])"
  ],
  "ru_wrap__meth__param__return_borrow": [
   "ok",
@@ -24380,9 +24380,9 @@
   ""
  ],
  "ru_wrap__nested__local__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) print(lit(1) [raw]) call(nested_inner, [])"
  ],
  "ru_wrap__nested__local_last__decl_alias": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24390,9 +24390,9 @@
   ""
  ],
  "ru_wrap__nested__local_last__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Json = %s0 ptr_rebind[ptr_addr] %x = %s1 print(lit(1) [raw]) call(nested_inner, [])"
  ],
  "ru_wrap__nested__param__decl_alias": [
   "reject:stmt.nested_def:nesteddef.param_type",
@@ -24412,12 +24412,12 @@
  "set_i__async__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw])"
  ],
  "set_i__async__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) "
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7"
  ],
  "set_i__async__borrow_method__field_write": [
   "ok",
@@ -24447,12 +24447,12 @@
  "set_i__async__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
+  "[1] %x = %G [2] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "set_i__async__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tp"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], [*%G]) [raw"
  ],
  "set_i__async__global_name__field_write": [
   "ok",
@@ -24482,12 +24482,12 @@
  "set_i__async__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->insert, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->insert, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw])"
  ],
  "set_i__async__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [t"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy"
  ],
  "set_i__async__local__field_write": [
   "ok",
@@ -24512,12 +24512,12 @@
  "set_i__async__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->insert, [lit(9)])"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->insert, [lit(9)])"
  ],
  "set_i__async__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw])"
  ],
  "set_i__async__local_last__field_write": [
   "ok",
@@ -24542,12 +24542,12 @@
  "set_i__async__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw])"
  ],
  "set_i__async__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(c"
  ],
  "set_i__async__obj_field__field_write": [
   "ok",
@@ -24580,7 +24580,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] method_call(*%x, insert, [coerce(lit(9) -> int32)])"
  ],
  "set_i__async__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -24610,14 +24610,14 @@
   ""
  ],
  "set_i__async__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [%pv]) [raw])"
  ],
  "set_i__async__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy:"
  ],
  "set_i__async__param__field_write": [
   "ok",
@@ -24647,12 +24647,12 @@
  "set_i__async__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] method_call(%x, ->insert, [lit(9)]) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw])"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] method_call(%x, ->insert, [lit(9)]) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw])"
  ],
  "set_i__async__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*"
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s"
  ],
  "set_i__async__subscript__field_write": [
   "ok",
@@ -25757,12 +25757,12 @@
  "set_i__gen__borrow_method__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](method_call(*%b, v_m, [])) [3] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yield_values: ["
+  "[2] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [3] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [method_call(*%b, v_m, [])]) [raw]) yield_values: [0"
  ],
  "set_i__gen__borrow_method__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](method_call(*%b, v_m, [])) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) "
+  "[3] ptr_rebind[ptr_addr] %x = method_call(*%b, v_m, []) [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7"
  ],
  "set_i__gen__borrow_method__field_write": [
   "ok",
@@ -25792,12 +25792,12 @@
  "set_i__gen__global_name__decl_alias": [
   "ok",
   "",
-  "[1] %x = form_convert[borrow](*%G) [2] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[1] %x = %G [2] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [*%G]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "set_i__gen__global_name__decl_reassigned": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%G) [3] %x = form_convert[borrow](*%s1) [4] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tp"
+  "[2] %x = %G [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy::__len__], [*%G]) [raw"
  ],
  "set_i__gen__global_name__field_write": [
   "ok",
@@ -25827,12 +25827,12 @@
  "set_i__gen__local__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->insert, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->insert, [lit(9)]) [4] print(call(len [tpy::__len__], [*%s0]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "set_i__gen__local__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [t"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(call(len [tpy"
  ],
  "set_i__gen__local__field_write": [
   "ok",
@@ -25857,12 +25857,12 @@
  "set_i__gen__local_last__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%s0) [3] method_call(%x, ->insert, [lit(9)]) yield_values: [0] coerce(lit(0) -> int32)"
+  "[2] ptr_rebind[ptr_addr] %x = *%s0 [3] method_call(%x, ->insert, [lit(9)]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "set_i__gen__local_last__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%s0) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_values: [0] coe"
+  "[3] ptr_rebind[ptr_addr] %x = *%s0 [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) yield_values: [0] coerc"
  ],
  "set_i__gen__local_last__field_write": [
   "ok",
@@ -25887,12 +25887,12 @@
  "set_i__gen__obj_field__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%b._v [storage]) [3] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] coerce(lit(0) -"
+  "[2] ptr_rebind[ptr_addr] %x = *%b._v [storage] [3] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [4] print(call(len [tpy::__len__], [*%b._v [storage]]) [raw]) yield_values: [0] coerce(lit(0) ->"
  ],
  "set_i__gen__obj_field__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%b._v [storage]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print"
+  "[3] ptr_rebind[ptr_addr] %x = *%b._v [storage] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s1]) [raw]) [7] print(c"
  ],
  "set_i__gen__obj_field__field_write": [
   "ok",
@@ -25925,7 +25925,7 @@
   "[1] frame_slot %x <- call(mk, []) [2] method_call(*%x, insert, [coerce(lit(9) -> int32)]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "set_i__gen__own_call__decl_reassigned": [
-  "reject:res.alias_bind",
+  "reject:stmt.var_decl:reseat.borrow_source",
   "",
   ""
  ],
@@ -25955,14 +25955,14 @@
   ""
  ],
  "set_i__gen__param__decl_alias": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[1] ptr_rebind[ptr_addr] %x = %pv [2] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [3] print(call(len [tpy::__len__], [%pv]) [raw]) yield_values: [0] coerce(lit(0) -> int32)"
  ],
  "set_i__gen__param__decl_reassigned": [
-  "reject:res.alias_bind",
+  "ok",
   "",
-  ""
+  "[2] ptr_rebind[ptr_addr] %x = %pv [3] ptr_rebind[ptr_addr] %x = *%s1 [4] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [5] print(call(len [tpy::__len__], [*%s1]) [raw]) [6] print(call(len [tpy:"
  ],
  "set_i__gen__param__field_write": [
   "ok",
@@ -25992,12 +25992,12 @@
  "set_i__gen__subscript__decl_alias": [
   "ok",
   "",
-  "[2] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [3] method_call(%x, ->insert, [lit(9)]) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw]) yield_"
+  "[2] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [3] method_call(%x, ->insert, [lit(9)]) [4] print(call(len [tpy::__len__], [*%xs[coerce(lit(0) -> int32)] [borrow]]) [raw]) yield_v"
  ],
  "set_i__gen__subscript__decl_reassigned": [
   "ok",
   "",
-  "[3] %x = form_convert[borrow](*%xs[coerce(lit(0) -> int32)] [borrow]) [4] %x = form_convert[borrow](*%s1) [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*"
+  "[3] ptr_rebind[ptr_addr] %x = *%xs[coerce(lit(0) -> int32)] [borrow] [4] ptr_rebind[ptr_addr] %x = *%s1 [5] method_call(%x, ->insert, [coerce(lit(9) -> int32)]) [6] print(call(len [tpy::__len__], [*%s"
  ],
  "set_i__gen__subscript__field_write": [
   "ok",

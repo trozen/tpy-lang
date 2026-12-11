@@ -20,7 +20,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_select::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        y = &((*x));
+        y = x;
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(2));
         __state = S_JOIN_0;
@@ -63,7 +63,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_comp::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<int32_t>{1});
-        ys = &((*xs));
+        ys = xs;
         __state = S_RESUME_0;
         return 0;
     }
@@ -140,7 +140,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_list_temps::__next__
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<int32_t>{1});
-        ys = &((*xs));
+        ys = xs;
         __state = S_RESUME_0;
         return 0;
     }
@@ -219,7 +219,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_walrus_select::__nex
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        y = &((*x));
+        y = x;
         __state = S_RESUME_0;
         return 0;
     }
@@ -249,7 +249,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_walrus_comp::__next_
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<int32_t>{1});
-        ys = &((*xs));
+        ys = xs;
         __state = S_RESUME_0;
         return 0;
     }
@@ -286,7 +286,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_walrus_varargs::__ne
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        y = &((*x));
+        y = x;
         __state = S_RESUME_0;
         return 0;
     }

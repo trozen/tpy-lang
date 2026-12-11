@@ -3,6 +3,8 @@ decl: 4
 hoisted_decl: 5
 return: 6
 field_read: 99
+frame_decl: 0
+frame_decl: 7
 reversed_global: 2
 reversed_global: 1
 reversed_self: 8
@@ -28,4 +30,8 @@ kept_arg
 operand
 mixed
 chain
+frame_warn: 0
+frame_method_warn: 0
+frame_arg: 1
+frame_arg: 3
 hoisted

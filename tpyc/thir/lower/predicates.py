@@ -7282,14 +7282,6 @@ def _address_field_source_ok(e: TpyExpr, declared: dict[str, TpyType],
             or _chained_field_receiver_ok(e, declared, analyzer, pointers,
                                           stored_fields_only=True))
 
-def _alias_field_source_ok(init: TpyExpr, declared: dict[str, TpyType],
-                           analyzer, pointers: 'AbstractSet[str]') -> bool:
-    """An address-keeping field source whose field is any reference type --
-    record or container alike -- so an alias local binds
-    `a = &(recv.field);`."""
-    return (_address_field_source_ok(init, declared, analyzer, pointers)
-            and record_like(analyzer.get_expr_type(init), analyzer))
-
 def _is_borrow_ptr_local(e: TpyExpr, declared: dict[str, TpyType],
                          pointers: set[str]) -> bool:
     """`e` is a bare borrow `T*` local that lifts to a storage `optional<T>` at a
@@ -9086,13 +9078,6 @@ def _call_lends_held_storage(init: TpyExpr, analyzer) -> bool:
     elif not isinstance(init, TpyCall):
         return False
     return expr_lends_storage(analyzer, init)
-
-
-def _alias_call_source_ok(init: TpyExpr, analyzer) -> bool:
-    """`_call_lends_held_storage` for a frame alias slot, which takes its
-    const from the call's result access: the receiver's where the result
-    follows it, else the declared type's (`result_access_follows_receiver`)."""
-    return _call_lends_held_storage(init, analyzer)
 
 
 def _call_storage_optional_return(call: 'TpyCall | TpyMethodCall',

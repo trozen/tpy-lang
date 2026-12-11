@@ -18,6 +18,10 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
+struct __gen_gen_thru;
+
+// def gen_thru(h: H) -> Iterator[int32]:
+__gen_gen_thru gen_thru(::H& h);
 // def write_ptr_local() -> None:
 void write_ptr_local();
 // def write_ptr_field(m: M) -> None:
@@ -28,6 +32,31 @@ void write_nested(::Outer& o, ::V s);
 void walk();
 // def main() -> None:
 void main();
+
+// def gen_thru(h: H) -> Iterator[int32]:
+struct __gen_gen_thru : public ::tpy::next_iter_mixin<__gen_gen_thru, int32_t> {
+    ::tpy::frame_state __state;
+    ::H& h;
+    ::H* r = nullptr;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_DONE = 3,
+    };
+
+    __gen_gen_thru(::H& h)
+        : __state(S_INITIAL),
+          h(h) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_gen_thru& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_thru&) {
+        return os << "<generator gen_thru>";
+    }
+};
 
 void __tpy_init();
 } // namespace tpyapp::main

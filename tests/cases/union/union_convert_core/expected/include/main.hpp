@@ -4,6 +4,7 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "tpystd/coro.hpp"
 #include "fixtures.hpp"
 #include "part_elements.hpp"
 #include "part_nomove.hpp"

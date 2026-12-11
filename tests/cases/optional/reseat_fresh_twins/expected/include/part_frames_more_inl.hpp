@@ -20,7 +20,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_concat::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<int32_t>{1});
-        ys = &((*xs));
+        ys = xs;
         __state = S_RESUME_0;
         return 0;
     }
@@ -90,7 +90,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_sub::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        y = &((*x));
+        y = x;
         __state = S_RESUME_0;
         return 0;
     }
@@ -100,33 +100,6 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_sub::__next__() {
             x->n = ::tpy::add_check<int32_t>(x->n, 10);
         }
         std::cout << "gen sub" << " " << ::tpyapp::fixtures::show(x) << " " << ::tpyapp::fixtures::show(y) << "\n" << ::tpy::check_signals;
-        __state = S_DONE;
-        return ::tpy::make_unexpected(::tpy::StopIteration{});
-    }
-    case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
-    }
-    __builtin_unreachable();
-}
-
-// def g_const(h: readonly[A]) -> Iterator[int32]:
-//     # a readonly parameter's alias, then a fresh object into the const field
-//     x: A | None = h
-//     yield 0                                                                   # -> S_RESUME_0
-//     x = A(5)  # tpyc: ok
-//     # read in place: passing x to a mutable parameter fails the C++ build
-//     # (BUGS.md#frame-const-field-fresh-rebind-mutable-arg-gpp)
-//     print("gen const", x.n if x is not None else -1, h.n)
-inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_const::__next__() {
-    while (true) switch (__state) {
-    case S_INITIAL: {  // entry
-        __state = S_DONE;  // until a yield sets where to resume
-        x = &(h);
-        __state = S_RESUME_0;
-        return 0;
-    }
-    case S_RESUME_0: {  // after: yield 0
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(5));
-        std::cout << "gen const" << " " << (((x != nullptr)) ? (x->n) : (-1)) << " " << h.n << "\n" << ::tpy::check_signals;
         __state = S_DONE;
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -186,7 +159,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_union::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         v = &*(__ptr_slot_f0 = ::tpystd::json::loads("[1]"));
-        w = &((*v));
+        w = v;
         __state = S_RESUME_0;
         return 0;
     }
@@ -410,7 +383,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_if_varargs::__next__
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        y = &((*x));
+        y = x;
         __state = S_RESUME_0;
         return 0;
     }

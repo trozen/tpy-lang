@@ -1,0 +1,103 @@
+decl gen: 0
+decl gen: 107
+decl gen: 107 12 2 1003
+decl co: 107
+decl co: 107 12 1002 3
+rebind gen: 2
+rebind gen: 21
+rebind gen: 3
+rebind gen: 3
+rebind gen: 21 3 3
+rebind co: 6
+rebind co: 35 6
+list gen: 2
+list gen: 3
+list co: 5 [1, 9] [2, 3, 8]
+ro gen: 4
+ro gen: 5
+ro co: 54
+nested gen: 1
+nested gen: 5
+nested co: 6 6
+ptr ro gen: 3
+ptr ro gen: 4
+ptr ro gen: 14
+ptr ro gen after: 14
+ptr ro co: 14 14
+ptr ro sub gen: 3
+ptr ro sub gen: 4
+ptr ro sub gen: 14
+ptr ro sub gen after: 14
+ptr ro sub co: 14 14
+ptr ro sub sync: 4 4
+ro const gen: 0
+ro const gen: 14
+open K element: 3
+open K element: 3
+open K element: 5
+open K element: 5
+part alias relay: 31 31
+unpack gen: 0
+unpack gen: 36
+unpack co: 36 11 25
+unpack rebind gen: 2
+unpack rebind gen: 105
+unpack rebind gen after: 2 103
+unpack rebind co: 203 3 203
+unpack ro gen: [3, 205]
+unpack own gen: 11
+unpack own gen: 112
+unpack own co: 12
+unpack own sync: 14
+unpack lit mixed gen: [1, 5] 5
+unpack repeat gen: [0, 3] 1 3
+self gen: 1
+self gen: 2
+self ro gen: 2
+self ro gen: 12
+self co: 25 25
+walrus gen: 3
+walrus gen: 10
+walrus co: 2
+finally gen: 1
+finally gen: 3
+finally gen: 103
+finally co: 103
+match gen: 2
+match gen: 43
+match gen default: 1
+match gen default: 53
+match co: 44
+sync twin: 13
+finally first gen: 0
+finally first gen: 4
+finally first gen: 104
+finally first co: 104 104
+match first gen: 2
+match first gen: 43
+match first gen default: 1
+match first gen default: 53
+match first co: 54
+auto mut: 0
+auto mut: 12
+auto mut after: 12
+auto mut: drop P
+auto ro: 0
+auto ro: 4
+auto ro: drop P
+order explicit: 7
+order explicit: inner finally
+order explicit: drop P
+order const sub: 8
+order const sub: inner finally
+order const sub: drop P
+own alias gen: 0
+own alias gen: 103
+own alias gen: 103
+own alias co: 104
+own rebind gen: 5
+own rebind gen: 10
+own opt after rebind gen: 0
+own opt after rebind gen: 10
+own mixed alias gen: 0
+own mixed alias gen: 107

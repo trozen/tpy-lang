@@ -99,7 +99,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rebind_live_elem::
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
         std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
-        a = &((*std::get<0>(p)));
+        a = std::get<0>(p);
         __state = S_RESUME_0;
         return a->n;
     }
@@ -143,7 +143,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_literal_elem_alias
         auto __tup_1 = std::tuple<Box, Box>{Box(1), Box(2)};
         std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = &*(__ptr_slot_f1 = std::move(std::get<1>(__tup_1)));
-        saved = &((*std::get<1>(t)));
+        saved = std::get<1>(t);
         __state = S_RESUME_0;
         return saved->n;
     }
@@ -187,7 +187,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_nocopy_elem_alias:
         auto __tup_1 = std::tuple<U, U>{U(1), U(2)};
         std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = &*(__ptr_slot_f1 = std::move(std::get<1>(__tup_1)));
-        saved = &((*std::get<1>(t)));
+        saved = std::get<1>(t);
         __state = S_RESUME_0;
         return saved->x;
     }
@@ -712,7 +712,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_two_step::__next__
         auto __tup_1 = std::tuple<G, int32_t>{G(1), 5};
         std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
-        inner = &((*std::get<0>(t)));
+        inner = std::get<0>(t);
         saved = &(::tpy::__getitem__(inner->xs, 1));
         __state = S_RESUME_0;
         return saved->n;
@@ -971,7 +971,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_chained_holder::__
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
         std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
-        a = &((*std::get<0>(p)));
+        a = std::get<0>(p);
         b = a;
         __state = S_RESUME_0;
         return a->n;
@@ -1020,7 +1020,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_closure_holder::__
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
         std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
-        a = &((*std::get<0>(p)));
+        a = std::get<0>(p);
         // def bump: frame member
         __state = S_RESUME_0;
         return a->n;
@@ -1322,7 +1322,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_del_alias::__next_
         auto __tup_1 = std::tuple<G, int32_t>{G(1), 5};
         std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
-        inner = &((*std::get<0>(t)));
+        inner = std::get<0>(t);
         saved = &(::tpy::__getitem__(inner->xs, 1));
         __state = S_RESUME_0;
         return 0;

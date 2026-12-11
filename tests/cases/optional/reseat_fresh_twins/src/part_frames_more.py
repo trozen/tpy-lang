@@ -2,7 +2,7 @@
 # suspension lands in the frame's own storage, or keeps the head rule its
 # plain twin has.
 from typing import Iterator
-from tpy import int32, readonly
+from tpy import int32
 import json
 from fixtures import A, Dog, hear, make_opt, show
 from frame_fixtures import Calls, make_holder, mk_sub, total
@@ -39,16 +39,6 @@ def g_sub() -> Iterator[int32]:
     if x is not None:
         x.n += 10
     print("gen sub", show(x), show(y))
-
-
-def g_const(h: readonly[A]) -> Iterator[int32]:
-    # a readonly parameter's alias, then a fresh object into the const field
-    x: A | None = h
-    yield 0
-    x = A(5)  # tpyc: ok
-    # read in place: passing x to a mutable parameter fails the C++ build
-    # (BUGS.md#frame-const-field-fresh-rebind-mutable-arg-gpp)
-    print("gen const", x.n if x is not None else -1, h.n)
 
 
 def g_poly() -> Iterator[int32]:
@@ -191,7 +181,6 @@ def main() -> None:
     drain(g_concat([1]))
     drain(g_for_walrus())
     drain(g_sub())
-    drain(g_const(A(2)))
     drain(g_poly())
     drain(g_union())
     drain(g_nested_branch_types(True, True))

@@ -30,7 +30,6 @@ inline constexpr std::string_view __name__ = "part_frames_more";
 struct __gen_g_concat;
 struct __gen_g_for_walrus;
 struct __gen_g_sub;
-struct __gen_g_const;
 struct __gen_g_poly;
 struct __gen_g_union;
 struct __gen_g_nested_branch_types;
@@ -48,8 +47,6 @@ __gen_g_concat g_concat(std::vector<int32_t>& a);
 __gen_g_for_walrus g_for_walrus();
 // def g_sub() -> Iterator[int32]:
 __gen_g_sub g_sub();
-// def g_const(h: readonly[A]) -> Iterator[int32]:
-__gen_g_const g_const(const ::tpyapp::fixtures::A& h);
 // def g_poly() -> Iterator[int32]:
 __gen_g_poly g_poly();
 // def g_union() -> Iterator[int32]:
@@ -150,31 +147,6 @@ struct __gen_g_sub : public ::tpy::next_iter_mixin<__gen_g_sub, int32_t> {
 
     friend std::ostream& operator<<(std::ostream& os, const __gen_g_sub&) {
         return os << "<generator g_sub>";
-    }
-};
-
-// def g_const(h: readonly[A]) -> Iterator[int32]:
-struct __gen_g_const : public ::tpy::next_iter_mixin<__gen_g_const, int32_t> {
-    ::tpy::frame_state __state;
-    const ::tpyapp::fixtures::A& h;
-    const ::tpyapp::fixtures::A* x = nullptr;
-    std::optional<::tpyapp::fixtures::A> __ptr_slot_f0;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_DONE = 2,
-    };
-
-    __gen_g_const(const ::tpyapp::fixtures::A& h)
-        : __state(S_INITIAL),
-          h(h) {}
-
-    std::expected<int32_t, ::tpy::StopIteration> __next__();
-    __gen_g_const& __iter__() { return *this; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __gen_g_const&) {
-        return os << "<generator g_const>";
     }
 };
 

@@ -14,7 +14,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_ro_param::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &((*std::get<1>(p)));
+        a = std::get<1>(p);
         __state = S_RESUME_0;
         return a->x;
     }
@@ -41,7 +41,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_mut_param::__next__() 
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &((*std::get<0>(p)));
+        a = std::get<0>(p);
         __state = S_RESUME_0;
         return a->x;
     }
@@ -73,7 +73,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_nested::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &((*std::get<0>(p)));
+        a = std::get<0>(p);
         // def bump: frame member
         __state = S_RESUME_0;
         return 1;
@@ -104,7 +104,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_frame_local::__next__(
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         t = std::tuple<A*, A*>{&(r0), &(r1)};
-        a = &((*std::get<0>(t)));
+        a = std::get<0>(t);
         __state = S_RESUME_0;
         return 1;
     }
@@ -134,7 +134,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_mixed_borrowed::__next
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         t.emplace(std::tuple<A, A*>{A(1), &(b)});
-        saved = &((*std::get<1>((*t))));
+        saved = std::get<1>((*t));
         __state = S_RESUME_0;
         return saved->x;
     }
@@ -230,7 +230,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_mixed_borrowed_rebound
         auto __tup_1 = std::tuple<A, A*>{A(1), &(b)};
         std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::get<1>(__tup_1);
-        saved = &((*std::get<1>(t)));
+        saved = std::get<1>(t);
         __state = S_RESUME_0;
         return saved->x;
     }
@@ -276,7 +276,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_rebind_before_alias::_
             std::get<0>(t) = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = &*(__ptr_slot_f3 = std::move(std::get<1>(__tup_2)));
         }
-        saved = &((*std::get<1>(t)));
+        saved = std::get<1>(t);
         __state = S_RESUME_0;
         return saved->x;
     }
@@ -312,7 +312,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_alias_after_last_rebin
         auto __tup_2 = std::tuple<A, A>{A(3), A(4)};
         std::get<0>(t) = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = &*(__ptr_slot_f3 = std::move(std::get<1>(__tup_2)));
-        saved = &((*std::get<1>(t)));
+        saved = std::get<1>(t);
         __state = S_RESUME_0;
         return saved->x;
     }
@@ -364,7 +364,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_orelse_alias::__next__
     }
     case S_JOIN_0: {
         if (!((*__for_i_0) < (*__for_stop_0))) {
-            saved = &((*std::get<1>(t)));
+            saved = std::get<1>(t);
             __state = S_RESUME_0;
             return saved->x;
         }
@@ -516,7 +516,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_Walker_walk::__next__(
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &((*std::get<1>(p)));
+        a = std::get<1>(p);
         __state = S_RESUME_0;
         return 1;
     }

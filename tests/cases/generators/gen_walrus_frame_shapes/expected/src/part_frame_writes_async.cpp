@@ -452,7 +452,7 @@ __coro_a_hoisted_select_write a_hoisted_select_write(::tpyapp::part_frame_writes
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::part_frame_writes::A(1));
-        y = &((*x));
+        y = x;
         passes = 0;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
@@ -530,8 +530,8 @@ __coro_a_while_head_temp a_while_head_temp(::tpyapp::part_frame_writes::A& calls
         __state = S_DONE;  // until a yield sets where to resume
         p = &*(__ptr_slot_f0 = ::tpyapp::part_frame_writes::A(1));
         q = &*(__ptr_slot_f1 = ::tpyapp::part_frame_writes::A(2));
-        a = &((*p));
-        b = &((*q));
+        a = p;
+        b = q;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

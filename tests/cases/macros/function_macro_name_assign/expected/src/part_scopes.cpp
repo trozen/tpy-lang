@@ -32,7 +32,7 @@ std::expected<int32_t, Bad> twice(int32_t n) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         r_a = &*(__ptr_slot_f0 = std::vector<int32_t>{1});
-        alias = &((*r_a));
+        alias = r_a;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

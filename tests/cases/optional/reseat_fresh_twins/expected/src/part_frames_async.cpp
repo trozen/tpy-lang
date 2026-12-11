@@ -21,7 +21,7 @@ namespace tpyapp::part_frames_async {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        y = &((*x));
+        y = x;
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(2));
         __state = S_JOIN_0;
@@ -75,7 +75,7 @@ __coro_a_select a_select(bool c) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<int32_t>{1});
-        ys = &((*xs));
+        ys = xs;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -248,7 +248,7 @@ __coro_a_copy a_copy(::tpyapp::fixtures::P& p) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<int32_t>{1});
-        ys = &((*xs));
+        ys = xs;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -358,7 +358,7 @@ __coro_a_walrus_hoisted a_walrus_hoisted() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        y = &((*x));
+        y = x;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -399,7 +399,7 @@ __coro_a_walrus_select a_walrus_select(bool c) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<int32_t>{1});
-        ys = &((*xs));
+        ys = xs;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -447,7 +447,7 @@ __coro_a_walrus_comp a_walrus_comp() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        y = &((*x));
+        y = x;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

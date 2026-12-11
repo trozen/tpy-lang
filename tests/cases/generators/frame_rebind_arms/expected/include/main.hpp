@@ -13,7 +13,6 @@ namespace tpyapp::main {
 struct P;
 struct Ctx;
 struct LentCtx;
-struct RoCtx;
 template<typename T> struct GCtx;
 struct Res;
 struct Cl;
@@ -42,9 +41,6 @@ struct __gen_with_lent_gen;
 struct __coro_with_lent_co;
 struct __gen_with_lent_param_gen;
 struct __coro_with_lent_param_co;
-struct __gen_with_readonly_gen;
-struct __coro_with_readonly_co;
-struct __gen_with_readonly_leaf_gen;
 struct __gen_with_generic_gen;
 struct __gen_with_generic_rvalue_gen;
 struct __coro_with_generic_co;
@@ -101,12 +97,6 @@ __coro_with_lent_co with_lent_co(LentCtx& c);
 __gen_with_lent_param_gen with_lent_param_gen(LentCtx& c, P& o);
 // async def with_lent_param_co(c: LentCtx, o: P) -> int32:
 __coro_with_lent_param_co with_lent_param_co(LentCtx& c, P& o);
-// def with_readonly_gen(c: RoCtx) -> Iterator[int32]:
-__gen_with_readonly_gen with_readonly_gen(RoCtx& c);
-// async def with_readonly_co(c: RoCtx) -> int32:
-__coro_with_readonly_co with_readonly_co(RoCtx& c);
-// def with_readonly_leaf_gen() -> Iterator[int32]:
-__gen_with_readonly_leaf_gen with_readonly_leaf_gen();
 // def with_generic_gen(c: GCtx[P], o: P) -> Iterator[int32]:
 __gen_with_generic_gen with_generic_gen(GCtx<P>& c, P& o);
 // def with_generic_rvalue_gen(c: GCtx[P]) -> Iterator[int32]:
@@ -183,27 +173,6 @@ struct LentCtx {
 
 inline std::ostream& operator<<(std::ostream& os, const LentCtx& obj) {
     ::tpy::print_object_default(os, LentCtx::__tpy_class_name__, obj);
-    return os;
-}
-
-// class RoCtx:
-struct RoCtx {
-    // p: P
-    P p;
-
-    // def __init__(self) -> None:
-    RoCtx();
-
-    // def __enter__(self) -> readonly[P]:
-    const P& __enter__();
-
-    // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
-    static constexpr std::string_view __tpy_class_name__ = "__main__.RoCtx";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const RoCtx& obj) {
-    ::tpy::print_object_default(os, RoCtx::__tpy_class_name__, obj);
     return os;
 }
 
@@ -616,54 +585,6 @@ struct __coro_with_lent_param_co {
 
     friend std::ostream& operator<<(std::ostream& os, const __coro_with_lent_param_co&) {
         return os << "<coroutine with_lent_param_co>";
-    }
-};
-
-// async def with_readonly_co(c: RoCtx) -> int32:
-struct __coro_with_readonly_co {
-    ::tpy::frame_state __state;
-    bool __cancel_pending;
-    RoCtx& c;
-    ::tpy::frame_slot<P> other;
-    const P* p = nullptr;
-    const P* q = nullptr;
-    RoCtx* __with_ctx_0 = nullptr;
-    std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_JOIN_0 = 2,
-        S_JOIN_1 = 3,
-        S_DONE = 4,
-    };
-
-    __coro_with_readonly_co(RoCtx& c)
-        : __state(S_INITIAL),
-          __cancel_pending(false),
-          c(c) {}
-
-    __coro_with_readonly_co(__coro_with_readonly_co&&) = default;
-    ~__coro_with_readonly_co() {
-        ::tpy::DeferSignals __tpy_defer_signals;
-        ::tpy::GeneratorExit __tpy_ge{};
-        try {
-            switch (__state) {
-            case S_RESUME_0:
-                (*__with_ctx_0).__exit__({}, &__tpy_ge, {});
-                break;
-            default: break;
-            }
-        } catch (...) {
-            ::tpy::tpy_panic("exception in 'finally' cleanup while destroying abandoned coroutine");
-        }
-    }
-
-    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
-    void cancel() { __cancel_pending = true; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __coro_with_readonly_co&) {
-        return os << "<coroutine with_readonly_co>";
     }
 };
 
@@ -1175,78 +1096,6 @@ struct __gen_with_lent_param_gen : public ::tpy::next_iter_mixin<__gen_with_lent
     }
 };
 
-// def with_readonly_gen(c: RoCtx) -> Iterator[int32]:
-struct __gen_with_readonly_gen : public ::tpy::next_iter_mixin<__gen_with_readonly_gen, int32_t> {
-    ::tpy::frame_state __state;
-    RoCtx& c;
-    ::tpy::frame_slot<P> other;
-    const P* p = nullptr;
-    const P* q = nullptr;
-    RoCtx* __with_ctx_0 = nullptr;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_RESUME_1 = 2,
-        S_JOIN_0 = 3,
-        S_JOIN_1 = 4,
-        S_DONE = 5,
-    };
-
-    __gen_with_readonly_gen(RoCtx& c)
-        : __state(S_INITIAL),
-          c(c) {}
-
-    __gen_with_readonly_gen(__gen_with_readonly_gen&&) = default;
-    ~__gen_with_readonly_gen() {
-        ::tpy::DeferSignals __tpy_defer_signals;
-        ::tpy::GeneratorExit __tpy_ge{};
-        try {
-            switch (__state) {
-            case S_RESUME_0:
-            case S_RESUME_1:
-                (*__with_ctx_0).__exit__({}, &__tpy_ge, {});
-                break;
-            default: break;
-            }
-        } catch (...) {
-            ::tpy::tpy_panic("exception in 'finally' cleanup while destroying abandoned generator");
-        }
-    }
-
-    std::expected<int32_t, ::tpy::StopIteration> __next__();
-    __gen_with_readonly_gen& __iter__() { return *this; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __gen_with_readonly_gen&) {
-        return os << "<generator with_readonly_gen>";
-    }
-};
-
-// def with_readonly_leaf_gen() -> Iterator[int32]:
-struct __gen_with_readonly_leaf_gen : public ::tpy::next_iter_mixin<__gen_with_readonly_leaf_gen, int32_t> {
-    ::tpy::frame_state __state;
-    ::tpy::frame_slot<P> other;
-    const P* p = nullptr;
-    const P* q = nullptr;
-    ::tpy::frame_slot<RoCtx> __with_ctx_0;
-
-    enum : int32_t {
-        S_INITIAL = 0,
-        S_RESUME_0 = 1,
-        S_RESUME_1 = 2,
-        S_DONE = 3,
-    };
-
-    __gen_with_readonly_leaf_gen() : __state(S_INITIAL) {}
-
-    std::expected<int32_t, ::tpy::StopIteration> __next__();
-    __gen_with_readonly_leaf_gen& __iter__() { return *this; }
-
-    friend std::ostream& operator<<(std::ostream& os, const __gen_with_readonly_leaf_gen&) {
-        return os << "<generator with_readonly_leaf_gen>";
-    }
-};
-
 // def with_generic_gen(c: GCtx[P], o: P) -> Iterator[int32]:
 struct __gen_with_generic_gen : public ::tpy::next_iter_mixin<__gen_with_generic_gen, int32_t> {
     ::tpy::frame_state __state;
@@ -1518,22 +1367,6 @@ inline P& LentCtx::__enter__() {
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
 inline void LentCtx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
-}
-
-// def __init__(self) -> None:
-//     self.p = P(1)
-inline RoCtx::RoCtx() : p(P(1)) {}
-
-// def __enter__(self) -> readonly[P]:
-//     return self.p
-inline const P& RoCtx::__enter__() {
-    return this->p;
-}
-
-// def __exit__(self, kind, value, tb) -> None:
-//     self.p.n += 10
-inline void RoCtx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
-    this->p.n = ::tpy::add_check<int32_t>(this->p.n, 10);
 }
 
 // def __init__(self, n: int32) -> None:

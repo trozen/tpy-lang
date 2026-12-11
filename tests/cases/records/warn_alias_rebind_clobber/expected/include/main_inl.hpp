@@ -24,7 +24,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_loop_two_site_gen::__n
         __state = S_DONE;  // until a yield sets where to resume
         p = &*(__ptr_slot_f0 = Point(0));
         p = &*(__ptr_slot_f1 = Point(1));
-        held = &((*p));
+        held = p;
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(2));
         __state = S_JOIN_0;
@@ -46,7 +46,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_loop_two_site_gen::__n
             return held->x;
         }
         i = ((*__for_i_0))++;
-        held = &((*p));
+        held = p;
         p = &*(__ptr_slot_f2 = Point((::tpy::add_check<int32_t>(3, i))));
         __state = S_RESUME_0;
         return p->x;
@@ -74,7 +74,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_loop_unpack_site_gen::
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         a = &*(__ptr_slot_f0 = Point(1));
-        keep = &((*a));
+        keep = a;
         __state = S_RESUME_0;
         return a->x;
     }

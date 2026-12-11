@@ -1,5 +1,5 @@
-# Native fields written through a Ptr local, a Ptr field and a nested
-# field, and a native iterable subclass field iterated through a Ptr local.
+# Native fields written and iterated through Ptr locals and fields, and a
+# generator local bound to a stub's reference result.
 __tpy__ = {"includes": ["native_types.hpp"]}
 from typing import Iterable, Iterator
 from tpy import int32, Own, Ptr, NativeIterable, ValueType, take_ptr
@@ -72,6 +72,19 @@ class Holder:
 def hold(k: int32) -> Ptr[Holder]: ...
 
 
+@native
+def thru(p: Ptr[H]) -> H: ...
+
+
+def gen_thru(h: H) -> Iterator[int32]:
+    # a generator local bound to a stub's reference result over a `take_ptr`
+    # of a parameter: the frame keeps the pointer, the write reaches `h`
+    r = thru(take_ptr(h))  # tpyc: ok
+    yield r.n
+    r.n = 8
+    yield h.n
+
+
 def write_ptr_local() -> None:
     p = find(1)
     # a native value-type field through a Ptr local
@@ -107,6 +120,8 @@ def main() -> None:
     write_nested(o, s)
     print("nested", o.inner.t.a)
     walk()
+    for n in gen_thru(find(1)):
+        print("thru gen", n)
 
 
 main()

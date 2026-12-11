@@ -11,14 +11,25 @@ struct Rec;
 struct Child;
 struct H;
 struct Bag;
+struct ItemBag;
 
 extern std::vector<int32_t>* G;
 inline constexpr std::string_view __name__ = "part_warn";
+
+struct __gen_frame_method_warn;
+struct __gen_frame_warn;
+struct __gen_Bag_walk;
 
 // def mk() -> Own[H]:
 H mk();
 // def keep(r: Rec) -> Rec:
 Rec& keep(Rec& r);
+// def make_bag() -> Own[ItemBag]:
+ItemBag make_bag();
+// def frame_method_warn() -> Iterator[int32]:
+__gen_frame_method_warn frame_method_warn();
+// def frame_warn() -> Iterator[int32]:
+__gen_frame_warn frame_warn();
 // def main() -> None:
 void main();
 // def hoisted() -> None:
@@ -114,6 +125,11 @@ struct Bag {
     // def __add__(self, o: Rec) -> Rec:
     const Rec& __add__(const Rec& o) const;
 
+    // def pick(self, o: Rec) -> Rec:
+    Rec& pick(Rec& o);
+
+    __gen_Bag_walk walk();
+
     friend const Rec& operator+(const Bag& lhs, const Rec& o) {
         return lhs.__add__(o);
     }
@@ -123,6 +139,103 @@ struct Bag {
 inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
     ::tpy::print_object_default(os, Bag::__tpy_class_name__, obj);
     return os;
+}
+
+// class ItemBag:
+struct ItemBag {
+    // items: list[Rec]
+    std::vector<Rec> items;
+
+    // def __init__(self) -> None:
+    ItemBag();
+
+    // def __getitem__(self, i: int32) -> Rec:
+    Rec& __getitem__(int32_t i);
+
+    // def __getitem__(self, i: int32) -> Rec:
+    const Rec& __getitem__(int32_t i) const;
+
+    const Rec& operator[](int32_t i) const;
+
+    Rec& operator[](int32_t i);
+    static constexpr std::string_view __tpy_class_name__ = "part_warn.ItemBag";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const ItemBag& obj) {
+    ::tpy::print_object_default(os, ItemBag::__tpy_class_name__, obj);
+    return os;
+}
+
+// def frame_method_warn() -> Iterator[int32]:
+struct __gen_frame_method_warn : public ::tpy::next_iter_mixin<__gen_frame_method_warn, int32_t> {
+    ::tpy::frame_state __state;
+    Rec* x = nullptr;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_DONE = 2,
+    };
+
+    __gen_frame_method_warn() : __state(S_INITIAL) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_frame_method_warn& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_frame_method_warn&) {
+        return os << "<generator frame_method_warn>";
+    }
+};
+
+// def frame_warn() -> Iterator[int32]:
+struct __gen_frame_warn : public ::tpy::next_iter_mixin<__gen_frame_warn, int32_t> {
+    ::tpy::frame_state __state;
+    std::vector<int32_t>* p = nullptr;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_DONE = 2,
+    };
+
+    __gen_frame_warn() : __state(S_INITIAL) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_frame_warn& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_frame_warn&) {
+        return os << "<generator frame_warn>";
+    }
+};
+
+// def walk(self) -> Iterator[int32]:
+struct __gen_Bag_walk : public ::tpy::next_iter_mixin<__gen_Bag_walk, int32_t> {
+    ::tpy::frame_state __state;
+    Bag& __self;
+    Rec* x = nullptr;
+    ::tpy::frame_slot<Rec> __head_arg_0;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_DONE = 3,
+    };
+
+    __gen_Bag_walk(Bag& __self)
+        : __state(S_INITIAL),
+          __self(__self) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_Bag_walk& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Bag_walk&) {
+        return os << "<generator Bag.walk>";
+    }
+};
+
+inline __gen_Bag_walk Bag::walk() {
+    return __gen_Bag_walk(*this);
 }
 
 
@@ -214,6 +327,36 @@ inline const std::vector<int32_t>& H::mixed() const {
 //     return o
 inline const Rec& Bag::__add__(const Rec& o) const {
     return o;
+}
+
+// def pick(self, o: Rec) -> Rec:
+//     return o
+inline Rec& Bag::pick(Rec& o) {
+    return o;
+}
+
+// def __init__(self) -> None:
+//     self.items = [Rec(10)]
+inline ItemBag::ItemBag() : items(std::vector<Rec>{Rec(10)}) {}
+
+// def __getitem__(self, i: int32) -> Rec:
+//     return self.items[i]
+inline Rec& ItemBag::__getitem__(int32_t i) {
+    return ::tpy::__getitem__(this->items, i);
+}
+
+// def __getitem__(self, i: int32) -> Rec:
+//     return self.items[i]
+inline const Rec& ItemBag::__getitem__(int32_t i) const {
+    return ::tpy::__getitem__(this->items, i);
+}
+
+inline const Rec& ItemBag::operator[](int32_t i) const {
+    return __getitem__(i);
+}
+
+inline Rec& ItemBag::operator[](int32_t i) {
+    return __getitem__(i);
 }
 void __tpy_init();
 } // namespace tpyapp::part_warn

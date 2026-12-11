@@ -101,7 +101,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_rebound_outer::__next_
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<int32_t>{1, 2});
-        ys = &((*xs));
+        ys = xs;
         if (c) {
             xs = &*(__ptr_slot_f1 = std::vector<int32_t>{3, 4});
         }

@@ -1034,7 +1034,7 @@ void nonlocal_write(Box& v) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        a = &((*std::get<0>(p)));
+        a = std::get<0>(p);
         a->n = ::tpy::add_check<int32_t>(a->n, 10);
         std::get<1>(p)->n = ::tpy::add_check<int32_t>(std::get<1>(p)->n, 1);
         __state = S_DONE;

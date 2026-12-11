@@ -63,6 +63,7 @@ expression, which a select's slot hoist reads.
 |------|-----|-----|-----|
 | local decl | `std::vector<int32_t>& p = mk().items();` | dangle warning (none when the getter lends a global) | `property_off_temporary` (`part_warn`, `main`) |
 | branch-first decl | `std::vector<int32_t>* v; ... v = &(mk().items());` | dangle warning (none when the getter lends a global) | `property_off_temporary` (`part_warn`, `main`) |
+| generator / `async def` frame local | `v = &(mk().items());` (frame field `std::vector<int32_t>* v`) | dangle warning, as the local decl (none when the getter lends a global) | `property_off_temporary` (`part_warn`, `main`) |
 | field / element read through the read | `Rec& z = mk().ch().rec;` | dangle warning | `property_off_temporary` (`part_warn`) |
 | argument a bodied callee hands back | `Rec& r = keep(mk().ch().rec);` | dangle warning | `property_off_temporary` (`part_warn`) |
 | operand a dunder hands back | `const Rec& y = ((b) + (mk().ch().rec));` | dangle warning | `property_off_temporary` (`part_warn`) |
@@ -78,8 +79,7 @@ expression, which a select's slot hoist reads.
 Positions still refused by a SHAPE gate the bound twin shares, not by a
 lifetime rule: a setitem value (`setitem.container_value_shape`, ...:
 BUGS.md#getter-result-slot-shape-rejects;
-`records/error_property_off_temporary_receiver_setitem`), a generator frame
-slot (`res.alias_bind`; `records/error_property_off_temporary_receiver_frame`), a ternary arm (`ifexpr.getter_arm_const_source`,
+`records/error_property_off_temporary_receiver_setitem`), a ternary arm (`ifexpr.getter_arm_const_source`,
 where the method twin compiles: BUGS.md#getter-source-const-not-tracked), a
 walrus (`expr.walrus`). An aggregate ELEMENT slot is refused by a WIDER rule
 (`container_elem.accessor_lends_storage`, which holds off a NAMED receiver too).

@@ -1,5 +1,7 @@
 # A borrow-returning @property read off a TEMPORARY receiver compiles where it
 # is safe, as its method spelling does; here the getter lends a GLOBAL.
+from typing import Iterator
+
 from tpy import Own, int32
 
 import part_copies
@@ -81,6 +83,14 @@ def field_read() -> None:
     print("field_read:", GREC.sub.n)
 
 
+def frame_decl() -> Iterator[int32]:
+    # generator frame local: the frame's pointer aliases G across the yield
+    v = mk().items  # tpyc: ok
+    yield 0
+    v.append(7)
+    yield len(G)
+
+
 def main() -> None:
     decl()
     hoisted_decl()
@@ -88,6 +98,8 @@ def main() -> None:
     b.append(6)
     print("return:", len(G))
     field_read()
+    for n in frame_decl():
+        print("frame_decl:", n)
     part_loops.main()
     part_copies.main()
     part_global.main()

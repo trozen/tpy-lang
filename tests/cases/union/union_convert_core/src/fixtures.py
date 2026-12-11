@@ -49,6 +49,10 @@ def val(u: Node | Leaf) -> int32:
 type Json = None | bool | int32 | str | list[Json]
 
 
+# Its generic twin: the same wrapper struct, instantiated per argument.
+type MaybeTree[T] = None | T | list[MaybeTree[T]]
+
+
 def mk(n: int32) -> Own[Json]:
     j: Json = [1, 2]
     if isinstance(j, list):

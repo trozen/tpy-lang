@@ -44,14 +44,14 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &(h.a);
-        std::cout << "gen" << " " << (x = &(h.b), x)->n << "\n" << ::tpy::check_signals;
+        std::cout << "gen" << " " << (x = &(h.b))->n << "\n" << ::tpy::check_signals;
         __state = S_RESUME_0;
         return 0;
     }
     case S_RESUME_0: {  // after: yield 0
         x->n = ::tpy::add_check<int32_t>(x->n, 10);
         std::cout << "gen" << " " << h.a.n << " " << h.b.n << "\n" << ::tpy::check_signals;
-        std::cout << "gen" << " " << (x = &(::tpy::__getitem__(h.xs, 1)), x)->n << "\n" << ::tpy::check_signals;
+        std::cout << "gen" << " " << (x = &(::tpy::__getitem__(h.xs, 1)))->n << "\n" << ::tpy::check_signals;
         __state = S_RESUME_1;
         return 0;
     }
@@ -81,7 +81,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     case S_RESUME_4: {  // after: yield t[1]
         y = &(h.a);
         __state = S_RESUME_5;
-        return (y = &(::tpy::__getitem__(h.xs, 0)), y)->n;
+        return (y = &(::tpy::__getitem__(h.xs, 0)))->n;
     }
     case S_RESUME_5: {  // after: yield (y := h.xs[0]).n  # tpyc: ok
         y->n = ::tpy::add_check<int32_t>(y->n, 10);
@@ -196,7 +196,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_with::__next__() {
     }
     case S_JOIN_1: {
         try {
-            q = &((*p));
+            q = p;
             __state = S_RESUME_0;
             return 0;
         } catch (::tpy::BaseException& __exc_0) {
@@ -246,7 +246,7 @@ __gen_gen_with gen_with() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &(h.a);
-        if (((x = &(h.b), x)->n > 0)) {
+        if (((x = &(h.b))->n > 0)) {
             x->n = ::tpy::add_check<int32_t>(x->n, 10);
         }
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -285,7 +285,7 @@ __gen_gen_with gen_with() {
         x->n = ::tpy::add_check<int32_t>(x->n, 10);
         std::cout << "async" << " " << k << " " << ::tpy::__getitem__(h.xs, 1).n << "\n" << ::tpy::check_signals;
         __state = S_DONE;
-        int32_t __tpy_async_ret = (x = &(::tpy::__getitem__(h.xs, 0)), x)->n;
+        int32_t __tpy_async_ret = (x = &(::tpy::__getitem__(h.xs, 0)))->n;
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");

@@ -147,7 +147,7 @@ from ...sema.landings import (Boundary, binding_boundary, boundary_of,
 from ...sema.call_lends import (Retention, call_result_lenders,
                                 expr_lends_storage)
 from ...sema.iter_loans import OWN_SCOPES
-from ...sema.alias_rebind import BindKind
+from ...sema.alias_rebind import BindKind, whole_object_names
 from ...sema.narrowing import any_isinstance_fact
 from ...sema.binding_ownership import site_bind_kind
 from ..param_contract import HandleUse, arg_retention
@@ -192,7 +192,7 @@ from ...codegen_cpp.types import resolve_pending_container, resolve_tuple_pendin
 from ...codegen_cpp import emit_prims
 from ...identity_map import IdentityMap
 from ...liveness import (
-    collect_nested_def_nonlocal_rebinds, stmts_terminate,
+    stmts_terminate,
     try_terminates_ignoring_finally, tuple_literal_leaves,
 )
 from ...value_category import (
@@ -213,12 +213,12 @@ from ..reject import (
     stmt_reject_reason,
 )
 from ..scalar_leaves import record_owner, storage_leaf
-from ..nodes import (FORM_CONVERSIONS, HoistDecl, SeatLifetime, declares_temporaries, THIRCall, THIRStubCallee, THIRStoragePlacement, THIRHoistedBinding,
+from ..nodes import (HoistDecl, SeatLifetime, declares_temporaries, THIRCall, THIRStubCallee, THIRStoragePlacement, THIRHoistedBinding,
     builds_assigned_record,
     THIRCtorCall, THIRBorrowTupleLiteral, Form, OpenTSink, PrintForm,
     PtrSlotKind, SlotFill, SlotLift,
     THIRArgTemp, THIRAssert, THIRAssign, THIRBinOp, THIRBreak,
-    THIRBytesLiteral, THIRCoerce, THIRNoneCheck,
+    THIRBytesLiteral, THIRCoerce,
     THIRContainerLiteral, THIRContinue,
     THIRCloseLocal, THIRStmtSeq, THIRDelVar, THIRDelItem, THIRErrorReturnBind,
     THIRErrorReturnDiscard, THIRExpr, THIRExprStmt, THIRFieldAccess,
@@ -243,7 +243,7 @@ from .predicates import (for_consuming_shape, resolved_loop_elem_type, call_sour
     place_hops,
     _own_storage_tuple_return, _own_wrapper_return, _record_storage_return,
     _value_tuple_return,
-    _alias_call_source_ok, _call_storage_optional_return, OptSlotRow,
+    _call_storage_optional_return, OptSlotRow,
     opt_slot_row,
     receiver_is_const, _expr_is_const_source, _call_arm_variant, copy_call_arg,
     _storage_family_ok, _narrow_alias_name, _fresh_narrow_local,
@@ -263,7 +263,7 @@ from .predicates import (for_consuming_shape, resolved_loop_elem_type, call_sour
     _nested_container_elem_type, record_like, _method_rvalue_record_like,
     _f1_tuple, _mixed_own_btuple_call,
     _renders_own_borrow_tuple, _nested_storage_tuple, _optional_borrow_tuple,
-    _nullable_borrow_tuple_call, _alias_field_source_ok,
+    _nullable_borrow_tuple_call,
     _facts_have_concrete, _field_decl_type,
     _narrowed_opt_container_field, _bound_call_of, _dunder_render,
     _method_member_cpp,
@@ -343,7 +343,7 @@ from .checks import (_dunder_call_receiver_ok, owned_literal_layout,
     BindingSource,
     _declared_call_at_owning_elem, declared_call_elem_copy_ok,
     own_element_copy_member, own_element_payload,
-    _chained_subscript_recv_type, _container_comp_arg,
+    _container_comp_arg,
     _value_opt_scalar_elem_arg, copy_construct_source,
     _print_tuple_record_elem, _borrow_tuple_local_type, _container_lit_elem_ok,
     _assert_narrow_info,
@@ -3446,28 +3446,6 @@ def _decl_rebind_slot(stmt, vtype, rec, scope, loc):
         cpp_type=lc.render_type(vtype), form=Form.BORROW, is_const=is_const,
         owned_storage=borrowed_record(vtype, is_const, lc.analyzer),
         cpp_local_representation=binding, loc=loc)
-
-
-def _root_elem_read_is_pointer(src: THIRExpr, root: str) -> bool:
-    """Whether the lowered place read `src` reads its element of the tuple
-    binding `root` as the bare pointer the tuple holds: down the read's
-    receivers (through a check or conversion wrapping one) to the tuple
-    element read whose receiver is `root` itself."""
-    n: 'THIRExpr | None' = src
-    while n is not None:
-        if (isinstance(n, THIRSubscript) and n.tuple_index is not None
-                and isinstance(n.receiver, THIRName)
-                and n.receiver.name == root):
-            return n.reads_raw_pointer
-        if isinstance(n, (THIRSubscript, THIRFieldAccess)):
-            n = n.receiver
-        elif isinstance(n, (*FORM_CONVERSIONS, THIRNoneCheck)):
-            n = n.value
-        elif isinstance(n, THIRCoerce):
-            n = n.expr
-        else:
-            n = None
-    return False
 
 
 def _opt_slot_rvalue_shape(init: TpyExpr, inner: TpyType, analyzer) -> bool:
@@ -7418,61 +7396,6 @@ def _lower_frame_tuple_unpack(stmt: TpyTupleUnpack,
     return _lower_frame_unpack_stmt(stmt, scope)
 
 
-def _rebound_tuple_alias_reject(stmt: TpyVarDecl, init: TpySubscript,
-                                src: THIRExpr, lc: '_LowerCtx',
-                                declared: dict[str, TpyType]) -> str | None:
-    """The reject message when the alias `stmt` (`a = root[i].f[j]...`)
-    points into a tuple held by value in a frame slot that a rebind can
-    overwrite while the alias is live; None when it does not. The path of
-    subscript and field hops from the root to the element must cross a tuple
-    (the root counts); a first hop that yields a borrowed pointer ends it,
-    since the element then lives outside the slot. Paths through records and
-    containers only are NOT covered, and a rebind of such a root clobbers a
-    multi-hop alias the same way
-    (BUGS.md#nested-list-literal-alias-rebind-clobbers)."""
-    e, hops = place_hops(init)
-    if not isinstance(e, TpyName):
-        return None
-    root = e.name
-    if not lc.binding(root).frame_slot:
-        return None
-    hops.reverse()
-    if (isinstance(hops[0], TpySubscript)
-            and _root_elem_read_is_pointer(src, root)):
-        return None
-    holders = [declared.get(root)] + [lc.analyzer.get_expr_type(h)
-                                      for h in hops[:-1]]
-    bare = [None if t is None
-            else unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
-            for t in holders]
-    if not any(isinstance(t, TupleType) for t in bare):
-        return None
-    # The reassigned-var scan does not see a nested def's `nonlocal` rebind.
-    if (root not in lc.prescan.reassigned
-            and root not in collect_nested_def_nonlocal_rebinds(
-                lc.func.body)):
-        return None
-    if not _rebind_can_follow(lc.func.body, stmt, root):
-        return None
-    return _rebound_tuple_alias_message(stmt, root, lc)
-
-
-def _rebound_tuple_alias_message(stmt: TpyVarDecl, root: str,
-                                 lc: '_LowerCtx') -> str:
-    """The user-facing sentence for the rebound-tuple alias reject: the
-    limitation in the program's own names, and the one rewrite that compiles
-    and keeps CPython's behavior for every path. `copy()` is not named: it
-    compiles only for some paths
-    (BUGS.md#tuple-elem-copy-mixed-or-list-rejects)."""
-    func = lc.func
-    kind = ("an async generator" if func.is_async and func.is_generator
-            else "an async function" if func.is_async else "a generator")
-    return (f"binding '{stmt.name}' to an element inside '{root}' is not "
-            f"yet supported in {kind} when '{root}' can be reassigned while "
-            f"'{stmt.name}' is live; bind '{stmt.name}' after the last "
-            f"reassignment of '{root}'")
-
-
 def _reject_tuple_site_own(stmt: TpyStmt, name: str, analyzer) -> None:
     """Refuse a tuple rebind whose sema verdict is OWN where the tuple is not
     the pointer tuple whose elements take storage of their own: an
@@ -7503,165 +7426,6 @@ def _tuple_site_own_message(name: str,
     return (f"{why}, so the object the rebind of '{name}' creates needs "
             f"storage of its own, which is not yet supported here; bind the "
             f"new value to a name of its own")
-
-
-def _rebind_can_follow(body: list[TpyStmt], at: TpyStmt, name: str) -> bool:
-    """Whether some write of `name` can execute after statement `at`: one
-    later in program order, or one in the BODY of a loop that also encloses
-    `at` (the back edge runs it again after `at`; a loop's `else` runs once,
-    after the body). A nested def that rebinds the name through `nonlocal`
-    counts wherever it sits, since it can be called at any point. True when
-    `at` is not found, the safe answer for the caller's reject."""
-    at_loops: 'tuple[int, ...] | None' = None
-    writes: list[tuple[bool, tuple[int, ...]]] = []
-
-    def walk(stmts: list[TpyStmt], loops: tuple[int, ...]) -> None:
-        nonlocal at_loops
-        for s in stmts:
-            if s is at:
-                at_loops = loops
-            if isinstance(s, TpyNestedDef):
-                if name in collect_nested_def_nonlocal_rebinds([s]):
-                    writes.append((True, loops))
-                continue
-            if name in _written_names(s):
-                writes.append((at_loops is not None, loops))
-            if isinstance(s, (TpyForEach, TpyWhile)):
-                walk(s.body, loops + (id(s),))
-                walk(s.orelse or [], loops)
-                continue
-            if isinstance(s, TpyTry):
-                # `sub_bodies()` lists `finally` before the handlers, but it
-                # runs after all of them.
-                walk(s.try_body, loops)
-                for h in s.handlers:
-                    walk(h.body, loops)
-                walk(s.else_body, loops)
-                walk(s.finally_body, loops)
-                continue
-            for b in s.sub_bodies():
-                walk(b, loops)
-
-    walk(body, ())
-    if at_loops is None:
-        return True
-    return any(after or set(loops) & set(at_loops)
-               for after, loops in writes)
-
-
-def _alias_bind_source(stmt: 'TpyVarDecl | BindingSource', lc: '_LowerCtx',
-                       declared: dict[str, TpyType], pointer_type: TpyType
-                       ) -> 'tuple[THIRExpr, bool] | None':
-    """The source a frame `T*` alias field points at, for every binding
-    form that binds one (a declaration, a walrus): the LIVE source lvalue
-    whose address the field takes, or -- second item True -- a pointer
-    the field copies bare. Admitted sources are the proven-lvalue shapes: a
-    record-element container subscript (the optptr.subscript guards --
-    unproven-Optional / slice / rvalue-container receivers reject, an
-    address into a dying temp would dangle), a record field, the receiver,
-    an existing alias/pointer/frame slot, or a borrow-returning call. None
-    for any other source."""
-    init = stmt.init
-    analyzer = lc.analyzer
-    if (isinstance(init, TpySubscript)
-            and not init.needs_optional_runtime_check
-            and init.slice_function_info is None
-            and not isinstance(init.index, TpySlice)
-            # A container-ELEMENT receiver (`cube[i][j]`) is rooted storage
-            # too, so the address the alias takes stays live across the
-            # suspension exactly as the one-hop receiver's does.
-            and _chained_subscript_recv_type(
-                init.obj, declared, analyzer, lc.names_with("pointer")) is not None):
-        src = _lower_expr(init, lc, declared, subscript_prechecked=True)
-        rebound_msg = _rebound_tuple_alias_reject(stmt, init, src, lc,
-                                                  declared)
-        if rebound_msg is not None:
-            # An element held BY VALUE in a tuple inside a frame slot the
-            # body can rebind after this alias: the rebind writes the new
-            # value into the same slot, so the alias would observe the new
-            # element where CPython's keeps the old object. A pointer
-            # tuple's root is no frame slot; a container root has no
-            # per-site storage (BUGS.md#resumable-alias-identity).
-            note_detail("alias.rebound_tuple_slot_elem")
-            raise ThirUnsupported(
-                "res.alias_bind",
-                message=rebound_msg)
-        if src.reads_raw_pointer:
-            # The element already IS the `T*`: the address-of must
-            # re-address its pointee (`&((*std::get<0>(p)))`), not the
-            # element slot, which would make a `T**`.
-            src = replace(src, deref=True)
-        return src, False
-    if (isinstance(init, TpyName)
-            and lc.frame_local(init.name, FrameLocalClass.ALIAS_PTR)):
-        # An alias-of-an-alias bind (`a = __unpack_0_0;` -- the desugared
-        # tuple-literal unpack's user-name assign): both fields are `T*`,
-        # so the bind is a bare pointer copy of the live alias, no
-        # address-of.
-        return THIRName(name=init.name,
-                        cpp_name=lc.name_cpp(init.name),
-                        result_type=pointer_type,
-                        loc=init.loc), True
-    if (isinstance(init, TpyFieldAccess)
-            and _alias_field_source_ok(init, declared, analyzer,
-                                       lc.names_with("pointer"))):
-        # A reference FIELD source (`a = self.plain`): the alias takes the
-        # field's address (`a = &(__self.plain);`), so it stays LIVE -- a
-        # later write through the field is observed through the alias, as
-        # CPython's name binding does.
-        return _lower_field_source(init, lc, declared), False
-    if isinstance(init, TpyName) and init.name == lc.self_receiver:
-        # The frame already borrows the live receiver; its local alias
-        # takes the address of that same lvalue across suspension.
-        return _lower_expr(init, lc, declared,
-                           use=_ExprUse(pos=SinkPos.ALIAS_BIND)), False
-    if (isinstance(init, TpyName)
-            and (lc.binding(init.name).pointer or lc.binding(init.name).frame_slot)
-            and init.name not in lc.narrow.narrowed):
-        # A POINTER-local or FRAME-SLOT source (`ys = xs` off an owned
-        # container held as `T*` / `frame_slot<T>`): the alias re-addresses
-        # the deref (`ys = &((*xs));`) -- the same live-lvalue contract as
-        # the subscript arm.
-        return _lower_expr(init, lc, declared,
-                           use=_ExprUse(pos=SinkPos.ALIAS_BIND)), False
-    if _alias_call_source_ok(init, analyzer):
-        # A BORROW-returning call (`m = min(a, b, key=f)`, `m = pick(a, b)`):
-        # the result is one of its lent arguments, all existing storage, so
-        # the alias takes that operand's address and stays live across the
-        # suspension exactly as a name or field source does.
-        return _lower_expr(init, lc, declared,
-                           use=_ExprUse(result=_ExprResultUse.BORROW_BIND)), False
-    return None
-
-
-def _lower_alias_bind(stmt: TpyVarDecl, lc: '_LowerCtx',
-                      declared: dict[str, TpyType]) -> THIRStmt:
-    """Pointer-alias frame bind (`a = items[0]` -> `a = &(<lvalue>);`):
-    the address of the LIVE source lvalue (`_alias_bind_source`), the
-    skeleton's `T*` alias-field contract. Other sources keep the reject."""
-    pointee = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
-        declared[stmt.name])))
-    got = _alias_bind_source(stmt, lc, declared, declared[stmt.name])
-    if got is None:
-        note_detail("alias.bind_source")
-        raise ThirUnsupported("res.alias_bind")
-    src, is_pointer = got
-    _witness("res.alias_bind")
-    target = THIRName(name=stmt.name,
-                      cpp_name=lc.name_cpp(stmt.name),
-                      result_type=declared[stmt.name],
-                      loc=stmt.loc)
-    if is_pointer:
-        return THIRAssign(target=target, value=replace(src, loc=stmt.loc),
-                          loc=stmt.loc)
-    # is_const stays False: the `&(...)` render is const-blind (the alias
-    # field's const-ness comes from its declared `const T*` type, which the
-    # skeleton spells) -- the readonly flavor renders identically.
-    return THIRAssign(
-        target=target,
-        value=THIRFormConvert(result_type=pointee, value=src,
-                              form=Form.BORROW, loc=stmt.loc),
-        loc=stmt.loc)
 
 
 def _lower_borrow_tuple_frame_write(stmt: TpyVarDecl, lc: '_LowerCtx',
@@ -9781,9 +9545,25 @@ class FrameWrite:
     fresh: bool
     temps: bool = True
     refuse: 'str | None' = None
+    # The reject reason a refused write reports instead of its own shape's.
+    reason: 'str | None' = None
 
 
 _FRAME_CONVERT = FrameWrite(fresh=False)
+
+
+def aliases_rebound_own_param(init: TpyExpr, func: TpyFunction, an) -> bool:
+    """Whether a binding's value may be, as a whole object
+    (`whole_object_names`), an ownership-transfer parameter of `func` that
+    the body rebinds anywhere (the prescan's order-free `reassigned`, an
+    augmented assignment included)."""
+    scan = an.function_scan_results.get(func)
+    if scan is None:
+        return False
+    ptypes = dict(func.params)
+    return any((s in scan.reassigned or s in scan.aug_assigned)
+               and s in ptypes and func.takes_ownership_of(s, ptypes[s])
+               for s in whole_object_names(init))
 
 
 def frame_write_reassigns(site: object, name: str,
@@ -9804,16 +9584,32 @@ def frame_write_reassigns(site: object, name: str,
 
 def frame_write(site: object, name: str, init: TpyExpr, t: TpyType,
                 frame_class: 'FrameLocalClass | None', an,
-                declares: IdentityMap) -> FrameWrite:
+                declares: IdentityMap, func: TpyFunction) -> FrameWrite:
     """THE decision of how a write of a pointer-family frame local lands,
     read by the frame's slot prescan (which reserves the field a fresh
     write fills) and by the write itself. A reassignment of an Optional or
     rebound pointer local takes storage of its own exactly when its twin
     in a plain function does (sema's bind kind and the fresh source
     shapes); a declaration, and a write of any other frame class, keeps
-    the frame's declaration acceptance."""
-    if (frame_class in (FrameLocalClass.OPT_PTR, FrameLocalClass.REBIND_PTR)
-            and frame_write_reassigns(site, name, declares)):
+    the frame's declaration acceptance -- a plain `T*` alias
+    (`FrameLocalClass.ALIAS_PTR`), which has no storage of its own, always
+    converts its source (`_FRAME_CONVERT`)."""
+    if (frame_class is FrameLocalClass.ALIAS_PTR
+            and aliases_rebound_own_param(init, func, an)):
+        # The rebind would overwrite the object the alias points at, where
+        # CPython's alias keeps the old one. Only the plain `T*` alias: an
+        # Optional binding of the parameter compiles and clobbers as in a
+        # plain body. Temporary, until
+        # BUGS.md#own-param-rebind-clobbers-alias is fixed.
+        return FrameWrite(fresh=False, refuse="alias.own_param_rebound",
+                          reason="res.alias_bind")
+    reassigns = (frame_class in (FrameLocalClass.OPT_PTR,
+                                 FrameLocalClass.REBIND_PTR)
+                 and frame_write_reassigns(site, name, declares))
+    if not reassigns and _bindings.open_t_member_bind(t, init, site, an):
+        # As the plain body's declaration (`borrow_admission`).
+        return FrameWrite(fresh=False, refuse="decl.slot_type")
+    if reassigns:
         if (site_bind_kind(an.ctx, site) is BindKind.RVALUE
                 and fresh_source_shape_ok(init, t, an, frame_roots_ok=True)):
             return FrameWrite(fresh=True)
@@ -10130,10 +9926,10 @@ def _lower_pointer_write(stmt: 'TpyVarDecl | BindingSource',
     if lc.resumable_leaf_mode:
         verdict = frame_write(_write_site(stmt), stmt.name, stmt.init, t,
                               lc.binding(stmt.name).frame_class,
-                              lc.analyzer, lc.frame.declares)
+                              lc.analyzer, lc.frame.declares, lc.func)
         if verdict.refuse is not None:
             note_detail(verdict.refuse)
-            raise ThirUnsupported(stmt_reject_reason(stmt))
+            raise ThirUnsupported(verdict.reason or stmt_reject_reason(stmt))
         if verdict.fresh:
             return _fresh_pointer_write(stmt, vtype, None, lc, declared,
                                         loc, temps=verdict.temps)

@@ -42,6 +42,15 @@ null_none -1
 wrapper_reseat 0
 wrapper_reseat 4
 wrapper_reseat 2
+wrapper_param gen 0
+wrapper_param gen 1
+wrapper_param gen len 3
+wrapper_param co len 4
+wrapper_sync 34
+wrapper_generic gen 0
+wrapper_generic gen 1
+wrapper_generic gen 1
+wrapper_generic sync 11
 shadow_std 11
 shadow_free 12
 shadow_local 103

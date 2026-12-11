@@ -493,7 +493,7 @@ __gen_gen_own_rebind gen_own_rebind() {
         auto __tup_1 = ::tpyapp::main::mk_whole(1);
         a = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         k = std::get<1>(__tup_1);
-        keep = &((*a));
+        keep = a;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

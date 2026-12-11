@@ -1,7 +1,7 @@
 # Async twins of part_frames_more: each write after an await lands in the
 # frame's own storage, or keeps the head rule its plain twin has.
 import asyncio
-from tpy import int32, readonly
+from tpy import int32
 import json
 from fixtures import A, Dog, hear, make_opt, show
 from frame_fixtures import Calls, make_holder, mk_sub, total
@@ -38,15 +38,6 @@ async def a_sub() -> None:
     if x is not None:
         x.n += 10
     print("async sub", show(x), show(y))
-
-
-async def a_const(h: readonly[A]) -> None:
-    # a readonly parameter's alias, then a fresh object into the const field
-    x: A | None = h
-    await asyncio.sleep(0)
-    x = A(5)  # tpyc: ok
-    # read in place (BUGS.md#frame-const-field-fresh-rebind-mutable-arg-gpp)
-    print("async const", x.n if x is not None else -1, h.n)
 
 
 async def a_poly() -> None:
@@ -184,7 +175,6 @@ async def run_all() -> None:
     await a_concat([1])
     await a_for_walrus()
     await a_sub()
-    await a_const(A(2))
     await a_poly()
     await a_union()
     await a_nested_branch_types(True, True)

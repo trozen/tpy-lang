@@ -58,14 +58,6 @@ with_lent_param gen: 11 103 103 11
 with_lent_param: 1
 with_lent_param co: 11 104 104 11
 with_lent_param: 104
-with_readonly: 0
-with_readonly gen: 11 107 11
-with_readonly: 1
-with_readonly co: 11 108 11
-with_readonly: 108
-with_readonly_leaf: 0
-with_readonly_leaf gen: 11 107
-with_readonly_leaf: 1
 with_generic: 0
 with_generic gen: 11 103 103 11
 with_generic: 1

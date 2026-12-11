@@ -3,7 +3,7 @@ fixtures::show@20:0: uncovered (unsupported parameter type), summary: opaque (un
 fixtures::bump@26:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 fixtures::peek@31:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 fixtures::val@42:0: covered (storage: no_proof_required), summary: known
-fixtures::mk@52:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+fixtures::mk@56:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 fixtures::Holder.set@15:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 fixtures::Node.__init__@6:4: covered (storage: no_proof_required), summary: known
 fixtures::Holder.__init__@11:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
@@ -94,5 +94,10 @@ part_sinks::Dup.__copy__@13:4: uncovered (custom record special member)
 part_sinks::Dup.__init__@10:4: uncovered (custom record special member), summary: opaque (custom record special member)
 part_sinks::Bag.__init__@36:4: covered (storage: no_proof_required), summary: known
 part_wrap::__tpy_init: uncovered (module initialization)
-part_wrap::seq@8:0: uncovered (unsupported hoisted value)
-part_wrap::main@26:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_wrap::seq@9:0: uncovered (unsupported hoisted value)
+part_wrap::param_gen@28:0: uncovered (unsupported parameter type)
+part_wrap::param_co@38:0: uncovered (async body)
+part_wrap::sync_reseat@47:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_wrap::generic_gen@69:0: uncovered (unsupported hoisted value)
+part_wrap::generic_sync@82:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_wrap::main@94:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

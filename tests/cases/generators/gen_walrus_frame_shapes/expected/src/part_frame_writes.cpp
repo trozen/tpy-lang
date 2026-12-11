@@ -324,7 +324,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_while_head_temp::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         x = &*(__ptr_slot_f0 = A(1));
-        y = &((*x));
+        y = x;
         passes = 0;
         __state = S_RESUME_0;
         return 0;
@@ -397,8 +397,8 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_nested_walrus::__next__() {
         __state = S_DONE;  // until a yield sets where to resume
         p = &*(__ptr_slot_f0 = A(1));
         q = &*(__ptr_slot_f1 = A(2));
-        a = &((*p));
-        b = &((*q));
+        a = p;
+        b = q;
         __state = S_RESUME_0;
         return 0;
     }

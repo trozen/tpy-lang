@@ -24,12 +24,6 @@ __gen_g_sub g_sub() {
 }
 
 
-// def g_const(h: readonly[A]) -> Iterator[int32]:
-__gen_g_const g_const(const ::tpyapp::fixtures::A& h) {
-    return __gen_g_const(h);
-}
-
-
 // def g_poly() -> Iterator[int32]:
 __gen_g_poly g_poly() {
     return __gen_g_poly();
@@ -93,7 +87,6 @@ __gen_g_rebind_while g_rebind_while() {
 //     drain(g_concat([1]))
 //     drain(g_for_walrus())
 //     drain(g_sub())
-//     drain(g_const(A(2)))
 //     drain(g_poly())
 //     drain(g_union())
 //     drain(g_nested_branch_types(True, True))
@@ -115,36 +108,33 @@ void main() {
     ::tpyapp::part_frames_more::drain(__tmp_3);
     auto __tmp_4 = ::tpyapp::part_frames_more::g_sub();
     ::tpyapp::part_frames_more::drain(__tmp_4);
-    ::tpyapp::fixtures::A __tmp_5 = ::tpyapp::fixtures::A(2);
-    auto __tmp_6 = ::tpyapp::part_frames_more::g_const(__tmp_5);
+    auto __tmp_5 = ::tpyapp::part_frames_more::g_poly();
+    ::tpyapp::part_frames_more::drain(__tmp_5);
+    auto __tmp_6 = ::tpyapp::part_frames_more::g_union();
     ::tpyapp::part_frames_more::drain(__tmp_6);
-    auto __tmp_7 = ::tpyapp::part_frames_more::g_poly();
+    auto __tmp_7 = ::tpyapp::part_frames_more::g_nested_branch_types(true, true);
     ::tpyapp::part_frames_more::drain(__tmp_7);
-    auto __tmp_8 = ::tpyapp::part_frames_more::g_union();
+    auto __tmp_8 = ::tpyapp::part_frames_more::g_nested_branch_types(false, true);
     ::tpyapp::part_frames_more::drain(__tmp_8);
-    auto __tmp_9 = ::tpyapp::part_frames_more::g_nested_branch_types(true, true);
+    auto __tmp_9 = ::tpyapp::part_frames_more::g_nested_branch_walrus(true, true);
     ::tpyapp::part_frames_more::drain(__tmp_9);
-    auto __tmp_10 = ::tpyapp::part_frames_more::g_nested_branch_types(false, true);
+    auto __tmp_10 = ::tpyapp::part_frames_more::g_nested_branch_walrus(false, true);
     ::tpyapp::part_frames_more::drain(__tmp_10);
-    auto __tmp_11 = ::tpyapp::part_frames_more::g_nested_branch_walrus(true, true);
+    auto __tmp_11 = ::tpyapp::part_frames_more::g_join(true);
     ::tpyapp::part_frames_more::drain(__tmp_11);
-    auto __tmp_12 = ::tpyapp::part_frames_more::g_nested_branch_walrus(false, true);
+    auto __tmp_12 = ::tpyapp::part_frames_more::g_join(false);
     ::tpyapp::part_frames_more::drain(__tmp_12);
-    auto __tmp_13 = ::tpyapp::part_frames_more::g_join(true);
-    ::tpyapp::part_frames_more::drain(__tmp_13);
-    auto __tmp_14 = ::tpyapp::part_frames_more::g_join(false);
+    ::tpyapp::frame_fixtures::Calls __tmp_13 = ::tpyapp::frame_fixtures::Calls();
+    auto __tmp_14 = ::tpyapp::part_frames_more::g_while_hear(__tmp_13);
     ::tpyapp::part_frames_more::drain(__tmp_14);
-    ::tpyapp::frame_fixtures::Calls __tmp_15 = ::tpyapp::frame_fixtures::Calls();
-    auto __tmp_16 = ::tpyapp::part_frames_more::g_while_hear(__tmp_15);
+    auto __tmp_15 = ::tpyapp::part_frames_more::g_if_varargs();
+    ::tpyapp::part_frames_more::drain(__tmp_15);
+    auto __tmp_16 = ::tpyapp::part_frames_more::g_scalar_while();
     ::tpyapp::part_frames_more::drain(__tmp_16);
-    auto __tmp_17 = ::tpyapp::part_frames_more::g_if_varargs();
+    auto __tmp_17 = ::tpyapp::part_frames_more::g_first_while();
     ::tpyapp::part_frames_more::drain(__tmp_17);
-    auto __tmp_18 = ::tpyapp::part_frames_more::g_scalar_while();
+    auto __tmp_18 = ::tpyapp::part_frames_more::g_rebind_while();
     ::tpyapp::part_frames_more::drain(__tmp_18);
-    auto __tmp_19 = ::tpyapp::part_frames_more::g_first_while();
-    ::tpyapp::part_frames_more::drain(__tmp_19);
-    auto __tmp_20 = ::tpyapp::part_frames_more::g_rebind_while();
-    ::tpyapp::part_frames_more::drain(__tmp_20);
 }
 
 // import json

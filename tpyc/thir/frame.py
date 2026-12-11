@@ -1132,8 +1132,10 @@ class THIRResumableFrame:
     # lift's declarations included; an empty set for a reassignment.
     declares: IdentityMap
     try_finally_fields: 'tuple[THIRFrameHolder, ...]'
-    # Const borrow edges between frame bindings (root -> targets).
-    const_source_edges: 'dict[str, list[str]]'
+    # Lifetime borrow edges: binding -> the storage roots holding what it
+    # borrows, so the binding's field is declared after (destroyed before)
+    # them.
+    borrow_source_edges: 'dict[str, set[str]]'
     const_bindings: frozenset[str]
     # `(name, owner_record | None)` of every same-module resumable unit this
     # frame embeds by value: an inline await's sub-future, an `async with` /

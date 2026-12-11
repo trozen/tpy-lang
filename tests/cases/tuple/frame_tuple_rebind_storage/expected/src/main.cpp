@@ -170,7 +170,7 @@ __gen_gen_rebind_live_elem gen_rebind_live_elem(Box& v, bool c) {
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
         std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
-        a = &((*std::get<0>(p)));
+        a = std::get<0>(p);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -223,7 +223,7 @@ __gen_gen_literal_elem_alias gen_literal_elem_alias(bool c) {
         auto __tup_1 = std::tuple<Box, Box*>{Box(1), &(b)};
         std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::get<1>(__tup_1);
-        saved = &((*std::get<0>(t)));
+        saved = std::get<0>(t);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -1028,7 +1028,7 @@ __gen_gen_generic_value_holder gen_generic_value_holder(bool c) {
         auto __tup_1 = std::tuple<G, int32_t>{G(1), 5};
         std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
-        inner = &((*std::get<0>(t)));
+        inner = std::get<0>(t);
         saved = &(::tpy::__getitem__(inner->xs, 1));
         co.emplace(::tpyapp::main::bump_later((*saved)));
         if (c) {

@@ -4,6 +4,9 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "tpystd/coro.hpp"
+#include "tpystd/asyncio.hpp"
+#include "tpystd/asyncio/_executor/_executor.hpp"
 #include "fixtures.hpp"
 
 namespace tpyapp::part_wrap {
@@ -12,12 +15,54 @@ using ::tpyapp::fixtures::mk;
 
 inline constexpr std::string_view __name__ = "part_wrap";
 
+using ::tpyapp::fixtures::Json;
+
 struct __gen_seq;
+struct __gen_param_gen;
+struct __coro_param_co;
+struct __gen_generic_gen;
 
 // def seq() -> Iterator[int32]:
 __gen_seq seq();
+// def param_gen(p: Json) -> Iterator[int32]:
+__gen_param_gen param_gen(::tpyapp::fixtures::Json& p);
+// async def param_co(p: Json) -> int32:
+__coro_param_co param_co(::tpyapp::fixtures::Json& p);
+// def sync_reseat(p: Json) -> int32:
+int32_t sync_reseat(::tpyapp::fixtures::Json& p);
+// def generic_gen() -> Iterator[int32]:
+__gen_generic_gen generic_gen();
+// def generic_sync(c: bool) -> int32:
+int32_t generic_sync(bool c);
 // def main() -> None:
 void main();
+
+// async def param_co(p: Json) -> int32:
+struct __coro_param_co {
+    ::tpy::frame_state __state;
+    bool __cancel_pending;
+    ::tpyapp::fixtures::Json& p;
+    ::tpyapp::fixtures::Json* x = nullptr;
+    std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_DONE = 2,
+    };
+
+    __coro_param_co(::tpyapp::fixtures::Json& p)
+        : __state(S_INITIAL),
+          __cancel_pending(false),
+          p(p) {}
+
+    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
+    void cancel() { __cancel_pending = true; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __coro_param_co&) {
+        return os << "<coroutine param_co>";
+    }
+};
 
 // def seq() -> Iterator[int32]:
 struct __gen_seq : public ::tpy::next_iter_mixin<__gen_seq, int32_t> {
@@ -43,6 +88,58 @@ struct __gen_seq : public ::tpy::next_iter_mixin<__gen_seq, int32_t> {
 
     friend std::ostream& operator<<(std::ostream& os, const __gen_seq&) {
         return os << "<generator seq>";
+    }
+};
+
+// def param_gen(p: Json) -> Iterator[int32]:
+struct __gen_param_gen : public ::tpy::next_iter_mixin<__gen_param_gen, int32_t> {
+    ::tpy::frame_state __state;
+    ::tpyapp::fixtures::Json& p;
+    ::tpy::frame_slot<::tpyapp::fixtures::Json> s0;
+    ::tpyapp::fixtures::Json* x = nullptr;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_DONE = 3,
+    };
+
+    __gen_param_gen(::tpyapp::fixtures::Json& p)
+        : __state(S_INITIAL),
+          p(p) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_param_gen& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_param_gen&) {
+        return os << "<generator param_gen>";
+    }
+};
+
+// def generic_gen() -> Iterator[int32]:
+struct __gen_generic_gen : public ::tpy::next_iter_mixin<__gen_generic_gen, int32_t> {
+    ::tpy::frame_state __state;
+    ::tpy::frame_slot<::tpyapp::fixtures::MaybeTree<int32_t>> s0;
+    ::tpy::frame_slot<::tpyapp::fixtures::MaybeTree<int32_t>> s1;
+    ::tpyapp::fixtures::MaybeTree<int32_t>* x = nullptr;
+    ::tpy::frame_slot<std::vector<::tpyapp::fixtures::MaybeTree<int32_t>>> xs;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_RESUME_2 = 3,
+        S_DONE = 4,
+    };
+
+    __gen_generic_gen() : __state(S_INITIAL) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_generic_gen& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_generic_gen&) {
+        return os << "<generator generic_gen>";
     }
 };
 

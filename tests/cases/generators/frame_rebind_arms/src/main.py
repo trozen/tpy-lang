@@ -1,14 +1,9 @@
-# A rebound reference local of a generator / async frame (a `T*` over storage
-# of its own per binding site) at the yield ternary, print, walrus, unpack and
-# with-as arms (an unpack that is the sole rebind included, an `__enter__` that
-# owns, lends, lends readonly or is generic, a rebind to a parameter, a with
-# target over a local bound earlier); a loop variable at the same arms rides
-# the same frame-storage check, and a rebound with / unpack target reads as a
-# compare operand.
+# A rebound frame reference local (a `T*` over per-site storage) at the yield
+# ternary, print, walrus, unpack and with-as arms, and a loop variable at them.
 import asyncio
 from typing import Iterator
 
-from tpy import Own, int32, readonly
+from tpy import Own, int32
 
 
 class P:
@@ -285,60 +280,6 @@ async def with_lent_param_co(c: LentCtx, o: P) -> int32:
     return p.n
 
 
-class RoCtx:
-    p: P
-
-    def __init__(self) -> None:
-        self.p = P(1)
-
-    def __enter__(self) -> readonly[P]:
-        return self.p
-
-    def __exit__(self, kind, value, tb) -> None:
-        self.p.n += 10
-
-
-# with-as over an `__enter__` that lends a readonly object, rebound to an
-# existing one: a const pointer the rebind re-points; writes to the objects
-# themselves show through both names
-def with_readonly_gen(c: RoCtx) -> Iterator[int32]:
-    other = P(7)
-    with c as p:
-        q = p
-        yield 0
-        p = other  # tpyc: ok
-        other.n += 100
-        c.p.n += 10
-        print("with_readonly gen:", q.n, p.n, c.p.n)
-        yield 1
-
-
-async def with_readonly_co(c: RoCtx) -> int32:
-    other = P(8)
-    with c as p:
-        q = p
-        await asyncio.sleep(0)
-        p = other  # tpyc: ok
-        other.n += 100
-        c.p.n += 10
-        print("with_readonly co:", q.n, p.n, c.p.n)
-    return p.n
-
-
-# with-as over a readonly `__enter__` in a with body that does not suspend:
-# the const pointer re-points at an existing object, the alias keeps the
-# manager's, so it sees the write `__exit__` makes to it
-def with_readonly_leaf_gen() -> Iterator[int32]:
-    other = P(7)
-    yield 0
-    with RoCtx() as p:
-        q = p
-        p = other  # tpyc: ok
-        other.n += 100
-    print("with_readonly_leaf gen:", q.n, p.n)
-    yield 1
-
-
 class GCtx[T]:
     v: T
 
@@ -550,12 +491,6 @@ def main() -> None:
         print("with_lent_param:", x)
     r = asyncio.run(with_lent_param_co(LentCtx(), P(4)))
     print("with_lent_param:", r)
-    for x in with_readonly_gen(RoCtx()):
-        print("with_readonly:", x)
-    r = asyncio.run(with_readonly_co(RoCtx()))
-    print("with_readonly:", r)
-    for x in with_readonly_leaf_gen():
-        print("with_readonly_leaf:", x)
     for x in with_generic_gen(GCtx(P(1)), P(3)):
         print("with_generic:", x)
     for x in with_generic_rvalue_gen(GCtx(P(1))):

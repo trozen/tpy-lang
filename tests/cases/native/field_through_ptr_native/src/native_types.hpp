@@ -24,3 +24,4 @@ inline Item g_item{7};
 struct Holder { ItemBag bag; };
 inline Holder g_holder;
 inline Holder* hold(int32_t) { g_holder.bag.items = {&g_item}; return &g_holder; }
+inline H& thru(H* p) { return *p; }

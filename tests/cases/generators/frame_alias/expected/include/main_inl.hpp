@@ -191,7 +191,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_frame_order::__nex
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<std::string>{"one", "two"});
-        ys = &((*xs));
+        ys = xs;
         if (c) {
             xs = &*(__ptr_slot_f1 = std::vector<std::string>{"three", "four", "five"});
         }

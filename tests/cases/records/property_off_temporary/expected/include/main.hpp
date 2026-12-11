@@ -20,6 +20,8 @@ extern Rec* GREC;
 extern std::vector<int32_t>* SLOT;
 inline constexpr std::string_view __name__ = "__main__";
 
+struct __gen_frame_decl;
+
 // def mk() -> Own[H]:
 H mk();
 // def borrow() -> list[int32]:
@@ -30,6 +32,8 @@ void decl();
 void hoisted_decl();
 // def field_read() -> None:
 void field_read();
+// def frame_decl() -> Iterator[int32]:
+__gen_frame_decl frame_decl();
 // def main() -> None:
 void main();
 
@@ -94,6 +98,28 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
     ::tpy::print_object_default(os, H::__tpy_class_name__, obj);
     return os;
 }
+
+// def frame_decl() -> Iterator[int32]:
+struct __gen_frame_decl : public ::tpy::next_iter_mixin<__gen_frame_decl, int32_t> {
+    ::tpy::frame_state __state;
+    std::vector<int32_t>* v = nullptr;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_DONE = 3,
+    };
+
+    __gen_frame_decl() : __state(S_INITIAL) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_frame_decl& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_frame_decl&) {
+        return os << "<generator frame_decl>";
+    }
+};
 
 
 // def __init__(self, n: int32) -> None:

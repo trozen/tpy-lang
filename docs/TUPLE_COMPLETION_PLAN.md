@@ -239,7 +239,9 @@ per shape; the mixed tuple global (D2) waits on that entry.
     r = A(8)`) does. The reject follows the path (a tuple reached through a
     list or another tuple counts) and only fires when a rebind can run after
     the alias; a rebind in a branch exclusive with the alias but later in
-    program order still rejects.
+    program order still rejects. (Retired 2026-12-10: those shapes had
+    already compiled since the root became a pointer tuple; the frame alias
+    now takes the pointer local's one write and the reject is gone.)
   - Found while fixing the frame items, loud, queued elsewhere:
     `BUGS.md#frame-two-hop-tuple-alias-ice` (U7 loud tail) and
     `BUGS.md#tuple-param-rebind-from-readonly-tuple` (a U2 row).
@@ -381,7 +383,8 @@ per shape; the mixed tuple global (D2) waits on that entry.
     with `copy()` is documented, not suggested: it does not compile yet off
     a mixed slot, a nested tuple or a tuple reached through a container or
     a field (`BUGS.md#tuple-elem-copy-mixed-or-list-rejects`). Done in
-    the `tuple-u4` squash (2026-10-01).
+    the `tuple-u4` squash (2026-10-01); the reject itself was retired
+    2026-12-10.
 
 - [ ] **U5 -- tuples through the two runtime helpers** (user-approved
   2026-10-07, replacing the "one elementwise form question" design, whose

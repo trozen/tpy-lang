@@ -48,7 +48,7 @@ inline std::expected<::tpy::val_or_ref<::tpy::ByteArray>, ::tpy::StopIteration> 
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         buf = &*(__ptr_slot_f0 = ::tpy::ByteArray(::tpy::bytes_literal("g", 1)));
-        held = &((*buf));
+        held = buf;
         ::tpy::bytearray_iadd((*buf), ::tpy::bytes_literal("1", 1));
         __state = S_RESUME_0;
         return (*held);
@@ -84,7 +84,7 @@ inline std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_record_rebou
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         r = &*(__ptr_slot_f0 = Counter(::tpy::BigInt(1)));
-        rl = &((*r));
+        rl = r;
         if (again) {
             r = &*(__ptr_slot_f1 = Counter(::tpy::BigInt(10)));
         }

@@ -20,7 +20,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         r_g = &*(__ptr_slot_f0 = std::vector<int32_t>{1});
-        alias = &((*r_g));
+        alias = r_g;
         __state = S_RESUME_0;
         return 1;
     }

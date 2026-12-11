@@ -12367,24 +12367,25 @@ def _lower_frame_walrus(e: 'TpyNamedExpr', vtu: TpyType, lc: '_LowerCtx',
             result_type=vtu, name=e.target, cpp_name=cpp_name,
             value=value, emplace_cpp=lc.render_type(vtu), loc=loc)
     if (lc.frame_local(e.target, FrameLocalClass.OPT_PTR,
-                       FrameLocalClass.REBIND_PTR)
+                       FrameLocalClass.REBIND_PTR, FrameLocalClass.ALIAS_PTR)
             and lc.binding(e.target).construct
             is not BindingConstruct.OPEN_RESULT):
         from .statements import frame_write
         verdict = frame_write(e, e.target, e.value,
                               declared.get(e.target, lc.binding(e.target).type),
                               lc.binding(e.target).frame_class, analyzer,
-                              lc.frame.declares)
+                              lc.frame.declares, lc.func)
         if verdict.refuse is not None:
             note_detail(verdict.refuse)
-            raise ThirUnsupported("expr.walrus")
-        if verdict.fresh or (
-                lc.frame_local(e.target, FrameLocalClass.REBIND_PTR)
-                and is_rvalue_source(analyzer, e.value)):
-            # The pointer local's one write, read back out: a write filling
-            # storage of its own, and every rvalue write of a rebound
-            # reference local, the frame arm the one write replaces. Any
-            # other walrus keeps the frame's own arms below.
+            raise ThirUnsupported(verdict.reason or "expr.walrus")
+        if (verdict.fresh
+                or lc.frame_local(e.target, FrameLocalClass.ALIAS_PTR)
+                or (lc.frame_local(e.target, FrameLocalClass.REBIND_PTR)
+                    and is_rvalue_source(analyzer, e.value))):
+            # The pointer local's one write, read back out: every write of
+            # a plain `T*` alias, a write filling storage of its own, and
+            # every rvalue write of a rebound reference local. Any other
+            # walrus keeps the frame's own arms below.
             node = _walrus_existing_binding(e, vtu, lc, declared, loc)
             assert node is not None
             return node
@@ -12410,22 +12411,6 @@ def _lower_frame_walrus(e: 'TpyNamedExpr', vtu: TpyType, lc: '_LowerCtx',
         _witness("expr.walrus_frame_opt_ptr")
         return THIRWalrus(result_type=vtu, name=e.target, cpp_name=cpp_name,
                           value=value, loc=loc)
-    if lc.frame_local(e.target, FrameLocalClass.ALIAS_PTR):
-        # Bare `T*` alias field: bound as the frame declaration binds it
-        # (`_alias_bind_source`), read back through the deref tail
-        # (`(row = &(rows[i]), *row)`; a pointer source assigns bare).
-        from .statements import _alias_bind_source
-        got = _alias_bind_source(BindingSource(e.target, e.value), lc,
-                                 declared, vtu)
-        if got is None:
-            note_detail("walrus.frame_alias_src")
-            raise ThirUnsupported("expr.walrus")
-        value, is_pointer = got
-        declared[e.target] = vtu
-        _witness("expr.walrus_frame_alias")
-        return THIRWalrus(result_type=vtu, name=e.target, cpp_name=cpp_name,
-                          value=value, tail="deref", addr_of=not is_pointer,
-                          loc=loc)
     if lc.frame_local(e.target, FrameLocalClass.BORROW_TUPLE):
         # Borrow-form tuple field (`std::tuple<..., T*> bt;`): the bare assign
         # with the name tail. Only a BORROWING call source is admitted -- its

@@ -2566,8 +2566,6 @@ THIR_FACES: frozenset[str] = frozenset({
     "res.frame_tuple_literal",      # value-tuple literal at a bare frame field
     "res.frame_own_tuple_literal",  # literal at a fully-owned frame slot
     "res.frame_mixed_tuple_literal",  # literal at a MIXED-own frame slot
-    "res.alias_bind",               # pointer-alias frame bind (= &(<lvalue>)
-                                    # or the bare alias-of-alias pointer copy)
     "res.nested_def_member",        # frame nested def -> the marker-line stmt
     "res.nested_def_body",          # frame nested def MEMBER body lowered
     "res.loop_ptr_bind",            # pointer-form loop var admitted (T* reads)
@@ -2764,7 +2762,6 @@ THIR_FACES: frozenset[str] = frozenset({
     "expr.walrus_frame_slot",       # owning slot: `xs.emplace(v)`
     "expr.walrus_frame_opt_ptr",    # `T*` Optional field: `(m = v)`, with
                                     # the optional_to_ptr lift on a field src
-    "expr.walrus_frame_alias",      # `T*` alias field: `(row = &(v), *row)`
     "expr.walrus_frame_btuple",     # borrow tuple field: `(bt = v, bt)`
     "expr.walrus_frame_field",      # plain field: `(n = v)`
     "expr.walrus_frame_opt_trait",  # generic `T | None` field: `(m = v)`,

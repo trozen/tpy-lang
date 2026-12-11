@@ -123,7 +123,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
         std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::get<1>(__tup_1);
-        if (((a = &((*std::get<1>(t))), *a).n > 0)) {
+        if (((a = std::get<1>(t), *a).n > 0)) {
             __state = S_RESUME_1;
             return 1;
         } else {

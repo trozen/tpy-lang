@@ -5,4 +5,85 @@
 
 namespace tpyapp::part_wrap {
 
+// # a wrapper PARAMETER source: the frame local aliases the caller's value
+// def param_gen(p: Json) -> Iterator[int32]:
+//     s0 = mk(2)
+//     x = s0
+//     yield 0                                 # -> S_RESUME_0
+//     x = p  # tpyc: ok
+//     if isinstance(x, list):
+//         x.append(7)
+//     yield 1                                 # -> S_RESUME_1
+inline std::expected<int32_t, ::tpy::StopIteration> __gen_param_gen::__next__() {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        s0.emplace(::tpyapp::fixtures::mk(2));
+        x = &((*s0));
+        __state = S_RESUME_0;
+        return 0;
+    }
+    case S_RESUME_0: {  // after: yield 0
+        x = &(p);
+        if (std::holds_alternative<std::vector<::tpyapp::fixtures::Json>>((*x).value)) {
+            auto& __x = std::get<std::vector<::tpyapp::fixtures::Json>>((*x).value);
+            __x.push_back(7);
+        }
+        __state = S_RESUME_1;
+        return 1;
+    }
+    case S_RESUME_1: {  // after: yield 1
+        __state = S_DONE;
+        return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    __builtin_unreachable();
+}
+
+// # a GENERIC wrapper local re-pointed at another existing wrapper: the frame
+// # and the plain local alike take its address (only None is refused there);
+// # the read goes through the pointer, since `isinstance` on a generic alias
+// # is decided statically (BUGS.md#isinstance-generic-recursive-alias-false)
+// def generic_gen() -> Iterator[int32]:
+//     s0: MaybeTree[int32] = 1
+//     s1: MaybeTree[int32] = 2
+//     x = s0
+//     yield 0                                                        # -> S_RESUME_0
+//     x = s1  # tpyc: ok
+//     xs: list[MaybeTree[int32]] = []
+//     # the list owns its elements: the borrowed alias is copied in
+//     xs.append(x)  # tpyc: warning(/copies MaybeTree/)
+//     yield len(xs)                                                  # -> S_RESUME_1
+//     yield 1 if x == s1 else 0  # the rebind took effect            # -> S_RESUME_2
+inline std::expected<int32_t, ::tpy::StopIteration> __gen_generic_gen::__next__() {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        s0.emplace(1);
+        s1.emplace(2);
+        x = &((*s0));
+        __state = S_RESUME_0;
+        return 0;
+    }
+    case S_RESUME_0: {  // after: yield 0
+        x = &((*s1));
+        xs.emplace(std::vector<::tpyapp::fixtures::MaybeTree<int32_t>>{});
+        (*xs).push_back((*x));
+        __state = S_RESUME_1;
+        return ::tpy::__len__((*xs));
+    }
+    case S_RESUME_1: {  // after: yield len(xs)
+        __state = S_RESUME_2;
+        return ((((*x) == (*s1))) ? (1) : (0));
+    }
+    case S_RESUME_2: {  // after: yield 1 if x == s1 else 0  # the rebind took effect
+        __state = S_DONE;
+        return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    __builtin_unreachable();
+}
+
 } // namespace tpyapp::part_wrap

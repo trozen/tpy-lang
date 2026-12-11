@@ -452,15 +452,24 @@ def _to_pointer(expr: THIRExpr, s: Source, st: TpyType,
     may not point into is held for a call's parameter (its `lifetime`,
     `FULL_EXPRESSION`) and refused elsewhere; a parameter spells its own
     lift and address."""
+    # A recursive-union wrapper (a struct, a value type) has no pointer
+    # variant: its pointer is a plain `T*`, as a record's.
+    variant = union_borrow_form(st) is not None
     if isinstance(rt, NoneType) and expr.is_none_literal:
+        if not (variant or _ptr_opt(st)):
+            # Only a pointer-repr Optional or a pointer variant spells
+            # absence as its null pointer; anywhere else (a recursive-union
+            # wrapper, generic or not) the None is a value the literal
+            # builds, and no pointer to it outlives the statement.
+            return Refuse("borrow_source")
         # Absence: the null pointer -- the pointer variant's monostate
         # member. Only the literal: any other None-typed read has an
         # evaluation of its own to keep.
         return Plan(THIRLiteral(
             result_type=st, value=None,
-            form=(Form.STORAGE if isinstance(st, UnionType)
-                  else Form.BORROW), loc=expr.loc), Effect.PASS)
-    if isinstance(st, UnionType):
+            form=(Form.STORAGE if variant else Form.BORROW),
+            loc=expr.loc), Effect.PASS)
+    if variant:
         return _to_pointer_variant(expr, s, st, rt, types, const=const,
                                    lifetime=lifetime, member=member)
     call = lifetime is SlotLifetime.FULL_EXPRESSION

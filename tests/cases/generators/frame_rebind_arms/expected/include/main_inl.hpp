@@ -94,7 +94,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_walrus_alias_gen::__ne
     }
     case S_RESUME_0: {  // after: yield len(xs)
         xs = &*(__ptr_slot_f1 = std::vector<int32_t>{1, 2});
-        if ((::tpy::__len__((ys = &((*xs)), *ys)) > 1)) {
+        if ((::tpy::__len__((ys = xs, *ys)) > 1)) {
             ys->push_back(9);
             std::cout << "walrus_alias gen:" << " " << ::tpy::ListPrinter((*xs)) << "\n" << ::tpy::check_signals;
             __state = S_RESUME_1;
@@ -135,7 +135,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_unpack_gen::__next__()
     }
     case S_RESUME_0: {  // after: yield p.n
         p = &*(__ptr_slot_f1 = P(2));
-        old = &((*p));
+        old = p;
         auto __tup_1 = ::tpyapp::main::mk(3);
         p = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_1)));
         k = std::get<1>(__tup_1);
@@ -166,7 +166,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_unpack_only_gen::__nex
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         a = &*(__ptr_slot_f0 = P(1));
-        keep = &((*a));
+        keep = a;
         __state = S_RESUME_0;
         return a->n;
     }
@@ -203,7 +203,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_unpack_only_loop_gen::
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         a = &*(__ptr_slot_f0 = P(1));
-        keep = &((*a));
+        keep = a;
         __state = S_RESUME_0;
         return a->n;
     }
@@ -268,7 +268,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_walrus_first_gen::__ne
     }
     case S_RESUME_0:  // after: yield len(zs)
     case S_JOIN_0: {
-        ys = &((*zs));
+        ys = zs;
         __state = S_RESUME_1;
         return 0;
     }
@@ -324,57 +324,6 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_with_leaf_gen::__next_
     __builtin_unreachable();
 }
 
-// # with-as over a readonly `__enter__` in a with body that does not suspend:
-// # the const pointer re-points at an existing object, the alias keeps the
-// # manager's, so it sees the write `__exit__` makes to it
-// def with_readonly_leaf_gen() -> Iterator[int32]:
-//     other = P(7)
-//     yield 0                                       # -> S_RESUME_0
-//     with RoCtx() as p:
-//         q = p
-//         p = other  # tpyc: ok
-//         other.n += 100
-//     print("with_readonly_leaf gen:", q.n, p.n)
-//     yield 1                                       # -> S_RESUME_1
-inline std::expected<int32_t, ::tpy::StopIteration> __gen_with_readonly_leaf_gen::__next__() {
-    while (true) switch (__state) {
-    case S_INITIAL: {  // entry
-        __state = S_DONE;  // until a yield sets where to resume
-        other.emplace(P(7));
-        __state = S_RESUME_0;
-        return 0;
-    }
-    case S_RESUME_0: {  // after: yield 0
-        __with_ctx_0.emplace(RoCtx());
-        auto& __ctx_2 = (*__with_ctx_0);
-        p = &(__ctx_2.__enter__());
-        try {
-            q = p;
-            p = &((*other));
-            (*other).n = ::tpy::add_check<int32_t>((*other).n, 100);
-            goto __with_exit_2;
-        } catch (::tpy::BaseException& __exc_2) {
-            __ctx_2.__exit__({}, &__exc_2, {});
-            throw;
-        } catch (...) {
-            __ctx_2.__exit__({}, nullptr, {});
-            throw;
-        }
-        __with_exit_2:
-        __ctx_2.__exit__({}, nullptr, {});
-        std::cout << "with_readonly_leaf gen:" << " " << q->n << " " << p->n << "\n" << ::tpy::check_signals;
-        __state = S_RESUME_1;
-        return 1;
-    }
-    case S_RESUME_1: {  // after: yield 1
-        __state = S_DONE;
-        return ::tpy::make_unexpected(::tpy::StopIteration{});
-    }
-    case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
-    }
-    __builtin_unreachable();
-}
-
 // # with-as whose target is a local bound earlier in the frame: the target
 // # takes the manager's object, whose `__exit__` the name then shows
 // def with_target_bound_gen() -> Iterator[int32]:
@@ -390,25 +339,25 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_with_target_bound_gen:
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         t = &*(__ptr_slot_f0 = Res(1));
-        keep = &((*t));
+        keep = t;
         __state = S_RESUME_0;
         return 0;
     }
     case S_RESUME_0: {  // after: yield 0
         __with_ctx_0.emplace(Res(6));
-        auto& __ctx_3 = (*__with_ctx_0);
-        t = &(__ctx_3.__enter__());
+        auto& __ctx_2 = (*__with_ctx_0);
+        t = &(__ctx_2.__enter__());
         try {
-            goto __with_exit_3;
-        } catch (::tpy::BaseException& __exc_3) {
-            __ctx_3.__exit__({}, &__exc_3, {});
+            goto __with_exit_2;
+        } catch (::tpy::BaseException& __exc_2) {
+            __ctx_2.__exit__({}, &__exc_2, {});
             throw;
         } catch (...) {
-            __ctx_3.__exit__({}, nullptr, {});
+            __ctx_2.__exit__({}, nullptr, {});
             throw;
         }
-        __with_exit_3:
-        __ctx_3.__exit__({}, nullptr, {});
+        __with_exit_2:
+        __ctx_2.__exit__({}, nullptr, {});
         std::cout << "with_target_bound gen:" << " " << ::tpy::__getitem__(t->n, 0) << " " << ::tpy::__getitem__(keep->n, 0) << "\n" << ::tpy::check_signals;
         __state = S_RESUME_1;
         return 1;
@@ -442,21 +391,21 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_with_target_rebound_ge
     }
     case S_RESUME_0: {  // after: yield 0
         p = &*(__ptr_slot_f1 = Res(2));
-        keep = &((*p));
+        keep = p;
         __with_ctx_0.emplace(Res(3));
-        auto& __ctx_5 = (*__with_ctx_0);
-        p = &(__ctx_5.__enter__());
+        auto& __ctx_4 = (*__with_ctx_0);
+        p = &(__ctx_4.__enter__());
         try {
-            goto __with_exit_5;
-        } catch (::tpy::BaseException& __exc_5) {
-            __ctx_5.__exit__({}, &__exc_5, {});
+            goto __with_exit_4;
+        } catch (::tpy::BaseException& __exc_4) {
+            __ctx_4.__exit__({}, &__exc_4, {});
             throw;
         } catch (...) {
-            __ctx_5.__exit__({}, nullptr, {});
+            __ctx_4.__exit__({}, nullptr, {});
             throw;
         }
-        __with_exit_5:
-        __ctx_5.__exit__({}, nullptr, {});
+        __with_exit_4:
+        __ctx_4.__exit__({}, nullptr, {});
         std::cout << "with_target_rebound gen:" << " " << ::tpy::__getitem__(p->n, 0) << " " << ::tpy::__getitem__(keep->n, 0) << "\n" << ::tpy::check_signals;
         __state = S_RESUME_1;
         return 1;

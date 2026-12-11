@@ -326,7 +326,7 @@ void run_gen_drop() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         p = &*(__ptr_slot_f0 = Point(2));
-        alias = &((*p));
+        alias = p;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

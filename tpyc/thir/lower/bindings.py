@@ -109,8 +109,9 @@ from .frame_seat import (IterStep, iter_step,
 from ...cpp_names import escape_cpp_name
 from .context import (BindingTableError,
                       FrameLocalClass, ValueOptKind, _LowerCtx, _Prescan,
-                      binding_source_sites, names_with, narrow_alias_taken,
-                      nested_def_own_scan, nested_def_prescan,
+                      UnpackElem, binding_source_sites, names_with,
+                      narrow_alias_taken, nested_def_own_scan,
+                      nested_def_prescan,
                       prescan_without)
 from .predicates import (_bytes_name_form, _fresh_narrow_local,
                          _is_borrow_form_name,
@@ -1559,24 +1560,36 @@ def _escaping_capture(name: str, fn, inp: 'PlanInputs') -> bool:
         fn, ())
 
 
-def _open_t_lvalue_source(typ, init, node, fn, inp: 'PlanInputs') -> bool:
-    """A binding of a bare open `T` local in a plain function from a borrow
-    source (sema's LVALUE bind kind at `node`)."""
+def _open_t_lvalue_bind(typ, init, node, an) -> bool:
+    """A binding of a bare open `T` local from a borrow source (sema's
+    LVALUE bind kind at `node`), in any body."""
     if init is None or isinstance(init, TpyNoneLiteral):
         return False
     if not _p._is_type_param_slot(typ):
         return False
+    return site_bind_kind(an.ctx, node) is BindKind.LVALUE
+
+
+def open_t_member_bind(typ, init, node, an) -> bool:
+    """An `_open_t_lvalue_bind` from a member read, which has no form at a
+    bare `T` yet (BUGS.md#generic-ptr-member-decl-refused): a plain body's
+    declaration and a resumable frame's refuse it alike."""
+    return (_open_t_lvalue_bind(typ, init, node, an)
+            and isinstance(_p.peel_coerce(init), TpyFieldAccess))
+
+
+def _open_t_lvalue_source(typ, init, node, fn, inp: 'PlanInputs') -> bool:
+    """An `_open_t_lvalue_bind` in a plain function."""
     if fn.is_generator or fn.is_async:
         return False
-    return site_bind_kind(inp.analyzer.ctx, node) is BindKind.LVALUE
+    return _open_t_lvalue_bind(typ, init, node, inp.analyzer)
 
 
 def _open_t_borrow_source(typ, init, node, fn, inp: 'PlanInputs') -> bool:
-    """An `_open_t_lvalue_source` binding other than from a member read,
-    which has no form at a bare `T` yet
-    (BUGS.md#generic-ptr-member-decl-refused)."""
-    return (not isinstance(_p.peel_coerce(init), TpyFieldAccess)
-            and _open_t_lvalue_source(typ, init, node, fn, inp))
+    """An `_open_t_lvalue_source` binding other than from a member read
+    (`open_t_member_bind`)."""
+    return (_open_t_lvalue_source(typ, init, node, fn, inp)
+            and not open_t_member_bind(typ, init, node, inp.analyzer))
 
 
 def _open_result_aliasing(fn: TpyFunction, name: str) -> bool:
@@ -1760,9 +1773,7 @@ def borrow_admission(site, name, typ, inp: 'PlanInputs'
                    in binding_source_sites(_hoist_bodies(site.node))
                    if tgt == name]
         member = next((node for src, node in sources
-                       if _open_t_lvalue_source(typ, src, node, fn, inp)
-                       and not _open_t_borrow_source(typ, src, node, fn,
-                                                     inp)), None)
+                       if open_t_member_bind(typ, src, node, an)), None)
         if member is not None:
             # A branch binding from a member read has no form, as its
             # straight-line twin has none
@@ -1812,10 +1823,6 @@ def borrow_admission(site, name, typ, inp: 'PlanInputs'
     if form is F.REFERENCE:
         return BorrowAdmission(form)
     if form is F.POINTER:
-        if (opt is None and _p._wrapper_union_like(typ, an) is not None):
-            # A plain pointer-form recursive-union wrapper local has no
-            # compiling reassignment twin to share its plan.
-            return BorrowAdmission(None)
         return BorrowAdmission(form)
     return BorrowAdmission(None)
 
@@ -3363,8 +3370,8 @@ def _unpack_source_const(site, i: int, inp: 'PlanInputs', visible) -> bool:
     """The const of the element pointer an unpack's pointer or reference
     target binds: a readonly element type (a fact of element `i`, not of
     the source), else a for head's iteration source
-    (`_iteration_yields_const`), a standalone unpack's source by the one
-    source verdict (`_walrus_src_is_const`)."""
+    (`_iteration_yields_const`), a standalone unpack's own element
+    (`_unpack_elem_const`)."""
     from . import statements as _st
     stmt = site.node
     an = inp.analyzer
@@ -3382,7 +3389,25 @@ def _unpack_source_const(site, i: int, inp: 'PlanInputs', visible) -> bool:
         return (bool(loop.const_loop_var)
                 or _st._iteration_yields_const(loop.iterable, ctx, an))
     ctx = _PlanCtx(inp, visible, site.func or inp.func, (stmt.value,))
-    return _p._walrus_src_is_const(stmt.value, ctx)
+    return _unpack_elem_const(UnpackElem(stmt, i), ctx)
+
+
+def _unpack_elem_const(src: UnpackElem, ctx: _PlanCtx) -> bool:
+    """The const of the element standalone unpack target `src.index`
+    binds, judged by that element alone: a readonly element type; an
+    element the target takes over is its own storage, never const; else a
+    tuple literal's own element, else the whole source, by the one source
+    verdict."""
+    stmt, i = src
+    if unpack_target_elem_readonly(stmt, i):
+        return True
+    if stmt.owns_target(i):
+        return False
+    value = stmt.value
+    if (isinstance(value, TpyTupleLiteral)
+            and len(value.elements) == len(stmt.targets)):
+        value = value.elements[i]
+    return _p._walrus_src_is_const(value, ctx)
 
 
 @dataclass(frozen=True)
@@ -4196,9 +4221,10 @@ _CONST_ROUNDS = 8
 
 
 # The families whose pointer record is the name's one C++ slot: a
-# declaration's, a hoist's, a walrus's and a with target's (a loop, unpack
-# or capture binding is a fresh C++ variable of its own).
-_SLOT_FAMILIES = frozenset({"decl", "hoist", "walrus", "with"})
+# declaration's, a hoist's, a walrus's, a with target's and a resumable
+# frame field's (a loop, unpack or capture binding is a fresh C++ variable
+# of its own).
+_SLOT_FAMILIES = frozenset({"decl", "hoist", "walrus", "with", "frame"})
 
 
 def _slot_family(rec: BindingRepr) -> bool:
@@ -4272,8 +4298,12 @@ def _plan_const(inp: PlanInputs, table: BindingTable) -> _ConstFix:
     walk_body_stmts(func.body, lambda e: None, nested)
     scope_func: IdentityMap = IdentityMap()
     for fn, body in bodies:
-        for tgt, src, stmt, _w, _b in binding_source_sites(body,
-                                                             all_binders=True):
+        for tgt, src, stmt, _w, _b in binding_source_sites(
+                body, all_binders=True, unpack_targets=True):
+            if isinstance(src, UnpackElem) and stmt.is_loop_head:
+                # A loop head binds through its own iteration step
+                # (BUGS.md#unpack-target-mixed-readonly-reseat-gpp).
+                continue
             # A with target's record is its item's.
             at = src if isinstance(src, TpyWithItem) else stmt
             rec = table.declared_by(at, tgt) or table.visible(at, tgt)
@@ -4296,6 +4326,8 @@ def _plan_const(inp: PlanInputs, table: BindingTable) -> _ConstFix:
             # The bound value is the `__enter__` result, const by its
             # declared result access.
             return _readonly_type(src.enter_type)
+        if isinstance(src, UnpackElem):
+            return _answers(_unpack_elem_const, src, ctx_at(stmt))
         return _answers(_p._walrus_src_is_const, src, ctx_at(stmt))
 
     changed = True
