@@ -15,7 +15,7 @@ using ::tpyapp::part_closure::GrowRows;
 // class Inspects(Protocol):
 template<typename T>
 concept Inspects = requires(const ::tpy::storage_t<T>& t) {
-    { t.inspect(std::declval<std::vector<int32_t>&>()) } -> std::convertible_to<int32_t>;
+    { t.inspect(std::declval<const std::vector<int32_t>&>()) } -> std::convertible_to<int32_t>;
 };
 
 struct ReadRows;

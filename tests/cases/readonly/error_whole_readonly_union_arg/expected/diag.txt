@@ -1,1 +1,1 @@
-main.py:21: error: Cannot pass readonly[P | int32] as mutable P | int32 in argument 'x'
+main.py:26: error: in function 'main': this construct is not yet supported by C++ code generation (stmt.expr_stmt:arg.borrow_source)

@@ -1,0 +1,1 @@
+main.py:24: error: 'grow' cannot be passed as Callable[[readonly[P]], int32]: its parameter 'p' is P and would receive readonly[P]

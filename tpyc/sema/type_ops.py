@@ -12,6 +12,8 @@ from typing import Callable, Iterable, Iterator, Literal, Mapping, Sequence, TYP
 from ..typesys import (
     judged_of,
     _collapse_readonly_arg, make_cancellable,
+    DeclaredParam, declared_param, requirement_declared_params,
+    requirement_whole_readonly,
     native_storage_arg, own_arg_is_identity,
     call_result_form,
     attach_type_param_bounds,
@@ -333,8 +335,15 @@ class InferenceBindings(dict):
 
     `solvable`, when not None, names the type parameters the matching may
     bind (a callee's own); any other one a pattern spells is rigid, the
-    enclosing body's own parameter, and matches only itself."""
-    __slots__ = ('class_args', 'spelled', 'solvable')
+    enclosing body's own parameter, and matches only itself.
+
+    `callable_readonly` names the bindings only a callable argument's
+    `readonly[X]` parameter (or a protocol conformer's readonly member
+    parameter at a plain `x: T` requirement) gave so far: they bind the core
+    `X`, since such a callable takes a plain `X` too; a firm `readonly[X]`
+    source raises it to `readonly[X]`, and with no other source it stays
+    `X`."""
+    __slots__ = ('class_args', 'spelled', 'solvable', 'callable_readonly')
 
     def __init__(self, src: 'Mapping[str, TpyType | int] | None' = None,
                  *, solvable: 'Iterable[str] | None' = None) -> None:
@@ -342,6 +351,8 @@ class InferenceBindings(dict):
         marked = isinstance(src, InferenceBindings)
         self.class_args: set[str] = set(src.class_args if marked else ())
         self.spelled: set[str] = set(src.spelled if marked else ())
+        self.callable_readonly: set[str] = set(
+            src.callable_readonly if marked else ())
         self.solvable: frozenset[str] | None = (
             frozenset(solvable) if solvable is not None
             else src.solvable if marked else None)
@@ -363,6 +374,7 @@ class InferenceBindings(dict):
         if isinstance(src, InferenceBindings):
             out.class_args = src.class_args & out.keys()
             out.spelled = src.spelled & out.keys()
+            out.callable_readonly = src.callable_readonly & out.keys()
             out.solvable = src.solvable
         return out
 
@@ -381,7 +393,9 @@ class InferenceBindings(dict):
         marked = isinstance(src, InferenceBindings)
         for mine, theirs in ((self.class_args,
                               src.class_args if marked else ()),
-                             (self.spelled, src.spelled if marked else ())):
+                             (self.spelled, src.spelled if marked else ()),
+                             (self.callable_readonly,
+                              src.callable_readonly if marked else ())):
             if src_name in theirs:
                 mine.add(name)
             else:
@@ -391,10 +405,12 @@ class InferenceBindings(dict):
         super().__delitem__(name)
         self.class_args.discard(name)
         self.spelled.discard(name)
+        self.callable_readonly.discard(name)
 
     def pop(self, name: str, *default: object) -> object:
         self.class_args.discard(name)
         self.spelled.discard(name)
+        self.callable_readonly.discard(name)
         return super().pop(name, *default)
 
 
@@ -449,13 +465,20 @@ def _identity_arg_exact(arg: TpyType) -> bool:
 
 
 def _protocol_positions(inferred: InferenceBindings, type_params: list[str],
-                        class_args: 'set[int] | None') -> list[TpyType | None]:
+                        class_args: 'set[int] | None',
+                        soft_args: 'set[int] | None' = None,
+                        ) -> list[TpyType | None]:
     """A protocol's arguments `inferred` binds, aligned to its
     `type_params`; the positions a class argument gave go to
-    `class_args` (the caller binds them under its own names)."""
+    `class_args` (the caller binds them under its own names), those only a
+    readonly member parameter gave (`InferenceBindings.callable_readonly`)
+    to `soft_args`."""
     if class_args is not None:
         class_args.update(i for i, p in enumerate(type_params)
                           if p in inferred.class_args)
+    if soft_args is not None:
+        soft_args.update(i for i, p in enumerate(type_params)
+                         if p in inferred.callable_readonly)
     return [inferred.get(p) for p in type_params]
 
 
@@ -471,6 +494,15 @@ def _constraint_core(t: TpyType) -> tuple[TpyType, str]:
     if isinstance(t, RefType):
         return t.wrapped, "neutral"
     return t, "neutral"
+
+
+def _with_constraint_core(t: TpyType, core: TpyType) -> TpyType:
+    """Entry `t` of its kind (`_constraint_core`) over `core` instead."""
+    if isinstance(t, ExactBorrow):
+        return ExactBorrow(core)
+    if isinstance(t, (OwnType, RefType)):
+        return type(t)(core)
+    return core
 
 
 def _merge_constraint_kinds(existing: TpyType, new: TpyType) -> 'TpyType | object | None':
@@ -753,7 +785,7 @@ def check_type_arg_kind(typ: NominalType, kind: TypeParamKind, name: str,
             f"Invalid type argument for '{name}' of '{typ.name}': {arg}", loc)
 
 
-def _protocol_bounds_in(scope: 'BoundScope') -> list[dict[str, NominalType]]:
+def protocol_bounds_in(scope: 'BoundScope') -> list[dict[str, NominalType]]:
     """The bounds each type parameter of `scope` carries, a type-parameter
     bound (`U: T`) followed to the bound it names: what `U` is known to
     satisfy. A ref carries one bound, so a parameter known to satisfy
@@ -810,6 +842,20 @@ class TypeOperations:
         # of the argument and its position in the callable's signature.
         self._match_param: 'int | None' = None
         self._callable_pos: 'str | None' = None
+        # The soft position (`_agree_callable_readonly`): a type parameter
+        # the slot spells as the whole of a parameter of a callable argument
+        # whose signature adapts (a named function, an `Fn`, or any at an
+        # `Fn` slot -- not an erased value at a `Callable` slot, whose
+        # signature the fit takes exactly), the one contravariant position.
+        # A type nested inside a parameter binds as spelled.
+        self._soft_param = False
+        # The expected type of a call's result is a hard source: its
+        # callable's `readonly[X]` parameter binds as written.
+        self._matching_expected = False
+        # A still-pending generic receiver's method argument: a readonly
+        # conformer member parameter binds as spelled
+        # (`match_pending_receiver_arg`).
+        self._hard_requirements = False
         self._exact_origins: 'dict[str, ConstraintOrigin]' = {}
         # The judge of defaults (`DefaultJudge`), whose query a generic
         # slot's default meets at its bound type; wired like `protocols`.
@@ -1004,7 +1050,7 @@ class TypeOperations:
         # A parameter holding several bounds satisfies a requirement any
         # one of them proves.
         first: SemanticError | None = None
-        for table in _protocol_bounds_in(scope):
+        for table in protocol_bounds_in(scope):
             try:
                 self._check_type_args(attach_type_param_bounds(typ, table),
                                       loc, bounds=True)
@@ -1778,6 +1824,65 @@ class TypeOperations:
                     return neutral
         return None
 
+    def _agree_callable_readonly(
+        self, name: str, existing: TpyType, entry: TpyType, soft: bool,
+        inferred: InferenceBindings,
+    ) -> tuple[TpyType, TpyType]:
+        """`existing` and `entry`, the two constraints on type parameter
+        `name`, ready for the ordinary merge. A constraint a callable
+        argument's readonly parameter gave is soft (`entry` when `soft`,
+        `existing` per `InferenceBindings.callable_readonly`): that callable
+        takes the plain value as well (contravariance), so it constrains as
+        its core `X` (`match_type_with_inference` strips it) and agrees with
+        a hard constraint (an argument, the expected type, an explicit type
+        argument) naming `X` or `readonly[X]`, which decides the binding.
+        `min(ps, key=area)` with `area` taking `readonly[P]` binds `T = P`,
+        `run(area, ro_p)` binds `T = readonly[P]`."""
+        weak = inferred.callable_readonly
+        was_soft = name in weak
+        if soft == was_soft:
+            return existing, entry
+        e_core = _constraint_core(existing)[0]
+        n_core = _constraint_core(entry)[0]
+        if unwrap_readonly(e_core) != unwrap_readonly(n_core):
+            if was_soft:
+                weak.discard(name)
+            return existing, entry
+        if was_soft:
+            weak.discard(name)
+            return _with_constraint_core(existing, n_core), entry
+        return existing, _with_constraint_core(entry, e_core)
+
+    def match_expected_with_inference(
+        self, pattern: TpyType, expected: TpyType,
+        inferred: InferenceBindings,
+    ) -> bool:
+        """`match_type_with_inference` of a call's result `pattern` against
+        the type its context expects: a hard source, so a `readonly[X]`
+        parameter of an expected callable binds `readonly[X]`."""
+        outer = self._matching_expected
+        self._matching_expected = True
+        try:
+            return self.match_type_with_inference(pattern, expected, inferred)
+        finally:
+            self._matching_expected = outer
+
+    def match_pending_receiver_arg(
+        self, pattern: TpyType, arg: TpyType,
+        inferred: InferenceBindings,
+    ) -> bool:
+        """`match_type_with_inference` of a method parameter of a generic
+        receiver whose type arguments are still open: a protocol
+        argument's readonly member binds `T` hard, as the receiver keeps
+        what this one call commits
+        (BUGS.md#pending-receiver-readonly-member-binds-as-spelled)."""
+        outer = self._hard_requirements
+        self._hard_requirements = True
+        try:
+            return self.match_type_with_inference(pattern, arg, inferred)
+        finally:
+            self._hard_requirements = outer
+
     def match_type_with_inference(
         self,
         param_type: TpyType,
@@ -1845,13 +1950,29 @@ class TypeOperations:
                 return (isinstance(bare, TypeParamRef)
                         and bare.name == param_type.name)
             arg_type = _constraint_entry(arg_type, arg_was_owned, exact)
+            soft = (self._soft_param
+                    and isinstance(_constraint_core(arg_type)[0], ReadonlyType))
             if exact and self._callable_pos is not None:
                 self._exact_origins.setdefault(
                     param_type.name,
                     ConstraintOrigin(self._match_param, self._callable_pos,
                                      self._callable_slot))
+            # UnknownElementType is a "no info" placeholder from an empty
+            # container literal. Either side can be it; the concrete side
+            # wins, a soft one staying soft, so `f([1], [])` and `f([], [1])`
+            # infer T identically.
+            if isinstance(arg_type, UnknownElementType) and (
+                    param_type.name in inferred):
+                return True
+            if isinstance(inferred.get(param_type.name), UnknownElementType):
+                del inferred[param_type.name]
+            if soft:
+                arg_type = _with_constraint_core(
+                    arg_type, unwrap_readonly(_constraint_core(arg_type)[0]))
             if param_type.name in inferred:
-                existing = inferred[param_type.name]
+                existing, arg_type = self._agree_callable_readonly(
+                    param_type.name, inferred[param_type.name], arg_type,
+                    soft, inferred)
                 merged = _merge_constraint_kinds(existing, arg_type)
                 if merged is not None:
                     if merged is _DISAGREE:
@@ -1876,14 +1997,6 @@ class TypeOperations:
                 if upcast is not None:
                     inferred[param_type.name] = upcast
                     return True
-                # UnknownElementType is a "no info" placeholder from an empty
-                # container literal. Either side can be it; the concrete side
-                # wins so `f([1], [])` and `f([], [1])` infer T identically.
-                if isinstance(existing, UnknownElementType):
-                    inferred[param_type.name] = arg_type
-                    return True
-                if isinstance(arg_type, UnknownElementType):
-                    return True
                 if isinstance(existing, IntLiteralType) and is_integer_type(arg_type):
                     inferred[param_type.name] = arg_type
                     return True
@@ -1901,6 +2014,8 @@ class TypeOperations:
                     return True
                 return self.types_match_for_inference(existing, arg_type)
             inferred[param_type.name] = arg_type
+            if soft:
+                inferred.callable_readonly.add(param_type.name)
             return True
 
         # Protocol with TypeParamRef in type_args (e.g., NativeIterable[T],
@@ -2007,7 +2122,13 @@ class TypeOperations:
             pairs = [*((pp, ap, "parameter") for pp, ap in
                        zip(param_type.param_types, arg_type.param_types)),
                      (param_type.return_type, arg_type.return_type, "return")]
-            outer = self._callable_slot, self._callable_pos
+            # Only an outermost callable whose signature adapts has soft
+            # positions: a nested one's parameter is covariant again.
+            adapts = (self._callable_pos is None
+                      and not self._matching_expected
+                      and (arg_type.is_template or param_type.is_template))
+            outer = (self._callable_slot, self._callable_pos,
+                     self._soft_param)
             self._callable_slot = param_type
             try:
                 bound = True
@@ -2015,12 +2136,26 @@ class TypeOperations:
                     if not contains_type_param(pp):
                         continue
                     self._callable_pos = pos
+                    soft_at = adapts and pos == "parameter"
+                    top = unwrap_readonly(unwrap_ref_type(unwrap_own(pp)))
+                    self._soft_param = soft_at and isinstance(top,
+                                                              TypeParamRef)
+                    # The parameter's own access: a callable reading
+                    # `readonly[list[X]]` takes a plain `list[X]` too. What
+                    # the parameter spells inside binds as written.
+                    if (soft_at and not self._soft_param
+                            and not isinstance(unwrap_ref_type(pp),
+                                               ReadonlyType)
+                            and isinstance(unwrap_ref_type(ap),
+                                           ReadonlyType)):
+                        ap = unwrap_ref_type(ap).wrapped
                     if not self.match_type_with_inference(pp, ap, inferred,
                                                           exact=True):
                         bound = False
                         break
             finally:
-                self._callable_slot, self._callable_pos = outer
+                (self._callable_slot, self._callable_pos,
+                 self._soft_param) = outer
             return (bound
                     and callable_value_fits(
                         arg_type, param_type, inherits=self.inherits_in_cpp,
@@ -2072,6 +2207,7 @@ class TypeOperations:
     def protocol_type_args_of(
         self, arg_type: TpyType, protocol: NominalType,
         class_args: 'set[int] | None' = None,
+        soft_args: 'set[int] | None' = None,
     ) -> list[TpyType | None] | None:
         """The type args `arg_type` instantiates `protocol` (by its name)
         with, aligned to the protocol's own type params -- `dict[int8,
@@ -2079,7 +2215,8 @@ class TypeOperations:
         conformer does not pin that param; None when nothing is known.
         `class_args`, when given, gets the positions whose open `T` a
         class argument of the conformer's signatures gave
-        (`InferenceBindings.class_args`)."""
+        (`InferenceBindings.class_args`); `soft_args` those only a readonly
+        member parameter gave (`_match_requirement_param`)."""
         # A readonly conformer offers its elements at that access: an
         # iteration protocol reads the element it lends readonly, a
         # structural one the members a readonly receiver can call.
@@ -2094,7 +2231,8 @@ class TypeOperations:
             elif builtin_modules.get_extends_protocol_type_arg(
                     bare, protocol.name, registry=self.ctx.registry) is None:
                 got = self._infer_protocol_type_arg_structurally(
-                    bare, protocol, class_args, readonly_recv=True)
+                    bare, protocol, class_args, readonly_recv=True,
+                    soft_args=soft_args)
                 if got is not None:
                     return got
         # Mirror classify_protocol_conformance: conformance is on the
@@ -2114,7 +2252,7 @@ class TypeOperations:
             elem, contract, _ = found
             if protocol.qualified_name() in (qnames.ITERABLE, qnames.ITERATOR):
                 return [elem]
-            pinned: dict[str, TpyType] = {}
+            pinned = InferenceBindings()
             if self.match_type_with_inference(
                     unwrap_own(contract.type_args[0]), elem, pinned):
                 return [self.substitute_types(a, pinned)
@@ -2145,8 +2283,8 @@ class TypeOperations:
             arg_type, protocol_name, registry=self.ctx.registry)
         if ext is not None:
             return [ext]
-        return self._infer_protocol_type_arg_structurally(arg_type, protocol,
-                                                          class_args)
+        return self._infer_protocol_type_arg_structurally(
+            arg_type, protocol, class_args, soft_args=soft_args)
 
     def _match_protocol_type_args_with_inference(
         self,
@@ -2156,8 +2294,9 @@ class TypeOperations:
     ) -> bool:
         """Match a protocol with TypeParamRef type_args against arg_type (e.g., NativeIterable[T], Iterator[T])."""
         class_args: set[int] = set()
+        soft_args: set[int] = set()
         elem_types = self.protocol_type_args_of(arg_type, param_type,
-                                                class_args)
+                                                class_args, soft_args)
         if not elem_types:
             return False
 
@@ -2167,6 +2306,12 @@ class TypeOperations:
             # class argument does, through the ordinary merge.
             if i in class_args:
                 return self._match_class_arg(ta, elem, inferred, exact)
+            # One only a readonly member parameter gave binds `T` softly,
+            # as that member read as a callable would.
+            if (i in soft_args
+                    and isinstance(unwrap_ref_type(ta), TypeParamRef)):
+                return self._match_soft_param(ta, ReadonlyType(elem),
+                                              inferred, exact)
             return self.match_type_with_inference(ta, elem, inferred, exact)
 
         # Single type_arg: recursive matching handles compound types like
@@ -2194,6 +2339,7 @@ class TypeOperations:
     def _infer_protocol_type_arg_structurally(
         self, arg_type: TpyType, protocol: NominalType,
         class_args: 'set[int] | None' = None, readonly_recv: bool = False,
+        soft_args: 'set[int] | None' = None,
     ) -> list[TpyType | None] | None:
         """Infer a protocol's type args by matching method signatures structurally.
         `readonly_recv`: the conformer is read through a readonly receiver,
@@ -2220,7 +2366,8 @@ class TypeOperations:
             arg_protocol_info = protocol_info_of(arg_type)
             if arg_protocol_info is not None:
                 return self._infer_protocol_type_arg_from_protocol(
-                    arg_type, arg_protocol_info, protocol_info, class_args)
+                    arg_type, arg_protocol_info, protocol_info, class_args,
+                    soft_args)
 
         record = self.ctx.registry.get_record_for_type(arg_type)
         if record is None:
@@ -2258,15 +2405,21 @@ class TypeOperations:
                         method_info, arg_type)
                 ret = _substitute(method_info.return_type)
                 self.match_type_with_inference(method_sig.return_type, ret, inferred)
-                for (_, proto_ptype), (_, record_ptype) in zip(
+                # Each parameter as declared, whichever of `@readonly` and
+                # `readonly[...]` spells its access.
+                for req, (_, proto_ptype), (_, record_ptype) in zip(
+                    requirement_declared_params(method_sig, protocol_info),
                     method_sig.params, method_info.params
                 ):
-                    self.match_type_with_inference(
-                        proto_ptype, _substitute(record_ptype), inferred)
+                    member_ptype = _substitute(record_ptype)
+                    self._match_requirement_param(
+                        req, declared_param(member_ptype,
+                                            method_info.declares_whole_readonly),
+                        inferred, (proto_ptype, member_ptype))
                 break
 
         return _protocol_positions(inferred, protocol_info.type_params,
-                                   class_args)
+                                   class_args, soft_args)
 
     def _infer_protocol_type_arg_from_protocol(
         self,
@@ -2274,6 +2427,7 @@ class TypeOperations:
         arg_protocol: 'ProtocolInfo',
         target_protocol: 'ProtocolInfo',
         class_args: 'set[int] | None' = None,
+        soft_args: 'set[int] | None' = None,
     ) -> list[TpyType | None]:
         """Infer the target protocol's type args from an arg protocol's methods.
 
@@ -2299,16 +2453,59 @@ class TypeOperations:
                 resolved_ret = self.substitute_types(arg_method.return_type, arg_subst)
                 self.match_type_with_inference(
                     target_method.return_type, resolved_ret, inferred)
-                for (_, target_ptype), (_, arg_ptype) in zip(
+                # Each parameter as declared, as the structural path binds
+                # (`_infer_protocol_type_arg_structurally`).
+                arg_whole = requirement_whole_readonly(arg_method, arg_protocol)
+                for target_param, (_, target_ptype), (_, arg_ptype) in zip(
+                    requirement_declared_params(target_method, target_protocol),
                     target_method.params, arg_method.params
                 ):
                     resolved_ptype = self.substitute_types(arg_ptype, arg_subst)
-                    self.match_type_with_inference(
-                        target_ptype, resolved_ptype, inferred)
+                    self._match_requirement_param(
+                        target_param, declared_param(resolved_ptype, arg_whole),
+                        inferred, (target_ptype, resolved_ptype))
                 break
 
         return _protocol_positions(inferred, target_protocol.type_params,
-                                   class_args)
+                                   class_args, soft_args)
+
+    def _match_requirement_param(self, req: DeclaredParam,
+                                 member: DeclaredParam,
+                                 inferred: InferenceBindings,
+                                 spelled: tuple[TpyType, TpyType]) -> None:
+        """Bind requirement parameter `req` from conformer member parameter
+        `member`, both as declared. A readonly member at `x: T` takes the
+        plain value too, as a callable argument's readonly parameter does:
+        `T` binds softly to the core (`_agree_callable_readonly`), so a
+        readonly argument raises it and a mutable one keeps it -- whatever
+        the requirement's own access, since `T` also types the caller's
+        other positions. Otherwise the cores bind. At a still-pending
+        receiver (`match_pending_receiver_arg`) the two `spelled` types
+        bind as written."""
+        if self._hard_requirements:
+            self.match_type_with_inference(*spelled, inferred)
+            return
+        if (member.readonly
+                and isinstance(unwrap_ref_type(req.core), TypeParamRef)):
+            self._match_soft_param(req.core, ReadonlyType(member.core),
+                                   inferred)
+            return
+        self.match_type_with_inference(req.core, member.core, inferred)
+
+    def _match_soft_param(self, pattern: TpyType, arg: TpyType,
+                          inferred: dict[str, TpyType],
+                          exact: bool = False) -> bool:
+        """`match_type_with_inference` of type parameter `pattern` at the
+        soft position (`_soft_param`) -- outside a callable's own
+        positions and the expected type, which bind as written."""
+        outer = self._soft_param
+        self._soft_param = (self._callable_pos is None
+                            and not self._matching_expected)
+        try:
+            return self.match_type_with_inference(pattern, arg, inferred,
+                                                  exact)
+        finally:
+            self._soft_param = outer
 
     def _match_array_with_inference(
         self,
@@ -2555,6 +2752,8 @@ class TypeOperations:
             inferred.update(self.result_bindings(
                 func.return_type, func.type_params, inferred, return_hint,
                 func=func))
+            self.raise_callback_readonly(func.return_type, inferred,
+                                         return_hint)
 
         if not self._bind_none_arms(none_arms, inferred):
             return None
@@ -2957,6 +3156,8 @@ class TypeOperations:
             inferred.update(self.result_bindings(
                 self.record_pattern(record), record.type_params, inferred,
                 hint))
+            self.raise_callback_readonly(self.record_pattern(record),
+                                         inferred, hint)
         if not self._bind_none_arms(none_arms, inferred):
             return None
 
@@ -3053,7 +3254,7 @@ class TypeOperations:
         p = unwrap_qualifiers(pattern)
         h = unwrap_qualifiers(hint)
         tmp = InferenceBindings()
-        if not self.match_type_with_inference(p, h, tmp):
+        if not self.match_expected_with_inference(p, h, tmp):
             return {}
         # A seed is a hint, not a constraint: the types the hint names (an
         # exact class argument's entry is the argument itself).
@@ -3154,6 +3355,48 @@ class TypeOperations:
             return trial
         return trial.subset(self.drop_inferred_non_int_defaults(
             func, trial, params_at_inferred(pattern, expected)))
+
+    def raise_callback_readonly(self, pattern: TpyType,
+                                inferred: InferenceBindings,
+                                expected: SlotHint) -> None:
+        """Raise a type parameter only a readonly callback bound to `P`
+        (`InferenceBindings.callable_readonly`) to `readonly[P]` when every
+        match of the call's result `pattern` against the destination (the
+        expected type, an Optional's payload, each union member) that binds
+        it over the same core `P` binds `readonly[P]`. Each match runs with
+        every parameter open on a throwaway copy, and only that raise is
+        read from it, so the destination never changes a width, a default
+        or another type argument the call's arguments decide."""
+        soft = [n for n in inferred.callable_readonly if n in inferred]
+        if not soft:
+            return
+        pat = unwrap_qualifiers(pattern)
+        exp = unwrap_qualifiers(expected.type)
+        dests = [exp]
+        if not isinstance(pat, (OptionalType, UnionType)):
+            if isinstance(exp, OptionalType):
+                dests.append(unwrap_qualifiers(exp.inner))
+            elif isinstance(exp, UnionType):
+                dests.extend(unwrap_qualifiers(m) for m in exp.members
+                             if not isinstance(m, NoneType))
+        # A failed match's partial bindings count, as `result_bindings`
+        # keeps them.
+        trials = []
+        for dest in dests:
+            trial = InferenceBindings(solvable=inferred.solvable)
+            self.match_expected_with_inference(pat, dest, trial)
+            trials.append(trial)
+        for name in soft:
+            before = inferred[name]
+            core = _constraint_core(before)[0]
+            got = [g for g in (_constraint_core(t[name])[0]
+                               for t in trials
+                               if isinstance(t.get(name), TpyType))
+                   if unwrap_readonly(g) == core]
+            if got and all(isinstance(g, ReadonlyType) for g in got):
+                inferred[name] = _with_constraint_core(before,
+                                                       ReadonlyType(core))
+                inferred.callable_readonly.discard(name)
 
     @staticmethod
     def record_pattern(record: RecordInfo) -> NominalType:
@@ -3316,7 +3559,7 @@ class TypeOperations:
         if not self.match_type_with_inference(
             lhs_unwrapped,
             unwrap_qualifiers(func.return_type),
-            {},
+            InferenceBindings(),
         ):
             return None
         out: list[SlotHint | None] = []

@@ -1,0 +1,6 @@
+2 1
+narrowed 2
+template 10
+8 7
+narrowed 8
+template 70

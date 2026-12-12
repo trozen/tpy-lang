@@ -1,5 +1,5 @@
 # A readonly argument lands at a concrete parameter of a TPy-bodied
-# @readonly callee as at `readonly[P]` (allow-list: concrete_param_type).
+# @readonly callee as at `readonly[P]` (readonly by declaration).
 from typing import Self
 from tpy import readonly, int32, Own
 from fixtures import P, area, same

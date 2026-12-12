@@ -97,27 +97,129 @@ method -- fixed parameters, `*args` elements and `**kwargs` values -- decided
 once from the declaration, never from the body (C++ `const P&`,
 `varargs<const P>`). A body writing one is refused where it writes.
 
-A readonly argument may be passed to such a parameter, as to the spelled
-`readonly[P]` twin, when two conditions hold. First, the callable has a TPy
-body: a protocol requirement and a bodiless `@native` / `@cpp_template`
-binding are excluded, since TPy does not write their C++ signature const.
-Second, the parameter's type is concrete: built only from scalar value
-types (integers, floats, `bool`, `char`, `str`, `bytes`, enums), user
-classes at concrete type arguments (`P`, `Box[P]`), `None`, `list` /
-`dict` / `set`, tuples and Optionals of those; a method's `Self` is its
-class by then. So `@readonly def g(p: P): return f(p)` builds when `f` is
-`@readonly def f(p: P)`.
+A readonly argument may be passed to every parameter readonly by
+declaration, as to the spelled `readonly[P]` twin: a parameter of a
+`@readonly` / `@pure` callable or one spelled `readonly[...]`, whatever its
+type -- a class, a protocol, a type parameter, an Optional or other union,
+a tuple, an `Array`, a `*args` pack (an element, or a readonly pack
+forwarded with `*ps`) -- and whoever writes the callable's C++: a bodiless
+`@readonly` `@native` / `@cpp_template` binding commits its C++ to const
+operands as the TPy function with its signature does (its declaration is
+the ABI contract, so `poke(b: Box)` binds `poke(const Box&)`). So
+`@readonly def g(p: P): return f(p)` builds when `f` is `@readonly def
+f(p: P)` or `def f(p: readonly[P])`. An isinstance-narrowed readonly name
+keeps its readonly at the call and meets the same checks as the
+un-narrowed name: passing a narrowed readonly `P` to a `Callable`
+parameter needs a declared-readonly `P.__call__`, as the un-narrowed name
+already did. A `@readonly` library binding's `Iterable[T]` parameter takes
+a readonly container this way and hands its elements back readonly
+(`iter(self.items)` in a `@readonly __iter__` builds, as do `enumerate`,
+`zip`, `sum`, `sorted` and `str.join` over a readonly list; a write through
+an element is refused). A readonly tuple at a tuple parameter whose
+`Own[...]` element sits beside value or `readonly[...]` elements
+(`tuple[int32, Own[P]]`, `tuple[readonly[P], Own[P]]`) takes a copy,
+warned, as at a mutable parameter, and a readonly `tuple[P, Own[P]]`
+forwarded to the same type moves whole; beside a borrowed reference
+element not itself `readonly[...]` (a readonly `tuple[P, P]` at `tuple[P,
+Own[P]]`) the conversion does not build yet, in either spelling
+(BUGS.md#readonly-tuple-own-part-gpp). Keyword arguments and a
+`**d` argument build the TypedDict alike at `**kw: Unpack[readonly[TD]]`
+and at a `@readonly` callee's `**kw: Unpack[TD]`. A `**kw` forwarded with
+`**kw` runs into the explicit `Unpack[readonly[TD]]` and stays refused into
+a `@readonly` callee's `**kw`
+(BUGS.md#readonly-arg-at-whole-readonly-callee-refused).
 
 The signature is not changed. The argument check asks
 `FunctionInfo.param_unwritten_by_declaration` and admits the argument as at
-`readonly[P]` (overload ranking, copies and lending as for the twin);
-overloads, overrides, protocol conformance and the function used as a value
-see the parameter as written. At any other parameter type (a protocol, a
-type parameter, `Callable`, `Any`, `Own`, `Ptr`, `Span`, `Array`, a union
-other than an Optional, a `*args` pack) and at a `**kw` forwarded with
-`**kw`, the argument is checked as at any mutable parameter
-(BUGS.md#readonly-arg-at-whole-readonly-callee-refused; TODO.md "Readonly
-parameters in the declaration: protocol and generic parameters").
+`readonly[P]` (overload ranking, copies and lending as for the twin).
+Protocol conformance, `@dynamic` slot agreement, requirement admission,
+protocol type-argument inference and the concept / virtual renders read
+each parameter as declared (`declared_param` in `tpyc/typesys.py`: its core
+type with its own `readonly[...]` peeled, and whether it is readonly by
+declaration), so a `@readonly` member meets a `readonly[P]` requirement and
+the reverse, and two `@dynamic` parents declaring one slot in the two
+spellings agree. The special-method signature checks (the name of
+`__getattr__` / `__setattr__` / `__delattr__`, the `__exit__` slots) and
+the `@overload` stub-to-implementation check compare the core as well: an
+`@overload` copy takes its stub's parameter as the stub declares it and its
+body is checked against that, so a `readonly[P]` stub over a `P`
+implementation is a `@readonly` stub's twin. A copy's signature, its
+parameters' and receiver's readonly included, is its stub's alone: the
+implementation's own readonly does not reach it. So an implementation
+parameter readonly by declaration (`p: readonly[P]`, or `@readonly` on the
+implementation, its `**kwargs` pack included) needs a readonly stub
+parameter, in either spelling: a stub declaring it plain is refused
+("declare it readonly on the stub too"), even when the body only reads it,
+since checking the body against the implementation's own declaration is
+not done (BUGS.md#overload-impl-readonly-unchecked). A stub parameter
+readonly protects nothing in is exempt, judged at each stub's parameter
+under the stub's bounds, part by part through a tuple, Optional or union:
+a concrete value type, a `ValueType` annotation, or a `T` whose own bound
+is `ValueType` itself. A bound reaching `ValueType` only through another
+type parameter (`U: T`), a value class or a protocol inheriting
+`ValueType` as the bound is no such declaration, since a reference type
+may satisfy it, and is refused. The receiver is exempt too: it follows the stub. Readonly protects nothing over a callable, so a `Callable`
+/ `Fn` parameter is never readonly by declaration, under `@readonly` or
+spelled `readonly[Callable[...]]`: it is the plain callable parameter
+(`const std::function<...>&`), and a call through a plain `Callable`
+parameter reaches the caller's stateful callable (a `Callable | None` one
+runs a copy, BUGS.md#stateful-callable-store-copy-silent). `@dispatch` variant
+names and identity read the parameter's declared core (`show(p: readonly[P])`
+is `show__P`, and a variant differing from another only in parameter-level
+access is the same signature, refused); overrides see the parameter as written. The
+function used as a value sees its spelled twin's type: `@readonly def
+area(p: P)` is `Fn[[readonly[P]], int32]`, as `def area(p: readonly[P])`
+is. Where such a parameter binds a type parameter it binds the core `X`,
+since the callable takes a plain `X` too: `min(ps, key=area)` and
+`keep(area)` (`def keep[T](f: Callable[[T], int32])`) bind `T = P`,
+however many readonly parameters agree. A protocol argument's conformer
+binds the same way: a member parameter readonly by declaration at a
+requirement's plain `x: T` binds `T = P` (`apply(reader, p)` at `def
+apply[T](r: Reader[T], p: T)`), and a readonly argument at `p` raises it
+as below (`apply(reader, ro_p)` binds `T = readonly[P]`). A firm `readonly[X]` source
+raises the binding to `readonly[X]`: a readonly argument (`run(area,
+ro_p)`), an expected type spelling it (`k: Callable[[readonly[P]], int32]
+= keep(area)`) or an explicit type argument (`keep[readonly[P]](area)`).
+So `k = keep(area); k(ro_p)` is refused (*Cannot pass readonly[P] as
+mutable P*), the callable alone leaving `T = P`; either lever admits it.
+A call's destination binds what the arguments leave open, as for any
+generic call; one step after it raises a binding only a readonly callable
+gave: when every match of the result against the destination, an Optional
+destination's payload or each union member that binds it over the same
+core binds `readonly[X]`, it becomes `readonly[X]` (`f: Callable[[readonly[P]],
+int32] | None = keep(area)`, `b: list[Q] | list[readonly[P]] =
+make(area)`); the payload and the members are matched only when the
+call's result type is not itself an Optional or union. Nothing else is
+read from that match, so it changes no width, default or other type
+argument:
+`x: tuple[int32, float32] = duo(area, 16777217.0)` (`def duo[T, U](f:
+Callable[[T], int32], x: U) -> tuple[int32, U]`) keeps `U = float` and
+is refused, as the call without the callable is. A bare `T` result
+into a `readonly[P]` destination binds `T = P`, since the raise reads the
+destination with its qualifiers removed: `def lend() -> readonly[P]: return
+get(read)` compiles at `def get[T: Writer](f: Callable[[T], int32]) -> T`,
+and is sound, a `P` converting to `readonly[P]`. An
+expected type reaches no awaited call and no tuple assignment's value, and
+an overloaded callee's parameter hints no argument (unless the annotated
+result leaves a single candidate, whose parameter does), so, with `akeep` the
+`async def` twin of `keep`, `g: Callable[[readonly[P]], int32] = await
+akeep(area)`, `use(await akeep(area))`, `f, n = keep(area), 1` with
+declared targets and `consume(keep(area), p)` at an overloaded `consume`
+are refused until an explicit type argument (`keep[readonly[P]](area)`,
+`akeep[readonly[P]](area)`) spells it
+(BUGS.md#overload-arg-shared-param-hint-deferred).
+A generic call nested in another's argument has no expected type: it is
+typed before the outer call, so `apply_first(wrap_list(area), ro_p)`
+(`def apply_first[T](cbs: list[Callable[[T], int32]], p: T)`) is refused
+(*Cannot infer type arguments*); an annotation (`cbs: list[Callable[
+[readonly[P]], int32]] = wrap_list(area)`) or `wrap_list[readonly[P]](area)`
+admits it. Only the parameter's own top level is soft,
+and only for a callable whose signature adapts (a named function, an
+`Fn`, any callable at an `Fn` slot): an erased `Callable` value binds as
+spelled, and so does a type parameter inside the parameter
+(`list[readonly[P]]` at `Callable[[list[T]], int32]` binds
+`T = readonly[P]`, under `@readonly` too: the parameter's own
+`readonly[...]` is its access, what it spells inside its type).
 
 ```python
 @readonly

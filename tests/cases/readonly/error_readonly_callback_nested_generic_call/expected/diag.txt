@@ -1,0 +1,1 @@
+main.py:29: error: Cannot infer type arguments for 'apply_first'. Specify explicitly: apply_first[T](...)

@@ -88,6 +88,7 @@ from .pending_num import (Entry, bare_slot, container_parts, is_pending_num,
                           pending_list_of)
 from ..parse.nodes import is_parse_node
 from .alias_rebind import BindKind
+from .type_ops import InferenceBindings
 from ..type_def_registry import (
     is_set, is_dict, is_array, is_span, is_list, is_fixed_int_type, is_big_int_type,
     is_str_type, is_str_view_type, is_bytes_type, is_bytes_view_type,
@@ -917,7 +918,7 @@ class LocalTypeDeduction:
             return None, None
         # Asked of the protocol, not of its name: the element position is
         # whatever a list binds the type argument to.
-        bound: dict[str, TpyType] = {}
+        bound = InferenceBindings()
         pattern = dc_replace(view, type_args=(TypeParamRef("__elem"),))
         if (self.compat.type_ops._match_protocol_type_args_with_inference(
                 pattern, make_list(marker), bound)

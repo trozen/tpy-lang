@@ -8,7 +8,7 @@ namespace tpyapp::part_selection {
 //     # Task.__call__ is undeclared: a readonly Task is no Fn, Tagged runs.
 //     print("selection call object", call_pick(t, 3))  # tpyc: ok
 void run_task(const Task& t) {
-    std::cout << "selection call object" << " " << ::tpyapp::part_selection::call_pick__readonly_Tagged__float(t, static_cast<double>(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "selection call object" << " " << ::tpyapp::part_selection::call_pick__Tagged__float(t, static_cast<double>(3)) << "\n" << ::tpy::check_signals;
 }
 
 // def run_declared_task(t: readonly[DeclaredTask]) -> None:

@@ -1,1 +1,0 @@
-main.py:17: error: Cannot pass readonly[list[str]] as mutable Iterable[str] in argument 'object' -- 'iter' is a library function; pass a mutable value

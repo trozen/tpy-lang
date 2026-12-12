@@ -1,0 +1,107 @@
+c20: free 2 2
+c20: lambda 6 6
+c20: callable 5 5
+c20: method 5 5
+c20: capture 14 14
+stateful: free ex 1 2
+stateful: free ro 1 2
+stateful: method ex 1 2
+stateful: method ro 1 2
+send: lambda 5 5
+c5: count 1 1
+c5: after write 2 2
+c5: pack 102 2
+generic callback: readonly pack 15
+generic callback: optional 14 14
+generic callback: union 14 15
+generic callback: plain 10 10
+generic callback: @readonly 6 6
+show <5>
+show <8>
+generic callback: reads 2
+c01: area 3 4 3 4
+c01: bound 3 4
+c01: dunder 3 3
+c01b: tuple 3 4
+callable: 5 6
+dynamic: 6 16 6 26
+dynamic: after write 7 27
+infer: readonly arg 31 41 31 41 31 41
+infer: mutable arg 31 41
+infer: after write 35 45 35 45 45
+infer: readonly requirement 35 55 35 45 35 55
+infer: pending receiver 0
+req-callable: dynamic adapter 1 2 3 4 5 6
+req-callable: dynamic subclass 7 8 9
+req-callable: static 10 11 12 13 14 15
+req-callable: forwarded 16 17 18
+req: readonly caller 1
+req: readonly caller after write 2
+req: slot 4 4
+req: inference 102 1
+req: p2p 1002
+req: p2p after write 1003
+req: send 7
+req: send box 7
+req: own scalar 42
+req: own 6 5
+value cycle 8 5
+cb min 1 1
+cb sorted 1 1
+cb map [3, 1, 2] [3, 1, 2]
+cb slots ro 1 1
+cb slots plain 1 1
+cb slots fn 1 1
+cb generic slot 1 1
+cb subclass 2 2
+cb list 2 2
+cb optional 1 1
+cb expected 1 1 1 1
+cb both readonly 2
+cb keep 1 1
+cb method 10 10
+cb lambda 1 1
+cb generic fn 1 1 1 1
+cb field 1 1
+cb async 1 1
+cb expected readonly 1 1
+cb repeated 2 2
+cb expected readonly 9 9
+cb repeated 18 18
+cb after 9 9 9 9 9 9
+cb min after 2 9
+cb dest duo 16777217 16777217
+cb dest show 16777217
+cb dest show 16777217
+cb dest nested 0 0
+cb dest default 5000000000
+cb dest return 9 9
+cb dest optional tuple 1 1 9 9
+cb dest ctor 9 9
+cb dest union True True
+cb dest agreeing arms 1
+cb dest disagreeing arms 7
+cb dest two lists True True
+cb dest two callbacks 5 6
+cb dest sink 0 0 0 0
+cb dest awaited 30
+cb dest unpacked 30 2
+core optional pair 10 10
+core optional ro pair 10 10
+core awaited pair 10 10
+core awaited ro pair 10 10
+core lever 10 10 10 10
+core erased local 5 5
+core inside parameter 2 1 7 7
+core inside readonly parameter 2 2
+core awaited optional arg 5 5
+core unpacked 7 5
+core overloaded 5 5
+core ov values 5 6 5 7
+core ov kept values 6 5 5
+core empty ro 5 5 5 5
+core empty ex 5 5 5 5
+core empty plain 6 6
+core make written 5 5
+core ov_apply 5 5 6
+core ov_keep 8 8

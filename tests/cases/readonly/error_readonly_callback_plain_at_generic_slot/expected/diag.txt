@@ -1,0 +1,1 @@
+main.py:22: error: Cannot infer type arguments for 'run_g'. Specify explicitly: run_g[T](...)

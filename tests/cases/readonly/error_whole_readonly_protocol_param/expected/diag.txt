@@ -1,1 +1,0 @@
-main.py:29: error: Cannot pass readonly[Shape] as mutable Shape in argument 'x' -- declare the parameter 'readonly[Shape]'

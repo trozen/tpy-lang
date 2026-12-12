@@ -11,9 +11,9 @@ from typing import Any, Callable, Iterator, Optional, Sequence
 
 from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals
 from ..typesys import (
-    make_readonly,
+    declared_params, param_as_declared,
     TpyType, TypeRegistry, NominalType, AliasRef, UnionType, FinalType, ClassVarType, STR, VoidType, VOID,
-    NoneType, INT32, unwrap_readonly, canonical_readonly, unwrap_optional_own, unwrap_send_sync, OwnType, OptionalType, RecordInfo, FieldInfo,
+    NoneType, INT32, unwrap_readonly, unwrap_optional_own, unwrap_send_sync, OwnType, OptionalType, RecordInfo, FieldInfo,
     RecursiveUnionInfo, RecursiveAliasInstanceType,
     FunctionInfo, ParamInfo, MethodSignature, is_any_str_type, BIGINT, FLOAT,
     body_function_info, body_method_info, analyzes_body,
@@ -22,7 +22,7 @@ from ..typesys import (
     param_has_mutable_borrow_surface,
     TypeAliasInfo,
     is_void_like_type,
-    span_as_const, varargs_is_readonly, varargs_as_const,
+    span_as_const, varargs_is_readonly,
     contains_type_param, contains_type_kind_param,
     BaseInitDuty,
     PendingListType, PendingDictType, PendingSetType, PendingViewType,
@@ -1236,8 +1236,13 @@ class SemanticAnalyzer:
         `resolve_defaults` False leaves the parameter defaults to an import
         cycle's last finalized member (`TypeRegistrar.resolve_defaults`).
         """
+        # A def inside a module-level block is no module-scope name: it is
+        # bound by its statement when that runs.
+        stmts = module.top_level_stmts or []
+        block_defs = frozenset(f.name for f in _defs_in(stmts))
+        self.ctx.module_bound_names = frozenset(local_names_of(stmts)) - block_defs
         # Second pass: register all functions (with @overload grouping)
-        self._register_functions_with_overloads(module.functions)
+        self._register_functions_with_overloads(module.functions, block_defs)
 
         # Normalize FunctionInfo types: wrap non-value params/returns with Ref[T].
         # Must run after ALL types are registered (records, protocols, value types,
@@ -1298,6 +1303,11 @@ class SemanticAnalyzer:
         component (the others are `peers`) has registered its
         declarations."""
         self.protocols.declarations_settled = True
+        # ... and typed its constants (`when_declarations_settled`).
+        deferred = self.ctx.settled_checks
+        self.ctx.settled_checks = []
+        for check in deferred:
+            check()
         self._check_dynamic_slot_conflicts(module)
         self._check_subprotocol_substitutes(module)
         self.check_declared_bounds()
@@ -1769,16 +1779,17 @@ class SemanticAnalyzer:
         """The parameters of `method` the @dynamic slot it fills (of the
         record's `vtable`) declares writable: a call of the member
         dispatches through the slot, so it may write them whatever this
-        body does. The slot's parameter is not `readonly[...]`; the
+        body does. The slot's parameter is not readonly by declaration
+        (`declared_param`); the
         override's own type (the slot's, substituted) has a mutable borrow
         surface."""
         slot = vtable.get(method.name)
         if slot is None:
             return frozenset()
+        declared = declared_params((t for _, t in slot.sig.params), slot.readonly)
         return frozenset(
-            i for i, ((_, slot_t), (_, own_t)) in enumerate(zip(slot.sig.params, method.params))
-            if (not isinstance(unwrap_ref_type(slot_t), ReadonlyType)
-                and param_has_mutable_borrow_surface(own_t)))
+            i for i, (d, (_, own_t)) in enumerate(zip(declared, method.params))
+            if not d.readonly and param_has_mutable_borrow_surface(own_t))
 
     @staticmethod
     def _dynamic_proto_requires_nonconst(vtable: Vtable,
@@ -1955,17 +1966,6 @@ class SemanticAnalyzer:
                             fld.loc or record.loc,
                         )
 
-    def _normalize_param_type(self, ptype: TpyType, is_readonly_ctx: bool) -> TpyType:
-        """Normalize a parameter type for readonly context.
-
-        A parameter binds a copy of a value, so a readonly on it protects
-        nothing (`canonical_readonly`); in a @readonly context a parameter
-        holding a reference (a reference type, a tuple with a reference
-        element) is readonly (`make_readonly`).
-        """
-        ptype = canonical_readonly(ptype)
-        return make_readonly(ptype) if is_readonly_ctx else ptype
-
     def _resolve_body_params(self, func: TpyFunction) -> list[tuple[str, TpyType]]:
         """Resolve the parameters a body binds, `*args` and `**kwargs`
         appended in call order, and write them back to `func.params` (codegen
@@ -1980,16 +1980,15 @@ class SemanticAnalyzer:
         readonly_ctx = func.declares_whole_readonly
         resolved_params: list[tuple[str, TpyType]] = []
         for i, (pname, ptype) in enumerate(func.params):
-            resolved_ptype = self._normalize_param_type(
+            resolved_ptype = param_as_declared(
                 self.type_ops.resolve_type(ptype), readonly_ctx)
             func.params[i] = (pname, make_ref(resolved_ptype))
             resolved_params.append((pname, resolved_ptype))
 
         # The pack goes before keyword-only params, matching FunctionInfo order.
         if func.vararg_name is not None and func.vararg_type is not None:
-            va_type = _vararg_span_type(self.type_ops.resolve_type(func.vararg_type))
-            if readonly_ctx:
-                va_type = varargs_as_const(va_type)
+            va_type = param_as_declared(_vararg_span_type(
+                self.type_ops.resolve_type(func.vararg_type)), readonly_ctx)
             kw_start = func.keyword_only_start
             if kw_start is not None and kw_start < len(func.params):
                 func.params.insert(kw_start, (func.vararg_name, make_ref(va_type)))
@@ -2007,7 +2006,7 @@ class SemanticAnalyzer:
             func.vararg_type = None
 
         if func.kwarg_name is not None and func.kwarg_type is not None:
-            kw_type = self._normalize_param_type(
+            kw_type = param_as_declared(
                 self.type_ops.resolve_type(func.kwarg_type), readonly_ctx)
             func.params.append((func.kwarg_name, make_ref(kw_type)))
             resolved_params.append((func.kwarg_name, kw_type))
@@ -2961,18 +2960,23 @@ class SemanticAnalyzer:
                 merged.add(sib)
                 names.update(sib.captured_names)
 
-    def _register_functions_with_overloads(self, functions: list[TpyFunction]) -> None:
+    def _register_functions_with_overloads(self, functions: list[TpyFunction],
+                                           block_defs: frozenset[str]) -> None:
         """Register functions, grouping overload sets: a `typing.overload`
         set is replaced, in `functions`, by its copies (one `@dispatch`
         variant per stub, `TypeRegistrar.copy_overload_sets`), then every
-        set registers as one overloaded binding."""
+        set registers as one overloaded binding. `block_defs` names the defs
+        inside the module's blocks."""
         functions[:] = self.registrar.copy_overload_sets(functions)
         declaration_counts: dict[str, int] = {}
         # A variant's C++ name must not clash with a name the module binds:
-        # its defs, and the records, protocols, enums and imports already in
-        # its attribute table (module globals are registered later).
+        # its defs, the records, protocols, enums and imports already in its
+        # attribute table, and its globals (registered later, so read off
+        # its statements) -- nor with a def inside a block, which keeps its
+        # C++ name in the namespace an unqualified call resolves in.
         function_names = (frozenset(f.name for f in functions)
-                          | frozenset(self.ctx.module_attributes or ()))
+                          | frozenset(self.ctx.module_attributes or ())
+                          | self.ctx.module_bound_names | block_defs)
         for func in functions:
             declaration_counts[func.name] = declaration_counts.get(func.name, 0) + 1
 
@@ -3506,8 +3510,6 @@ class SemanticAnalyzer:
         depends on declarations alone; one whose annotation leaves the type
         to the value (`Final`, `Final[_]`, `ClassVar`) is deduced here."""
         stmts = module.top_level_stmts or []
-        nested_defs = {f.name for f in _defs_in(stmts)}
-        self.ctx.module_bound_names = frozenset(local_names_of(stmts)) - nested_defs
         self.ctx.module_bindings = ModuleBindings(module.run_statements)
         finals = [s for s in stmts
                   if isinstance(s, TpyVarDecl) and isinstance(s.type, FinalType)]
@@ -3808,7 +3810,7 @@ class SemanticAnalyzer:
         receiver = method.receiver_name
         if receiver == "self":
             self_named = receiver_self_type(record, self.ctx.registry)
-            self_type = self._normalize_param_type(self_named, method.declared_readonly)
+            self_type = param_as_declared(self_named, method.declared_readonly)
             scope.define("self", self_type)
             self.ctx.declare_local("self", scope.depth, block_depth=0)
             self.ctx.func.definitely_assigned.add("self")

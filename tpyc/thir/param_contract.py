@@ -40,7 +40,6 @@ the argument or the call's kind:
 from dataclasses import dataclass
 from enum import Enum, auto
 
-from ..typesys import declared_param_consts
 from ..parse.nodes import (TpyBytesLiteral, TpyExpr, TpyStmt, TpyStrLiteral,
                            TpyTupleLiteral)
 from ..sema.call_lends import Retention, retention_channel
@@ -123,8 +122,7 @@ def stub_param_consts(fi: FunctionInfo) -> tuple[bool, ...]:
     `@readonly` makes every parameter readonly). A receiver-only declaration
     (`self: readonly[Self]`, an `@auto_readonly` clone) promises only its
     receiver, so its parameters are const only where declared `readonly[...]`."""
-    return declared_param_consts(tuple(p.type for p in fi.params), is_pure=fi.is_pure,
-                                 is_readonly=fi.declares_whole_readonly)
+    return tuple(fi.declared_param(i).readonly for i in range(len(fi.params)))
 
 
 def method_stub_param_consts(fi: FunctionInfo) -> tuple[bool, ...]:
@@ -516,9 +514,11 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
     writes = (call_param_written(analyzer.call_arg_writes, site, fi, index)
               if site is not None and analyzer is not None
               else param_written(fi, index))
+    # A binding's or a protocol requirement's declaration is its C++
+    # signature (the requirement's concept and virtual read the view too).
     verdict = param_const(fi, index) or bool(
-        fi is not None and is_binding(fi) and 0 <= index < len(fi.params)
-        and stub_param_consts(fi)[index])
+        fi is not None and (is_binding(fi) or signature_only(fi))
+        and 0 <= index < len(fi.params) and stub_param_consts(fi)[index])
     passing = published if published is not None else published_passing(signature, index)
     if passing is None and isinstance(ptype, TpyType):
         passing = ptype.param_passing(const_ref_slot(ptype, verdict))

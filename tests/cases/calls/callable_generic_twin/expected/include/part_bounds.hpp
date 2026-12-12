@@ -10,7 +10,7 @@ namespace tpyapp::part_bounds {
 // class SelfEq(Protocol):
 template<typename T>
 concept SelfEq = requires(const ::tpy::storage_t<T>& t) {
-    { t == std::declval<::tpy::storage_t<std::remove_cvref_t<T>>&>() } -> std::convertible_to<bool>;
+    { t == std::declval<const ::tpy::storage_t<std::remove_cvref_t<T>>&>() } -> std::convertible_to<bool>;
 };
 
 // class Source[R](Protocol):

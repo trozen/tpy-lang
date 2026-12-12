@@ -23,7 +23,7 @@ from ..typesys import (alias_declared_in_tpy, nested_recursive_alias_member,
     substitute_type_params_structural,
     substitute_cpp_ret, expand_type_placeholders, ArgPos, bound_as_spelled,
     CallArgWrites, declares_no_writes, param_may_be_written,
-    readonly_elements,
+    readonly_elements, declared_param,
     default_emittable_at,
     TpyType, NominalType, AliasRef, OwnType, slot_wrapper, OptionalType, TupleType, param_takes_ownership, make_list, PendingListType, PendingViewType, PendingNumType,
     is_polymorphic_class_type, is_dynamic_dispatch_inner, polymorphic_source_inner,
@@ -1149,17 +1149,14 @@ class CallAnalyzer:
         return resolve_cpp_template_type_params(
             fi, subst or None, result_type=fi.return_type, ctx=self.ctx)
 
-    def _restore_readonly_arg(self, arg: TpyExpr, arg_type: TpyType,
-                              target_is_readonly: bool = False) -> TpyType:
+    def _restore_readonly_arg(self, arg: TpyExpr,
+                              arg_type: TpyType) -> TpyType:
         """Restore ReadonlyType on arg if isinstance narrowing stripped it.
 
         isinstance narrowing replaces the expr type with the concrete member,
         losing the ReadonlyType wrapper.  The scope binding preserves it.
-        Skip when the target function/method is @readonly -- its params are
-        implicitly readonly so passing a readonly arg is always safe.
         """
-        if (not target_is_readonly
-                and isinstance(arg, TpyName)
+        if (isinstance(arg, TpyName)
                 and not isinstance(arg_type, ReadonlyType)
                 and self.ctx.is_readonly_name(arg.name)):
             return make_readonly(arg_type)
@@ -1474,10 +1471,13 @@ class CallAnalyzer:
                 loc=call.loc,
             )
             return written.double_star
-        record = self.ctx.registry.get_record_for_type(td_type)
+        # `Unpack[readonly[TD]]` builds the TypedDict as `@readonly`'s
+        # `Unpack[TD]` does: the access is the parameter's, not the record's.
+        td_core = declared_param(td_type, False).core
+        record = self.ctx.registry.get_record_for_type(td_core)
         if record is None:
             raise self.ctx.error(
-                f"**kwargs type '{td_type.name}' is not a TypedDict", call)
+                f"**kwargs type '{td_core}' is not a TypedDict", call)
         return self._build_td_call(record, binding.kwargs_fields(written),
                                    f"{name}()", call)
 
@@ -5403,7 +5403,7 @@ class CallAnalyzer:
         # Phase 2: partial inference from known args, then resolve Fn args.
         # Start from the seed so Fn args see seeded type params even before
         # any non-Fn evidence binds them.
-        partial_inferred: dict[str, TpyType] = dict(seed.subst)
+        partial_inferred = InferenceBindings(seed.subst)
         none_arms: list[tuple[TpyType, TpyType]] = []
         for (slot, _), arg_type in zip(evidence, arg_types):
             if arg_type is None or slot is None:
@@ -6121,7 +6121,7 @@ class CallAnalyzer:
         # Partial inference from already-typed args (non-Fn slots only,
         # so the inference reflects what non-callable args determine),
         # each at the parameter the candidate's binding gives it.
-        partial_inferred: dict[str, TpyType] = {}
+        partial_inferred = InferenceBindings()
         if func.is_generic():
             for i, at in bound.addresses():
                 ptype = operand_param_type(func.params[i])
@@ -6224,11 +6224,8 @@ class CallAnalyzer:
                 # function's actual signature substituted with inferred
                 # type args. This can supply a return type the partial
                 # hint didn't.
-                fi, type_args = matched_data.info, matched_data.type_args
-                # A named function is not an erased callable: it ranks by
-                # its own signature at a Callable parameter too.
-                slot_type = self.expr.build_concrete_callable(
-                    fi, type_args, template=True)
+                slot_type = self.expr.named_function_type(
+                    matched_data.info, matched_data.type_args)
             else:
                 # Pre-analyzed at baseline (variable / arbitrary expr).
                 # If pre-analysis failed (no baseline), reject.
@@ -6279,9 +6276,9 @@ class CallAnalyzer:
         expected = self.expr.type_hint_here()
         if expected is None:
             return None
-        trial: dict[str, TpyType] = {}
-        if not self.type_ops.match_type_with_inference(func.return_type,
-                                                       expected, trial):
+        trial = InferenceBindings()
+        if not self.type_ops.match_expected_with_inference(
+                func.return_type, expected, trial):
             return None
         pinned = trial.get(hint.return_type.name)
         if not isinstance(pinned, TpyType):
@@ -6842,12 +6839,6 @@ class CallAnalyzer:
         default the call's parameter `param_indices[i]`.
         Returns the argument types received."""
         probing = not self.step_commits(call)
-        # A callee whose receiver Phase 2 finds unwritten may still write its
-        # argument (the write fact reads `self` only), so only a declared one
-        # waives the readonly restore -- and only one whose readonly is the
-        # whole callable's, not the receiver's alone (its parameters keep
-        # their own `readonly[...]`).
-        readonly = declared is not None and declared.declares_whole_readonly
         value_ptr = declared is not None and declared.value_ptr_coercion
         if scope is not None and scope.scored and declared is not None:
             scope.resolved = any(call_resolves_params(declared))
@@ -6869,8 +6860,7 @@ class CallAnalyzer:
                         self.ctx.probe_slot_scope(probing):
                     out.append(self._receive_arg(
                         i, args, given, param, call=call, declared=declared,
-                        declared_types=declared_types, readonly=readonly,
-                        fresh_own=fresh_own,
+                        declared_types=declared_types, fresh_own=fresh_own,
                         value_ptr=value_ptr, builtin_form=builtin_form,
                         own_checks=own_checks, contexts=contexts,
                         inferred_slot=(inferred_slots.get(i)
@@ -7033,20 +7023,25 @@ class CallAnalyzer:
             return f"'{pname}'"
         return f"parameter '{pname}' of {owner.name}.{declared.name}"
 
-    def arg_param(self, declared: FunctionInfo | None,
-                  pname: str) -> ArgParam:
+    def arg_param(self, declared: FunctionInfo | None, pname: str,
+                  slot: TpyType | None = None) -> ArgParam:
         """Parameter `pname` of callee `declared` as an argument's
         diagnostic names it (`param_label`), with its callee and whether
-        the user can edit it."""
+        the user can edit it. With no `declared` (a callable value's
+        parameter), the parameter is readonly by declaration as its slot
+        type `slot` spells it."""
         if declared is None:
-            return ArgParam(f"'{pname}'")
+            return ArgParam(f"'{pname}'", unwritten=(
+                slot is not None and declared_param(slot, False).readonly))
         owner = self._callee_owner(declared)
         return ArgParam(
             self._param_label_at(owner, declared, pname),
             callee=(f"{owner.name}.{declared.name}" if owner is not None
                     else declared.name),
             library=defined_in_library(self.ctx, declared),
-            unwritten=declared.param_unwritten_by_declaration(pname))
+            unwritten=(declared.param_unwritten_by_declaration(pname)
+                       or (slot is not None
+                           and declared_param(slot, False).readonly)))
 
     def class_member_param(self, declared: FunctionInfo | None,
                            pname: str) -> ClassMember | None:
@@ -7069,7 +7064,7 @@ class CallAnalyzer:
                      param: 'ParamInfo | tuple[str, TpyType]', *,
                      call: 'TpyExpr | TpyStmt | None',
                      declared: FunctionInfo | None,
-                     declared_types: 'list[TpyType] | None', readonly: bool,
+                     declared_types: 'list[TpyType] | None',
                      fresh_own: str,
                      value_ptr: bool, builtin_form: bool, own_checks: bool,
                      contexts: 'list[str] | None',
@@ -7111,7 +7106,7 @@ class CallAnalyzer:
             arg_type = unwrap_own(unwrap_ref_type(arg_type))
         if own_checks:
             self._maybe_coerce_empty_list_to_protocol(arg_type, check_ptype)
-        arg_type = self._restore_readonly_arg(arg, arg_type, readonly)
+        arg_type = self._restore_readonly_arg(arg, arg_type)
         if (fresh_own != "keep" and isinstance(arg_type, OwnType)
                 and not isinstance(check_ptype, OwnType)):
             # A fresh owned rvalue lent to a borrow parameter: codegen
@@ -7134,7 +7129,7 @@ class CallAnalyzer:
                 arg, arg_type, check_ptype, context,
                 coercion_ctx=CoercionContext.ARG,
                 inferred_slot=inferred_slot,
-                param=self.arg_param(declared, pname),
+                param=self.arg_param(declared, pname, check_ptype),
                 boundary=boundary)
         if own_checks:
             # After the coercion, which lands a member value.
@@ -7476,7 +7471,8 @@ class CallAnalyzer:
             if exp and not inferred:
                 ret = overload.return_type.wrapped if isinstance(overload.return_type, OwnType) else overload.return_type
                 exp = exp.wrapped if isinstance(exp, OwnType) else exp
-                self.type_ops.match_type_with_inference(ret, exp, inferred)
+                self.type_ops.match_expected_with_inference(ret, exp,
+                                                            inferred)
             settle_inferred(inferred, frozenset(
                 tp for tp, _ in zip(overload.type_params, explicit or ())))
             # Recorded as the verdict asked them, so the explanation below
@@ -7510,7 +7506,7 @@ class CallAnalyzer:
 
         # For generic overloads, check for conflicting type parameter inference
         for overload, addressed in shape_candidates():
-            partial: dict[str, TpyType] = {}
+            partial = InferenceBindings()
             conflict_param = None
             for i, at in addressed:
                 if at in placeholder:
@@ -7518,14 +7514,14 @@ class CallAnalyzer:
                 pname = overload.params[i].name
                 ptype = operand_param_type(overload.params[i])
                 arg_t = typed.at(at)
-                before = dict(partial)
+                before = partial.copy()
                 if not self.type_ops.match_type_with_inference(ptype, arg_t, partial):
                     # Find which type param conflicted
                     for tp in overload.type_params:
                         if tp in before:
                             expected = before[tp]
                             # Try to extract what this arg would infer
-                            trial: dict[str, TpyType] = {}
+                            trial = InferenceBindings()
                             self.type_ops.match_type_with_inference(ptype, arg_t, trial)
                             if tp in trial and trial[tp] != expected:
                                 conflict_param = (tp, expected, trial[tp], pname)
@@ -7942,7 +7938,8 @@ class CallAnalyzer:
                 # one via the slot_is_readonly branch). No provenance exemption
                 # is needed -- the source's own span type already distinguishes.
                 inner_type = self.ctx.get_expr_type(arg.expr)
-                slot_is_readonly = isinstance(elem_type, ReadonlyType)
+                slot = self.arg_param(func, va_param.name, elem_type)
+                slot_is_readonly = slot.unwritten
                 if (inner_type is not None
                         and (is_readonly_span(inner_type) or varargs_is_readonly(inner_type))
                         and not slot_is_readonly):
@@ -7954,7 +7951,7 @@ class CallAnalyzer:
                 coercion = self.compat.check_type_compatible(
                     unpacked_elem, elem_type, "*args (unpacked element)",
                     loc=getattr(arg, "loc", None),
-                    coercion_ctx=CoercionContext.ARG,
+                    coercion_ctx=CoercionContext.ARG, param=slot,
                     boundary=boundary_of(arg, "expr"))
                 if coercion is not None:
                     raise self.ctx.error(

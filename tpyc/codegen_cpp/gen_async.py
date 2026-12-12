@@ -550,7 +550,7 @@ class AsyncCoroCodegen:
         return [f"typename {fn_param_template_name(pname)}"
                 for pname, ptype in func.params
                 if func.is_capture(pname)
-                or is_fn_type(unwrap_readonly(unwrap_ref_type(ptype)))]
+                or is_fn_type(unwrap_ref_type(ptype))]
 
     def _is_templated_coro(self, func: TpyFunction,
                             record_name: str | None = None) -> bool:

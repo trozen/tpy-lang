@@ -39,7 +39,7 @@ int32_t pick__HasGetValue__int32(T_x&& x, int32_t n);
 // @dispatch
 // def select(x: readonly[Tagged], n: float) -> int32:
 template<::tpyapp::fixtures::Tagged T_x>
-int32_t select__readonly_Tagged__float(const T_x& x, double n);
+int32_t select__Tagged__float(const T_x& x, double n);
 // @dispatch
 // def select(x: Reader, n: int32) -> int32:
 template<::tpyapp::fixtures::Reader T_x>
@@ -90,7 +90,7 @@ int32_t pick__HasGetValue__int32(T_x&& x, int32_t n) {
 // def select(x: readonly[Tagged], n: float) -> int32:
 //     return 2
 template<::tpyapp::fixtures::Tagged T_x>
-int32_t select__readonly_Tagged__float(const T_x& x, double n) {
+int32_t select__Tagged__float(const T_x& x, double n) {
     return 2;
 }
 // @dispatch

@@ -1,0 +1,2 @@
+main.py:19: warning: Own[Tag] param 't' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:34: error: 'keep' cannot be passed as Fn[[readonly[Own[Tag]]], int32]: its parameter 't' is Own[Tag] and would receive readonly[Own[Tag]] (write 'lambda t: keep(t)' to convert each call)

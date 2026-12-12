@@ -1,0 +1,7 @@
+main::__tpy_init: uncovered (module initialization)
+main::poke@17:0: uncovered (no body to lower)
+main::tenfold@22:0: uncovered (no body to lower)
+main::run@26:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::run_narrowed@33:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::run_template@40:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::main@44:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)

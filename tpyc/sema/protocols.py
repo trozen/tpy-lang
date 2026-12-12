@@ -21,7 +21,8 @@ from ..typesys import (
     impl_proto_matches_name, get_protocol_qname, unwrap_qualifiers,
     del_suppresses_default_ctor, is_void_like_type,
     unwrap_send_sync, unwrap_ref_type, unwrap_readonly, returns_cpp_reference_shape,
-    readonly_receiver_may_run,
+    readonly_receiver_may_run, requirement_whole_readonly,
+    DeclaredParam, declared_param, declared_params, declared_param_takes,
     is_dynamic_dispatch_inner, ptr_text_pointee, peel_slot,
 )
 from ..identity_map import IdentityMap
@@ -167,11 +168,14 @@ class SlotConflict:
 def _slot_disagreement(a: VtableSlot, b: VtableSlot) -> str | None:
     """What two declarations of one slot disagree in, or None. Types are
     compared as the language sees them: the signatures are already
-    substituted into one scope, and `Own[...]` at a return does not count
-    for a value type (`_return_modulo_own`); at a parameter it does."""
+    substituted into one scope, a parameter as declared (`declared_param`:
+    `@readonly` with `p: P` is `p: readonly[P]`), and `Own[...]` at a return
+    does not count for a value type (`_return_modulo_own`); at a parameter
+    it does."""
     if a.readonly != b.readonly:
         return "readonly-ness"
-    if [t for _, t in a.sig.params] != [t for _, t in b.sig.params]:
+    if (declared_params((t for _, t in a.sig.params), a.readonly)
+            != declared_params((t for _, t in b.sig.params), b.readonly)):
         return "parameter types"
     if _return_modulo_own(a.sig.return_type) != _return_modulo_own(b.sig.return_type):
         return "return type"
@@ -274,7 +278,7 @@ def dynamic_vtable(protocol_info: 'ProtocolInfo',
     redeclaration, a plain parent's method ahead in the MRO)."""
     own: Vtable = {}
     for sig in (protocol_info.methods if protocol_info.is_dynamic else ()):
-        own[sig.name] = VtableSlot(sig, sig.is_readonly or protocol_info.is_readonly,
+        own[sig.name] = VtableSlot(sig, requirement_whole_readonly(sig, protocol_info),
                                    protocol_info)
     sources: list[Vtable] = []
     folded: list[MethodSignature] = []
@@ -292,7 +296,7 @@ def dynamic_vtable(protocol_info: 'ProtocolInfo',
     declared = set(own)
     for sig in folded:
         if sig.name not in own and sig.name not in dynamic_names:
-            own[sig.name] = VtableSlot(sig, sig.is_readonly or protocol_info.is_readonly,
+            own[sig.name] = VtableSlot(sig, requirement_whole_readonly(sig, protocol_info),
                                        protocol_info)
     out, conflict = merge_vtables(sources, own,
                                   protocol_info if protocol_info.is_dynamic else None)
@@ -307,7 +311,7 @@ def dynamic_vtable(protocol_info: 'ProtocolInfo',
         # The slot's own declaration carries its owner's readonly-ness.
         if conflict is not None or slot is None or sig == slot.sig:
             continue
-        candidate = VtableSlot(sig, sig.is_readonly or protocol_info.is_readonly,
+        candidate = VtableSlot(sig, requirement_whole_readonly(sig, protocol_info),
                                protocol_info)
         aspect = _slot_disagreement(slot, candidate)
         if aspect is not None:
@@ -1334,7 +1338,8 @@ class ProtocolChecker:
             # for a record's (`_matching_overloads`).
             return (member is not None
                     and (member[2] or not self._asks_readonly_receiver(actual))
-                    and self._member_meets(actual, *member, req))
+                    and self._member_meets(actual, *member, req,
+                                           params_whole=member[2]))
         return bool(self._matching_overloads(actual, req))
 
     def _protocol_member_at(
@@ -1354,32 +1359,35 @@ class ProtocolChecker:
         for sig in self.protocol_method_list(protocol_info):
             if sig.name == name:
                 return (sig.param_infos(subst), subst(sig.return_type),
-                        sig.is_readonly or protocol_info.is_readonly)
+                        requirement_whole_readonly(sig, protocol_info))
         return None
 
     def _member_meets(self, actual: TpyType, params: list[ParamInfo],
                       return_type: TpyType, readonly: bool,
-                      req: '_MethodRequirement') -> bool:
+                      req: '_MethodRequirement', *, params_whole: bool) -> bool:
         """The one member relation of structural conformance: a member of
         `actual` meets a requirement when it is readonly where it must be
         (a call through a readonly receiver runs only a readonly member,
         whatever its return converts to), its return matches
         (`_protocol_type_matches`, `Own[...]` around a returned value type
         asking nothing), it takes every call the requirement admits
-        (`_call_shape_mismatch`), and -- for an iteration member -- no
-        overload of it hands over a step leaf the requirement lends
-        (`_hands_over_lent_step`)."""
+        (`_call_shape_mismatch`; `params_whole`: the member is
+        whole-readonly, its parameters readonly by declaration), and -- for
+        an iteration member -- no overload of it hands over a step leaf the
+        requirement lends (`_hands_over_lent_step`)."""
         if req.readonly and not readonly:
             return False
         if not self._protocol_type_matches(
                 return_type, _return_modulo_own(req.return_type)):
             return False
-        if self._call_shape_mismatch(params, req.params) is not None:
+        if self._call_shape_mismatch(params, req.params, params_whole,
+                                     req.readonly) is not None:
             return False
         return not self._hands_over_lent_step(actual, req)
 
     def _call_shape_mismatch(
         self, member: list[ParamInfo], required: list[ParamInfo],
+        member_whole: bool, required_whole: bool,
     ) -> tuple[str, ParamInfo] | None:
         """The first reason `member` does not take every call `required`
         admits, with the parameter it is about, or None. A call through a
@@ -1408,26 +1416,31 @@ class ProtocolChecker:
                 return "keyword_only", mp
             if rp.has_default and not mp.has_default:
                 return "default", mp
-            if not self._param_meets(mp, rp):
+            if not self._param_meets(declared_param(mp.type, member_whole),
+                                     declared_param(rp.type, required_whole)):
                 return "type", mp
         for mp in member[len(required):]:
             if not mp.has_default:
                 return "extra", mp
         return None
 
-    def _param_meets(self, member: ParamInfo, required: ParamInfo) -> bool:
-        """`member`'s type takes every argument `required`'s does
-        (`_protocol_type_matches`), or the required type is a type
-        parameter whose bound `member` takes (`f(x: HasN)` for `f(x: T)`
-        with `T: HasN`)."""
-        if self._protocol_type_matches(member.type, required.type):
+    def _param_meets(self, member: DeclaredParam, required: DeclaredParam) -> bool:
+        """A member parameter takes every argument the required one does,
+        both as declared (`DeclaredParam`): its access takes the required
+        one's (`declared_param_takes`), and the member's core takes the
+        required core (`_protocol_type_matches`),
+        or the required core is a type parameter whose bound the member's
+        core takes (`f(x: HasN)` for `f(x: T)` with `T: HasN`)."""
+        if not declared_param_takes(member, required):
+            return False
+        if self._protocol_type_matches(member.core, required.core):
             return True
-        bound = (required.type.bound
-                 if isinstance(required.type, TypeParamRef) else None)
+        bound = (required.core.bound
+                 if isinstance(required.core, TypeParamRef) else None)
         # Every T is a bound value, so the bound must fit the member's
         # parameter, not the other way round: `f(x: A)` for one conformer
         # `A` would refuse the other conformers T may be.
-        return bound is not None and self._protocol_type_matches(bound, member.type)
+        return bound is not None and self._protocol_type_matches(bound, member.core)
 
     def _requirement_subst(self, actual: TpyType, protocol: NominalType,
                            protocol_info: 'ProtocolInfo',
@@ -1460,7 +1473,7 @@ class ProtocolChecker:
             return self.type_ops.substitute_types(t, type_subst)
         return [_MethodRequirement(
             sig.name, sig.param_infos(subst), subst(sig.return_type),
-            sig.is_readonly or protocol_info.is_readonly)
+            requirement_whole_readonly(sig, protocol_info))
             for sig in self.collect_protocol_methods(protocol_info)]
 
     def protocol_members_on(self, actual: TpyType, protocol: NominalType,
@@ -1796,10 +1809,10 @@ class ProtocolChecker:
                 in self._substituted_overloads(actual, req.name)
                 if (not readonly_receiver
                     or readonly_receiver_may_run(resolved))
-                and self._member_meets(actual, resolved.params,
-                                       resolved.return_type,
-                                       ignoring or _meets_readonly(resolved),
-                                       req)]
+                and self._member_meets(
+                    actual, resolved.params, resolved.return_type,
+                    ignoring or _meets_readonly(resolved), req,
+                    params_whole=ignoring or resolved.declares_whole_readonly)]
 
     def has_required_member_names(self, actual: TpyType,
                                   protocol: NominalType) -> bool:
@@ -2271,10 +2284,16 @@ class ProtocolChecker:
                 if len(method_sig.params) != len(arg_types):
                     return None
 
-                # Check argument types (recursively substituting Self and type params)
+                # Check argument types (recursively substituting Self and
+                # type params), each parameter as declared: a readonly
+                # argument meets one readonly by declaration.
+                whole = requirement_whole_readonly(method_sig, protocol_info)
                 for (_, ptype), arg_type in zip(method_sig.params, arg_types):
-                    expected_type = self.type_ops.substitute_types(ptype, type_subst)
-                    if expected_type != arg_type:
+                    expected = declared_param(
+                        self.type_ops.substitute_types(ptype, type_subst), whole)
+                    given = declared_param(arg_type, False)
+                    if (expected.core != given.core
+                            or not declared_param_takes(expected, given)):
                         return None
 
                 # Return type (recursively substituting Self and type params)
@@ -2740,7 +2759,7 @@ class ProtocolChecker:
                 plain = [m for m, r in self._substituted_overloads(actual, method_name)
                          if not _meets_readonly(r)
                          and self._member_meets(actual, r.params, r.return_type,
-                                                True, req)]
+                                                True, req, params_whole=True)]
                 if plain and not self._matching_overloads(actual, req):
                     return readonly_requirement_hint(
                         record_info.name, plain[0], protocol.name,
@@ -2763,11 +2782,14 @@ class ProtocolChecker:
         dropped default (`_call_shape_mismatch`)."""
         if len(members) != 1:
             return None
-        params, ret, _readonly = members[0]
+        params, ret, readonly = members[0]
         if (isinstance(unwrap_ref_type(req.return_type), SelfType)
                 and not isinstance(unwrap_ref_type(ret), SelfType)):
             return "keep '-> Self'"
-        found = self._call_shape_mismatch(params, req.params)
+        # A member readonly here declares its parameters as `@readonly`
+        # would (`_meets_readonly`).
+        found = self._call_shape_mismatch(params, req.params, readonly,
+                                          req.readonly)
         if found is not None and found[0] == "default":
             owner = f" by '{protocol}'" if protocol is not None else ""
             return f"the default of parameter '{found[1].name}' is required{owner}"

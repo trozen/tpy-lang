@@ -1,0 +1,2 @@
+part_callbacks.py:175: warning: copies P elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+part_callbacks.py:175: warning: copies P elements; use copy_iter() to make this explicit (or copy() to copy the entire container)

@@ -3561,8 +3561,10 @@ def callable_part(typ: 'TpyType') -> 'TpyType':
     and one `Optional`, whose inner callable a lambda or a function
     reference meets before coercing into the optional slot. Not peeled:
     `Send[Callable] | None`, whose marker sits inside the Optional (TODO.md
-    "Optional-`Callable` param: excluded shapes", item (c))."""
-    typ = unwrap_own(unwrap_send_sync(typ))
+    "Optional-`Callable` param: excluded shapes", item (c)). A top-level
+    `readonly[...]` is peeled, under a marker too: it protects nothing over
+    a callable."""
+    typ = unwrap_own(unwrap_send_sync(_peel_marked_access(typ, False)[0]))
     if isinstance(typ, OptionalType):
         typ = typ.inner
     return unwrap_own(typ)
@@ -4753,6 +4755,11 @@ def canonical_readonly(t: 'TpyType') -> 'TpyType':
         if not readonly_protects(inner) or isinstance(inner, OwnType):
             return inner
         return t if inner is t.wrapped else ReadonlyType(inner)
+    if isinstance(t, _MarkerType):
+        # `readonly[Send[X]]` is spelled `Send[readonly[X]]` once the
+        # marker is built: the readonly is still the whole value's.
+        inner = canonical_readonly(t.wrapped)
+        return t if inner is t.wrapped else t.with_inner_types((inner,))
     if isinstance(t, TupleType):
         elems = tuple(canonical_readonly(e) for e in t.element_types)
         if all(n is o for n, o in zip(elems, t.element_types)):
@@ -5762,10 +5769,19 @@ def param_takes_ownership(ptype: 'TpyType') -> bool:
     caller's objects). The caller moves in, a forwarding shim moves on, and
     the body owns what arrives. `readonly` does not change it: it constifies
     what the body reads through, not the transfer."""
+    return bool(param_owned_parts(ptype))
+
+
+def param_owned_parts(ptype: 'TpyType') -> 'list[OwnType]':
+    """The `Own[...]` a parameter declared `ptype` takes ownership through
+    (`param_takes_ownership`): its own, or each OWN element's of a tuple."""
     bare = unwrap_readonly(unwrap_send_sync(unwrap_ref_type(ptype)))
     if isinstance(bare, TupleType):
-        return bare.has_own_element()
-    return unwrap_optional_own(bare) is not None
+        return [owned for e in bare.element_types
+                if e.value_form() is ValueForm.OWN
+                and (owned := unwrap_optional_own(e)) is not None]
+    owned = unwrap_optional_own(bare)
+    return [] if owned is None else [owned]
 
 
 def param_holds_callee_copy(ptype: 'TpyType') -> bool:
@@ -8428,7 +8444,10 @@ def make_fn_type(param_types: tuple['TpyType', ...], return_type: 'TpyType') -> 
 
 
 def is_fn_type(t: 'TpyType') -> bool:
-    """True if t is a template-mode CallableType (Fn[[...], R])."""
+    """True if t is a template-mode CallableType (Fn[[...], R]), with a
+    parameter's own access peeled (`param_access_core`): `readonly[Fn[...]]`
+    is the Fn parameter a `@readonly` callable declares."""
+    t = param_access_core(t)
     return isinstance(t, CallableType) and t.is_template
 
 
@@ -9020,6 +9039,7 @@ SLICE = NominalType("slice", (), _module_qname="builtins.slice")
 from tpyc.type_def_registry import TypeCategory as _TypeCategory
 from tpyc.type_def_registry import CppDefaultInit, ParamPassing, get_type_def, int_traits_of, type_def_of
 from tpyc.type_def_registry import is_dict as _is_dict, is_list as _is_list, is_set as _is_set
+from tpyc.type_def_registry import is_varargs
 _ELEMENT_FROM_FIRST_ARG_CATEGORIES = frozenset({
     _TypeCategory.LIST,
     _TypeCategory.DICT,
@@ -10706,11 +10726,14 @@ def overload_variant_cpp_name(base_name: str, params: 'Sequence') -> str:
     with a `Literal` parameter is named by its literal values
     (`Literal["age"]` -> `__lit_age`, `Literal[1, 2]` -> `__lit_1__2`,
     `Literal[-1]` -> `__lit_neg1`), any other by its parameter types
-    (`(x: Dog)` -> `__Dog`, `(xs: list[int32], n: int)` -> `__list_int32__int`).
-    Not injective (`"a-b"` and `"a_b"` both give `__lit_a_b`): a set's
-    names are made unique by `name_overload_variants`. Accepts
+    (`(x: Dog)` -> `__Dog`, `(xs: list[int32], n: int)` -> `__list_int32__int`),
+    each read without its own top-level access (`param_access_core`), so
+    `(x: readonly[Dog])` is `__Dog` as under `@readonly`. Not injective
+    (`"a-b"` and `"a_b"` both give `__lit_a_b`): a set's names are made
+    unique by `name_overload_variants`. Accepts
     `(name, type)` tuples or ParamInfo objects."""
-    types = [p[1] if isinstance(p, tuple) else p.type for p in params]
+    types = [param_access_core(p[1] if isinstance(p, tuple) else p.type)
+             for p in params]
     lit_parts: list[str] = []
     for ptype in types:
         if isinstance(ptype, LiteralType):
@@ -11427,8 +11450,22 @@ class FunctionInfo:
         return is the function's own form, not a std::function's held
         result."""
         assert self.callable_return_type is not None
-        return make_fn_type(tuple(t for _, t in self.params),
+        return make_fn_type(tuple(self.param_type_as_declared(i)
+                                  for i in range(len(self.params))),
                             self.callable_return_type)
+
+    def param_type_as_declared(self, i: int) -> TpyType:
+        """Parameter `i`'s type as the body binds it (`param_as_declared`):
+        under a whole-readonly declaration it reads as its spelled
+        `readonly[...]` twin, so `@readonly def f(p: P)` and
+        `def f(p: readonly[P])` read alike. A transient view; the stored
+        type is unchanged. A callable parameter is never readonly
+        (`declared_param`)."""
+        t = self.params[i].type
+        view = param_as_declared(
+            unwrap_ref_type(t),
+            self.declares_whole_readonly and self.declared_param(i).readonly)
+        return make_ref(view) if isinstance(t, RefType) else view
 
     @property
     def overloaded(self) -> bool:
@@ -11535,21 +11572,27 @@ class FunctionInfo:
             self.declared_readonly or root.declared_readonly,
             root.auto_readonly_params_resolved, self.is_pure or root.is_pure)
 
+    def declared_param(self, i: int) -> 'DeclaredParam':
+        """Parameter `i` as the declaration states it (`DeclaredParam`):
+        readonly by declaration when the callable is whole-readonly
+        (`declares_whole_readonly`) or the parameter is spelled
+        `readonly[...]`."""
+        return declared_param(self.params[i].type, self.declares_whole_readonly)
+
     def param_unwritten_by_declaration(self, pname: str) -> bool:
         """Whether a readonly argument may land at parameter `pname` as at
-        its spelled `readonly[...]` twin: the callable is whole-readonly
-        (`declares_whole_readonly`), TPy writes its C++ signature (it has a
-        body: not a protocol requirement, not a bodiless binding), and the
-        parameter's type is concrete (`concrete_param_type`). Every argument
-        check reads it through `ArgParam.unwritten`
-        (BUGS.md#readonly-arg-at-whole-readonly-callee-refused)."""
-        if not self.declares_whole_readonly:
-            return False
+        its spelled `readonly[...]` twin: the parameter is readonly by
+        declaration (`declared_param`), or it is a `*args` pack spelled
+        `*xs: readonly[T]` (`varargs_is_readonly`). Every argument check
+        reads it through `ArgParam.unwritten`."""
         root = self.root
-        if root.body is None or not has_body(root.body):
+        i = next((i for i, p in enumerate(root.params) if p.name == pname),
+                 None)
+        if i is None:
             return False
-        p = next((p for p in root.params if p.name == pname), None)
-        return p is not None and concrete_param_type(unwrap_ref_type(p.type))
+        t = root.params[i].type
+        return (declared_param(t, self.declares_whole_readonly).readonly
+                or varargs_is_readonly(unwrap_ref_type(t)))
 
     @property
     def declares_readonly_receiver(self) -> bool:
@@ -11563,9 +11606,11 @@ class FunctionInfo:
     @property
     def params_readonly_as_declared(self) -> bool:
         """Whether every parameter already is what `@readonly` makes it
-        (`param_readonly_as_declared`): a receiver-only declaration then
-        promises what `@readonly` would."""
-        return all(param_readonly_as_declared(p.type) for p in self.params)
+        (`param_readonly_as_declared`), read as declared (`declared_param`:
+        `Send[readonly[T]]` is spelled readonly): a receiver-only declaration
+        then promises what `@readonly` would."""
+        return all(d.unwritten
+                   for d in map(self.declared_param, range(len(self.params))))
 
     @property
     def whole_unwritten(self) -> bool:
@@ -11717,6 +11762,51 @@ def readonly_elements(typ: 'NominalType') -> bool:
     return any(isinstance(a, ReadonlyType) for a in typ.type_args)
 
 
+class DeclaredParam(NamedTuple):
+    """A parameter as its declaration states it: `core`, the spelled type
+    with its own access peeled (`param_access_core`), and `readonly`, whether
+    it is readonly by declaration -- its callable is whole-readonly or its
+    type is spelled `readonly[...]`. `@readonly def f(p: P)` and
+    `def f(p: readonly[P])` declare the same parameter."""
+    core: 'TpyType'
+    readonly: bool
+
+    @property
+    def unwritten(self) -> bool:
+        """Whether nothing is written through the parameter by declaration:
+        it is readonly by declaration, or already what `@readonly` makes it
+        (`param_readonly_as_declared`: nothing writable in it, so readonly
+        protects nothing there)."""
+        return self.readonly or param_readonly_as_declared(self.core)
+
+    @property
+    def takes_ownership(self) -> bool:
+        """Whether the parameter takes ownership of storage readonly
+        protects (`param_takes_ownership`), not of a by-value scalar
+        (`OwnType.is_plain`): `Own[P]`, `Own[P] | None`, a tuple with such an
+        element -- never `Own[int32]`, which is the plain `int32`."""
+        return any(not o.is_plain() for o in param_owned_parts(self.core))
+
+
+def declared_param(t: 'TpyType', whole: bool) -> DeclaredParam:
+    """Parameter type `t` of a callable whose whole-readonly flag is `whole`
+    as a `DeclaredParam`. A `*args` pack spelled `*xs: readonly[T]` carries
+    its access on its elements (`varargs_is_readonly`), as `Ptr[readonly[T]]`
+    does on its pointee: the pack itself is readonly only by a whole
+    declaration. Readonly protects nothing over a callable, so neither a
+    whole declaration nor a spelled `readonly[...]` makes a `Callable` / `Fn`
+    parameter readonly: it is its bare twin, since its const form would call
+    a copy of a stateful callable."""
+    core, spelled = _peel_param_access(t)
+    callable_core = isinstance(unwrap_send_sync(core), CallableType)
+    return DeclaredParam(core, (spelled or whole) and not callable_core)
+
+
+def declared_params(types: 'Iterable[TpyType]', whole: bool) -> tuple[DeclaredParam, ...]:
+    """`declared_param` of each of `types`."""
+    return tuple(declared_param(t, whole) for t in types)
+
+
 def body_param_consts(fi: 'FunctionInfo | None',
                       func: 'TpyFunction') -> frozenset[int]:
     """The one const verdict of `func`'s parameters, which its signature is
@@ -11726,20 +11816,86 @@ def body_param_consts(fi: 'FunctionInfo | None',
     if fi is not None and fi.const_borrow_params is not None:
         return fi.const_borrow_params
     consts = declared_param_consts(
-        tuple(t for _, t in func.params), is_pure=func.is_pure,
-        is_readonly=func.declares_whole_readonly)
+        (t for _, t in func.params), whole=func.declares_whole_readonly)
     return frozenset(i for i, c in enumerate(consts) if c)
 
 
-def declared_param_consts(types: 'tuple[TpyType, ...]', *, is_pure: bool,
-                          is_readonly: bool) -> tuple[bool, ...]:
+def declared_param_consts(types: 'Iterable[TpyType]', *, whole: bool) -> tuple[bool, ...]:
     """The const verdict a declaration states per parameter of `types`,
-    with no body inferred: a `readonly[...]` parameter, or a whole-callable
-    promise -- `@pure`, or `@readonly`, which makes every parameter readonly
-    on a method as on a free function, as it does on the TPy twin
-    (docs/READONLY_DESIGN.md "@readonly decorator")."""
-    whole = is_pure or is_readonly
-    return tuple(whole or declares_readonly_param(t) for t in types)
+    with no body inferred: readonly by declaration (`declared_param`) --
+    a `readonly[...]` parameter, or a whole-callable promise (`@pure`,
+    `@readonly`), which makes every parameter readonly on a method as on a
+    free function, as it does on the TPy twin (docs/READONLY_DESIGN.md
+    "@readonly decorator")."""
+    return tuple(d.readonly for d in declared_params(types, whole))
+
+
+def declared_param_takes(param: DeclaredParam, source: DeclaredParam) -> bool:
+    """Whether a parameter declared as `param` takes what a parameter or
+    argument declared as `source` hands it, both as declared: the cores are
+    left to the caller's type relation; this is the access half -- a readonly
+    source lands only at a parameter readonly by declaration, or at one
+    already what `@readonly` makes it (`DeclaredParam.unwritten`), and never
+    by ownership transfer: a readonly source is not the caller's to give
+    away, so it lands at a parameter taking ownership
+    (`DeclaredParam.takes_ownership`) only from one that does too."""
+    if not source.readonly:
+        return True
+    return param.unwritten and (not param.takes_ownership
+                                or source.takes_ownership)
+
+
+def requirement_whole_readonly(sig: 'MethodSignature', protocol_info: 'ProtocolInfo') -> bool:
+    """Whether protocol requirement `sig` of `protocol_info` is whole-readonly:
+    declared `@readonly`, or its protocol is, asked of the protocol the
+    requirement is read through (an inherited requirement of a `@readonly`
+    child protocol is readonly there)."""
+    return sig.is_readonly or protocol_info.is_readonly
+
+
+def requirement_declared_params(sig: 'MethodSignature',
+                                protocol_info: 'ProtocolInfo') -> tuple[DeclaredParam, ...]:
+    """`declared_param` of each parameter of requirement `sig` read through
+    `protocol_info`."""
+    return declared_params((t for _, t in sig.params),
+                           requirement_whole_readonly(sig, protocol_info))
+
+
+def _peel_param_access(t: 'TpyType') -> 'tuple[TpyType, bool]':
+    """`t` without its own `readonly[...]` and whether it had one, at the
+    level the type mapping renders the parameter's own const: under a `Ref`,
+    a `Send` / `Sync` bound (`Send[readonly[T]]`) or an Optional's payload as
+    at the top. The wrappers around it are kept."""
+    if isinstance(t, RefType):
+        core, ro = _peel_marked_access(t.wrapped, True)
+        return (t if core is t.wrapped else t.with_inner_types((core,))), ro
+    return _peel_marked_access(t, True)
+
+
+def _peel_marked_access(t: 'TpyType', optional: bool) -> 'tuple[TpyType, bool]':
+    if isinstance(t, _MarkerType):
+        core, ro = _peel_marked_access(t.wrapped, optional)
+        return (t if core is t.wrapped else t.with_inner_types((core,))), ro
+    if isinstance(t, ReadonlyType):
+        # `readonly[readonly[P] | None]` declares no more than `P | None`
+        # readonly: the access under the outer one is the same access.
+        return _peel_marked_access(t.wrapped, optional)[0], True
+    if optional and isinstance(t, OptionalType):
+        inner = t.inner
+        if isinstance(inner, RefType):
+            core, ro = _peel_marked_access(inner.wrapped, False)
+            core = inner if core is inner.wrapped else inner.with_inner_types((core,))
+        else:
+            core, ro = _peel_marked_access(inner, False)
+        return (t if core is inner else t.with_inner_types((core,))), ro
+    return t, False
+
+
+def param_access_core(t: 'TpyType') -> 'TpyType':
+    """Parameter type `t` without its own top-level `readonly[...]`
+    (`_peel_param_access`): the inverse of `make_readonly` at parameter
+    level."""
+    return _peel_param_access(t)[0]
 
 
 def declares_readonly_param(t: 'TpyType') -> bool:
@@ -11747,46 +11903,7 @@ def declares_readonly_param(t: 'TpyType') -> bool:
     the type mapping renders the parameter's own const: under a `Send` /
     `Sync` bound (`Send[readonly[T]]`) or an Optional's payload as at the
     top."""
-    bare = unwrap_send_sync(unwrap_ref_type(t))
-    if isinstance(bare, OptionalType):
-        bare = unwrap_send_sync(unwrap_ref_type(bare.inner))
-    return isinstance(bare, ReadonlyType)
-
-
-_CONCRETE_SCALAR_CATEGORIES = frozenset({
-    _TypeCategory.FIXED_INT, _TypeCategory.BIG_INT, _TypeCategory.FLOAT,
-    _TypeCategory.BOOL, _TypeCategory.CHAR, _TypeCategory.STR,
-    _TypeCategory.BYTES, _TypeCategory.ENUM,
-})
-
-
-def concrete_param_type(t: 'TpyType') -> bool:
-    """Whether `t` is built only from what a readonly argument is known to
-    meet as at `readonly[t]` (an allow-list): a scalar value type (an
-    integer, float, bool, char, `str`, `bytes`, an enum; not a view or
-    handle), a user class whose type arguments are all concrete, `None`,
-    and `list` / `dict` / `set`, a tuple or an Optional of those. A method's
-    `Self` is its class by then. Anything else -- a `*args` pack, a
-    protocol, a type parameter, a callable, `Any`, `Own`, `Ptr`, `Span`,
-    `Array`, a union other than an Optional, a `readonly[...]` part -- is
-    not."""
-    if isinstance(t, NoneType):
-        return True
-    if isinstance(t, (TupleType, OptionalType)):
-        return all(concrete_param_type(i) for i in t.inner_types())
-    if not isinstance(t, NominalType) or t.is_protocol:
-        return False
-    args_concrete = all(isinstance(a, TpyType) and concrete_param_type(a)
-                        for a in t.type_args)
-    if _is_list(t) or _is_dict(t) or _is_set(t):
-        return args_concrete
-    if t.is_user_record:
-        return args_concrete
-    if t.type_args:
-        return False
-    td = type_def_of(t)
-    return (td is not None and td.category in _CONCRETE_SCALAR_CATEGORIES
-            and t.is_value_type() and not _is_borrowing_view_type(t))
+    return _peel_param_access(t)[1]
 
 
 def whole_readonly_declared(declared_readonly: bool, receiver_only: bool,
@@ -11797,7 +11914,22 @@ def whole_readonly_declared(declared_readonly: bool, receiver_only: bool,
     return (declared_readonly and not receiver_only) or is_pure
 
 
-def param_readonly_as_declared(t: 'TpyType') -> bool:
+def param_as_declared(t: 'TpyType', whole_readonly: bool) -> 'TpyType':
+    """Parameter type `t` as the body binds it and the function's callable
+    value spells it: no value-level `readonly[...]` that protects nothing
+    (`canonical_readonly`; a parameter binds a copy of a value), and under
+    a whole-readonly declaration (`@readonly`, `@pure`) readonly -- a
+    `*args` pack by its elements (`varargs_as_const`), any other parameter
+    as a whole (`make_readonly`)."""
+    if is_varargs(t):
+        return varargs_as_const(t) if whole_readonly else t
+    t = canonical_readonly(t)
+    return make_readonly(t) if whole_readonly else t
+
+
+def param_readonly_as_declared(
+        t: 'TpyType',
+        value_leaf: 'Callable[[TpyType], bool] | None' = None) -> bool:
     """Whether parameter type `t` already is what `@readonly` makes it
     (`make_readonly` over `canonical_readonly`, as registration normalizes a
     `@readonly` method's parameters): `readonly[...]`, or a type readonly
@@ -11806,16 +11938,21 @@ def param_readonly_as_declared(t: 'TpyType') -> bool:
     element, a tuple, Optional or union by each element it holds
     (`tuple[int32, readonly[Box]]` holds nothing writable). A receiver-only
     member (`self: readonly[Self]`, an `@auto_readonly` const clone)
-    promises what `@readonly` would exactly when every parameter is."""
+    promises what `@readonly` would exactly when every parameter is.
+    `value_leaf`, when given, says of a part (the whole type, a pack's
+    element, a tuple / Optional / union member) that it is a value by the
+    caller's own rule, so readonly protects nothing in it."""
     from tpyc.type_def_registry import is_varargs
     bare = unwrap_ref_type(t)
     if is_varargs(bare):
         return (varargs_is_readonly(bare)
-                or param_readonly_as_declared(bare.type_args[0]))
-    if isinstance(bare, ReadonlyType) or not readonly_protects(bare):
+                or param_readonly_as_declared(bare.type_args[0], value_leaf))
+    if (isinstance(bare, ReadonlyType) or not readonly_protects(bare)
+            or (value_leaf is not None and value_leaf(bare))):
         return True
     if isinstance(bare, (TupleType, OptionalType, UnionType)):
-        return all(param_readonly_as_declared(e) for e in bare.inner_types())
+        return all(param_readonly_as_declared(e, value_leaf)
+                   for e in bare.inner_types())
     return False
 
 

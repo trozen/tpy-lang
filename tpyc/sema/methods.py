@@ -1796,14 +1796,16 @@ class MethodAnalyzer:
             resolved_arg = arg_type
             if isinstance(resolved_arg, (IntLiteralType, FloatLiteralType)):
                 resolved_arg = resolve_int_literals(resolved_arg, self.ctx.default_int_for_literal)
-            if not self.type_ops.match_type_with_inference(ptype, resolved_arg, info.inferred):
+            if not self.type_ops.match_pending_receiver_arg(
+                    ptype, resolved_arg, info.inferred):
                 # Check if this is a conflict with an existing binding
                 for tp in info.type_params:
                     if tp in info.inferred:
                         existing = info.inferred[tp]
                         # Try matching just this param to see if it conflicts
                         test = InferenceBindings()
-                        self.type_ops.match_type_with_inference(ptype, resolved_arg, test)
+                        self.type_ops.match_pending_receiver_arg(
+                            ptype, resolved_arg, test)
                         if tp in test and test[tp] != existing:
                             implied = InferenceBindings(test)
                             settle_inferred(implied)
@@ -1815,7 +1817,6 @@ class MethodAnalyzer:
                                 f"but '{expr.method}' argument '{pname}' implies '{implied[tp]}'",
                                 expr,
                             )
-
         # What this statement's constraints asked for, before the pinned
         # positions are restored and the bindings settle.
         asked = dict(info.inferred)

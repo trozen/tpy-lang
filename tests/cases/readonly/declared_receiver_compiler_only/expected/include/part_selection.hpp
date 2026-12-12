@@ -65,7 +65,7 @@ int32_t call_pick__Fn_int32_int32__int32(__F0&& f, int32_t v);
 // @dispatch
 // def call_pick(f: readonly[Tagged], v: float) -> int32:
 template<::tpyapp::part_selection::Tagged T_f>
-int32_t call_pick__readonly_Tagged__float(const T_f& f, double v);
+int32_t call_pick__Tagged__float(const T_f& f, double v);
 // def run_task(t: readonly[Task]) -> None:
 void run_task(const Task& t);
 // def run_declared_task(t: readonly[DeclaredTask]) -> None:
@@ -418,7 +418,7 @@ int32_t call_pick__Fn_int32_int32__int32(__F0&& f, int32_t v) {
 // def call_pick(f: readonly[Tagged], v: float) -> int32:
 //     return 2
 template<::tpyapp::part_selection::Tagged T_f>
-int32_t call_pick__readonly_Tagged__float(const T_f& f, double v) {
+int32_t call_pick__Tagged__float(const T_f& f, double v) {
     return 2;
 }
 // @dispatch

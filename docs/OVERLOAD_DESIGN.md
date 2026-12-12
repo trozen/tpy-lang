@@ -103,8 +103,8 @@ and two constrained templates over unrelated protocols are unordered).
   suffix (`a.Dog` vs `b.Dog`, `Literal["a-b"]` vs `Literal["a_b"]`), each of
   them takes its declaration index (`pick__lit_a_b__v0`, `pick__lit_a_b__v1`);
   so does a variant whose readable name the module already binds -- a def,
-  record, protocol, enum or import (`describe__Dog__v0` beside a user
-  `def describe__Dog`). Module globals are not reserved yet
+  record, protocol, enum, import or global (`describe__Dog__v0` beside a
+  user `def describe__Dog`). A consumer's own names are not reserved yet
   (BUGS.md#imported-variant-name-collides-with-local-def).
 - It is decided once, at registration (`name_overload_variants`), and stored
   on the variant's `FunctionInfo` (`variant_cpp_name`, read through `root`).
@@ -409,7 +409,10 @@ Rules:
   types (sema rejects the overload set up front): call-site resolution
   could not tell them apart, and a method set -- whose variants share one
   C++ name -- would produce an "ambiguating new declaration" error. The check applies to free functions and methods
-  (`tpyc/sema/registration.py:_reject_same_param_overloads`); method
+  (`tpyc/sema/registration.py:_reject_same_param_overloads`). A parameter's
+  own access is not part of its type there: `p: readonly[P]` (an Optional
+  payload's `readonly[P] | None` too) is `@readonly`'s `p: P`, while a
+  pointee's (`Ptr[readonly[P]]`) stays. Instance-method
   overloads that differ only in `is_readonly` / `is_consuming` (auto_readonly
   / auto_own const-qualified clones) are exempt because C++ emits them
   as `&` / `const &` / `&&` qualified overloads. So are BODYLESS `@dispatch`
@@ -417,7 +420,12 @@ Rules:
   type parameter's bound (`max[T: ComparableValue](iterable: Iterable[T])`
   beside `max[T: ComparableRef](...)`): no C++ declaration is emitted for a
   binding, so nothing clashes, and the bound picks the candidate. Bodied
-  variants must still differ in a parameter type.
+  variants must still differ in a parameter type. Type variables are
+  compared by name (BUGS.md#dispatch-key-tvar-names). Two access-only pairs
+  are not refused yet, though they are one signature: static or class
+  methods differing only in `@readonly` (the key carries every method's
+  receiver flags) and a binding beside a bodied variant (the key carries a
+  binding's bounds, empty or not) -- BUGS.md#dispatch-key-access-faces.
 
 ### The copy (`typing.overload`)
 
@@ -432,9 +440,17 @@ kept only to check the stubs against the implementation
 neither is registered.
 
 - **Signature.** The implementation's parameter names (a stub's are a
-  prefix of them) at the stub's types; the stub's return type and type
-  parameters (same names as the implementation's). A `Literal` stub
-  parameter takes its base from the implementation's parameter (the union
+  prefix of them) at the stub's types, each parameter's readonly included
+  (the implementation's own `readonly[...]` or `@readonly` does not reach a
+  copy, so a parameter the implementation declares readonly, either
+  spelling, its `**kwargs` pack included, must be readonly on every stub
+  declaring it -- a plain stub is refused,
+  BUGS.md#overload-impl-readonly-unchecked; the receiver is exempt, and so
+  is a stub parameter readonly protects nothing in, judged at the stub's
+  parameter under the stub's own bounds -- a value, a parameter annotated
+  `ValueType`, or a `T` whose own bound is `ValueType` itself); the stub's return type and type parameters (same names as the
+  implementation's). A `Literal` stub parameter (`readonly[...]` or not)
+  takes its base from the implementation's parameter core (the union
   member its values belong to), so `Literal[2]` over `x: int` holds a
   BigInt as the body expects.
 - **Decorators.** The call contract comes from the stub (the parameter

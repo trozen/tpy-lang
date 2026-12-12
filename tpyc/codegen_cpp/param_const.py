@@ -17,7 +17,7 @@ tuple<const T*, ...>). FunctionInfo materializes it once
 
 from __future__ import annotations
 
-from ..typesys import TpyType, FunctionInfo, declared_param_consts
+from ..typesys import TpyType, FunctionInfo
 from ..type_def_registry import ParamPassing
 
 
@@ -36,7 +36,5 @@ def populate_const_borrow_params(fi: FunctionInfo) -> None:
         # Phase-2 hasn't run for this function -- leave as None to signal
         # "not analyzed" downstream.
         return
-    consts = declared_param_consts(tuple(p.type for p in fi.params),
-                                   is_pure=fi.is_pure,
-                                   is_readonly=fi.declares_whole_readonly)
-    fi.set_const_borrow_verdict(frozenset(i for i, c in enumerate(consts) if c))
+    fi.set_const_borrow_verdict(frozenset(
+        i for i in range(len(fi.params)) if fi.declared_param(i).readonly))

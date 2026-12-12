@@ -50,6 +50,7 @@ from ..typesys import (
     apply_auto_own,
     apply_auto_readonly,
     auto_readonly_components,
+    param_access_core,
     readonly_protects,
     TupleType,
     TpyType,
@@ -530,8 +531,8 @@ def copy_overload_implementation(impl: TpyFunction,
     def impl_default(i: int) -> TpyExpr | None:
         return impl_defaults[i] if i < len(impl_defaults) else None
 
-    narrowed = [[_narrowed_param(stub.params[i][1], impl.params[i][1])
-                 for i in range(len(stub.params))] for stub in stubs]
+    narrowed = [[_copy_param(stub, impl, i) for i in range(len(stub.params))]
+                 for stub in stubs]
     def omits(stub: TpyFunction, i: int) -> bool:
         return i < len(stub.defaults or []) and stub.defaults[i] is not None
 
@@ -594,8 +595,10 @@ def _stub_receiver_access(stub: TpyFunction,
     access, the facts `@readonly` / `@pure` / `@auto_readonly` /
     `self: readonly[Self]` set: the stub declares them per variant, so a
     copy carries every one of them, never a subset, and never one the
-    implementation declares (its `self: readonly[Self]` included). The
-    stub's `self` annotation is held to a standalone method's rules first,
+    implementation declares (its `self: readonly[Self]` included) -- except
+    `is_pure`, `auto_readonly` and `has_auto_readonly_decorator`, still
+    OR'ed from the implementation (BUGS.md#overload-impl-readonly-unchecked).
+    The stub's `self` annotation is held to a standalone method's rules first,
     so a form no method may spell is refused. An ownership receiver
     (`Own[Self]`, `auto_own[Self]`) is NOT carried: the copy silently takes
     the implementation's `self` (BUGS.md#overload-stub-own-self-dropped)."""
@@ -618,6 +621,17 @@ def _stub_receiver_access(stub: TpyFunction,
 def _declares_receiver_access(annotation: TpyType | None) -> bool:
     return (isinstance(annotation, (ReadonlyType, AutoReadonlyType))
             and isinstance(annotation.wrapped, SelfType))
+
+
+def _copy_param(stub: TpyFunction, impl: TpyFunction, i: int) -> TpyType:
+    """Parameter `i` of the copy of `impl` under `stub`: the stub's type,
+    its access included -- the stub alone declares the copy's signature. A
+    `Literal` stub's parameter is narrowed over the implementation's core
+    (`_narrowed_param`) and is a value, which readonly protects nothing in."""
+    stub_type = stub.params[i][1]
+    core = param_access_core(stub_type)
+    typ = _narrowed_param(core, param_access_core(impl.params[i][1]))
+    return stub_type if typ is core else typ
 
 
 def _narrowed_param(stub_type, impl_type):

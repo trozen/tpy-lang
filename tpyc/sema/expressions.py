@@ -21,6 +21,7 @@ from ..typesys import binds_runtime_symbol, body_function_info, callable_part
 from ..typesys import param_takes_ownership, call_spelling, CallSpellingKind
 from ..typesys import contains_reference_type, loan_class, Loan, classify_result_representation, ResultPosition, ResultRepresentation, bound_as_spelled, is_void_like_type
 from ..typesys import answers_as_call, element_access_getitem, store_slot_type, store_takes_elements
+from ..typesys import protocol_param_infos
 from ..typesys import CallableResultForm, bare_open_carries, param_holds_callee_copy, result_lends
 from ..typesys import (ParamPassing, frame_module_qual,
     same_class,
@@ -7919,9 +7920,13 @@ class ExpressionAnalyzer:
             return
         name, index = found
         info = protocol_info_of(protocol)
-        getitem = FunctionInfo(name="__getitem__", params=[],
-                               return_type=None,
-                               originating_module=info.module or None)
+        getitem = FunctionInfo(
+            name="__getitem__",
+            params=protocol_param_infos([(name, index)], None),
+            return_type=None, is_method=True,
+            declared_readonly=self.methods._is_protocol_method_readonly(
+                protocol, "__getitem__"),
+            originating_module=info.module or None)
         if is_any_int_type(index):
             self._check_subscript_bounds_safe(expr)
         expr.written_index = expr.index
@@ -9067,21 +9072,36 @@ class ExpressionAnalyzer:
                 lambda i: self.calls.param_label(matched,
                                                  matched.params[i].name),
                 expr, None)
-        return self._concrete_fn_type(matched, expr, hint)
+        return self._concrete_fn_type(matched, expr, slot)
 
     def _concrete_fn_type(
-        self, fi: FunctionInfo, expr: TpyName, hint: CallableType,
+        self, fi: FunctionInfo, expr: TpyName, slot: SlotHint,
     ) -> CallableType:
         """Build a concrete Fn/Callable type from a matched function's signature.
 
-        When the hint has TypeParamRef (e.g. from a generic builtin like map[T,U]),
-        returns the concrete type from the function's actual signature so that
-        overload resolution can infer the outer type params.
+        Fitted to a generic call's callable parameter (`callable_fit_at`),
+        the function is not an erased callable: it ranks and infers by its
+        own signature (`named_function_type`), at a `Callable` parameter
+        too. Elsewhere, when the hint has TypeParamRef, the concrete type
+        from the function's actual signature, so that overload resolution
+        can infer the outer type params.
         """
+        hint = slot.shape
+        assert isinstance(hint, CallableType)
+        if slot.callable_fit_at(expr).node is expr:
+            return self.named_function_type(fi, expr.function_ref_type_args)
         if not contains_type_param(hint):
             return hint
         return self.build_concrete_callable(fi, expr.function_ref_type_args,
                                             hint.is_template)
+
+    def named_function_type(
+        self, fi: FunctionInfo, type_args: tuple[TpyType, ...] | None,
+    ) -> CallableType:
+        """The type a named function `fi` (at `type_args`) has as a generic
+        call's callable argument: its own signature as an `Fn`, which a
+        callable fit adapts rather than takes exactly."""
+        return self.build_concrete_callable(fi, type_args, template=True)
 
     def build_concrete_callable(
         self, fi: FunctionInfo,
@@ -9265,7 +9285,8 @@ class ExpressionAnalyzer:
         """
         own = set(fi.type_params)
         inferred = InferenceBindings()
-        for (_, ptype), htype in zip(fi.params, hint.param_types):
+        for ptype, htype in zip(fi.callable_signature.param_types,
+                                hint.param_types):
             if (contains_type_param(ptype, own)
                     and not self.type_ops.match_type_with_inference(ptype, htype, inferred)):
                 return None, None

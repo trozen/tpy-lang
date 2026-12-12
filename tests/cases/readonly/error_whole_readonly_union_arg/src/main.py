@@ -1,6 +1,7 @@
-# A union other than an Optional is not on the concrete allow-list: a
-# readonly `P | int32` at a @readonly callee's `P | int32` parameter is
-# still refused (BUGS.md#readonly-arg-at-whole-readonly-callee-refused).
+# A readonly `P | int32` lands at a @readonly callee's `P | int32`
+# parameter; the literal `2` lent to that union's borrow form does not
+# lower, as at the spelled `readonly[P | int32]` twin
+# (BUGS.md#ptr-union-literal-arg-as-const).
 from tpy import readonly, int32
 
 
@@ -18,11 +19,11 @@ def size(x: P | int32) -> int32:
 
 @readonly
 def report(x: P | int32) -> int32:
-    return size(x)  # tpyc: error(/Cannot pass readonly\[P \| int32\] as mutable P \| int32 in argument 'x'/)
+    return size(x)
 
 
 def main() -> None:
-    print(report(P(1)), report(2))
+    print(report(P(1)), report(2))  # tpyc: error(/not yet supported by C\+\+ code generation \(stmt.expr_stmt:arg.borrow_source\)/)
 
 
 main()

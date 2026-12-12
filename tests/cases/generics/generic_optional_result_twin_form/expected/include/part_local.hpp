@@ -74,7 +74,7 @@ template<::tpy::ValueType T>
 ::tpy::opt_val_or_ptr_t<T> wrap_send(::tpy::param_val_or_ref_t<T> x);
 // def wrap_sro[T: ValueType](x: Send[readonly[T]]) -> Send[readonly[T]] | None:
 template<::tpy::ValueType T>
-::tpy::opt_val_or_cptr_t<T> wrap_sro(::tpy::param_val_or_cref_t<T> x);
+::tpy::opt_val_or_cptr_t<T> wrap_sro(::tpy::param_val_or_ref_t<T> x);
 // def local() -> None:
 void local();
 // def qualified() -> None:
@@ -333,7 +333,7 @@ template<::tpy::ValueType T>
 // def wrap_sro[T: ValueType](x: Send[readonly[T]]) -> Send[readonly[T]] | None:
 //     return x  # tpyc: ok
 template<::tpy::ValueType T>
-::tpy::opt_val_or_cptr_t<T> wrap_sro(::tpy::param_val_or_cref_t<T> x) {
+::tpy::opt_val_or_cptr_t<T> wrap_sro(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
 }
 

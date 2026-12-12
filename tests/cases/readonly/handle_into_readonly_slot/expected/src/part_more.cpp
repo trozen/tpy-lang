@@ -16,7 +16,7 @@ int32_t size__list_int32(std::vector<int32_t>& v) {
 //     return size(d.values())  # tpyc: ok
 int32_t via_overload(::tpy::ordered_map<std::string, int32_t>& d) {
     auto __tmp_1 = ::tpy::dict_values(d);
-    return ::tpyapp::part_more::size__readonly_Iterable_int32(__tmp_1);
+    return ::tpyapp::part_more::size__Iterable_int32(__tmp_1);
 }
 
 // def peek(s: readonly[Shelf]) -> int32:

@@ -23,7 +23,7 @@ concept Walker = requires(::tpy::storage_t<T>& t) {
 // class Eq(Protocol):
 template<typename T>
 concept Eq = requires(const ::tpy::storage_t<T>& t) {
-    { t == std::declval<T&>() } -> std::convertible_to<bool>;
+    { t == std::declval<const T&>() } -> std::convertible_to<bool>;
 };
 
 struct Dog;

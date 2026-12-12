@@ -1,0 +1,40 @@
+protocol 3 True 3 True
+type param True True
+optional 3 True 3 True -1 True -1 True
+union 3 True 3 True
+narrowed 3 True 3 True
+protocol 8 True 8 True
+type param True True
+optional 8 True 8 True -1 True -1 True
+union 8 True 8 True
+narrowed 8 True 8 True
+pack 2 True 2 True
+pack forward 2 True 2 True
+span 2 True 2 True
+pack 22 True 22 True
+pack forward 22 True 22 True
+span 12 True 12 True
+kwargs 5 5 7 7
+protocol subscript 42 42
+method 104 True 104 True
+constructor 4 True
+method 105 True 105 True
+constructor 5 True
+tuple 6 True 6 True
+array 1 True 1 True
+iter [1, 2] [3, 4]
+own element 8 8
+own beside readonly 7 7
+own callable value 7
+own forwarded 7 7
+tuple 7 True 7 True
+array 2 True 2 True
+iter [2, 2] [4, 4]
+own element 9 9
+own beside readonly 8 8
+own callable value 8
+own forwarded 8 8
+generator [1, 11, 21, 31, 41, 51, 61, 71, 162, 182, 202, 222]
+async 442 642
+combinators [0, 2, 6] [True, True, True] 6 a,b [3, 2, 1]
+combinators [0, 2, 6] [True, True, True] 15 c [10, 3, 2]

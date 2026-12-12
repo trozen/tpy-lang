@@ -1,0 +1,46 @@
+dispatch block def 3 100
+dyn ex get 3
+dyn ex set k 3
+dyn ex del k
+dyn bare get 3
+dyn bare set k 3
+dyn bare del k
+exit ex True boom
+exit ex False -
+exit ex count 2
+exit bare True boom
+exit bare False -
+exit bare count 2
+union step 3 3
+union peek 4 -1
+union peek after 5
+stub ex 4 5
+stub ro 4 5
+stub rev ex 3 4
+stub rev ro 3 4
+stub rev after 4 4
+stub through 20
+stub recv 4 5
+stub vbound 0 3
+stub maybe 4 -1
+literal power 1180591620717411303424 1180591620717411303424 2503155504993241601315571986085849 2503155504993241601315571986085849
+literal stub 1180591620717411303424 1180591620717411303424
+literal wide 1099511627776 1099511627776 2 2
+value early 4 5
+value late 5 6
+value own bound 0 2
+value enclosing 1 1
+value chain 0 7
+value annotation 0 3
+value optional annotation 0 4
+value optional generic 0 4
+value union 5 0
+value rebound 0
+value sub proto 5 6
+value pack 5 5
+value pack after 6
+dispatch free 3 2 3 2
+dispatch opt 3 -1 2 3 -1 2
+dispatch method 13 12 13 12
+dispatch after 4 4 4 14 14
+dispatch global 12 7 2

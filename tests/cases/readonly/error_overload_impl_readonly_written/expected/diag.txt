@@ -1,0 +1,2 @@
+main.py:18: error: Cannot mutate readonly reference
+note: checked at the @overload signature 'total(p: readonly[P])'

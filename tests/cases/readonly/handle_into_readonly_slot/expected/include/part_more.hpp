@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "part_more";
 // @dispatch
 // def size(v: readonly[Iterable[int32]]) -> int32:
 template<::tpystd::typing::Iterable<int32_t> T_v>
-int32_t size__readonly_Iterable_int32(const T_v& v);
+int32_t size__Iterable_int32(const T_v& v);
 // @dispatch
 // def size(v: list[int32]) -> int32:
 int32_t size__list_int32(std::vector<int32_t>& v);
@@ -141,7 +141,7 @@ inline const Cell* Shelf::find() const {
 //         n += 1
 //     return n
 template<::tpystd::typing::Iterable<int32_t> T_v>
-int32_t size__readonly_Iterable_int32(const T_v& v) {
+int32_t size__Iterable_int32(const T_v& v) {
     int32_t n = 0;
     auto& __src_0 = v;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

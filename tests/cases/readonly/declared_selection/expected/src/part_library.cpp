@@ -10,7 +10,7 @@ namespace tpyapp::part_library {
 //     # Reader is no match (Gauge.read undeclared): readonly[Tagged] runs.
 //     print("readonly arg", select(x, 3))  # tpyc: ok
 void run(const ::tpyapp::provider::Gauge& x) {
-    std::cout << "readonly arg" << " " << ::tpyapp::part_library::select__readonly_Tagged__float(x, static_cast<double>(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "readonly arg" << " " << ::tpyapp::part_library::select__Tagged__float(x, static_cast<double>(3)) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

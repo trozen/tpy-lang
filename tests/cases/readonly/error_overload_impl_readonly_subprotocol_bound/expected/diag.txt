@@ -1,0 +1,1 @@
+main.py:24: error: @overload stub parameter 'x' is not readonly, but the implementation declares it readonly; declare it readonly on the stub too

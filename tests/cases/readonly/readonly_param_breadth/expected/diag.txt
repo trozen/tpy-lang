@@ -1,0 +1,13 @@
+part_iterables.py:18: warning: copies Cell elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+part_members.py:69: warning: copies Key into owned storage; use copy() to make this explicit
+part_shapes.py:67: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_shapes.py:71: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_shapes.py:77: warning: copies tuple[int32, P] into owned storage; use copy() to make this explicit
+part_shapes.py:77: warning: copies tuple[int32, P] into owned storage; use copy() to make this explicit
+part_shapes.py:84: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_shapes.py:88: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_shapes.py:94: warning: copies tuple[P, P] into owned storage; use copy() to make this explicit
+part_shapes.py:94: warning: copies tuple[P, P] into owned storage; use copy() to make this explicit
+part_shapes.py:100: warning: copies tuple[P, P] into owned storage; use copy() to make this explicit
+part_shapes.py:106: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_shapes.py:110: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)

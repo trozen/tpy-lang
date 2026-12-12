@@ -4666,7 +4666,7 @@ class StatementAnalyzer:
                 # requires polymorphic exception storage across the
                 # suspension (E9 / Phase 20).
                 if len(exit_info.params) >= 2 and isinstance(
-                        exit_info.params[1].type, OptionalType):
+                        exit_info.declared_param(1).core, OptionalType):
                     raise self.ctx.error(
                         f"`{exit_method}` with `exc_val: Optional["
                         f"BaseException]` is not yet supported in "
@@ -4693,7 +4693,7 @@ class StatementAnalyzer:
             item.exit_can_suppress = exit_ret == BOOL
             item.exit_takes_exc_val = (
                 len(exit_info.params) >= 2
-                and isinstance(exit_info.params[1].type, OptionalType)
+                and isinstance(exit_info.declared_param(1).core, OptionalType)
             )
 
             # Get return type of __[a]enter__() -- use the first overload.

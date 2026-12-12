@@ -10,8 +10,8 @@ from contextlib import contextmanager
 from enum import Enum, auto
 from functools import partial
 from dataclasses import dataclass, field, replace as dc_replace, fields as _dc_fields
-from collections.abc import Iterable, Iterator, Mapping
-from typing import TYPE_CHECKING, Callable
+from collections.abc import Callable, Iterable, Iterator, Mapping
+from typing import TYPE_CHECKING
 
 
 def _adopt_skeleton(skeleton, full):
@@ -39,7 +39,7 @@ from ..facts import FactInvariantError, Seal, at_seal, is_published, provides, s
 from ..emitted_members import clone_families
 from ..typesys import (ElementEffect, is_any_int_type, is_numeric_type, unwrap_own,
     param_takes_ownership, without_value_own, ReadonlyType, AutoOwnType,
-    readonly_reason, param_readonly_as_declared,
+    readonly_reason, param_readonly_as_declared, param_access_core, declared_param,
     ReadonlyCause, READONLY_RESULT_CAUSE_RANK, strongest_readonly_cause, readonly_result, readonly_protects, RESULT_ROOT,
     mark_overload_group, name_overload_variants,
     unique_cpp_name,
@@ -59,7 +59,7 @@ from ..typesys import (ElementEffect, is_any_int_type, is_numeric_type, unwrap_o
     make_awaitable,
     make_cancellable,
     register_return_exception, is_return_exception,
-    attach_type_param_bounds,
+    attach_type_param_bounds, without_type_param_bounds, is_value_type_bound,
     has_auto_readonly, has_auto_own,
     qualify_exception_name, ensure_qualified,
     OptionalType, UnionType, LiteralType, NoneType,
@@ -107,7 +107,8 @@ from ..type_def_registry import (
 from ..diagnostics import SemanticError
 from .method_expansion import (copy_overload_implementation,
                                expand_methods_for_record)
-from .type_ops import VALUE_TYPE_PROTOCOL, int_type_param_as_type_error
+from .type_ops import (VALUE_TYPE_PROTOCOL, BoundScope,
+                       int_type_param_as_type_error)
 from ..value_category import (frame_param_lends, iterator_source_callee,
                               param_type_can_lend, peel_coerce)
 from .macros import promote_macro_types, run_macro_phase_for_record
@@ -3089,11 +3090,11 @@ class TypeRegistrar:
             if len(exit_info.params) == 3:
                 # exc_type (idx 0) and exc_tb (idx 2): must be None.
                 for slot_name, slot_idx in (("exc_type", 0), ("exc_tb", 2)):
-                    pt = exit_info.params[slot_idx].type
+                    pt = exit_info.declared_param(slot_idx).core
                     if not is_void_like_type(pt):
                         raise SemanticError(
                             f"__exit__ {slot_name} must be None, got "
-                            f"{pt}{exit_hint}",
+                            f"{exit_info.params[slot_idx].type}{exit_hint}",
                             exit_loc,
                         )
                 # exc_val (idx 1): None (no inspection) or
@@ -3101,7 +3102,7 @@ class TypeRegistrar:
                 # lookup rather than name compare so a user class named
                 # `BaseException` (different qname / different record)
                 # doesn't satisfy this.
-                exc_val_t = exit_info.params[1].type
+                exc_val_t = exit_info.declared_param(1).core
                 base_exc_record = self.ctx.registry.find_record_by_qname(
                     qnames.BASE_EXCEPTION)
                 ok = exc_val_t == NONE
@@ -3114,7 +3115,8 @@ class TypeRegistrar:
                 if not ok:
                     raise SemanticError(
                         f"__exit__ exc_val must be None or "
-                        f"Optional[BaseException], got {exc_val_t}{exit_hint}",
+                        f"Optional[BaseException], got "
+                        f"{exit_info.params[1].type}{exit_hint}",
                         exit_loc,
                     )
 
@@ -3136,7 +3138,7 @@ class TypeRegistrar:
                     ga_loc,
                 )
             name_param = ga_info.params[0]
-            if not is_str_type(name_param.type):
+            if not is_str_type(ga_info.declared_param(0).core):
                 raise SemanticError(
                     f"__getattr__ name parameter must be 'str', got {name_param.type}",
                     ga_loc,
@@ -3167,7 +3169,7 @@ class TypeRegistrar:
                     sa_loc,
                 )
             sa_name_param = sa_info.params[0]
-            if not is_str_type(sa_name_param.type):
+            if not is_str_type(sa_info.declared_param(0).core):
                 raise SemanticError(
                     f"__setattr__ name parameter must be 'str', got {sa_name_param.type}",
                     sa_loc,
@@ -3196,7 +3198,7 @@ class TypeRegistrar:
                     da_loc,
                 )
             da_name_param = da_info.params[0]
-            if not is_str_type(da_name_param.type):
+            if not is_str_type(da_info.declared_param(0).core):
                 raise SemanticError(
                     f"__delattr__ name parameter must be 'str', got {da_name_param.type}",
                     da_loc,
@@ -6473,12 +6475,14 @@ class TypeRegistrar:
                     record, ()):
                 self.validate_overload_signatures(
                     as_declared(impl), [as_declared(s) for s in stubs],
-                    f"{record.name}.{impl.name}")
+                    f"{record.name}.{impl.name}",
+                    enclosing_bounds=record.type_param_bounds)
         finally:
             self.ctx.record_ctx.type_params = saved_type_params
 
     def validate_overload_signatures(
         self, impl: TpyFunction, stubs: list[TpyFunction], display_name: str,
+        enclosing_bounds: dict[str, TpyType] | None = None,
     ) -> None:
         """Shared @overload stub validation (functions + methods).
 
@@ -6550,16 +6554,26 @@ class TypeRegistrar:
                     )
 
         for param_idx, (pname, ptype) in enumerate(impl.params):
-            resolved = self.type_ops.resolve_type(ptype)
+            # A copy takes its stub's parameter as the stub declares it
+            # (`copy_overload_implementation`), its access included, and its
+            # body is checked against it: the stub and the implementation
+            # agree on the core (`param_access_core`), as `@readonly` stubs
+            # over a bare implementation do.
+            spelled = self.type_ops.resolve_type(ptype)
+            resolved = param_access_core(spelled)
             param_stubs = [s for s in stubs if param_idx < len(s.params)]
             if not param_stubs:
                 # Every stub skips this param; impl default covers all call sites.
                 continue
+            self._require_readonly_stub_params(
+                impl, param_stubs, pname, spelled,
+                lambda stub, i=param_idx: stub.params[i][1], enclosing_bounds)
             if isinstance(resolved, OptionalType):
                 inner_covered = False
                 none_covered = False
                 for stub in param_stubs:
-                    stub_ptype = self.type_ops.resolve_type(stub.params[param_idx][1])
+                    stub_spelled = self.type_ops.resolve_type(stub.params[param_idx][1])
+                    stub_ptype = param_access_core(stub_spelled)
                     if stub_ptype == resolved:
                         inner_covered = True
                         none_covered = True
@@ -6578,8 +6592,8 @@ class TypeRegistrar:
                         inner_covered = True
                         continue
                     raise SemanticError(
-                        f"@overload stub type '{stub_ptype}' for parameter '{pname}' "
-                        f"is not compatible with implementation type '{resolved}'",
+                        f"@overload stub type '{stub_spelled}' for parameter '{pname}' "
+                        f"is not compatible with implementation type '{spelled}'",
                         stub.loc,
                     )
                 # Exhaustiveness only when every stub includes this param; when
@@ -6600,21 +6614,23 @@ class TypeRegistrar:
                 continue
             if not isinstance(resolved, UnionType):
                 for stub in param_stubs:
-                    stub_ptype = self.type_ops.resolve_type(stub.params[param_idx][1])
+                    stub_spelled = self.type_ops.resolve_type(stub.params[param_idx][1])
+                    stub_ptype = param_access_core(stub_spelled)
                     if stub_ptype != resolved:
                         if (isinstance(stub_ptype, LiteralType)
                                 and literal_member(stub_ptype, (resolved,))
                                 is not None):
                             continue
                         raise SemanticError(
-                            f"@overload stub type '{stub_ptype}' for parameter '{pname}' "
-                            f"does not match implementation type '{resolved}'",
+                            f"@overload stub type '{stub_spelled}' for parameter '{pname}' "
+                            f"does not match implementation type '{spelled}'",
                             stub.loc,
                         )
                 continue
             covered: set[TpyType] = set()
             for stub in param_stubs:
-                stub_ptype = self.type_ops.resolve_type(stub.params[param_idx][1])
+                stub_ptype = param_access_core(
+                    self.type_ops.resolve_type(stub.params[param_idx][1]))
                 if isinstance(stub_ptype, UnionType):
                     stub_members = set(stub_ptype.members)
                 else:
@@ -6645,6 +6661,80 @@ class TypeRegistrar:
                         f"variants of parameter '{pname}': missing {missing_names}",
                         impl.loc,
                     )
+        # A stub cannot carry `*args`, so its copy has no pack to check.
+        if impl.kwarg_type is not None:
+            self._require_readonly_stub_params(
+                impl, stubs, f"**{impl.kwarg_name}",
+                self.type_ops.resolve_type(impl.kwarg_type),
+                lambda stub: stub.kwarg_type, enclosing_bounds)
+
+    def _require_readonly_stub_params(
+        self, impl: TpyFunction, param_stubs: list[TpyFunction], pname: str,
+        spelled: TpyType, stub_type: Callable[[TpyFunction], TpyType | None],
+        enclosing_bounds: dict[str, TpyType] | None,
+    ) -> None:
+        """A copy takes its stub's declaration, so an implementation
+        parameter readonly by declaration (either spelling) is readonly on
+        every stub declaring it: otherwise the copy would bind the parameter
+        writable. A stub parameter readonly protects nothing in (a value,
+        `None`, a `Literal`) already is what `readonly` makes it; that is
+        judged at the stub, under the stub's own bounds, once every member
+        of the import component has registered its declarations. Checking
+        the body against the implementation's own declaration instead is
+        BUGS.md#overload-impl-readonly-unchecked. `stub_type` reads the
+        parameter off a stub, None where the stub does not declare it."""
+        if not declared_param(spelled, impl.declares_whole_readonly).readonly:
+            return
+        for stub in param_stubs:
+            declared = stub_type(stub)
+            if declared is None:
+                continue
+            stub_spelled = self.type_ops.resolve_type(declared)
+            if declared_param(stub_spelled,
+                              stub.declares_whole_readonly).readonly:
+                continue
+            # Resolved only: the stub's copy registers and checks its bounds.
+            own = {n: self.type_ops.resolve_type(b)
+                   for n, b in stub.type_param_bounds.items()}
+            scope = declaration_bound_scope(stub.type_params, own,
+                                            enclosing_bounds)
+
+            def judge(stub: TpyFunction = stub,
+                      stub_spelled: TpyType = stub_spelled,
+                      scope: 'BoundScope' = scope) -> None:
+                self._require_unwritten_stub_param(
+                    stub, stub_spelled, scope, pname)
+            # The stub may name a record of an import-cycle peer, whose
+            # value-ness is settled only once every member is registered.
+            self.ctx.when_declarations_settled(judge)
+
+    def _require_unwritten_stub_param(
+        self, stub: TpyFunction, spelled: TpyType,
+        scope: 'BoundScope', pname: str,
+    ) -> None:
+        """`_require_readonly_stub_params`'s verdict on a plain stub
+        parameter: it is refused unless readonly protects nothing in it or
+        it is a value by declaration -- annotated `ValueType`, or a type
+        parameter whose own bound in `scope` is `ValueType` itself -- judged
+        part by part through a tuple, Optional or union. A bound
+        reaching `ValueType` only through another type parameter (`U: T`),
+        a protocol inheriting `ValueType` or a value class is no such
+        declaration: a reference subclass of a value class may satisfy it
+        (BUGS.md#overload-impl-readonly-unchecked)."""
+        values = {n: b for n, bounds in scope.items() for b in bounds
+                  if is_value_type_bound(b)}
+        judged = declared_param(
+            attach_type_param_bounds(
+                without_type_param_bounds(spelled), values),
+            stub.declares_whole_readonly)
+        if not (judged.readonly or param_readonly_as_declared(
+                judged.core, is_value_type_bound)):
+            raise SemanticError(
+                f"@overload stub parameter '{pname}' is not readonly, "
+                f"but the implementation declares it readonly; declare "
+                f"it readonly on the stub too",
+                stub.loc,
+            )
 
     @staticmethod
     def require_overload_form(
@@ -6760,10 +6850,15 @@ class TypeRegistrar:
             # whose C++ parameters coincide (`str` / `StrView`, both
             # `std::string_view`) clash there as identical types would.
             cpp_form = is_method and not is_binding(info)
+            # A parameter's own top-level access is not part of its identity:
+            # `p: readonly[P]` declares what `@readonly` makes of `p: P`, so
+            # variants differing only in parameter-level access are one
+            # signature, refused like the `@readonly` pair; nested access
+            # (`Ptr[readonly[P]]`) stays.
+            cores = [param_access_core(p.type) for p in info.params]
             key_parts: list = [
-                (_cpp_param_key(p.type) if cpp_form else p.type,
-                 p.keyword_only)
-                for p in info.params
+                (_cpp_param_key(core) if cpp_form else core, p.keyword_only)
+                for p, core in zip(info.params, cores)
                 if not p.is_variadic
             ]
             if is_method:
@@ -6779,7 +6874,8 @@ class TypeRegistrar:
             key = tuple(key_parts)
             prev = seen.get(key)
             if prev is not None:
-                params_str = ", ".join(str(p.type) for p in info.params if not p.is_variadic)
+                params_str = ", ".join(str(core) for p, core in zip(info.params, cores)
+                                       if not p.is_variadic)
                 node = nodes[i] if nodes and i < len(nodes) else None
                 prev_loc_hint = ""
                 if nodes and prev < len(nodes):

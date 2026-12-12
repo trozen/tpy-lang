@@ -18,7 +18,8 @@ from ..typesys import (
     ConcreteCoroType, unwrap_send_sync,
     unwrap_qualifiers, error_return_uses_borrow_slot,
     protocol_param_alternatives, NONE, is_any_int_type, unwrap_own,
-    is_primitive_type,
+    is_primitive_type, declared_params, requirement_declared_params, DeclaredParam,
+    declares_readonly_param,
 )
 from ..parse import TpyCall, TpyFunction, TpyMethodCall, TpyProtocol, TpyRecord
 from .. import qnames
@@ -848,13 +849,14 @@ class ProtocolGenerator:
                 return dc_replace(typ, name=type_param_map[typ.name])
             return typ.map_inner_types(subst_type)
 
-        def concept_param_cpp(typ: TpyType) -> str:
+        def concept_param_cpp(typ: TpyType, const: bool) -> str:
             """C++ type the requires-expression offers for a protocol param.
 
             The probe must stand where a real argument stands, so it is spelled
             at the param FORM the protocol's own signature declares (`T&` for a
-            mutable reference-typed param, `const T&` for a `readonly` one, the
-            pointer for a pointer-repr Optional / union). A prvalue of the bare type cannot bind a conforming
+            mutable reference-typed param, `const T&` for one readonly by
+            declaration -- `const`, `declared_param` -- the pointer for a
+            pointer-repr Optional / union). A prvalue of the bare type cannot bind a conforming
             implementation's `T&`, so the old spelling made every such protocol
             unsatisfiable. Same fact the @dynamic base class reads for its
             virtuals -- the implementation is never consulted.
@@ -865,6 +867,8 @@ class ProtocolGenerator:
                 # `const&`, a view AND an owning (`Own[str]`) parameter, where
                 # the view form would refuse the last one.
                 return resolved.to_cpp()
+            if const and not declares_readonly_param(resolved):
+                return ReadonlyType(resolved).to_cpp_param_type()
             return resolved.to_cpp_param_type()
 
         def concept_type_cpp(typ: TpyType) -> str:
@@ -904,6 +908,11 @@ class ProtocolGenerator:
             # operator map, or direct member call (in that priority order).
             from ..modules import get_dunder_cpp_template
             cpp_tmpl = get_dunder_cpp_template(method_sig.name)
+            # Each parameter is offered as declared, its core at its access
+            # (`_dynamic_param_list`).
+            param_args = [
+                f"std::declval<{concept_param_cpp(d.core, d.readonly)}>()"
+                for d in requirement_declared_params(method_sig, protocol_info)]
             if (method_sig.name == "__iter__" and not method_sig.params
                     and self._step_may_own(method_sig.return_type)):
                 # An iteration whose step is owned, or a protocol parameter
@@ -916,10 +925,7 @@ class ProtocolGenerator:
             elif cpp_tmpl is not None:
                 # {self} -> t, {0}/{1}/... -> std::declval<ParamCpp>()
                 call_expr = expand_cpp_template(
-                    cpp_tmpl, "t",
-                    *(f"std::declval<{concept_param_cpp(ptype)}>()"
-                      for _, ptype in method_sig.params),
-                    unevaluated=True)
+                    cpp_tmpl, "t", *param_args, unevaluated=True)
             elif (method_sig.name in DUNDER_TO_BINARY_OP
                     and method_sig.name not in ("__floordiv__", "__rfloordiv__")
                     and len(method_sig.params) == 1):
@@ -927,12 +933,9 @@ class ProtocolGenerator:
                 # collide with __truediv__'s operator/); fall through to a direct
                 # method call, matching the sema DUNDER_CPP_TEMPLATES lowering.
                 cpp_op = DUNDER_TO_BINARY_OP[method_sig.name]
-                _, ptype = method_sig.params[0]
-                call_expr = f"t {cpp_op} std::declval<{concept_param_cpp(ptype)}>()"
+                call_expr = f"t {cpp_op} {param_args[0]}"
             else:
-                param_exprs = [f"std::declval<{concept_param_cpp(ptype)}>()"
-                               for _, ptype in method_sig.params]
-                call_expr = f"t.{method_sig.name}({', '.join(param_exprs)})"
+                call_expr = f"t.{method_sig.name}({', '.join(param_args)})"
 
             if skip_return_check:
                 out.write(f"{INDENT}{call_expr};\n")
@@ -999,7 +1002,8 @@ class ProtocolGenerator:
             method_sig = slot.sig
             ret_cpp = self._dynamic_return_type(method_sig)
             const_qual = " const" if slot.readonly else ""
-            params_cpp = self._dynamic_param_list(method_sig)
+            params_cpp = self._dynamic_param_list(
+                method_sig, declared_params((t for _, t in method_sig.params), slot.readonly))
             # A slot inherited from several bases, declared once here so a
             # call through this class names one member.
             override = " override" if slot.combined else ""
@@ -1159,7 +1163,8 @@ class ProtocolGenerator:
             method_sig = slot.sig
             ret_cpp = self._dynamic_return_type(method_sig)
             const_qual = " const" if slot.readonly else ""
-            params_cpp = self._dynamic_param_list(method_sig)
+            decls = declared_params((t for _, t in method_sig.params), slot.readonly)
+            params_cpp = self._dynamic_param_list(method_sig, decls)
             is_void = isinstance(method_sig.return_type, VoidType)
             ret_kw = "" if is_void else "return "
             # A const override reaches the conformer's const overload, the
@@ -1167,7 +1172,7 @@ class ProtocolGenerator:
             # does not make the ref adapter's `T&` member const.
             call_expr = self._dynamic_forward_call(
                 method_sig, "std::as_const(inner)" if slot.readonly and not held
-                else "inner")
+                else "inner", decls)
             # Covariant str: inner may return string_view but vtable returns string;
             # explicit construction handles the conversion.
             if is_str_type(method_sig.return_type):
@@ -1208,19 +1213,25 @@ class ProtocolGenerator:
             return "void"
         return method_sig.return_type.to_cpp()
 
-    def _dynamic_param_list(self, method_sig: MethodSignature) -> str:
-        """C++ parameter list for a dynamic dispatch method (excluding self)."""
-        parts = []
-        for pname, ptype in method_sig.params:
-            parts.append(ptype.to_cpp_param(pname))
-        return ", ".join(parts)
+    def _dynamic_param_list(self, method_sig: MethodSignature,
+                            decls: tuple[DeclaredParam, ...]) -> str:
+        """C++ parameter list for a dynamic dispatch method (excluding self),
+        a parameter readonly by declaration (`decls`, the slot's
+        `declared_params`) const."""
+        # Rendered from the core and the access, so both readonly spellings
+        # render alike and a spelled `readonly[Callable]` is the plain one.
+        return ", ".join(
+            d.core.to_cpp_const_param(pname) if d.readonly else d.core.to_cpp_param(pname)
+            for (pname, _), d in zip(method_sig.params, decls))
 
     def _dynamic_forward_call(self, method_sig: MethodSignature,
-                              inner: str) -> str:
+                              inner: str, decls: tuple[DeclaredParam, ...]) -> str:
         """Generate the forwarding call expression for an adapter method,
-        on the conformer spelled ``inner``."""
-        arg_names = [forward_param(pname, ptype)
-                     for pname, ptype in method_sig.params]
+        on the conformer spelled ``inner``; each parameter is handed on as
+        its declared core (`decls`, the slot's `declared_params`), so both
+        readonly spellings forward alike."""
+        arg_names = [forward_param(pname, d.core)
+                     for (pname, _), d in zip(method_sig.params, decls)]
         args_str = ", ".join(arg_names)
 
         # Dunder methods with ::tpy:: free function equivalents

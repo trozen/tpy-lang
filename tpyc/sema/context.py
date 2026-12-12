@@ -3535,6 +3535,9 @@ class SemanticContext:
     # export carries it (`ModuleVarInfo.runtime_final`). A class constant's
     # fact is on its record (`RecordInfo.runtime_class_constants`).
     runtime_finals: set[str] = field(default_factory=set)
+    # The checks `when_declarations_settled` queues until
+    # `SemanticAnalyzer.close_prerequisites` runs them.
+    settled_checks: list[Callable[[], None]] = field(default_factory=list)
     # Each judged default's analyzed twin, stored with the slot it fills
     # (`DefaultJudge.land_param` and its siblings); the render reads it by
     # its slot.
@@ -4919,6 +4922,16 @@ class SemanticContext:
             check()
         else:
             self.after_types_checks.append(check)
+
+    def when_declarations_settled(self, check: 'Callable[[], None]') -> None:
+        """Run `check` once every member of the import component has
+        registered its declarations and typed its constants: queued until
+        `SemanticAnalyzer.close_prerequisites` before that, afterwards once the
+        records being registered are solved (`after_types`)."""
+        if self.protocols is not None and self.protocols.declarations_settled:
+            self.after_types(check)
+        else:
+            self.settled_checks.append(check)
 
     def drain_after_types(self) -> None:
         pending, self.after_types_checks = self.after_types_checks, None

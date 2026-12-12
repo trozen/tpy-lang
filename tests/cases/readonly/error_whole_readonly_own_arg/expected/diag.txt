@@ -1,2 +1,0 @@
-main.py:13: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
-main.py:19: error: Cannot pass readonly[P] as mutable P in argument 't' (tuple element 0)
