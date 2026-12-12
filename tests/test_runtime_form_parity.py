@@ -288,9 +288,12 @@ def test_runtime_lent_equals_twin_form(measured) -> None:
     work = measured["work"]
     tu = work / "parity.cpp"
     tu.write_text(_TU.format(body="\n".join(lines)))
+    # A plain object compile, not -fsyntax-only: zig's driver fails that with
+    # FileNotFound looking for the output it was never asked to write.
     build = subprocess.run(
-        [*CPP_CONFIG.compiler, f"-std={CPP_CONFIG.std}", "-fsyntax-only",
-         "-I", str(RUNTIME_DIR), "-I", str(work / "out" / "include"), str(tu)],
+        [*CPP_CONFIG.compiler, f"-std={CPP_CONFIG.std}",
+         "-I", str(RUNTIME_DIR), "-I", str(work / "out" / "include"),
+         "-c", str(tu), "-o", str(work / "parity.o")],
         capture_output=True, text=True)
     if build.returncode != 0:
         failed = sorted(set(re.findall(r'static assertion failed: (.*)', build.stderr)))
