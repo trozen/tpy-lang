@@ -164,8 +164,7 @@ class TestSeamBodiesAreValidated:
 
 
 def _ptr_slot(name: str, local: str = "p") -> THIRFrameHolder:
-    return THIRFrameHolder(HolderRole.PTR_SLOT, name,
-                           "std::optional<int32_t>", local=local)
+    return THIRFrameHolder(HolderRole.PTR_SLOT, name, local=local)
 
 
 def _fill_write(frame_slot: str = "__ptr_slot_f0", site: object = None,
@@ -1614,9 +1613,10 @@ class TestUnionConvertRules:
         # local passes inside and outside a qualifying render scope, and
         # its target fails against another union in both.
         compiler, _, _, decl = self._nodes()
-        compiler.local_qualified_cpp_names.update(
-            {"__main__.A": "::tpyapp::main::A",
-             "__main__.B": "::tpyapp::main::B"})
+        compiler.render_env = dataclasses.replace(
+            compiler.render_env, local_qualified_cpp_names={
+                "__main__.A": "::tpyapp::main::A",
+                "__main__.B": "::tpyapp::main::B"})
         other = UnionType(tuple(reversed(decl.slot_lift.target.members)))
         bad = dataclasses.replace(decl, slot_lift=dataclasses.replace(
             decl.slot_lift, target=other))

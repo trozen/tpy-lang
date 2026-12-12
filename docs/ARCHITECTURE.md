@@ -15,8 +15,29 @@ resolve            -> TypeRefNodes -> TpyType            [parse/resolve_refs.py]
 finalize decls     -> records / sigs / globals (per mod) [sema/, sub-phases 1-3]
 close component    -> macro expansion, expanded facts   [sema/analyzer.py close_component]
 analyze bodies     -> per-function/method body sema      [sema/, sub-phases 4-5]
-codegen            -> C++ .hpp / .cpp                    [codegen_cpp/]
+lower              -> LoweredModule per module           [codegen_cpp/generator.py lower_module, thir/lower/]
+MIR                -> verdicts + warnings (build, tests) [mir/, Compiler.emit_program]
+print              -> C++ .hpp / .cpp per module         [codegen_cpp/generator.py print_module]
 ```
+
+`Compiler.emit_program` runs the last three for a whole program: every module
+is lowered -- every body kind, under that module's own `RenderEnv` (the
+tables its C++ names types by, a value per module: `decl`, and `body` with
+the module's own plain union aliases, which spell by name after the header
+declares them) -- into a sealed `LoweredModule` (`thir/module.py`); MIR runs
+where the caller asks (the build, the test harness) and its warnings wait
+for printing to succeed; then each module prints on a fresh generator from
+its `AnalyzedModule` (lowered module plus verdicts), reading only what
+lowering stored: a missing frame, leaf body, constant or default is an
+internal error, never a lowering at print time. The printer still REFUSES
+in a few places, each a located diagnostic: frame field ordering
+(`frame_fields.order_frame_fields`), a structural-protocol global's type
+(`FunctionGenerator._global_cpp_type`), a malformed `@cpp_template`
+expansion, and the extension glue's own checks (an ext module name that
+is no CPython identifier, needed for `PyInit_`; a reference-typed Optional
+with a non-None default). The single-module entry
+points (`generate_code*`, `generate_module_sources`) run the same phases on
+one module.
 
 A Typed High-level IR sits between sema and codegen: THIR (`tpyc/thir/`) lowers
 a body to immutable IR and emits from it with no analyzer reference. It is the
@@ -29,9 +50,9 @@ reroute. The landed half of the IR direction in `docs/IR_DESIGN.md`.
 
 A generator or coroutine body is two THIR publications. The FRAME
 (`THIRResumableFrame`, `tpyc/thir/frame.py`) is decided by the frame builder
-(`tpyc/thir/lower/frame.py`, CFG in `frame_cfg.py`) where the body is first
-needed -- the generator forward-declaration gate, the struct-order sort for
-coroutines, the source-genexpr pass -- before any of its leaves is lowered:
+(`tpyc/thir/lower/frame.py`, CFG in `frame_cfg.py`) when its module is
+lowered, with the shape the function is (generator or async), before any of
+its leaves is lowered:
 parameter capture kinds, the await-lift pre-pass, the frame
 locals' placement, the loop / with / pointer-slot / try-finally holders, the
 coarse CFG (blocks split only at suspensions and their joins, each with its
@@ -2258,12 +2279,12 @@ cosmetic. Left as one cohesive module.
   generated C++ plus toolchain, so changed codegen always re-execs --
   there is no fingerprint-collision blind spot. `pytest --force-exec`
   re-runs exec for every case regardless of that cache.
-- **Root `conftest.py` autouse fixture** clears process-global
-  compilation state (`_native_cpp_names`, `_union_alias_names`,
-  `_protocol_modules`, `_return_exception_names` in `typesys.py`;
-  dynamic slice of `_type_defs` in `type_def_registry.py`) before
-  every test. See `TODO.md` for the plan to move this state onto
-  `Compiler`.
+- **Root `conftest.py` autouse fixture** activates a stand-in
+  compiler (`_TestCompilerContext`) carrying the per-compilation state
+  helpers read through `compilation_context` (an empty `RenderEnv`,
+  protocol modules, return-exception names, the dynamic slice of
+  `_type_defs`) and clears the module-level remainder before every
+  test. See `TODO.md` for the state still module-level.
 - **Durable review check.** Grep future PRs for
   `isinstance(x, NominalType) and not x.is_protocol` -- most sites
   want `x.is_user_record` instead. User records are the only

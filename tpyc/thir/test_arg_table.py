@@ -18,7 +18,7 @@ import pytest
 from ..compilation_context import _current_compiler, activate_compiler
 from ..parse.nodes import TpyIntLiteral, TpyName, TpyStrLiteral
 from ..sema.call_lends import Retention
-from ..typesys import (CHAR, INT32, STRVIEW, ConcreteCoroType, NominalType,
+from ..typesys import (RenderEnv, CHAR, INT32, STRVIEW, ConcreteCoroType, NominalType,
                        OptionalType, OwnType, PtrType, RecursiveUnionInfo,
                        TupleType, TypeParamRef, UnionType)
 from .lower import checks
@@ -57,7 +57,7 @@ def _fake_compiler():
         _thir_face_witnesses={}, _thir_face_journal={},
         _thir_reject_reason=None, _thir_reject_detail=None,
         _thir_arg_reached={},
-        union_wrapper_index={}, union_alias_names={})
+        union_wrapper_index={}, render_env=RenderEnv.EMPTY)
 
 
 def _call(sink, verdict_src=None):

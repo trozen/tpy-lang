@@ -32,7 +32,7 @@ os.environ.setdefault("TPY_FACT_CHECKS", "1")
 
 from tpyc.compilation_context import activate_compiler
 from tpyc.facts import FactState
-from tpyc.typesys import BUILTIN_RETURN_EXCEPTIONS, clear_all_compilation_state
+from tpyc.typesys import BUILTIN_RETURN_EXCEPTIONS, RenderEnv, clear_all_compilation_state
 
 
 @dataclass
@@ -46,10 +46,9 @@ class _TestCompilerContext:
         default_factory=lambda: set(BUILTIN_RETURN_EXCEPTIONS)
     )
     protocol_modules: dict[str, str] = field(default_factory=dict)
-    union_alias_names: dict[Any, str] = field(default_factory=dict)
+    render_env: RenderEnv = RenderEnv.EMPTY
     union_display_names: dict[Any, str] = field(default_factory=dict)
     union_wrapper_index: dict[Any, Any] = field(default_factory=dict)
-    native_cpp_names: dict[str, str] = field(default_factory=dict)
     dynamic_type_defs: dict[str, Any] = field(default_factory=dict)
     dynamic_created_qnames: set[str] = field(default_factory=set)
     _thir_face_witnesses: dict[str, int] = field(default_factory=dict)

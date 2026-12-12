@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::f@24:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::<genexpr>@20:26: uncovered (unsupported parameter type)
+main::Box.tag@9:4: uncovered (generic body)
+main::Box.__init__@5:4: uncovered (generic constructor)

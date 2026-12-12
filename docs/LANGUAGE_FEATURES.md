@@ -11781,8 +11781,10 @@ and consuming call/return boundaries remain outside its internal coverage.
 `uv run tpyc --dump-mir program.py` exposes the supported CFGs for user modules
 and explicit reasons for uncovered or unavailable bodies. It uses actual
 emitted THIR, writes no generated files and does not execute the program.
-Every compile that emits C++ runs MIR after codegen over every body it
-lowers, for two advisory diagnostics: the argument-alias warning
+A build and the test harness run MIR over the user modules' lowered
+bodies, between lowering and printing (its warnings are reported only once
+printing succeeded); `--dump-code` and the REPL do not run it yet. It gives
+two advisory diagnostics: the argument-alias warning
 ("Argument-Alias Warning" below) and the lifetime hazards MIR proves ("MIR
 Lifetime Warnings" below); current provenance checks remain authoritative,
 and callable admission remains planned.

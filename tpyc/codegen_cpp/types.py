@@ -14,7 +14,8 @@ from ..typesys import (
     ConcreteCoroType, ConcreteFrameType,
     template_args_cpp, varargs_elem_cpp,
     unwrap_readonly, unwrap_ref_type, is_protocol_type, resolve_int_literals,
-    is_integer_type, is_float_type, is_numeric_type, is_void_like_type,
+    is_integer_type, is_float_type, is_numeric_type,
+    qualifying_shadowed_aliases,
     substitute_type_params_simple,
     INT32, BIGINT, FLOAT, FLOAT32, STR, BYTES,
 )
@@ -23,7 +24,6 @@ from ..sema.context import PENDING_CONTAINER_TYPES
 from .context import qualified_cpp_name, enum_cpp_name
 from .frame_names import frame_struct_qualname
 from ..resumable_shape import ResumableShape
-from ..compilation_context import get_current_compiler
 from ..type_def_registry import (
     is_list,
     is_fixed_int_type, is_big_int_type, is_bool_type, is_float64_type, is_float32_type,
@@ -375,11 +375,18 @@ class TypeResolver:
         # subtypes -- must precede the protocol branch below.
         # Own[ConcreteCoro] is the storage form: std::optional<frame>.
         if isinstance(typ, ConcreteFrameType):
+            # Where a frame's member may hide the module's own types (its
+            # holders' shadow rule), its own frame structs are spelled
+            # qualified as its records are.
+            module_qual = typ.frame_module_qual
+            if (module_qual is None and typ.frame_owner is None
+                    and qualifying_shadowed_aliases()):
+                module_qual = self.ctx.module_name
             return frame_struct_qualname(
                 typ.frame_owner, typ.frame_func_name,
                 typ.frame_inferred_type_args,
                 analyzer=self.ctx.analyzer, type_to_cpp=self.type_to_cpp,
-                module_qual=typ.frame_module_qual,
+                module_qual=module_qual,
                 shape=(ResumableShape.ASYNC
                        if isinstance(typ, ConcreteCoroType)
                        else ResumableShape.GENERATOR))
@@ -395,7 +402,7 @@ class TypeResolver:
             # Native records use their native C++ name directly (globally visible)
             record_info = self.ctx.analyzer.registry.get_record_for_type(typ)
             if record_info and record_info.is_native:
-                return typ.to_cpp()  # to_cpp() already resolves via Compiler.native_cpp_names
+                return typ.to_cpp()  # to_cpp() already resolves via RenderEnv.native_cpp_names
             # Cross-module user record: qualify to the declaring module (canonical identity).
             # Use the type-aware variant so records reachable only via an inferred
             # cross-module return type (e.g. `import mod; p = mod.f()` where
@@ -420,7 +427,7 @@ class TypeResolver:
             spelled = enum_cpp_name(typ, cur_module)
             # Only return early if the helper produced something other
             # than the bare local name (otherwise let the normal type
-            # rendering path continue, which uses Compiler.native_cpp_names).
+            # rendering path continue, which uses RenderEnv.native_cpp_names).
             if spelled != typ.name:
                 return spelled
         # Tuple types: qualify element types for imported members
@@ -429,20 +436,14 @@ class TypeResolver:
             return f"std::tuple<{args}>"
         # Union types: use alias name if registered, otherwise qualify member names
         if isinstance(typ, UnionType):
-            compiler = get_current_compiler()
-            alias = compiler.union_alias_names.get(typ.members) if compiler is not None else None
-            if compiler is not None and typ.wrapper_key is not None:
-                alias = compiler.wrapper_cpp_by_key.get(typ.wrapper_key, alias)
-            if alias is not None:
-                return alias
-            cpp_members = [
-                "std::monostate" if is_void_like_type(m) else self.type_to_cpp(m)
-                for m in typ.members
-            ]
-            # Mirrors UnionType.to_cpp: one head at every position, the
-            # type that owns Python's comparison rule; the ALTERNATIVES say
-            # which form this is.
-            return f"::tpy::Union<{', '.join(cpp_members)}>"
+            # The alias name, even where a record's member may hide a type
+            # its expansion names; a frame's holders ask for the shadow rule
+            # (TODO.md "Always fully-qualify local type references").
+            if not qualifying_shadowed_aliases():
+                alias = typ.alias_cpp_name()
+                if alias is not None:
+                    return alias
+            return typ.to_cpp_with(self.type_to_cpp)
         # Resolve PendingViewType to concrete types before codegen
         if isinstance(typ, PendingViewType):
             return self._resolve_pending_view(typ).to_cpp()

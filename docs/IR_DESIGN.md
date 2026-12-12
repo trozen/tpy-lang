@@ -671,29 +671,24 @@ fn main() -> Void:
 
 This makes the resolved types, overloads, and optimization facts visible at a glance.
 
-The dump renders what CODEGEN lowered, not a standalone re-lowering: it runs codegen
-and reads its per-module THIR caches, then discards the generated C++. That is what
-lets it show resumable (async / generator) bodies -- which only lower at frame
-emission, since their CFG needs live codegen state -- and constructors, neither of
-which the sync per-body entry reaches. Bodies that did NOT lower are named rather
-than omitted, since "what did not route" is usually the question. The dump is a
-SURVEY of the bodies that lower ahead of emission: every function, method and
-constructor body is attempted and reports its own reject reason, so one run lists
-every unsupported FUNCTION, METHOD and CONSTRUCTOR body of a file (and a verdict
-matrix can hold one cell per function instead of one per program). It does NOT
-list every unsupported body: the units that lower DURING emission -- a generator
-/ async frame, the module-init body, a class constant, a `Final` global -- are
-attempted only when no pre-emission body rejected. Once one has, the deferred
-reject ends the pass before emission starts and every one of those units reads
-`<not attempted: an earlier reject ended emission>`; a reject inside one of them
-ends the pass in the same way, so what follows it reads `not attempted` too.
-An ordinary compile is unchanged: it reports the first reject. Every concrete
+The dump renders what CODEGEN lowered, not a standalone re-lowering: it runs the
+module's lowering (`Compiler.collect_thir`, the first phase of every emission:
+all of a module's bodies lower before any of its C++ is printed) and reads the
+`LoweredModule`; no C++ is printed. That is what lets it show resumable (async /
+generator) bodies with their frames and constructors, which the sync per-body
+entry does not reach. Bodies that did NOT lower are named rather than omitted,
+since "what did not route" is usually the question. The dump is a SURVEY: every
+unit -- function, method, constructor, generator / async frame, module init,
+class constant, `Final` global, default -- is attempted and a refused one
+reports its own reject reason, so one run lists every unsupported body of a
+file (and a verdict matrix can hold one cell per function instead of one per
+program). An ordinary compile is unchanged: it reports the first reject. Every concrete
 `THIRExpr` / `THIRStmt` subclass must have a render arm: the dispatch raises on an
 unregistered node instead of degrading to a `<ClassName>` placeholder, and
 `test_dump.py` fails the moment a new node class lands without one.
-Because it runs codegen, the dump costs a full codegen pass and a
-`CodeGenError` can now surface from it -- the old standalone lowering never
-invoked codegen at all. Callables codegen never attempts (native bindings,
+Because it runs codegen's lowering, the dump costs a lowering pass and a
+`CodeGenError` raised while lowering can surface from it -- the old standalone
+lowering never invoked codegen at all. Callables codegen never attempts (native bindings,
 `@cpp_template`, `...` stubs, overload stubs) are labelled
 `<not a body-migration candidate>` rather than as fallbacks, so the frontier
 is not over-reported.
@@ -1643,7 +1638,7 @@ prove still apply to the committed-snapshot oracle that replaced them.
   the await-lift pre-pass, placement, holders, the coarse CFG with region
   stacks, case entries, abandonment cleanup, embedding edges -- are made by the frame builder
   (`thir/lower/frame.py`, `frame_cfg.py`) and published as `THIRResumableFrame`
-  (`thir/frame.py`) where the body is first needed; its leaves follow as `THIRResumableLeaves`,
+  (`thir/frame.py`) when the module lowers, ahead of any printing; its leaves follow as `THIRResumableLeaves`,
   keyed by the frame's `THIRLeafSlot`s, and the machinery fields are `THIRFrameHolder`s;
   `gen_async` prints from both. Validator rules (`validate_resumable_frame`,
   `validate_resumable_leaves`, each leaf at its position's flush right) and `--dump-thir` (each

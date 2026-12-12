@@ -240,24 +240,36 @@ class HolderRole(Enum):
     HEAD_ARG = "head_arg"
 
 
+class FinallySlot(Enum):
+    """Which slot of a decomposed `finally` a TRY_FINALLY holder is."""
+    EXCEPTION = "exception"  # the in-flight exception
+    PENDING = "pending"      # whether a return is pending
+    RETURN = "return"        # the pending return's value (the frame's result)
+
+
 @dataclass(frozen=True, eq=False)
 class THIRFrameHolder:
     """One field of the frame's own machinery, as decided: its C++ member
-    `name` and decided type spelling `cpp_type` (a decision's output, kept a
-    string as `THIRArgTemp.cpp_type` is). A leaf or the printer that needs
-    the field references this node rather than spelling its name.
+    `name` and what it holds. A leaf or the printer that needs the field
+    references this node rather than spelling its name.
 
-    `init` is a TRY_FINALLY slot's declarator initializer; `borrowed` marks
-    a WITH_CONTEXT field holding a pointer to a borrowed manager; a
-    PTR_SLOT names the `local` its write site re-points at it and the
-    `value` it stores. A LOOP holder names the `loop` it belongs to (None
-    for an `async for` iterator: whatever `__aiter__` built) and whether
-    destroying it may run user code (`drop_runs_user_code`), which decides
-    both its release at loop exit and its place in the field order."""
+    WITH_CONTEXT, PTR_SLOT and TRY_FINALLY holders carry no C++ spelling:
+    the printer spells `type` (a WITH_CONTEXT field's manager, a PTR_SLOT's
+    optional payload, a RETURN slot's pending result) or the
+    `finally_slot`. LOOP and HEAD_ARG holders still
+    carry a decided spelling `cpp_type` (a loop's is spelled off its source
+    alias). `borrowed` marks a WITH_CONTEXT field holding a pointer to a
+    borrowed manager; a PTR_SLOT names the `local` its write site re-points
+    at it and the `value` it stores. A LOOP holder names the `loop` it
+    belongs to (None for an `async for` iterator: whatever `__aiter__`
+    built) and whether destroying it may run user code
+    (`drop_runs_user_code`), which decides both its release at loop exit
+    and its place in the field order."""
     role: HolderRole
     name: str
-    cpp_type: str
-    init: str = ""
+    cpp_type: str = ""
+    type: 'TpyType | None' = None
+    finally_slot: FinallySlot | None = None
     borrowed: bool = False
     local: 'str | None' = None
     value: 'TpyExpr | None' = None
@@ -1056,10 +1068,9 @@ class THIRFrameLocal:
 @dataclass(eq=False)
 class THIRResumableFrame:
     """A generator / coroutine body's frame: its state machine and its
-    placement decisions, published where they are decided (the first build:
-    the forward-declaration gate for generators, the struct-order sort for
-    coroutines, the source-genexpr pass) and read by the struct-order sort,
-    struct emit, the factory emitters and the leaf lowering.
+    placement decisions, built once when the module lowers (every frame
+    before any of its C++ prints) and read by the leaf lowering, the
+    struct-order sort, struct emit and the factory emitters.
 
     Compared by identity: printer state (case labels, region guards,
     redispatch caches) is keyed by the frame's own objects."""

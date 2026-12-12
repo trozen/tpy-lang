@@ -116,13 +116,13 @@ def _compile_reusing(library: conftest.LibraryEmission, req, tmp_path: Path,
     monkeypatch.setattr(fork_compile, "_library", library)
     compiler = _prepared("base", tmp_path)
     generated: set[str] = set()
-    generate_code = compiler.generate_code_and_context
+    lower_module = compiler._lower_module
 
-    def recording(mod, *args, **kwargs):
+    def recording(codegen, mod, *args, **kwargs):
         generated.add(mod.name)
-        return generate_code(mod, *args, **kwargs)
+        return lower_module(codegen, mod, *args, **kwargs)
 
-    compiler.generate_code_and_context = recording
+    compiler._lower_module = recording
     result = compile_case(compiler, lambda: compiler.finish(req.src_file, reuse=True), req)
     return result, generated
 

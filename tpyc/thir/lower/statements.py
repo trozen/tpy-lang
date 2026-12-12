@@ -9718,7 +9718,7 @@ def _frame_declaration_write(init: TpyExpr, t: TpyType, an, *,
     if _opt_slot_rvalue_shape(init, pointee, an):
         return FrameWrite(fresh=True, temps=False)
     # A subclass constructor the slot cannot slice into: the site's field
-    # holds the subclass whole (`ptr_slot_field_type`).
+    # holds the subclass whole (`ptr_slot_payload`).
     it = an.get_expr_type(init)
     if (isinstance(init, TpyCall)
             and init.resolved_function_info is not None

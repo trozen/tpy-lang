@@ -10,6 +10,7 @@ Orchestrates compilation of multiple modules, handling:
 
 from __future__ import annotations
 import contextlib
+import time
 import heapq
 import itertools
 import os
@@ -65,9 +66,12 @@ from .codegen_cpp.context import (
     import_init_targets, module_to_include_path,
     module_native_global_names, qualify_native_name,
 )
-from .compilation_context import activate_compiler
+from .compilation_context import activate_compiler, rendering
+from .codegen_cpp.analyzed import AnalyzedModule
+from .codegen_cpp.generator import RenderUnit, env_for
+from .thir.reject import kept_by_survey
 from .facts import FactError, FactState, is_published, note_seal, provides
-from .typesys import (AliasRef, binding_alias_decl, cell_alias_decl, reexported_alias, RecursiveAliasInstanceType, CallSpellingKind, ModuleVarInfo, call_spelling, is_binding,
+from .typesys import (AliasRef, RenderEnv, binding_alias_decl, cell_alias_decl, reexported_alias, RecursiveAliasInstanceType, CallSpellingKind, ModuleVarInfo, call_spelling, is_binding,
     TpyType, INT32, INT64, BIGINT, VOID, NominalType,
     RecordInfo, FunctionInfo, ModuleInfo, ProtocolInfo, TypeAliasInfo,
     OwnType, OptionalType, UnionType, TupleType, PtrType, RefType, ReadonlyType,
@@ -97,14 +101,16 @@ from .symbol_binding import (
     resolve_definer, star_exportable,
 )
 from .run_bindings import statement_bindings
-from .mir.collect import call_definitions
+from .mir.collect import (call_definitions, enumerate_body_sources, enumerate_sourced_bodies,
+                          failed_verdict)
 from .mir.definitions import MIRDefinitions
 from .mir_workspace import MIRProgram, analyze_call_workspace
 from .mir_diagnostics import CallSites, analyze_source, body_warnings, lowered_bodies
 
 if TYPE_CHECKING:
+    from .thir.module import LoweredModule
     from .codegen_cpp.context import CodeGenContext
-    from .mir.collect import MIRAnalyses
+    from .mir.collect import MIRAnalyses, MIRBodySource, MIRBodyVerdict
     from .mir.nodes import MIRFunction
     from .parse.nodes import TpyFunction, TpyName
 
@@ -712,6 +718,46 @@ class CompiledModule:
     _skeleton_ids: _SkeletonSnapshot | None = None
 
 
+@dataclass
+class EmittedModule:
+    """One module of a program emission: its lowering generator and
+    lowered module, then its printer, sources and the THIR faces its
+    lowering and its printing witnessed."""
+    compiled: 'CompiledModule'
+    # Dropped once a module the caller does not keep has printed.
+    codegen: 'CodeGenerator | None'
+    lowered: 'LoweredModule | None'
+    lower_faces: dict[str, int] = field(default_factory=dict)
+    printer: 'CodeGenerator | None' = None
+    sources: 'ModuleSources | None' = None
+    print_faces: dict[str, int] = field(default_factory=dict)
+    # Wall time its lowering and its printing took.
+    seconds: float = 0.0
+
+    @property
+    def faces(self) -> dict[str, int]:
+        """Every face this module's lowering and printing witnessed."""
+        out = dict(self.lower_faces)
+        for face, n in self.print_faces.items():
+            out[face] = out.get(face, 0) + n
+        return out
+
+
+@dataclass
+class ProgramEmission:
+    """A program's emission (`Compiler.emit_program`): its modules in
+    order, and the MIR warnings added once every module printed."""
+    modules: list[EmittedModule] = field(default_factory=list)
+    mir_warnings: 'list[tuple[CompiledModule, Diagnostic]]' = field(default_factory=list)
+
+
+# What a caller runs MIR as, over the lowered modules: each module's
+# verdicts (`AnalyzedModule`, by module name) and the warnings it found,
+# which `emit_program` adds once printing succeeded.
+ProgramMIR = Callable[['Compiler', 'list[tuple[CompiledModule, LoweredModule]]'],
+                      'tuple[dict[str, AnalyzedModule], list[tuple[CompiledModule, Diagnostic]]]']
+
+
 @dataclass(frozen=True)
 class ModuleSources:
     """One module's generated C++, before it is written to a `BuildLayout`.
@@ -722,6 +768,12 @@ class ModuleSources:
     fwd: str | None = None
     inl: str | None = None
     ext_glue: str | None = None
+
+
+def _face_delta(before: dict[str, int], after: dict[str, int]) -> dict[str, int]:
+    """The face witnesses recorded since `before`."""
+    return {face: n - before.get(face, 0) for face, n in after.items()
+            if n != before.get(face, 0)}
 
 
 class CompileError(Exception):
@@ -879,6 +931,8 @@ class Compiler:
         self._ext_glue_cpp_paths: list[Path] = []
         # Count of bodies lowered through THIR, reported by the test harness.
         self._thir_routed_bodies = 0
+        # The last `emit_program`'s modules, a failed emission's included.
+        self.program_emission: ProgramEmission | None = None
         # Parameter defaults that read storage of an import-cycle peer of the
         # module declaring them, whose header sees that peer only through
         # its forward declarations (`TypeRegistrar.resolve_defaults`).
@@ -934,7 +988,7 @@ class Compiler:
         # callable, so `--dump-thir` can name why a lowering raised.
         self._thir_reject_by_node: IdentityMap = IdentityMap()
         # A survey (`collect_thir(tolerate_reject=True)`) defers the rejects of
-        # the bodies lowered ahead of emission, so each one gets its attempt
+        # the module's units as it lowers them, so each one gets its attempt
         # and its own reason before the first of them is raised.
         self._thir_survey: bool = False
         self._thir_deferred_rejects: list = []
@@ -987,32 +1041,22 @@ class Compiler:
         self.include_path_map: dict[str, str] = {}
         self.return_exception_names: set[str] = set(BUILTIN_RETURN_EXCEPTIONS)
         self.protocol_modules: dict[str, str] = {}
-        self.union_alias_names: dict[tuple[TpyType, ...], str] = {}
+        # How the module being lowered or printed spells its types; installed
+        # only by `compilation_context.rendering`, empty between passes.
+        self.render_env: RenderEnv = RenderEnv.EMPTY
         # Canonical name per union body (defining-module perspective).
         # Populated by sema's alias registration; consumed by
         # `UnionType.__str__` so diagnostics show the user-spelled name
         # (`Shape`) instead of the expanded form (`Circle | Rect`).
-        # Separate from `union_alias_names` because that dict is keyed on
-        # per-codegen-module perspective (local import aliases override
-        # the canonical name) and gets cleared between codegen passes.
+        # Separate from the render env's union aliases, which are per
+        # module (local import aliases override the canonical name).
         self.union_display_names: dict[tuple[TpyType, ...], str] = {}
         self.union_wrapper_index: dict[tuple[TpyType, ...], RecursiveUnionInfo] = {}
         # Non-generic recursive alias anchors by (defining module, name).
         self.wrapper_of_key: dict[tuple[str, str], RecursiveUnionInfo] = {}
-        self.wrapper_cpp_by_key: dict[tuple[str, str], str] = {}
-        self.native_cpp_names: dict[str, str] = {}
         # `typesys.cpp_default_init` per record, keyed by the instantiation's
         # type args (`()` for a record's own definition).
         self.default_ctor_facts: IdentityMap = IdentityMap()
-        # Qualified C++ spellings (`::tpyapp::mod::Name`) for LOCAL records/enums,
-        # keyed by qname. Consulted only when `_qualify_shadowed_nominals` is set
-        # (a record whose member shadows a same-named type -- see typesys), never
-        # by default; local records otherwise render as their bare short name.
-        self.local_qualified_cpp_names: dict[str, str] = {}
-        # The module being generated and the user modules, from which a
-        # generic recursive alias instance qualifies its render name by its
-        # qname (`typesys.recursive_alias_cpp_name`); None between passes.
-        self.recursive_alias_render_scope: tuple[str, frozenset[str]] | None = None
         self.dynamic_type_defs: dict[str, _TypeDef] = {}
         self.dynamic_created_qnames: set[str] = set()
 
@@ -1135,15 +1179,12 @@ class Compiler:
             # a template's analysis must not see a previous compilation's.
             self.namespace_map = {}
             self.include_path_map = {}
-            self.native_cpp_names = {}
+            self.render_env = RenderEnv.EMPTY
+            self.program_emission = None
             self.default_ctor_facts = IdentityMap()
-            self.local_qualified_cpp_names = {}
-            self.recursive_alias_render_scope = None
-            self.union_alias_names = {}
             self.union_display_names = {}
             self.union_wrapper_index = {}
             self.wrapper_of_key = {}
-            self.wrapper_cpp_by_key = {}
             # The current import component's alias-body Send / Sync
             # assertions, asked once its records are solved.
             self.deferred_alias_markers = []
@@ -1178,6 +1219,8 @@ class Compiler:
         analyzed.
         """
         with activate_compiler(self):
+            # A finished program's emission is not this one's.
+            self.program_emission = None
             done = set(self.compile_order)
             assert self.resolver is not None or not reuse
             prepared_base = self.resolver.base_dir if self.resolver else None
@@ -1713,30 +1756,40 @@ class Compiler:
         return CodeGenerator(compiled.analyzer, options)
 
     def _run_codegen(self, codegen: "CodeGenerator", compiled: CompiledModule,
-                     mod_name: str, **kwargs) -> tuple[str, str]:
-        """Emit one module. A codegen error (a THIR reject included) or a
-        semantic error raised while emitting names the file of the module
-        being emitted: codegen itself only knows module names, and a reject
-        inside an imported library would otherwise be reported against
-        whatever file the caller formats diagnostics with (the entry point).
-        The entry point is left unstamped for exactly that reason -- the
-        caller already names it, and the spelling is the caller's to choose.
+                     mod_name: str) -> tuple[str, str]:
+        """Emit one module: lower it on `codegen` (`_lower_module`), then
+        print it on a fresh generator, left on `codegen.printer`."""
+        lowered = self._lower_module(codegen, compiled, mod_name, glue=False)
+        sources, codegen.printer = self._print_module_sources(
+            compiled, AnalyzedModule(lowered), codegen.options, glue=False)
+        return sources.hpp, sources.cpp
+
+    def _lower_module(self, codegen: "CodeGenerator", compiled: CompiledModule,
+                      mod_name: str, *, glue: bool = True) -> 'LoweredModule':
+        """Lower one module (`CodeGenerator.lower_module`). A codegen error
+        (a THIR reject included) or a semantic error raised while lowering
+        or printing names the file of the module: codegen itself only knows
+        module names, and a reject inside an imported library would
+        otherwise be reported against whatever file the caller formats
+        diagnostics with (the entry point). The entry point is left
+        unstamped for exactly that reason -- the caller already names it,
+        and the spelling is the caller's to choose.
 
         The module sees only its import closure: every other module the
         program compiles stays out of what codegen consults."""
         imported, visible = self.init_import_scope(mod_name)
         with self._errors_attributed_to(compiled):
-            return codegen.generate(compiled.ast, mod_name,
-                                    is_entry_point=compiled.is_entry_point,
-                                    actual_user_modules=set(visible),
-                                    user_module_imports=imported,
-                                    implicit_stdlib_modules=self._expand_implicit_prefixes(visible),
-                                    inl_modules=self._inl_modules_for(mod_name),
-                                    emits_inl=self._module_emits_inl(mod_name),
-                                    # Without them a cycle member's sources
-                                    # lack the peer includes its bodies need.
-                                    module_cycles=self._cycle_peers,
-                                    **kwargs)
+            return codegen.lower_module(
+                compiled.ast, mod_name,
+                is_entry_point=compiled.is_entry_point,
+                actual_user_modules=set(visible),
+                user_module_imports=imported,
+                implicit_stdlib_modules=self._expand_implicit_prefixes(visible),
+                inl_modules=self._inl_modules_for(mod_name),
+                emits_inl=self._module_emits_inl(mod_name),
+                # Without them a cycle member's sources lack the peer
+                # includes its bodies need.
+                module_cycles=self._cycle_peers, glue=glue)
 
     def _module_emits_inl(self, mod_name: str) -> bool:
         """Whether `mod_name` emits `<mod>_inl.hpp`. Decided from the AST
@@ -4861,30 +4914,119 @@ class Compiler:
     def _produce_module_sources(self, compiled: CompiledModule,
                                 options: CodeGenOptions | None
                                 ) -> 'tuple[ModuleSources, CodeGenerator]':
+        with activate_compiler(self):
+            self._check_no_errors(compiled)
+            assert compiled.analyzer is not None
+            codegen = self._make_codegen(compiled, options)
+            lowered = self._lower_module(codegen, compiled, compiled.name)
+            sources, printer = self._print_module_sources(
+                compiled, AnalyzedModule(lowered), options)
+            codegen.printer = printer
+            return sources, codegen
+
+    def _count_routed(self, lowered: 'LoweredModule') -> None:
+        """Tally `lowered`'s routed plain bodies (`--dump-thir`, the test
+        harness's THIR line)."""
+        self._thir_routed_bodies += lowered.stats.routed_bodies
+        if lowered.thir_functions or lowered.thir_constructors:
+            self._thir_routed_names[lowered.module_name] = frozenset(
+                [tf.name for tf in lowered.thir_functions.values()]
+                + [f"{tc.record_name}.__init__"
+                   for tc in lowered.thir_constructors.values()])
+
+    def _print_module_sources(self, compiled: CompiledModule,
+                              analyzed: AnalyzedModule,
+                              options: CodeGenOptions | None, *,
+                              glue: bool = True
+                              ) -> 'tuple[ModuleSources, CodeGenerator]':
+        """Print one lowered module on a fresh generator: its files as
+        data. The extension glue is printed only when `glue` asks (a dump
+        prints no glue)."""
         # The extension glue and a cycle member's forward header are emitted
-        # here, outside `_run_codegen`, so they need the attribution too.
+        # here too, so they need the attribution.
         with activate_compiler(self), self._errors_attributed_to(compiled):
             mod_name = compiled.name
-            (hpp_code, cpp_code), codegen = self._generate_to_strings(compiled, options)
-            self._thir_routed_bodies += (len(codegen.ctx.thir_functions)
-                                         + len(codegen.ctx.thir_constructors))
-            if codegen.ctx.thir_functions or codegen.ctx.thir_constructors:
-                self._thir_routed_names[mod_name] = frozenset(
-                    [tf.name for tf in codegen.ctx.thir_functions.values()]
-                    + [f"{tc.record_name}.__init__"
-                       for tc in codegen.ctx.thir_constructors.values()]
-                )
+            self._count_routed(analyzed.lowered)
+            printer = self._make_codegen(compiled, options)
+            hpp_code, cpp_code = printer.print_module(analyzed)
             if not hpp_code:
-                return ModuleSources(hpp="", cpp=cpp_code), codegen
+                return ModuleSources(hpp="", cpp=cpp_code), printer
             # Cycle members get a `<mod>_fwd.hpp` so peers can include
             # forward declarations without pulling in full layout.
-            fwd_code = (codegen.generate_fwd_header(compiled.ast, mod_name)
-                        if self._cycle_peers.get(mod_name) else None)
-            glue_code = (codegen.generate_extension_glue(compiled.ast, mod_name)
-                         if compiled.ast.directives.ext_module else None)
+            fwd_code = glue_code = None
+            inputs = analyzed.lowered.inputs
+            if inputs.module_cycles.get(mod_name):
+                with rendering(env_for(printer.render_envs, RenderUnit.FWD_HEADER)):
+                    fwd_code = printer.generate_fwd_header(inputs.module, mod_name)
+            if glue and inputs.module.directives.ext_module:
+                with rendering(env_for(printer.render_envs, RenderUnit.GLUE)):
+                    glue_code = printer.generate_extension_glue(inputs.module, mod_name)
             return ModuleSources(hpp=hpp_code, cpp=cpp_code, fwd=fwd_code,
-                                 inl=codegen.inl_header_code,
-                                 ext_glue=glue_code), codegen
+                                 inl=printer.inl_header_code,
+                                 ext_glue=glue_code), printer
+
+    def emit_program(self, modules: 'Iterable[CompiledModule]',
+                     options: 'CodeGenOptions | None' = None, *,
+                     glue: bool = True,
+                     mir: 'ProgramMIR | None' = None,
+                     keep: 'Callable[[CompiledModule], bool] | None' = None
+                     ) -> ProgramEmission:
+        """Lower every module of `modules` (in dependency order), run MIR
+        over them where the caller asks (`mir`), then print every module --
+        so no module's C++ is written before every body of the program is
+        lowered and analyzed. The single-module entry points
+        (`generate_code*`, `generate_module_sources`, ...) run the same
+        phases on one module.
+
+        `mir`'s warnings are added to the modules' diagnostics only once
+        every module printed, as a failed build reports none. `glue` prints
+        the extension glue of an ext module (a dump prints none). The
+        emission so far is kept on `program_emission`, a failed one
+        included; a printed module `keep` does not answer (default: the user
+        modules) keeps only its sources and faces."""
+        if keep is None:
+            keep = self.is_user_module
+        emission = self.program_emission = ProgramEmission()
+        with activate_compiler(self):
+            for compiled in modules:
+                self._check_no_errors(compiled)
+                assert compiled.analyzer is not None
+                codegen = self._make_codegen(compiled, options)
+                before = dict(self._thir_face_witnesses)
+                start = time.monotonic()
+                lowered = self._lower_module(codegen, compiled, compiled.name,
+                                             glue=glue)
+                emission.modules.append(EmittedModule(
+                    compiled, codegen, lowered,
+                    lower_faces=_face_delta(before, self._thir_face_witnesses),
+                    seconds=time.monotonic() - start))
+            analyzed: dict[str, AnalyzedModule] = {}
+            held: list[tuple[CompiledModule, Diagnostic]] = []
+            if mir is not None:
+                analyzed, held = mir(self, [(m.compiled, m.lowered)
+                                            for m in emission.modules])
+            for module in emission.modules:
+                before = dict(self._thir_face_witnesses)
+                start = time.monotonic()
+                sources, printer = self._print_module_sources(
+                    module.compiled,
+                    analyzed.pop(module.compiled.name, None)
+                    or AnalyzedModule(module.lowered),
+                    options, glue=glue)
+                module.sources = sources
+                module.seconds += time.monotonic() - start
+                module.print_faces = _face_delta(before,
+                                                 self._thir_face_witnesses)
+                if keep(module.compiled):
+                    assert module.codegen is not None
+                    module.codegen.printer = module.printer = printer
+                else:
+                    module.codegen = module.lowered = None
+            for compiled, warning in held:
+                assert compiled.analyzer is not None
+                insert_in_source_order(compiled.analyzer.diagnostics, warning)
+            emission.mir_warnings = held
+            return emission
 
     def write_module_sources(self, sources: ModuleSources, layout: BuildLayout,
                              mod_name: str) -> tuple[Path | None, Path | None]:
@@ -4925,18 +5067,16 @@ class Compiler:
     def _generate_to_strings(self, compiled: CompiledModule,
                              options: CodeGenOptions | None
                              ) -> 'tuple[tuple[str, str], CodeGenerator]':
-        """Generate to strings, returning the codegen alongside the sources.
+        """Generate to strings, returning the lowering generator alongside
+        the sources (its printer on `printer`).
 
-        `--dump-thir` needs the codegen's ctx (its THIR body caches hold the
-        bodies lowering actually produced -- resumables and constructors among
-        them, which only exist once codegen has run), so both callers share
-        one routing decision rather than re-deriving it."""
+        `--dump-thir` needs the lowered module (`codegen.ctx.lowered`), so
+        both callers share one routing decision rather than re-deriving it."""
         with activate_compiler(self):
             self._check_no_errors(compiled)
             assert compiled.analyzer is not None
             codegen = self._make_codegen(compiled, options)
-            sources = self._run_codegen(codegen, compiled, compiled.name)
-            return sources, codegen
+            return self._run_codegen(codegen, compiled, compiled.name), codegen
 
     def generate_code_to_strings(self, compiled: CompiledModule,
                                   options: CodeGenOptions | None = None) -> tuple[str, str]:
@@ -4951,7 +5091,7 @@ class Compiler:
         """`generate_code_to_strings` plus the module's `<mod>_inl.hpp` text
         (None when it emits none), for callers that build what they print."""
         (hpp, cpp), codegen = self._generate_to_strings(compiled, options)
-        return hpp, cpp, codegen.inl_header_code
+        return hpp, cpp, codegen.printer.inl_header_code
 
     @property
     def thir_reject_by_node(self) -> IdentityMap:
@@ -4974,31 +5114,28 @@ class Compiler:
     def collect_thir(self, compiled: CompiledModule,
                      options: CodeGenOptions | None = None,
                      *, tolerate_reject: bool = False) -> 'CodeGenContext':
-        """Run codegen for its THIR side effects and return the codegen ctx.
-
-        The generated C++ is discarded: `--dump-thir` wants the bodies THIR
-        lowering produced, and a resumable body only lowers at frame emission
-        (its CFG needs live codegen state), so re-lowering standalone would
-        show something codegen never used.
+        """Lower one module (no C++ is printed) and return the lowering ctx,
+        whose `lowered` holds every body THIR lowered for it -- what
+        `--dump-thir` and `--dump-mir` read.
 
         A reject propagates by default -- boundary pins read the diagnostic off
-        the exception. `tolerate_reject` returns the partial ctx instead: it
-        holds every body lowered before emission stopped, and the reason rides
-        `thir_reject_by_node`, which is what lets `--dump-thir` name the
-        blocking body rather than print nothing at all. It is also a SURVEY:
-        every function, method and constructor body is attempted and gets
-        its own reason, since those lower ahead of emission. A frame,
-        module-init or constant reject still ends the pass where it stands
-        -- those lower while the C++ around them is being written."""
+        the exception. `tolerate_reject` makes it a SURVEY: every unit --
+        function, method, constructor, frame, module init, constant and
+        default -- is attempted and a refused one gets its own reason on
+        `thir_reject_by_node` instead of ending the pass, which is what lets
+        `--dump-thir` name the blocking body rather than print nothing at
+        all; the partial ctx is returned."""
         with activate_compiler(self):
             self._check_no_errors(compiled)
             assert compiled.analyzer is not None
             codegen = self._make_codegen(compiled, options)
             self._thir_survey = tolerate_reject
             try:
-                self._run_codegen(codegen, compiled, compiled.name)
-            except ThirRejectError:
-                if not tolerate_reject:
+                self._lower_module(codegen, compiled, compiled.name)
+            except CodeGenError as err:
+                # A survey ends in the first unit refusal it kept
+                # (`defer_or_raise`); any other error is the compiler's.
+                if not (tolerate_reject and kept_by_survey(err)):
                     raise
             finally:
                 self._thir_survey = False
@@ -5006,9 +5143,9 @@ class Compiler:
             return codegen.ctx
 
     @contextlib.contextmanager
-    def mir_analysis(self, collected: Iterable[tuple[CompiledModule, 'CodeGenContext']]
+    def mir_analysis(self, collected: Iterable[tuple[CompiledModule, 'LoweredModule']]
                      ) -> Iterator[MIRProgram]:
-        """Build the workspace-wide MIR inputs over `collect_thir` results.
+        """Build the workspace-wide MIR inputs over lowered modules.
 
         The caller lowers and reads bodies inside the `with`: MIR reads this
         compilation's TypeDefs (user enums and records are registered per
@@ -5024,13 +5161,96 @@ class Compiler:
                 definitions)
             yield MIRProgram(definitions, workspace)
 
-    def report_mir_warnings(self, collected: Iterable[tuple[CompiledModule, 'CodeGenContext']],
+    def mir_verdicts(self, collected: 'Iterable[tuple[CompiledModule, LoweredModule]]', *,
+                     certify_storage: bool,
+                     strict: bool = False,
+                     on_failure: Callable[[str], None] | None = None
+                     ) -> 'tuple[dict[str, AnalyzedModule], list[tuple[CompiledModule, Diagnostic]]]':
+        """MIR over lowered modules, between lowering and printing: each
+        module's `AnalyzedModule` -- every emitted body's verdict in
+        `--dump-mir` order (`verdict_of`) and its lookup by THIR body -- and
+        the warnings those verdicts' analyses give (`report_mir_warnings`),
+        held for `emit_program` to add once printing succeeded. The build
+        and the test harness run this one phase; `certify_storage` asks
+        each verdict for the storage certificate too (the harness does, a
+        build does not).
+
+        Advisory as the warnings are: a MIR exception costs its body's
+        verdict (or, in the workspace, every verdict) and never fails a
+        build; `strict` lets it propagate, `on_failure` hears each
+        contained one."""
+        collected = tuple(collected)
+
+        def contained(failure: Exception, what: str) -> None:
+            # A broken fact invariant is a compiler bug, never an advisory
+            # failure to contain.
+            if strict or isinstance(failure, FactError):
+                raise failure
+            if on_failure is not None:
+                on_failure(f"{what}: {failure!r}")
+
+        def analyzed_module(lowered: 'LoweredModule',
+                            pairs: 'Iterable[tuple[MIRBodySource, MIRBodyVerdict]]'
+                            ) -> AnalyzedModule:
+            pairs = tuple(pairs)
+            by_source: IdentityMap = IdentityMap(
+                (source.source, verdict) for source, verdict in pairs
+                if source.source is not None)
+            return AnalyzedModule(lowered, tuple(v for _s, v in pairs), by_source)
+
+        modules: dict[str, AnalyzedModule] = {}
+        try:
+            with self.mir_analysis(collected) as mir:
+                analyzed: IdentityMap = IdentityMap()
+                for compiled, lowered in collected:
+                    assert compiled.analyzer is not None
+
+                    def body_failed(source: 'MIRBodySource', failure: Exception,
+                                    name: str = compiled.name) -> 'MIRBodyVerdict':
+                        contained(failure, f"MIR body skipped in {name}")
+                        return failed_verdict(source, f"MIR exception: {failure!r}")
+
+                    module = analyzed_module(lowered, enumerate_sourced_bodies(
+                        compiled.ast, compiled.analyzer, lowered, compiled.name,
+                        mir.definitions, self.thir_reject_by_node, mir.workspace,
+                        certify_storage=certify_storage, contain=body_failed))
+                    modules[compiled.name] = module
+                    analyzed[compiled.ast] = [(v.function, v.analyses) for v in module.verdicts
+                                              if v.analyses is not None]
+                held = self.report_mir_warnings(collected, mir, analyzed=analyzed, strict=strict,
+                                                on_failure=on_failure, hold=True)
+        except Exception as failure:
+            contained(failure, "MIR workspace skipped")
+            # Every body keeps its row: uncovered, for the workspace's failure.
+            reason = f"MIR workspace exception: {failure!r}"
+
+            def failed_rows(compiled: CompiledModule, lowered: 'LoweredModule'
+                            ) -> 'tuple[tuple[MIRBodySource, MIRBodyVerdict], ...]':
+                # The failure may be the enumeration's own: a module whose
+                # bodies cannot be listed keeps no rows.
+                try:
+                    return tuple(
+                        (source, failed_verdict(source, reason))
+                        for source in enumerate_body_sources(
+                            compiled.ast, compiled.analyzer, lowered, compiled.name,
+                            self.thir_reject_by_node))
+                except Exception as listing:
+                    contained(listing, f"MIR bodies unlisted in {compiled.name}")
+                    return ()
+
+            with activate_compiler(self):
+                return {compiled.name: analyzed_module(lowered, failed_rows(compiled, lowered))
+                        for compiled, lowered in collected}, []
+        return modules, held
+
+    def report_mir_warnings(self, collected: Iterable[tuple[CompiledModule, 'LoweredModule']],
                             program: MIRProgram | None = None, *,
                             analyzed: IdentityMap[TpyModule, list[tuple['MIRFunction', 'MIRAnalyses']]] | None = None,
                             strict: bool = False,
-                            on_failure: Callable[[str], None] | None = None
+                            on_failure: Callable[[str], None] | None = None,
+                            hold: bool = False
                             ) -> list[tuple[CompiledModule, Diagnostic]]:
-        """Add MIR's warnings over `collect_thir` results to each module's
+        """Add MIR's warnings over lowered modules to each module's
         diagnostics, in source order among sema's, and return them.
 
         The warnings are each body's `argument_alias` conflicts and its
@@ -5040,7 +5260,8 @@ class Compiler:
         tree) with its `program`; otherwise every lowered body is analyzed
         here (`lowered_bodies`), over a workspace built here when no
         `program` is given. One site warns once, though the clone bodies of
-        an `@auto_readonly` def each find it.
+        an `@auto_readonly` def each find it. `hold` returns them without
+        adding them (`emit_program` adds them once printing succeeded).
 
         MIR is advisory in a compile: an exception inside it costs only that
         body's warnings and never fails the build (`strict` lets it
@@ -5051,7 +5272,7 @@ class Compiler:
             try:
                 with self.mir_analysis(collected) as built:
                     return self.report_mir_warnings(collected, built, analyzed=analyzed, strict=strict,
-                                                    on_failure=on_failure)
+                                                    on_failure=on_failure, hold=hold)
             except Exception as failure:
                 # A broken fact invariant is a compiler bug, never an
                 # advisory failure to contain.
@@ -5108,7 +5329,8 @@ class Compiler:
                 if key in seen:
                     continue
                 seen.add(key)
-                insert_in_source_order(compiled.analyzer.diagnostics, warning)
+                if not hold:
+                    insert_in_source_order(compiled.analyzer.diagnostics, warning)
                 added.append((compiled, warning))
         # Bodies are analyzed in emission order (methods after functions);
         # a reader gets the warnings in source order, module by module.

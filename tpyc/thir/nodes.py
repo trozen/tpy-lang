@@ -483,8 +483,10 @@ class THIRDefaultConstruct(THIRExpr):
     (`three_params[int32](10, c=5)` -> `int32_t{}`): the resolved type's
     brace-init, rendered at the arg position. With `none`, the None of a
     slot `cpp_type` whose C++ type depends on a type parameter
-    (`convert.trait_none`), rendered `::tpy::none_of<cpp_type>()`."""
-    cpp_type: str = ""
+    (`convert.trait_none`), rendered `::tpy::none_of<cpp_type>()`; a
+    `cpp_type` of None is the None of the slot it lands in, whose type its
+    printer gives (`_EmitState.slot_cpp`: a declaration's default)."""
+    cpp_type: 'str | None' = ""
     none: bool = False
 
 

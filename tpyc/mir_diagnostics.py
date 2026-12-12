@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from enum import Enum, auto
 
-from .codegen_cpp.context import CodeGenContext
+from .thir.module import LoweredModule
 from .diagnostics import Diagnostic, DiagnosticLevel
 from .identity_map import IdentityMap
 from .parse import SourceLocation, TpyModule
@@ -202,7 +202,7 @@ def _alias_order(alias: MIRArgumentAlias) -> tuple[object, ...]:
             _steps_spelling(alias.written_member))
 
 
-def lowered_bodies(modules: Iterable[tuple[TpyModule, SemanticAnalyzer, CodeGenContext, str]],
+def lowered_bodies(modules: Iterable[tuple[TpyModule, SemanticAnalyzer, LoweredModule, str]],
                    reasons: IdentityMap) -> Iterator[tuple[TpyModule, MIRBodySource]]:
     """For a compile without a verdict pass: every body the verdict pass
     lowers (`enumerate_body_sources` less its refusals), the one body

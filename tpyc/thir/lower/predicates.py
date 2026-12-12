@@ -178,7 +178,7 @@ from ...value_category import (storage_ref_getter, storage_ref_getter_read,
 )
 from ...sema.decl_types import declared_bound_type
 from ...codegen_cpp.forms import reads_storage_form_optional
-from ...typesys import union_borrow_form
+from ...typesys import active_render_env, union_borrow_form
 from ...codegen_cpp import emit_prims
 from ...codegen_cpp.numeric_literals import target_less_int_literal_type
 from ...codegen_cpp.types import (resolve_pending_container,
@@ -3007,9 +3007,8 @@ def _f1_record_type_arg_ok(a: 'TpyType | int', analyzer) -> bool:
         # would pre-spell `std::variant<...>` where the resolver spells the
         # alias name.
         if isinstance(u, UnionType):
-            compiler = get_current_compiler()
-            return (compiler is not None
-                    and compiler.union_alias_names.get(u.members) is not None)
+            return active_render_env().union_alias_names.get(
+                u.members) is not None
         # A generic recursive-alias INSTANCE arg (`Box[Tree[int]]` ->
         # `Box<Tree<::tpy::BigInt>>`): both spellings go through the same
         # per-compilation recursive_alias_cpp_names map (`to_cpp`'s render
@@ -3065,7 +3064,7 @@ def _f1_record(t: TpyType | None, analyzer) -> bool:
     method names lowering reproduces. Record kinds that satisfy that:
 
     - same-module records -- no qualification / rename at all;
-    - `@native` records -- type spelled via `Compiler.native_cpp_names` (the same
+    - `@native` records -- type spelled via `RenderEnv.native_cpp_names` (the same
       map the resolver reads), field renames via sema's `native_field_name`
       (stamped into THIR field access by `_field_cpp`), methods via
       `fi.native_name` (already honored); the module axis is irrelevant

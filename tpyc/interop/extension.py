@@ -13,7 +13,7 @@ gains types/forms, kept apart from the load-bearing generator.
 """
 from __future__ import annotations
 import io
-from typing import TYPE_CHECKING, NamedTuple, TextIO
+from typing import TYPE_CHECKING, Iterator, NamedTuple, TextIO
 
 from ..parse import TpyModule, TpyVarDecl
 from ..typesys import (
@@ -40,7 +40,7 @@ from .export_shape import (
 from ..codegen_cpp.context import (
     qualified_cpp_name, escape_cpp_name, module_to_include_path, CodeGenError,
     escape_cpp_string)
-from ..codegen_cpp.functions import default_to_cpp
+from ..codegen_cpp.functions import DefaultSite, DefaultUse, default_to_cpp
 from ..codegen_cpp.type_resolution import resolve_stmt_type_cascade
 
 if TYPE_CHECKING:
@@ -123,6 +123,14 @@ def doc_literal(text: str) -> str:
     if lines[-1]:
         parts.append(f'"{escape_cpp_string(lines[-1])}"')
     return "\n    ".join(parts)
+
+
+def glue_binds_default(typ: TpyType) -> bool:
+    """Whether the glue binds an omitted argument of boundary type `typ` to
+    its default's value: not a pointer-form Optional, whose glue binds no
+    value (BUGS.md#glue-pointer-optional-none-default)."""
+    return not (boundary_optional_inner(typ) is not None
+                and boundary_optional_is_pointer(typ))
 
 
 class ExtensionGenerator:
@@ -638,20 +646,8 @@ class ExtensionGenerator:
         takes as it is."""
         landing = self._glue_landing(default_expr, slot)
         rendered = default_to_cpp(self.ctx, default_expr, landing.slot,
-                                  SlotKind.GLUE, *slot,
-                                  render_type=self.types.type_to_cpp,
-                                  fallible=True)
-        if rendered is None:
-            # The glue binds the default to its local where no call is to
-            # fill it.
-            judged = judged_of(default_expr)
-            written = (f" '{judged.spelled}'"
-                       if judged is not None and judged.spelled else "")
-            raise CodeGenError(
-                f"Default parameter value{written} of an exposed (@export) "
-                f"function or method is not supported yet in this form; "
-                f"compute it in the body",
-                default_expr.loc)
+                                  SlotKind.GLUE, *slot, site=DefaultSite.GLUE,
+                                  render_type=self.types.type_to_cpp)
         if isinstance(landing.slot, OptionalType):
             return rendered
         return f"{cpp}{{{rendered}}}"
@@ -769,7 +765,7 @@ class ExtensionGenerator:
         Only a value form can carry a non-None default: no constant of a
         reference type can be spelled."""
         a = f"a{idx}"
-        pointer = boundary_optional_is_pointer(typ)
+        pointer = not glue_binds_default(typ)
         judged = judged_of(default_expr)
         if (pointer and default_expr is not None
                 and not (judged is not None and judged.has_value
@@ -1708,6 +1704,71 @@ class ExtensionGenerator:
                 slots.append(r)
         return slots
 
+    def _init_signature(self, info: 'RecordInfo'
+                        ) -> tuple[list, 'str | None', object, int]:
+        """An exposed class's `tp_init` parameters (`self` dropped), the
+        class declaring them (None for its own), the glue slot owner of
+        their defaults and the index of its first parameter."""
+        if "__init__" in info.methods:
+            init_fi = info.methods["__init__"][0]
+            init_params = [p for p in init_fi.params if p.name != "self"]
+            init_skip = len(init_fi.params) - len(init_params)
+            init_slots = init_fi.body if init_fi.body is not None else info
+            return init_params, None, init_slots, init_skip
+        if info.inherits_init_from is not None:
+            # Ctor inheritance: no own __init__, so the signature comes from
+            # the ancestor that declared it (the C++ record inherits the ctor
+            # via `using Base::Base`, so the placement-new call matches). Read
+            # the ancestor's ParamInfo rather than the registration-copied
+            # `init_params` 3-tuples: those carry the default but not the
+            # keyword-only / positional-only forms the unpack needs.
+            return self._inherited_init(info)
+        return [], None, info, 0
+
+    def _wrapped_methods(self, info: 'RecordInfo'
+                         ) -> 'Iterator[tuple[str, object]]':
+        """Each instance method an exposed class's method table wraps: its
+        first overload, dunders excluded (the supported ones are type
+        slots, the rest do not cross)."""
+        for mname, overloads in info.methods.items():
+            if is_dunder(mname):
+                continue
+            yield mname, overloads[0]
+
+    def glue_default_uses(self, module: TpyModule, module_name: str
+                          ) -> 'Iterator[DefaultUse]':
+        """The defaults the glue binds an omitted argument to
+        (`_boundary_default_expr`), in the order it prints them: each
+        exported function's, then each exposed class's constructor's and
+        wrapped methods'."""
+        call_ns = self.ctx.module_name
+        sites: list[tuple[TpyType, object, tuple[object, int]]] = []
+        for fn in (f for f in module.functions if f.exposed_to_host):
+            fn_params = registered_params(self.ctx.analyzer.registry, fn)
+            sites.extend((ptype, fn_params[i].default_expr, (fn, i))
+                         for i, (_pn, ptype) in enumerate(fn.params))
+        for cls in self._exposed_classes(module, module_name, call_ns):
+            info = cls["info"]
+            init_params, _owner, init_slots, init_skip = self._init_signature(info)
+            sites.extend((p.type, p.default_expr, (init_slots, init_skip + i))
+                         for i, p in enumerate(init_params))
+            for _mname, m in self._wrapped_methods(info):
+                mparams = [p for p in m.params if p.name != "self"]
+                skip = len(m.params) - len(mparams)
+                sites.extend((p.type, p.default_expr, (m.body, skip + i))
+                             for i, p in enumerate(mparams))
+        seen: set[int] = set()
+        for typ, default_expr, slot in sites:
+            if default_expr is None or not glue_binds_default(typ):
+                continue
+            landing = self._glue_landing(default_expr, slot)
+            # An inherited constructor's slot serves every exposed subclass.
+            if id(landing) in seen:
+                continue
+            seen.add(id(landing))
+            yield DefaultUse(default_expr, landing.slot, SlotKind.GLUE,
+                             slot[0], slot[1], landing, DefaultSite.GLUE)
+
     def _emit_exposed_class(self, out: TextIO, cls: dict, sym: str,
                             reg_arg: str) -> None:
         """Emit one exposed class's method/getset wrappers, the slot tables, and
@@ -1726,25 +1787,7 @@ class ExtensionGenerator:
         # the destroy, so a marshalling failure leaves the existing payload
         # intact. `initialized` is cleared across the rebuild so a throwing
         # constructor can't leave tp_dealloc to double-destroy.
-        init_owner = None
-        init_slots: object = info
-        init_skip = 0
-        if "__init__" in info.methods:
-            init_fi = info.methods["__init__"][0]
-            init_params = [p for p in init_fi.params if p.name != "self"]
-            init_skip = len(init_fi.params) - len(init_params)
-            init_slots = init_fi.body if init_fi.body is not None else info
-        elif info.inherits_init_from is not None:
-            # Ctor inheritance: no own __init__, so the signature comes from
-            # the ancestor that declared it (the C++ record inherits the ctor
-            # via `using Base::Base`, so the placement-new call matches). Read
-            # the ancestor's ParamInfo rather than the registration-copied
-            # `init_params` 3-tuples: those carry the default but not the
-            # keyword-only / positional-only forms the unpack needs.
-            init_params, init_owner, init_slots, init_skip = (
-                self._inherited_init(info))
-        else:
-            init_params = []
+        init_params, init_owner, init_slots, init_skip = self._init_signature(info)
         n_init = len(init_params)
         init_fn = f"{sym}__{escape_cpp_name(cls['simple'])}_init"
         kw_param = "kwargs" if n_init else ""
@@ -1824,12 +1867,7 @@ class ExtensionGenerator:
         # Instance methods (plain, non-dunder; the sema validator guaranteed the
         # signatures marshal and rejected static/async/generator/generic).
         method_entries: list[tuple[str, str, str, bool, str]] = []
-        for mname, overloads in info.methods.items():
-            # Dunders never enter the method table: the supported ones are
-            # wired as type slots, the rest do not cross at all.
-            if is_dunder(mname):
-                continue
-            m = overloads[0]
+        for mname, m in self._wrapped_methods(info):
             mparams = [p for p in m.params if p.name != "self"]
             params = [(p.name, p.type) for p in mparams]
             n = len(params)

@@ -48,8 +48,7 @@ def _log(msg: str, *, err: bool = False) -> None:
 # Import the compiler
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from tpyc.cli import get_module_name
-from tpyc.codegen_cpp import (CodeGenOptions, CodeGenError,
-                              stamp_codegen_error_file)
+from tpyc.codegen_cpp import CodeGenOptions, CodeGenError
 from tpyc.codegen_cpp.context import ThirRejectError
 # The committed cutover gate owns the body/skeleton boundary; a second copy of
 # the module list here would drift the moment the boundary moves.
@@ -77,6 +76,7 @@ from tpyc.thir.faces import THIR_FACES
 from tpyc.mir.collect import (
     MIRBodyVerdict, MIRLineFacts, MIRVerdictStatus, MIRWriteKind, enumerate_bodies, line_facts,
 )
+from tpyc.codegen_cpp.analyzed import AnalyzedModule
 from tpyc.mir.nodes import MIRBodyId
 import fork_compile
 
@@ -1001,13 +1001,6 @@ def _frontend_registry_for(src_file: Path):
     return reg, extra_lib_dirs
 
 
-def _codegen_error_from(mod):
-    """The CLI's filename stamp, spelled with the bare basename: a case's
-    `expected/diag.txt` is byte-compared on every host, so the path it names
-    cannot depend on the working directory."""
-    return stamp_codegen_error_file(mod.path.name, mod.is_entry_point)
-
-
 def _accumulated_warnings(compiler) -> list[str]:
     """The warnings sema recorded before a failing compile raised, in the
     order the success path formats them.
@@ -1043,13 +1036,15 @@ def _failed(compiler, error_line: str) -> CompileResult:
 
 def _mir_verdicts(compiler, local_contexts, lib_contexts) -> tuple[
         dict[str, tuple[dict[tuple[int, str], tuple[MIRBodyVerdict, ...]],
-                        dict[MIRBodyId, MIRLineFacts | None]]], str]:
+                        dict[MIRBodyId, MIRLineFacts | None]]], str,
+        dict[str, AnalyzedModule], list]:
     """MIR over the case's own modules, the program `--dump-mir` sees, with
-    each local module's keyed verdicts and per-line facts (by module name)
-    and the `expected/mir.txt` text; the
-    MIR warnings join the modules' diagnostics. The library modules the case
-    snapshots get verdicts in a workspace of their own, so snapshotting one
-    changes neither the case's verdicts nor its warnings.
+    each local module's keyed verdicts and per-line facts (by module name),
+    the `expected/mir.txt` text, each local module's `AnalyzedModule` (the
+    printer's input) and the MIR warnings, held for `emit_program` to add
+    to the modules' diagnostics once every module printed. The library
+    modules the case snapshots get verdicts in a workspace of their own, so
+    snapshotting one changes neither the case's verdicts nor its warnings.
 
     Runs for every case, annotated or not, so a MIR exception surfaces on the
     whole corpus; it propagates as the case's failure (with its traceback),
@@ -1060,31 +1055,28 @@ def _mir_verdicts(compiler, local_contexts, lib_contexts) -> tuple[
                            dict[MIRBodyId, MIRLineFacts | None]]] = {}
     per_module: dict[str, tuple[MIRBodyVerdict, ...]] = {}
     try:
-        analyzed = IdentityMap()
-        with compiler.mir_analysis(local_contexts) as mir:
-            for mod, ctx in local_contexts:
-                bodies = per_module[mod.name] = enumerate_bodies(
-                    mod.ast, mod.analyzer, ctx, mod.name, mir.definitions, compiler.thir_reject_by_node,
-                    mir.workspace)
-                analyzed[mod.ast] = [(v.function, v.analyses) for v in bodies if v.analyses is not None]
-                # Field kinds read this compilation's TypeDefs, so the facts are taken here.
+        # The phase the build runs, strict: a MIR exception fails the case
+        # instead of silently dropping a verdict or the warnings.
+        analyzed_modules, held = compiler.mir_verdicts(local_contexts, certify_storage=True,
+                                                         strict=True)
+        # Field kinds read this compilation's TypeDefs, so the facts are taken
+        # with it active.
+        with activate_compiler(compiler):
+            for mod, _lowered in local_contexts:
+                bodies = per_module[mod.name] = analyzed_modules[mod.name].verdicts
                 local[mod.name] = (key_mir_verdicts(bodies),
                                    {verdict.body: line_facts(verdict) for verdict in bodies})
-            # The warnings the CLI reports after codegen, read off these
-            # verdicts' analyses. Strict: a MIR exception fails the case
-            # instead of silently dropping the warnings.
-            compiler.report_mir_warnings(local_contexts, mir, analyzed=analyzed, strict=True)
         if lib_contexts:
             with compiler.mir_analysis(lib_contexts) as mir:
-                for mod, ctx in lib_contexts:
+                for mod, lowered in lib_contexts:
                     per_module[mod.name] = enumerate_bodies(
-                        mod.ast, mod.analyzer, ctx, mod.name, mir.definitions, compiler.thir_reject_by_node,
+                        mod.ast, mod.analyzer, lowered, mod.name, mir.definitions, compiler.thir_reject_by_node,
                         mir.workspace)
     except (CompileError, SemanticError, ParseError, CodeGenError) as e:
         # The caller's handlers turn these four into a failed compile with a
         # diagnostic; a MIR failure must stay a test failure.
         raise AssertionError(f"MIR raised a compiler error: {e!r}") from e
-    return local, render_mir_text(per_module)
+    return local, render_mir_text(per_module), analyzed_modules, held
 
 
 def render_mir_text(per_module: Mapping[str, Iterable[MIRBodyVerdict]]) -> str:
@@ -1343,41 +1335,57 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
             else:
                 local_mods.append(mod)
 
-        all_modules = []
-        local_contexts = []
-        for mod in local_mods:
-            with _codegen_error_from(mod):
-                hpp_path, cpp_path, _sources, mod_ctx = compiler.generate_code_and_context(
-                    mod, output_dir, entry_module_name=entry_module.name,
-                    options=req.codegen_options
-                )
-            local_contexts.append((mod, mod_ctx))
-            # A native_module emits no header; a .cpp only when its init does work
-            all_modules.append((mod.name, hpp_path, cpp_path, True))
+        reusable = _reusable_emission(compiler, req)
+        layout = BuildLayout(output_dir, entry_module.name)
+        hits_of = {mod.name: snapshot_lib_pattern_hits(mod.name, req.snapshot_lib_modules)
+                   for mod in lib_mods}
+        # A snapshotted module is generated, so its snapshot pins this
+        # program's own generation.
+        generated_libs = [mod for mod in lib_mods
+                          if reusable.get(mod.name) is None or hits_of[mod.name]]
+        local_names = {mod.name for mod in local_mods}
+        mir_out: dict = {}
 
-        thir_bodies = compiler._thir_routed_bodies
+        def run_mir(compiler, lowered):
+            # The case's own modules, and the snapshotted library modules
+            # in a workspace of their own.
+            local_contexts = [(m, low) for m, low in lowered if m.name in local_names]
+            lib_contexts = [(m, low) for m, low in lowered
+                            if m.name not in local_names and hits_of.get(m.name)]
+            (mir_out["by_module"], mir_out["text"], analyzed_modules,
+             held) = _mir_verdicts(compiler, local_contexts, lib_contexts)
+            return analyzed_modules, held
+
+        # Every module this case generates lowers, in dependency order, MIR
+        # analyzes them, then every one prints.
+        generated = local_names | {mod.name for mod in generated_libs}
+        try:
+            emission = compiler.emit_program(
+                [mod for mod in compiled_modules if mod.name in generated],
+                req.codegen_options, mir=run_mir,
+                keep=lambda m: m.name in local_names or bool(hits_of.get(m.name)))
+        finally:
+            done = compiler.program_emission
+            thir_bodies = sum(m.lowered.stats.routed_bodies
+                              for m in (done.modules if done is not None else ())
+                              if m.compiled.name in local_names and m.lowered is not None)
+        emitted = {m.compiled.name: m for m in emission.modules}
+        all_modules = []
+        for mod in local_mods:
+            # A native_module emits no header; a .cpp only when its init does work
+            hpp_path, cpp_path = compiler.write_module_sources(
+                emitted[mod.name].sources, layout, mod.name)
+            all_modules.append((mod.name, hpp_path, cpp_path, True))
         snapshot_lib: set[str] = set()
         matched_patterns: set[str] = set()
         lib_paths: dict[str, tuple[Path | None, Path | None]] = {}
-        lib_contexts = []
-        reusable = _reusable_emission(compiler, req)
-        layout = BuildLayout(output_dir, entry_module.name)
         for mod in lib_mods:
-            hits = snapshot_lib_pattern_hits(mod.name, req.snapshot_lib_modules)
-            stored = reusable.get(mod.name)
-            # A snapshotted module is generated, so its snapshot pins this
-            # program's own generation.
-            if stored is not None and not hits:
-                hpp_path, cpp_path = _write_emission(stored, layout, mod.name, compiler)
+            hits = hits_of[mod.name]
+            if mod.name in emitted:
+                hpp_path, cpp_path = compiler.write_module_sources(
+                    emitted[mod.name].sources, layout, mod.name)
             else:
-                with _codegen_error_from(mod):
-                    hpp_path, cpp_path, _sources, mod_ctx = compiler.generate_code_and_context(
-                        mod, output_dir, entry_module_name=entry_module.name,
-                        options=req.codegen_options
-                    )
-                if hits:
-                    # Its MIR verdicts are snapshotted too, read off this emission.
-                    lib_contexts.append((mod, mod_ctx))
+                hpp_path, cpp_path = _write_emission(reusable[mod.name], layout, mod.name, compiler)
             all_modules.append((mod.name, hpp_path, cpp_path, False))
             lib_paths[mod.name] = (hpp_path, cpp_path)
             if hits:
@@ -1404,7 +1412,7 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
         # Read after the library emit so a library module's faces count too.
         thir_faces = dict(compiler._thir_face_witnesses)
 
-        mir_by_module, mir_text = _mir_verdicts(compiler, local_contexts, lib_contexts)
+        mir_by_module, mir_text = mir_out["by_module"], mir_out["text"]
         # MIR's warnings joined sema's: the diagnostics are read again.
         diagnostics = "".join(f"{line}\n" for _, line in format_diagnostics(compiler, compiled_modules))
 
@@ -1451,8 +1459,8 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
             # bare basename on every host.
             e.filename = Path(e.filename).name
         line = e.format() if isinstance(e, CompileError) else e.format(src_file.name)
-        # A codegen error in a library module comes after the case's own
-        # bodies were lowered, and those count.
+        # A codegen error in a library module may come after the case's
+        # own bodies were lowered, and those count.
         return dataclasses.replace(_failed(compiler, line),
                                    thir_bodies=thir_bodies, thir_faces=thir_faces)
 

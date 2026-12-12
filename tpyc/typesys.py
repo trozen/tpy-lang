@@ -14,7 +14,8 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace as dc_replace
 from enum import Enum, auto
-from typing import Any, Callable, Collection, Iterable, Iterator, Mapping, NamedTuple, NoReturn, Optional, Sequence, TYPE_CHECKING, TypeVar
+from types import MappingProxyType
+from typing import Any, Callable, ClassVar, Collection, Iterable, Iterator, Mapping, NamedTuple, NoReturn, Optional, Sequence, TYPE_CHECKING, TypeVar
 
 from .cpp_names import escape_cpp_name
 from .module_names import public_module_name
@@ -47,23 +48,37 @@ _qualify_shadowed_nominals = False
 # `::std::int32_t`, since a C++ parameter or local may be named `std` or
 # `int32_t` too.
 _qualify_std_scalars = False
+# Set together with it where a union alias the type resolver spells must
+# follow the shadow rule too (a frame's holders); a record's declarations
+# keep the alias name (TODO.md "Always fully-qualify local type references").
+_qualify_shadowed_aliases = False
 
 
 @contextmanager
-def qualify_shadowed_nominals(*, scalars: bool = False):
+def qualify_shadowed_nominals(*, scalars: bool = False, aliases: bool = False):
     """Render local nominal leaves fully-qualified for the duration -- used
     around the C++ emission of a record whose member shadows a same-named
     type; `scalars` qualifies the standard types and fixed-width integers
-    as well."""
-    global _qualify_shadowed_nominals, _qualify_std_scalars
-    prev, prev_scalars = _qualify_shadowed_nominals, _qualify_std_scalars
+    as well, `aliases` the union aliases the type resolver spells."""
+    global _qualify_shadowed_nominals, _qualify_std_scalars, _qualify_shadowed_aliases
+    prev = (_qualify_shadowed_nominals, _qualify_std_scalars,
+            _qualify_shadowed_aliases)
     _qualify_shadowed_nominals = True
-    _qualify_std_scalars = prev_scalars or scalars
+    _qualify_std_scalars = prev[1] or scalars
+    _qualify_shadowed_aliases = prev[2] or aliases
     try:
         yield
     finally:
-        _qualify_shadowed_nominals = prev
-        _qualify_std_scalars = prev_scalars
+        (_qualify_shadowed_nominals, _qualify_std_scalars,
+         _qualify_shadowed_aliases) = prev
+
+
+def qualifying_shadowed_aliases() -> bool:
+    """Whether a frame's holders are being spelled by the shadow rule
+    (`qualify_shadowed_nominals(aliases=True)`): the type resolver then
+    spells a union alias as `UnionType.to_cpp` does rather than by its
+    name, and the module's own frame structs qualified."""
+    return _qualify_shadowed_aliases
 
 
 def spell_std(cpp: str) -> str:
@@ -263,39 +278,92 @@ def handler_exception_record(handler: 'TpyExceptHandler', registry: 'TypeRegistr
         handler.exception_type, registry, current_module))
 
 
-# Per-compilation maps for type-name resolution
-# (`Compiler.native_cpp_names` / `union_alias_names` / `protocol_modules` /
-# `recursive_alias_render_scope`) live on the active `Compiler` (see
-# `tpyc/compilation_context.py`).
-# Readers below use `get_current_compiler()` with an empty-default
-# fallback so the type system stays usable from contexts without an
-# active compiler (e.g. REPL display, isolated unit tests).
-
-_EMPTY_NATIVE_CPP_NAMES: dict[str, str] = {}
+# The tables a module's C++ names its types by (`RenderEnv`) are one value
+# per module, built by codegen (`CodeGenerator.build_render_env`)
+# and installed on the active `Compiler` only by `compilation_context.
+# rendering`. Readers below use `get_current_compiler()` with an empty
+# fallback so the type system stays usable from contexts without an active
+# compiler (e.g. REPL display, isolated unit tests).
 
 
-def _native_cpp_names_view() -> dict[str, str]:
-    """Read-side accessor for the active compiler's native_cpp_names dict.
+@dataclass(frozen=True)
+class RenderEnv:
+    """How one module's C++ spells the types it names: the qualified name of
+    each imported, native or nested type (`native_cpp_names`, by short name
+    and by qname), the alias a union renders by (`union_alias_names`, by its
+    members), the wrapper struct of each recursive alias
+    (`wrapper_cpp_by_key`, by (defining module, name)), the qualified
+    spelling of each local type a shadowing member would hide
+    (`local_qualified_cpp_names`, by qname) and the module and user modules
+    a generic recursive alias qualifies against
+    (`recursive_alias_render_scope`). A value: a module's lowering and its
+    printing read the same one, whichever modules are handled between."""
+    native_cpp_names: Mapping[str, str]
+    union_alias_names: Mapping[tuple['TpyType', ...], str]
+    wrapper_cpp_by_key: Mapping[tuple[str, str], str]
+    local_qualified_cpp_names: Mapping[str, str]
+    recursive_alias_render_scope: tuple[str, frozenset[str]] | None
 
-    Returns an empty dict when no compilation is active so that
-    `NominalType.to_cpp()` outside a compile context still works (no
-    overrides => bare `self.name`), matching the previous module-global
-    empty-default behavior.
-    """
+    EMPTY: ClassVar['RenderEnv']
+
+    def frozen(self) -> 'RenderEnv':
+        """This env with its tables read-only."""
+        return RenderEnv(MappingProxyType(dict(self.native_cpp_names)),
+                         MappingProxyType(dict(self.union_alias_names)),
+                         MappingProxyType(dict(self.wrapper_cpp_by_key)),
+                         MappingProxyType(dict(self.local_qualified_cpp_names)),
+                         self.recursive_alias_render_scope)
+
+    def with_native_names(self, overlay: Mapping[str, str]) -> 'RenderEnv':
+        """This env with `overlay`'s native names over its own."""
+        if not overlay:
+            return self
+        return dc_replace(self, native_cpp_names=MappingProxyType(
+            {**self.native_cpp_names, **overlay}))
+
+    def with_union_aliases(
+            self, entries: Iterable[tuple[tuple['TpyType', ...], str]]
+    ) -> 'RenderEnv':
+        """This env with each (members, alias) of `entries` over its own
+        union aliases, in order."""
+        names = dict(self.union_alias_names)
+        for members, alias in entries:
+            names[members] = alias
+        return dc_replace(self, union_alias_names=MappingProxyType(names))
+
+
+@dataclass(frozen=True)
+class ModuleRenderEnvs:
+    """A module's two render envs: `decl`, what its declarations print
+    under, and `body`, which adds its own plain union aliases (spelled by
+    name once the header has declared their `using`)."""
+    decl: RenderEnv
+    body: RenderEnv
+
+
+RenderEnv.EMPTY = RenderEnv(MappingProxyType({}), MappingProxyType({}),
+                            MappingProxyType({}), MappingProxyType({}), None)
+
+
+def active_render_env() -> RenderEnv:
+    """The render env installed on the active compiler, or the empty one."""
     compiler = get_current_compiler()
     if compiler is None:
-        return _EMPTY_NATIVE_CPP_NAMES
-    return compiler.native_cpp_names
+        return RenderEnv.EMPTY
+    return compiler.render_env
 
 
-def _local_qualified_cpp_names_view() -> dict[str, str]:
-    """Read-side accessor for the active compiler's local-record qualified
-    spellings (qname -> `::tpyapp::mod::Name`), consulted only under
+def _native_cpp_names_view() -> Mapping[str, str]:
+    """The active module's native C++ names; empty outside a codegen pass,
+    so `NominalType.to_cpp()` there renders the bare `self.name`."""
+    return active_render_env().native_cpp_names
+
+
+def _local_qualified_cpp_names_view() -> Mapping[str, str]:
+    """The active module's local-type qualified spellings (qname ->
+    `::tpyapp::mod::Name`), consulted only under
     `_qualify_shadowed_nominals`."""
-    compiler = get_current_compiler()
-    if compiler is None:
-        return _EMPTY_NATIVE_CPP_NAMES
-    return compiler.local_qualified_cpp_names
+    return active_render_env().local_qualified_cpp_names
 
 
 def shadowed_local_cpp_name(module_qname: 'str | None') -> 'str | None':
@@ -336,20 +404,14 @@ def ensure_qualified(name: str) -> str:
     return f"::{name}"
 
 
-def register_native_cpp_name(py_name: str, cpp_name: str) -> None:
-    """Register a mapping from a Python class name to its native C++ name."""
-    require_current_compiler().native_cpp_names[py_name] = ensure_qualified(cpp_name)
-
-
 def recursive_alias_cpp_name(qname: str) -> str | None:
     """The C++ name of the generic recursive alias `qname` (`module.name`)
-    in the module being generated (`Compiler.recursive_alias_render_scope`):
+    in the module being generated (`RenderEnv.recursive_alias_render_scope`):
     another user module's alias qualified from its qname, None for the
     module's own (rendered by its spelling) or outside a codegen pass."""
     # codegen_cpp imports this module, so its spelling helper is imported here.
     from tpyc.codegen_cpp.context import qualified_cpp_name
-    compiler = get_current_compiler()
-    scope = compiler.recursive_alias_render_scope if compiler is not None else None
+    scope = active_render_env().recursive_alias_render_scope
     if scope is None or "." not in qname:
         return None
     own, user_modules = scope
@@ -359,13 +421,10 @@ def recursive_alias_cpp_name(qname: str) -> str | None:
     return qualified_cpp_name(module, name)
 
 
-def _wrapper_cpp_by_key_view() -> dict:
-    """The active compiler's C++ name of each non-generic recursive alias's
-    wrapper in the module being generated, keyed by (defining module, name)."""
-    compiler = get_current_compiler()
-    if compiler is None:
-        return {}
-    return compiler.wrapper_cpp_by_key
+def _wrapper_cpp_by_key_view() -> Mapping[tuple[str, str], str]:
+    """The active module's C++ name of each non-generic recursive alias's
+    wrapper, keyed by (defining module, name)."""
+    return active_render_env().wrapper_cpp_by_key
 
 
 def union_storage_cpp(ptr_u: 'UnionType') -> str:
@@ -375,11 +434,6 @@ def union_storage_cpp(ptr_u: 'UnionType') -> str:
     shadowed there by a local of the same name."""
     with qualify_shadowed_nominals(scalars=True):
         return ptr_u.to_cpp()
-
-
-def register_union_alias(members: tuple['TpyType', ...], alias_name: str) -> None:
-    """Register a union type -> alias name mapping for codegen."""
-    require_current_compiler().union_alias_names[members] = alias_name
 
 
 # Builtins that are always ReturnException. Pre-seeded into each
@@ -495,18 +549,6 @@ def impl_proto_matches_name(impl_proto: 'NominalType', protocol_name: str,
         if target_qname:
             return impl_qname == target_qname
     return impl_proto.name == protocol_name
-
-
-def clear_codegen_state() -> None:
-    """Clear per-module codegen state (called before each module's codegen)."""
-    compiler = get_current_compiler()
-    if compiler is not None:
-        compiler.native_cpp_names.clear()
-        compiler.union_alias_names.clear()
-        compiler.wrapper_cpp_by_key.clear()
-        # A stale scope from another module's pass would qualify the
-        # definer's own alias against itself.
-        compiler.recursive_alias_render_scope = None
 
 
 def clear_all_compilation_state() -> None:
@@ -1783,7 +1825,7 @@ class NominalType(TpyType):
         td = type_def_of(self)
         if td is not None and td.cpp_formatter is not None:
             return td.cpp_formatter(self.type_args)
-        # Check for native C++ name mapping. `Compiler.native_cpp_names`
+        # Check for native C++ name mapping. `RenderEnv.native_cpp_names`
         # is populated during codegen setup -- includes @native records,
         # imported records, AND @builtin_type-with-body records
         # (registered via the `record_info.builtin_type_key` loop in
@@ -6860,24 +6902,36 @@ class UnionType(TpyType):
     def drop_runs_user_code(self) -> bool:
         return any(m.drop_runs_user_code() for m in self.members)
 
+    def alias_cpp_name(self) -> 'str | None':
+        """The alias this union is spelled by in the module being printed
+        (a plain alias's `using`, a recursive alias's wrapper struct), None
+        when it is spelled out."""
+        env = active_render_env()
+        alias = env.union_alias_names.get(self.members)
+        if self.wrapper_key is not None:
+            alias = env.wrapper_cpp_by_key.get(self.wrapper_key, alias)
+        return alias
+
     def to_cpp(self) -> str:
-        compiler = get_current_compiler()
-        if compiler is not None:
-            alias = compiler.union_alias_names.get(self.members)
-            if self.wrapper_key is not None:
-                alias = compiler.wrapper_cpp_by_key.get(self.wrapper_key, alias)
-            # A plain alias is a `using` of this very union: where a body
-            # name may shadow the alias, the expansion is spelled, its
-            # leaves qualified. A recursive alias names its wrapper struct.
-            if alias is not None:
-                info = self.wrapper_info()
-                if not _qualify_shadowed_nominals:
-                    return alias
-                if info is not None:
-                    return (shadowed_local_cpp_name(
-                        f"{info.origin}.{info.name}") or alias)
+        return self.to_cpp_with(lambda m: m.to_cpp())
+
+    def to_cpp_with(self, member_cpp: 'Callable[[TpyType], str]') -> str:
+        """The union's spelling, a spelled-out member rendered by
+        `member_cpp`."""
+        alias = self.alias_cpp_name()
+        # A plain alias is a `using` of this very union: where a body
+        # name may shadow the alias, the expansion is spelled, its
+        # leaves qualified. A recursive alias names its wrapper struct.
+        if alias is not None:
+            info = self.wrapper_info()
+            if not _qualify_shadowed_nominals:
+                return alias
+            if info is not None:
+                return (shadowed_local_cpp_name(
+                    f"{info.origin}.{info.name}") or alias)
         cpp_members = [
-            spell_std("std::monostate") if is_void_like_type(m) else m.to_cpp()
+            spell_std("std::monostate") if is_void_like_type(m)
+            else member_cpp(m)
             for m in self.members
         ]
         # Every union spells the TPy type that owns Python's comparison
@@ -9434,7 +9488,7 @@ def none_default_cpp_spelling(ptype: TpyType) -> str:
     function that emits it. `Own[T]` forces value form regardless of the inner
     repr, and a None-including union keeps `std::monostate` first in BOTH reprs,
     so `{}` default-constructs to None either way. A generic `T | None`
-    slot's None is the open slot's (`thir.constants.open_none_default`).
+    slot's None is the open slot's (`thir.constants.open_none_node`).
     """
     inner = ptype.wrapped if isinstance(ptype, OwnType) else ptype
     if isinstance(inner, OptionalType):
@@ -10308,6 +10362,16 @@ class DefaultLandings:
         table = self._by_role.get(role)
         slots = table.get(owner) if table is not None else None
         return slots.get(key) if slots is not None else None
+
+    def of_role(self, role: SlotKind
+                ) -> 'Iterator[tuple[Any, Any, DefaultLanding]]':
+        """Every (owner, key, landing) of `role`, in the order stored."""
+        table = self._by_role.get(role)
+        if table is None:
+            return
+        for owner, slots in table.items():
+            for key, landing in slots.items():
+                yield owner, key, landing
 
 
 def own_default(expr: Any, loc: Any = None, factory: bool = False) -> Any:
@@ -12987,7 +13051,7 @@ class TypeRegistry:
         Mirrors `imported_record_qualification` for the protocol side --
         @dynamic protocols carry a runtime vtable, so cross-module
         references need the qualified C++ name (the same machinery that
-        registers user records into `Compiler.native_cpp_names` per emit-module).
+        registers user records into `RenderEnv.native_cpp_names` per emit-module).
         Static protocols are skipped: they monomorphize at use sites and
         never appear as runtime types.
         """

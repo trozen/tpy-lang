@@ -239,7 +239,8 @@ def test_mir_compiler_error_fails_the_case_not_the_compile(tmp_path: Path,
     def raising(*_args, **_kwargs):
         raise conftest.CodeGenError("MIR probe")
 
-    monkeypatch.setattr(conftest, "enumerate_bodies", raising)
+    import tpyc.compiler
+    monkeypatch.setattr(tpyc.compiler, "enumerate_sourced_bodies", raising)
     src_file = tmp_path / "src" / "main.py"
     src_file.parent.mkdir()
     src_file.write_text("def f() -> int:\n    return 1\n\nprint(f())\n")

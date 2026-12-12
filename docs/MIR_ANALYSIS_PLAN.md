@@ -75,9 +75,9 @@ built body is refused after the walk: a declaration THIR placed no storage
 for, only once the body reaches it, then a non-void fallthrough, then the
 validator's.
 
-There is no complete standalone THIR-module pass today. Ordinary functions
-lower in `codegen_cpp/generator.py`; resumables lower during frame emission.
-`collect_thir()` deliberately drives codegen for that reason. M1 introduces no
+Every body kind of a module lowers in `CodeGenerator.lower_module` into a
+`LoweredModule` before any C++ is printed; `collect_thir()` runs that
+lowering alone. M1 introduces no
 normal compilation hook or `--dump-mir` option. Its internal dump and integration
 tests exercise the future analysis boundary without adding default compiler
 cost or making partial analysis a language restriction.
@@ -4991,13 +4991,17 @@ Generated C++ is unchanged; only the diagnostic is new. Pinned by
   callee by its record (`'R'`), not by `__init__`. An `[elements]` step overlaps like any other step: element identity is not
   tracked, so a write to one element also flags a borrow of another (a
   constant-index false positive; see "Origins and write reach").
-- **Normal compilation.** `Compiler.report_mir_warnings` runs MIR over the
-  user modules' THIR after codegen, analyzing every body MIR lowers (since
-  2026-10-27; before, only bodies calling a callee with obligations), and adds
-  each `argument_alias` conflict and each definite lifetime hazard as a
-  warning through the sema diagnostics stream (printed, replayed by the build cache,
-  recorded in a case's `diag.txt`). A MIR exception drops only that body's
-  warnings; the test harness runs it strictly, so an exception fails the case.
+- **Normal compilation.** `Compiler.mir_verdicts` runs MIR over the user
+  modules' lowered THIR between lowering and printing (`Compiler.emit_program`):
+  a verdict for every emitted body (the printer's `AnalyzedModule`; only the
+  test harness asks for the storage certificate), and through
+  `Compiler.report_mir_warnings` each `argument_alias` conflict and each
+  definite lifetime hazard of every body MIR lowers (since 2026-10-27; before,
+  only bodies calling a callee with obligations) as a warning through the sema
+  diagnostics stream (printed, replayed by the build cache, recorded in a
+  case's `diag.txt`), added once every module printed. A MIR exception costs
+  only that body's warnings and turns its verdict uncovered; the test harness
+  runs it strictly, so an exception fails the case.
   The remedy is named by the argument's type: bind an `int` / `str` argument
   to a local first, pass a `copy()` of a list or record.
 - **Body verdicts** (user decision 2026-10-10). A body whose cross-parameter

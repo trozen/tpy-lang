@@ -418,21 +418,12 @@ def _at(e: object) -> 'tuple[int, int] | None':
 # and the entry tracking the reject. Any other frame left unlowered fails
 # the gate.
 _UNLOWERED_BODIES: dict[tuple[str, str, str], tuple[str, str]] = {
-    # A `@dynamic` local at an `Own[P]` parameter has no well-formed
-    # render: the argument's conversion refuses it.
-    ("def dyn(k: int32) -> int32:", "dyn", "expr.call:arg.lift.borrow"):
-        ("test_blocker_rows_are_recorded",
-         "BUGS.md#dyn-local-own-arg-ill-formed"),
     (", xs: list[tuple[T, int32]]) -> None:", "app",
      "expr.call:call.ret_type.tuple"):
         ("test_stamped_generic_lending_call_hedges_each_leaf",
          "BUGS.md#open-t-tuple-generic-only-rejects"),
     (", xs: list[tuple[T, int32]]) -> None:", "app",
      "expr.method_call:method.ret_type"):
-        ("test_stamped_generic_lending_call_hedges_each_leaf",
-         "BUGS.md#open-t-tuple-generic-only-rejects"),
-    ("def fld[T](bag: Bag[tuple[T, int32]]", "fld",
-     "stmt.assign:field_write.lift.borrow"):
         ("test_stamped_generic_lending_call_hedges_each_leaf",
          "BUGS.md#open-t-tuple-generic-only-rejects"),
     ("def comp(a: A) -> list[tuple[A, A]]:", "comp",
@@ -458,9 +449,6 @@ _UNLOWERED_BODIES: dict[tuple[str, str, str], tuple[str, str]] = {
      "ar", "res.param_type:tuple"):
         ("test_async_return_of_a_union_leaf_name_warns",
          "BUGS.md#res-param-tuple-element-shapes"),
-    ("def lam() -> int32:", "lam", "stmt.return:subscript.tuple_shape"):
-        ("test_owning_yield_and_lambda_parameter_names_publish_records",
-         "scripts/thir_migration/review/bins_expr1.json"),
     ("def nyield[T]", "nyield", "res.param_type:tuple"):
         ("test_nested_yield_member_of_stamped_call_is_hedged",
          "BUGS.md#open-t-tuple-generic-only-rejects"),

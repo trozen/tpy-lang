@@ -631,10 +631,10 @@ qualified.
 - Rendering is keyed by **canonical qname**, not the short name:
   `RecursiveAliasInstanceType.to_cpp` qualifies another user module's alias
   from its qname (`typesys.recursive_alias_cpp_name`, within the pass's
-  `Compiler.recursive_alias_render_scope`), so an alias reached only through
-  another module's signatures renders qualified too; the module's own
-  renders bare. `clear_codegen_state` resets the scope at the head of each
-  pass, so no pass reads another's. This is collision-proof: a module with a
+  module's `RenderEnv.recursive_alias_render_scope`), so an alias reached
+  only through another module's signatures renders qualified too; the
+  module's own renders bare. Each module's render env is its own value, so
+  no module reads another's. This is collision-proof: a module with a
   local `Tree[T]` and a qualified `other.Tree[int]` emits a bare `Tree<...>`
   and `::tpyapp::other::Tree<...>` respectively (the qualified form is the only
   one that lets two same-short-named wrappers coexist in one module, which the

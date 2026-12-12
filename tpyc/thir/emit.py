@@ -511,6 +511,10 @@ class _EmitState:
     # point but its DECL text precedes the whole body
     # (`ctx.pending_hoist_decls`). `emit_thir_body` drains this before the body.
     hoist_lines: list[str] = field(default_factory=list)
+    # The C++ type of the slot a declaration's default lands in, as its
+    # printer wrote it: what a slot-typed None (`THIRDefaultConstruct` with
+    # no `cpp_type`) renders at.
+    slot_cpp: 'str | None' = None
     # False in the resumable LEAF emitter, whose leaves are scattered across
     # resume cases with no single top to drain at: a producer of
     # `hoist_lines` asserts on it so a future hoisting construct that slips
@@ -1819,6 +1823,12 @@ def _emit_expr_node(e: THIRExpr, state: _EmitState) -> str:
         return _emit_literal(e)
     if isinstance(e, THIRDefaultConstruct):
         if e.none:
+            if e.cpp_type is None:
+                if state.slot_cpp is None:
+                    raise THIRCodeGenError(
+                        "internal error: the None of a slot rendered with no "
+                        "slot type given")
+                return none_of_cpp(state.slot_cpp)
             return none_of_cpp(e.cpp_type)
         return f"{e.cpp_type}{{}}"
     if isinstance(e, THIRStrLiteral):

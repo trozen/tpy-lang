@@ -4,8 +4,6 @@ diagnostics -> compiler [tc] CompiledModule,Compiler
 diagnostics -> parse [top] SourceLocation,TpyExpr
 macro_loader -> build_cache [top] capture_input
 mir/call_contract -> thir [pkg] <package>
-mir/collect -> codegen_cpp [pkg] <package>
-mir/collect -> codegen_cpp/context [top] CodeGenContext
 mir/collect -> sema [pkg] <package>
 mir/collect -> sema/analyzer [top] SemanticAnalyzer
 mir/collect -> thir [pkg] <package>
@@ -29,8 +27,6 @@ mir/summaries -> thir [pkg] <package>
 mir/validate -> thir [pkg] <package>
 mir/value -> thir [pkg] <package>
 mir/witness -> thir [pkg] <package>
-mir_diagnostics -> codegen_cpp [pkg] <package>
-mir_diagnostics -> codegen_cpp/context [top] CodeGenContext
 mir_diagnostics -> sema [pkg] <package>
 mir_diagnostics -> sema/analyzer [top] SemanticAnalyzer
 mir_diagnostics -> sema/type_join [top] expression_spelling
@@ -92,7 +88,6 @@ thir/lower/expressions -> codegen_cpp/protocols [top] dyn_slot_cpp,dynamic_adapt
 thir/lower/expressions -> codegen_cpp/types [top] resolve_pending_container,resolve_tuple_pending
 thir/lower/frame -> codegen_cpp [pkg] <package>
 thir/lower/frame -> codegen_cpp/context [top] CodeGenError,FrameSourceUnnameable,escape_cpp_name,ternary_iterable_lends_storage
-thir/lower/frame -> codegen_cpp/emit_prims [top] placeholder_init
 thir/lower/frame -> codegen_cpp/forms [top] is_plain_nonvalue,reads_storage_form_optional
 thir/lower/frame -> codegen_cpp/frame_names [top] recursive_delegation_error,sub_struct_qualname
 thir/lower/frame_seat -> codegen_cpp [pkg] <package>

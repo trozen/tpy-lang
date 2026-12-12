@@ -2,17 +2,17 @@
 codegen left behind. Every emitted body of a module has exactly one
 `MIRBodyVerdict`, and the verdict ladder is derived here only."""
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from functools import cached_property
 from enum import Enum, auto
 from types import MappingProxyType
 
-from ..codegen_cpp.context import CodeGenContext
 from ..identity_map import IdentityMap
 from ..parse import SourceLocation, TpyFunction, TpyModule, TpyRecord
 from ..sema.analyzer import SemanticAnalyzer
 from ..thir.lower import iter_module_callables, iter_module_constructors
+from ..thir.module import LoweredModule
 from ..thir.nodes import THIRConstructor, THIRFunction, THIRFunctionIdentity, THIRResumableLeaves
 from ..typesys import has_body
 from ..typesys import TpyType
@@ -71,7 +71,7 @@ def body_declaration(func: TpyFunction, owner: TpyType | None) -> str:
     return _declaration_name(f"{owner_display_name(owner)}.{name}" if owner is not None else name, func)
 
 
-def call_definitions(ctx: CodeGenContext, module_name: str
+def call_definitions(ctx: LoweredModule, module_name: str
                      ) -> tuple[tuple[MIRBodyId, THIRFunction | THIRConstructor], ...]:
     """Every body publishing a callee identity -- its definition and an
     `@auto_readonly` def's access twin, and each constructor -- under the
@@ -354,7 +354,9 @@ class MIRBodyVerdict:
     reason: str | None
     conflicts: tuple[str, ...]
     exceptional_exits: bool
-    # None for a body that did not lower.
+    # None for a body that did not lower, or one whose storage was not
+    # certified (`verdict_of(certify_storage=False)`): such a body is at most
+    # COVERED, never CERTIFIED.
     storage: MIRStorageCheck | None
     refusal: MIRRefusal | None
     function: MIRFunction | None
@@ -365,8 +367,9 @@ class MIRBodyVerdict:
         match self.status:
             case MIRVerdictStatus.UNCOVERED | MIRVerdictStatus.INCOMPLETE:
                 text = f"{self.status.name.lower()} ({self.reason})"
+            case MIRVerdictStatus.COVERED if self.storage is None:
+                text = "covered (storage: not checked)"
             case MIRVerdictStatus.COVERED:
-                assert self.storage is not None
                 gap = f": {self.storage.gap}" if self.storage.gap else ""
                 text = f"covered (storage: {self.storage.state.name.lower()}{gap})"
             case _:
@@ -381,7 +384,7 @@ class MIRBodyVerdict:
 
 # --- the enumerator ---------------------------------------------------------------
 
-def enumerate_body_sources(module: TpyModule, analyzer: SemanticAnalyzer, ctx: CodeGenContext,
+def enumerate_body_sources(module: TpyModule, analyzer: SemanticAnalyzer, ctx: LoweredModule,
                            module_name: str, reasons: IdentityMap) -> Iterator[MIRBodySource]:
     """Every emitted body of the module in `--dump-mir` order, under the
     identities the call workspace uses."""
@@ -485,10 +488,12 @@ def lower_and_analyze(source: MIRBodySource, definitions: MIRDefinitions, worksp
 
 
 def verdict_of(source: MIRBodySource, definitions: MIRDefinitions,
-               workspace: MIRCallWorkspace | None, *, fresh: bool = False) -> MIRBodyVerdict:
-    """Lower one body (`fresh` as in `lower_body`), run the analyses and ask
-    for the storage certificate. A MIR exception propagates: it is a
-    compiler defect, not a verdict."""
+               workspace: MIRCallWorkspace | None, *, fresh: bool = False,
+               certify_storage: bool = True) -> MIRBodyVerdict:
+    """Lower one body (`fresh` as in `lower_body`), run the analyses and,
+    with `certify_storage`, ask for the storage certificate (without it the
+    verdict has no `storage` and is at most COVERED). A MIR exception
+    propagates: it is a compiler defect, not a verdict."""
     summary = body_summary(source, workspace)
 
     def verdict(status: MIRVerdictStatus, reason: str | None, *, refusal: MIRRefusal | None = None,
@@ -505,13 +510,16 @@ def verdict_of(source: MIRBodySource, definitions: MIRDefinitions,
         refusal = MIRRefusal(MIRRefusalKind.MIR_NOT_COVERED, lowered.reason, lowered.node_kind, lowered.loc)
         return verdict(MIRVerdictStatus.UNCOVERED, lowered.reason, refusal=refusal)
     assert source.source is not None and source.kind is not None and analyses is not None
-    storage = check_storage(source.source, source.body, source.kind, definitions,
-                            workspace.summaries if workspace is not None else {})
-    conflicts = analyses.conflicts + tuple(k for k in storage.conflicts if k not in analyses.conflicts)
+    storage = (check_storage(source.source, source.body, source.kind, definitions,
+                             workspace.summaries if workspace is not None else {})
+               if certify_storage else None)
+    conflicts = analyses.conflicts + (
+        tuple(k for k in storage.conflicts if k not in analyses.conflicts)
+        if storage is not None else ())
     if gaps := analyses.gaps:
         name, gap = gaps[0]
         status, reason = MIRVerdictStatus.INCOMPLETE, f"{name}: {gap.reason}"
-    elif storage.state is MIRStorageState.CERTIFIED:
+    elif storage is not None and storage.state is MIRStorageState.CERTIFIED:
         status, reason = MIRVerdictStatus.CERTIFIED, None
     else:
         status, reason = MIRVerdictStatus.COVERED, None
@@ -519,13 +527,44 @@ def verdict_of(source: MIRBodySource, definitions: MIRDefinitions,
                    storage=storage, function=lowered, analyses=analyses)
 
 
-def enumerate_bodies(module: TpyModule, analyzer: SemanticAnalyzer, ctx: CodeGenContext, module_name: str,
+def failed_verdict(source: MIRBodySource, reason: str) -> MIRBodyVerdict:
+    """The row of a body whose verdict a contained MIR exception cost: it
+    is uncovered, for `reason`."""
+    return MIRBodyVerdict(source.body, source.name, source.line, source.kind,
+                          MIRVerdictStatus.UNCOVERED, reason, (), False, None,
+                          MIRRefusal(MIRRefusalKind.MIR_NOT_COVERED, reason),
+                          None, None, None)
+
+
+def enumerate_bodies(module: TpyModule, analyzer: SemanticAnalyzer, ctx: LoweredModule, module_name: str,
                      definitions: MIRDefinitions, reasons: IdentityMap,
                      workspace: MIRCallWorkspace | None = None) -> tuple[MIRBodyVerdict, ...]:
     """One verdict per emitted body of the module. Run inside
     `Compiler.mir_analysis`: lowering reads the compilation's TypeDefs."""
-    return tuple(verdict_of(source, definitions, workspace)
-                 for source in enumerate_body_sources(module, analyzer, ctx, module_name, reasons))
+    return tuple(verdict for _source, verdict in enumerate_sourced_bodies(
+        module, analyzer, ctx, module_name, definitions, reasons, workspace))
+
+
+def enumerate_sourced_bodies(module: TpyModule, analyzer: SemanticAnalyzer, ctx: LoweredModule,
+                             module_name: str, definitions: MIRDefinitions, reasons: IdentityMap,
+                             workspace: MIRCallWorkspace | None = None, *,
+                             certify_storage: bool = True,
+                             contain: Callable[[MIRBodySource, Exception], MIRBodyVerdict] | None = None
+                             ) -> tuple[tuple[MIRBodySource, MIRBodyVerdict], ...]:
+    """`enumerate_bodies` with each verdict's body source (`verdict_of`).
+    `contain` turns a MIR exception in one body into that body's row;
+    without it the exception propagates."""
+    pairs: list[tuple[MIRBodySource, MIRBodyVerdict]] = []
+    for source in enumerate_body_sources(module, analyzer, ctx, module_name, reasons):
+        try:
+            verdict = verdict_of(source, definitions, workspace,
+                                 certify_storage=certify_storage)
+        except Exception as failure:
+            if contain is None:
+                raise
+            verdict = contain(source, failure)
+        pairs.append((source, verdict))
+    return tuple(pairs)
 
 
 # --- line facts -------------------------------------------------------------------
@@ -739,7 +778,7 @@ def line_facts(verdict: MIRBodyVerdict) -> MIRLineFacts | None:
 # --- the dump ---------------------------------------------------------------------
 
 def dump_codegen_mir(module: TpyModule, analyzer: SemanticAnalyzer,
-                     ctx: CodeGenContext, module_name: str,
+                     ctx: LoweredModule, module_name: str,
                      definitions: MIRDefinitions,
                      reasons: IdentityMap, workspace: MIRCallWorkspace | None = None) -> str:
     """Inspect emitted bodies without making MIR an emission prerequisite."""

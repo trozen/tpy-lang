@@ -1,0 +1,13 @@
+async method: 3
+record member: 4
+async free: 5
+member borrowed with: 8
+member pending return: 7
+member pointer slot: 9
+generator: [6]
+owned with: [7]
+member owned with: [9]
+entered: 5
+alias field in shadowing record: 1 True False
+unspelled hidden type: [True]
+hidden imported alias: [True]

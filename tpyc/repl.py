@@ -520,9 +520,13 @@ class REPLSession:
         # also used to emit each module's #include -- both must read the same
         # map or the written header lands where the #include can't find it.
         with activate_compiler(compiler):
-            for mod in compiled_modules:
+            # Every module lowers before any prints.
+            emission = compiler.emit_program(compiled_modules, glue=False)
+            for emitted in emission.modules:
+                mod, sources = emitted.compiled, emitted.sources
+                assert sources is not None
                 hpp_code, cpp_code, inl_code = (
-                    compiler.generate_inl_and_code_to_strings(mod))
+                    sources.hpp, sources.cpp, sources.inl)
 
                 # Write files matching the include path the codegen emits
                 include_path = get_include_path(mod.name)
@@ -547,6 +551,8 @@ class REPLSession:
                 cpp_path.write_text(cpp_code)
                 if inl_code is not None:
                     hpp_path.with_name(hpp_path.stem + "_inl.hpp").write_text(inl_code)
+                if sources.fwd is not None:
+                    hpp_path.with_name(hpp_path.stem + "_fwd.hpp").write_text(sources.fwd)
                 all_hpp_paths.append(hpp_path)
                 all_cpp_paths.append(cpp_path)
                 all_hpp_code.append(hpp_code)

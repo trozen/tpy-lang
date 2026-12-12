@@ -5,16 +5,19 @@ Main orchestrator for generating C++ code from TurboPython AST.
 """
 
 from __future__ import annotations
+
+from types import MappingProxyType
 from dataclasses import dataclass, field
-from typing import Callable, Mapping, TextIO, TYPE_CHECKING
+from enum import Enum, auto
+from typing import Callable, Iterator, Mapping, TextIO, TYPE_CHECKING
 import contextlib
 import heapq
 import io
 
-from ..typesys import default_read, TpyType, TypeAliasInfo, TypeRegistry, NominalType, qualify_shadowed_nominals, UnionType, OwnType, PendingListType, PtrType, NoneType, VoidType, BIGINT, RecordInfo, ProtocolInfo, clear_codegen_state, register_native_cpp_name, register_union_alias, resolve_int_literals, is_void_like_type, bare_name, has_body, is_binding, RecursiveUnionInfo
-from ..identity_map import IdentityMap
+from ..typesys import default_read, TpyType, TypeAliasInfo, TypeRegistry, NominalType, SlotKind, UnionType, OwnType, PendingListType, PtrType, NoneType, VoidType, BIGINT, RecordInfo, ProtocolInfo, ModuleRenderEnvs, RenderEnv, active_render_env, ensure_qualified, resolve_int_literals, is_void_like_type, bare_name, has_body, is_binding, RecursiveUnionInfo
+from ..identity_map import IdentityMap, IdentitySet
 from ..facts import is_published
-from ..compilation_context import require_current_compiler
+from ..compilation_context import get_current_compiler, rendering, require_current_compiler
 from ..type_def_registry import type_def_of, enum_info_of, protocol_info_of
 from ..parse import TpyModule, TpyRecord, TpyFunction, TpyVarDecl, VarLinkage, TpyFieldAccess, TpyEnum
 from ..parse.nodes import (TpyArrayLiteral, TpyAssign, TpyAugAssign,
@@ -26,12 +29,17 @@ from ..toolchain import PLATFORMS
 from ..resumable_shape import ResumableShape
 from .frame_names import recursive_delegation_error
 from ..thir.lower.frame import frame_name_of
+from ..thir.module import LoweredModule, ModuleInputs
+from .analyzed import AnalyzedModule
 
-from .context import CodeGenContext, CodeGenError, CodeGenOptions, module_native_global_names, module_to_cpp_namespace, module_has_cpp_namespace_override, qualified_cpp_name, qualify_native_name, escape_cpp_string, cpp_string_literal_expr, enum_cpp_name
+from .context import CodeGenContext, CodeGenError, CodeGenOptions, ThirRejectError, module_variable_cpp, module_native_global_names, module_to_cpp_namespace, module_has_cpp_namespace_override, qualified_cpp_name, qualify_native_name, escape_cpp_string, cpp_string_literal_expr, enum_cpp_name
 from .types import TypeResolver
 from .protocols import ProtocolGenerator
 from .records import RecordGenerator, nested_type_qnames
-from .functions import FunctionGenerator
+from .functions import (DefaultSite, DefaultUse, FunctionGenerator,
+                        declared_as_member,
+                        emitted_field_defaults, emitted_param_defaults,
+                        lower_default_use)
 from . import emit_prims
 from .type_resolution import resolve_global_binding_type, resolve_stmt_type_cascade
 from .string_dispatch import (
@@ -40,7 +48,10 @@ from .string_dispatch import (
 )
 from ..symbol_binding import SymbolKind
 from ..sema.landings import Boundary, PublishedLandings
-from ..thir.reject import internal_error
+from ..thir.faces import rollback_witnesses
+from ..thir.reject import (begin_attempt, commit_attempt, defer_or_raise,
+                           internal_error, raise_deferred_rejects,
+                           reject_or_defer)
 
 if TYPE_CHECKING:
     from ..sema import SemanticAnalyzer
@@ -56,7 +67,7 @@ def _emits_own_cpp(typ: NominalType) -> bool:
     td = type_def_of(typ)
     if td is not None and td.cpp_formatter is not None:
         return True
-    return typ.name in require_current_compiler().native_cpp_names
+    return typ.name in active_render_env().native_cpp_names
 
 
 def _write_settings_include(out: TextIO, header: str, platform: str | None,
@@ -119,6 +130,36 @@ def _func_needed_class_qnames(func: TpyFunction, registry: TypeRegistry) -> set[
     return out
 
 
+@contextlib.contextmanager
+def refuse_or_defer(unit: object) -> Iterator[None]:
+    """A unit's own located refusal raised in the block, through the one
+    survey deferral (`thir.reject.defer_or_raise`)."""
+    try:
+        yield
+    except CodeGenError as err:
+        defer_or_raise(err, unit)
+
+
+class RenderUnit(Enum):
+    """What of a module is lowered or printed, as far as the render env
+    goes: the header up to the `using` of the module's own plain union
+    aliases (HEADER), the rest of the header (HEADER_TAIL), the .cpp
+    (SOURCE), the cycle forward header (FWD_HEADER) and the extension glue
+    (GLUE)."""
+    HEADER = auto()
+    HEADER_TAIL = auto()
+    SOURCE = auto()
+    FWD_HEADER = auto()
+    GLUE = auto()
+
+
+def env_for(envs: ModuleRenderEnvs, unit: RenderUnit) -> RenderEnv:
+    """The render env `unit` lowers and prints under: the declaration env
+    for the header up to the module's own union alias `using`s, the body
+    env (those aliases spelled by name) for everything printed after."""
+    return envs.decl if unit is RenderUnit.HEADER else envs.body
+
+
 class CodeGenerator:
     """Generates C++ code from TurboPython AST."""
 
@@ -149,41 +190,30 @@ class CodeGenerator:
         self.gen_async = AsyncCoroCodegen(
             self.ctx, self.types, self.functions)
         self.records.gen_async = self.gen_async
-
-    def generate(self, module: TpyModule, module_name: str = "generated",
-                 is_entry_point: bool = True, *,
-                 actual_user_modules: set[str],
-                 user_module_imports: set[str],
-                 implicit_stdlib_modules: set[str],
-                 module_cycles: 'Mapping[str, frozenset[str]] | None' = None,
-                 inl_modules: 'list[str] | None' = None,
-                 emits_inl: bool = False) -> tuple[str, str]:
-        """Generate C++ header and source files.
-
-        Args:
-            module: The parsed TurboPython module AST.
-            module_name: Name for the generated files (used in #include).
-            is_entry_point: True if this is the entry point module (generates main()).
-            actual_user_modules: The compiled modules this module may consult
-                                 (its import closure).
-            user_module_imports: The user modules it imports, within that
-                closure (`Compiler.init_import_scope`).
-            implicit_stdlib_modules: The implicit stdlib modules among them.
-            inl_modules: Modules whose `<mod>_inl.hpp` the .cpp includes after
-                its other headers (every dependency that emits one, plus this
-                module).
-            emits_inl: This module emits `<mod>_inl.hpp`; its text is left on
-                `self.inl_header_code`.
-        """
-        self.inl_header_code: str | None = None
-        self._inl_bodies = io.StringIO()
-        self._emits_inl = emits_inl
+        # The .cpp-resident genexpr frames by the body creating them, built
+        # at first use (`_source_genexprs_of`).
         self._source_genexprs: IdentityMap[TpyFunction | None, list[TpyFunction]] | None = None
-        self._method_records: IdentityMap[TpyFunction, TpyRecord] = IdentityMap()
-        for record in module.all_records():
-            for method in record.methods:
-                self._method_records[method] = record
-        self._inl_modules = list(inl_modules or ())
+
+    def lower_module(self, module: TpyModule, module_name: str = "generated",
+                     is_entry_point: bool = True, *,
+                     actual_user_modules: set[str],
+                     user_module_imports: set[str],
+                     implicit_stdlib_modules: set[str],
+                     module_cycles: 'Mapping[str, frozenset[str]] | None' = None,
+                     inl_modules: 'list[str] | None' = None,
+                     emits_inl: bool = False,
+                     glue: bool = True) -> LoweredModule:
+        """Lower every body and initializer of `module` -- functions,
+        methods, constructors, resumable frames and their leaves, `Final`
+        globals, class constants, the defaults its declarations print and
+        the module init -- into a sealed `LoweredModule`, before any of its
+        C++ is printed, in one fixed order (plain bodies, frames and their
+        leaves, constant initializers, defaults, the module init). Each unit
+        lowers under the render env it prints under (`env_for`), except the
+        plain bodies: they lower under `decl` and print under `body`, as
+        the base did (TODO.md "Union type argument admission and spelling
+        from one fact" deletes the `body` scope). `glue`: the extension
+        glue will be printed, so its defaults lower too."""
         self.ctx.module_name = module_name
         self.ctx.source_lines = module.source_lines
         self.ctx.module_cycles = module_cycles or {}
@@ -199,310 +229,65 @@ class CodeGenerator:
         module.functions = [
             f for f in module.functions if not f.builtin_decorator_key
         ]
+        envs = self.build_render_env(module)
+        lowered = LoweredModule(module_name, envs)
+        lowered.inputs = ModuleInputs(
+            module=module, is_entry_point=is_entry_point,
+            emits_inl=emits_inl, inl_modules=tuple(inl_modules or ()),
+            # The printer picks the module's headers and includes off these:
+            # copies the caller and the lowering ctx cannot reach keep them
+            # as lowering saw them.
+            module_cycles=MappingProxyType(dict(module_cycles or {})),
+            user_module_imports=frozenset(user_module_imports),
+            all_user_modules=frozenset(actual_user_modules),
+            implicit_stdlib_modules=frozenset(implicit_stdlib_modules))
+        self.ctx.lowered = lowered
+        self._method_records = self._records_of_methods(module)
         self._collect_module_generators(module)
-        # Populate native C++ name mappings for this module's codegen.
-        # Must include both own records and imported records so NominalType.to_cpp()
-        # resolves correctly in all type positions (Ptr[Rect] -> SDL_Rect*, etc.)
-        clear_codegen_state()
-        native_cpp_names = require_current_compiler().native_cpp_names
-        for record in module.records:
-            record_info = self.analyzer.registry.get_record(record.name)
-            if record_info and record_info.is_native and record_info.native_name:
-                register_native_cpp_name(record.name, record_info.native_name)
-        # @native enums: register their canonical C++ qname so type-position
-        # renderings (`Optional[E]`, `list[E]`, function signatures) resolve
-        # to `ns::E` instead of `tpyapp::<module>::E`.
-        for enum in module.enums:
-            if not enum.is_native:
-                continue
-            enum_type = self.analyzer.registry.get_enum(enum.name)
-            if enum_type is None:
-                continue
-            einfo = enum_info_of(enum_type)
-            if einfo is not None and einfo.native_name:
-                register_native_cpp_name(enum.name, einfo.native_name)
-        # Register nested type names: "Outer.Inner" -> "Outer::Inner" for C++ qualified access.
-        # Write the map directly to avoid ensure_qualified adding "::" prefix
-        # (these are module-local types, not cross-module references).
-        for record in module.all_records():
-            if "." in record.name:
-                native_cpp_names[record.name] = record.name.replace(".", "::")
-        for enum in module.all_enums():
-            if "." in enum.name:
-                native_cpp_names[enum.name] = enum.name.replace(".", "::")
-        # Register C++ names for imported records/enums using their canonical
-        # (declaring-module) qname. NominalType.to_cpp() consults these when it
-        # has no qname-based formatter on hand. Iterate the full record/enum
-        # registries; imported_*_qualification filters out locals and builtins.
-        current_module = self.analyzer.ctx.module_name
-        for local_name, record_info in self.analyzer.registry.records.items():
-            if record_info.is_native and record_info.native_name:
-                register_native_cpp_name(local_name, record_info.native_name)
-                continue
-            if record_info.is_native:
-                continue
-            qual = self.analyzer.registry.imported_record_qualification(
-                local_name, current_module)
-            if qual is not None:
-                register_native_cpp_name(local_name, qualified_cpp_name(*qual))
-        # Also key cross-module user records by their canonical qname so
-        # NominalType.to_cpp() (qname-first) disambiguates two records sharing
-        # a short name from different modules -- the short-name `records` dict
-        # holds only one of them, so the loop above can't reach the other.
-        for qname, record_info in self.analyzer.registry._user_qname_index.items():
-            if record_info.is_native:
-                continue  # native records use their globally-unique native_name
-            qual = self.analyzer.registry.record_qualification(record_info, current_module)
-            if qual is not None:
-                register_native_cpp_name(qname, qualified_cpp_name(*qual))
-        # Qualified spellings for LOCAL records/enums, keyed by qname. Used only
-        # under `qualify_shadowed_nominals` (a record whose member shadows a
-        # same-named type); default rendering stays the bare short name.
-        # Value namespace uses the CODEGEN module name (the one the struct is
-        # emitted in, e.g. `repro` for a run entry point), not the analyzer's
-        # logical module name (`__main__`); the qname KEY stays the analyzer's.
-        emit_module = self.ctx.module_name
-        # Per-module: only the current module's local types can be shadowed by
-        # its own members (cross-module refs already qualify via native_cpp_names),
-        # so a stale entry from another module must not trip the collision gate.
-        local_qualified = require_current_compiler().local_qualified_cpp_names
-        local_qualified.clear()
-        for local_name, record_info in self.analyzer.registry.records.items():
-            if record_info.is_native:
-                continue
-            if self.analyzer.registry.imported_record_qualification(
-                    local_name, current_module) is None:
-                local_qualified[record_info.qualified_name()] = \
-                    qualified_cpp_name(emit_module, local_name)
-        for enum in module.all_enums():
-            enum_type = self.analyzer.registry.get_enum(enum.name)
-            if enum_type is None:
-                continue
-            einfo = enum_info_of(enum_type)
-            if einfo is not None and einfo.is_native:
-                continue
-            qname = enum_type.qualified_name()
-            if qname is not None:
-                local_qualified[qname] = qualified_cpp_name(emit_module, enum.name)
-        # Local @dynamic protocols render as a bare base-class name (get_dynamic_
-        # base_name), so a member shadowing one needs the qualified spelling too.
-        for local_name, proto_info in \
-                self.analyzer.registry._protocols_by_local_name.items():
-            if not proto_info.is_dynamic or proto_info.cpp_concept:
-                continue  # @native+@dynamic use their cpp_concept name
-            if self.analyzer.registry.imported_protocol_qualification(
-                    local_name, current_module) is not None:
-                continue  # imported -> already handled via native_cpp_names
-            local_qualified[f"{proto_info.module}.{local_name}"] = \
-                qualified_cpp_name(emit_module, local_name)
-        # A local recursive alias names its wrapper struct, which a body
-        # name may shadow as it may a record: keyed as its type looks it up
-        # (a generic instance by its qname, a plain union by its wrapper).
-        for alias_name in module.recursive_union_names:
-            entry = module.type_aliases.get(alias_name)
-            if entry is None:
-                continue
-            info = None if entry[2] else entry[0].wrapper_info()
-            key = (f"{info.origin}.{info.name}" if info is not None
-                   else f"{current_module}.{alias_name}")
-            local_qualified[key] = qualified_cpp_name(emit_module, alias_name)
-        # Cross-module @dynamic protocols (e.g. `Awaker` imported into
-        # `asyncio._executor` from `tpy.coro`) need the same `native_cpp_names`
-        # qualification as user records: `NominalType.to_cpp()` consults the
-        # map for protocol short names too. Locally-defined @dynamic protocols
-        # skip this registration so same-module references emit the bare name.
-        # Static protocols are excluded -- they monomorphize and never surface
-        # as a runtime C++ type.
-        for local_name, proto_info in self.analyzer.registry._protocols_by_local_name.items():
-            # @native + @dynamic protocols (e.g. `Throwable` which lives in
-            # runtime/cpp/include/tpy/throwable.hpp as ::tpy::Throwable) get
-            # their cpp_concept name as the C++ rendering, both for the
-            # defining module and for any module that imports them. The
-            # imported_protocol_qualification path would otherwise route
-            # through the codegen-emitted namespace (`tpystd::tpy::Throwable`)
-            # which doesn't exist for @native+@dynamic protocols.
-            if proto_info is not None and proto_info.cpp_concept and proto_info.is_dynamic:
-                register_native_cpp_name(local_name, proto_info.cpp_concept)
-                continue
-            qual = self.analyzer.registry.imported_protocol_qualification(
-                local_name, current_module)
-            if qual is not None:
-                register_native_cpp_name(local_name, qualified_cpp_name(*qual))
-        # `submod.X` (after `from pkg import submod`) doesn't import X by
-        # short name, so the loop above misses it. Walk each registered
-        # dep module's exports to register cross-module qualified names.
-        # Locally-defined record short names are excluded so a same-named
-        # peer record in a registered dep module never shadows the local
-        # `Foo`'s unqualified emission. Without this guard, a workspace
-        # that registers all modules into a shared dict (or any path that
-        # transitively pulls a peer module with a colliding short name)
-        # would misqualify the local record.
-        # Two cross-module record cases handled in one walk:
-        #   (a) Plain user records imported from a peer module -- qualify
-        #       through `record_info.module`.
-        #   (b) `@builtin_type`-with-body records (Task and future
-        #       siblings) whose stub claims a well-known qname like
-        #       `tpy.Task` but whose body lives in a `"cpp_namespace"`-
-        #       tagged module (e.g. `asyncio._executor`). These would
-        #       otherwise mis-qualify as `tpyapp::<module>::Name`, so the
-        #       defining_module + cpp_namespace override path is required.
-        # Common skips (already registered, local shadow, @native rename)
-        # apply to both; the case split determines which module to qualify
-        # through.
-        local_short_record_names = {r.name for r in module.records}
-        for dep_module in self.analyzer.registry.modules.values():
-            if (dep_module.name == current_module
-                    or dep_module.name not in self.ctx.all_user_modules):
-                continue
-            for short, record_info in dep_module.records.items():
-                if short in native_cpp_names:
-                    continue
-                if short in local_short_record_names:
-                    continue
-                if record_info.is_native:
-                    # @native rename handled above; skip whether or not
-                    # native_name is set.
-                    continue
-                if record_info.builtin_type_key:
-                    # Case (b)
-                    if record_info.is_keyword_stub:
-                        continue
-                    defining = record_info.defining_module
-                    if not defining:
-                        continue
-                    if not module_has_cpp_namespace_override(defining):
-                        continue
-                    register_native_cpp_name(
-                        short, qualified_cpp_name(defining, short))
-                else:
-                    # Case (a)
-                    if dep_module.is_builtin:
-                        continue
-                    if record_info.module is None or record_info.module == current_module:
-                        continue
-                    register_native_cpp_name(
-                        short, qualified_cpp_name(record_info.module, short))
-            # An enum reached through a module path (`m.Color`) is imported
-            # by no short name: key its spelling by qname, the slot
-            # `NominalType` reads first.
-            if dep_module.is_builtin:
-                continue
-            for enum_type in dep_module.enums.values():
-                qname = enum_type.qualified_name()
-                einfo = enum_info_of(enum_type)
-                if qname is None or qname in native_cpp_names or einfo is None:
-                    continue
-                if (not (einfo.is_native and einfo.native_name)
-                        and einfo.module_name in (None, current_module)):
-                    continue
-                register_native_cpp_name(
-                    qname, enum_cpp_name(enum_type, current_module, einfo=einfo))
-        # A module-local enum declaration must win its own canonical name --
-        # the "also map the canonical name" step below is unconditional
-        # otherwise, so it would clobber `native_cpp_names[name]` with the
-        # FOREIGN qualified spelling whenever this module also declares its
-        # own unrelated enum sharing that short name (an aliased import's
-        # canonical name colliding with a local declaration).
-        local_enum_names = {e.name for e in module.all_enums()}
-        for local_name in list(self.analyzer.registry.enums.keys()):
-            qual = self.analyzer.registry.imported_enum_qualification(
-                local_name, current_module)
-            if qual is None:
-                continue
-            # @native imported enums: use their canonical C++ qname, not
-            # the module-qualified spelling.
-            enum_type = self.analyzer.registry.get_enum(local_name)
-            einfo = enum_info_of(enum_type) if enum_type is not None else None
-            if einfo is not None and einfo.is_native and einfo.native_name:
-                qualified = einfo.native_name
-            else:
-                qualified = qualified_cpp_name(*qual)
-            register_native_cpp_name(local_name, qualified)
-            # Also key by canonical qname, mirroring the user-record loop
-            # above (`_user_qname_index`). `NominalType._cpp_base_name()`
-            # checks the qname-keyed slot FIRST -- any correctly-qualified
-            # enum reference (e.g. a var-decl annotation resolved via
-            # `resolved[0]`, see type_resolver.py's enum branch) resolves
-            # here regardless of what a same-short-named local enum has
-            # done to the bare-name slot below.
-            register_native_cpp_name(f"{qual[0]}.{qual[1]}", qualified)
-            # For aliased imports, also map the canonical name so references
-            # that go through NominalType.name resolve too -- unless this
-            # module's own local declaration owns that canonical name.
-            original_name = qual[1]
-            if local_name != original_name and original_name not in local_enum_names:
-                register_native_cpp_name(original_name, qualified)
-        # Register native names from builtin type records without type_factory
-        # (e.g. TextIO -> tpy::TextFile, ValueError -> tpy::ValueError) so
-        # NominalType.to_cpp() resolves even when the type isn't explicitly imported.
-        # Skip names that shadow local record definitions in the current module.
-        local_record_names = {r.name for r in module.records}
-        # Sema registers every implicit module the program compiles, not only
-        # this module's closure.
-        for record_info in self.analyzer.registry.get_native_builtin_records(
-                self.ctx.all_user_modules):
-            if record_info.name not in local_record_names:
-                register_native_cpp_name(record_info.name, record_info.native_name)
-        # An imported plain union alias renders by its local name, through
-        # the `using` the header declares for it (a recursive one renders by
-        # its declaration's qname, below).
-        for local_name, src, _orig, decl in self._imported_aliases():
-            if decl.type_params or decl.is_recursive:
-                continue
-            if not isinstance(decl.body, UnionType):
-                continue
-            # A cycle peer's plain alias has no `using` here (its header is
-            # not complete when this one is read): the union is spelled out.
-            if src in self.ctx.cycle_peers:
-                continue
-            register_union_alias(decl.body.members, local_name)
-        # Every other module's recursive alias renders by its declaration's
-        # qname: a reference carries the declaration, not a local spelling.
-        require_current_compiler().recursive_alias_render_scope = (
-            self.analyzer.ctx.module_name, frozenset(self.ctx.all_user_modules))
+        lowered.same_module_generators = self.gen_async.same_module_generators
         self.ctx.top_level_decls = dict(self.analyzer.ctx.top_level_decls)
         self.ctx.macro_dep_modules = set(self.analyzer.ctx.macro_dep_modules)
-        # Recursive-union wrapper metadata is populated during sema
-        # (see analyzer._register_union_wrappers); codegen just reads
-        # it via UnionType.wrapper_info() / UnionType.needs_wrapper().
-        # Register recursive union aliases so record field rendering resolves
-        # e.g. Box[UnionType(Lit, BinOp)] -> Box<Expr>. Local aliases use the
-        # unqualified name; imported aliases are qualified to the defining
-        # module's namespace so cross-module consumers emit the right C++ type.
-        for name in module.recursive_union_names:
-            entry = module.type_aliases.get(name)
-            if entry is not None:
-                # Generic recursive aliases render via RecursiveAliasInstanceType
-                # (Tree<int>), not the member-tuple union_alias_names map; their
-                # members carry TypeParamRefs that must not pollute it.
-                if entry[2]:
-                    continue
-                typ = entry[0]
-                if isinstance(typ, UnionType):
-                    register_union_alias(typ.members, name)
-                    if typ.wrapper_key is not None:
-                        require_current_compiler().wrapper_cpp_by_key[typ.wrapper_key] = name
-        for info in self.ctx.iter_imported_recursive_unions():
-            qual = qualified_cpp_name(info.origin, info.name)
-            register_union_alias(info.full_members, qual)
-            if is_published(info, RecursiveUnionInfo.anchor_key):
-                require_current_compiler().wrapper_cpp_by_key[info.anchor_key] = qual
-            # Also map the short name so AliasRef.to_cpp() (the self-references
-            # inside the wrapper's list[Alias] / dict[_, Alias] members) renders
-            # the qualified type cross-module -- not just the outer UnionType
-            # wrapper (which resolves via the member-keyed union_alias_names
-            # above). Without this, `json.dumps([1, 2, 3])` in a module that did
-            # not import JsonValue emits a bare, undeclared `std::vector<JsonValue>`.
-            # Skip if the short name is already mapped (a local/earlier-imported
-            # type of the same name) -- first-write-wins, matching the dep-module
-            # record loop above; same-short-name collisions stay a known limit.
-            if info.name not in native_cpp_names:
-                register_native_cpp_name(info.name, qual)
+        header = env_for(envs, RenderUnit.HEADER)
+        source = env_for(envs, RenderUnit.SOURCE)
+        with rendering(header):
+            self._lower_module_header(module, lowered)
+        if not lowered.native:
+            with rendering(header):
+                frames = self._header_frames(module)
+                for func, record_name, _is_async in frames:
+                    self._lower_frame(func, record_name, lowered)
+                self._lower_frame_leaves(frames, lowered)
+            with rendering(source):
+                for func in module.functions:
+                    if self._genexpr_in_source(func):
+                        self._lower_frame(func, None, lowered)
+                        self._lower_leaves(func, None, lowered)
+            with rendering(header):
+                self._lower_finals(lowered)
+                for record, _shadowed in self._records_in_shadow(module.records):
+                    self._lower_class_constants(
+                        self.analyzer.registry.get_record(record.name), lowered)
+                self._lower_protocol_adapters(module)
+                self._lower_declaration_defaults(module, lowered)
+            if glue and module.directives.ext_module:
+                with rendering(env_for(envs, RenderUnit.GLUE)):
+                    for use in self.extension.glue_default_uses(module, module_name):
+                        self._lower_default_use(use, lowered)
+            with rendering(source):
+                self._lower_module_init(module, lowered)
+        raise_deferred_rejects()
+        if not lowered.native:
+            # Every unit lowered: each union member sema landed was applied.
+            # A native module prints declarations only, no initializer.
+            _check_landings_read(self.analyzer.ctx.union_landings)
+        lowered.stats.routed_bodies = (len(lowered.thir_functions)
+                                       + len(lowered.thir_constructors))
+        lowered.seal()
+        return lowered
 
-        # Lower THIR-eligible functions AFTER the native_cpp_names registration
-        # above: an F1 borrow local's decl type renders through codegen's
-        # `type_to_cpp`, which consults that map (cross-module qualification,
-        # the live module). Running it earlier would mis-qualify those types.
+    def _lower_module_header(self, module: TpyModule,
+                             lowered: LoweredModule) -> None:
+        """Every plain body, and the module's global slots."""
         from ..thir.lower import (
             iter_module_callables as _thir_callables,
             iter_inherited_constructors as _thir_inherited_ctors,
@@ -511,35 +296,16 @@ class CodeGenerator:
             lower_function as _thir_lower,
             module_native_globals as _thir_native_globals,
         )
-        from ..thir.reject import (begin_attempt, commit_attempt,
-                                   raise_deferred_rejects,
-                                   reject_or_defer)
         from ..thir.validate import validate_definitions as _thir_validate_definitions
 
         _ng = _thir_native_globals(module)
 
         _render_concept = self.protocols.concept_test_cpp
 
-        def _shadow_ctx(owner) -> 'contextlib.AbstractContextManager':
-            """A shadowing record's decl and method defs are emitted
-            inside `qualify_shadowed_nominals()`, so every local nominal
-            leaf renders fully-qualified. THIR pre-renders its type
-            spellings at LOWERING time, which happens here rather than at
-            emission -- so the same context has to be live around the
-            lowering call or the body spells the raw name.
-            `owner` is the enclosing record: its `self_type` for a method,
-            the TpyRecord itself for a constructor."""
-            registry = self.analyzer.registry
-            ri_s = (registry.get_record_for_type(owner)
-                    if isinstance(owner, NominalType)
-                    else registry.get_record(getattr(owner, "name", "")))
-            if (ri_s is None or not ri_s.shadows_local_type
-                    or self.records._is_native(ri_s.name)):
-                return contextlib.nullcontext()
-            return qualify_shadowed_nominals()
+        # THIR pre-renders its type spellings at lowering, so a body lowers
+        # in the shadow context its record's definitions print in.
+        _shadow_ctx = self.records.record_shadow_context
 
-        self.ctx.thir_functions = IdentityMap()
-        self.ctx.thir_resumables = IdentityMap()
         for f, self_type in _thir_callables(module, self.analyzer):
             # A bodyless binding has no emit at all. A bodied `@dispatch`
             # variant does have one -- the function driver emits it standalone
@@ -547,9 +313,8 @@ class CodeGenerator:
             if not has_body(f):
                 continue
             if f.is_async or f.is_generator:
-                # Resumable-frame bodies attempt at first frame emission
-                # (lowering walks the CFG, which needs live codegen ctx);
-                # they reject under the "resumable" component there.
+                # Resumable-frame bodies lower with their frame
+                # (`_lower_frames`), under the "resumable" component.
                 continue
             begin_attempt()
             with _shadow_ctx(self_type):
@@ -560,12 +325,11 @@ class CodeGenerator:
             if tf is None:
                 reject_or_defer("body", f)
                 continue
-            self.ctx.thir_functions[f] = tf
+            lowered.thir_functions[f] = tf
             commit_attempt()
         # The module's bodies together: one definition and at most one access
         # twin per callee identity.
-        _thir_validate_definitions(tuple(self.ctx.thir_functions.values()))
-        self.ctx.thir_constructors = IdentityMap()
+        _thir_validate_definitions(tuple(lowered.thir_functions.values()))
         for rec, init, self_type in _thir_ctors(module, self.analyzer):
             if not has_body(init):
                 continue
@@ -581,20 +345,17 @@ class CodeGenerator:
                 reject_or_defer("ctor", init,
                                 where=f"in the constructor of '{rec.name}'")
                 continue
-            self.ctx.thir_constructors[init] = tc
+            lowered.thir_constructors[init] = tc
             commit_attempt()
-        self.ctx.thir_inherited_constructors = IdentityMap()
         for rec, inherited in _thir_inherited_ctors(module, self.analyzer):
-            self.ctx.thir_inherited_constructors[rec] = inherited
-        raise_deferred_rejects()
+            lowered.thir_inherited_constructors[rec] = inherited
 
-        hpp = io.StringIO()
-        cpp = io.StringIO()
 
         from ..parse.nodes import FunctionLinkage
+        plan = lowered.globals_plan
         # Collect @native (C++ import) functions for out-of-namespace handling
-        native_funcs = [f for f in module.functions if f.linkage == FunctionLinkage.NATIVE]
-
+        plan.native_funcs.extend(f for f in module.functions
+                                 if f.linkage == FunctionLinkage.NATIVE)
         # Separate global declarations from other top-level statements early
         # (needed for extern declarations in header)
         # Track seen names and types to handle re-declarations (z = 0; z = 5; -> one global, one assignment)
@@ -605,10 +366,10 @@ class CodeGenerator:
         # binding made inside a block body at module level, and a synthetic
         # init-scoped temp, are `__tpy_init` locals and are absent there.
         module_slots = self.analyzer.ctx.top_level_decls
-        global_decls = []
-        final_decls: list[TpyVarDecl] = []
-        native_globals: list[TpyVarDecl] = []
-        seen_globals: dict[str, TpyType | None] = {}
+        global_decls = plan.global_decls
+        final_decls: list[TpyVarDecl] = plan.final_decls
+        native_globals: list[TpyVarDecl] = plan.native_globals
+        seen_globals: dict[str, TpyType | None] = plan.seen_globals
         for stmt in module.top_level_stmts:
             if isinstance(stmt, TpyVarDecl):
                 if stmt.name not in module_slots:
@@ -663,38 +424,24 @@ class CodeGenerator:
         self.ctx.native_global_names = module_native_global_names(
             module.top_level_stmts)
 
-        self._init_info = self.analyzer.registry.get_module(module_name)
         if module.directives.native_module:
-            # Native modules are declaration-only -- no .hpp; their
-            # `__tpy__` "includes" are propagated to importing modules. A
-            # .cpp holds the init when its imports do work.
-            if not self._init_info.init_does_work():
-                return "", ""
-            return "", self.functions.gen_native_module_init_source(
-                self._init_info.init_callees())
-
-        self._native_init_targets = [
-            t for t in self._init_info.init_callees()
-            if (info := self.analyzer.registry.get_module(t)) is not None
-            and info.is_native_module]
-
-        self._write_header_preamble(hpp, native_funcs, native_globals, directives=module.directives,
-                                    fwd_includes=self._fwd_owned_includes(module))
-
-        self._write_source_preamble(cpp, module)
+            # Declaration-only: nothing past its plain bodies lowers.
+            lowered.native = True
+            return
 
         # Store global names for use in expression generation (method/field access)
-        self.ctx.global_names = set(seen_globals.keys())
+        lowered.global_names = frozenset(seen_globals.keys())
         # Track Final globals (constexpr/const at namespace scope)
-        self.ctx.final_globals = {stmt.name for stmt in final_decls}
+        final_globals = frozenset(stmt.name for stmt in final_decls)
+        lowered.final_globals = final_globals
         # Classify globals: non-value-type -> pointer globals (T*)
         # Exclude native globals and final globals
-        self.ctx.pointer_globals = {
+        pointer_globals = {
             name for name, typ in seen_globals.items()
             if typ and not typ.is_value_type()
             and not typ.needs_wrapper()
             and name not in self.ctx.native_global_names
-            and name not in self.ctx.final_globals
+            and name not in final_globals
         }
         # Also include imported non-value-type globals
         for name, cell in (self.analyzer.ctx.module_attributes or {}).items():
@@ -703,7 +450,107 @@ class CodeGenerator:
                 continue
             binding = self.ctx.analyzer.global_ns.lookup_local(name)
             if binding and binding.type and not binding.type.is_value_type() and not binding.type.needs_wrapper():
-                self.ctx.pointer_globals.add(name)
+                pointer_globals.add(name)
+        lowered.pointer_globals = frozenset(pointer_globals)
+        lowered.native_global_names = dict(self.ctx.native_global_names)
+
+    def _lower_module_init(self, module: TpyModule,
+                           lowered: LoweredModule) -> None:
+        """The module init (`__tpy_init`), lowered from the module's
+        top-level statements."""
+        from ..thir.lower import lower_top_level as _thir_lower_top
+        from ..thir.nodes import THIRNoOpStmt
+        seen_globals = lowered.globals_plan.seen_globals
+        init_info = self.analyzer.registry.get_module(lowered.module_name)
+        # Exclude Final globals from init pre-seeding (they live at namespace scope)
+        init_globals = {k: v for k, v in seen_globals.items()
+                        if k not in self.ctx.final_globals}
+        begin_attempt()
+        top = _thir_lower_top(
+            module, self.analyzer, init_globals,
+            final_types={k: v for k, v in seen_globals.items()
+                         if k in self.ctx.final_globals},
+            render_type=self.types.type_to_cpp,
+            render_resolve=self.types.resolve_type,
+            render_concept=self.protocols.concept_test_cpp,
+            import_init_calls=init_info.init_calls)
+        if top is None:
+            reject_or_defer("top_level", module)
+        else:
+            lowered.thir_top_level = top
+            commit_attempt()
+            # Importers skip the init of a module decided to do no work, so
+            # its lowered init must hold nothing: anything else would never
+            # run.
+            if (not init_info.init_does_work()
+                    and not all(isinstance(s, THIRNoOpStmt) for s in top.body)):
+                raise CodeGenError(
+                    f"internal: module '{lowered.module_name}' was decided to "
+                    f"do no init work, but its module-level code lowers to "
+                    f"statements")
+
+    def print_module(self, analyzed: 'AnalyzedModule') -> tuple[str, str]:
+        """Print the C++ header and source of a module lowered ahead
+        (`lower_module`), reading only the lowered module, the MIR verdicts
+        and the print options. Called on a generator that lowered nothing:
+        what the printer needs is on the `LoweredModule`."""
+        lowered = analyzed.lowered
+        inputs = lowered.inputs
+        module = inputs.module
+        module_name = lowered.module_name
+        self.analyzed = analyzed
+        self.render_envs = lowered.render_envs
+        self.ctx.lowered = lowered
+        self.ctx.module_name = module_name
+        self.ctx.source_lines = module.source_lines
+        self.ctx.module_cycles = inputs.module_cycles
+        self.ctx.user_module_imports = inputs.user_module_imports
+        self.ctx.all_user_modules = inputs.all_user_modules
+        self.ctx.implicit_stdlib_modules = inputs.implicit_stdlib_modules
+        self.ctx.top_level_decls = dict(self.analyzer.ctx.top_level_decls)
+        self.ctx.macro_dep_modules = set(self.analyzer.ctx.macro_dep_modules)
+        self.ctx.native_global_names = dict(lowered.native_global_names)
+        self.gen_async.same_module_generators = lowered.same_module_generators
+        self.inl_header_code: str | None = None
+        self._inl_bodies = io.StringIO()
+        self._emits_inl = inputs.emits_inl
+        self._source_genexprs: IdentityMap[TpyFunction | None, list[TpyFunction]] | None = None
+        self._method_records = self._records_of_methods(module)
+        self._inl_modules = list(inputs.inl_modules)
+        self._init_info = self.analyzer.registry.get_module(module_name)
+        if lowered.native:
+            # Native modules are declaration-only -- no .hpp; their
+            # `__tpy__` "includes" are propagated to importing modules. A
+            # .cpp holds the init when its imports do work.
+            if not self._init_info.init_does_work():
+                return "", ""
+            return "", self.functions.gen_native_module_init_source(
+                self._init_info.init_callees())
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(rendering(env_for(self.render_envs,
+                                                  RenderUnit.HEADER)))
+            self._render_stack = stack
+            return self._print_module(module, module_name, inputs.is_entry_point,
+                                      inputs.emits_inl)
+
+    def _print_module(self, module: TpyModule, module_name: str,
+                      is_entry_point: bool,
+                      emits_inl: bool) -> tuple[str, str]:
+        plan = self.ctx.lowered.globals_plan
+        global_decls, final_decls = plan.global_decls, plan.final_decls
+        native_globals, seen_globals = plan.native_globals, plan.seen_globals
+        hpp = io.StringIO()
+        cpp = io.StringIO()
+        self._native_init_targets = [
+            t for t in self._init_info.init_callees()
+            if (info := self.analyzer.registry.get_module(t)) is not None
+            and info.is_native_module]
+
+        self._write_header_preamble(hpp, plan.native_funcs, native_globals, directives=module.directives,
+                                    fwd_includes=self._fwd_owned_includes(module))
+
+        self._write_source_preamble(cpp, module)
+
         # Generate protocol ordering and forward declarations
         record_order = self._generate_protocol_ordering(
             hpp, module, global_decls, final_decls, seen_globals)
@@ -726,12 +573,11 @@ class CodeGenerator:
                     # emit inline in the header instead (see the
                     # struct-definition pass), so skip them here.
                     if not self.gen_async._is_templated_coro(func):
-                        with self.gen_async._resumable_shape(ResumableShape.GENERATOR):
-                            self._emit_generator_next(cpp, func, None)
-                            self.gen_async.gen_coro_finally_top_def(cpp, func)
-                            cpp.write("\n")
-                            self.gen_async.gen_factory(cpp, func)
-                            cpp.write("\n")
+                        self._emit_generator_next(cpp, func, None)
+                        self.gen_async.gen_coro_finally_top_def(cpp, func)
+                        cpp.write("\n")
+                        self.gen_async.gen_factory(cpp, func)
+                        cpp.write("\n")
                 continue
             if func.is_async:
                 # Templates are emitted inline in the header (same rule as
@@ -766,11 +612,10 @@ class CodeGenerator:
                     # the struct in the .hpp, see below).
                     if (self._resumable_generator_eligible(method, record.name)
                             and not self.gen_async._is_templated_coro(method, record.name)):
-                        with self.gen_async._resumable_shape(ResumableShape.GENERATOR):
-                            self._emit_generator_next(cpp, method, record.name)
-                            self.gen_async.gen_coro_finally_top_def(
-                                cpp, method, record_name=record.name)
-                            cpp.write("\n")
+                        self._emit_generator_next(cpp, method, record.name)
+                        self.gen_async.gen_coro_finally_top_def(
+                            cpp, method, record_name=record.name)
+                        cpp.write("\n")
                 elif method.is_async and not self.gen_async._is_templated_coro(method, record.name):
                     # Non-template async methods: poll body lands in .cpp.
                     # Template async methods (type params OR a protocol-typed
@@ -806,33 +651,6 @@ class CodeGenerator:
         # They get emitted as __tpy_init() calls in statement order (Python semantics)
         # Exclude Final globals from init pre-seeding (they live at namespace scope)
         init_globals = {k: v for k, v in seen_globals.items() if k not in self.ctx.final_globals}
-        # Top-level lowering runs HERE, not in the seeding loop above: it needs
-        # `init_globals`, the generator's own global-name/type map.
-        from ..thir.lower import lower_top_level as _thir_lower_top
-        from ..thir.nodes import THIRNoOpStmt
-        from ..thir.reject import (begin_attempt, commit_attempt,
-                                   reject_attempt)
-        begin_attempt()
-        self.ctx.thir_top_level = _thir_lower_top(
-            module, self.analyzer, init_globals,
-            final_types={k: v for k, v in seen_globals.items()
-                         if k in self.ctx.final_globals},
-            render_type=self.types.type_to_cpp,
-            render_resolve=self.types.resolve_type,
-            render_concept=self.protocols.concept_test_cpp,
-            import_init_calls=self._init_info.init_calls)
-        if self.ctx.thir_top_level is None:
-            reject_attempt("top_level", module)
-        commit_attempt()
-        # Importers skip the init of a module decided to do no work, so its
-        # lowered init must hold nothing: anything else would never run.
-        if (not self._init_info.init_does_work()
-                and self.ctx.thir_top_level is not None
-                and not all(isinstance(s, THIRNoOpStmt)
-                            for s in self.ctx.thir_top_level.body)):
-            raise CodeGenError(
-                f"internal: module '{module_name}' was decided to do no init "
-                f"work, but its module-level code lowers to statements")
         self._emit_source_genexprs(cpp, module, [None])
         # The check above makes a no-work init empty, and an empty init run
         # twice still runs nothing, so it needs no guard.
@@ -856,8 +674,652 @@ class CodeGenerator:
                 f"module '{module_name}' emitted inline generator bodies "
                 f"but was not told to emit {module_name}_inl.hpp")
 
-        _check_landings_read(self.analyzer.ctx.union_landings)
         return hpp.getvalue(), cpp.getvalue()
+
+    def _records_of_methods(self, module: TpyModule) -> 'IdentityMap[TpyFunction, TpyRecord]':
+        """The record each method of `module` belongs to."""
+        records: IdentityMap[TpyFunction, TpyRecord] = IdentityMap()
+        for record in module.all_records():
+            for method in record.methods:
+                records[method] = record
+        return records
+
+    # -- Lowering ahead of printing ---------------------------------------
+
+    def _lower_finals(self, lowered: LoweredModule) -> None:
+        """Each `Final` global's initializer, in declaration order. The name
+        itself is excluded from its own scope: sema rejects a self- or
+        forward-reference, so admitting it would seed a binding no
+        initializer can legally read."""
+        from ..thir.constants import final_global_scope, lower_constant_node
+        for stmt in lowered.globals_plan.final_decls:
+            var_type = self.functions._resolve_global_type(stmt)
+            scope = final_global_scope(
+                self.ctx.analyzer,
+                (n for n in self.ctx.final_globals if n != stmt.name))
+            begin_attempt()
+            init = lower_constant_node(
+                stmt.init, var_type, self.ctx.analyzer, const_scope=scope,
+                render_type=self.types.type_to_cpp,
+                render_resolve=self.types.resolve_type)
+            if init is None:
+                reject_or_defer("final_global",
+                                where=f"in the initializer of '{stmt.name}'",
+                                loc=stmt.loc)
+                continue
+            commit_attempt()
+            lowered.final_inits[stmt] = init
+
+    def _header_frames(self, module: TpyModule
+                       ) -> 'list[tuple[TpyFunction, str | None, bool]]':
+        """Every resumable frame the header defines -- (function, owning
+        record, async) -- in the order its struct is forward-declared: free
+        functions, then methods."""
+        frames = [(func, None, func.is_async) for func in module.functions
+                  if (func.is_generator or func.is_async)
+                  and not self._genexpr_in_source(func)]
+        frames += [(method, record.name, method.is_async)
+                   for record in module.all_records()
+                   for method in record.methods
+                   if method.is_generator or method.is_async]
+        return frames
+
+    def _lower_frame(self, func: TpyFunction, record_name: str | None,
+                     lowered: LoweredModule) -> None:
+        """Publish `func`'s resumable frame, of the shape the function is,
+        with its signature's admission check where its template header
+        asked it: an async frame's before the frame builds, a generator's
+        after."""
+        with refuse_or_defer(func):
+            if func.is_async:
+                self.gen_async.check_protocol_params(func)
+            frame = self.gen_async.build_frame(func, record_name)
+            if not func.is_async:
+                self.gen_async.check_protocol_params(func)
+            lowered.thir_resumable_frames[func] = frame
+
+    def _lower_leaves(self, func: TpyFunction, record_name: str | None,
+                      lowered: LoweredModule) -> None:
+        """Lower the leaves of `func`'s frame body (`lower_resumable`) after
+        the frame's own admission check; a refused body (or a frame a
+        survey refused) stores None."""
+        if func not in lowered.thir_resumable_frames:
+            lowered.thir_resumables[func] = None
+            return
+        refused = True
+        with refuse_or_defer(func):
+            self.gen_async._refuse_unbacked_locals(func)
+            refused = False
+        if refused:
+            lowered.thir_resumables[func] = None
+            return
+        begin_attempt()
+        refused = True
+        with refuse_or_defer(func):
+            leaves = self.gen_async.lower_leaves(
+                lowered.thir_resumable_frames[func])
+            refused = False
+        if refused:
+            # Its witnesses count for no printed body.
+            rollback_witnesses()
+            lowered.thir_resumables[func] = None
+            return
+        lowered.thir_resumables[func] = leaves
+        if leaves is None:
+            reject_or_defer("resumable", func)
+            return
+        commit_attempt()
+
+    def _lower_frame_leaves(self,
+                            frames: 'list[tuple[TpyFunction, str | None, bool]]',
+                            lowered: LoweredModule) -> None:
+        """Lower the leaves of every header frame (`_header_frames`), then
+        order the frame structs so each by-value-embedded callee precedes
+        its consumer (`resumable_order`).
+
+        Seed order -- async methods, async free, generator free, generator
+        methods (each in record/method or source order) -- fed to a STABLE
+        topological sort (Kahn's, ready node of smallest seed index first):
+        a unit prints in its seed slot unless a dependency forces it later,
+        so dependency-free modules keep a fixed, readable order. A genuine
+        cycle (mutually recursive inline await, generator self-delegation)
+        can't be ordered (cyclic by-value embedding is infinite-size) and is
+        rejected with a clean diagnostic."""
+        units = sorted(frames, key=lambda unit: (
+            (0 if unit[1] is not None else 1) if unit[2]
+            else (2 if unit[1] is None else 3)))
+        n = len(units)
+        if n == 0:
+            return
+        index = {(frame_name_of(self.ctx.analyzer, f, rn), rn): i
+                 for i, (f, rn, _) in enumerate(units)}
+        # deps[i] = same-module units whose struct unit i embeds by value (so
+        # their definition must precede i's). Cross-module / builtin targets
+        # resolve to no index entry and are already complete via their
+        # included header.
+        deps: list[set[int]] = [set() for _ in range(n)]
+        dependents: list[list[int]] = [[] for _ in range(n)]
+        for i, (f, rn, is_async) in enumerate(units):
+            self._lower_leaves(f, rn, lowered)
+            # A refused body (a survey goes on) embeds what its frame does.
+            leaves = lowered.thir_resumables[f]
+            frame = lowered.thir_resumable_frames.get(f)
+            edges = (leaves.embedding_edges if leaves is not None
+                     else frame.embedding_edges if frame is not None else ())
+            for name, owner in edges:
+                j = index.get((name, owner))
+                # A self-edge (a coro that inline-awaits itself, a generator
+                # that delegates to itself) is kept on purpose: it's a 1-cycle
+                # the sort detects and rejects, since the by-value embedding
+                # would be infinite-size -- same constraint as mutual
+                # recursion.
+                if j is not None:
+                    deps[i].add(j)
+        for i in range(n):
+            for d in deps[i]:
+                dependents[d].append(i)
+
+        indeg = [len(deps[i]) for i in range(n)]
+        ready = [i for i in range(n) if indeg[i] == 0]
+        heapq.heapify(ready)
+        order: list[int] = []
+        while ready:
+            i = heapq.heappop(ready)
+            order.append(i)
+            for k in dependents[i]:
+                indeg[k] -= 1
+                if indeg[k] == 0:
+                    heapq.heappush(ready, k)
+        if len(order) != n:
+            stuck = next(i for i in range(n) if indeg[i] > 0)
+            # A generator can't await, so a cycle through a generator is
+            # generator-only -- the stuck unit's kind picks the right wording.
+            err = (CodeGenError(
+                    f"recursive coroutine embedding involving "
+                    f"'{units[stuck][0].name}' is not supported: an inline-"
+                    f"awaited or bound coroutine is stored by value in the "
+                    f"enclosing frame, so the cycle would be infinite-size. "
+                    f"Break the recursion by driving one side through "
+                    f"asyncio.create_task (the Task provides the heap "
+                    f"indirection) or restructure.",
+                    loc=units[stuck][0].loc)
+                   if units[stuck][2]
+                   else recursive_delegation_error(units[stuck][0].name,
+                                                   loc=units[stuck][0].loc))
+            defer_or_raise(err, units[stuck][0])
+            # A survey prints nothing: the cycle's units keep seed order.
+            order = order + [i for i in range(n) if i not in order]
+        lowered.resumable_order = [units[i] for i in order]
+
+    def _lower_protocol_adapters(self, module: TpyModule) -> None:
+        """The admission check of each generic `@dynamic` protocol's adapter
+        specs, which print after the records."""
+        for protocol in module.protocols:
+            if protocol.is_dynamic:
+                with refuse_or_defer(protocol):
+                    self.protocols.check_adapter_type_params(protocol)
+
+    def _records_in_shadow(self, records: 'list[TpyRecord]',
+                           shadowed: bool = False
+                           ) -> 'Iterator[tuple[TpyRecord, bool]]':
+        """Every non-native record of `records` and its nested ones, each
+        yielded inside the shadow context its declaration prints in
+        (`RecordGenerator.gen_record_decl`: a nested record inherits its
+        outer record's), with whether that context qualifies local types."""
+        for record in records:
+            if self.records._is_native(record):
+                continue
+            shadows = self.records.record_shadows(record)
+            with self.records.record_shadow_context(record):
+                yield from self._records_in_shadow(record.nested_records,
+                                                   shadowed or shadows)
+                yield record, shadowed or shadows
+
+    def _lower_declaration_defaults(self, module: TpyModule,
+                                    lowered: LoweredModule) -> None:
+        """Every default a declaration prints (`emitted_param_defaults`,
+        `emitted_field_defaults`, `delegating_ctor_slots`), lowered once per
+        landing: a free function's or frame factory's, a record's fields',
+        constructor's, delegating zero-argument constructor's and declared
+        members'; with the refusals of the defaults no C++ declaration
+        prints (`check_default_ctor`, `check_short_calls`). A frame
+        constructor prints its parameters' defaults again, outside any
+        record: the value lowered for the declaration serves it, except for
+        a method of a record whose declaration qualifies local types
+        (`qualify_shadowed_nominals`), where it lowers again without (the
+        FRAME use)."""
+        for func in module.functions:
+            if not self._genexpr_in_source(func):
+                for use in self._param_default_uses(func, DefaultSite.DECL):
+                    self._lower_default_use(use, lowered)
+        shadowed_frames: IdentitySet = IdentitySet()
+        for record, shadowed in self._records_in_shadow(module.records):
+            info = self.analyzer.registry.get_record(record.name)
+            for use in emitted_field_defaults(self.ctx, info):
+                self._lower_default_use(use, lowered)
+            init = record.init_method
+            if init is not None and init.params:
+                self.records.check_default_ctor(record)
+                for use in self._param_default_uses(init, DefaultSite.DECL,
+                                                    ctor=True):
+                    self._lower_default_use(use, lowered)
+                for use in self._delegated_default_uses(record):
+                    decl = lowered.default(use.landing, DefaultSite.DECL)
+                    if decl is not None:
+                        lowered.store_default(use.landing,
+                                              DefaultSite.DELEGATE, decl)
+                    else:
+                        self._lower_default_use(use, lowered)
+            for method, _member, _entry in self.records.planned_members(record):
+                if shadowed and (method.is_generator or method.is_async):
+                    shadowed_frames.add(method)
+                for use in self._param_default_uses(method, DefaultSite.DECL):
+                    self._lower_default_use(use, lowered)
+        self.records.check_short_calls(module.records)
+        for func, _record_name, _is_async in lowered.resumable_order:
+            for use in self._param_default_uses(func, DefaultSite.FRAME):
+                if func in shadowed_frames:
+                    self._lower_default_use(use, lowered)
+                else:
+                    lowered.store_default(use.landing, DefaultSite.FRAME,
+                                          lowered.default(use.landing,
+                                                          DefaultSite.DECL))
+
+    def _lower_class_constants(self, record_info: 'RecordInfo | None',
+                               lowered: LoweredModule) -> None:
+        """A class body's constant initializers in declaration order; each
+        is in scope for the ones after it (`DOUBLE: Final[int32] = BASE *
+        2`), on top of the module's Final globals."""
+        from ..thir.constants import (add_constant_scope_entry,
+                                      final_global_scope, lower_constant_node)
+        if (record_info is None or record_info.is_native
+                or not record_info.class_constants):
+            return
+        const_scope = final_global_scope(self.ctx.analyzer,
+                                         self.ctx.final_globals)
+        for cc_name, cc_fld in record_info.class_constants.items():
+            if cc_fld.default_expr is None:
+                continue
+            begin_attempt()
+            init = lower_constant_node(
+                cc_fld.default_expr, cc_fld.type, self.ctx.analyzer,
+                const_scope=const_scope,
+                render_type=self.types.type_to_cpp,
+                render_resolve=self.types.resolve_type,
+                qualify=lambda module, name: module_variable_cpp(
+                    self.ctx.analyzer.registry, module, name)[0])
+            if init is None:
+                reject_or_defer("class_const",
+                                where=f"in the initializer of '{cc_name}'",
+                                loc=cc_fld.loc)
+            else:
+                commit_attempt()
+                lowered.class_constants[cc_fld] = init
+            add_constant_scope_entry(const_scope, cc_name, cc_fld.type,
+                                     self.ctx.analyzer)
+
+    def _param_default_uses(self, func: TpyFunction, site: DefaultSite, *,
+                            ctor: bool = False) -> 'Iterator[DefaultUse]':
+        """The parameter defaults `func`'s declaration at `site` prints;
+        `ctor`: it is a record's constructor."""
+        member = declared_as_member(func, ctor)
+        if ((func.is_generator or func.is_async)
+                and func not in self.ctx.lowered.thir_resumable_frames):
+            return  # a survey refused the frame
+        for i, expr, ptype, landing in emitted_param_defaults(self.ctx, func,
+                                                              member):
+            yield DefaultUse(expr, ptype, SlotKind.PARAM, func, i, landing,
+                             site)
+
+    def _delegated_default_uses(self, record: TpyRecord
+                                ) -> 'Iterator[DefaultUse]':
+        """The defaults record's delegating zero-argument constructor
+        passes its `__init__` one (`delegating_ctor_slots`)."""
+        init = record.init_method
+        for arg in self.records.delegating_ctor_slots(record):
+            if arg.default is None:
+                continue
+            landing = self.analyzer.ctx.default_landings.get(
+                SlotKind.PARAM, init, arg.index)
+            if (landing is None
+                    or landing.module != self.analyzer.ctx.module_name):
+                continue  # its print raises the internal error
+            yield DefaultUse(arg.default, arg.ptype, SlotKind.PARAM, init,
+                             arg.index, landing, DefaultSite.DELEGATE)
+
+    def _lower_default_use(self, use: 'DefaultUse',
+                           lowered: LoweredModule) -> None:
+        """Lower one printed default; a refused one is the diagnostic its
+        print raised."""
+        try:
+            lowered.store_default(use.landing, use.site, lower_default_use(
+                self.ctx, use, render_type=self.types.type_to_cpp))
+        except ThirRejectError as err:
+            defer_or_raise(err)
+
+    def build_render_env(self, module: TpyModule) -> ModuleRenderEnvs:
+        """How `module`'s C++ spells the types it names (`RenderEnv`): its
+        own native and nested types, every imported type by its qualified
+        name, the unions that render by an alias and the qualified
+        spellings a shadowing member needs. `decl` is the env its
+        declarations print under; `body` adds the module's own plain union
+        aliases, which spell by name once the header has declared their
+        `using` (everything printed after it, `print_module`). The only
+        writer of render tables: each is filled here, in this order, then
+        frozen."""
+        native_cpp_names: dict[str, str] = {}
+        union_alias_names: dict[tuple[TpyType, ...], str] = {}
+        wrapper_cpp_by_key: dict[tuple[str, str], str] = {}
+        local_qualified: dict[str, str] = {}
+
+        def register_native(py_name: str, cpp_name: str) -> None:
+            native_cpp_names[py_name] = ensure_qualified(cpp_name)
+
+        # Every other module's recursive alias renders by its declaration's
+        # qname: a reference carries the declaration, not a local spelling.
+        work = RenderEnv(native_cpp_names, union_alias_names,
+                         wrapper_cpp_by_key, local_qualified,
+                         (self.analyzer.ctx.module_name,
+                          frozenset(self.ctx.all_user_modules)))
+        # A type rendered while the tables fill reads what is filled so far.
+        with rendering(work):
+            for record in module.records:
+                record_info = self.analyzer.registry.get_record(record.name)
+                if record_info and record_info.is_native and record_info.native_name:
+                    register_native(record.name, record_info.native_name)
+            # @native enums: register their canonical C++ qname so type-position
+            # renderings (`Optional[E]`, `list[E]`, function signatures) resolve
+            # to `ns::E` instead of `tpyapp::<module>::E`.
+            for enum in module.enums:
+                if not enum.is_native:
+                    continue
+                enum_type = self.analyzer.registry.get_enum(enum.name)
+                if enum_type is None:
+                    continue
+                einfo = enum_info_of(enum_type)
+                if einfo is not None and einfo.native_name:
+                    register_native(enum.name, einfo.native_name)
+            # Register nested type names: "Outer.Inner" -> "Outer::Inner" for C++ qualified access.
+            # Write the map directly to avoid ensure_qualified adding "::" prefix
+            # (these are module-local types, not cross-module references).
+            for record in module.all_records():
+                if "." in record.name:
+                    native_cpp_names[record.name] = record.name.replace(".", "::")
+            for enum in module.all_enums():
+                if "." in enum.name:
+                    native_cpp_names[enum.name] = enum.name.replace(".", "::")
+            # Register C++ names for imported records/enums using their canonical
+            # (declaring-module) qname. NominalType.to_cpp() consults these when it
+            # has no qname-based formatter on hand. Iterate the full record/enum
+            # registries; imported_*_qualification filters out locals and builtins.
+            current_module = self.analyzer.ctx.module_name
+            for local_name, record_info in self.analyzer.registry.records.items():
+                if record_info.is_native and record_info.native_name:
+                    register_native(local_name, record_info.native_name)
+                    continue
+                if record_info.is_native:
+                    continue
+                qual = self.analyzer.registry.imported_record_qualification(
+                    local_name, current_module)
+                if qual is not None:
+                    register_native(local_name, qualified_cpp_name(*qual))
+            # Also key cross-module user records by their canonical qname so
+            # NominalType.to_cpp() (qname-first) disambiguates two records sharing
+            # a short name from different modules -- the short-name `records` dict
+            # holds only one of them, so the loop above can't reach the other.
+            for qname, record_info in self.analyzer.registry._user_qname_index.items():
+                if record_info.is_native:
+                    continue  # native records use their globally-unique native_name
+                qual = self.analyzer.registry.record_qualification(record_info, current_module)
+                if qual is not None:
+                    register_native(qname, qualified_cpp_name(*qual))
+            # Qualified spellings for LOCAL records/enums, keyed by qname. Used only
+            # under `qualify_shadowed_nominals` (a record whose member shadows a
+            # same-named type); default rendering stays the bare short name.
+            # Value namespace uses the CODEGEN module name (the one the struct is
+            # emitted in, e.g. `repro` for a run entry point), not the analyzer's
+            # logical module name (`__main__`); the qname KEY stays the analyzer's.
+            emit_module = self.ctx.module_name
+            # Per-module: only the current module's local types can be shadowed by
+            # its own members (cross-module refs already qualify via native_cpp_names),
+            # so a stale entry from another module must not trip the collision gate.
+            for local_name, record_info in self.analyzer.registry.records.items():
+                if record_info.is_native:
+                    continue
+                if self.analyzer.registry.imported_record_qualification(
+                        local_name, current_module) is None:
+                    local_qualified[record_info.qualified_name()] = \
+                        qualified_cpp_name(emit_module, local_name)
+            for enum in module.all_enums():
+                enum_type = self.analyzer.registry.get_enum(enum.name)
+                if enum_type is None:
+                    continue
+                einfo = enum_info_of(enum_type)
+                if einfo is not None and einfo.is_native:
+                    continue
+                qname = enum_type.qualified_name()
+                if qname is not None:
+                    local_qualified[qname] = qualified_cpp_name(emit_module, enum.name)
+            # Local @dynamic protocols render as a bare base-class name (get_dynamic_
+            # base_name), so a member shadowing one needs the qualified spelling too.
+            for local_name, proto_info in \
+                    self.analyzer.registry._protocols_by_local_name.items():
+                if not proto_info.is_dynamic or proto_info.cpp_concept:
+                    continue  # @native+@dynamic use their cpp_concept name
+                if self.analyzer.registry.imported_protocol_qualification(
+                        local_name, current_module) is not None:
+                    continue  # imported -> already handled via native_cpp_names
+                local_qualified[f"{proto_info.module}.{local_name}"] = \
+                    qualified_cpp_name(emit_module, local_name)
+            # A local recursive alias names its wrapper struct, which a body
+            # name may shadow as it may a record: keyed as its type looks it up
+            # (a generic instance by its qname, a plain union by its wrapper).
+            for alias_name in module.recursive_union_names:
+                entry = module.type_aliases.get(alias_name)
+                if entry is None:
+                    continue
+                info = None if entry[2] else entry[0].wrapper_info()
+                key = (f"{info.origin}.{info.name}" if info is not None
+                       else f"{current_module}.{alias_name}")
+                local_qualified[key] = qualified_cpp_name(emit_module, alias_name)
+            # Cross-module @dynamic protocols (e.g. `Awaker` imported into
+            # `asyncio._executor` from `tpy.coro`) need the same `native_cpp_names`
+            # qualification as user records: `NominalType.to_cpp()` consults the
+            # map for protocol short names too. Locally-defined @dynamic protocols
+            # skip this registration so same-module references emit the bare name.
+            # Static protocols are excluded -- they monomorphize and never surface
+            # as a runtime C++ type.
+            for local_name, proto_info in self.analyzer.registry._protocols_by_local_name.items():
+                # @native + @dynamic protocols (e.g. `Throwable` which lives in
+                # runtime/cpp/include/tpy/throwable.hpp as ::tpy::Throwable) get
+                # their cpp_concept name as the C++ rendering, both for the
+                # defining module and for any module that imports them. The
+                # imported_protocol_qualification path would otherwise route
+                # through the codegen-emitted namespace (`tpystd::tpy::Throwable`)
+                # which doesn't exist for @native+@dynamic protocols.
+                if proto_info is not None and proto_info.cpp_concept and proto_info.is_dynamic:
+                    register_native(local_name, proto_info.cpp_concept)
+                    continue
+                qual = self.analyzer.registry.imported_protocol_qualification(
+                    local_name, current_module)
+                if qual is not None:
+                    register_native(local_name, qualified_cpp_name(*qual))
+            # `submod.X` (after `from pkg import submod`) doesn't import X by
+            # short name, so the loop above misses it. Walk each registered
+            # dep module's exports to register cross-module qualified names.
+            # Locally-defined record short names are excluded so a same-named
+            # peer record in a registered dep module never shadows the local
+            # `Foo`'s unqualified emission. Without this guard, a workspace
+            # that registers all modules into a shared dict (or any path that
+            # transitively pulls a peer module with a colliding short name)
+            # would misqualify the local record.
+            # Two cross-module record cases handled in one walk:
+            #   (a) Plain user records imported from a peer module -- qualify
+            #       through `record_info.module`.
+            #   (b) `@builtin_type`-with-body records (Task and future
+            #       siblings) whose stub claims a well-known qname like
+            #       `tpy.Task` but whose body lives in a `"cpp_namespace"`-
+            #       tagged module (e.g. `asyncio._executor`). These would
+            #       otherwise mis-qualify as `tpyapp::<module>::Name`, so the
+            #       defining_module + cpp_namespace override path is required.
+            # Common skips (already registered, local shadow, @native rename)
+            # apply to both; the case split determines which module to qualify
+            # through.
+            local_short_record_names = {r.name for r in module.records}
+            for dep_module in self.analyzer.registry.modules.values():
+                if (dep_module.name == current_module
+                        or dep_module.name not in self.ctx.all_user_modules):
+                    continue
+                for short, record_info in dep_module.records.items():
+                    if short in native_cpp_names:
+                        continue
+                    if short in local_short_record_names:
+                        continue
+                    if record_info.is_native:
+                        # @native rename handled above; skip whether or not
+                        # native_name is set.
+                        continue
+                    if record_info.builtin_type_key:
+                        # Case (b)
+                        if record_info.is_keyword_stub:
+                            continue
+                        defining = record_info.defining_module
+                        if not defining:
+                            continue
+                        if not module_has_cpp_namespace_override(defining):
+                            continue
+                        register_native(
+                            short, qualified_cpp_name(defining, short))
+                    else:
+                        # Case (a)
+                        if dep_module.is_builtin:
+                            continue
+                        if record_info.module is None or record_info.module == current_module:
+                            continue
+                        register_native(
+                            short, qualified_cpp_name(record_info.module, short))
+                # An enum reached through a module path (`m.Color`) is imported
+                # by no short name: key its spelling by qname, the slot
+                # `NominalType` reads first.
+                if dep_module.is_builtin:
+                    continue
+                for enum_type in dep_module.enums.values():
+                    qname = enum_type.qualified_name()
+                    einfo = enum_info_of(enum_type)
+                    if qname is None or qname in native_cpp_names or einfo is None:
+                        continue
+                    if (not (einfo.is_native and einfo.native_name)
+                            and einfo.module_name in (None, current_module)):
+                        continue
+                    register_native(
+                        qname, enum_cpp_name(enum_type, current_module, einfo=einfo))
+            # A module-local enum declaration must win its own canonical name --
+            # the "also map the canonical name" step below is unconditional
+            # otherwise, so it would clobber `native_cpp_names[name]` with the
+            # FOREIGN qualified spelling whenever this module also declares its
+            # own unrelated enum sharing that short name (an aliased import's
+            # canonical name colliding with a local declaration).
+            local_enum_names = {e.name for e in module.all_enums()}
+            for local_name in list(self.analyzer.registry.enums.keys()):
+                qual = self.analyzer.registry.imported_enum_qualification(
+                    local_name, current_module)
+                if qual is None:
+                    continue
+                # @native imported enums: use their canonical C++ qname, not
+                # the module-qualified spelling.
+                enum_type = self.analyzer.registry.get_enum(local_name)
+                einfo = enum_info_of(enum_type) if enum_type is not None else None
+                if einfo is not None and einfo.is_native and einfo.native_name:
+                    qualified = einfo.native_name
+                else:
+                    qualified = qualified_cpp_name(*qual)
+                register_native(local_name, qualified)
+                # Also key by canonical qname, mirroring the user-record loop
+                # above (`_user_qname_index`). `NominalType._cpp_base_name()`
+                # checks the qname-keyed slot FIRST -- any correctly-qualified
+                # enum reference (e.g. a var-decl annotation resolved via
+                # `resolved[0]`, see type_resolver.py's enum branch) resolves
+                # here regardless of what a same-short-named local enum has
+                # done to the bare-name slot below.
+                register_native(f"{qual[0]}.{qual[1]}", qualified)
+                # For aliased imports, also map the canonical name so references
+                # that go through NominalType.name resolve too -- unless this
+                # module's own local declaration owns that canonical name.
+                original_name = qual[1]
+                if local_name != original_name and original_name not in local_enum_names:
+                    register_native(original_name, qualified)
+            # Register native names from builtin type records without type_factory
+            # (e.g. TextIO -> tpy::TextFile, ValueError -> tpy::ValueError) so
+            # NominalType.to_cpp() resolves even when the type isn't explicitly imported.
+            # Skip names that shadow local record definitions in the current module.
+            local_record_names = {r.name for r in module.records}
+            # Sema registers every implicit module the program compiles, not only
+            # this module's closure.
+            for record_info in self.analyzer.registry.get_native_builtin_records(
+                    self.ctx.all_user_modules):
+                if record_info.name not in local_record_names:
+                    register_native(record_info.name, record_info.native_name)
+            # An imported plain union alias renders by its local name, through
+            # the `using` the header declares for it (a recursive one renders by
+            # its declaration's qname, below).
+            for local_name, src, _orig, decl in self._imported_aliases():
+                if decl.type_params or decl.is_recursive:
+                    continue
+                if not isinstance(decl.body, UnionType):
+                    continue
+                # A cycle peer's plain alias has no `using` here (its header is
+                # not complete when this one is read): the union is spelled out.
+                if src in self.ctx.cycle_peers:
+                    continue
+                union_alias_names[decl.body.members] = local_name
+            # Recursive-union wrapper metadata is populated during sema
+            # (see analyzer._register_union_wrappers); codegen just reads
+            # it via UnionType.wrapper_info() / UnionType.needs_wrapper().
+            # Register recursive union aliases so record field rendering resolves
+            # e.g. Box[UnionType(Lit, BinOp)] -> Box<Expr>. Local aliases use the
+            # unqualified name; imported aliases are qualified to the defining
+            # module's namespace so cross-module consumers emit the right C++ type.
+            for name in module.recursive_union_names:
+                entry = module.type_aliases.get(name)
+                if entry is not None:
+                    # Generic recursive aliases render via RecursiveAliasInstanceType
+                    # (Tree<int>), not the member-tuple union_alias_names map; their
+                    # members carry TypeParamRefs that must not pollute it.
+                    if entry[2]:
+                        continue
+                    typ = entry[0]
+                    if isinstance(typ, UnionType):
+                        union_alias_names[typ.members] = name
+                        if typ.wrapper_key is not None:
+                            wrapper_cpp_by_key[typ.wrapper_key] = name
+            for info in self.ctx.iter_imported_recursive_unions():
+                qual = qualified_cpp_name(info.origin, info.name)
+                union_alias_names[info.full_members] = qual
+                if is_published(info, RecursiveUnionInfo.anchor_key):
+                    wrapper_cpp_by_key[info.anchor_key] = qual
+                # Also map the short name so AliasRef.to_cpp() (the self-references
+                # inside the wrapper's list[Alias] / dict[_, Alias] members) renders
+                # the qualified type cross-module -- not just the outer UnionType
+                # wrapper (which resolves via the member-keyed union_alias_names
+                # above). Without this, `json.dumps([1, 2, 3])` in a module that did
+                # not import JsonValue emits a bare, undeclared `std::vector<JsonValue>`.
+                # Skip if the short name is already mapped (a local/earlier-imported
+                # type of the same name) -- first-write-wins, matching the dep-module
+                # record loop above; same-short-name collisions stay a known limit.
+                if info.name not in native_cpp_names:
+                    register_native(info.name, qual)
+
+        decl = work.frozen()
+        # Skip generic aliases: they have no name-level C++ identity, and
+        # registering their substituted body under the alias name would
+        # collide with downstream code that expects union alias names to
+        # be C++-visible.
+        body = decl.with_union_aliases(
+            (typ.members, name)
+            for name, (typ, _loc, type_params, _kinds)
+            in module.type_aliases.items()
+            if not type_params and isinstance(typ, UnionType))
+        return ModuleRenderEnvs(decl=decl, body=body)
 
     def _init_callee_headers(self) -> list[str]:
         """The regular modules whose init this module's init calls and whose
@@ -902,29 +1364,35 @@ class CodeGenerator:
             roots: "list[TpyFunction | None]") -> None:
         """The .cpp-resident genexpr frames the bodies of `roots` create (None
         is the module init), each a whole unit with internal linkage."""
-        if self._source_genexprs is None:
-            self._source_genexprs = IdentityMap()
-            for f in module.functions:
-                if self._genexpr_in_source(f):
-                    root = self.analyzer.ctx.genexpr_roots.get(f)
-                    self._source_genexprs.setdefault(root, []).append(f)
         units = [f for root in roots
-                 for f in self._source_genexprs.get(root, ())
+                 for f in self._source_genexprs_of(module, root)
                  if self._resumable_generator_eligible(f, None)]
         if not units:
             return
         cpp.write("namespace {\n\n")
-        with self.gen_async._resumable_shape(ResumableShape.GENERATOR):
-            for func in units:
-                self.gen_async.gen_coro_struct(
-                    cpp, func, internal_linkage=True)
-                cpp.write("\n")
-                self.gen_async.gen_coro_poll_def(cpp, func)
-                cpp.write("\n")
-                self.gen_async.gen_coro_finally_top_def(cpp, func)
-                self.gen_async.gen_factory(cpp, func)
-                cpp.write("\n")
+        for func in units:
+            self.gen_async.gen_coro_struct(
+                cpp, func, internal_linkage=True)
+            cpp.write("\n")
+            self.gen_async.gen_coro_poll_def(cpp, func)
+            cpp.write("\n")
+            self.gen_async.gen_coro_finally_top_def(cpp, func)
+            self.gen_async.gen_factory(cpp, func)
+            cpp.write("\n")
         cpp.write("}  // namespace\n\n")
+
+    def _source_genexprs_of(self, module: TpyModule,
+                            root: 'TpyFunction | None') -> 'list[TpyFunction]':
+        """The .cpp-resident genexpr frames the body of `root` creates (None
+        is the module init), in module order."""
+        source_genexprs = self._source_genexprs
+        if source_genexprs is None:
+            source_genexprs = self._source_genexprs = IdentityMap()
+            for f in module.functions:
+                if self._genexpr_in_source(f):
+                    root_of = self.analyzer.ctx.genexpr_roots.get(f)
+                    source_genexprs.setdefault(root_of, []).append(f)
+        return source_genexprs.get(root, [])
 
     def _emit_generator_next(self, cpp: TextIO, func: TpyFunction,
                              record_name: str | None) -> None:
@@ -1038,103 +1506,17 @@ class CodeGenerator:
 
     def _emit_resumable_structs(self, hpp: TextIO, module: TpyModule) -> None:
         """Emit every resumable-frame struct definition -- async coros AND
-        generators, free functions + methods -- topologically
-        ordered so each by-value-embedded callee precedes its consumer.
-        Five embedding shapes: an inline-awaited coro
-        (`std::optional<__coro_callee>`), an `async with` manager's
-        `__aenter__`/`__aexit__`, an `async for` source's `__anext__`, a
-        delegated generator source (`frame_slot<__gen_callee>`, `__for_src`),
-        and an `iter_next` for-source's `__iter__` -- whose iterator field is
-        spelled `iter_type_t<S>`, so it needs `S::__iter__`'s RETURN TYPE
-        complete. The first three plus `iter_next` come from `frame_dep_units`,
-        recorded where the callee is resolved rather than re-derived here. Two
-        collectors walk the parse tree here on purpose: the `__for_src` target,
-        because the force-resumable pre-pass needs it before any CFG exists,
-        and the bound-coro frame local, which is a sema type fact rather than a
-        prescan output. A genuine cycle (mutually recursive inline await,
-        generator self-delegation) can't be ordered (cyclic by-value embedding
-        is infinite-size) and is rejected with a clean diagnostic."""
-        # Seed order -- async methods, async free, generator free, generator
-        # methods (each in record/method or source order) -- fed to a STABLE
-        # topological sort (Kahn's, ready node of smallest seed index first).
-        # A unit emits in its seed slot unless a dependency forces it later,
-        # so dependency-free modules keep a fixed, readable order.
-        units: list[tuple[TpyFunction, str | None, bool]] = []
-        for record in module.all_records():
-            for method in record.methods:
-                if method.is_async:
-                    units.append((method, record.name, True))
-        for func in module.functions:
-            if func.is_async:
-                units.append((func, None, True))
-        for func in module.functions:
-            if (not func.is_generator
-                    or self._genexpr_in_source(func)):
-                continue
-            units.append((func, None, False))
-        for record in module.all_records():
-            for method in record.methods:
-                if method.is_generator:
-                    units.append((method, record.name, False))
-        n = len(units)
-        if n == 0:
-            return
-        index = {(frame_name_of(self.ctx.analyzer, f, rn), rn): i
-                 for i, (f, rn, _) in enumerate(units)}
-        # deps[i] = same-module units whose struct unit i embeds by value (so
-        # their definition must precede i's). Cross-module / builtin targets
-        # resolve to no index entry and are already complete via their
-        # included header.
-        deps: list[set[int]] = [set() for _ in range(n)]
-        dependents: list[list[int]] = [[] for _ in range(n)]
-        for i, (f, rn, is_async) in enumerate(units):
-            # The frame's own record of what it embeds by value. The frame is
-            # published once, so building it here only moves work the emit
-            # loop below would do anyway.
-            frame = self.gen_async.resumable_frame(f, rn)
-            for name, owner in self.gen_async.embedding_edges(f, rn, frame):
-                j = index.get((name, owner))
-                # A self-edge (a coro that inline-awaits itself, a generator
-                # that delegates to itself) is kept on purpose: it's a 1-cycle
-                # the sort detects and rejects, since the by-value embedding
-                # would be infinite-size -- same constraint as mutual
-                # recursion.
-                if j is not None:
-                    deps[i].add(j)
-        for i in range(n):
-            for d in deps[i]:
-                dependents[d].append(i)
-
-        indeg = [len(deps[i]) for i in range(n)]
-        ready = [i for i in range(n) if indeg[i] == 0]
-        heapq.heapify(ready)
-        order: list[int] = []
-        while ready:
-            i = heapq.heappop(ready)
-            order.append(i)
-            for k in dependents[i]:
-                indeg[k] -= 1
-                if indeg[k] == 0:
-                    heapq.heappush(ready, k)
-        if len(order) != n:
-            stuck = next(i for i in range(n) if indeg[i] > 0)
-            # A generator can't await, so a cycle through a generator is
-            # generator-only -- the stuck unit's kind picks the right wording.
-            if units[stuck][2]:
-                raise CodeGenError(
-                    f"recursive coroutine embedding involving "
-                    f"'{units[stuck][0].name}' is not supported: an inline-"
-                    f"awaited or bound coroutine is stored by value in the "
-                    f"enclosing frame, so the cycle would be infinite-size. "
-                    f"Break the recursion by driving one side through "
-                    f"asyncio.create_task (the Task provides the heap "
-                    f"indirection) or restructure.",
-                    loc=units[stuck][0].loc)
-            raise recursive_delegation_error(units[stuck][0].name,
-                                             loc=units[stuck][0].loc)
+        generators, free functions + methods -- in the order lowering sorted
+        them (`LoweredModule.resumable_order`), so each by-value-embedded
+        callee precedes its consumer. Five embedding shapes: an
+        inline-awaited coro (`std::optional<__coro_callee>`), an `async
+        with` manager's `__aenter__`/`__aexit__`, an `async for` source's
+        `__anext__`, a delegated generator source (`frame_slot<__gen_callee>`,
+        `__for_src`), and an `iter_next` for-source's `__iter__` -- whose
+        iterator field is spelled `iter_type_t<S>`, so it needs
+        `S::__iter__`'s RETURN TYPE complete."""
         records = {r.name: r for r in module.all_records()}
-        for i in order:
-            func, rn, is_async = units[i]
+        for func, rn, is_async in self.ctx.lowered.resumable_order:
             # The out-of-class factory must repeat the in-struct
             # declaration's receiver form, which its member decides.
             member = (self.records.emitted_member(records[rn], func)
@@ -1153,38 +1535,36 @@ class CodeGenerator:
         emitted later in the .cpp pass."""
         if record_name is None:
             if self._resumable_generator_eligible(func, None):
-                with self.gen_async._resumable_shape(ResumableShape.GENERATOR):
-                    self.gen_async.gen_coro_struct(hpp, func)
-                    # Templated generators: __next__ body + factory must be
-                    # inline-in-header (template definitions can't go in the
-                    # .cpp). Emit right after the struct so they see
-                    # fully-defined fields. Mirrors the generic async-def
-                    # branch.
-                    if self.gen_async._is_templated_coro(func):
-                        self.gen_async.gen_coro_poll_def(hpp, func)
-                        hpp.write("\n")
-                        self.gen_async.gen_coro_finally_top_def(hpp, func)
-                        hpp.write("\n")
-                        self.gen_async.gen_factory(hpp, func)
+                self.gen_async.gen_coro_struct(hpp, func)
+                # Templated generators: __next__ body + factory must be
+                # inline-in-header (template definitions can't go in the
+                # .cpp). Emit right after the struct so they see
+                # fully-defined fields. Mirrors the generic async-def
+                # branch.
+                if self.gen_async._is_templated_coro(func):
+                    self.gen_async.gen_coro_poll_def(hpp, func)
+                    hpp.write("\n")
+                    self.gen_async.gen_coro_finally_top_def(hpp, func)
+                    hpp.write("\n")
+                    self.gen_async.gen_factory(hpp, func)
             hpp.write("\n")
             return
         if self._resumable_generator_eligible(func, record_name):
-            with self.gen_async._resumable_shape(ResumableShape.GENERATOR):
-                self.gen_async.gen_coro_struct(
+            self.gen_async.gen_coro_struct(
+                hpp, func, record_name=record_name)
+            hpp.write("\n")
+            # Templated generator methods (own type params, a proto-typed
+            # param, OR a method on a generic class): __next__ body +
+            # finally-top must be inline-in-header.
+            if self.gen_async._is_templated_coro(func, record_name):
+                self.gen_async.gen_coro_poll_def(
                     hpp, func, record_name=record_name)
                 hpp.write("\n")
-                # Templated generator methods (own type params, a proto-typed
-                # param, OR a method on a generic class): __next__ body +
-                # finally-top must be inline-in-header.
-                if self.gen_async._is_templated_coro(func, record_name):
-                    self.gen_async.gen_coro_poll_def(
-                        hpp, func, record_name=record_name)
-                    hpp.write("\n")
-                    self.gen_async.gen_coro_finally_top_def(
-                        hpp, func, record_name=record_name)
-                    hpp.write("\n")
-                self._emit_resumable_method_factory(hpp, func, record_name,
-                                                    receiver=receiver)
+                self.gen_async.gen_coro_finally_top_def(
+                    hpp, func, record_name=record_name)
+                hpp.write("\n")
+            self._emit_resumable_method_factory(hpp, func, record_name,
+                                                receiver=receiver)
 
     def _emit_async_coro_unit(self, hpp: TextIO, func: TpyFunction,
                               record_name: str | None, *, receiver: str) -> None:
@@ -1611,8 +1991,7 @@ class CodeGenerator:
         if func.is_generator:
             if not self._resumable_generator_eligible(func, None):
                 return False
-            with self.gen_async._resumable_shape(ResumableShape.GENERATOR):
-                return self.gen_async.gen_factory_forward_decl(hpp, func)
+            return self.gen_async.gen_factory_forward_decl(hpp, func)
         if func.is_async:
             return self.gen_async.gen_factory_forward_decl(hpp, func)
         return self.functions.gen_function_forward_decl(hpp, func)
@@ -1785,8 +2164,7 @@ class CodeGenerator:
                 continue
             if func.is_generator:
                 if self._resumable_generator_eligible(func, None):
-                    with self.gen_async._resumable_shape(ResumableShape.GENERATOR):
-                        self.gen_async.gen_coro_forward_decl(hpp, func)
+                    self.gen_async.gen_coro_forward_decl(hpp, func)
                 emitted_gen_fwd = True
             if func.is_async:
                 self.gen_async.gen_coro_forward_decl(hpp, func)
@@ -1796,9 +2174,8 @@ class CodeGenerator:
             for method in record.methods:
                 if method.is_generator:
                     if self._resumable_generator_eligible(method, record.name):
-                        with self.gen_async._resumable_shape(ResumableShape.GENERATOR):
-                            self.gen_async.gen_coro_forward_decl(
-                                hpp, method, record_name=record.name)
+                        self.gen_async.gen_coro_forward_decl(
+                            hpp, method, record_name=record.name)
                     emitted_gen_fwd = True
                 if method.is_async:
                     self.gen_async.gen_coro_forward_decl(
@@ -1896,7 +2273,6 @@ class CodeGenerator:
                 emitted_c_decl = True
         if emitted_c_decl:
             hpp.write("\n")
-        self.records.check_short_calls(module.records)
 
         # Dynamic protocol Adapter / RefAdapter specs at global scope.
         # Emitted here (rather than right after the protocol forward
@@ -2010,17 +2386,11 @@ class CodeGenerator:
             hpp.write(template_defs.getvalue())
             hpp.write("\n")
 
-        # Register module-local union aliases AFTER emitting the using
-        # declaration (to avoid circular `using Shape = Shape;`) but
+        # Module-local union aliases spell by name from here on: AFTER the
+        # using declaration (to avoid circular `using Shape = Shape;`) but
         # BEFORE function definitions (so signatures use the alias name).
-        # Skip generic aliases: they have no name-level C++ identity, and
-        # registering their substituted body under the alias name would
-        # collide with downstream code that expects union alias names to
-        # be C++-visible.
-        for name, entry in module.type_aliases.items():
-            typ, _loc, type_params, _kinds = entry
-            if not type_params and isinstance(typ, UnionType):
-                register_union_alias(typ.members, name)
+        self._render_stack.enter_context(rendering(env_for(
+            self.render_envs, RenderUnit.HEADER_TAIL)))
 
         # Function declarations (template definitions, stubs, and extern "C";
         # non-template signatures are already forward-declared above)

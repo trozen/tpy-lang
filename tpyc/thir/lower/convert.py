@@ -1512,6 +1512,7 @@ def trait_none(slot_t: 'TpyType | None', *, const: bool = False,
                result_type: 'TpyType | None' = None,
                storage: bool = False,
                slot_cpp: 'str | None' = None,
+               at_slot: bool = False,
                loc=None) -> 'THIRExpr | None':
     """None at a slot whose C++ type depends on a type parameter
     (`open_none_type`: a generic `T | None`, an owned one): the one producer
@@ -1525,16 +1526,18 @@ def trait_none(slot_t: 'TpyType | None', *, const: bool = False,
     holds what its declaration renders (`frame_capture.param_type_cpp`,
     `typesys.result_decl`); else the trait form (`opt_val_or_ptr_t<T>`,
     const where the slot is; at a call's parameter, at `targ_cpp`, the
-    template argument that call emits for `T`). `result_type`: at a call's
-    parameter, the parameter as that call instantiates it. None for any
-    other slot type."""
+    template argument that call emits for `T`); with `at_slot`, no type at
+    all: the None of whichever slot it lands in, typed by its printer (a
+    declaration's default). `result_type`: at a call's parameter, the
+    parameter as that call instantiates it. None for any other slot type."""
     opt = open_none_type(slot_t)
     if opt is None:
         return None
     if storage or generic_opt_trait_type(slot_t) is None:
         return THIRLiteral(result_type=result_type or slot_t, value=None,
                            form=Form.STORAGE, loc=loc)
-    cpp = (slot_cpp if slot_cpp is not None
+    cpp = (None if at_slot
+           else slot_cpp if slot_cpp is not None
            else generic_opt_trait_cpp(slot_t, const, targ_cpp))
     return THIRDefaultConstruct(result_type=result_type or opt,
                                 cpp_type=cpp, none=True, form=Form.VALUE,

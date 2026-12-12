@@ -243,7 +243,7 @@ class Cell:
     assert out == dump(source)
 
 
-def test_bodyless_and_rejected_and_unattempted_are_distinct() -> None:
+def test_bodyless_and_rejected_are_distinct() -> None:
     out = dump("""\
 from tpy import int32, Own
 from tpy.extern import native
@@ -267,10 +267,10 @@ def after() -> int32:
     assert re.search(r"external@[^\n]+<uncovered \(no body to lower\)>", out), out
     assert re.search(r"before@[^\n]+ -> int32", out), out
     assert re.search(r"rejects@[^\n]+<uncovered \(THIR rejected:", out), out
-    # A function body after the rejecting one is still attempted; only a unit
-    # that lowers during emission is cut off by the reject.
+    # Every unit after the rejecting one is still attempted, the module
+    # init included.
     assert re.search(r"after@[^\n]+ -> int32", out), out
-    assert re.search(r"__tpy_init: <uncovered \(THIR not attempted:", out), out
+    assert re.search(r"__tpy_init: <uncovered \(module initialization\)>", out), out
 
 
 @pytest.mark.parametrize("runner", [False, True])

@@ -123,8 +123,8 @@ def _dump(src: str) -> str:
 
 
 def test_dump_includes_async_bodies():
-    # A resumable body lowers at frame emission, not at the sync per-body
-    # entry, so only a collector reading codegen's caches shows an
+    # A resumable body lowers with its frame, not at the sync per-body
+    # entry, so only a collector reading the lowered module shows an
     # `async def` at all.
     out = _dump(
         "import asyncio\nfrom tpy import int32\n\n"
@@ -257,7 +257,7 @@ def test_dump_prints_async_frame_operations():
             "b10 in except finally b2:",
             "b14 [case] in with(ctx 0) post b13:",
             "  handler builtins.ValueError of try finally b2 enters b10",
-            "  holder try_finally __finally_exc_0: std::exception_ptr",
+            "  holder try_finally __finally_exc_0: exception",
     ):
         assert line in out, line
 
@@ -469,12 +469,11 @@ def test_a_reject_does_not_end_the_survey_of_function_bodies():
     assert out.count("<rejected: ") == 1, out
 
 
-def test_units_lowered_during_emission_are_not_called_rejected():
-    # The module-init body lowers while the C++ around it is written, which
-    # the function reject above never reaches -- never lowered AND never
-    # attempted, so calling it rejected would invent a gap.
+def test_a_reject_does_not_end_the_survey_of_the_module_init():
+    # Every unit lowers before any C++ is printed, so the survey goes on
+    # past a rejected function to the module init.
     out = _dump(_REJECTING_MODULE)
-    assert "top-level __tpy_init: <not attempted:" in out, out
+    assert "fn __tpy_init() -> None:" in out, out
 
 
 

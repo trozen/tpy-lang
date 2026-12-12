@@ -18,7 +18,7 @@ from .thir import testutil
 from .thir.lower import bindings
 from .thir.lower.expressions import _borrow_of_held
 from .thir.nodes import iter_children
-from .typesys import (
+from .typesys import (RenderEnv, 
     INT32, NONE, STR, NominalType, OptionalType, OwnType, ReadonlyType,
     TupleType, TypeParamRef, UnionType, repr_shape, union_borrow_form,
 )
@@ -374,7 +374,7 @@ def test_borrow_form_of_each_union_shape():
 
 def test_recursive_alias_wrapper_holds_no_member_by_pointer(monkeypatch):
     fake = SimpleNamespace(union_wrapper_index={TREE.members: object()},
-                           union_alias_names={}, union_display_names={})
+                           render_env=RenderEnv.EMPTY, union_display_names={})
     monkeypatch.setattr(typesys, "get_current_compiler", lambda: fake)
     assert TREE.needs_wrapper()
     assert union_borrow_form(TREE) is None

@@ -4,11 +4,12 @@ with / pointer-slot / try-finally prescans, the frame layout plan and the
 coarse CFG -- made once per body, before any of its leaves is lowered, and
 published as `THIRResumableFrame`.
 
-The builder runs where the frame is first needed (the forward-declaration
-gate for generators, the struct-order sort for coroutines, the source
-genexpr pass); its diagnostics keep that timing. It reads the analyzer,
-spells C++ only through the type renderer it is handed (the `render_type`
-seam the leaf lowering also uses), and answers name questions from its own
+The builder runs when the module lowers (`CodeGenerator.lower_module`),
+every frame before any leaf and before any C++ is printed. It reads the
+analyzer, spells C++ only through the type renderer it is handed (the
+`render_type` seam the leaf lowering also uses) -- the frame's `with`,
+pointer-slot and try-finally holders carry types and slot kinds instead,
+which the printer spells -- and answers name questions from its own
 environment (`FrameBuildEnv`), never from a body emitter's scope.
 """
 from __future__ import annotations
@@ -68,7 +69,6 @@ from ...typesys import (trait_form_local, polymorphic_subclass_into_optional,
                         returns_cpp_reference_shape)
 from ...codegen_cpp.context import (CodeGenError, FrameSourceUnnameable, escape_cpp_name,
                                     ternary_iterable_lends_storage)
-from ...codegen_cpp.emit_prims import placeholder_init
 from ...codegen_cpp.forms import (is_plain_nonvalue,
                                   reads_storage_form_optional)
 from ...typesys import (union_borrow_form, vararg_pack_is_const,
@@ -79,8 +79,8 @@ from ..frame import (
     frame_embedding_edge, frame_struct_edge, same_module_dep_unit,
     AwaitMode, FrameCaptureKind, capture_const_names, capture_kind,
     classify_param_kind, frame_const_params, FrameLoopOwner,
-    FrameLocalKind, FrameLocalLayout, GeneratorForInfo, HolderRole,
-    POINTER_LOCAL_KINDS, THIRFrameHolder, WITH_POINTER_KINDS,
+    FinallySlot, FrameLocalKind, FrameLocalLayout, GeneratorForInfo,
+    HolderRole, POINTER_LOCAL_KINDS, THIRFrameHolder, WITH_POINTER_KINDS,
     THIRAwaitSuspension, THIRFrameLocal,
     THIRLeafSlot, LeafRole, THIRResumableFrame, await_operand_slots,
     region_cleanups,
@@ -185,7 +185,6 @@ class FrameBuildDeps:
     is_static_protocol_param: 'Callable[[TpyType], bool]'
     same_module_generators: 'Mapping[tuple[str, str | None], TpyFunction]'
     cycle_peers: 'frozenset[str] | set[str]'
-    ret_cpp: 'Callable[[TpyFunction], str]'
     # The module's native-linkage globals, by TPy name: the plain seed
     # construction the declaring-site walk's roots come from reads them.
     native_globals: 'Mapping[str, str]' = field(default_factory=dict)
@@ -2056,7 +2055,7 @@ class FrameBuilder:
                         counter[0] += 1
                         home = THIRFrameHolder(
                             HolderRole.WITH_CONTEXT, f"__with_ctx_{cur_n}",
-                            self.deps.type_to_cpp(unwrap_ref_type(ctx_t)))
+                            type=unwrap_ref_type(ctx_t))
                         fields_out.append(home)
                         per_item.append(home)
                     if any(n is not None for n in per_item):
@@ -2116,7 +2115,7 @@ class FrameBuilder:
         aims at it.
 
         Which writes need a slot is decided here once, per (write, element)
-        -- None for the scalar: a scalar's is `ptr_slot_field_type`'s call,
+        -- None for the scalar: a scalar's is `ptr_write_fills_slot`'s call,
         an element's `ptr_tuple_elem_storage`'s. Fields land on
         `state.ptr_slot_fields`; the site map (`stmt -> {element ->
         field}`) on `state.ptr_slot_map`, which the lowering reads
@@ -2147,9 +2146,10 @@ class FrameBuilder:
         uid_map: IdentityMap = IdentityMap()
 
         def reserve(stmt: 'TpyStmt | TpyExpr', elem: 'int | None',
-                    field_cpp: str, local: str, value: TpyExpr) -> None:
+                    payload: TpyType | None, local: str,
+                    value: TpyExpr) -> None:
             slot = THIRFrameHolder(HolderRole.PTR_SLOT,
-                                   f"__ptr_slot_f{len(fields)}", field_cpp,
+                                   f"__ptr_slot_f{len(fields)}", type=payload,
                                    local=local, value=value)
             fields.append(slot)
             uid_map.setdefault(stmt, {})[elem] = slot
@@ -2170,9 +2170,7 @@ class FrameBuilder:
                     continue
                 pointee = unwrap_readonly(unwrap_ref_type(
                     unwrap_send_sync(unwrap_own(et))))
-                reserve(stmt, i,
-                        f"std::optional<{self.deps.type_to_cpp(pointee)}>",
-                        name, init)
+                reserve(stmt, i, pointee, name, init)
 
         def visit(stmt: 'TpyStmt | TpyExpr', name: str,
                   init: 'TpyExpr | None') -> None:
@@ -2189,9 +2187,7 @@ class FrameBuilder:
                 # type): each site has one.
                 pointee = unwrap_readonly(unwrap_ref_type(
                     local_types.get(name)))
-                reserve(stmt, None,
-                        f"std::optional<{self.deps.type_to_cpp(pointee)}>",
-                        name, init)
+                reserve(stmt, None, pointee, name, init)
                 return
             target_type = local_types.get(name)
             cls = _FRAME_WRITE_CLASSES.get(layout.bindings[name].kind)
@@ -2207,23 +2203,23 @@ class FrameBuilder:
                             state.declares,
                             const=name in state.const_frame_bindings)):
                     return
-                reserve(stmt, None, self.ptr_slot_field_spelling(
-                    init, target_type, self.deps.type_to_cpp(
-                        _rebind_slot_target(target_type, an))), name, init)
+                reserve(stmt, None, self.ptr_slot_payload(
+                    init, target_type, _rebind_slot_target(target_type, an)),
+                    name, init)
                 return
             # An IN_PLACE rebind assigns through the pointer into the
             # storage it already aims at: no field of its own. The reseat
             # lowering keys on the same verdict.
             if getattr(stmt, "rebind_storage", None) is RebindStorage.IN_PLACE:
                 return
+            if not self.ptr_write_fills_slot(init):
+                return
             inner = (target_type.inner
                      if isinstance(target_type, OptionalType) else target_type)
-            cpp_type = (self.deps.type_to_cpp(unwrap_ref_type(inner))
-                        if inner is not None else "auto")
-            field_cpp = self.ptr_slot_field_type(init, target_type, cpp_type)
-            if field_cpp is None:
-                return
-            reserve(stmt, None, field_cpp, name, init)
+            reserve(stmt, None, self.ptr_slot_payload(
+                init, target_type,
+                unwrap_ref_type(inner) if inner is not None else None),
+                name, init)
 
         rebind_names = {n for n, v in layout.bindings.items()
                         if v.kind is FrameLocalKind.REBIND_PTR}
@@ -2240,9 +2236,7 @@ class FrameBuilder:
                     continue
                 pointee = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
                     unwrap_own(stmt.target_types[i]))))
-                reserve(stmt, i,
-                        f"std::optional<{self.deps.type_to_cpp(pointee)}>",
-                        name, stmt.value)
+                reserve(stmt, i, pointee, name, stmt.value)
 
         with_ptr_names = {n for n, v in layout.bindings.items()
                           if v.kind in WITH_POINTER_KINDS}
@@ -2256,9 +2250,7 @@ class FrameBuilder:
                 return
             pointee = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
                 unwrap_own(item.enter_type))))
-            reserve(item, None,
-                    f"std::optional<{self.deps.type_to_cpp(pointee)}>",
-                    name, item.context_expr)
+            reserve(item, None, pointee, name, item.context_expr)
 
         unpacks_seen: IdentityMap = IdentityMap()
         for site in binding_source_sites(body, all_binders=True,
@@ -2289,13 +2281,13 @@ class FrameBuilder:
         names as hoisted locals.
 
         Returns {TpyWith -> [ctx_n_per_item]}; frame fields land on
-        `state.with_fields` as `[(name, cpp_type)]`.
+        `state.with_fields`, each holding its manager's type.
         """
         state = self.state
         if state.with_prescanned:
             return state.with_uid_map
         uid_map: IdentityMap = IdentityMap()
-        fields_out: list[tuple[str, str]] = []
+        fields_out: list[tuple[str, TpyType]] = []
         counter = [0]
 
         # Async-with sub-coro struct names by ctx_n. Populated alongside
@@ -2339,8 +2331,8 @@ class FrameBuilder:
                                 "with-stmt context manager has no resolved "
                                 "type (async with-with-await pre-scan)",
                                 loc=s.loc)
-                        ctx_cpp = self.deps.type_to_cpp(unwrap_ref_type(ctx_t))
-                        fields_out.append((f"__with_ctx_{cur_n}", ctx_cpp))
+                        fields_out.append((f"__with_ctx_{cur_n}",
+                                           unwrap_ref_type(ctx_t)))
                         if item.manager_borrowed:
                             state.with_borrowed_fields.add(f"__with_ctx_{cur_n}")
                         # For async-with, compute the qualified C++ names
@@ -2430,9 +2422,9 @@ class FrameBuilder:
         state.frame_dep_units.extend(dep_units_out)
         state.with_uid_map = uid_map
         state.with_fields = tuple(
-            THIRFrameHolder(HolderRole.WITH_CONTEXT, n, cpp,
+            THIRFrameHolder(HolderRole.WITH_CONTEXT, n, type=t,
                             borrowed=n in state.with_borrowed_fields)
-            for n, cpp in fields_out)
+            for n, t in fields_out)
         state.with_ctx_counter = counter[0]
         state.async_with_struct_names = struct_names_out
         state.with_prescanned = True
@@ -2454,14 +2446,9 @@ class FrameBuilder:
         if state.try_finally_prescanned:
             return state.try_finally_uid_map
         uid_map: IdentityMap = IdentityMap()
-        fields_out: list[tuple[str, str, str]] = []
+        fields_out: list[tuple[str, FinallySlot]] = []
         counter = [0]
-        is_void = returns_void(func)
-        ret_cpp = self.deps.ret_cpp(func) if not is_void else None
-        # The pending return is a slot declared before its value.
-        ret_init = (placeholder_init(
-            unwrap_ref_type(func.return_type), ret_cpp)
-            if ret_cpp is not None else "")
+        has_ret = not returns_void(func)
 
         def walk(stmts: list[TpyStmt]) -> None:
             for s in stmts:
@@ -2472,20 +2459,19 @@ class FrameBuilder:
                     counter[0] += 1
                     uid_map[s] = cur_uid
                     fields_out.append(
-                        (f"__finally_exc_{cur_uid}", "std::exception_ptr", ""))
+                        (f"__finally_exc_{cur_uid}", FinallySlot.EXCEPTION))
                     has_return = (_stmts_have_any_return(s.try_body)
                                    or any(_stmts_have_any_return(h.body)
                                            for h in s.handlers)
                                    or _stmts_have_any_return(s.finally_body))
                     if has_return:
                         fields_out.append(
-                            (f"__finally_pending_{cur_uid}", "bool", ""))
+                            (f"__finally_pending_{cur_uid}", FinallySlot.PENDING))
                         # Generator pending returns are always StopIteration;
                         # no value slot needed (_ret_cpp would give Iterator[T]).
-                        if ret_cpp is not None and not (self.shape is ResumableShape.GENERATOR):
+                        if has_ret and not (self.shape is ResumableShape.GENERATOR):
                             fields_out.append(
-                                (f"__finally_ret_{cur_uid}", ret_cpp,
-                                 ret_init))
+                                (f"__finally_ret_{cur_uid}", FinallySlot.RETURN))
                 # `async with` desugars to a try/finally where the
                 # finally body is `await __cm.__aexit__(...)`. The
                 # synthetic finally needs the same set of frame slots
@@ -2496,14 +2482,13 @@ class FrameBuilder:
                     counter[0] += 1
                     uid_map[s] = cur_uid
                     fields_out.append(
-                        (f"__finally_exc_{cur_uid}", "std::exception_ptr", ""))
+                        (f"__finally_exc_{cur_uid}", FinallySlot.EXCEPTION))
                     if _stmts_have_any_return(s.body):
                         fields_out.append(
-                            (f"__finally_pending_{cur_uid}", "bool", ""))
-                        if ret_cpp is not None:
+                            (f"__finally_pending_{cur_uid}", FinallySlot.PENDING))
+                        if has_ret:
                             fields_out.append(
-                                (f"__finally_ret_{cur_uid}", ret_cpp,
-                                 ret_init))
+                                (f"__finally_ret_{cur_uid}", FinallySlot.RETURN))
                 if hasattr(s, "sub_bodies"):
                     for b in s.sub_bodies():
                         walk(b)
@@ -2511,8 +2496,10 @@ class FrameBuilder:
         walk(body)
         state.try_finally_uid_map = uid_map
         state.try_finally_fields = tuple(
-            THIRFrameHolder(HolderRole.TRY_FINALLY, n, cpp, init=init)
-            for n, cpp, init in fields_out)
+            THIRFrameHolder(HolderRole.TRY_FINALLY, n, finally_slot=slot,
+                            type=(func.return_type
+                                  if slot is FinallySlot.RETURN else None))
+            for n, slot in fields_out)
         state.try_finally_prescanned = True
         return uid_map
 
@@ -3375,43 +3362,22 @@ class FrameBuilder:
                 return False
         return is_rvalue_source(self.analyzer, init)
 
-    def ptr_slot_field_type(self, init: 'TpyExpr',
-                            target_type: TpyType | None,
-                            cpp_type: str) -> str | None:
-        """The frame-field C++ type an rvalue write into a pointer-form
-        frame local needs for its materialization slot, or None when the
-        write materializes no storage (`ptr_write_fills_slot`).
-
-        Single source of truth shared by the resumable ptr-slot prescan
-        (which reserves the field) and the pointer-local reseat lowering
-        (which consumes it): the two MUST agree
-        on which writes need a slot, or a frame write lands back in a
-        dying case-block local -- the reseat lowering rejects a missing
-        entry rather than guessing.
-        """
-        if not self.ptr_write_fills_slot(init):
-            return None
-        return self.ptr_slot_field_spelling(init, target_type, cpp_type)
-
-    def ptr_slot_field_spelling(self, init: 'TpyExpr',
-                                target_type: TpyType | None,
-                                cpp_type: str) -> str:
-        """The frame-field C++ type of the storage an rvalue write of
-        `init` into a pointer-form frame local fills, `cpp_type` spelling
-        what the field holds."""
+    def ptr_slot_payload(self, init: 'TpyExpr',
+                         target_type: TpyType | None,
+                         payload: TpyType | None) -> TpyType | None:
+        """What the optional of the storage an rvalue write of `init` into
+        a pointer-form frame local fills holds, `payload` being what the
+        local's field holds (None: spelled `auto`)."""
         if call_value_optional(init) is not None:
             # Own[Optional[T]]-returning call: the slot holds the returned
             # optional<T> whole; the pointer is lifted via optional_to_ptr.
-            return f"std::optional<{cpp_type}>"
+            return payload
         # Polymorphic refinement: a per-site slot can hold the subclass
         # whole (the shared-slot slicing reject still fires upstream for
         # the sync-shared shapes; this only spells the site's storage).
-        slot_cpp = cpp_type
         sub = polymorphic_subclass_into_optional(
             target_type, self.get_expr_type(init), self.analyzer.registry)
-        if sub is not None:
-            slot_cpp = self.deps.type_to_cpp(sub)
-        return f"std::optional<{slot_cpp}>"
+        return sub if sub is not None else payload
 
     def narrowed_value_optional_iter_type(self, expr: TpyExpr,
                                           declared: TpyType | None) -> TpyType | None:

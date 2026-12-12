@@ -186,8 +186,8 @@ def _expr_node(e: THIRExpr) -> str:
         tag = "" if e.form is Form.VALUE else f" [{e.form.name.lower()}]"
         return f"lit({e.value!r}){tag}"
     if isinstance(e, THIRDefaultConstruct):
-        return (f"none_of({e.cpp_type})" if e.none
-                else f"default({e.cpp_type})")
+        return (f"none_of({e.cpp_type if e.cpp_type is not None else '<slot>'})"
+                if e.none else f"default({e.cpp_type})")
     if isinstance(e, THIRStrLiteral):
         return f"str({e.value!r})" + ("" if e.form is Form.VALUE else " [view]")
     if isinstance(e, THIRBytesLiteral):
@@ -1063,7 +1063,10 @@ def _frame_lines(frame: 'THIRResumableFrame',
                          f" for {h.local}" if h.local is not None else "",
                          owner_facts,
                          " drops" if h.drop_runs_user_code else ""))
-        lines.append(f"  holder {h.role.value} {h.name}: {h.cpp_type}{extra}")
+        held = (h.finally_slot.value if h.finally_slot is not None
+                else h.cpp_type or (str(h.type) if h.type is not None
+                                    else "auto"))
+        lines.append(f"  holder {h.role.value} {h.name}: {held}{extra}")
     for name, owner in frame.embedding_edges:
         lines.append(f"  embeds {owner + '.' if owner else ''}{name}")
     return lines
@@ -1102,7 +1105,7 @@ def dump_codegen_thir(module_ast, analyzer, ctx,
 
     Three ways a body can have no THIR, and the dump must not conflate them:
     it has no body to lower at all, lowering was attempted and rejected, or a
-    reject earlier in the module ended emission before this body's turn.
+    reject earlier in the module ended its lowering before this body's turn.
     """
     reasons = reasons if reasons is not None else IdentityMap()
 
@@ -1132,12 +1135,23 @@ def dump_codegen_thir(module_ast, analyzer, ctx,
                      "<not attempted: an earlier reject ended emission>")
         lines.append("")
         seen_any = True
+    # A unit refused at its declaration rather than its body (a `@dynamic`
+    # protocol's adapters).
+    for protocol in module_ast.protocols:
+        if (why := reasons.get(protocol)) is not None:
+            lines.append(f"protocol {protocol.name}: <rejected: {why}>")
+            lines.append("")
+            seen_any = True
     for func, _self_type in iter_module_callables(module_ast, analyzer):
         if func in ctx.thir_functions:
             lines.extend(_function_lines(ctx.thir_functions[func]))
             lines.extend(_callee_lines(ctx.thir_functions[func]))
         elif ctx.thir_resumables.get(func) is not None:
             leaves = ctx.thir_resumables[func]
+            # A frame whose body lowered can still be refused as a whole
+            # (its by-value embedding): the reason goes beside its lines.
+            if (why := reasons.get(func)) is not None:
+                lines.append(f"frame {func.name}: <rejected: {why}>")
             lines.extend(_frame_lines(leaves.frame, leaves))
         else:
             lines.append(_not_routed("fn", func.name, func))

@@ -249,24 +249,43 @@ def reject_attempt(component: RejectComponent, node: object = None, *,
 
 
 def reject_or_defer(component: RejectComponent, node: object = None, *,
-                    where: str | None = None) -> None:
-    """`reject_attempt` for the bodies lowered AHEAD of emission. In a survey
-    the diagnostic is kept rather than raised, so the loop goes on to the next
-    body; `raise_deferred_rejects` raises the first one when the loops are
-    done, which is the error an ordinary compile reports."""
+                    where: str | None = None,
+                    loc: 'SourceLocation | None' = None) -> None:
+    """`reject_attempt` for a unit lowered ahead of printing. In a survey
+    the diagnostic is kept rather than raised, so lowering goes on to the
+    next unit; `raise_deferred_rejects` raises the first one when the
+    module is lowered, which is the error an ordinary compile reports."""
     from ..codegen_cpp.context import ThirRejectError
     try:
-        reject_attempt(component, node, where=where)
+        reject_attempt(component, node, where=where, loc=loc)
     except ThirRejectError as err:
-        compiler = get_current_compiler()
-        if compiler is None or not compiler._thir_survey:
-            raise
-        compiler._thir_deferred_rejects.append(err)
+        defer_or_raise(err)
+
+
+def defer_or_raise(err: 'CodeGenError', node: object = None) -> None:
+    """Raise a unit's refusal `err` -- a reject, or the unit's own located
+    refusal -- or, in a survey, keep it (with `node`'s reason, for
+    `--dump-thir`) so lowering goes on to the next unit
+    (`reject_or_defer`, `raise_deferred_rejects`)."""
+    compiler = get_current_compiler()
+    if compiler is None or not compiler._thir_survey:
+        raise err
+    if node is not None and node not in compiler._thir_reject_by_node:
+        compiler._thir_reject_by_node[node] = getattr(err, "reason", None) or err.message
+    compiler._thir_deferred_rejects.append(err)
+
+
+def kept_by_survey(err: BaseException) -> bool:
+    """Whether `err` is a refusal the active survey kept (`defer_or_raise`),
+    as opposed to an error a survey does not contain."""
+    compiler = get_current_compiler()
+    return compiler is not None and any(
+        err is kept for kept in compiler._thir_deferred_rejects)
 
 
 def raise_deferred_rejects() -> None:
-    """Close a survey's pre-emission loops: emission cannot run over a body
-    that did not lower, so the first kept diagnostic is raised here."""
+    """Close a survey's lowering of a module: printing cannot run over a
+    unit that did not lower, so the first kept diagnostic is raised here."""
     compiler = get_current_compiler()
     if compiler is not None and compiler._thir_deferred_rejects:
         raise compiler._thir_deferred_rejects[0]

@@ -2398,6 +2398,12 @@ def _validate_frame_holders(owner: str, frame: THIRResumableFrame) -> None:
             if h.name in names:
                 _fail(owner, frame, f"holder {h.name} is declared twice")
             names.add(h.name)
+            if role is not HolderRole.LOOP and h.cpp_type:
+                _fail(owner, frame, f"{role.value} holder {h.name} carries "
+                      "a C++ spelling")
+            if (h.finally_slot is None) is (role is HolderRole.TRY_FINALLY):
+                _fail(owner, frame, f"holder {h.name}'s finally slot does "
+                      f"not fit its role {role.value}")
             if role is not HolderRole.LOOP:
                 if h.loop is not None or h.drop_runs_user_code:
                     _fail(owner, frame, f"{role.value} holder {h.name} "

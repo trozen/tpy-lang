@@ -1,0 +1,35 @@
+aliases::__tpy_init: uncovered (module initialization)
+main::__tpy_init: uncovered (module initialization)
+main::fresh@30:0: covered (storage: no_proof_required), summary: known
+main::mk@34:0: covered (storage: no_proof_required), summary: known
+main::value@38:0: uncovered (async body)
+main::free@57:0: uncovered (async body)
+main::gen@62:0: uncovered (with across a suspension)
+main::gen_owned@67:0: uncovered (with across a suspension)
+main::run@105:0: uncovered (async body)
+main::main@115:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::CM.__enter__@14:4: covered (storage: no_proof_required), summary: known
+main::CM.__exit__@17:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::Lamp.read@43:4: uncovered (async body)
+main::Bulb.CM@49:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Bulb.read@52:4: uncovered (async body)
+main::Shade.gen@82:4: uncovered (with across a suspension)
+main::Shade.read@86:4: uncovered (async body)
+main::Shade.fin@90:4: uncovered (async body)
+main::Shade.slot@97:4: uncovered (async body)
+main::CM.__init__@12:4: covered (storage: no_proof_required), summary: known
+main::P.__init__@23:4: covered (storage: no_proof_required), summary: known
+main::Shade.__init__@78:4: covered (storage: no_proof_required), summary: known
+part_alias_record::__tpy_init: uncovered (module initialization)
+part_alias_record::main@23:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_alias_record::Holder.__init__@17:4: covered (storage: no_proof_required), summary: known
+part_frame_alias::__tpy_init: uncovered (module initialization)
+part_frame_alias::wrap@24:0: uncovered (generic body)
+part_frame_alias::fresh@28:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_frame_alias::inner@35:0: uncovered (reference yield)
+part_frame_alias::phantom@39:0: uncovered (argument held across a suspension)
+part_frame_alias::hidden_alias@44:0: uncovered (with across a suspension)
+part_frame_alias::main@49:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_frame_alias::Pair.__enter__@17:4: uncovered (generic body)
+part_frame_alias::Pair.__exit__@20:4: uncovered (generic body)
+part_frame_alias::P.__init__@12:4: covered (storage: no_proof_required), summary: known

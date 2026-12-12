@@ -59,6 +59,7 @@ from .forms import (
 
 if TYPE_CHECKING:
     from ..sema import SemanticAnalyzer
+    from ..thir.module import LoweredModule
     from ..thir.nodes import THIRConstructor, THIRFunction
     from ..thir.emit import ResumableLeafEmitter
 
@@ -1258,22 +1259,6 @@ class FrameSourceUnnameable(CodeGenError):
     unrelated diagnostics the same analysis raises."""
 
 
-@contextmanager
-def stamp_codegen_error_file(source_name: str, is_entry_point: bool):
-    """Stamp a codegen error raised while emitting a non-entry module with
-    that module's source name. Without it every codegen error in a
-    multi-module program formats against the ENTRY module's filename (the
-    `format()` fallback), so a `# tpyc: error(...)` annotation could never
-    sit on the real subject line. The caller supplies the spelling it wants
-    the user to see."""
-    try:
-        yield
-    except CodeGenError as e:
-        if e.filename is None and not is_entry_point:
-            e.filename = source_name
-        raise
-
-
 class ThirRejectError(CodeGenError):
     """A construct THIR has no lowering for. Kept distinct from other codegen
     diagnostics so tooling can tell a lowering GAP (the source is valid TPy;
@@ -1442,31 +1427,12 @@ class CodeGenContext:
     options: CodeGenOptions
     module_name: str = "generated"
     source_lines: list[str] = field(default_factory=list)
-    # Lowered bodies, keyed by the source TpyFunction. Populated per-module
-    # in CodeGenerator.generate.
-    thir_functions: IdentityMap = field(default_factory=IdentityMap)
-    # The `__tpy_init` body, lowered from the module's top-level statements.
-    # Seeded right before gen_module_init, which is where the generator's
-    # global-type map exists.
-    thir_top_level: "THIRFunction | None" = None
-    # A constructor's member-init-list + body tail emit from its
-    # THIRConstructor; the signature comes from the record skeleton.
-    # Keyed by the source __init__ TpyFunction; consumed in gen_record_decl.
-    thir_constructors: IdentityMap = field(default_factory=IdentityMap)
-    # The THIRInheritedConstructor of each record that constructs through
-    # `using Base::Base;`, keyed by the source TpyRecord; read by MIR only.
-    thir_inherited_constructors: IdentityMap = field(default_factory=IdentityMap)
-    # The published resumable frames (`THIRResumableFrame`), keyed by the
-    # source TpyFunction: built at a body's first request (the generator
-    # gate, the struct-order sort, the source-genexpr pass).
-    thir_resumable_frames: IdentityMap = field(default_factory=IdentityMap)
+    # The module's lowered bodies and initializers (`LoweredModule`): the
+    # one being filled while it lowers, the sealed one while it prints.
+    lowered: "LoweredModule | None" = None
     # The printer's own state per frame (`gen_async._FramePrint`), keyed by
     # the frame object.
     resumable_print: IdentityMap = field(default_factory=IdentityMap)
-    # Attempt-once cache of resumable-body leaf lowerings, keyed by the
-    # source TpyFunction. Populated at the frame's first leaf use (struct
-    # emit for the decltype aliases, else the body pass).
-    thir_resumables: IdentityMap = field(default_factory=IdentityMap)
     # The active body's leaf renderer while gen_async emits its state
     # machine; every seam site (leaf stmts, Branch conds, emplace args, the
     # async-return value) consults it. None outside a frame emission.
@@ -1504,7 +1470,6 @@ class CodeGenContext:
     # without this a sibling branch would allocate a SECOND slot for the same
     # local. Re-applied to rebind_slots in restore_local_scope.
     persistent_rebind_slots: dict[str, str] = field(default_factory=dict)
-    global_names: set[str] = field(default_factory=set)
     current_ns: Namespace | None = None
     in_method: bool = False
     in_consuming_method: bool = False
@@ -1608,8 +1573,6 @@ class CodeGenContext:
     # the emit site that introduced the shadow.
     frame_field_shadows: set[str] = field(default_factory=set)
 
-    pointer_globals: set[str] = field(default_factory=set)
-    final_globals: set[str] = field(default_factory=set)
     slots: SlotState = field(default_factory=SlotState)
     rebind_slots: dict[str, str] = field(default_factory=dict)
     plain_rebind_slots: set[str] = field(default_factory=set)
@@ -1833,6 +1796,48 @@ class CodeGenContext:
     # TODO: replace with dict[str, NativeGlobalInfo] holding c_name, linkage, var_type
     # instead of a flat name->name mapping (the TpyVarDecl nodes already carry this)
     native_global_names: dict[str, str] = field(default_factory=dict)
+
+    # The lowered module's tables, by the names the printer and MIR read.
+    @property
+    def global_names(self) -> frozenset[str]:
+        return self._lowered_module().global_names
+
+    @property
+    def final_globals(self) -> frozenset[str]:
+        return self._lowered_module().final_globals
+
+    @property
+    def pointer_globals(self) -> frozenset[str]:
+        return self._lowered_module().pointer_globals
+
+    @property
+    def thir_functions(self) -> IdentityMap:
+        return self._lowered_module().thir_functions
+
+    @property
+    def thir_constructors(self) -> IdentityMap:
+        return self._lowered_module().thir_constructors
+
+    @property
+    def thir_inherited_constructors(self) -> IdentityMap:
+        return self._lowered_module().thir_inherited_constructors
+
+    @property
+    def thir_resumable_frames(self) -> IdentityMap:
+        return self._lowered_module().thir_resumable_frames
+
+    @property
+    def thir_resumables(self) -> IdentityMap:
+        return self._lowered_module().thir_resumables
+
+    @property
+    def thir_top_level(self) -> "THIRFunction | None":
+        return self._lowered_module().thir_top_level
+
+    def _lowered_module(self) -> "LoweredModule":
+        if self.lowered is None:
+            raise CodeGenError("internal error: no lowered module installed")
+        return self.lowered
 
     @property
     def cycle_peers(self) -> frozenset[str]:

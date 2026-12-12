@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Iterator
 
 if TYPE_CHECKING:
     from .compiler import Compiler
+    from .typesys import RenderEnv
 
 
 _current_compiler: ContextVar["Compiler | None"] = ContextVar(
@@ -37,6 +38,21 @@ def activate_compiler(compiler: "Compiler") -> Iterator["Compiler"]:
         yield compiler
     finally:
         _current_compiler.reset(token)
+
+
+@contextmanager
+def rendering(env: "RenderEnv") -> Iterator["RenderEnv"]:
+    """Install `env` as the active compiler's render env (how the module
+    being lowered or printed spells its types) for the duration of the
+    block; restores the previous one on exit. The only writer of
+    ``Compiler.render_env``."""
+    compiler = require_current_compiler()
+    prev = compiler.render_env
+    compiler.render_env = env
+    try:
+        yield env
+    finally:
+        compiler.render_env = prev
 
 
 def get_current_compiler() -> "Compiler | None":

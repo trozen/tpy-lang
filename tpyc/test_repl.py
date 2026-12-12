@@ -349,6 +349,22 @@ def test_repl_writes_inline_generator_bodies_beside_the_header():
 
 
 
+def test_repl_writes_the_cycle_forward_headers(tmp_path):
+    # Each member of an import cycle includes its peers' `<mod>_fwd.hpp`;
+    # the REPL writes its own files, so it writes those too.
+    (tmp_path / "cyc_a.py").write_text(
+        "import cyc_b\ndef fa() -> int:\n    return cyc_b.fb()\n")
+    (tmp_path / "cyc_b.py").write_text(
+        "import cyc_a\ndef fb() -> int:\n    return 7\n")
+    session = REPLSession(lib_dirs=[tmp_path, *_lib_dirs()])
+    session._backend = _CapturingBackend()
+    success, output = session._try_compile_and_run("import cyc_a\n",
+                                                   maybe_auto_print=False)
+    assert success, output
+    for name in ("cyc_a", "cyc_b"):
+        assert (session.temp_dir / f"{name}_fwd.hpp").exists(), name
+
+
 def test_setup_readline_survives_unparseable_history(monkeypatch, tmp_path):
     # editline (uv-managed CPython 3.13+, macOS) raises EINVAL on a history
     # file GNU readline wrote; the REPL must start with that history loaded

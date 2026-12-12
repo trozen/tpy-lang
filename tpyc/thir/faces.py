@@ -39,6 +39,9 @@ faces no selected case could reach.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 from ..compilation_context import get_current_compiler
 
 THIR_FACES: frozenset[str] = frozenset({
@@ -2843,6 +2846,25 @@ def commit_witnesses() -> None:
     compiler = get_current_compiler()
     if compiler is not None:
         compiler._thir_face_journal = None
+
+
+@contextmanager
+def discarded_witnesses() -> Iterator[None]:
+    """Run a trial whose witnesses count for nothing -- a render made only
+    to decide something, which the print records again where it prints --
+    inside the current attempt: its own journal window, rolled back
+    (`rollback_witnesses`), with the attempt's window restored after."""
+    compiler = get_current_compiler()
+    if compiler is None:
+        yield
+        return
+    outer = compiler._thir_face_journal
+    begin_witness_journal()
+    try:
+        yield
+    finally:
+        rollback_witnesses()
+        compiler._thir_face_journal = outer
 
 
 def rollback_witnesses() -> None:

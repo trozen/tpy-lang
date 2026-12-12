@@ -2432,11 +2432,11 @@
   ""
  ],
  "self_yield__opt__meth__self": [
-  "stmt.for_each:foreach.elem_family.optional",
+  "stmt.yield:return.copy_undeclared",
   ""
  ],
  "self_yield__opt__prop__self": [
-  "stmt.for_each:foreach.elem_family.optional",
+  "stmt.yield:return.copy_undeclared",
   ""
  ],
  "self_yield__own__meth__self": [

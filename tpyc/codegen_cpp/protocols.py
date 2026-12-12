@@ -1055,6 +1055,26 @@ class ProtocolGenerator:
         else:
             out.write(f"template<> struct tpy::is_dyn_protocol_base<{qbase_name}> : std::true_type {{}};\n\n")
 
+    def check_adapter_type_params(self, protocol: TpyProtocol) -> None:
+        """A generic `@dynamic` protocol's adapters take one more template
+        parameter, `__tpy_Impl`, so the protocol cannot declare a type
+        parameter of that name (checked when the module is lowered, so the
+        adapter printer never refuses)."""
+        protocol_info = self.ctx.analyzer.registry.scan_by_short_name(protocol.name)
+        if protocol_info is None or protocol_info.cpp_concept:
+            return
+        impl = _ADAPTER_IMPL_GENERIC
+        if protocol.type_params and impl in protocol.type_params:
+            # Without this guard the redeclaration would surface only as a
+            # raw C++ error -- give the user a tpyc-level diagnostic.
+            raise CodeGenError(
+                f"@dynamic protocol '{protocol.name}' cannot declare a "
+                f"type parameter named '{impl}' (reserved by the "
+                f"@dynamic adapter codegen). Rename the type parameter "
+                f"(e.g. 'T').",
+                loc=protocol.loc,
+            )
+
     def gen_dynamic_adapter_specs(self, out: TextIO, protocol: TpyProtocol,
                                   module_namespace: str,
                                   user_type_names: set[str] | None = None) -> None:
@@ -1099,16 +1119,6 @@ class ProtocolGenerator:
 
         if protocol.type_params:
             impl = _ADAPTER_IMPL_GENERIC
-            if impl in protocol.type_params:
-                # Without this guard the redeclaration would surface only as a
-                # raw C++ error -- give the user a tpyc-level diagnostic.
-                raise CodeGenError(
-                    f"@dynamic protocol '{protocol.name}' cannot declare a "
-                    f"type parameter named '{impl}' (reserved by the "
-                    f"@dynamic adapter codegen). Rename the type parameter "
-                    f"(e.g. 'T').",
-                    loc=protocol.loc,
-                )
             tparam_decls = [f"typename {tp}" for tp in protocol.type_params]
             tparam_refs = ", ".join(protocol.type_params)
             template_header = ("template<" + ", ".join(

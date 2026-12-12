@@ -12,7 +12,8 @@ import pytest
 from ..codegen_cpp.context import CodeGenOptions
 from ..identity_map import IdentityMap, IdentitySet
 from .frame import (
-    FrameLoopOwner, HolderRole, LeafRole, THIRAwaitSuspension, THIRExceptRegion, THIRFall,
+    FinallySlot, FrameLoopOwner, HolderRole, LeafRole, THIRAwaitSuspension,
+    THIRExceptRegion, THIRFall,
     THIRFinallyRegion, THIRFrameReturn, THIRLeafSlot, THIRSuspend,
     THIRTryRegion, THIRWithRegion,
 )
@@ -575,3 +576,37 @@ def test_owned_erased_operand_is_decided_by_the_lowering():
                        match="owned_erased_operands holds a slot it is not decided for"):
         validate_resumable_leaves("consume", dataclasses.replace(
             leaves, owned_erased_operands=IdentitySet([other])))
+
+
+_PENDING_RETURNS = ("import asyncio\nfrom tpy import int32, Own\n\n\n"
+                    "class P:\n    v: int32\n\n"
+                    "    def __init__(self, v: int32) -> None:\n"
+                    "        self.v = v\n\n\n"
+                    "class ACM:\n"
+                    "    async def __aenter__(self) -> int32:\n        return 1\n\n"
+                    "    async def __aexit__(self, et: None, ev: None, tb: None) -> None:\n"
+                    "        pass\n\n\n"
+                    "async def step(n: int32) -> int32:\n    return n\n\n\n"
+                    "async def fin(k: int32) -> Own[P]:\n"
+                    "    try:\n        await step(k)\n        return P(k)\n"
+                    "    finally:\n        await step(k)\n\n\n"
+                    "async def awith(k: int32) -> Own[P]:\n"
+                    "    async with ACM():\n        return P(k)\n\n\n"
+                    "async def run() -> None:\n"
+                    "    print((await fin(1)).v, (await awith(2)).v)\n\n\n"
+                    "asyncio.run(run())\n")
+
+
+@pytest.mark.parametrize("name", ["fin", "awith"])
+def test_a_pending_return_holder_holds_the_result_type(name):
+    # The pending return of an explicit `finally` and of an `async with`
+    # carries the TPy type of the coroutine's result; only that slot does.
+    ctx = _collect(_PENDING_RETURNS)
+    frame = _frame(ctx, name)
+    func = next(f for f in ctx.thir_resumable_frames if f.name == name)
+    slots = {h.finally_slot: h for h in frame.try_finally_fields}
+    assert set(slots) == {FinallySlot.EXCEPTION, FinallySlot.PENDING,
+                          FinallySlot.RETURN}
+    assert slots[FinallySlot.RETURN].type is func.return_type
+    assert slots[FinallySlot.EXCEPTION].type is None
+    assert slots[FinallySlot.PENDING].type is None

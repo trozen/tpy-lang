@@ -290,7 +290,7 @@ def run_job(job: dict) -> dict:
         with contextlib.redirect_stdout(io.StringIO()):
             for m in targets:
                 try:
-                    ctx = compiler.collect_thir(m, CodeGenOptions(), tolerate_reject=True)
+                    ctx = compiler.collect_thir(m, CodeGenOptions(), tolerate_reject=True).lowered
                 except Exception as e:  # noqa: BLE001
                     out.setdefault("collect_errors", []).append(f"{m.name}: {type(e).__name__}: {str(e)[:200]}")
                     continue

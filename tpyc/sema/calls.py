@@ -5,16 +5,16 @@ Function and constructor call analysis.
 """
 
 from __future__ import annotations
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass, replace as dc_replace
 from typing import Callable, Iterable, Iterator, Mapping, NamedTuple, NoReturn, TYPE_CHECKING
 
 from ..identity_map import IdentityMap, IdentitySet
-from ..compilation_context import get_current_compiler, require_current_compiler
+from ..compilation_context import get_current_compiler, rendering, require_current_compiler
 
 import math
 from ..module_names import public_module_name
-from ..typesys import (alias_declared_in_tpy, nested_recursive_alias_member,
+from ..typesys import (active_render_env, alias_declared_in_tpy, nested_recursive_alias_member,
     RecursiveAliasInstanceType, TypeAliasInfo,
     judged_of, judged_now, record_self_type, signature_only,
     written_default,
@@ -616,25 +616,14 @@ def _cross_module_cpp_overlay(
     return overlay
 
 
-@contextmanager
-def _native_cpp_names_overlay(overlay: dict[str, str]) -> Iterator[None]:
-    """Temporarily overlay `native_cpp_names` so a sema-time type render
-    qualifies cross-module names, then restore. The map is otherwise populated
-    per-module at codegen and empty during sema."""
+def _native_cpp_names_overlay(overlay: dict[str, str]
+                              ) -> 'AbstractContextManager[object]':
+    """The active render env with `overlay`'s native names over it, so a
+    sema-time type render qualifies cross-module names. The env is
+    otherwise built per module at codegen and empty during sema."""
     if not overlay:
-        yield
-        return
-    nmap = require_current_compiler().native_cpp_names
-    saved = {k: nmap.get(k) for k in overlay}
-    nmap.update(overlay)
-    try:
-        yield
-    finally:
-        for k, prev in saved.items():
-            if prev is None:
-                nmap.pop(k, None)
-            else:
-                nmap[k] = prev
+        return nullcontext()
+    return rendering(active_render_env().with_native_names(overlay))
 
 
 def _ctor_placement(ctor: FunctionInfo, written: CallSource,

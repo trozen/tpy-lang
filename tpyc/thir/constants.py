@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import contextlib
 from dataclasses import replace as dc_replace
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING, Callable, Mapping
 
 from ..codegen_cpp.context import CondRegion
 from ..namespace import BindingKind
@@ -41,10 +41,12 @@ from ..typesys import (DefaultLanding, OptionalType, OwnType, SlotKind,
                        wrapper_default_temporary)
 from ..value_category import peel_coerce
 from .emit import _EmitState, _emit_expr
+from .faces import discarded_witnesses
 from .nodes import (Form, THIRClassConstant, THIREnumMember, THIRExpr,
                     THIRFormConvert, THIRNode, THIRStrLiteral, THIRVarDecl,
                     mapped_node)
-from .reject import ThirUnsupported, _strict_error, note
+from .module import LoweredConstant, lowered_constant
+from .reject import ThirUnsupported, _strict_error, internal_error, note
 from .lower import bindings
 from .lower.context import SlotConstruct, _ExprUse, _LowerCtx
 from .lower.convert import _view_copied_owner, land_paths, trait_none
@@ -168,14 +170,17 @@ class _ConstPositionSink:
         return n
 
 
-def lower_constant(expr, target_type: 'TpyType | None', analyzer, *,
-                   const_scope: 'dict[str, TpyType]',
-                   render_type=None,
-                   render_resolve=None,
-                   qualify: 'Callable[[str, str], str] | None' = None
-                   ) -> 'str | None':
-    """Render one compile-time-constant initializer through THIR, or None
-    when it does not lower -- the caller turns that into a reject.
+def lower_constant_node(expr, target_type: 'TpyType | None', analyzer, *,
+                        const_scope: 'dict[str, TpyType]',
+                        render_type=None,
+                        render_resolve=None,
+                        qualify: 'Callable[[str, str], str] | None' = None
+                        ) -> 'LoweredConstant | None':
+    """Lower one compile-time-constant initializer through THIR, or None
+    when it does not lower -- the caller turns that into a reject. A
+    constant position has no statement to flush a temporary into, so an
+    initializer whose emission would need one does not lower either
+    (`const.needs_statement_scope`).
 
     `const_scope` is the bare-reading constant names visible here (sibling
     `Final` globals, and for a class constant the earlier constants of the
@@ -194,20 +199,55 @@ def lower_constant(expr, target_type: 'TpyType | None', analyzer, *,
     bindings.plan_and_install(lc, [], declared, const_scope=True)
     try:
         node = _lower_constant_expr(expr, target_type, lc, declared)
-        state = _EmitState(
-                           name_cpp=(_module_constant_reads(expr, qualify)
-                                     if qualify is not None else {}),
-                           temps=_ConstPositionSink(),
-                           with_counter=_ConstPositionSink(),
-                           try_counter=_ConstPositionSink(),
-                           finally_guard_counter=_ConstPositionSink())
-        rendered = _emit_expr(node, state)
-        if state.hoist_lines:
-            raise ThirUnsupported("const.needs_statement_scope")
-        return rendered
+        lowered = lowered_constant(
+            node, (_module_constant_reads(expr, qualify)
+                   if qualify is not None else {}))
+        _check_emits_in_place(lowered)
+        return lowered
     except ThirUnsupported as ex:
         note(ex.reason, ex.loc, ex.message)
         return None
+
+
+def _const_state(name_cpp: 'Mapping[str, str]',
+                 slot_cpp: 'str | None' = None) -> _EmitState:
+    return _EmitState(name_cpp=dict(name_cpp), slot_cpp=slot_cpp,
+                      temps=_ConstPositionSink(),
+                      with_counter=_ConstPositionSink(),
+                      try_counter=_ConstPositionSink(),
+                      finally_guard_counter=_ConstPositionSink())
+
+
+def _check_emits_in_place(lowered: 'LoweredConstant') -> None:
+    """Raise `ThirUnsupported` when `lowered` cannot be printed at a
+    constant position (it would declare a temporary, or emission refuses
+    it), decided here so the printer never refuses one. The trial's face
+    witnesses are dropped: the print records them where it prints."""
+    with discarded_witnesses():
+        state = _const_state(lowered.name_cpp)
+        _emit_expr(lowered.expr, state)
+    if state.hoist_lines:
+        raise ThirUnsupported("const.needs_statement_scope")
+
+
+def emit_constant(lowered: 'LoweredConstant',
+                  slot_cpp: 'str | None' = None) -> str:
+    """Print a constant initializer or a default lowered ahead
+    (`lower_constant_node`, `lower_default_node`, `open_none_node`); a
+    default's printer gives `slot_cpp`, the type it wrote for the slot."""
+    try:
+        state = _const_state(lowered.name_cpp, slot_cpp)
+        rendered = _emit_expr(lowered.expr, state)
+    except ThirUnsupported as ex:
+        raise internal_error(
+            ex.reason, "a constant lowered ahead failed to print",
+            lowered.expr.loc) from None
+    if state.hoist_lines:
+        raise internal_error(
+            "const.needs_statement_scope",
+            "a constant lowered ahead needs a statement scope",
+            lowered.expr.loc)
+    return rendered
 
 
 def _module_constant_reads(expr, qualify: 'Callable[[str, str], str]'
@@ -266,14 +306,16 @@ def _lower_constant_expr(expr, target_type: 'TpyType | None',
         target_type, lc)
 
 
-def lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
-                  const_scope: 'dict[str, TpyType]',
-                  name_cpp: 'dict[str, str]',
-                  render_type: 'Callable[[TpyType], str]',
-                  qualify: 'Callable[[str, str], str]',
-                  fallible: bool = False) -> str | None:
+def lower_default_node(landing: DefaultLanding,
+                       analyzer: 'SemanticAnalyzer', *,
+                       const_scope: 'dict[str, TpyType]',
+                       name_cpp: 'dict[str, str]',
+                       render_type: 'Callable[[TpyType], str]',
+                       qualify: 'Callable[[str, str], str]',
+                       fallible: bool = False
+                       ) -> 'LoweredConstant | None':
     """A default's analyzed twin at its slot (`DefaultJudge.land_*`)
-    rendered through the lowering its twin takes: a parameter's as the
+    lowered through the lowering its twin takes: a parameter's as the
     explicit argument (the call-argument lowering), a field's as the
     direct-init member value of `self.f = v` (`lower_member_init_value`),
     an `@export` glue slot's as its boundary local's initializer. Its class
@@ -287,11 +329,17 @@ def lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
     spells a module's name (its module and name) from the root namespace.
     `fallible`: None, not an error, where the lowering has no expression
     form."""
+    per_call = per_call_judged(landing.default)
     with (qualify_shadowed_nominals(scalars=True)
-          if per_call_judged(landing.default) else contextlib.nullcontext()):
-        return _lower_default(landing, analyzer, const_scope=const_scope,
-                              name_cpp=name_cpp, render_type=render_type,
-                              qualify=qualify, fallible=fallible)
+          if per_call else contextlib.nullcontext()):
+        result = _lower_default(landing, analyzer, const_scope=const_scope,
+                                name_cpp=name_cpp, render_type=render_type,
+                                qualify=qualify, fallible=fallible)
+    if result is None or not per_call:
+        return result
+    # Printed later, outside this scope: the root carries the spelling.
+    return dc_replace(result, expr=dc_replace(result.expr,
+                                              qualified_spelling=True))
 
 
 def _lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
@@ -299,7 +347,7 @@ def _lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
                    name_cpp: 'dict[str, str]',
                    render_type: 'Callable[[TpyType], str]',
                    qualify: 'Callable[[str, str], str]',
-                   fallible: bool) -> str | None:
+                   fallible: bool) -> 'LoweredConstant | None':
     declared: dict[str, TpyType] = dict(const_scope)
     # An imported constant reads by its fixed qualified spelling, seeded as
     # a body seeds it.
@@ -347,16 +395,9 @@ def _lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
                         raise
         lowered = _root_respelled(lowered, node, analyzer, render_type,
                                   qualify)
-        state = _EmitState(
-            name_cpp=name_cpp,
-            temps=_ConstPositionSink(),
-            with_counter=_ConstPositionSink(),
-            try_counter=_ConstPositionSink(),
-            finally_guard_counter=_ConstPositionSink())
-        rendered = _emit_expr(lowered, state)
-        if state.hoist_lines:
-            raise ThirUnsupported("const.needs_statement_scope")
-        return rendered
+        result = lowered_constant(lowered, name_cpp)
+        _check_emits_in_place(result)
+        return result
     except ThirUnsupported as ex:
         if fallible:
             return None
@@ -367,26 +408,21 @@ def _lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
                             f"default:{ex.reason}") from None
 
 
-def open_none_default(ptype: TpyType, slot_cpp: 'str | None', *,
-                      storage: bool = False,
-                      loc: 'SourceLocation | None' = None) -> 'str | None':
+def open_none_node(ptype: TpyType, *, storage: bool = False,
+                   loc: 'SourceLocation | None' = None
+                   ) -> 'LoweredConstant | None':
     """A `None` default at a slot whose C++ type depends on a type parameter
     (`convert.open_none_type`): the open slot's None (`trait_none`) -- at a
-    field (`storage`) its storage None, at a parameter built at `slot_cpp`,
-    the C++ type its signature or its frame capture declares it with. None
-    for any other slot type, or a parameter with no declared type given.
-    Not the call-argument lowering `lower_default` takes: that builds the
-    None a CALL passes, at the callee's parameter as the call instantiates
-    it, where this is the declaration's own slot."""
-    if slot_cpp is None and not storage:
-        return None
-    node = trait_none(ptype, slot_cpp=slot_cpp, storage=storage, loc=loc)
+    field (`storage`) its storage None, at a parameter the None of the slot
+    it lands in, which carries no type: its printer gives the one it wrote
+    (`emit_constant`). None for any other slot type. Not the call-argument
+    lowering `lower_default_node` takes: that builds the None a CALL
+    passes, at the callee's parameter as the call instantiates it, where
+    this is the declaration's own slot."""
+    node = trait_none(ptype, storage=storage, at_slot=True, loc=loc)
     if node is None:
         return None
-    return _emit_expr(node, _EmitState(
-        name_cpp={}, temps=_ConstPositionSink(),
-        with_counter=_ConstPositionSink(), try_counter=_ConstPositionSink(),
-        finally_guard_counter=_ConstPositionSink()))
+    return lowered_constant(node, {})
 
 
 def _default_argument(node: TpyExpr, landing: DefaultLanding,

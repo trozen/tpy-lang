@@ -6,7 +6,9 @@ Generates C++ function declarations, definitions, and global variables.
 
 from __future__ import annotations
 from collections.abc import Mapping
-from typing import Callable, Literal, TextIO, TYPE_CHECKING
+from dataclasses import dataclass
+from enum import Enum, auto
+from typing import Callable, Iterator, Literal, TextIO, TYPE_CHECKING
 from io import StringIO
 
 # Method body placement when emitting from `gen_method_def` and friends.
@@ -61,6 +63,8 @@ from .protocols import signature_return_cpp
 from ..thir.nodes import incoming_names
 
 if TYPE_CHECKING:
+    from ..thir.module import LoweredConstant
+    from ..typesys import DefaultLanding, RecordInfo
     from .context import CodeGenContext
     from .types import TypeResolver
     from .protocols import ProtocolGenerator
@@ -94,6 +98,13 @@ def default_emittable(defaults: list, i: int, n_params: int,
                                  frame=func is not None
                                  and (func.is_async or func.is_generator))
             if i < len(slots) else False)
+
+
+def declared_as_member(func: 'TpyFunction | None', ctor: bool = False) -> bool:
+    """Whether `func`'s declaration takes its defaults as a record member's
+    (`default_emittable`): a constructor's (`ctor`) or a method's. A static
+    method a class macro builds with `is_method=False` is not one."""
+    return ctor or bool(func and func.is_method)
 
 
 _EMPTY_VARIADIC = object()
@@ -153,22 +164,20 @@ def _const_ref(passing: ParamPassing) -> bool:
 NULL_PROTOCOL_ARG_CPP = "static_cast<std::nullptr_t*>(nullptr)"
 
 
-def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
-                   role: SlotKind, owner: object, key: object, *,
-                   render_type: 'Callable[[TpyType], str]',
-                   slot_cpp: 'str | None' = None,
-                   storage: bool = False,
-                   fallible: bool = False) -> str | None:
-    """The C++ of written default `expr` at a slot of type `ptype`: the twin
-    sema analyzed at that slot (`DefaultJudge.land_*`), stored with it --
-    `role` with `owner` and `key` name it (`DefaultLandings`) -- rendered
-    through THIR (`thir.constants.lower_default`). A `T()` default is
-    spelled per instantiation; a `None` at a slot whose C++ type depends on
-    a type parameter is a field's storage None (`storage`), or built at
-    `slot_cpp`, the C++ type a parameter is declared with
-    (`thir.constants.open_none_default`). `fallible`: None where the
-    lowering has no expression form (a statement it needs, a shape it
-    refuses)."""
+def open_none(expr: TpyExpr, ptype: TpyType) -> bool:
+    """A written `None` at a slot whose C++ type depends on a type
+    parameter: its value is the open slot's None, built at the slot's own
+    spelling (`thir.constants.open_none_node`)."""
+    judged = judged_of(expr)
+    return (contains_type_param(ptype) and judged is not None
+            and judged.has_value and judged.value is None)
+
+
+def _printed_landing(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
+                     role: SlotKind, owner: object,
+                     key: object) -> 'DefaultLanding':
+    """The landing a printed default at slot (`role`, `owner`, `key`) is
+    the analyzed twin of (`DefaultLandings`)."""
     analyzer = ctx.analyzer
     landing = analyzer.ctx.default_landings.get(role, owner, key)
     if (landing is None
@@ -180,35 +189,184 @@ def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
         raise CodeGenError(
             f"internal error: a default analyzed in '{landing.module}' "
             f"rendered in '{analyzer.ctx.module_name}'", expr.loc)
+    return landing
+
+
+class DefaultSite(Enum):
+    """Where a declaration prints a default: a function's, a method's or a
+    constructor's declaration (DECL, in its record's shadow context), a
+    resumable frame's constructor (FRAME), a field (FIELD), the extension
+    glue (GLUE), the arguments a zero-argument constructor passes the
+    `__init__` one (DELEGATE, `delegating_default_ctor`)."""
+    DECL = auto()
+    FRAME = auto()
+    FIELD = auto()
+    GLUE = auto()
+    DELEGATE = auto()
+
+    @property
+    def fallible(self) -> bool:
+        """Whether a default lowered with no expression form is refused
+        here as this site's own restriction (`no_expression_form`) rather
+        than as the lowering's reject."""
+        return self in (DefaultSite.GLUE, DefaultSite.DELEGATE)
+
+
+@dataclass(frozen=True)
+class DefaultUse:
+    """One default a declaration prints: its written `expr` at a slot of
+    type `ptype`, the slot named by `role` / `owner` / `key`
+    (`DefaultLandings`), printed at `site`. An open `None` is the None of
+    the slot it lands in: a field's storage (`storage`), else typed by the
+    printer of the parameter's declaration."""
+    expr: TpyExpr
+    ptype: TpyType
+    role: SlotKind
+    owner: object
+    key: object
+    landing: 'DefaultLanding'
+    site: DefaultSite
+    storage: bool = False
+
+
+@dataclass(frozen=True)
+class LoweredDefault:
+    """A default lowered for one use: its value -- None for an open `None`
+    whose slot's type spells it itself, and for a `T()` default, which each
+    instantiation spells."""
+    value: 'LoweredConstant | None'
+
+
+def emitted_param_defaults(ctx: 'CodeGenContext', func: TpyFunction,
+                           member: bool
+                           ) -> 'Iterator[tuple[int, TpyExpr, TpyType, DefaultLanding]]':
+    """The parameter defaults `func`'s declaration prints
+    (`default_emittable`), each with its landing."""
+    defaults = func.defaults or []
+    module = ctx.analyzer.ctx.module_name
+    for i, (_pname, ptype) in enumerate(func.params):
+        expr = defaults[i] if i < len(defaults) else None
+        if expr is None or not default_emittable(
+                defaults, i, len(func.params), ptype, func.params, member,
+                func, module):
+            continue
+        landing = ctx.analyzer.ctx.default_landings.get(SlotKind.PARAM,
+                                                        func, i)
+        if landing is None or landing.module != module:
+            continue  # its print raises the internal error
+        yield i, expr, ptype, landing
+
+
+def emitted_field_defaults(ctx: 'CodeGenContext',
+                           record_info: 'RecordInfo | None'
+                           ) -> 'Iterator[DefaultUse]':
+    """The field defaults a record's declaration prints, each at its
+    field's storage."""
+    if record_info is None or record_info.is_native:
+        return
+    for fld in record_info.emitted_fields():
+        if fld.default_expr is None:
+            continue
+        landing = ctx.analyzer.ctx.default_landings.get(
+            SlotKind.FIELD, record_info, fld.name)
+        if landing is None or landing.init_owned:
+            continue
+        yield DefaultUse(fld.default_expr, fld.type, SlotKind.FIELD,
+                         record_info, fld.name, landing, DefaultSite.FIELD,
+                         storage=True)
+
+
+def lower_default_use(ctx: 'CodeGenContext', use: DefaultUse, *,
+                      render_type: 'Callable[[TpyType], str]'
+                      ) -> LoweredDefault:
+    """Lower printed default `use`: the twin sema analyzed at the slot
+    (`DefaultJudge.land_*`) through THIR (`thir.constants.lower_default_node`);
+    a `None` at a slot whose C++ type depends on a type parameter, the open
+    slot's None at the use's own slot spelling
+    (`thir.constants.open_none_node`). A `T()` default is spelled per
+    instantiation and a `default_factory` filling a default computed at
+    each call by its class: neither lowers anything. A use at a site with
+    no expression form for it (`DefaultSite.fallible`) is refused with that
+    site's message (`no_expression_form`)."""
+    landing = use.landing
+    if landing.constructs or landing.factory_class is not None:
+        return LoweredDefault(None)
+    # Imported here: `thir.constants` reaches this module back through the
+    # THIR lowering.
+    from ..thir.constants import (final_global_scope, lower_default_node,
+                                  open_none_node)
+    if open_none(use.expr, use.ptype):
+        return LoweredDefault(open_none_node(
+            use.ptype, storage=use.storage, loc=use.expr.loc))
+    analyzer = ctx.analyzer
+    scope = final_global_scope(analyzer, ctx.final_globals)
+    value = lower_default_node(
+        landing, analyzer, const_scope=scope,
+        name_cpp={n: module_variable_cpp(analyzer.registry,
+                                         analyzer.ctx.cpp_module_name, n)[0]
+                  for n in scope},
+        render_type=render_type, qualify=qualified_cpp_name,
+        fallible=use.site.fallible)
+    if value is None:
+        raise no_expression_form(use)
+    return LoweredDefault(value)
+
+
+def no_expression_form(use: DefaultUse) -> CodeGenError:
+    """The refusal of a default whose lowering has no expression form (it
+    needs a statement) at a site that prints one expression with no
+    statement around it."""
+    expr = use.expr
+    if use.site is DefaultSite.DELEGATE:
+        pname = use.owner.params[use.key][0]
+        return CodeGenError(
+            f"Default parameter value of '{pname}' is not supported "
+            f"yet in this form at a constructor whose every "
+            f"parameter has a default: it needs a statement, which "
+            f"the constructor taking no argument cannot hold", expr.loc)
+    assert use.site is DefaultSite.GLUE, use.site
+    # The glue binds the default to its local where no call is to fill it.
+    judged = judged_of(expr)
+    written = (f" '{judged.spelled}'"
+               if judged is not None and judged.spelled else "")
+    return CodeGenError(
+        f"Default parameter value{written} of an exposed (@export) "
+        f"function or method is not supported yet in this form; "
+        f"compute it in the body", expr.loc)
+
+
+def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
+                   role: SlotKind, owner: object, key: object, *,
+                   site: DefaultSite, slot_cpp: 'str | None' = None,
+                   render_type: 'Callable[[TpyType], str]') -> str:
+    """The C++ of written default `expr` at a slot of type `ptype` printed
+    at `site`: the twin sema analyzed at that slot, stored with it -- `role`
+    with `owner` and `key` name it (`DefaultLandings`) -- lowered ahead of
+    printing (`lower_default_use`). `slot_cpp` is the C++ type the printer
+    wrote for the slot, which an open `None` is the None of. A `T()`
+    default is spelled per instantiation, a `default_factory` filling a
+    default computed at each call by its class (`render_type`)."""
+    landing = _printed_landing(ctx, expr, ptype, role, owner, key)
+    lowered = ctx.lowered.default(landing, site)
+    if lowered is None:
+        raise CodeGenError(
+            f"internal error: a default at '{ptype}' printed with no "
+            f"lowered value", expr.loc)
     if landing.constructs:
         assert isinstance(expr, TpyTypeParamConstruct), expr
         # Only a constructor declares one (`default_emittable_at`); the
         # instantiation's parameter form decides: a mutable reference is
         # lent the temporary, any other form takes it as it is.
         return f"::tpy::param_pass<{expr.param_name}>({expr.param_name}{{}})"
-    # Imported here: `thir.constants` reaches this module back through the
-    # THIR lowering.
-    from ..thir.constants import (final_global_scope, lower_default,
-                                  open_none_default)
-    judged = judged_of(expr)
-    if (contains_type_param(ptype) and judged is not None
-            and judged.has_value and judged.value is None):
-        none = open_none_default(ptype, slot_cpp, storage=storage,
-                                 loc=expr.loc)
-        return none if none is not None else none_default_cpp_spelling(ptype)
     if landing.factory_class is not None:
         # The class's zero-argument constructor computes those defaults
         # (`delegating_default_ctor`), out of line, after
         # every declaration they may call.
         return f"{render_type(landing.factory_class)}()"
-    scope = final_global_scope(analyzer, ctx.final_globals)
-    return lower_default(
-        landing, analyzer, const_scope=scope,
-        name_cpp={n: module_variable_cpp(analyzer.registry,
-                                         analyzer.ctx.cpp_module_name, n)[0]
-                  for n in scope},
-        render_type=render_type, qualify=qualified_cpp_name,
-        fallible=fallible)
+    from ..thir.constants import emit_constant
+    if lowered.value is None:
+        return none_default_cpp_spelling(ptype)
+    return emit_constant(lowered.value, slot_cpp)
 
 
 class FunctionGenerator:
@@ -227,17 +385,16 @@ class FunctionGenerator:
     def param_default_cpp(self, default: TpyExpr, ptype: TpyType,
                           func: 'TpyFunction | None', index: int, *,
                           slot_cpp: str,
-                          fallible: bool = False) -> str | None:
-        """The C++ default of parameter `index` of declaration `func`
-        (`default_to_cpp`, the slot keyed by the declaration's body), which
-        the declaration spells `slot_cpp`; `fallible`: None where its
-        lowering has no expression form."""
+                          site: DefaultSite = DefaultSite.DECL) -> str:
+        """The C++ default of parameter `index` of declaration `func` printed
+        at `site` (`default_to_cpp`, the slot keyed by the declaration's
+        body), whose declaration wrote it `slot_cpp`."""
         if func is None:
             raise CodeGenError("internal error: a parameter default rendered "
                                "with no declaration", default.loc)
         return default_to_cpp(self.ctx, default, ptype, SlotKind.PARAM, func,
-                              index, render_type=self.types.type_to_cpp,
-                              slot_cpp=slot_cpp, fallible=fallible)
+                              index, site=site, slot_cpp=slot_cpp,
+                              render_type=self.types.type_to_cpp)
 
     def first_kept_default(self, defaults: list,
                            params: list[tuple[str, TpyType]], member: bool,
@@ -420,7 +577,7 @@ class FunctionGenerator:
         """
         parts = []
         fn_idx = 0
-        member = is_member or bool(func and func.is_method)
+        member = declared_as_member(func, is_member)
         for i, (pname, ptype) in enumerate(params):
             cpp_pname = escape_cpp_name(pname)
             # Fn params become forwarding-ref template params
@@ -530,7 +687,7 @@ class FunctionGenerator:
         """
         result = []
         fn_idx = 0
-        member = is_member or bool(func and func.is_method)
+        member = declared_as_member(func, is_member)
         for i, (pname, ptype) in enumerate(params):
             cpp_pname = escape_cpp_name(pname)
             decl_name = cpp_pname
@@ -1460,28 +1617,16 @@ class FunctionGenerator:
             out.write(f"extern {_pointer_slot_cpp(var_type, cpp_type)} {stmt.name};\n")
 
     def _gen_final_init_expr(self, stmt: TpyVarDecl, var_type: TpyType) -> str:
-        """Render a Final global's initializer through THIR. The name itself
-        is excluded from its own scope: sema rejects a self- or
-        forward-reference, so admitting it would seed a binding no initializer
-        can legally read."""
+        """Print a Final global's initializer, lowered with the module."""
         # `thir.constants` imports `thir.emit`, so an eager import here would
-        # be a codegen_cpp <-> thir cycle; `thir.reject` only rides along.
-        from ..thir.constants import final_global_scope, lower_constant
-        from ..thir.reject import begin_attempt, commit_attempt, reject_attempt
-        scope = final_global_scope(
-            self.ctx.analyzer,
-            (n for n in self.ctx.final_globals if n != stmt.name))
-        begin_attempt()
-        init = lower_constant(
-            stmt.init, var_type, self.ctx.analyzer, const_scope=scope,
-            render_type=self.types.type_to_cpp,
-            render_resolve=self.types.resolve_type)
+        # be a codegen_cpp <-> thir cycle.
+        from ..thir.constants import emit_constant
+        init = self.ctx.lowered.final_inits.get(stmt)
         if init is None:
-            reject_attempt("final_global",
-                           where=f"in the initializer of '{stmt.name}'",
-                           loc=stmt.loc)
-        commit_attempt()
-        return init
+            raise CodeGenError(
+                f"internal error: no lowered initializer for '{stmt.name}'",
+                stmt.loc)
+        return emit_constant(init)
 
     def _final_is_constexpr(self, stmt: TpyVarDecl) -> bool:
         """Sema's verdict (`runtime_finals`): a Final global is `inline

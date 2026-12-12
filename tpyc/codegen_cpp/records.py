@@ -5,6 +5,7 @@ Generates C++ structs from TurboPython records.
 """
 
 from __future__ import annotations
+import contextlib
 import heapq
 import io
 from dataclasses import dataclass
@@ -41,7 +42,7 @@ from .context import (
     INDENT, CodeGenError, escape_cpp_name, enum_member_cpp, forward_param,
     module_variable_cpp)
 from ..parse import TpyNoneLiteral
-from .functions import (NULL_PROTOCOL_ARG_CPP, default_to_cpp,
+from .functions import (NULL_PROTOCOL_ARG_CPP, DefaultSite, default_to_cpp,
                         empty_variadic_arg_cpp)
 from ..compilation_context import require_current_compiler
 from .protocols import (
@@ -49,7 +50,6 @@ from .protocols import (
     record_emission,
 )
 from ..emitted_members import EmittedMember, MemberKind, MemberSignature
-from ..resumable_shape import ResumableShape
 from ..thir.frame import param_type_cpp
 from ..type_def_registry import (
     ParamPassing, is_span_iter,
@@ -64,6 +64,22 @@ if TYPE_CHECKING:
     from .functions import FunctionGenerator, MethodEmitMode
     from .gen_async import AsyncCoroCodegen
     from .protocols import ProtocolGenerator
+
+
+@dataclass(frozen=True)
+class DelegatedArg:
+    """One argument of a delegating zero-argument constructor
+    (`RecordGenerator.delegating_ctor_slots`) for parameter `index` of type
+    `ptype`: a protocol parameter's null (`null_protocol`), a variadic
+    pack's empty value (`default` None; `mut_ref_pack` when it binds a
+    mutable reference), else written default `default` at a parameter
+    declared const (`const`) or not."""
+    index: int
+    ptype: TpyType
+    default: object | None
+    null_protocol: bool = False
+    mut_ref_pack: bool = False
+    const: bool = False
 
 
 @dataclass
@@ -414,21 +430,30 @@ class RecordGenerator:
         record_info = self.ctx.analyzer.registry.get_record(name)
         return record_info is not None and record_info.is_native
 
-    def _record_shadows_local_type(self, record: TpyRecord) -> bool:
-        """True if a member shadows a same-named local type in C++ record scope,
-        so type references inside must render fully-qualified. Reads the fact
-        sema computed once (`RecordInfo.shadows_local_type`) over the full C++
-        member set (own + MRO-inherited methods/fields/properties/class-constants)
-        -- codegen does not re-derive it."""
-        ri = self.ctx.analyzer.registry.get_record(record.name)
-        return ri is not None and ri.shadows_local_type
+    def record_shadows(self, record: 'TpyRecord | NominalType | None') -> bool:
+        """Whether a member of `record` (a declaration, or a method's
+        receiver type) shadows a same-named local type in its C++ record
+        scope, so its declaration and method definitions qualify local type
+        references. Reads the fact sema computed once
+        (`RecordInfo.shadows_local_type`) over the full C++ member set; a
+        native record prints nothing of its own."""
+        registry = self.ctx.analyzer.registry
+        ri = (registry.get_record_for_type(record)
+              if isinstance(record, NominalType)
+              else registry.get_record(record.name) if record is not None
+              else None)
+        return ri is not None and ri.shadows_local_type and not ri.is_native
+
+    def record_shadow_context(self, record: 'TpyRecord | NominalType | None'
+                              ) -> 'contextlib.AbstractContextManager':
+        """The shadow context `record`'s declaration and method definitions
+        print in (`record_shadows`)."""
+        return (qualify_shadowed_nominals() if self.record_shadows(record)
+                else contextlib.nullcontext())
 
     def gen_record_decl(self, out: TextIO, record: TpyRecord) -> None:
         """Generate a struct declaration for a record."""
-        if not self._is_native(record) and self._record_shadows_local_type(record):
-            with qualify_shadowed_nominals():
-                self._gen_record_decl(out, record)
-        else:
+        with self.record_shadow_context(record):
             self._gen_record_decl(out, record)
 
     def _gen_record_decl(self, out: TextIO, record: TpyRecord) -> None:
@@ -498,8 +523,8 @@ class RecordGenerator:
             elif fld.default_expr is not None:
                 rendered = default_to_cpp(
                     self.ctx, fld.default_expr, fld.type, SlotKind.FIELD,
-                    info, fld.name, render_type=self.types.type_to_cpp,
-                    storage=True)
+                    info, fld.name, site=DefaultSite.FIELD,
+                    render_type=self.types.type_to_cpp)
                 # The storage twin's member-init value direct-initializes
                 # the member; a generic field's value is converted by each
                 # instantiation.
@@ -517,18 +542,11 @@ class RecordGenerator:
         # Use the expression generator so tuples / type-coerced literals emit
         # the same way module-level Final constants do.
         if record_info and not record_info.is_native:
-            # Earlier constants of this body are in scope for the later ones
-            # (`DOUBLE: Final[int32] = BASE * 2`), on top of the module's
-            # Final globals -- accumulated in declaration order so a class
-            # constant shadowing a global wins, as it does in C++.
-            const_scope = self._thir_const_scope(record_info)
             for cc_name, cc_fld in record_info.class_constants.items():
                 self.ctx.emit_declaration_echo(out, cc_fld.loc, INDENT)
                 cpp_type = self.types.type_to_cpp(cc_fld.type)
                 if cc_fld.default_expr is not None:
-                    init = self._thir_class_const_init(cc_name, cc_fld,
-                                                       const_scope)
-                    self._thir_add_const(const_scope, cc_name, cc_fld.type)
+                    init = self._thir_class_const_init(cc_fld)
                 else:
                     init = cc_fld.default_value if cc_fld.default_value is not None else "{}"
                 if not record_info.is_final_class_constant(cc_name):
@@ -549,7 +567,6 @@ class RecordGenerator:
 
         plan = self._def_plan(record)
         assert plan is not None
-        self._check_default_ctor(record, plan)
         # Constructor: declared here, defined at namespace scope (the plan's
         # partition) -- an in-struct MIL/body that references a
         # mutually-recursive sibling record would need its complete type
@@ -780,45 +797,17 @@ class RecordGenerator:
             self._gen_record_ostream(out, record, has_str_repr=has_str_repr)
             self._gen_nested_ostream_operators(out, record)
 
-    def _thir_const_scope(self, record_info) -> 'dict | None':
-        """The constant names a class body's initializers may reference, or
-        None when the class declares none. Mutated in declaration order by
-        the caller."""
-        if not record_info.class_constants:
-            return None
-        from ..thir.constants import final_global_scope
-        return final_global_scope(self.ctx.analyzer, self.ctx.final_globals)
-
-    def _thir_add_const(self, const_scope: 'dict | None', name: str,
-                        declared) -> None:
-        """Bring one already-emitted class constant into scope for the
-        constants declared after it."""
-        if const_scope is None:
-            return
-        from ..thir.constants import add_constant_scope_entry
-        add_constant_scope_entry(const_scope, name, declared, self.ctx.analyzer)
-
-    def _thir_class_const_init(self, cc_name: str, cc_fld,
-                               const_scope: 'dict') -> str:
-        """Render a class constant's initializer through THIR."""
+    def _thir_class_const_init(self, cc_fld) -> str:
+        """Print a class constant's initializer, lowered with the module."""
         # `thir.constants` imports `thir.emit`, so an eager import here would
-        # be a codegen_cpp <-> thir cycle; `thir.reject` only rides along.
-        from ..thir.constants import lower_constant
-        from ..thir.reject import begin_attempt, commit_attempt, reject_attempt
-        begin_attempt()
-        init = lower_constant(
-            cc_fld.default_expr, cc_fld.type, self.ctx.analyzer,
-            const_scope=const_scope,
-            render_type=self.types.type_to_cpp,
-            render_resolve=self.types.resolve_type,
-            qualify=lambda module, name: module_variable_cpp(
-                self.ctx.analyzer.registry, module, name)[0])
+        # be a codegen_cpp <-> thir cycle.
+        from ..thir.constants import emit_constant
+        init = self.ctx.lowered.class_constants.get(cc_fld)
         if init is None:
-            reject_attempt("class_const",
-                           where=f"in the initializer of '{cc_name}'",
-                           loc=cc_fld.loc)
-        commit_attempt()
-        return init
+            raise CodeGenError(
+                "internal error: no lowered class constant initializer",
+                cc_fld.loc)
+        return emit_constant(init)
 
     def _gen_nested_ostream_operators(self, out: TextIO, record: TpyRecord) -> None:
         """Emit operator<< for all nested records (must be at namespace scope)."""
@@ -888,14 +877,14 @@ class RecordGenerator:
                 f"constant default, or take '{pname}: {optional} = None' "
                 f"and compute it in the body", default.loc)
 
-    def _check_default_ctor(self, record: TpyRecord,
-                            plan: _RecordDefPlan) -> None:
-        """Refuse, before the struct declares its constructors, a generic
-        class of an import cycle whose delegating zero-argument constructor
-        (`_RecordDefPlan.default_ctor`) computes a default at each call:
-        it cannot define one."""
+    def check_default_ctor(self, record: TpyRecord) -> None:
+        """Refuse, before its delegating zero-argument constructor's
+        arguments are lowered, a generic class of an import cycle whose
+        such constructor (`_RecordDefPlan.default_ctor`) computes a default
+        at each call: it cannot define one."""
         init = record.init_method
-        if (plan.default_ctor is None or init is None
+        plan = self._def_plan(record)
+        if (plan is None or plan.default_ctor is None or init is None
                 or not (record.type_params and self.ctx.cycle_peers)):
             return
         defaults = init.defaults or []
@@ -912,7 +901,8 @@ class RecordGenerator:
             f"class of an import cycle cannot define; give '{pname}' a "
             f"constant default", per_call.loc)
 
-    def _delegating_ctor_args(self, record: TpyRecord) -> list[str]:
+    def delegating_ctor_slots(self, record: TpyRecord
+                              ) -> 'list[DelegatedArg]':
         """The arguments the zero-argument constructor passes the
         `__init__` one (`delegating_default_ctor`), one per parameter in
         order through the last that needs one -- a protocol parameter
@@ -920,10 +910,13 @@ class RecordGenerator:
         the declaration writes (`first_kept_default`): a null pointer at a
         protocol parameter, an empty pack at a `*args` / `**kwargs` one,
         else the parameter's default as its explicit argument renders
-        (`default_to_cpp`); a default that needs a statement has no such
-        form."""
+        (`default_to_cpp`, lowered at `DefaultSite.DELEGATE`). Empty when
+        the class has no such constructor. Its lowering and its printer
+        both read this."""
+        plan = self._def_plan(record)
         init = record.init_method
-        assert init is not None
+        if plan is None or plan.default_ctor is None or init is None:
+            return []
         defaults = init.defaults or []
         start = self.functions.first_kept_default(defaults, init.params,
                                                   True, init)
@@ -934,32 +927,40 @@ class RecordGenerator:
                                   enumerate(init.params)
                                   if pname in protocol_params])
         consts = self.functions.param_consts(init, record.name)
-        args: list[str] = []
+        args: list[DelegatedArg] = []
         for i in range(last + 1):
             pname, ptype = init.params[i]
             default = defaults[i] if i < len(defaults) else None
             if pname in protocol_params:
-                args.append(NULL_PROTOCOL_ARG_CPP)
+                args.append(DelegatedArg(i, ptype, None, null_protocol=True))
                 continue
             if default is None and pname in (init.vararg_name,
                                              init.kwarg_name):
-                args.append(empty_variadic_arg_cpp(
-                    ptype, pname == init.kwarg_name and i not in consts
-                    and ptype.param_passing() is ParamPassing.MUT_REF))
+                args.append(DelegatedArg(
+                    i, ptype, None, mut_ref_pack=(
+                        pname == init.kwarg_name and i not in consts
+                        and ptype.param_passing() is ParamPassing.MUT_REF)))
                 continue
             assert default is not None
-            cpp = self.functions.param_default_cpp(
-                default, ptype, init, i,
-                slot_cpp=param_type_cpp(ptype, const=i in consts),
-                fallible=True)
-            if cpp is None:
-                raise CodeGenError(
-                    f"Default parameter value of '{pname}' is not supported "
-                    f"yet in this form at a constructor whose every "
-                    f"parameter has a default: it needs a statement, which "
-                    f"the constructor taking no argument cannot hold",
-                    default.loc)
-            args.append(cpp)
+            args.append(DelegatedArg(i, ptype, default,
+                                     const=i in consts))
+        return args
+
+    def _delegating_ctor_args(self, record: TpyRecord) -> list[str]:
+        """The C++ of each of `delegating_ctor_slots`."""
+        init = record.init_method
+        args: list[str] = []
+        for arg in self.delegating_ctor_slots(record):
+            if arg.null_protocol:
+                args.append(NULL_PROTOCOL_ARG_CPP)
+            elif arg.default is None:
+                args.append(empty_variadic_arg_cpp(arg.ptype,
+                                                   arg.mut_ref_pack))
+            else:
+                args.append(self.functions.param_default_cpp(
+                    arg.default, arg.ptype, init, arg.index,
+                    slot_cpp=param_type_cpp(arg.ptype, const=arg.const),
+                    site=DefaultSite.DELEGATE))
         return args
 
     def _ctor_cpp_params(self, record: TpyRecord,
@@ -1207,11 +1208,7 @@ class RecordGenerator:
                                 *, mode: MethodEmitMode,
                                 template: bool = False,
                                 deduced: bool = False) -> None:
-        if not self._is_native(record) and self._record_shadows_local_type(record):
-            with qualify_shadowed_nominals():
-                self._gen_record_method_defs(out, record, mode=mode,
-                                             template=template, deduced=deduced)
-        else:
+        with self.record_shadow_context(record):
             self._gen_record_method_defs(out, record, mode=mode,
                                          template=template, deduced=deduced)
 
@@ -1257,14 +1254,9 @@ class RecordGenerator:
         body and the frame struct land in `generator.py`'s post-struct emit
         pass."""
         method = member.func
-        if method.is_generator:
-            # The resumable emitter's templated struct name, so a method on a
-            # generic class spells the return type `__gen_Box_items<T>`.
-            with self.gen_async._resumable_shape(ResumableShape.GENERATOR):
-                struct_name = self.gen_async._struct_name_templated(
-                    method, record.name)
-        else:
-            struct_name = self.gen_async._struct_name_templated(method, record.name)
+        # The resumable emitter's templated struct name, so a method on a
+        # generic class spells the return type `__gen_Box_items<T>`.
+        struct_name = self.gen_async._struct_name_templated(method, record.name)
         params = self.gen_async._emit_method_params_decl(
             method, record.name, emit_defaults=True)
         receiver = member.receiver_suffix
@@ -1282,16 +1274,12 @@ class RecordGenerator:
         """Emit the methods of `record`: with ``want`` None, the in-struct
         pass (a declaration, or the body of a member the plan keeps in the
         struct); else the definitions whose plan entry is ``want``."""
-        plan = self._def_plan(record)
-        assert plan is not None
         dynamic_overrides = self.functions._get_dynamic_override_info(record.name)
-        for method in record.methods:
-            member = plan.members.get(method)
+        for method, member, entry in self.planned_members(record):
             if (want is None and member is not None
                     and member.kind is MemberKind.RESUMABLE):
                 self._gen_resumable_method_decl(out, member, record)
                 continue
-            entry = plan.methods.get(method)
             if entry is None:
                 continue
             mode = self._emit_mode(entry, want)
@@ -1301,6 +1289,20 @@ class RecordGenerator:
                     record_type_param_bounds=(
                         record.type_param_bounds or None),
                     mode=mode)
+
+    def planned_members(self, record: TpyRecord
+                        ) -> 'Iterator[tuple[TpyFunction, EmittedMember | None, MemberDef | None]]':
+        """Each def of `record` its C++ declares, in declaration order, with
+        its member and its placement (`_def_plan`; a resumable member's
+        declaration is the frame factory's)."""
+        plan = self._def_plan(record)
+        assert plan is not None
+        for method in record.methods:
+            member = plan.members.get(method)
+            entry = plan.methods.get(method)
+            if entry is not None or (member is not None
+                                     and member.kind is MemberKind.RESUMABLE):
+                yield method, member, entry
 
     @staticmethod
     def _emit_mode(entry: MemberDef,

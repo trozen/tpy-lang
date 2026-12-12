@@ -8,12 +8,11 @@ Generates C++ code from the analyzed TurboPython AST:
 - Pointer field access (.) -> arrow operator (->)
 """
 
-from .context import CodeGenError, CodeGenOptions, stamp_codegen_error_file
+from .context import CodeGenError, CodeGenOptions
 from .generator import CodeGenerator
 
 __all__ = [
     'CodeGenerator',
     'CodeGenError',
     'CodeGenOptions',
-    'stamp_codegen_error_file',
 ]

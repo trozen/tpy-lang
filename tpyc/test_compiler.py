@@ -699,7 +699,7 @@ class TestThirRouting:
 
 
 class TestCodegenStateIsolation:
-    """Per-module codegen state (`clear_codegen_state`) must not leak across
+    """Per-module codegen state (each module's `RenderEnv`) must not leak across
     module passes. The AST pipeline emits in topological order, so a definer
     never follows its importer -- the leak stays invisible there and only
     surfaces when a module is emitted twice (the THIR overlay's re-emit)."""

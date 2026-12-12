@@ -5,7 +5,6 @@ from typing import Callable, cast
 
 import pytest
 
-from .compilation_context import get_current_compiler
 from .parse import TpyCall, TpyExpr, TpyFunction
 from .parse.nodes import walk_body_stmts, walk_expr_tree
 from .thir.testutil import _compile, _entry, _strict_reject
@@ -33,13 +32,6 @@ STORAGE = AsyncReturnForm.STORAGE
 BORROW = AsyncReturnForm.BORROW
 TRAIT = AsyncReturnForm.TRAIT
 TUPLE = AsyncReturnForm.TUPLE
-
-
-@pytest.fixture(autouse=True)
-def _recursive_alias_render_context(monkeypatch: pytest.MonkeyPatch) -> None:
-    # The shared unit context lacks this compiler-owned render scope.
-    monkeypatch.setattr(get_current_compiler(), "recursive_alias_render_scope", None,
-                        raising=False)
 
 
 # `erased`: a std::function's return is its def twin's return form -- a

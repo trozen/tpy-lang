@@ -18,7 +18,9 @@ Implementation status:
 from __future__ import annotations
 
 import contextlib
+import functools
 import io
+import re
 from dataclasses import dataclass, field
 from enum import IntEnum
 from functools import partial
@@ -36,8 +38,10 @@ from ..parse.nodes import (
 
 
 from ..typesys import (ResultPosition, ResultRepresentation,
-                       classify_result_representation, frame_result_cpp,
-                       pointer_repr_optional, result_decl)
+                       classify_result_representation,
+                       async_payload_cpp, frame_result_cpp,
+                       pointer_repr_optional,
+                       qualify_shadowed_nominals, result_decl)
 from ..typesys import generic_opt_trait_cpp, open_type_param, IntLiteralType, NominalType, OwnType, TpyType, OptionalType, ReadonlyType, TupleType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync, VoidType, is_fn_type, ConcreteFrameType, type_arg_cpp, ArgPos
 from ..value_category import for_source_is_rvalue
 from ..type_def_registry import (is_str_type, is_big_int_type,
@@ -47,11 +51,11 @@ from .context import (INDENT, escape_cpp_name, CodeGenError, FinallyContext)
 from .forms import binds_handed_over_step
 from .protocols import protocol_param_template_name, fn_param_template_name
 from ..emitted_members import frame_struct_is_template
-from .functions import default_emittable
+from .functions import DefaultSite, declared_as_member, default_emittable
 from ..resumable_shape import ResumableShape
 from ..thir.frame import (
-    AsyncWithKind, AwaitKind, AwaitMode, FrameCaptureKind, FrameLocalKind,
-    FrameLocalLayout, FrameLoopOwner, GeneratorForInfo,
+    AsyncWithKind, AwaitKind, AwaitMode, FinallySlot, FrameCaptureKind,
+    FrameLocalKind, FrameLocalLayout, FrameLoopOwner, GeneratorForInfo,
     THIRAsyncWithSetup, THIRAwaitSuspension, THIRBranch,
     THIRExceptRegion, THIRFall, THIRFinallyExit, THIRFinallyRegion,
     THIRForAdvance, THIRForIterSetup, THIRFrameRaise, THIRFrameReturn,
@@ -107,7 +111,7 @@ if TYPE_CHECKING:
     from .functions import FunctionGenerator
     from ..thir.frame import THIRLeafSlot
     from ..parse.nodes import TpyMatchCase
-    from ..thir.nodes import THIRResumableReturn
+    from ..thir.nodes import THIRResumableLeaves, THIRResumableReturn
 
     # Saved (narrowed_vars, protocol_narrowings, literal_facts) snapshots that
     # _restore_resume_narrowings reverts after a narrowed scope is emitted.
@@ -248,6 +252,16 @@ class _LoopForm:
     condition: 'str | None' = None
 
 
+# A Python identifier (`Café` included), as a TPy name is spelled in C++.
+_CPP_NAME = re.compile(r"(::)?\s*([^\W\d]\w*)")
+
+
+def _unqualified_names(cpp: str) -> 'set[str]':
+    """The names a C++ type spelling looks up unqualified: each identifier
+    not after a `::` (`std` and `Tree` in `std::vector<Tree>`)."""
+    return {m.group(2) for m in _CPP_NAME.finditer(cpp) if not m.group(1)}
+
+
 def _state_jump(indent: str, label: str) -> str:
     """A re-dispatch to the case `label`."""
     return f"{indent}__state = {label};\n{indent}continue;\n"
@@ -316,28 +330,16 @@ class AsyncCoroCodegen:
         # delegated source through it. Filled per module before any emit.
         self.same_module_generators: dict[
             tuple[str, str | None], TpyFunction] = {}
-        # Resumable-shape discriminator read by the `_resumable_*` policy
-        # seams. ASYNC (await -> __poll__ -> Poll<T>) is the default; the
-        # GENERATOR shape (yield -> __next__ -> expected<T, StopIteration>)
-        # is selected transiently via `_resumable_shape`.
-        self._shape: ResumableShape = ResumableShape.ASYNC
         # Set while a body is emitted as one plain loop (`_emit_single_loop`);
         # the state-transition sites read it.
         self._loop_form: '_LoopForm | None' = None
 
-    @contextlib.contextmanager
-    def _resumable_shape(self, shape: 'ResumableShape'):
-        """Temporarily select the resumable shape (async / generator) the
-        policy seams emit for, restoring the prior shape on exit."""
-        prev = self._shape
-        self._shape = shape
-        try:
-            yield
-        finally:
-            self._shape = prev
-
-    def _is_generator_shape(self) -> bool:
-        return self._shape is ResumableShape.GENERATOR
+    def _is_generator_shape(self, func: 'TpyFunction | None' = None) -> bool:
+        """Whether the frame being printed -- `func`'s, else the one whose
+        body the installed leaf emitter prints -- is a generator."""
+        frame = (self.resumable_frame(func) if func is not None
+                 else self._leaf.published.frame)
+        return frame.shape is ResumableShape.GENERATOR
 
     def gen_struct_name(self, func: TpyFunction,
                         record_name: str | None = None) -> str:
@@ -353,7 +355,7 @@ class AsyncCoroCodegen:
         callee it resolved."""
         return frame_struct_name(
             frame_name_of(self.ctx.analyzer, func, record_name),
-            record_name, self._shape)
+            record_name, self.resumable_frame(func).shape)
 
     def factory_name(self, func: TpyFunction) -> str:
         """The C++ name free function `func`'s factory is declared and
@@ -509,15 +511,10 @@ class AsyncCoroCodegen:
             ))
         return out
 
-    def _protocol_template_parts(self, func: TpyFunction) -> list[str]:
-        """Return template-header parts for any static-protocol-typed
-        params on `func`. Each part has the form `<Concept> T_<pname>`
-        (or `<Concept><type_args> T_<pname>` when the protocol is
-        generic). Mirrors `gen_combined_template_header` in protocols.py
-        for the single-required-protocol case; multi-protocol / nullable
-        shapes are deferred until a concrete need surfaces.
-        """
-        parts: list[str] = []
+    def check_protocol_params(self, func: TpyFunction) -> None:
+        """A frame's structural-protocol params must each be one required
+        protocol (its template header deduces one `T_<pname>` per param);
+        checked when the frame is lowered, so its printer never refuses."""
         for pname, ptype in func.params:
             infos = self.functions.protocols.get_all_protocol_params(
                 [(pname, ptype)])
@@ -531,6 +528,21 @@ class AsyncCoroCodegen:
                     "async-def coro codegen (only single required "
                     "protocols like `Own[Awaitable[T]]`)",
                     loc=func.loc)
+
+    def _protocol_template_parts(self, func: TpyFunction) -> list[str]:
+        """Return template-header parts for any static-protocol-typed
+        params on `func`. Each part has the form `<Concept> T_<pname>`
+        (or `<Concept><type_args> T_<pname>` when the protocol is
+        generic). Mirrors `gen_combined_template_header` in protocols.py
+        for the single-required-protocol case (`check_protocol_params`).
+        """
+        parts: list[str] = []
+        for pname, ptype in func.params:
+            infos = self.functions.protocols.get_all_protocol_params(
+                [(pname, ptype)])
+            if not infos:
+                continue
+            info = infos[0]
             proto = info.protocols[0]
             concept_name = self.functions.protocols.get_concept_name(proto)
             targ_name = protocol_param_template_name(pname)
@@ -651,7 +663,7 @@ class AsyncCoroCodegen:
         return f"{bare}<{', '.join(all_args)}>"
 
     def _default_suffix(self, func: TpyFunction, param_index: int,
-                        cp: '_CoroParam') -> str:
+                        cp: '_CoroParam', site: DefaultSite) -> str:
         """`" = <cpp>"` for a param whose default C++ can express, else `""`.
 
         The one place the resumable emitter spells a default, so the factory
@@ -664,12 +676,13 @@ class AsyncCoroCodegen:
         defaults = func.defaults or []
         ptype = func.params[param_index][1]
         if not default_emittable(defaults, param_index, len(func.params),
-                                 ptype, func.params, func.is_method, func,
+                                 ptype, func.params, declared_as_member(func),
+                                 func,
                                  self.ctx.analyzer.ctx.module_name):
             return ""
         rendered = self.functions.param_default_cpp(
             defaults[param_index], ptype, func, param_index,
-            slot_cpp=cp.ctor_param_type)
+            slot_cpp=cp.ctor_param_type, site=site)
         return f" = {rendered}"
 
     def _emit_params_decl(self, func: TpyFunction, *,
@@ -681,7 +694,7 @@ class AsyncCoroCodegen:
         for i, cp in enumerate(self._classify_params(func, None)):
             decl = cp.factory_param_decl()
             if emit_defaults:
-                decl += self._default_suffix(func, i, cp)
+                decl += self._default_suffix(func, i, cp, DefaultSite.DECL)
             parts.append(decl)
         return ", ".join(parts)
 
@@ -702,7 +715,7 @@ class AsyncCoroCodegen:
                                if p.cpp_name != "__self"):
             decl = cp.factory_param_decl()
             if emit_defaults:
-                decl += self._default_suffix(method, i, cp)
+                decl += self._default_suffix(method, i, cp, DefaultSite.DECL)
             parts.append(decl)
         return ", ".join(parts)
 
@@ -843,7 +856,6 @@ class AsyncCoroCodegen:
         if printed.frame_fields is not None:
             return printed.frame_fields
         locals_ = state.locals
-        self._refuse_unbacked_locals(func)
         aliases = self._for_source_aliases(func, record_name, cfg)
         # The aliases each loop var's field is spelled off -- every loop
         # that binds the name, since a shared field joins their payloads.
@@ -925,6 +937,8 @@ class AsyncCoroCodegen:
                 spelled_from=self._loop_field_aliases(owner),
                 drop_runs_user_code=drops))
 
+        spell = self._frame_holder_speller(cfg)
+
         # Per-write-site materialization slots for rvalue writes into
         # pointer-form frame locals (the frame builder's pointer-slot prescan). Each
         # follows the local it backs, so the frame destroys it in that
@@ -938,7 +952,8 @@ class AsyncCoroCodegen:
             drops = (target_t is None
                      or unwrap_ref_type(target_t).drop_runs_user_code())
             slot_field = FrameField(
-                name=slot.name, decl=f"{INDENT}{slot.cpp_type} {slot.name};\n",
+                name=slot.name,
+                decl=f"{INDENT}std::optional<{spell(slot.type)}> {slot.name};\n",
                 borrows=frozenset(read_names(slot.value)),
                 drop_runs_user_code=drops)
             if any(f.name == slot.local for f in local_fields):
@@ -954,7 +969,7 @@ class AsyncCoroCodegen:
         # manager (so __enter__/__exit__ act on the original, not a copy).
         with_items = self._with_field_items(func)
         for holder in state.with_fields:
-            fname, ftype = holder.name, holder.cpp_type
+            fname, ftype = holder.name, spell(holder.type)
             item = with_items.get(fname)
             reads = (frozenset(read_names(item.context_expr))
                      if item is not None else frozenset())
@@ -976,17 +991,20 @@ class AsyncCoroCodegen:
         # await bodies. std::exception_ptr default-constructs
         # to null; the catch arm sets it via std::current_exception().
         # bool pending-return flags need explicit init: NSDMI
-        # = false. Value slots take the placeholder initializer the
-        # prescan recorded with them.
-        is_gen = self._is_generator_shape()
+        # = false. A pending return's value slot is declared before its
+        # value.
         for holder in state.try_finally_fields:
-            fname, ftype, finit = holder.name, holder.cpp_type, holder.init
-            # Generators always return StopIteration; no pending-return value
-            # slot is needed. The field may be allocated by the prescan when
-            # the trial build ran under the async shape -- skip it here.
-            if is_gen and fname.startswith("__finally_ret_"):
-                continue
-            init = " = false" if ftype == "bool" else finit
+            fname, slot = holder.name, holder.finally_slot
+            if slot is FinallySlot.EXCEPTION:
+                ftype, init = "std::exception_ptr", ""
+            elif slot is FinallySlot.PENDING:
+                ftype, init = "bool", " = false"
+            else:
+                payload = holder.type
+                ftype = spell(payload, lambda: async_payload_cpp(
+                    payload, self.types.type_to_cpp))
+                init = emit_prims.placeholder_init(
+                    unwrap_ref_type(payload), ftype)
             loop_machinery.append(FrameField(
                 name=fname, decl=f"{INDENT}{ftype} {fname}{init};\n"))
 
@@ -1003,18 +1021,41 @@ class AsyncCoroCodegen:
         printed.frame_fields = order_frame_fields(fields_)
         return printed.frame_fields
 
-    def embedding_edges(self, func: TpyFunction, record_name: str | None,
-                        cfg: 'THIRResumableFrame'
-                        ) -> 'tuple[tuple[str, str | None], ...]':
-        """The frame structs `func`'s frame embeds by value, as its body
-        publishes them (`THIRResumableLeaves.embedding_edges`): its holders'
-        are known once the body's leaves are lowered, which this does ahead
-        of the struct order."""
-        self._refuse_unbacked_locals(func)
-        rb = self._thir_resumable_attempt(func, record_name, cfg)
-        if rb is None:
-            return cfg.embedding_edges
-        return rb.embedding_edges
+    # Members every frame struct declares besides its parameters, locals
+    # and holders (`emit_struct`, `_emit_resumable_extra_state_fields`).
+    _GENERATED_FRAME_MEMBERS = frozenset(
+        {"__state", "__self", "__cancel_pending", "__finally_stop"})
+
+    def _frame_holder_speller(self, cfg: 'THIRResumableFrame'
+                              ) -> 'Callable[..., str]':
+        """How each holder of the frame that THIR gives a type (a `with`
+        manager, a pointer slot, a pending return) spells it: `render()`,
+        the type resolver's spelling by default (`auto` when undecided),
+        spelled again under `qualify_shadowed_nominals` where its bare
+        spelling looks up a name that a member of the frame has -- inside
+        the struct the member's name wins. The frame's member names are
+        decided once, here."""
+        field_names = frozenset(
+            {escape_cpp_name(n) for n in (
+                *(p.name for p in cfg.params),
+                *(loc.name for loc in cfg.locals))}
+            | {h.name for table in (cfg.for_fields, cfg.with_fields,
+                                    cfg.ptr_slot_fields,
+                                    cfg.try_finally_fields)
+               for h in table}
+            | self._GENERATED_FRAME_MEMBERS)
+
+        def spell(t: 'TpyType | None',
+                  render: 'Callable[[], str] | None' = None) -> str:
+            if t is None:
+                return "auto"
+            spelled = render or (lambda: self.types.type_to_cpp(t))
+            bare = spelled()
+            if field_names.isdisjoint(_unqualified_names(bare)):
+                return bare
+            with qualify_shadowed_nominals(aliases=True):
+                return spelled()
+        return spell
 
     def _head_arg_fields(self, func: TpyFunction, record_name: str | None,
                          cfg: 'THIRResumableFrame') -> 'list[FrameField]':
@@ -1278,7 +1319,7 @@ class AsyncCoroCodegen:
         # on a move once the frame was entered.
         dtor_cases = self._dtor_cleanup_cases(cfg)
         out.write(f"{INDENT}::tpy::frame_state __state;\n")
-        self._emit_resumable_extra_state_fields(out)
+        self._emit_resumable_extra_state_fields(out, func)
 
         # Captured param fields
         for p in ctor_params:
@@ -1289,7 +1330,7 @@ class AsyncCoroCodegen:
         # -- in one borrow-graph order (see `frame_fields`).
         for ff in self._frame_fields(func, record_name, cfg):
             out.write(ff.decl)
-        is_gen = self._is_generator_shape()
+        is_gen = self._is_generator_shape(func)
 
         # Generators with helper-based finallies that contain a `return` need a
         # stop flag: the helper sets it so `__next__()` emits StopIteration
@@ -1321,9 +1362,10 @@ class AsyncCoroCodegen:
         ctor_param_list = ", ".join(
             p.ctor_param_decl()
             + ("" if i < self_offset
-               else self._default_suffix(func, i - self_offset, p))
+               else self._default_suffix(func, i - self_offset, p,
+                                         DefaultSite.FRAME))
             for i, p in enumerate(ctor_params))
-        init_parts = ["__state(S_INITIAL)", *self._resumable_extra_ctor_inits()]
+        init_parts = ["__state(S_INITIAL)", *self._resumable_extra_ctor_inits(func)]
         init_parts.extend(p.ctor_init() for p in ctor_params)
         seeded = self._constructor_loop_seed(func)
         ctor_seed = seeded[1] if seeded is not None else None
@@ -1345,7 +1387,7 @@ class AsyncCoroCodegen:
                 ["std::in_place_t", f"F_{make}&& {make}_"]
                 + [p.ctor_param_decl() for p in rest])
             in_place_inits = [
-                "__state(S_INITIAL)", *self._resumable_extra_ctor_inits(),
+                "__state(S_INITIAL)", *self._resumable_extra_ctor_inits(func),
                 f"{src.cpp_name}(std::forward<F_{make}>({make}_)())",
                 *(p.ctor_init() for p in rest)]
             out.write(f"{INDENT}template <typename F_{make}>\n")
@@ -1357,11 +1399,12 @@ class AsyncCoroCodegen:
             # actions the destructor runs (no per-action fact exists).
             self._emit_frame_dtor(
                 out, struct_name, dtor_cases,
-                emit_prims.defer_signals_cpp(frame_function_info(self.ctx.analyzer, func, record_name)))
+                emit_prims.defer_signals_cpp(frame_function_info(self.ctx.analyzer, func, record_name)),
+                func)
 
         # Body-method forward declaration + per-shape extra methods.
         out.write(f"{INDENT}{self._resumable_body_method_fwd_decl(func)};\n")
-        self._emit_resumable_extra_methods(out, struct_name)
+        self._emit_resumable_extra_methods(out, struct_name, func)
 
         # Finally-helper forward declarations: one per TryRegion with a
         # finally body.
@@ -1380,7 +1423,7 @@ class AsyncCoroCodegen:
 
         repr_label = (f"{record_name}.{func.name}" if record_name
                       else func.name)
-        repr_kind = "generator" if self._is_generator_shape() else "coroutine"
+        repr_kind = "generator" if self._is_generator_shape(func) else "coroutine"
         param_struct_name = self._struct_name_templated(func, record_name)
         # An in-class friend of an anonymous-namespace struct has internal
         # linkage, and clang's -Wunused-function (-Werror) fires when no
@@ -1638,7 +1681,7 @@ class AsyncCoroCodegen:
                         out, func, record_name=record_name)
                     out.write(f"void {struct_name}::{helper_name}() {{\n")
                     self.ctx.indent_level = 1
-                    with self._generator_finally_helper_scope():
+                    with self._generator_finally_helper_scope(func):
                         for slot in helper_slots:
                             leaf.emit_leaf_stmt(
                                 out, slot, self.ctx.indent_level)
@@ -1665,7 +1708,7 @@ class AsyncCoroCodegen:
     # Resumable-shape policy seam. These methods isolate the decisions
     # that differ between the async (`await` -> `__poll__`) shape and the
     # generator (`yield` -> `__next__`) shape, so one state-machine emitter
-    # serves both. Each seam branches on `self._shape`; async never enters
+    # serves both. Each seam branches on the printed frame's `shape`; async never enters
     # the generator branch.
     # =====================================================================
 
@@ -1683,7 +1726,7 @@ class AsyncCoroCodegen:
                              record_name: str | None = None) -> str:
         # The struct name must be templated here: a base-specifier predates the
         # injected-class-name, so a generic frame needs its explicit `<...>`.
-        if not self._is_generator_shape():
+        if not self._is_generator_shape(func):
             return ""
         struct_templated = self._struct_name_templated(func, record_name)
         return (f" : public ::tpy::next_iter_mixin"
@@ -1699,7 +1742,7 @@ class AsyncCoroCodegen:
         storage-form sources into the borrow-form slot when
         `ctx.current_yield_type` is set (done by
         `_resumable_return_lowering`)."""
-        if self._is_generator_shape():
+        if self._is_generator_shape(func):
             return f"std::expected<{self._generator_slot_cpp(func)}, ::tpy::StopIteration>"
         return self._poll_ret_cpp(func)
 
@@ -1709,18 +1752,19 @@ class AsyncCoroCodegen:
         qualified name + params. Async: `Poll<T> <struct>::__poll__(Waker
         waker)`. Generator: `expected<T, StopIteration> <struct>::__next__()`
         (no waker)."""
-        if self._is_generator_shape():
+        if self._is_generator_shape(func):
             return (f"{self._resumable_ret_type_cpp(func)} "
                     f"{struct_name}::__next__()")
         return (f"{self._poll_ret_cpp(func)} {struct_name}::__poll__("
                 f"::tpystd::coro::Waker waker)")
 
     def _emit_resumable_body_prelude(self, out: "TextIO",
-                                     has_suspensions: bool) -> None:
+                                     has_suspensions: bool,
+                                     func: TpyFunction) -> None:
         """Per-shape body prelude. Async silences the unused `waker`
         param when the frame has no suspensions; the generator shape has
         no waker param, so it emits nothing."""
-        if self._is_generator_shape():
+        if self._is_generator_shape(func):
             return
         if not has_suspensions:
             out.write(f"{INDENT}(void)waker;\n")
@@ -1744,7 +1788,7 @@ class AsyncCoroCodegen:
         `__state = S_DONE; return Poll::ready(v)`. The generator shape
         lowers a bare `return` to the StopIteration/done path and rejects
         return-with-value."""
-        if self._is_generator_shape():
+        if self._is_generator_shape(func):
             old_in_gen = self.ctx.in_generator_resumable_body
             old_done = self.ctx.generator_resumable_done_state
             old_yt = self.ctx.current_yield_type
@@ -1773,13 +1817,13 @@ class AsyncCoroCodegen:
             self.ctx.async_coro_done_state = old_async_done_label
 
     @contextlib.contextmanager
-    def _generator_finally_helper_scope(self):
+    def _generator_finally_helper_scope(self, func: TpyFunction):
         """While emitting a `__finally_<n>()` helper body of a generator,
         `ctx.in_generator_finally_helper` makes `return` lower to
         `this->__finally_stop = true; return;` (void) instead of `goto __done`.
         No-op for the async shape (helpers there return Poll)."""
         old_in_helper = self.ctx.in_generator_finally_helper
-        if self._is_generator_shape():
+        if self._is_generator_shape(func):
             self.ctx.in_generator_finally_helper = True
         try:
             yield
@@ -1798,19 +1842,20 @@ class AsyncCoroCodegen:
         finally:
             self.ctx.generator_has_finally_stop = old_has_finally_stop
 
-    def _emit_resumable_extra_state_fields(self, out: "TextIO") -> None:
+    def _emit_resumable_extra_state_fields(self, out: "TextIO",
+                                           func: TpyFunction) -> None:
         """Per-shape state fields beyond the shared `::tpy::frame_state __state`.
         Async adds the cancellation flag; the generator shape adds
         nothing."""
-        if self._is_generator_shape():
+        if self._is_generator_shape(func):
             return
         out.write(f"{INDENT}bool __cancel_pending;\n")
 
-    def _resumable_extra_ctor_inits(self) -> list[str]:
+    def _resumable_extra_ctor_inits(self, func: TpyFunction) -> list[str]:
         """Per-shape ctor member-init entries beyond `__state(S_INITIAL)`.
         Async initializes the cancel flag; the generator shape adds none.
         """
-        if self._is_generator_shape():
+        if self._is_generator_shape(func):
             return []
         return ["__cancel_pending(false)"]
 
@@ -1865,7 +1910,7 @@ class AsyncCoroCodegen:
         __aenter__/__aexit__ coro struct, computed at prescan time). The
         generator shape stores nothing at a `yield`, so it has none.
         """
-        if self._is_generator_shape():
+        if self._is_generator_shape(func):
             return []
         fields: 'list[tuple[str, str, frozenset[str], bool]]' = []
         state = self._frame_of(func)
@@ -1913,17 +1958,18 @@ class AsyncCoroCodegen:
         """In-struct forward declaration of the body method (unqualified).
         Async: `Poll<T> __poll__(Waker waker)`. Generator:
         `expected<T, StopIteration> __next__()`."""
-        if self._is_generator_shape():
+        if self._is_generator_shape(func):
             return f"{self._resumable_ret_type_cpp(func)} __next__()"
         return (f"{self._poll_ret_cpp(func)} "
                 f"__poll__(::tpystd::coro::Waker waker)")
 
     def _emit_resumable_extra_methods(self, out: "TextIO",
-                                      struct_name: str) -> None:
+                                      struct_name: str,
+                                      func: TpyFunction) -> None:
         """Per-shape inline methods on the frame struct. Async emits
         `cancel()`; the generator emits `__iter__()` (returns `*this`, so
         the frame is its own iterator)."""
-        if self._is_generator_shape():
+        if self._is_generator_shape(func):
             out.write(f"{INDENT}{struct_name}& __iter__() "
                       f"{{ return *this; }}\n")
             return
@@ -1951,13 +1997,13 @@ class AsyncCoroCodegen:
         self.ctx.emit_definition_echo(out, func.loc, markers=self._resume_markers(cfg))
         self._emit_template_header(out, func, record_name=record_name)
         body = _CodeLineCounter()
-        self._emit_resumable_body_prelude(body, has_yields)
+        self._emit_resumable_body_prelude(body, has_yields, func)
 
         # Return-rewrite setup (the C++ Poll<T> type and DONE state
         # label so `return v` lowers correctly inside the state machine)
         # is the resumable-shape policy's responsibility.
         has_finally_stop = (
-            self._is_generator_shape()
+            self._is_generator_shape(func)
             and cfg.finally_helpers_return)
         with self._generator_finally_stop_scope(has_finally_stop):
             with self._resumable_frame_ctx(func, record_name):
@@ -1983,21 +2029,12 @@ class AsyncCoroCodegen:
     def _thir_resumable_attempt(self, func: TpyFunction,
                                 record_name: str | None,
                                 cfg: 'THIRResumableFrame'):
-        """Attempt-once THIR leaf lowering for this frame body, cached so a
-        re-entered frame lowers exactly once."""
-        cache = self.ctx.thir_resumables
-        if func in cache:
-            return cache[func]
-        from ..thir.reject import (begin_attempt, commit_attempt,
-                                   reject_attempt)
-        from ..thir.lower.resumable import lower_resumable
-        begin_attempt()
-        rb = lower_resumable(cfg, self.ctx.analyzer, self.types.type_to_cpp,
-                             native_globals=self.ctx.native_global_names)
-        cache[func] = rb
+        """The leaves of this frame body, lowered with the module."""
+        rb = self.ctx.thir_resumables.get(func)
         if rb is None:
-            reject_attempt("resumable", func)
-        commit_attempt()
+            raise CodeGenError(
+                f"internal error: no lowered leaves for the frame of "
+                f"'{func.name}'", func.loc)
         return rb
 
     def _thir_resumable_leaf_emitter(self, func: TpyFunction,
@@ -2250,22 +2287,35 @@ class AsyncCoroCodegen:
     # CFG-based state-machine emitter (replaces _emit_switch_body).
     # =====================================================================
 
-    def resumable_frame(self, func: TpyFunction,
-                        record_name: str | None = None) -> THIRResumableFrame:
-        """The frame THIR publishes for `func`, built at its first request.
-
+    def build_frame(self, func: TpyFunction,
+                    record_name: str | None) -> THIRResumableFrame:
+        """Build `func`'s resumable frame, of the shape the function is.
         `record_name` (the enclosing record, for a method) selects the
         owning record's method when the per-param const verdict is looked
-        up, so a generator method must pass it too: without it the lookup
-        answers None, or worse resolves off a same-named free function.
-        The build reads the current resumable shape (the emitter's default
-        ASYNC one at the generator gate, which is a known quirk)."""
-        frames = self.ctx.thir_resumable_frames
-        frame = frames.get(func)
+        up: without it the lookup answers None, or worse resolves off a
+        same-named free function."""
+        shape = (ResumableShape.GENERATOR if func.is_generator
+                 else ResumableShape.ASYNC)
+        return build_resumable_frame(func, record_name, shape,
+                                     self._frame_deps())
+
+    def lower_leaves(self, frame: THIRResumableFrame
+                     ) -> 'THIRResumableLeaves | None':
+        """Lower the leaves of `frame`'s body (`lower_resumable`); None when
+        they do not lower (the reason is noted)."""
+        from ..thir.lower.resumable import lower_resumable
+        return lower_resumable(frame, self.ctx.analyzer, self.types.type_to_cpp,
+                               native_globals=self.ctx.native_global_names)
+
+    def resumable_frame(self, func: TpyFunction,
+                        record_name: str | None = None) -> THIRResumableFrame:
+        """The frame THIR published for `func` when the module was lowered
+        (`CodeGenerator.lower_module`)."""
+        frame = self.ctx.thir_resumable_frames.get(func)
         if frame is None:
-            frame = build_resumable_frame(func, record_name, self._shape,
-                                          self._frame_deps())
-            frames[func] = frame
+            raise CodeGenError(
+                f"internal error: no lowered resumable frame for "
+                f"'{func.name}'", func.loc)
         return frame
 
     def _frame_of(self, func: TpyFunction) -> THIRResumableFrame:
@@ -2282,7 +2332,7 @@ class AsyncCoroCodegen:
             is_static_protocol_param=(
                 self.functions.protocols.is_static_protocol_param),
             same_module_generators=self.same_module_generators,
-            cycle_peers=self.ctx.cycle_peers, ret_cpp=self._ret_cpp,
+            cycle_peers=self.ctx.cycle_peers,
             native_globals=self.ctx.native_global_names)
 
     def _print_state(self, frame: THIRResumableFrame) -> '_FramePrint':
@@ -2546,7 +2596,7 @@ class AsyncCoroCodegen:
 
         Read off the CFG, before anything is rendered: a case that would only
         re-dispatch is a chain of empty `Fall` blocks."""
-        if not (self._is_generator_shape() and func.is_genexpr):
+        if not (self._is_generator_shape(func) and func.is_genexpr):
             return None
         if has_dtor or cfg.finally_helpers:
             return None
@@ -2869,7 +2919,7 @@ class AsyncCoroCodegen:
 
     def _emit_frame_dtor(self, out: "TextIO", struct_name: str,
                          dtor_cases: list[tuple[str, list]],
-                         defer: str | None) -> None:
+                         defer: str | None, func: TpyFunction) -> None:
         """Emit the abandonment-cleanup destructor plus the defaulted move
         ctor it suppresses (frame_state neuters the moved-from source, so
         memberwise move stays safe without enumerating frame fields).
@@ -2878,7 +2928,7 @@ class AsyncCoroCodegen:
         noexcept and CPython's print-and-ignore has no TPy analog --
         fail-fast is the documented divergence.
         """
-        kind = ("generator" if self._is_generator_shape() else "coroutine")
+        kind = ("generator" if self._is_generator_shape(func) else "coroutine")
         out.write(f"{INDENT}{struct_name}({struct_name}&&) = default;\n")
         out.write(f"{INDENT}~{struct_name}() {{\n")
         inner = INDENT * 2
@@ -3420,7 +3470,7 @@ class AsyncCoroCodegen:
         # Resume step. Generators have no sub-future to poll and bind
         # nothing back in, so their resume case is a bare continuation.
         y = self._yield_at_resume(cfg, entry_bb)
-        if y is not None and not self._is_generator_shape():
+        if y is not None and not (cfg.shape is ResumableShape.GENERATOR):
             self._emit_resume_core(out, body_indent, y.payload,
                                     y.suspension_index, func)
             if y.payload.kind is AwaitKind.RETURN:
@@ -3476,7 +3526,7 @@ class AsyncCoroCodegen:
     def _find_redispatch_target(self, cfg: 'THIRResumableFrame', entry_bb: int,
                                 case_entries: dict[int, _StateLabel],
                                 func: TpyFunction) -> 'int | None':
-        is_async = not self._is_generator_shape()
+        is_async = not (cfg.shape is ResumableShape.GENERATOR)
         if is_async and self._yield_at_resume(cfg, entry_bb) is not None:
             return None     # an async resume polls its sub-future first
         seen = {entry_bb}

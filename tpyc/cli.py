@@ -48,7 +48,6 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .build.third_party import ThirdPartyBuildPlan
-    from .codegen_cpp.context import CodeGenContext
     from .compiler import Compiler, CompiledModule
 
 # Only light modules at top level: the build cache's warm path (unchanged
@@ -872,8 +871,7 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
     from .sema import SemanticError, DiagnosticLevel, format_diagnostics
     from .explain import explain_facts, explain_send_sync
     from .facts import FactError, FactLog
-    from .codegen_cpp import (CodeGenOptions, CodeGenError,
-                              stamp_codegen_error_file)
+    from .codegen_cpp import CodeGenOptions, CodeGenError
     from .compiler import Compiler, CompileError, BuildLayout
 
     try:
@@ -978,7 +976,6 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                 print(msg, file=sys.stderr)
 
         t_codegen_start = time.monotonic()
-        mir_inputs: list[tuple['CompiledModule', 'CodeGenContext']] = []
         if args.dump_mir:
             from .mir.collect import dump_codegen_mir
 
@@ -986,23 +983,20 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
             for compiled in compiled_modules:
                 if not compiler.is_user_module(compiled):
                     continue
-                source_name = source_name_of(compiled.path)
-                with stamp_codegen_error_file(source_name, compiled.is_entry_point):
-                    ctx = compiler.collect_thir(compiled, options, tolerate_reject=True)
-                collected.append((compiled, ctx))
+                lowered = compiler.collect_thir(compiled, options,
+                                                tolerate_reject=True).lowered
+                collected.append((compiled, lowered))
             with compiler.mir_analysis(collected) as mir:
-                for compiled, ctx in collected:
+                for compiled, lowered in collected:
                     assert compiled.analyzer is not None
                     print(f"// === mir/{compiled.name} ===")
-                    print(dump_codegen_mir(compiled.ast, compiled.analyzer, ctx,
+                    print(dump_codegen_mir(compiled.ast, compiled.analyzer, lowered,
                                            compiled.name, mir.definitions,
                                            compiler.thir_reject_by_node, mir.workspace), end="")
             return 0
 
-        for i, compiled in enumerate(compiled_modules, 1):
-            source_name = source_name_of(compiled.path)
-
-            if args.dump_thir:
+        if args.dump_thir:
+            for compiled in compiled_modules:
                 # User modules only -- the implicit stdlib would bury the
                 # user's functions in noise.
                 if not compiler.is_user_module(compiled):
@@ -1011,38 +1005,51 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                 from .codegen_cpp.context import CodeGenOptions
                 assert compiled.analyzer is not None
                 print(f"// === thir/{compiled.name} ===")
-                # Run codegen and read the bodies it actually lowered:
-                # resumable bodies only lower at frame emission (their CFG
-                # needs live codegen state), so nothing short of a real
-                # codegen pass sees every body kind. The C++ is discarded.
-                with stamp_codegen_error_file(source_name,
-                                              compiled.is_entry_point):
-                    ctx = compiler.collect_thir(compiled, CodeGenOptions(),
-                                                tolerate_reject=True)
+                # A survey of what lowering produces for the module: every
+                # body kind lowers before printing, so no C++ is printed.
+                ctx = compiler.collect_thir(compiled, CodeGenOptions(),
+                                            tolerate_reject=True)
                 print(dump_codegen_thir(compiled.ast, compiled.analyzer, ctx,
                                         compiler.thir_reject_by_node), end="")
-                continue
+            return 0
 
-            if args.dump_code:
-                with stamp_codegen_error_file(source_name,
-                                              compiled.is_entry_point):
-                    hpp_code, cpp_code, inl_code = compiler.generate_inl_and_code_to_strings(compiled, options=options)
-                if hpp_code:
-                    print(f"// === include/{compiled.name}.hpp ===")
-                    print(hpp_code)
-                if inl_code:
-                    print(f"// === include/{compiled.name}_inl.hpp ===")
-                    print(inl_code)
-                if cpp_code:
-                    print(f"// === src/{compiled.name}.cpp ===")
-                    print(cpp_code)
-                continue
+        if args.dump_code:
+            # Every module lowers before any prints; no MIR, no glue.
+            emission = compiler.emit_program(compiled_modules, options,
+                                             glue=False)
+            for module in emission.modules:
+                sources = module.sources
+                assert sources is not None
+                if sources.hpp:
+                    print(f"// === include/{module.compiled.name}.hpp ===")
+                    print(sources.hpp)
+                if sources.inl:
+                    print(f"// === include/{module.compiled.name}_inl.hpp ===")
+                    print(sources.inl)
+                if sources.cpp:
+                    print(f"// === src/{module.compiled.name}.cpp ===")
+                    print(sources.cpp)
+            return 0
 
+        def run_mir(compiler: 'Compiler', lowered: list) -> tuple[dict, list]:
+            return compiler.mir_verdicts(
+                [(c, low) for c, low in lowered if compiler.is_user_module(c)],
+                certify_storage=False,
+                on_failure=(lambda why: print(f"tpyc: {why}", file=sys.stderr))
+                if args.verbose >= 1 else None)
+
+        # Every module lowers, MIR analyzes the user modules, then every
+        # module prints.
+        emission = compiler.emit_program(compiled_modules, options, mir=run_mir)
+        entry_name = next((m.name for m in compiled_modules if m.is_entry_point),
+                          compiled_modules[-1].name if compiled_modules else module_name)
+        layout = BuildLayout(output_dir, entry_name, flat=explicit_output)
+        for module in emission.modules:
+            compiled, sources = module.compiled, module.sources
+            assert sources is not None
             t_file_start = time.monotonic()
-            with stamp_codegen_error_file(source_name,
-                                          compiled.is_entry_point):
-                hpp_path, cpp_path, sources, mod_ctx = compiler.generate_code_and_context(
-                    compiled, output_dir, options=options, flat=explicit_output)
+            hpp_path, cpp_path = compiler.write_module_sources(
+                sources, layout, compiled.name)
             # -vv: show generated C++ inline
             if args.verbose >= 2:
                 print(f"// === include/{compiled.name}.hpp ===")
@@ -1053,19 +1060,12 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                 if sources.cpp:
                     print(f"// === src/{compiled.name}.cpp ===")
                     print(sources.cpp)
-            if compiler.is_user_module(compiled):
-                mir_inputs.append((compiled, mod_ctx))
-            t_file = time.monotonic() - t_file_start
+            t_file = module.seconds + time.monotonic() - t_file_start
             if cpp_path is not None:
                 all_cpp_paths.append(cpp_path)
                 progress.translated(compiled.name, t_file)
 
-        if args.dump_code or args.dump_thir:
-            return 0
-
-        # MIR reads the THIR the emission just lowered.
-        mir_warnings = compiler.report_mir_warnings(
-            mir_inputs, on_failure=(lambda why: print(f"tpyc: {why}", file=sys.stderr)) if args.verbose >= 1 else None)
+        mir_warnings = emission.mir_warnings
         if mir_warnings:
             if not building:
                 # Sema's warnings were printed before codegen.
