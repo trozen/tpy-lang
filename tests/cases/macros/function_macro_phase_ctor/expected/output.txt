@@ -35,7 +35,7 @@ custom_move 1 2
 covariant mark 10
 covariant 10 5
 clamp 2 10
-dataclass Point(x=1, y=2) (1, 2)
+dataclass Point(x=1, y=2)
 dataclass match 1 2
 custom_move del 1 2
 with_del del 1 2

@@ -1,11 +1,14 @@
 # A first declaration is built for the binding kind the planner picks: a tuple
 # rebound to itself, the shapes whose kind the planner took over from the
 # declaration arms, and tuple-literal elements constructed in place.
-from dataclasses import asdict, astuple, dataclass
+import struct
+from dataclasses import dataclass
 from enum import Enum
 from typing import TypedDict, cast
 
 from tpy import Own, int32, readonly
+
+from pm import m_id
 
 
 class Box:
@@ -130,16 +133,17 @@ def elem_enum_value() -> None:
 def elem_call_macro() -> None:
     # elem_call_macro: a call macro expands in place; its expansion is the
     # element.
-    d = D(1, 2)
-    t = (astuple(d), Box(6))  # tpyc: ok
+    data = b"\x01\x00\x00\x00\x02\x00\x00\x00"
+    t = (struct.unpack("<ii", data), Box(6))  # tpyc: ok
     print("elem_call_macro", t[0], t[1].v)
 
 
 def elem_asdict() -> None:
-    # elem_asdict: a dict-building call macro as a literal element (the
-    # dict member is not printed: BUGS.md#tuple-dict-member-print-rejects).
+    # elem_asdict: a call macro expanding to a dict literal as a literal
+    # element (the dict member is not printed:
+    # BUGS.md#tuple-dict-member-print-rejects).
     d = D(1, 2)
-    t = (asdict(d), 3)  # tpyc: ok
+    t = (m_id({"a": d.a, "b": d.b}), 3)  # tpyc: ok
     print("elem_asdict", t[1])
 
 

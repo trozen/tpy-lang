@@ -33,6 +33,7 @@ from .walrus_order import check_walrus_order_tree, python_walrus_errors
 if TYPE_CHECKING:
     from ..typesys import TpyType
 from .nodes import (
+    SynthName,
     ParseError, SourceLocation, ParseWarning, RecordLinkage, FunctionLinkage, OverloadForm,
     binding_linkage, bound_names_in,
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef, TpyInferFromDefaultRef,
@@ -3919,7 +3920,7 @@ class Parser:
         """A module-unique name for the synthetic local a tuple-unpacking
         `for` (statement or comprehension clause) binds the whole element
         to."""
-        name = f"__for_tup_{self._for_unpack_counter}"
+        name = SynthName(f"__for_tup_{self._for_unpack_counter}")
         self._for_unpack_counter += 1
         return name
 
@@ -4029,7 +4030,7 @@ class Parser:
                 if target is None:
                     evals.append(TpyExprStmt(elt_expr, loc=loc))
                     continue
-                temp = f"__unpack_{n}_{i}"
+                temp = SynthName(f"__unpack_{n}_{i}")
                 # The temp is live only between eval and bind; keep it a local
                 # of the enclosing body (incl. module __tpy_init), never a global.
                 evals.append(TpyVarDecl(temp, None, elt_expr, loc=loc,
@@ -4368,7 +4369,7 @@ class Parser:
             stmts.append(TpyVarDecl(anchor_name, None, value_expr, loc=loc))
         else:
             # First target is not a name -- introduce synthetic temp
-            anchor_name = f"__ma_{self._multi_assign_counter}"
+            anchor_name = SynthName(f"__ma_{self._multi_assign_counter}")
             self._multi_assign_counter += 1
             stmts.append(TpyVarDecl(anchor_name, None, value_expr, loc=loc))
             if isinstance(value_expr, TpyName):

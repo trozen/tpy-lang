@@ -11,6 +11,14 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def main() -> None:
 void main();
+// a, b = unpack_from('<HH', data, 0)
+std::tuple<uint16_t, uint16_t> __tpy_m_struct_unpack_from_at0_le_u162_u162(::tpy::BytesView __tpy_m_data);
+// c, d = unpack_from('<hh', data, int32(4))
+std::tuple<int16_t, int16_t> __tpy_m_struct_unpack_from_rt_le_i162_i162(::tpy::BytesView __tpy_m_data_2, int32_t __tpy_m_offset);
+// e, f = unpack('<HH', data)
+std::tuple<uint16_t, uint16_t> __tpy_m_struct_unpack_none_le_u162_u162(::tpy::BytesView __tpy_m_data_3);
+// t, f2 = unpack_from('<??', bytes(ba2), 0)
+std::tuple<bool, bool> __tpy_m_struct_unpack_from_at0_le_u81b_u81b(::tpy::BytesView __tpy_m_data_4);
 
 void __tpy_init();
 } // namespace tpyapp::main

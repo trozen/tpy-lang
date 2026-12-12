@@ -1,0 +1,5 @@
+a::__tpy_init: uncovered (module initialization)
+a::g@5:0: covered (storage: no_proof_required), summary: known
+a::run@12:0: covered (storage: no_proof_required), summary: known
+b::__tpy_init: uncovered (module initialization)
+main::__tpy_init: uncovered (module initialization)

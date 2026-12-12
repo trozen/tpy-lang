@@ -1,0 +1,1 @@
+main.py:10: error: call macro 'is_text' builds builtin 'str' where the caller binds 'str'; a shadowed builtin value of this kind is not supported yet

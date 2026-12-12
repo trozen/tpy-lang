@@ -11,6 +11,10 @@ template<typename T, std::size_t N> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
+// def two_int32_8(b: Box[int32, 8]) -> str:
+std::string two_int32_8(Box<int32_t, 8>& b);
+// def other(b: Box[int32, 8]) -> str:
+std::string other(Box<int32_t, 8>& b);
 // def main() -> None:
 void main();
 

@@ -1,8 +1,9 @@
-macro_fresh: a
-macro_fresh: b
+macro_fresh: 1
+macro_fresh: 2
 macro_user: 11
 macro_user: 12
 macro_nested: 1
 macro_nested: 2
+macro_storage: 11 12
 macro_getattr: 97
 macro_getattr: 98

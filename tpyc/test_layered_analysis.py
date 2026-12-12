@@ -1653,7 +1653,7 @@ def test_call_macro_reaches_a_later_macro_dep_of_its_importer(tmp_path):
             "\n"
             "@call_macro\n"
             "def make_tag(ctx, label_arg, value_arg):\n"
-            "    return ast.method_call(ast.name('helpers'), 'tag',\n"
+            "    return ast.method_call(ctx.module('helpers'), 'tag',\n"
             "                           [label_arg.expr, value_arg.expr])\n"),
         "helpers.py": ("from tpy import int32\n\n\n"
                        "def tag(label: str, value: int32) -> str:\n"

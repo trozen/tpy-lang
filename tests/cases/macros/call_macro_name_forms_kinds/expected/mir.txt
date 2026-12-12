@@ -1,0 +1,18 @@
+main::__tpy_init: uncovered (module initialization)
+main::read@33:0: covered (storage: no_proof_required), summary: known
+main::run_seeded@39:0: covered (storage: no_proof_required), summary: known
+main::main@43:0: covered (storage: no_proof_required), summary: known
+main::C.__tpy_m_helper: covered (storage: no_proof_required), summary: known
+main::C.go: covered (storage: no_proof_required), summary: known
+main::Child.__tpy_m_helper_2: covered (storage: no_proof_required), summary: known
+main::Child.go: covered (storage: no_proof_required), summary: known
+main::Foo.get: covered (storage: no_proof_required), summary: known
+main::C.__init__@12:4: covered (storage: no_proof_required), summary: known
+main::Child.__init__@20:4: covered (storage: no_proof_required), summary: known
+main::Foo.__init__@28:4: covered (storage: no_proof_required), summary: known
+ndep::__tpy_init: uncovered (module initialization)
+ndep::Base.__tpy_m_helper: covered (storage: no_proof_required), summary: known
+ndep::Base.go: covered (storage: no_proof_required), summary: known
+ndep::Base.__init__@7:4: covered (storage: no_proof_required), summary: known
+nstar::__tpy_init: uncovered (module initialization)
+nstar::seed@8:0: covered (storage: no_proof_required), summary: known

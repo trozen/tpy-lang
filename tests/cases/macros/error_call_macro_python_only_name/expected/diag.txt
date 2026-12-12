@@ -1,0 +1,1 @@
+main.py:8: error: call macro 'count' names 'len' of macro module 'pym', which is not one of its call macros; an expansion can name only compiled code

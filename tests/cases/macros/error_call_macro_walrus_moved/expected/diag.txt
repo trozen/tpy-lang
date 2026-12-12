@@ -1,0 +1,1 @@
+main.py:8: error: call macro 'moved_body' moves the walrus binding 'v' out of the scope it was written in

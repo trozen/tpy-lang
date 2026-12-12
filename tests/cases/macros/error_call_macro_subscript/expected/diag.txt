@@ -1,0 +1,1 @@
+main.py:8: error: call macro 'm_id' is called with a subscript; a call macro takes no type arguments or index

@@ -8,10 +8,15 @@
 namespace tpyapp::main {
 
 struct Module;
+struct Pt;
 struct Service;
 
 inline constexpr std::string_view __name__ = "__main__";
+// GREETING: Final[str] = "greeting"
+inline constexpr std::string_view GREETING = "greeting";
 
+// def shadowed(h: LogHandle, GREETING: str) -> None:
+void shadowed(::mylog::LogHandle& h, std::string_view GREETING);
 // def log_from_module(mod: Module, val: int32) -> None:
 void log_from_module(Module& mod, int32_t val);
 // def log_from_service(svc: Service, val: int32) -> None:
@@ -37,6 +42,25 @@ struct Module {
 
 inline std::ostream& operator<<(std::ostream& os, const Module& obj) {
     ::tpy::print_object_default(os, Module::__tpy_class_name__, obj);
+    return os;
+}
+
+// class Pt:
+struct Pt {
+    // self.x = x
+    int32_t x;
+
+    // def __init__(self, x: int32) -> None:
+    Pt() = default;
+    explicit Pt(int32_t x);
+
+    // def __str__(self) -> str:
+    std::string __str__() const;
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Pt";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Pt& obj) {
+    os << obj.__str__();
     return os;
 }
 
@@ -70,14 +94,24 @@ inline Module::Module(std::string_view name) : _logger(::mylog::LogHandle(name))
 // def log_explicit(self, n: int32) -> None:
 //     log_debug(self._logger, f"explicit={n}")  # tpyc: ok
 inline void Module::log_explicit(int32_t n) {
-    ::mylog::log_dispatch(this->_logger, "explicit={}", std::tuple<int32_t>(n));
+    ::mylog::log_dispatch(this->_logger, "explicit={}", std::tuple<int32_t>(::mylog::pass_val(n)));
 }
 
 // # Auto-discover via _logger field
 // def log_auto(self, tag: str, n: int32) -> None:
 //     log(f"tag={tag} n={n}")
 inline void Module::log_auto(std::string_view tag, int32_t n) {
-    ::mylog::log_dispatch(this->_logger, "tag={} n={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::DeferredStr*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::mylog::DeferredStr, int32_t>{::mylog::defer_str(tag), n}));
+    ::mylog::log_dispatch(this->_logger, "tag={} n={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::DeferredStr*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::mylog::DeferredStr, int32_t>{::mylog::defer_str(tag), ::mylog::pass_val(n)}));
+}
+
+// def __init__(self, x: int32) -> None:
+//     self.x = x
+inline Pt::Pt(int32_t x) : x(x) {}
+
+// def __str__(self) -> str:
+//     return f"Pt({self.x})"
+inline std::string Pt::__str__() const {
+    return std::format("Pt({})", this->x);
 }
 
 // def __init__(self, name: str) -> None:

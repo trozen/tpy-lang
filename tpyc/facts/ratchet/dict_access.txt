@@ -4,7 +4,7 @@ holders.py:IterHolder.__init__: object.__setattr__ x1
 macro_loader.py:_make_restricted_builtins: .__dict__ x1
 mir/definitions.py:MIRDefinitions.__init__: object.__setattr__ x3
 mir/storage_adapter.py:MIRStorageRequest.__post_init__: object.__setattr__ x3
-parse/nodes.py:become_method_call: .__dict__ x3
+parse/nodes.py:become: .__dict__ x3
 parse/nodes.py:rewrite_tree: vars( x1
 sema/arg_binding.py:relaid_copy: vars( x1
 sema/context.py:FunctionTrackingState.__deepcopy__: vars( x1

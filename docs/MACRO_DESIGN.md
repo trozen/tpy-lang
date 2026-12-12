@@ -7,7 +7,7 @@
 | 1 | Class macros: `@class_macro` decorator, `ClassInfo`/`FieldInfo`/`TypeInfo` API, `__tpy__ = {"mod": "macro"}` marker, `@dataclass` replacement | Done |
 | 1b | Macro kwargs validation: typed macro signatures with automatic validation via `inspect.signature` | Done |
 | 1c | Generic `field()` handling: `Field` descriptor + `field()` function in macro module, `call_macro_field_function` infrastructure | Done |
-| 2 | Call-site macros: `@call_macro` functions expand at call site, receive `MacroArg` (expr + type), return replacement `TpyExpr`. First use cases: `asdict`/`astuple` | Done |
+| 2 | Call-site macros: `@call_macro` functions are handed the written argument syntax (`MacroArg`: expr + declared type) and return the replacement `TpyExpr`, which takes the call's slot before analysis (see "How Call-Site Macros Work"). Resolver macros (`@resolver_macro`) pick a plain call from the operands' types. Use cases: `struct.unpack` / `calcsize`, logging, aerie's queries (`asdict` / `astuple` are not supported yet: TODO.md "dataclass conversion") | Done |
 | 3+4 | Source-based macro authoring: `quote()` / `add_method_from_source` for writing macro output as TPy source strings instead of AST builder calls | Done |
 | 5 | CPython compatibility: `lib/cpy/tpyc/macro_api.py` backend targeting Python `ast` module | Dropped |
 | 6 | TpyMini VM: tree-walking interpreter for self-hosted compiler | Not started |
@@ -22,7 +22,7 @@ below.
 
 | Feature | Notes |
 |---------|-------|
-| Hygiene | Macro-generated names get unique internal names to avoid shadowing. Opt-out via `unhygienic(name)` |
+| Hygiene | Call macros: every binder an expansion builds is renamed and every name it builds resolves in the macro module (see "How Call-Site Macros Work"). A caller reference a binder captures is an error until macro references carry their binding identity (TODO.md "macro references carry their binding"). Class / builder / function macros: not yet |
 | `--expand-macros` flag | CLI flag to dump macro expansions for debugging |
 | Macro expansion trace in errors | Currently errors from macros point at the decorator site (user's class), not the macro source file + line. Diagnostics should include a trace: `in macro 'builder' at builder.py:6` so both the macro author and the user can locate the problem. Also applies to quote/add_method_from_source errors. |
 | `static_read()` | Compile-time file I/O (e.g. reading `.proto` schemas). Needs caching/rebuild triggers |
@@ -31,7 +31,6 @@ below.
 | FieldInfo.metadata | Typed metadata for macro-specific field annotations (e.g. `proto.Field`) |
 | API tightening | `set_match_args()` is boilerplate -- auto-derive from init params. More broadly, reduce exposed compiler internals; common patterns (field management, method generation, match support) should be automatic |
 | `TpyBlockExpr` | Block expression: sequence of statements + result expression. Codegen hoists statements to enclosing scope |
-| Generic mapping detection in `asdict`/`astuple` | Currently only built-in `dict[K, V]` is recursed. A `CallMacroContext.get_mapping_key_value_types()` method could detect any type with `.items() -> Iterable[tuple[K, V]]`, enabling recursion into user-defined mapping types |
 | AST splicing in `quote()` | Embed computed `Expr`/`Stmt` objects into quoted source via `${expr}` syntax. Requires custom parse pass. Enables mixing static method shapes with dynamic AST fragments (e.g., computed comparison chains). Deferred -- f-string interpolation covers common cases |
 | Top-level companion records / functions | Lift the module-level emission methods (``emit_record``, ``emit_function``, ``replace_call``, ``fresh_module_name``) from ``BuilderContext`` into a shared ``ModuleEmitter`` helper held by ``ClassInfo`` and ``CallMacroContext`` too. Lets a class macro generate sibling records and free functions next to the decorated class (e.g. a key enum for JSON field dispatch, or a factory helper). Implementable today -- the BuilderTraceExpander prototype already does the work; only the home of the API would change. Caveats: the emission ordering caveats in ``emit_record``'s docstring (skipped inheritance / value-type validation) apply here too |
 | Nested companion types | ``cls.add_companion_type(name, ...)`` -- generate types nested *inside* the decorated class (rather than as siblings). Requires nested-class support in parser/sema/codegen first; the top-level companion item above is the simpler precursor |
@@ -60,11 +59,12 @@ below.
 
 | File | Purpose |
 |------|---------|
-| `tpyc/macro_api.py` | Public API: metadata (`ClassInfo`, `FieldInfo`, `TypeInfo`, `BuilderContext`), builders (`ast`, `types`), type aliases (`Expr`, `Stmt`, `Function`, `Type`), decorators (`class_macro`, `call_macro`, `builder_macro`, `builder_method`, `builder_returns`, `builder_terminal`) |
+| `tpyc/macro_api.py` | Public API: metadata (`ClassInfo`, `FieldInfo`, `TypeInfo`, `BuilderContext`), builders (`ast`, `types`), type aliases (`Expr`, `Stmt`, `Function`, `Type`), decorators (`class_macro`, `call_macro`, `resolver_macro`, `builder_macro`, `builder_method`, `builder_returns`, `builder_terminal`) |
 | `tpyc/macro_loader.py` | `MacroRegistry`, `validate_and_call_macro`, `call_macro_field_function`, `expand_call_macro`, `validate_builder_macro`, `expand_builder_method`, `expand_builder_terminal` |
+| `tpyc/sema/call_expander.py` | `CallExpander` -- the call-macro expansion walk (run by `expand_bodies`): the one callee lookup per call site, hygiene, the held diagnostics of a failed expansion and the staged helpers (`tpyc/sema/call_sites.py` holds the verdicts a site keeps) |
 | `tpyc/sema/builder_trace.py` | `BuilderTraceExpander` -- the expander (run by `expand_bodies`, see "Phase order") that detects builder constructor calls, dispatches method calls to handlers, and splices synthesized records and parse functions back into the module (Phase 7). |
 | `lib/tpy/_macro_helpers.py` | Shared macro helpers: `build_init`, `build_eq`, `build_repr`, `build_hash`, `build_order` |
-| `lib/tpy/dataclasses.py` | `@dataclass` class macro, `Field`/`field()`, `asdict`/`astuple` call macros |
+| `lib/tpy/dataclasses.py` | `@dataclass` class macro, `Field`/`field()`; `asdict`/`astuple` are a located "not supported yet" error |
 | `lib/tpy/enum.py` | `Enum`, `IntEnum`, `auto()` -- resolved via import tracking, not yet macro-driven |
 | `lib/tpy/argparse.py` | `ArgumentParser` builder-trace macro (Phase 7); first user of the `@builder_macro` mechanism |
 
@@ -103,10 +103,12 @@ every member of the component before the next step starts:
    resolved (fields, then parameters, then overload copies, each stage over
    every member) and the declared type arguments checked against their
    bounds.
-2. **Expansion** (`expand_bodies`). The module-level builder trace first;
-   then one worklist over every method and free function: each definition,
-   written or emitted by an earlier expansion, gets its function macros,
-   then its builder traces, exactly once. A definition that keeps emitting
+2. **Expansion** (`expand_bodies`). The module level first: its call
+   macros, its builder trace, then the call macros of the trace's output;
+   then one worklist over every method and free function: the function
+   macros of every definition of a round (written or emitted by an earlier
+   expansion) run first, then per definition its call macros, its builder
+   traces and the call macros of their output, exactly once. A definition that keeps emitting
    definitions is refused after a fixed number of rounds. Last, the
    `await`s in conditional positions are desugared over every expanded
    async body.
@@ -212,16 +214,131 @@ or name it in the reader's macro module with `macro_deps(...)`.
 
 ### How Call-Site Macros Work (Phase 2)
 
-1. Parser sees `asdict(p)` or `dataclasses.asdict(p)` -- parses as normal call
-2. Sema resolves the function via namespace lookup (`IMPORTED_NAME` binding)
-3. Checks `macro_registry.get_call_macro(module, name)` -- found
-4. Analyzes argument expressions first to get their types
-5. Wraps each as `MacroArg(expr, TypeInfo)`. Kwargs annotated with simple types
-   (`str`, `int`, `bool`) are auto-extracted from literals.
-6. Calls the macro function via `expand_call_macro()`
-7. Macro returns a replacement `TpyExpr` (e.g. `TpyDictLiteral`)
-8. Stored on `expr.macro_expansion`; sema analyzes the expansion
-9. Codegen checks `macro_expansion` and emits it instead of the original call
+A call macro is a syntax macro: it rewrites the call before anything about
+the call's body is analyzed (`tpyc/sema/call_expander.py`, a step of
+`expand_bodies`).
+
+1. The expander walks each definition (nested defs, lambdas and
+   comprehensions push their scopes; a def's local set is taken once, from
+   the written tree) and looks every call's callee up once: the caller's
+   scopes (a local of that name shadows the macro, `global` names the
+   module's), then the module's bindings, then dotted paths through bound
+   modules and re-exports. Arms whose test is a `True` / `False` literal
+   (and its `not` / `and` / `or`) and decides them dead are not walked.
+   Module `Final`s and class constants expand where the constant step types
+   them, inside the constant context.
+2. A macro call is handed its written argument syntax only: `MacroArg.expr`
+   (and, for an f-string or a module `Final[str]`, its parts through
+   `as_fstring()`, each with its format spec and whether it is static
+   string storage). A call macro sees no argument types: reading
+   `MacroArg.type` is a located error ("call macros see syntax only; choose
+   by type in a @resolver_macro"); a choice by type belongs in a
+   `@resolver_macro`, whose operands are analyzed. `ctx.first_param` still
+   gives the enclosing definition's first parameter with its declared type.
+   Simple-typed keyword parameters (`str`, `int`, `bool`) are extracted from
+   literals. `*args` / `**kw` at the call site are refused.
+3. The expansion replaces the call in its slot (after hygiene, below) and is
+   walked again, outermost first, so a pasted inner macro call expands at
+   its real slot; depth 16 per site and a node cap over the module bound
+   the recursion. A call macro cannot see types its analysis decides:
+   reading `ctx.expected_type` or `ctx.expected_slot` is a located error
+   (choose by type in a `@resolver_macro`).
+4. Sema then analyzes the expansion as written code: it behaves and renders
+   as the hand-written expansion would (`r = m_id(q)` binds `P& r = q`).
+
+**Contract.** The expansion must agree with the macro's CPython fallback
+(the decorated function called with the runtime values): each argument it
+pastes evaluates where the expansion places it; an argument pasted twice is
+evaluated twice and one it drops is never evaluated -- nor analyzed. Both
+are the macro's defect, not checked yet (TODO.md "call-macro argument paste
+lint"). The order between arguments follows the evaluation-order policy.
+
+**Failures.** A macro that raises does not stop compilation where it runs:
+the call stays unexpanded and keeps its error and every diagnostic the
+expansion emitted (`TpyCallLike.site`, a `FailedSite`); sema reports them if
+and only if it reaches the call, so a failing expansion in an arm sema
+decides dead (`mode = False; if mode: struct.calcsize("Z")`, a narrowed
+`isinstance`) is never reported.
+
+**Names.** Every name in an expansion has its meaning fixed by the API
+call that built it; a name built any other way (a bare `ast.name("x")`, a
+literal binder string, a name a quote spells) is a located error naming
+the forms below. The forms:
+
+| Form | Meaning |
+|---|---|
+| a pasted argument (`arg.expr`, and each node `ast.clone` copied from it) | the caller's syntax, resolving where the caller wrote it; a node the macro put into a clone afterwards is macro-built |
+| `ast.fresh_tmp(hint)` | a generated name: a handle for any binder or read (`ast.name(h)`, `names=` of a quote), spelled when minted as `__tpy_m_<hint>` (suffixed `_2`, `_3`, ... among the module's generated names) under the prefix the compiler reserves, so no caller binding captures it or is captured by it -- a user name spelled `__tpy_...` is the user's error, not checked; never text -- `str(h)`, `f"{h}"`, `+`, `%` are errors |
+| `ctx.module()` / `ctx.module("dep")` | the macro's own module or one its `macro_deps` declares, the root of a member access or method call (`ast.method_call(ctx.module("dep"), "f", ...)`), through a hidden binding (`<md:dep>` / `<mm:mod>`) no program can write; of a macro module only its call macros and resolvers |
+| `ctx.builtin("len")` | the builtin, whatever the caller binds (a shadowed `print` / `iter` call or builtin value is not supported yet: BUGS.md#macro-built-print-under-caller-binding) |
+| `ctx.caller_ref(name)` | the caller module's binding of `name` (or a builtin); a local shadowing it at the call, or a name the module does not bind, is a located error |
+| `ctx.first_param` / `ctx.self_field(name)` | the innermost enclosing definition's first parameter; refused from inside a lambda or comprehension between the definition and the call |
+
+The builders take the forms where a name goes: `ast.call(func, args, *,
+kwargs=, type_args=)` (`func` a name form, a handle or any expression),
+`ast.method_call(obj, m, args, *, kwargs=, type_args=)`,
+`ast.lambda_([h, ...], body)`, `ast.raise_(E, args)` and
+`ast.except_handler(E, h, body)` (`E` a builtin form or a member of a module
+form). `ast.quote / quote_expr / quote_fun(src, names={...})` fill the
+listed placeholder identifiers: a handle at a binder or a read, an
+expression (a form, an argument) at a read. The two spellings build the same
+tree, so a builder and a quote of one expansion behave alike.
+`MacroArg.position` is the argument's written position (positional, then
+keywords), for a macro that must keep the caller's evaluation order.
+
+Boundaries a macro may not cross (located errors): an emitted helper's body
+takes caller values only through its parameters (no pasted argument or
+caller reference inside it); a `Helper` handle is valid only in the call
+that emitted it; a constant initializer (module `Final`, class body)
+expanding a macro takes no `caller_ref` and no generated name; a macro that
+another macro's expansion calls takes no caller reference (the outer macro
+passes the value as an argument); a dotted macro call is only
+`module.macro(...)` (a longer package path is refused until
+BUGS.md#dotted-package-path-binding); a call macro builds no `:=` (a
+walrus the caller wrote, which the parser's order rule judged, may be
+pasted; the macro binds with `ast.fresh_tmp` and an assignment in an
+emitted helper), and a pasted walrus moved into a comprehension's iterable
+is refused as in written code; syntax kept from another call's expansion
+is refused.
+
+Generated names in the other macro kinds: a function macro's
+`ast.fresh_tmp` handle is spelled when the module's generated names are
+decided (after the last pass producing body syntax; a post-analysis
+callback may reuse a handle but not mint one); a class macro's is spelled
+at once, so it can also name a member (`ast.function(h, ...)`,
+`ast.method_call(self, h)`). A builder macro deals in strings throughout:
+its `ast.fresh_tmp` returns a spelled string (`__x_1`, as before handles),
+beside its string-returning `fresh_module_name` / `emit_function`; a handle
+another macro kind made, passed to a builder as a declaration's name, is
+spelled at once.
+
+**Single evaluation.** A macro that needs an argument once in a value it
+reads twice expands to a helper call: `ctx.emit_function(name, params,
+return_type, body)` with `params` `(handle, type)` pairs returns a `Helper`
+handle (`ast.call(h, args)`, `ast.name(h)`; a keyword argument is labelled
+by the parameter's handle). Equal definitions share one private function;
+two different definitions of one name that the program both uses are a
+located error; the helper is compiled only if sema reaches a call to it.
+`struct.unpack` emits one helper per (operation, offset mode, format).
+
+**Resolver macros.** `@resolver_macro(metadata=("digest",))` marks
+`def f(ctx, *operands: ResolverArg, **kwargs: ResolverArg)`. At a resolver
+call sema strips the leading metadata literals into `ctx.metadata`, types
+each other operand without a target (`ResolverArg.type`, None for an operand
+only its slot types: a lambda, an empty literal, a call inferring its type
+arguments) and calls the resolver once; it answers `ctx.function(name)` (the
+calling module's binding, an import followed) or `ctx.method(name,
+receiver=i)` (`i` counted after the metadata), with `ctx.module_data` and
+`ctx.error` available. The site becomes that plain call over the written
+operands, analyzed as written. A resolver's operands are never taken by
+address, so answering a function that takes an argument by address is a
+located error. A local whose type is still being inferred (`k = 0`, `ys =
+[1, 2]`) is shown at the type it has so far and left open; once it settles
+the selection runs again, and a different answer is a located error asking
+for the annotation. So a selection must be deterministic and free of side
+effects over the written operands and metadata: it may be re-run. Under CPython the decorated name re-runs the selection over
+stand-in types (the value's class name) and makes the call: a documented
+restriction, the stand-ins are not TPy's types.
 
 ### How Builder-Trace Macros Work (Phase 7)
 
@@ -320,8 +437,7 @@ class CallMacroContext:
     # Call site context
     in_method: bool                                     # inside a method body?
     self_type: TypeInfo | None                          # current class (methods)
-    first_param: tuple[str, TypeInfo] | None            # self for methods, first arg for free functions
-    expected_type: TypeInfo | None                      # slot type the call lowers into, or None
+    first_param: tuple[Expr, TypeInfo | None] | None    # caller reference to the innermost def's first param (self for methods) + its declared type
     module_data: Any                                     # plugin's opaque per-module payload (FrontendModule.macro_data), or None
 
     # Type introspection
@@ -333,24 +449,26 @@ class CallMacroContext:
     def lookup_imported_name(name: str) -> TypeInfo | None: ...        # module-visible record/enum by name
     def lookup_function_signatures(name: str) -> list[Signature] | None: ...  # visible free function's overloads (Signature: params + return_type); None if unknown
 
-    # AST helpers
-    def self_field(name) -> Expr: ...                    # AST for self.<name>
+    # Name forms and emission (see "Names")
+    def self_field(name) -> Expr: ...                    # caller reference self.<name>
+    def caller_ref(name) -> Expr: ...                    # the caller module's binding of `name` (or a builtin)
+    def module(name=None) -> Expr: ...                   # own module / a macro_deps module, a member-access root
+    def builtin(name) -> Expr: ...                       # the builtin, whatever the caller binds
+    def emit_function(name, params, return_type, body) -> Helper: ...  # params (handle, type); private helper, compiled once a reached call uses it
 
     # Diagnostics
     def warning(msg, loc=None) -> None: ...
     def error(msg, loc=None) -> NoReturn: ...
 ```
 
-`expected_type` is the type of the slot the call result is being lowered into
--- the LHS type of an assignment / field init, a declared parameter type at a
-call arg, or a function's declared return type. It is `None` in
-expression-statement and other positions where sema has no expected type. This
-lets a single macro do type-directed rewriting (e.g. lower `coerce("true")` to a
-`BoolLit` in a `bool` slot, an `IntLit` in an int slot, or a `StrLit`
-otherwise). It mirrors sema's existing expected-type propagation (the same
-signal `unsafe_cast` consumes): exact when the macro call is the directly-typed
-expression, and an over-approximation if the call is nested inside a parent
-expression that does not propagate the slot type.
+A call macro's `MacroArg` is syntax only: reading `MacroArg.type` is a
+located error (builder macros keep a literal's or a type reference's type,
+read through `ctx.kwarg_type`).
+
+A call macro has no destination type: it expands before analysis, and
+reading `ctx.expected_type` or `ctx.expected_slot` is a located error. A
+selection by type belongs in a `@resolver_macro` (TODO.md "`@resolver_macro`
+receives the expected slot type").
 
 `add_method` injects a `TpyFunction` AST node (power user API). For common patterns,
 use the shared builder functions from `_macro_helpers` (`build_init`, `build_eq`,
@@ -362,9 +480,9 @@ parameter defaults are the fields' default nodes). Each site is an evaluation
 of its own, so where unanalyzed macro output enters the compiler -- a class
 macro's added methods with the fields' defaults, a builder's `emit_function` /
 `emit_record`, a function macro's body -- every node met again is replaced by a
-copy (`unshare`, `tpyc/parse/nodes.py`). A call macro's expansion is not
-unshared: the arguments it embeds are already analyzed, and an argument it
-places twice is evaluated twice (BUGS.md#call-macro-arg-evaluated-per-field).
+copy (`unshare`, `tpyc/parse/nodes.py`). A call macro's expansion is
+unshared the same way: an argument it places twice is copied, and evaluated
+twice (the macro's contract, above).
 
 Builder-trace macros (Phase 7) receive a `BuilderContext` carrying macro-time
 literal evaluators, code emission helpers, and diagnostics:
@@ -509,7 +627,7 @@ The `Message` class macro:
 - Generates `__eq__` (via `build_eq`)
 - Generates `encode(self) -> bytearray` method (field-by-field serialization)
 - Generates `decode(cls, data: bytes) -> Self` classmethod (field-by-field parsing)
-- Calls `set_match_args` so `asdict`/`astuple` work
+- Calls `set_match_args` so a positional class pattern works
 
 #### C++ runtime support
 
@@ -681,15 +799,16 @@ def model(cls: ClassInfo) -> None:
 
 ### Call-site macros (expression macros) -- Phase 2, done
 
-Look like function calls but expand inline at the call site. The macro receives
-`MacroArg` wrappers (AST expr + resolved type) and returns a replacement `TpyExpr`.
+Look like function calls but expand inline at the call site, before
+analysis. The macro receives `MacroArg` wrappers (written AST expr + declared
+type) and returns a replacement `TpyExpr`.
 
 ```python
 @call_macro
-def asdict(ctx: CallMacroContext, obj: MacroArg) -> TpyExpr:
-    fields = ctx.get_record_fields(obj.type.name)
-    ...
-    return TpyDictLiteral(keys=keys, values=values)
+def calcsize(ctx: CallMacroContext, fmt: MacroArg) -> Expr:
+    if not isinstance(fmt.expr, TpyStrLiteral):
+        ctx.error("struct.calcsize() requires a string literal format")
+    return ast.int_lit(_size_of(fmt.expr.value))
 ```
 
 Kwargs annotated with simple types (`str`, `int`, `bool`) are auto-extracted
@@ -697,7 +816,7 @@ from literals. Macros raise `MacroError` for compile errors.
 
 A call macro composes another one either by calling its Python function
 (`return log_macro.log_debug(ctx, logger, fs)`) or by expanding to a call of it
-(`ast.call("log_debug", ...)`, which needs the name in the caller's scope).
+(`ast.method_call(ctx.module("log_macro"), "log_debug", ...)`).
 `macro_deps` does not carry over from the macro it wraps: the wrapper lists
 every module its expansion names (`docs/FSTR_DESIGN.md` "Wrapping a call macro").
 
@@ -1105,7 +1224,10 @@ compilation.
 
 ### API
 
-Three `quote` methods on `AstBuilder`, plus a convenience on `ClassInfo`:
+Three `quote` methods on `AstBuilder`, plus a convenience on `ClassInfo`.
+Each takes `names={...}`: the listed placeholder identifiers are filled
+with a handle (at a binder or a read) or an expression (at a read), which a
+call macro needs for every name it builds ("Names" above):
 
 **`ast.quote(source: str) -> list[Stmt]`** -- parse TPy statements:
 

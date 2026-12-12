@@ -1,19 +1,10 @@
-"""Test macro module with a concat call-site macro."""
+"""Test macro module with a concat call-site macro: a syntax macro that
+picks the `part` / `quoted` overload set by the `quote_str` constant and
+lets overload resolution pick each operand's leg."""
 __tpy__ = {"mod": "macro"}
-from tpyc.macro_api import call_macro, CallMacroContext, MacroArg, ast, Expr
+from tpyc.macro_api import call_macro, CallMacroContext, MacroArg, ast, Expr, macro_deps
 
-
-def _to_str(arg: MacroArg, quote_str: bool) -> Expr:
-    """Wrap arg in str() unless it's already a string type."""
-    if arg.type.is_str:
-        if quote_str:
-            return ast.binop(
-                ast.str_lit("'"),
-                "+",
-                ast.binop(arg.expr, "+", ast.str_lit("'")),
-            )
-        return arg.expr
-    return ast.call("str", [arg.expr])
+macro_deps("strparts")
 
 
 @call_macro
@@ -24,8 +15,12 @@ def concat(
     """Concatenate string representations of arguments with separator."""
     if not args:
         return ast.str_lit("")
+    if len(args) == 1:
+        return args[0].expr
+    leg = "quoted" if quote_str else "part"
+    parts = [ast.method_call(ctx.module("strparts"), leg, [a.expr])
+             for a in args]
     sep_expr = ast.str_lit(sep)
-    parts = [_to_str(a, quote_str) for a in args]
     result = parts[0]
     for p in parts[1:]:
         result = ast.binop(result, "+", ast.binop(sep_expr, "+", p))

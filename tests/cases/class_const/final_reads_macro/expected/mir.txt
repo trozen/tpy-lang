@@ -9,4 +9,4 @@ part_module_head::main@19:0: uncovered (unsupported expression), summary: opaque
 part_module_head::C.__init__@15:4: covered (storage: no_proof_required), summary: known
 part_nested::__tpy_init: uncovered (module initialization)
 part_nested::apply@15:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_nested::main@39:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_nested::main@38:0: uncovered (unsupported expression), summary: opaque (unsupported expression)

@@ -1,0 +1,1 @@
+main.py:9: error: call macro 'moved_body' moves the caller's 'v' under a different binding of 'v'

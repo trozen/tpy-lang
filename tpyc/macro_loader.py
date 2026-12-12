@@ -19,6 +19,7 @@ import builtins as _builtins_module
 
 from . import macro_api as _macro_api
 from .build_cache import capture_input
+from .macro_state import builder_running, macro_running
 from .facts import FactError
 from .parse.module_settings import read_source_settings
 from .parse.nodes import ParseError
@@ -218,11 +219,11 @@ def validate_and_call_macro(
             )
 
     # Call the macro, wrapping unexpected exceptions
-    from .macro_api import MacroError, ast as _ast_builder
+    from .macro_api import MacroError
 
-    _ast_builder.reset_tmp_counter()
     try:
-        macro_fn(cls_info, **kwargs)
+        with macro_running():
+            macro_fn(cls_info, **kwargs)
     except MacroError as e:
         raise SemanticError(str(e), e.loc or loc) from e
     except (SemanticError, FactError):
@@ -272,9 +273,8 @@ def expand_call_macro(
     """
     # Deferred: sema.registration imports macro_loader
     from .diagnostics import SemanticError
-    from .macro_api import MacroError, ast as _ast_builder
+    from .macro_api import MacroError
 
-    _ast_builder.reset_tmp_counter()
 
     # Inspect signature: extract plain values for simple-typed kwargs
     sig = inspect.signature(macro_fn)
@@ -293,10 +293,17 @@ def expand_call_macro(
             resolved_kwargs[key] = macro_arg
 
     try:
-        result = macro_fn(ctx, *macro_args, **resolved_kwargs)
+        with macro_running():
+            result = macro_fn(ctx, *macro_args, **resolved_kwargs)
     except MacroError as e:
         raise SemanticError(str(e), e.loc or loc) from e
-    except (SemanticError, FactError):
+    except SemanticError as e:
+        # An error about built syntax (no location of its own) is the
+        # call's.
+        if e.loc is None:
+            e.loc = loc
+        raise
+    except FactError:
         raise
     except Exception as e:
         raise SemanticError(
@@ -321,10 +328,10 @@ def _wrap_macro_call(
     exceptions as SemanticError. Mirrors expand_call_macro's pattern.
     """
     from .diagnostics import SemanticError
-    from .macro_api import MacroError, ast as _ast_builder
-    _ast_builder.reset_tmp_counter()
+    from .macro_api import MacroError
     try:
-        return fn(*args, **kwargs)
+        with macro_running(), builder_running():
+            return fn(*args, **kwargs)
     except MacroError as e:
         raise SemanticError(str(e), e.loc or loc) from e
     except (SemanticError, FactError):
@@ -371,6 +378,7 @@ class MacroRegistry:
                  input_entries: dict[str, dict] | None = None) -> None:
         self._macros: dict[tuple[str, str], Callable] = {}
         self._call_macros: dict[tuple[str, str], Callable] = {}
+        self._resolver_macros: dict[tuple[str, str], Callable] = {}
         # Function-level (body) macros: (module, name) -> callable
         self._function_macros: dict[tuple[str, str], Callable] = {}
         # Builder-trace macros: (module, name) -> class object
@@ -404,6 +412,20 @@ class MacroRegistry:
 
     def get_call_macro(self, module: str, name: str) -> Callable | None:
         return self._call_macros.get((module, name))
+
+    def get_resolver_macro(self, module: str, name: str) -> Callable | None:
+        return self._resolver_macros.get((module, name))
+
+    def call_site_macro_modules(self) -> set[str]:
+        """The macro modules defining a call macro or a resolver macro."""
+        return ({m for m, _ in self._call_macros}
+                | {m for m, _ in self._resolver_macros})
+
+    def loaded_module_names(self) -> set[str]:
+        return set(self._modules)
+
+    def loaded_module(self, name: str) -> Any:
+        return self._modules[name]
 
     def get_function_macro(self, module: str, name: str) -> Callable | None:
         """Look up a @function_macro callable by (module, name)."""
@@ -529,6 +551,8 @@ class MacroRegistry:
                     self.register(module_name, attr_name, obj)
                 if getattr(obj, '_is_call_macro', False):
                     self._call_macros[(module_name, attr_name)] = obj
+                if getattr(obj, '_is_resolver_macro', False):
+                    self._resolver_macros[(module_name, attr_name)] = obj
                 if getattr(obj, '_is_function_macro', False):
                     self._function_macros[(module_name, attr_name)] = obj
 

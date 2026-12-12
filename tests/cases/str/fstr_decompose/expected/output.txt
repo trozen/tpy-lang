@@ -29,3 +29,14 @@ F: free_plain
 M: val={{}}
 F: direct_plain
 F: direct_val={{}}
+F: pt={} new={}
+  [A]Pt(3)
+  [A]Pt(4)
+F: r={}
+  [C]'hello'
+F: rs={}
+  [C]'greeting'
+F: {}
+  [S]greeting
+F: g={}
+  [C]local

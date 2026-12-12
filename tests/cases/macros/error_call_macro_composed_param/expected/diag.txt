@@ -1,0 +1,1 @@
+main.py:11: error: macro 'first_tag' refers to parameter 'm' from a macro another macro's expansion calls; the outer macro passes it as an argument

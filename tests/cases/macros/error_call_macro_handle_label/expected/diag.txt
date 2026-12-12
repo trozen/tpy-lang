@@ -1,0 +1,1 @@
+main.py:11: error: call macro 'handle_label' uses a generated name as the keyword of a call that is not an emitted helper's

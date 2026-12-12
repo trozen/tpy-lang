@@ -1,0 +1,1420 @@
+"""Call macros expanded before analysis.
+
+One rewriting walk per definition (`SemanticAnalyzer.expand_bodies`): a
+call whose callee is a `@call_macro` is handed its written argument syntax
+and the expansion replaces the call in its slot; the expansion is walked
+again, so a pasted inner macro call expands at its real slot. Every call
+site the lookup classifies keeps its verdict on the node (`site`): a
+`@resolver_macro` site (`ResolverSite`), a failed expansion with its
+buffered diagnostics (`FailedSite`, reported only if sema reaches the
+site), a call to a helper an expansion emitted (`HelperUse`, which
+publishes the helper when sema reaches it).
+"""
+from __future__ import annotations
+
+import builtins as _py_builtins
+import copy
+from dataclasses import dataclass, fields
+from typing import TYPE_CHECKING, Any, Callable
+
+from ..diagnostics import SemanticError
+from ..facts import FactError
+from ..identity_map import IdentityMap
+from ..macro_api import (
+    Binder, CallMacroContext, Helper, MacroArg, MacroError, MacroFStringPart,
+    Origin, SyntaxMacroArg, _HANDLES, _is_static_str, _is_str_like,
+)
+from ..macro_loader import expand_call_macro
+from ..namespace import BindingKind, ConstantKind
+from ..parse.nodes import (
+    TpyBinOp, TpyCall, TpyDictComprehension, TpyExpr, TpyFieldAccess, TpyFString, TpyFStringValue, TpyFunction, TpyGeneratorExpression,
+    TpyGlobal, TpyIf, TpyIfExpr, TpyYield, TpyLambda, TpyListComprehension,
+    TpyNamedExpr, TpyMethodCall, TpyName, TpyNestedDef, TpyRecord,
+    TpySetComprehension, TpyStarUnpack, TpyStmt, TpyTupleLiteral,
+    TpySubscript, TpyVarDecl, TpyWhile,
+    comp_scope, is_bound_callee, is_parse_node, lexical_fields, name_path,
+    rewrite_elements, unshare,
+    walk_body_stmts,
+)
+from ..parse.resolve_refs import _walk_body, _walk_expr_calls
+from ..prescan import local_names_of
+from ..symbol_binding import SymbolKind, resolve_definer, walk_attribute_chain
+from ..typesys import FinalType, OwnType, RefType
+from .call_sites import FailedSite, HelperUse, ResolverSite
+from .dead_arms import unanalyzed_truth
+from .name_alloc import Tok, find_left
+
+if TYPE_CHECKING:
+    from .analyzer import SemanticAnalyzer
+
+_DEPTH = 16
+_NODE_CAP = 200_000
+# Fields that hold no evaluation slot of the written tree: sema-built
+# alternatives and back references. `subscript_callee` shares the method
+# call's receiver and is reconnected by `_call_children`.
+_SKIP_FIELDS = frozenset((
+    "subscript_callee", "macro_expansion", "dunder_call", "binding", "read",
+    "stands_for", "walrus", "frame_func", "frame_creation", "head",
+    "loc", "type", "call_type", "type_args", "defaults", "site",
+))
+_MACRO_KINDS = (SymbolKind.CALL_MACRO, SymbolKind.RESOLVER_MACRO)
+
+
+@dataclass
+class _Scope:
+    kind: str  # module | def | lambda | comp
+    names: frozenset[str]
+    func: TpyFunction | None = None
+    record: TpyRecord | None = None
+    # Names a def declares `global`: the module's, whatever an enclosing
+    # def binds.
+    globals: frozenset[str] = frozenset()
+
+
+def _def_scope(func: TpyFunction, record: TpyRecord | None) -> _Scope:
+    params = [name for name, _ in func.params]
+    # `*args` / `**kwargs` bind names of the function too.
+    params += [n for n in (func.vararg_name, func.kwarg_name) if n]
+    receiver_name = func.receiver_name if record is not None else None
+    receiver = receiver_name == "self"
+    if receiver_name is not None:
+        params = [receiver_name, *params]
+    names = frozenset(local_names_of(func.body or [], params))
+    globals_: set[str] = set()
+
+    def note(stmt: TpyStmt) -> None:
+        if isinstance(stmt, TpyGlobal):
+            globals_.update(stmt.names)
+
+    walk_body_stmts(func.body or [], lambda _e: None, note)
+    return _Scope("def", names, func, record if receiver else None,
+                  frozenset(globals_))
+
+
+class CallExpander:
+    """The expansion walk of one module."""
+
+    def __init__(self, analyzer: 'SemanticAnalyzer') -> None:
+        self.an = analyzer
+        self.ctx = analyzer.ctx
+        self.registry = self.ctx.macro_registry
+        self._cur: tuple = (None, [], "")
+        # Inside a constant initializer's expansion (`expand_site`): every
+        # macro it reaches is resolved in the constant context.
+        self._constant = 0
+        self._globals_cache: frozenset[str] | None = None
+        self._nodes = 0
+        self._unregistered: list[TpyFunction] = []
+        self._hidden_deps: dict[str, str] = {}
+        # Helpers call macros emitted: private name -> requested name;
+        # requested name -> its definitions (structure key, private name and
+        # parameter names) and the private names a reached call published;
+        # private name -> the helper no reached call has published yet.
+        self.emitted: dict[str, str] = {}
+        self.emitted_defs: dict[str, list[tuple[Any, Any]]] = {}
+        self.published: dict[str, set[str]] = {}
+        self.staged: dict[str, TpyFunction] = {}
+        self.emitting = False
+        self._emit_mod = ""
+        # A def's local set is taken once, from the written tree, before
+        # any expansion in it (Python's whole-function rule).
+        self._def_scopes: IdentityMap = IdentityMap()
+        self._depth = 0
+
+    # -- gate ----------------------------------------------------------
+
+    def active(self, module: Any) -> bool:
+        """Whether a call macro or resolver is reachable from `module`:
+        through its imports (names, bare modules and their attributes) or
+        the `macro_deps` of any macro module it reaches, which builder,
+        class-macro and macro output names."""
+        reg = self.registry
+        targets = reg.call_site_macro_modules() if reg is not None else set()
+        if not targets:
+            return False
+        macro_modules = reg.loaded_module_names()
+        todo: list[str] = []
+        for imported, names in module.imports.items():
+            todo.append(imported)
+            if isinstance(names, set):
+                for original, _local in names:
+                    if self._chain_hit(imported, original) is not None:
+                        return True
+                    # A builder or class macro re-exported through a plain
+                    # module: its defining module's macro_deps count.
+                    other = walk_attribute_chain(
+                        self.ctx.registry, imported, original,
+                        lambda b: b.kind in (SymbolKind.BUILDER_MACRO,
+                                             SymbolKind.CLASS_MACRO))
+                    if other is not None:
+                        todo.append(other[0])
+        for record in module.all_records():
+            for qname, _kwargs in record.pending_macros or ():
+                todo.append(qname.rsplit(".", 1)[0])
+        seen: set[str] = set()
+        while todo:
+            mod = todo.pop()
+            if mod in seen:
+                continue
+            seen.add(mod)
+            if mod in targets:
+                return True
+            info = self.ctx.registry.get_module(mod)
+            if info is not None:
+                for name in getattr(info, "module_attributes", {}) or {}:
+                    if self._chain_hit(mod, name) is not None:
+                        return True
+                    # A submodule the package binds (`import pkg` where
+                    # `pkg/__init__` imports `pkg.sub`).
+                    todo.append(f"{mod}.{name}")
+            if mod in macro_modules:
+                todo.extend(reg.get_deps(mod))
+        return False
+
+    def _chain_hit(self, mod: str, name: str) -> tuple[str, str] | None:
+        hit = walk_attribute_chain(self.ctx.registry, mod, name,
+                                   lambda b: b.kind in _MACRO_KINDS)
+        return (hit[0], hit[1]) if hit is not None else None
+
+    # -- entries -------------------------------------------------------
+
+    def expand_def(self, func: TpyFunction, record: TpyRecord | None) -> None:
+        if not func.body:
+            return
+        self._stmts(func.body, [self._module_scope(),
+                                self._scope_of(func, record)])
+
+    def expand_top_level(self, stmts: list[TpyStmt]) -> None:
+        self._stmts(stmts, [self._module_scope()], top=True)
+
+    def expand_site(self, call: TpyCall | TpyMethodCall) -> TpyExpr | None:
+        """A module-level constant initializer's macro call, met by sema in
+        the constant context (`Final` globals, class constants, block
+        `Final`s): expanded now from its syntax, the result walked again.
+        None when `call` names no call macro."""
+        scopes = [self._module_scope()]
+        found = self.lookup(call, scopes)
+        if isinstance(found, _ChainRefusal):
+            raise SemanticError(found.msg, call.loc)
+        if found is None or isinstance(found, ResolverSite):
+            return None
+        self._constant += 1
+        try:
+            expansion = self._expand(call, found, scopes, constant=True)
+            self._depth += 1
+            try:
+                return self._expr(expansion, scopes)
+            finally:
+                self._depth -= 1
+        finally:
+            self._constant -= 1
+
+    def _module_scope(self) -> _Scope:
+        return _Scope("module", frozenset())
+
+    def _scope_of(self, func: TpyFunction, record: TpyRecord | None
+                  ) -> _Scope:
+        scope = self._def_scopes.get(func)
+        if scope is None:
+            scope = self._def_scopes[func] = _def_scope(func, record)
+        return scope
+
+    # -- lookup --------------------------------------------------------
+
+    def _local(self, name: str, scopes: list[_Scope]) -> bool:
+        for s in reversed(scopes):
+            if name in s.globals:
+                return False
+            if name in s.names:
+                return True
+        return False
+
+    def lookup(self, call: TpyExpr, scopes: list[_Scope]
+               ) -> tuple[Callable, str, str] | ResolverSite | None:
+        """THE lookup of a call site's callee as a call macro (a
+        `(macro, module, name)` triple) or a resolver macro: the caller's
+        scopes, then the module's bindings, then dotted paths through
+        bound modules and re-exports. None for any other callee."""
+        found = self._lookup(call, scopes)
+        if found is not None and not isinstance(found, _ChainRefusal) and (
+                call.type_args or call.subscript_callee is not None
+                or call.type_args_parse_error):
+            # `m[T](x)` / `m[i](x)`: CPython subscripts the decorated
+            # function; the expansion has nothing to take the subscript.
+            name = (found.name if isinstance(found, ResolverSite)
+                    else found[2])
+            kind = ("resolver macro" if isinstance(found, ResolverSite)
+                    else "call macro")
+            return _ChainRefusal(
+                f"{kind} '{name}' is called with a subscript; a {kind} "
+                f"takes no type arguments or index")
+        return found
+
+    def _lookup(self, call: TpyExpr, scopes: list[_Scope]
+                ) -> tuple[Callable, str, str] | ResolverSite | None:
+        reg = self.registry
+        if reg is None:
+            return None
+        if isinstance(call, TpyCall) and isinstance(call.func, TpyName):
+            name = call.func.name
+            if self._local(name, scopes):
+                return None
+            binding = self.ctx.global_ns.lookup(name)
+            if binding is None or binding.kind != BindingKind.IMPORTED_NAME:
+                return None
+            mod, orig = binding.import_source
+            return self._macro_at(mod, orig)
+        if isinstance(call, TpyMethodCall):
+            path = name_path(call.obj)
+            if path is None:
+                return None
+            root = path[0]
+            o = getattr(call.obj, "_origin", None)
+            if o is not None and o.form == "module":
+                # The form says which module (a macro module, or a
+                # dependency re-exporting a macro); its alias spelling
+                # does not.
+                return self._macro_at(o.target, call.method)
+            if self._local(root, scopes):
+                return None
+            binding = self.ctx.global_ns.lookup(root)
+            if binding is None or binding.kind != BindingKind.MODULE:
+                return None
+            start = (binding.import_source[0] if binding.import_source
+                     else root)
+            if len(path) == 1:
+                return self._macro_at(start, call.method)
+            # A package chain to a macro (`pkg.sub.m()`) would resolve each
+            # component the way CPython's attribute lookup does, which the
+            # dotted lookup of plain code does not either
+            # (BUGS.md#dotted-package-path-binding): refused.
+            found = self._macro_at(".".join([start, *path[1:]]), call.method)
+            if found is not None:
+                kind = ("resolver macro" if isinstance(found, ResolverSite)
+                        else "call macro")
+                return _ChainRefusal(
+                    f"{kind} '{call.method}' is reached through the "
+                    f"package path '{'.'.join(path)}'; import its module and "
+                    f"call it as 'module.{call.method}(...)'")
+            return None
+        return None
+
+    def _macro_at(self, mod: str, name: str
+                  ) -> tuple[Callable, str, str] | ResolverSite | None:
+        reg = self.registry
+        hit: tuple[str, str] | None = (mod, name)
+        if (reg.get_call_macro(mod, name) is None
+                and reg.get_resolver_macro(mod, name) is None):
+            hit = self._chain_hit(mod, name)
+            if hit is None:
+                return None
+        fn = reg.get_call_macro(*hit)
+        if fn is not None:
+            return fn, hit[0], hit[1]
+        rsv = reg.get_resolver_macro(*hit)
+        return ResolverSite(rsv, hit[0], hit[1]) if rsv is not None else None
+
+    # -- walk ----------------------------------------------------------
+
+    def _stmts(self, stmts: list[TpyStmt], scopes: list[_Scope],
+               top: bool = False) -> None:
+        for stmt in stmts:
+            self._stmt(stmt, scopes, top)
+
+    def _stmt(self, stmt: TpyStmt, scopes: list[_Scope], top: bool) -> None:
+        if isinstance(stmt, TpyNestedDef):
+            if stmt.func.body:
+                self._stmts(stmt.func.body,
+                            [*scopes, self._scope_of(stmt.func, None)])
+            return
+        if isinstance(stmt, TpyIf):
+            stmt.condition = self._expr(stmt.condition, scopes)
+            truth = unanalyzed_truth(stmt.condition)
+            if truth is not False:
+                self._stmts(stmt.then_body, scopes, top)
+            if truth is not True:
+                self._stmts(stmt.else_body, scopes, top)
+            return
+        if isinstance(stmt, TpyWhile):
+            stmt.condition = self._expr(stmt.condition, scopes)
+            if unanalyzed_truth(stmt.condition) is not False:
+                self._stmts(stmt.body, scopes, top)
+            self._stmts(stmt.orelse, scopes, top)
+            return
+        if isinstance(stmt, TpyVarDecl):
+            if stmt.init is None:
+                return
+            if top and (isinstance(stmt.type, FinalType)
+                        or getattr(stmt, "is_final", False)):
+                # Expanded where the constant step / block Final reads
+                # type it, inside the constant context.
+                return
+            stmt.init = self._expr(stmt.init, scopes)
+            return
+        self._generic(stmt, scopes, top)
+
+    def _generic(self, node: Any, scopes: list[_Scope], top: bool,
+                 only: tuple[str, ...] | None = None) -> None:
+        for attr, v in _slots(node):
+            if attr in _SKIP_FIELDS or (only is not None and attr not in only):
+                continue
+            u = self._value(v, scopes, top)
+            if u is not v:
+                setattr(node, attr, u)
+
+    def _value(self, v: Any, scopes: list[_Scope], top: bool) -> Any:
+        if isinstance(v, TpyExpr):
+            return self._expr(v, scopes)
+        if isinstance(v, TpyStmt):
+            self._stmt(v, scopes, top)
+            return v
+        if isinstance(v, list) and v and isinstance(v[0], TpyStmt):
+            self._stmts(v, scopes, top)
+            return v
+        if isinstance(v, (list, tuple, dict)):
+            return rewrite_elements(v, lambda x: self._value(x, scopes, top))
+        if (is_parse_node(v) and not isinstance(v, TpyFunction)
+                and not _frozen(v)):
+            self._generic(v, scopes, top)
+        return v
+
+    def _expr(self, e: TpyExpr, scopes: list[_Scope]) -> TpyExpr:
+        if isinstance(e, (TpyCall, TpyMethodCall)):
+            if isinstance(e.site, FailedSite):
+                return e
+            found = self.lookup(e, scopes)
+            if isinstance(found, _ChainRefusal):
+                self._fail(e, SemanticError(found.msg, e.loc),
+                           len(self.ctx.diagnostics))
+                return e
+            if isinstance(found, ResolverSite):
+                e.site = found
+                return self._call_children(e, scopes)
+            if found is not None:
+                if self._depth >= _DEPTH:
+                    self._fail(e, SemanticError(
+                        f"call macro '{found[2]}': expansion nested deeper "
+                        f"than {_DEPTH}", e.loc), len(self.ctx.diagnostics))
+                    return e
+                mark = len(self.ctx.diagnostics)
+                try:
+                    expansion = self._expand(
+                        e, found, scopes,
+                        composed=getattr(e, "_built", False))
+                except FactError:
+                    raise
+                except SemanticError as err:
+                    self._fail(e, err, mark)
+                    return e
+                # The nesting counts through every expression the
+                # expansion holds, not only a macro call it is.
+                self._depth += 1
+                try:
+                    return self._expr(expansion, scopes)
+                finally:
+                    self._depth -= 1
+            return self._call_children(e, scopes)
+        if isinstance(e, TpyIfExpr):
+            e.condition = self._expr(e.condition, scopes)
+            truth = unanalyzed_truth(e.condition)
+            if truth is not False:
+                e.then_expr = self._expr(e.then_expr, scopes)
+            if truth is not True:
+                e.else_expr = self._expr(e.else_expr, scopes)
+            return e
+        if isinstance(e, TpyBinOp) and e.op in ("&&", "||"):
+            e.left = self._expr(e.left, scopes)
+            # The right operand of `False and X` / `True or X` is skipped,
+            # as prescan's decider skips it.
+            if unanalyzed_truth(e.left) is not (e.op == "||"):
+                e.right = self._expr(e.right, scopes)
+            return e
+        if isinstance(e, (TpyListComprehension, TpySetComprehension,
+                          TpyGeneratorExpression, TpyDictComprehension)):
+            gens = e.generators
+            targets: set[str] = set()
+            for g in gens:
+                targets.add(g.var)
+                targets.update(n for n in (g.unpack_vars or []) if n)
+            inner = [*scopes, _Scope("comp", frozenset(targets))]
+            for i, g in enumerate(gens):
+                g.iterable = self._expr(g.iterable,
+                                        scopes if i == 0 else inner)
+                g.conditions = [self._expr(c, inner) for c in g.conditions]
+            for a, x in _slots(e):
+                if a not in ("generators", *_SKIP_FIELDS):
+                    u = self._value(x, inner, False)
+                    if u is not x:
+                        setattr(e, a, u)
+            return e
+        if isinstance(e, TpyLambda):
+            inner = _Scope("lambda", frozenset(e.param_names))
+            e.body = self._expr(e.body, [*scopes, inner])
+            return e
+        self._generic(e, scopes, False)
+        return e
+
+    def _call_children(self, e: TpyCall | TpyMethodCall,
+                       scopes: list[_Scope]) -> TpyExpr:
+        alt = e.subscript_callee
+        if isinstance(e, TpyCall):
+            if not isinstance(e.func, TpyName):
+                e.func = self._expr(e.func, scopes)
+        else:
+            old = e.obj
+            e.obj = self._expr(e.obj, scopes)
+            # The indexed-callee alternative is built over the call's own
+            # receiver: it keeps holding the one receiver node.
+            if (isinstance(alt, TpySubscript)
+                    and isinstance(alt.obj, TpyFieldAccess)
+                    and alt.obj.obj is old):
+                alt.obj.obj = e.obj
+        if isinstance(alt, TpySubscript):
+            alt.index = self._expr(alt.index, scopes)
+        # Operands are replaced in place: the call's layout stays.
+        for i, a in enumerate(e.args):
+            e.args[i] = self._expr(a, scopes)
+        for k, v in e.kwargs.items():
+            e.kwargs[k] = self._expr(v, scopes)
+        if e.double_star_unpack is not None:
+            self._generic(e, scopes, False, only=("double_star_unpack",))
+        return e
+
+    # -- expansion -----------------------------------------------------
+
+    def _fail(self, call: TpyCall | TpyMethodCall, err: SemanticError,
+              mark: int) -> None:
+        held = self.ctx.diagnostics[mark:]
+        del self.ctx.diagnostics[mark:]
+        call.site = FailedSite(err, held)
+
+    def _expand(self, call: TpyCall | TpyMethodCall,
+                found: tuple[Callable, str, str], scopes: list[_Scope],
+                constant: bool = False,
+                composed: bool = False) -> TpyExpr:
+        macro_fn, mod, name = found
+        qname = f"{mod}.{name}"
+        self.an.calls._ensure_call_macro_deps(mod)
+        if call.double_star_unpack is not None or any(
+                isinstance(a, TpyStarUnpack) for a in call.args):
+            raise SemanticError(
+                f"call macro '{name}': '*' / '**' arguments are not "
+                f"supported at a macro call", call.loc)
+        inner = next((s for s in reversed(scopes) if s.kind == "def"), None)
+        mctx = CallMacroContext(
+            self.ctx, loc=call.loc,
+            func=inner.func if inner else None,
+            record=inner.record if inner else None,
+            caller_scopes=scopes, macro_name=name)
+        inv = object()
+        mctx._inv = inv
+        mctx._constant = constant or self._constant > 0
+        mctx._composed = composed
+        mctx._forms = _Forms(self, mod, name, inv)
+        self._cur = (inv, scopes, name)
+        mctx._emitter = self.emit_function
+        self._emit_mod = mod
+        args = [self._macro_arg(a, scopes, name) for a in call.args]
+        kwargs = {k: self._macro_arg(v, scopes, name)
+                  for k, v in call.kwargs.items()}
+        for i, m in enumerate([*args, *kwargs.values()]):
+            m.position = i
+        for a in [*call.args, *call.kwargs.values()]:
+            _stamp(a, inv)
+        with self.an.allocating():
+            result = expand_call_macro(macro_fn, mctx, args, kwargs, qname,
+                                       call.loc)
+        inst = _Install(self, inv, name, call.loc, scopes)
+        result = inst.run(result)
+        unshare(result)
+        # Types a quote spells (`f[int32](x)`) resolve in the calling
+        # module, as the parser resolves written ones.
+        _walk_expr_calls(result, None, self.ctx.parser_resolver)
+        self._nodes += _count(result)
+        if self._nodes > _NODE_CAP:
+            raise SemanticError(
+                f"call macro '{name}': expansions exceed {_NODE_CAP} nodes",
+                call.loc)
+        return result
+
+    def _macro_arg(self, a: TpyExpr, scopes: list[_Scope],
+                   macro: str) -> MacroArg:
+        parts = None
+        if isinstance(a, TpyFString):
+            parts = [MacroFStringPart(
+                expr=p.expr, format_spec=p.format_spec,
+                conversion=p.conversion,
+                is_static_str=self._is_static(p.expr, scopes))
+                for p in a.parts if isinstance(p, TpyFStringValue)]
+        elif isinstance(a, TpyName) and self._is_static(a, scopes):
+            # A whole `Final[str]` argument reads as a one-part f-string.
+            parts = [MacroFStringPart(expr=a, format_spec=None,
+                                      conversion=None, is_static_str=True)]
+        return SyntaxMacroArg(expr=a, type=None, _fstring_parts=parts,
+                              _macro=macro)
+
+    def _is_static(self, e: TpyExpr, scopes: list[_Scope]) -> bool:
+        """`_is_static_str` read in the caller's scopes: a local of the
+        call's name shadows a module `Final[str]`."""
+        if isinstance(e, TpyName) and self._local(e.name, scopes):
+            return False
+        body = self._class_body_binding(e)
+        if body is not None:
+            # A class constant's initializer reads the class's own constant
+            # of that name first.
+            return (body.constant is not None
+                    and body.constant.kind == ConstantKind.FINAL
+                    and _is_str_like(_strip(body.type)))
+        if isinstance(e, TpyIfExpr):
+            return (self._is_static(e.then_expr, scopes)
+                    and self._is_static(e.else_expr, scopes))
+        return _is_static_str(e, self.ctx)
+
+    def _class_body_binding(self, e: TpyExpr) -> Any:
+        """In a class constant's initializer, what the class body binds a
+        name to (its earlier constants come before the module's names)."""
+        ns = self.ctx.func.current_ns
+        if not (self._constant and ns is not None and ns.class_body
+                and isinstance(e, TpyName) and isinstance(e.name, str)):
+            return None
+        return ns.lookup_local(e.name)
+
+    # -- forms ---------------------------------------------------------
+
+    def shadowed(self, name: str, scopes: list[_Scope],
+                 binders: list[tuple[frozenset[str], Any]],
+                 callee: bool = False) -> bool:
+        """Whether a binding at the installed position spells `name`: an
+        expansion binder around it, a local of the call's scopes, or the
+        calling module's own binding (its statements, an import, a star
+        import, a `type` alias outside callee position) -- not a class
+        attribute."""
+        if any(name in names for names, _ in binders):
+            return True
+        if self._local(name, scopes) or name in self.ctx.module_bound_names \
+                or name in self._global_decls():
+            return True
+        if not callee and self.ctx.bound_alias(name) is not None:
+            # A `type` alias reaches only module_attributes, and a bare type
+            # operand reads it before the builtin of that spelling; a call
+            # resolves the builtin callee whatever alias spells it.
+            return True
+        binding = self.ctx.global_ns.lookup(name)
+        if binding is None or binding.kind == BindingKind.BUILTIN:
+            return False
+        src = binding.import_source
+        builtin = self.ctx.builtins_ns.lookup_local(name)
+        if src is not None and builtin is not None \
+                and builtin.import_source is not None \
+                and self._definer(*src) == self._definer(
+                    *builtin.import_source):
+            # An import of the builtin itself (`from m import *` of a module
+            # that sees it), not a binding of the caller's own.
+            return False
+        parent = self.ctx.global_ns.parent
+        return not (parent is not None and parent.lookup(name) is binding)
+
+    def _definer(self, mod: str, name: str) -> tuple[str, str]:
+        """Where `mod`'s binding of `name` is defined, through re-exports."""
+        seen: set[tuple[str, str]] = set()
+        cur = (mod, name)
+        while cur not in seen:
+            seen.add(cur)
+            nxt = resolve_definer(self.ctx.registry, *cur)
+            if nxt == cur:
+                break
+            cur = nxt
+        return cur
+
+    def _global_decls(self) -> frozenset[str]:
+        """Names some def of the module declares `global` (it may bind
+        them at module scope)."""
+        if self._globals_cache is None:
+            out: set[str] = set()
+
+            def note(stmt: TpyStmt) -> None:
+                if isinstance(stmt, TpyGlobal):
+                    out.update(stmt.names)
+            module = self.an._module
+            for func in [*module.functions,
+                         *(m for r in module.all_records() for m in r.methods)]:
+                walk_body_stmts(func.body or [], lambda _e: None, note,
+                                nested_defs=True)
+            self._globals_cache = frozenset(out)
+        return self._globals_cache
+
+    # -- helpers emitted by call macros ----------------------------------
+
+    def emit_function(self, name: str, params: list, return_type: Any,
+                      body: list, loc: Any) -> Helper:
+        """A private helper per (macro module, name, definition), keyed on
+        the definition's structure (binders numbered by identity, literals
+        kept). Every emission is validated in its own call (the body takes
+        caller values only through its parameters); an identical definition
+        shares the one function. The handle is this call's: its parameter
+        binders map to the shared function's parameters."""
+        mod = self._emit_mod
+        inv, scopes, macro = self._cur
+        if not self.emitting:
+            raise SemanticError(
+                f"call macro '{macro}' emits a function in a constant "
+                f"initializer, which no later pass registers", loc)
+        for p, _t in params:
+            if not isinstance(p, Binder):
+                raise SemanticError(
+                    f"call macro '{macro}' emits '{name}' with parameter "
+                    f"{_show(p)}; a helper parameter is a generated name "
+                    f"from ast.fresh_tmp()", loc)
+        key = _struct_key((params, return_type, body))
+        # A helper is a module-level function: no scope of the call is in
+        # force inside its body.
+        inst = _Install(self, inv, macro, loc, [self._module_scope()],
+                        helper=True)
+        own = [(inst.binder(p, bind=True), t) for p, t in params]
+        installed = inst.run(list(body))
+        inst.finish()
+        _walk_body(installed, None, self.ctx.parser_resolver)
+        defs = self.emitted_defs.setdefault(f"{mod}.{name}", [])
+        prior = next((d for k, d in defs if k == key), None)
+        if prior is not None:
+            token, toks = prior
+        else:
+            token = self.an.name_allocator.token("h", name)
+            toks = [tok for tok, _ in own]
+            unshare(installed)
+            func = TpyFunction(name=token, params=own,
+                               return_type=return_type, body=installed)
+            func.loc = loc
+            defs.append((key, (token, toks)))
+            self.emitted[token] = f"{mod}.{name}"
+            self.an._module.functions.append(func)
+            self.staged[token] = func
+            self._unregistered.append(func)
+        helper = Helper(name, token)
+        helper.inv = inv
+        helper.labels = {p: tok for (p, _), tok in zip(params, toks)}
+        return helper
+
+    def _register(self, funcs: list[TpyFunction]) -> None:
+        if not funcs:
+            return
+        with self.an.registrar.late_group() as group:
+            for func in funcs:
+                # A helper's name is a minted token: its one declaration.
+                self.an.registrar.register_function(func,
+                                                    unique_declaration=True)
+                group.functions.append(func)
+
+    def seal(self) -> None:
+        """After the last body-producing pass: check no handle was left as
+        text and no other module's generated name was reused, then register
+        the emitted helpers."""
+        alloc = self.an.name_allocator
+        if alloc.touched:
+            left = find_left(self.an._module, (Binder, Helper),
+                             foreign=alloc)
+            if left is not None:
+                tok, where = left
+                if isinstance(tok, Tok) and tok.owner is not alloc:
+                    raise SemanticError(
+                        f"a macro reused a generated name ({tok.hint!r}) "
+                        f"made for another module",
+                        getattr(where, "loc", None))
+                raise SemanticError(
+                    f"a macro used the generated name of "
+                    f"{getattr(tok, 'hint', None) or tok.name!r} as text "
+                    f"(a string or a non-name field)",
+                    getattr(where, "loc", None))
+        funcs, self._unregistered = self._unregistered, []
+        self._register(funcs)
+
+    def publish(self, use: HelperUse, loc: Any) -> None:
+        if self.ctx.trial_depth:
+            # Only an analysis that commits publishes a helper: a trial's
+            # use neither compiles it nor meets its rival definitions.
+            return
+        private = use.helper
+        if self.staged.pop(private, None) is None:
+            return
+        qname = self.emitted[private]
+        name = qname.rsplit(".", 1)[1]
+        self.published.setdefault(qname, set()).add(private)
+        if len(self.published[qname]) > 1:
+            raise SemanticError(
+                f"call macros emit '{name}' with two different definitions "
+                f"that the program both uses", loc)
+
+    def is_helper(self, name: str) -> bool:
+        """Whether `name` is a helper a call macro emitted here."""
+        return name in self.emitted
+
+    def is_staged(self, func: TpyFunction) -> bool:
+        return self.staged.get(func.name) is func
+
+    def macro_module_alias(self, mod: str) -> str:
+        return f"<mm:{mod}>"
+
+    def hidden_dep_alias(self, dep: str) -> str:
+        alias = f"<md:{dep}>"
+        if alias not in self._hidden_deps:
+            self._hidden_deps[alias] = dep
+            self.ctx.macro_ns.bind_module(dep, alias=alias)
+        return alias
+
+
+@dataclass(frozen=True)
+class _ChainRefusal:
+    msg: str
+
+
+class _Forms:
+    """The module / builtin forms one invocation hands out."""
+
+    def __init__(self, ex: CallExpander, mod: str, macro: str,
+                 inv: object) -> None:
+        self.ex = ex
+        self.mod = mod
+        self.macro = macro
+        self.inv = inv
+
+    def module_form(self, name: str | None, loc: Any) -> TpyExpr:
+        reg = self.ex.registry
+        target = name or self.mod
+        if name is not None and name not in dict(reg.get_deps(self.mod)):
+            raise MacroError(
+                f"ctx.module({name!r}): '{name}' is not a macro_deps "
+                f"module of macro module '{self.mod}'")
+        ref = TpyName(_module_alias(target), loc=loc)
+        ref._origin = Origin(self.inv, (), None, "module", target, self.mod)
+        return ref
+
+    def builtin_form(self, name: str, loc: Any) -> TpyExpr:
+        ns = self.ex.ctx.builtins_ns
+        if not ((ns is not None and ns.lookup_local(name) is not None)
+                or hasattr(_py_builtins, name)):
+            raise MacroError(f"ctx.builtin({name!r}): no builtin '{name}'")
+        module = self.ex.registry.loaded_module(self.mod)
+        own = getattr(module, name, None)
+        if own is not None and own is not getattr(_py_builtins, name, None):
+            # The fallback would call the module's own binding: refused, a
+            # fallback spelling `builtins.len` included (loud, never silent).
+            raise MacroError(
+                f"ctx.builtin({name!r}): macro module '{self.mod}' binds "
+                f"'{name}' itself, so its CPython fallback may not call the "
+                f"builtin; rename the module's '{name}'")
+        ref = TpyName(name, loc=loc)
+        ref._origin = Origin(self.inv, (), None, "builtin", name, self.mod)
+        return ref
+
+
+def _module_alias(target: str) -> str:
+    return f"<mod:{target}>"
+
+
+# Builtins the frozen lowering recognizes by their spelling (TODO.md, the
+# `[thir] RULE` entry): a shadowed one cannot take the bound-callee form
+# (BUGS.md#macro-built-print-under-caller-binding).
+_SPELLED_BUILTINS = frozenset(("print", "iter"))
+_NO_WALK = frozenset((
+    "macro_expansion", "dunder_call", "binding", "read", "stands_for",
+    "walrus", "frame_func", "frame_creation", "head", "loc", "type",
+    "call_type", "type_args", "site",
+))
+
+
+def _show(v: Any) -> str:
+    """A name or value a message quotes, in Python terms (a generated
+    name by its hint, which the macro wrote)."""
+    if isinstance(v, TpyName):
+        return _show(v.name)
+    if isinstance(v, Tok):
+        return f"the generated name '{v.hint}'"
+    if isinstance(v, str):
+        return f"'{v}'"
+    if isinstance(v, Binder):
+        return "a generated name"
+    if isinstance(v, Helper):
+        return f"helper '{v.name}'"
+    return "an expression"
+
+
+def _comp_targets(e: Any) -> frozenset[str]:
+    out: set[str] = set()
+    for g in e.generators:
+        for v in [g.var, *(g.unpack_vars or [])]:
+            if isinstance(v, str):
+                out.add(v)
+    return frozenset(out)
+
+
+def _stamp(root: Any, inv: object) -> None:
+    """Mark every node of a call's argument syntax as pasted by invocation
+    `inv`: its lexical fields as written, and the binder occurrence binding
+    each read (and enclosing each walrus target) inside the argument."""
+    def walk(v: Any, binders: list[tuple[frozenset[str], Any]],
+             lam: Any) -> None:
+        if isinstance(v, (list, tuple)):
+            for x in v:
+                walk(x, binders, lam)
+            return
+        if isinstance(v, dict):
+            for x in v.values():
+                walk(x, binders, lam)
+            return
+        if not is_parse_node(v) or _frozen(v):
+            return
+        snap = tuple(_snap(getattr(v, f)) for f in lexical_fields(v))
+        bound = None
+        if isinstance(v, TpyName):
+            bound = next((n for names, n in reversed(binders)
+                          if v.name in names), None)
+        elif isinstance(v, TpyNamedExpr):
+            bound = lam
+        prior = getattr(v, "_origin", None)
+        if prior is not None and prior.form in ("module", "builtin"):
+            # A form an outer expansion built stays that form when an inner
+            # macro is handed it.
+            v._origin = Origin(inv, snap, None, prior.form, prior.target,
+                               prior.owner)
+        else:
+            v._origin = Origin(inv, snap, bound)
+        if isinstance(v, (TpyCall, TpyMethodCall)):
+            v._callee = _callee_of(v)
+        if isinstance(v, TpyLambda):
+            walk(v.body, [*binders, (frozenset(v.param_names), v)], v)
+            return
+        if comp_scope(v) is not None:
+            inner = [*binders, (_comp_targets(v), v)]
+            for i, g in enumerate(v.generators):
+                g._origin = Origin(inv, tuple(
+                    _snap(getattr(g, f)) for f in lexical_fields(g)))
+                walk(g.iterable, binders if i == 0 else inner, lam)
+                walk(g.conditions, inner, lam)
+            for a, x in _slots(v):
+                if a != "generators" and a not in _NO_WALK:
+                    walk(x, inner, lam)
+            return
+        for a, x in _slots(v):
+            if a not in _NO_WALK:
+                walk(x, binders, lam)
+    walk(root, [], None)
+
+
+def _callee_of(v: Any) -> tuple:
+    """What a call calls: its callee node, or its receiver node and method
+    name. Kept as node references, so a deep copy of the call (`ast.clone`,
+    a quote's fill) keeps them paired with its own copied callee."""
+    if isinstance(v, TpyMethodCall):
+        return (v.obj, v.method)
+    return (v.func,)
+
+
+def _same_callee(a: tuple, b: tuple) -> bool:
+    return len(a) == len(b) and all(
+        x == y if isinstance(x, str) else x is y for x, y in zip(a, b))
+
+
+def _snap(v: Any) -> Any:
+    if isinstance(v, list):
+        return tuple(v)
+    if isinstance(v, dict):
+        return tuple(v)
+    return v
+
+
+def _struct_key(v: Any) -> Any:
+    """A helper definition's identity: its structure with each binder
+    numbered by first appearance (by identity), each form by what it names,
+    every literal and other text kept."""
+    order: dict[int, int] = {}
+
+    def label(k: Any, labels: dict) -> Any:
+        # A helper keyword by the parameter it names in that helper.
+        if isinstance(k, Binder) and k in labels:
+            return ("L", id(labels[k]))
+        return key(k)
+
+    def key(x: Any) -> Any:
+        if isinstance(x, Binder):
+            return ("B", order.setdefault(id(x), len(order)))
+        if isinstance(x, Helper):
+            # A referenced helper by its canonical definition (the shared
+            # function's generated name), not its requested name.
+            return ("H", x.name, id(x.token))
+        if isinstance(x, (list, tuple)):
+            return (type(x).__name__, tuple(key(e) for e in x))
+        if isinstance(x, dict):
+            return ("d", tuple((key(k), key(e)) for k, e in x.items()))
+        if is_parse_node(x):
+            o = getattr(x, "_origin", None)
+            tag = (o.form, o.target, o.owner) if o is not None and o.form \
+                else (("pasted", id(x)) if o is not None else ())
+            callee = getattr(x, "func", None) if isinstance(x, TpyCall) \
+                else None
+            labels = (callee.name.labels if isinstance(callee, TpyName)
+                      and isinstance(callee.name, Helper) else None)
+            return (type(x).__name__, tag, tuple(
+                (f.name, ("d", tuple((label(k, labels), key(e))
+                                     for k, e in x.kwargs.items()))
+                 if labels is not None and f.name == "kwargs"
+                 else key(getattr(x, f.name)))
+                for f in fields(x) if f.name != "loc"))
+        return (type(x).__name__, repr(x))
+    return key(v)
+
+
+class _Install:
+    """One traversal installing a macro's result: built nodes are copied
+    and take the call's location, pasted nodes of this invocation are kept;
+    every lexical field is the written one or a handle / form, and every
+    pasted or anchored name resolves, where installed, to the binding it
+    had at its anchor."""
+
+    def __init__(self, ex: CallExpander, inv: object, macro: str, loc: Any,
+                 scopes: list[_Scope], helper: bool = False) -> None:
+        self.ex = ex
+        self.inv = inv
+        self.macro = macro
+        self.loc = loc
+        self.scopes = scopes
+        self.helper = helper
+        self.mod = ex._emit_mod
+        self.tokens: dict[Binder, Tok | str] = {}
+        self.bound: set[int] = set()
+        self._root_pos = False
+        self.iter_depth = 0
+        self.read: dict[int, Binder] = {}
+
+    def err(self, msg: str) -> SemanticError:
+        return SemanticError(f"call macro '{self.macro}' {msg}", self.loc)
+
+    def binder(self, b: Binder, bind: bool) -> Tok | str:
+        if bind:
+            self.bound.add(id(b))
+        else:
+            self.read.setdefault(id(b), b)
+        tok = self.tokens.get(b)
+        if tok is None:
+            if not self.ex.emitting:
+                # A constant initializer expands outside the body window:
+                # no seal follows to spell the name.
+                raise self.err(
+                    f"binds the fresh name '{b.hint}' in a constant "
+                    f"initializer, where no generated name can be spelled")
+            tok = self.tokens[b] = self.ex.an.name_allocator.token(
+                "b", b.hint)
+        return tok
+
+    def finish(self) -> None:
+        for i, b in self.read.items():
+            if i not in self.bound:
+                raise self.err(
+                    f"reads the fresh binder '{b.hint}' where the expansion "
+                    f"never binds it")
+
+    def run(self, v: Any) -> Any:
+        if not self.helper:
+            out = self.node(v, [], None, False)
+            self.finish()
+            return out
+        return [self.node(stmt, [], None, False) for stmt in v]
+
+    def check_inv(self, o: Origin) -> None:
+        if o.form in ("module", "builtin"):
+            # A form names a module or a builtin, nothing of the call: a
+            # macro may cache it (its module's macro_deps are checked).
+            return
+        if self.helper and o.form in ("", "caller", "param"):
+            what = ("the call's argument syntax" if o.form == "" else
+                    f"a reference to the caller's '{o.target}'")
+            raise self.err(f"puts {what} into an emitted helper; pass it to "
+                           f"the helper as an argument")
+        if o.inv is self.inv:
+            return
+        raise self.err("returns syntax of another call (a node kept from an "
+                       "earlier expansion); build it anew or paste this "
+                       "call's arguments")
+
+    def node(self, v: Any, binders: list, lam: Any, callee: bool) -> Any:
+        if isinstance(v, list):
+            return [self.node(x, binders, lam, False) for x in v]
+        if isinstance(v, tuple):
+            return tuple(self.node(x, binders, lam, False) for x in v)
+        if isinstance(v, dict):
+            return {k: self.node(x, binders, lam, False) for k, x in v.items()}
+        if isinstance(v, _HANDLES):
+            raise self.err(f"puts {_show(v)} where an expression belongs; "
+                           f"read it with ast.name() or call it with "
+                           f"ast.call()")
+        if not is_parse_node(v) or _frozen(v) or is_bound_callee(v):
+            return v
+        # Only the node directly at a member access's root is in root
+        # position, not what that node holds.
+        root_pos, self._root_pos = self._root_pos, False
+        o: Origin | None = getattr(v, "_origin", None)
+        if o is not None:
+            self.check_inv(o)
+        pasted = o is not None and o.form == ""
+        if pasted and isinstance(v, (TpyCall, TpyMethodCall)) and \
+                not _same_callee(getattr(v, "_callee", ()), _callee_of(v)):
+            # The macro replaced a pasted call's callee: the call it now
+            # makes is the macro's, not the caller's.
+            v._built = True
+        if not pasted and isinstance(v, TpyCall) and isinstance(
+                v.func, TpyFieldAccess):
+            # `m.f(..)` / `m.f[T](..)` built as a call of an attribute: the
+            # shape the parser gives the same text, a method-style call.
+            alt = v.subscript_callee
+            v = TpyMethodCall(obj=v.func.obj, method=v.func.field,
+                              args=v.args, kwargs=v.kwargs,
+                              double_star_unpack=v.double_star_unpack,
+                              type_args=tuple(v.type_args),
+                              type_args_parse_error=v.type_args_parse_error,
+                              subscript_callee=None if alt is None else
+                              TpySubscript(obj=TpyFieldAccess(
+                                  obj=v.func.obj, field=v.func.field),
+                                  index=alt.index, loc=alt.loc),
+                              loc=v.loc)
+        if pasted:
+            new = v
+        else:
+            new = copy.copy(v)
+            new._built = True
+            if self.loc is not None and isinstance(new, (TpyExpr, TpyStmt)):
+                new.loc = self.loc
+        if isinstance(new, TpyYield) and not pasted:
+            raise self.err("expands to a 'yield' outside its arguments")
+        if isinstance(new, TpyNamedExpr) and not pasted:
+            # A walrus the caller wrote was judged by the parser's order
+            # rule; one a macro builds has no written statement to judge.
+            raise self.err(
+                "cannot build ':='; bind with ast.fresh_tmp and an "
+                "assignment, or emit a helper")
+        lex = lexical_fields(new)
+        snap = dict(zip(lex, o.fields)) if o is not None and o.fields else {}
+        for f, kind in lex.items():
+            val = getattr(new, f)
+            if kind == "labels":
+                helper = (new.func.name if isinstance(new, TpyCall)
+                          and isinstance(new.func, TpyName)
+                          and isinstance(new.func.name, Helper) else None)
+                if helper or any(isinstance(k, _HANDLES) for k in val):
+                    val = {self.label(k, helper): x for k, x in val.items()}
+                setattr(new, f, val)
+                continue
+            if o is not None and o.form in ("", "caller", "param") \
+                    and _snap(val) == snap.get(f):
+                continue
+            if o is not None and o.form in ("caller", "param"):
+                raise self.err(
+                    f"edits the name of its reference to the caller's "
+                    f"'{o.target}'")
+            setattr(new, f, self.lexical(new, f, kind, val, binders))
+        if isinstance(new, TpyName):
+            return self.read_name(new, o, binders, callee, root_pos)
+        if isinstance(new, TpyNamedExpr) and self.iter_depth:
+            raise self.err(
+                "puts an assignment expression into a comprehension's "
+                "iterable, which Python does not allow")
+        if isinstance(new, TpyNamedExpr) and pasted and o.bound is not lam:
+            raise self.err(f"moves the walrus binding '{new.target}' out of "
+                           f"the scope it was written in")
+        if isinstance(new, TpyLambda):
+            new.body = self.node(
+                new.body, [*binders, (frozenset(new.param_names), new)],
+                new, False)
+            return new
+        if comp_scope(new) is not None:
+            gens = new.generators = [self.gen(g) for g in new.generators]
+            inner = [*binders, (_comp_targets(new), new)]
+            for i, g in enumerate(gens):
+                self.iter_depth += 1
+                try:
+                    g.iterable = self.node(g.iterable,
+                                           binders if i == 0 else inner, lam,
+                                           False)
+                finally:
+                    self.iter_depth -= 1
+                g.conditions = [self.node(c, inner, lam, False)
+                                for c in g.conditions]
+            for a, x in _slots(new):
+                if a != "generators" and a not in _NO_WALK:
+                    setattr(new, a, self.node(x, inner, lam, False))
+            return new
+        for a, x in _slots(new):
+            if a in _NO_WALK or a == "subscript_callee" or (
+                    a in lex and lex[a] != "labels"):
+                continue
+            if a == "obj" and isinstance(new, (TpyMethodCall,
+                                               TpyFieldAccess)):
+                self._root_pos = True
+                try:
+                    setattr(new, a, self.node(x, binders, lam, False))
+                finally:
+                    self._root_pos = False
+                continue
+            if isinstance(new, TpyCall) and a == "func":
+                setattr(new, a, self.node(x, binders, lam, True))
+                use = getattr(new.func, "helper_use", None)
+                if use is not None:
+                    new.site = use
+                continue
+            setattr(new, a, self.node(x, binders, lam, False))
+        if isinstance(new, (TpyCall, TpyMethodCall)):
+            self._subscript(new, pasted, binders, lam)
+        if isinstance(new, (TpyMethodCall, TpyFieldAccess)):
+            self.check_module_member(new)
+        return new
+
+    def _subscript(self, new: Any, pasted: bool, binders: list,
+                   lam: Any) -> None:
+        """The indexed-callee alternative of `f[x](..)`: its index is an
+        expression installed like any other (sema decides, as for written
+        code, whether `x` is a type argument or an index), over the call's
+        own receiver."""
+        alt = new.subscript_callee
+        if alt is None:
+            return
+        if not pasted:
+            alt = new.subscript_callee = copy.copy(alt)
+        if isinstance(new, TpyMethodCall) and isinstance(alt.obj,
+                                                         TpyFieldAccess):
+            # Over the call's own receiver and method (a macro may have
+            # retargeted either).
+            if alt.obj.obj is not new.obj or alt.obj.field != new.method:
+                alt.obj = TpyFieldAccess(obj=new.obj, field=new.method,
+                                         loc=alt.obj.loc)
+        else:
+            alt.obj = self.node(alt.obj, binders, lam, False)
+        if new.type_args and self._type_spelling(alt.index, binders):
+            # `f[int32](..)` written in a quote: the index spells the type
+            # arguments, which resolve as written types do.
+            return
+        alt.index = self.node(alt.index, binders, lam, False)
+
+    def _type_spelling(self, index: Any, binders: list) -> bool:
+        """Whether a built subscript index is only names of types (the
+        macro's own spelling, no node of the call or a form)."""
+        names = (index.elements if isinstance(index, TpyTupleLiteral)
+                 else [index])
+        return all(
+            isinstance(n, TpyName) and isinstance(n.name, str)
+            and getattr(n, "_origin", None) is None
+            and not any(n.name in names for names, _ in binders)
+            and not self.ex._local(n.name, self.scopes)
+            and self.ex.ctx.type_ref(n) is not None
+            for n in names)
+
+    def label(self, k: Any, helper: Any = None) -> Any:
+        labels = getattr(helper, "labels", None) or {}
+        if isinstance(k, Binder) and k in labels:
+            # A helper parameter's keyword: the helper's own spelling of it.
+            return labels[k]
+        if helper is not None:
+            raise self.err(
+                f"passes keyword {_show(k)} to an emitted helper; a helper "
+                f"parameter's keyword is its generated name from "
+                f"ast.fresh_tmp()")
+        raise self.err("uses a generated name as the keyword of a call that "
+                       "is not an emitted helper's")
+
+    def check_module_member(self, e: Any) -> None:
+        """A member read off a module form: of a macro module, only one of
+        its call macros / resolvers (re-expanded); of a dependency, any."""
+        obj = e.obj
+        o = getattr(obj, "_origin", None) if isinstance(obj, TpyName) else None
+        if o is None or o.form != "module":
+            return
+        reg = self.ex.registry
+        member = e.method if isinstance(e, TpyMethodCall) else e.field
+        if o.target in reg.loaded_module_names():
+            if not isinstance(e, TpyMethodCall) or (
+                    reg.get_call_macro(o.target, member) is None
+                    and reg.get_resolver_macro(o.target, member) is None):
+                raise self.err(
+                    f"names '{member}' of macro module '{o.target}', which "
+                    f"is not one of its call macros; an expansion can name "
+                    f"only compiled code")
+
+    def gen(self, g: Any) -> Any:
+        o = getattr(g, "_origin", None)
+        if o is not None:
+            self.check_inv(o)
+        pasted = o is not None and o.form == ""
+        new = g if pasted else copy.copy(g)
+        lex = lexical_fields(new)
+        snap = dict(zip(lex, o.fields)) if pasted else {}
+        for f, kind in lex.items():
+            val = getattr(new, f)
+            if pasted and _snap(val) == snap.get(f):
+                continue
+            setattr(new, f, self.lexical(new, f, kind, val, []))
+        return new
+
+    def lexical(self, node: Any, f: str, kind: str, val: Any,
+                binders: list) -> Any:
+        if val is None:
+            return val
+        if isinstance(val, list):
+            return [self.one(node, f, kind, x, binders) for x in val]
+        if isinstance(val, tuple) and kind != "params":
+            return tuple(self.one(node, f, kind, x, binders) for x in val)
+        if isinstance(val, TpyFieldAccess) and f == "exception_path":
+            return self.one(node, f, kind, val, binders)
+        return self.one(node, f, kind, val, binders)
+
+    def one(self, node: Any, f: str, kind: str, x: Any,
+            binders: list) -> Any:
+        if x is None:
+            return x
+        if kind == "params" and isinstance(x, tuple):
+            return (self.one(node, f, "bind", x[0], binders), *x[1:])
+        if isinstance(x, Binder):
+            return self.binder(x, bind=kind != "read")
+        if isinstance(x, Helper):
+            if kind != "read":
+                raise self.err(f"binds helper '{x.name}'")
+            if getattr(x, "inv", None) is not self.inv:
+                raise self.err(
+                    f"uses the handle of helper '{x.name}' outside the call "
+                    f"that emitted it; emit it in this call")
+            if isinstance(node, TpyName):
+                node.helper_use = HelperUse(x.token)
+            return x.token
+        if isinstance(x, TpyFieldAccess) and kind == "read" \
+                and not isinstance(node, TpyName):
+            # A qualified name-valued read (`except dep.E`) off a module
+            # form: spelled through the form's hidden module binding.
+            path = []
+            root = x
+            while isinstance(root, TpyFieldAccess):
+                path.append(root.field)
+                root = root.obj
+            o = getattr(root, "_origin", None)
+            if isinstance(root, TpyName) and o is not None \
+                    and o.form == "module":
+                self.check_inv(o)
+                alias = self.read_name(root, o, binders, False, True).name
+                parts = [alias, *reversed(path)]
+                return tuple(parts) if f == "exception_path" \
+                    else ".".join(parts)
+        if isinstance(x, TpyName) and kind == "read" \
+                and not isinstance(node, TpyName):
+            # A form in a name-valued read field (`except E`, `raise E`).
+            o = getattr(x, "_origin", None)
+            if o is not None and o.form == "builtin":
+                self.check_inv(o)
+                if self.ex.shadowed(o.target, self.scopes, binders):
+                    raise self.err(
+                        f"names builtin '{o.target}' where the caller "
+                        f"binds '{o.target}'")
+                return (o.target,) if f == "exception_path" else o.target
+        if isinstance(node, TpyName):
+            o = getattr(node, "_origin", None)
+            if o is not None and o.form in ("module", "builtin"):
+                return x
+        what = "builds" if kind == "read" else "binds"
+        raise self.err(
+            f"{what} the name {_show(x)} directly; paste an argument, or use "
+            f"ctx.caller_ref / ctx.module / ctx.builtin / ast.fresh_tmp")
+
+    def read_name(self, e: TpyName, o: Origin | None, binders: list,
+                  callee: bool, module_root: bool = False) -> TpyExpr:
+        if o is not None and o.form == "builtin":
+            name = o.target
+            if not self.ex.shadowed(name, self.scopes, binders, callee):
+                return TpyName(name, loc=e.loc)
+            if callee and name not in _SPELLED_BUILTINS and \
+                    self.ex.ctx.builtins_ns.lookup_local(name) is not None:
+                return self.ex.ctx.builtin_callee(name, e.loc)
+            raise self.err(
+                f"builds builtin '{name}' where the caller binds '{name}'; "
+                f"a shadowed builtin {'call' if callee else 'value'} of this "
+                f"kind is not supported yet")
+        if o is not None and o.form == "module" and not module_root:
+            raise self.err(
+                f"uses module '{o.target}' as a value; a module form is only "
+                f"the root of a member access or a method call")
+        if o is not None and o.form == "module":
+            if o.owner != self.mod and o.target not in dict(
+                    self.ex.registry.get_deps(self.mod)):
+                raise self.err(
+                    f"uses a reference to module '{o.target}' that macro "
+                    f"module '{self.mod}' does not declare in macro_deps")
+            if o.target in self.ex.registry.loaded_module_names():
+                e.name = self.ex.macro_module_alias(o.target)
+            else:
+                e.name = self.ex.hidden_dep_alias(o.target)
+            return e
+        if o is None:
+            return e
+        hit = next((n for names, n in reversed(binders) if e.name in names),
+                   None)
+        if o.form == "":
+            if hit is not o.bound:
+                raise self.err(
+                    f"moves the caller's '{e.name}' under a different "
+                    f"binding of '{e.name}'")
+            return e
+        if hit is not None:
+            raise self.err(
+                f"puts a reference to the caller's '{e.name}' where the "
+                f"expansion's own binder '{e.name}' captures it")
+        if o.form == "param":
+            if o.captured:
+                raise SemanticError(o.captured, self.loc)
+            return e
+        name = e.name
+        if self.ex._local(name, self.scopes):
+            raise self.err(
+                f"names the caller's module-level '{name}' through "
+                f"ctx.caller_ref(), which a local binding at the call "
+                f"shadows")
+        binding = self.ex.ctx.global_ns.lookup(name)
+        macro_ns = self.ex.ctx.macro_ns
+        if macro_ns is not None and binding is not None \
+                and macro_ns.lookup_local(name) is binding:
+            # A macro module's own binding (a class or builder macro's
+            # macro_deps module), which the caller's module does not have.
+            binding = None
+        if (binding is None
+                and name not in self.ex.ctx.module_bound_names
+                and not hasattr(_py_builtins, name)):
+            raise self.err(
+                f"names '{name}' through ctx.caller_ref(), which the "
+                f"calling module does not bind")
+        return e
+
+
+# -- helpers --------------------------------------------------------------
+
+def _slots(node: Any) -> list[tuple[str, Any]]:
+    """The (field, value) pairs of parse node `node`."""
+    return [(f.name, getattr(node, f.name)) for f in fields(node)]
+
+
+def _frozen(v: Any) -> bool:
+    params = getattr(type(v), "__dataclass_params__", None)
+    return bool(params is not None and params.frozen)
+
+
+def _count(v: Any) -> int:
+    n = 0
+    stack = [v]
+    while stack:
+        x = stack.pop()
+        if isinstance(x, (list, tuple)):
+            stack.extend(x)
+        elif isinstance(x, dict):
+            stack.extend(x.values())
+        elif is_parse_node(x):
+            n += 1
+            stack.extend(y for a, y in _slots(x)
+                         if a not in _SKIP_FIELDS)
+    return n
+
+
+def _strip(t: Any) -> Any:
+    while isinstance(t, (FinalType, OwnType, RefType)):
+        t = t.wrapped
+    return t

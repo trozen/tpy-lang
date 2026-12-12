@@ -1,0 +1,1 @@
+main.py:11: error: call macro 'catch_builtin' names builtin 'ValueError' where the caller binds 'ValueError'

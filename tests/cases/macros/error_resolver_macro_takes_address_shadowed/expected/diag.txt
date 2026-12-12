@@ -1,0 +1,1 @@
+main.py:17: error: resolver macro 'q_bump' answered 'bump', which takes an argument by address; a resolver macro cannot select such a function

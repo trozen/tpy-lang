@@ -1,0 +1,1 @@
+main.py:9: error: call macro 'm_id' is reached through the package path 'p.sub'; import its module and call it as 'module.m_id(...)'

@@ -1705,8 +1705,9 @@ builder-trace macros (Phase 7, `@builder_macro` / `@builder_method` /
 (`@function_macro`, rewriting a whole free-function body via a dedicated
 `sema/function_macros.py`, run when the import component closes). Quote templates (`quote` / `quote_expr` /
 `quote_fun` in `macro_api.py`) also shipped. `@dataclass` reimplemented as a
-class macro with `Field`/`field()` descriptors. `asdict()`/`astuple()`
-implemented as `@call_macro` functions that expand at compile time.
+class macro with `Field`/`field()` descriptors. Call macros expand from
+their written syntax before analysis (`asdict()`/`astuple()`, which read the
+analyzed type, were removed: TODO.md "dataclass conversion").
 `argparse.ArgumentParser` implemented as a builder-trace macro
 (`BuilderContext` walks the builder pattern at compile time and synthesizes
 records + parse functions). Builder-trace expansion runs when the import component closes

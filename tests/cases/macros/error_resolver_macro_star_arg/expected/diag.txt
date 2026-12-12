@@ -1,0 +1,1 @@
+main.py:7: error: 'q_raise()': *args / **kwargs are not supported at a resolver macro call

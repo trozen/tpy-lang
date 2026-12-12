@@ -1,0 +1,1 @@
+main.py:7: error: ctx.builtin('len'): macro module 'bm' binds 'len' itself, so its CPython fallback may not call the builtin; rename the module's 'len'

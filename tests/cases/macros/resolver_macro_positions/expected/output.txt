@@ -1,0 +1,14 @@
+genexpr condition 5
+genexpr iterable 33
+await 42 6
+fill slot 0
+generic method operand 0
+nested resolver operand 0
+static method operand 0
+classmethod operand 0
+conditional operand 0
+truth if 0
+truth genexpr 3
+tuple element 0 1
+signed metadata -7 7
+shadowed answer 105

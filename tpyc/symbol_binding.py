@@ -42,6 +42,7 @@ class SymbolKind(Enum):
     SUBMODULE = "submodule"
     CLASS_MACRO = "class_macro"
     CALL_MACRO = "call_macro"
+    RESOLVER_MACRO = "resolver_macro"
     BUILDER_MACRO = "builder_macro"
     PARSER_KEYWORD = "parser_keyword"
     OPAQUE = "opaque"
@@ -302,6 +303,7 @@ def resolve_type_path(
 
 _MACRO_KINDS = frozenset({
     SymbolKind.CLASS_MACRO, SymbolKind.CALL_MACRO, SymbolKind.BUILDER_MACRO,
+    SymbolKind.RESOLVER_MACRO,
 })
 
 

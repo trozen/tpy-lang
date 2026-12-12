@@ -1,0 +1,76 @@
+main::__tpy_init: uncovered (module initialization)
+main::run@33:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::wrong@37:0: covered (storage: no_proof_required), summary: known
+main::module_form@46:0: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::ident@51:0: covered (storage: no_proof_required), summary: known
+main::binder_forms@55:0: covered (storage: no_proof_required), summary: known
+main::text_like_names@59:0: covered (storage: no_proof_required), summary: known
+main::pasted@66:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::size@77:0: uncovered (generic body)
+main::subscripts@89:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+main::target@98:0: covered (storage: no_proof_required), summary: known
+main::offset@102:0: covered (storage: no_proof_required), summary: known
+main::buffer@106:0: covered (storage: no_proof_required), summary: known
+main::main@110:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::__tpy_m_a@30:13: covered (storage: no_proof_required), summary: known
+main::__tpy_m_b@34:11: covered (storage: no_proof_required), summary: known
+main::__tpy_m_keep2@56:31: covered (storage: no_proof_required), summary: known
+main::__tpy_m_keep@63:11: covered (storage: no_proof_required), summary: known
+main::__tpy_m_struct_unpack_from_rt_ob_le_i162@132:8: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::Local.val@42:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Store.__init__@85:4: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+ndep::__tpy_init: uncovered (module initialization)
+ndep::val@7:0: covered (storage: no_proof_required), summary: known
+ndep::kf@11:0: covered (storage: no_proof_required), summary: known
+ndep::fk@15:0: covered (storage: no_proof_required), summary: known
+ndep::lst@37:0: covered (storage: no_proof_required), summary: known
+ndep::opt@41:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+ndep::rec@45:0: covered (storage: no_proof_required), summary: known
+ndep::id_fn@49:0: uncovered (generic body)
+ndep::Pt.__init__@28:4: covered (storage: no_proof_required), summary: known
+ndep::Rec.__init__@33:4: covered (storage: no_proof_required), summary: known
+nstar::__tpy_init: uncovered (module initialization)
+nstar::val22@11:0: covered (storage: no_proof_required), summary: known
+nstar::__tpy_m_keep@8:4: covered (storage: no_proof_required), summary: known
+part_alias::__tpy_init: uncovered (module initialization)
+part_alias::main@8:0: covered (storage: no_proof_required), summary: known
+part_builtins::__tpy_init: uncovered (module initialization)
+part_builtins::len@9:0: covered (storage: no_proof_required), summary: known
+part_builtins::shadow_scalars@13:0: covered (storage: no_proof_required), summary: known
+part_builtins::shadow_containers@22:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+part_builtins::shadow_iteration@30:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_builtins::param_len@38:0: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
+part_builtins::local_elsewhere@58:0: covered (storage: no_proof_required), summary: known
+part_builtins::ident@63:0: covered (storage: no_proof_required), summary: known
+part_builtins::main@67:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_builtins::Doc.print@45:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_builtins::Doc.len@48:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_builtins::Doc.run@51:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_helpers::__tpy_init: uncovered (module initialization)
+part_helpers::apply@15:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_helpers::under_local_print@19:0: covered (storage: no_proof_required), summary: known
+part_helpers::lent@27:0: covered (storage: no_proof_required), summary: known
+part_helpers::dangling@31:0: covered (storage: no_proof_required), conflicts: return_escape, summary: opaque (summary unsupported return origin)
+part_helpers::main@35:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_helpers::__tpy_m_hpr@22:11: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_lend@28:11: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_cread@37:33: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_nread@38:32: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_helpers::__tpy_m_read@40:31: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_read_2@40:41: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_inc_cb@42:36: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_roll@46:30: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_identity@51:29: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_kwc@52:35: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_ma@53:34: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_wh@54:35: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_sump@58:33: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+part_helpers::__tpy_m_five@59:37: covered (storage: no_proof_required), summary: known
+part_helpers::__tpy_m_eb@65:28: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_helpers::__tpy_m_edn@65:43: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_helpers::__tpy_m_edp@65:59: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_helpers::__tpy_m_xb@66:10: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_helpers::__tpy_m_xd@66:10: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_helpers::__tpy_m_checked@67:27: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_helpers::__tpy_m_sdiv@67:39: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_helpers::__tpy_m_dr@69:8: uncovered (unsupported statement), summary: opaque (unsupported statement)

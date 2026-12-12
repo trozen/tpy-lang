@@ -1,0 +1,1 @@
+main.py:8: error: call macro 'fresh_comp' binds the fresh name 'x' in a constant initializer, where no generated name can be spelled

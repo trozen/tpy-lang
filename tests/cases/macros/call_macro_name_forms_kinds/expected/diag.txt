@@ -1,0 +1,1 @@
+main.py:19: warning: Method 'Child.go' hides 'Base.go' -- any 'Base' reference will call 'Base.go', not 'Child.go' (differs from Python's dynamic dispatch); make 'Base' a @dynamic protocol for runtime dispatch

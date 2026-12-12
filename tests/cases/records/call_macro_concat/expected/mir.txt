@@ -1,2 +1,9 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@5:0: covered (storage: no_proof_required), summary: known
+main::main@5:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+strparts::__tpy_init: uncovered (module initialization)
+strparts::part@6:0: uncovered (no body to lower)
+strparts::part@11:0: uncovered (no body to lower)
+strparts::part@16:0: uncovered (no body to lower)
+strparts::quoted@21:0: uncovered (no body to lower)
+strparts::quoted@26:0: uncovered (no body to lower)
+strparts::quoted@31:0: uncovered (no body to lower)

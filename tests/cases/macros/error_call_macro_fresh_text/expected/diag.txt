@@ -1,0 +1,1 @@
+main.py:6: error: a generated name (ast.fresh_tmp) used as text; put it in a name position (ast.name, a binder, names= of a quote)

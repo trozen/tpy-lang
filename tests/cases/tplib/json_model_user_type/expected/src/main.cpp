@@ -95,13 +95,13 @@ std::expected<Event, ::tpystd::tplib::json::parser::JsonError> Event::__json_dec
         }
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "name") {
-            std::string __name_1;
+            std::string __tpy_m_name;
             {
                 auto __try_tmp_8 = __reader.read_str();
                 if (!__try_tmp_8.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_8.error()));
-                __name_1 = ::tpy::unwrap_ref_move(*__try_tmp_8);
+                __tpy_m_name = ::tpy::unwrap_ref_move(*__try_tmp_8);
             }
-            name = __name_1;
+            name = __tpy_m_name;
         } else if (__match_subject_1 == "when") {
             {
                 auto __try_tmp_9 = Seconds::__json_decode__(__reader);
@@ -149,13 +149,13 @@ std::expected<Schedule, ::tpystd::tplib::json::parser::JsonError> Schedule::__js
                 if (!__try_tmp_14.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_14.error()));
             }
             while (__reader.has_next()) {
-                Event __elem_1;
+                Event __tpy_m_elem;
                 {
                     auto __try_tmp_15 = Event::__json_decode__(__reader);
                     if (!__try_tmp_15.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_15.error()));
-                    __elem_1 = ::tpy::unwrap_ref_move(*__try_tmp_15);
+                    __tpy_m_elem = ::tpy::unwrap_ref_move(*__try_tmp_15);
                 }
-                events.push_back(std::move(__elem_1));
+                events.push_back(std::move(__tpy_m_elem));
             }
             {
                 auto __try_tmp_16 = __reader.read_array_end();

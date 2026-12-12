@@ -1,0 +1,1 @@
+main.py:6: error: call macro 'text_param' emits 'tp' with parameter 'n'; a helper parameter is a generated name from ast.fresh_tmp()

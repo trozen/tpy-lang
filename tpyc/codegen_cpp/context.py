@@ -435,6 +435,13 @@ def module_qualified_callee_cpp(registry, module_attributes, module_name: str,
     qual = (rec_qual
             # The declaration's module: an instantiation of a generic
             # callee carries it only on its `root`.
+            # A call through a binding of the calling module itself (a
+            # resolver's answer) carries the module's C++ name: the entry
+            # module `__main__` is registered as `main` only.
+            or ((user_module, fi.variant_cpp_name or fi.name)
+                if fi and fi.root.originating_module == module_name
+                and user_module != module_name
+                and registry.get_module(module_name) is None else None)
             or ((fi.root.originating_module, fi.variant_cpp_name or fi.name)
                 if fi and fi.root.originating_module else None)
             or lookup_qualified(module_attributes, method, module_name))

@@ -1,0 +1,1 @@
+main.py:6: error: call macro 'unbound_fresh' reads the fresh binder 'x' where the expansion never binds it

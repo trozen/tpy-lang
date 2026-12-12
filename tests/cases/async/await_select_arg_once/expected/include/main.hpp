@@ -14,7 +14,6 @@ struct M;
 struct R;
 struct Outer;
 struct Err;
-struct P;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -42,6 +41,8 @@ __coro_go go(bool c);
 std::string tsink(const std::tuple<int32_t, int32_t>& t, int32_t k = 5);
 // def macro_sections() -> None:
 void macro_sections();
+// print("macro-def", tsink(struct.unpack("<ii", data)))  # tpyc: ok
+std::tuple<int32_t, int32_t> __tpy_m_struct_unpack_none_le_i324_i324(::tpy::BytesView __tpy_m_data);
 
 // class M:
 struct M {
@@ -139,32 +140,6 @@ struct Err : ::tpy::Exception {
 
 inline std::ostream& operator<<(std::ostream& os, const Err& obj) {
     ::tpy::print_object_default(os, Err::__tpy_class_name__, obj);
-    return os;
-}
-
-// @dataclass
-// class P:
-struct P {
-    // a: int32
-    int32_t a;
-    // b: int32
-    int32_t b;
-
-    P() = default;
-    explicit P(int32_t a, int32_t b);
-
-    bool __eq__(const P& other) const;
-
-    std::string __repr__() const;
-
-    friend bool operator==(const P& lhs, const P& other) {
-        return lhs.__eq__(other);
-    }
-    static constexpr std::string_view __tpy_class_name__ = "__main__.P";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const P& obj) {
-    os << obj.__repr__();
     return os;
 }
 
@@ -437,18 +412,6 @@ inline Outer::Inner::Inner(std::string_view s, int32_t k)
 inline Err::Err(std::string_view msg, int32_t code)
     : ::tpy::Exception(msg),
       code(code) {}
-
-inline P::P(int32_t a, int32_t b)
-    : a(a),
-      b(b) {}
-
-inline bool P::__eq__(const P& other) const {
-    return ((this->a == other.a) && (this->b == other.b));
-}
-
-inline std::string P::__repr__() const {
-    return std::format("P(a={}, b={})", std::string(::tpy::repr_of(this->a)), std::string(::tpy::repr_of(this->b)));
-}
 // def gsink[T](x: T, k: int32 = 5) -> T:
 //     return x
 template<typename T>

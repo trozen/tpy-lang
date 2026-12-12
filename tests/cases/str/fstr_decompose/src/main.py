@@ -1,9 +1,19 @@
 # f-string decomposition via call macros: explicit logger, wrapper macros
 # (composed and chained), tuple dispatch, static strings, deferred copies.
+from typing import Final
+
 from tpy import int32
 from log_infra import LogHandle
 from log_macro import log_debug, log
 from log_wrap import log_free, log_free_chain
+
+
+GREETING: Final[str] = "greeting"
+
+
+# A local shadowing the module Final[str]: a dynamic hole
+def shadowed(h: LogHandle, GREETING: str) -> None:
+    log_debug(h, f"g={GREETING}")  # tpyc: ok
 
 
 # _logger field path
@@ -20,6 +30,14 @@ class Module:
     # Auto-discover via _logger field
     def log_auto(self, tag: str, n: int32) -> None:
         log(f"tag={tag} n={n}")
+
+
+class Pt:
+    def __init__(self, x: int32) -> None:
+        self.x = x
+
+    def __str__(self) -> str:
+        return f"Pt({self.x})"
 
 
 # get_logger() method path
@@ -103,5 +121,18 @@ def main() -> None:
 
     # Plain string with braces to direct call macro
     log_debug(h, "direct_val={}")
+
+    # Record holes, an unannotated local and an rvalue: the by-address leg
+    p = Pt(3)
+    log_debug(h, f"pt={p} new={Pt(4)}")  # tpyc: ok
+
+    # A `!r` hole is packed through repr()
+    log_debug(h, f"r={s!r}")  # tpyc: ok
+    # A `!r` hole over a module Final[str] is packed through repr() too,
+    # not taken as a static part
+    log_debug(h, f"rs={GREETING!r}")  # tpyc: ok
+    # A whole module Final[str] argument: one static part
+    log_debug(h, GREETING)  # tpyc: ok
+    shadowed(h, "local")
 
 main()

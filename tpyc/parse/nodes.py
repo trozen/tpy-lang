@@ -461,6 +461,14 @@ def bound_callee(binding: 'NameBinding', spelled: str,
                    default_referent=DefaultReferent(ctor=binding), loc=loc)
 
 
+def callee_display(name: str) -> str:
+    """How a diagnostic names a callee spelled `name`: a `bound_callee`'s
+    `<module.name>` spelling by its Python name."""
+    if name.startswith("<") and name.endswith(">"):
+        return name[1:-1].rsplit(".", 1)[-1]
+    return name
+
+
 def is_bound_callee(e: 'TpyExpr') -> bool:
     """A callee `bound_callee` built: dispatched on its binding, it reads no
     name of any scope (its display spelling is no binding's)."""
@@ -747,6 +755,12 @@ class TpyCallLike(TpyExpr):
     # iterator of the callee's own; None otherwise.
     copying_operand: 'TpyExpr | None' = field(default=None, kw_only=True,
                                               compare=False, repr=False)
+    # Set by the call-macro expander (`sema.call_expander`): what the
+    # site's callee was found to be before analysis -- a resolver macro,
+    # a failed macro expansion holding its diagnostics, a call to a helper
+    # an expansion emitted; None for any other call.
+    site: object = field(default=None, kw_only=True, compare=False,
+                         repr=False)
 
     __deepcopy__ = _relaid_deepcopy
 
@@ -814,7 +828,7 @@ class TpyCall(TpyCallLike):
 
     @property
     def call_display(self) -> str:
-        return f"'{self.func.name if isinstance(self.func, TpyName) else 'call'}(...)'"
+        return f"'{callee_display(self.func.name) if isinstance(self.func, TpyName) else 'call'}(...)'"
 
     @property
     def func_name(self) -> str:
@@ -1104,10 +1118,17 @@ def become_method_call(node: TpyFieldAccess, *, method: str,
     them.
     """
     call = method_call_through(node, method=method, args=args, fi=fi)
+    return become(node, call)
+
+
+def become(node: TpyExpr, new: TpyExpr) -> TpyExpr:
+    """Turn `node` INTO `new` in place: every holder of `node` -- its parent
+    slot, a consumer's local, a fact keyed on its identity -- holds `new`'s
+    kind and fields from now on, with no parent slot written."""
     node.__dict__.clear()
-    node.__dict__.update(call.__dict__)
-    node.__class__ = TpyMethodCall
-    return node  # type: ignore[return-value]
+    node.__dict__.update(new.__dict__)
+    node.__class__ = type(new)
+    return node
 
 
 @dataclass
@@ -4003,7 +4024,13 @@ def unshare(roots: object) -> None:
                 met.add(id(v))
         # A macro may build `Assign(Name, v)` itself.
         if isinstance(v, TpyAssign) and isinstance(v.target, TpyName):
-            return assignment(v.target, v.value, v.loc)
+            out = assignment(v.target, v.value, v.loc)
+            # The statement's provenance marks (a macro expansion's) carry
+            # over to its normalized form.
+            for attr in ("_origin", "_built"):
+                if hasattr(v, attr):
+                    setattr(out, attr, getattr(v, attr))
+            return out
         return v
 
     rewrite_tree(roots, own, skip=frozenset(("subscript_callee",)))
@@ -4032,6 +4059,51 @@ def as_name_read(expr: TpyExpr) -> TpyExpr:
     if isinstance(expr, TpyNamedExpr) and expr.binding is not None:
         return walrus_binding_read(expr)
     return expr
+
+
+# -- lexical fields ----------------------------------------------------------
+# The fields of a node class that hold a name a scope binds (BIND) or reads
+# (READ), declared once per class: every walk that must tell a name from
+# other text (a macro expansion's install, its argument stamping, a helper's
+# key) reads this declaration. A `params` field holds (name, type) pairs.
+LEX_BIND = "bind"
+LEX_READ = "read"
+LEX_PARAMS = "params"
+LEX_LABELS = "labels"
+
+TpyName.LEXICAL = {"name": LEX_READ}
+TpyNamedExpr.LEXICAL = {"target": LEX_BIND}
+TpyComprehensionGenerator.LEXICAL = {"var": LEX_BIND, "unpack_vars": LEX_BIND}
+TpyLambda.LEXICAL = {"param_names": LEX_BIND}
+TpyVarDecl.LEXICAL = {"name": LEX_BIND}
+TpyForEach.LEXICAL = {"var": LEX_BIND}
+TpyTupleUnpack.LEXICAL = {"targets": LEX_BIND}
+TpyDelVar.LEXICAL = {"names": LEX_BIND}
+TpyWithItem.LEXICAL = {"target": LEX_BIND}
+TpyExceptHandler.LEXICAL = {"binding": LEX_BIND, "exception_type": LEX_READ,
+                            "exception_path": LEX_READ}
+TpyCapturePattern.LEXICAL = {"name": LEX_BIND}
+TpyAsPattern.LEXICAL = {"name": LEX_BIND}
+TpyRaise.LEXICAL = {"exception_type": LEX_READ}
+TpyGlobal.LEXICAL = {"names": LEX_READ}
+TpyNonlocal.LEXICAL = {"names": LEX_READ}
+TpyFunction.LEXICAL = {"name": LEX_BIND, "params": LEX_PARAMS,
+                       "vararg_name": LEX_BIND, "kwarg_name": LEX_BIND}
+TpyCall.LEXICAL = {"kwargs": LEX_LABELS}
+TpyImport.LEXICAL = {"alias": LEX_BIND}
+TpyMethodCall.LEXICAL = {"kwargs": LEX_LABELS}
+
+
+def lexical_fields(node: object) -> dict[str, str]:
+    """The lexical fields `node`'s class declares (empty for none)."""
+    return getattr(type(node), "LEXICAL", None) or {}
+
+
+class SynthName(str):
+    """A name the parser makes up for written syntax (an unpacking loop's
+    `__for_tup_0`): told from a written name by its type, so a quoted
+    fragment can make it the fragment's own fresh binder."""
+    __slots__ = ()
 
 
 def bound_names_in(body: 'list[TpyStmt]', params: 'Iterable[str]' = (),

@@ -1,0 +1,1 @@
+main.py:6: error: call macro 'bind_helper' binds helper 'bh'

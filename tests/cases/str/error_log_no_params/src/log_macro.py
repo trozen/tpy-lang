@@ -1,9 +1,10 @@
 """Call macros for f-string decomposition with deferred-copy semantics.
 
-Per-type wrapping:
-- Static strings (literals, ternary of literals) -> StaticStr (pointer only)
-- Dynamic strings (variables, expressions) -> DeferredStr (string_view, copy deferred)
-- Other types (int, bool, float) -> passed through unchanged
+Per-hole wrapping, decided from the written syntax alone:
+- Static strings (literals, ternary of literals, Final[str]) -> StaticStr
+- Every other hole (`!r` through repr()) -> log_pack.pack, an overload set: a string is a
+  DeferredStr (copy deferred), a scalar passes as it is, anything else is
+  a DeferredArg (by address)
 
 Two macros:
 - log_debug(logger, f"...") -- explicit logger argument
@@ -15,22 +16,24 @@ from tpyc.macro_api import (
     call_macro, macro_deps, ast, Expr,
 )
 
-macro_deps("log_infra")
+macro_deps("log_infra", "log_pack")
 
 LOGGER_QNAME = "log_infra.LogHandle"
 
 
-def _wrap_parts(parts: list) -> list[Expr]:
+def _wrap_parts(parts: list, ctx: CallMacroContext) -> list[Expr]:
     """Wrap f-string parts with deferred/static string wrappers."""
-    infra = ast.name("log_infra")
+    infra = ctx.module("log_infra")
     wrapped: list[Expr] = []
     for part in parts:
-        if part.is_static_str:
+        if part.is_static_str and part.conversion != ord("r"):
             wrapped.append(ast.method_call(infra, "static_str", [part.expr]))
-        elif part.type.is_str:
-            wrapped.append(ast.method_call(infra, "defer_str", [part.expr]))
         else:
-            wrapped.append(part.expr)
+            hole = part.expr
+            if part.conversion == ord("r"):
+                hole = ast.call(ctx.builtin("repr"), [hole])
+            wrapped.append(ast.method_call(ctx.module("log_pack"), "pack",
+                                           [hole]))
     return wrapped
 
 
@@ -40,8 +43,8 @@ def _emit_dispatch(logger_expr: Expr, fstr_arg: MacroArg, ctx: CallMacroContext)
     if result is None:
         ctx.error("expected an f-string argument")
     fmt, parts = result
-    wrapped = _wrap_parts(parts)
-    infra = ast.name("log_infra")
+    wrapped = _wrap_parts(parts, ctx)
+    infra = ctx.module("log_infra")
     args_tuple = ast.tuple_lit(wrapped) if wrapped else ast.tuple_lit([])
     return ast.method_call(infra, "log_dispatch",
                            [logger_expr, ast.str_lit(fmt), args_tuple])
@@ -74,9 +77,10 @@ def log(ctx: CallMacroContext, fstr_arg: MacroArg) -> Expr:
     param = ctx.first_param
     if param is None:
         ctx.error("log: no parameters to inspect for logger")
-    param_name, param_type = param
-    logger_expr = _find_logger(ctx, ast.name(param_name), param_type)
+    param_ref, param_type = param
+    logger_expr = (_find_logger(ctx, param_ref, param_type)
+                   if param_type is not None else None)
     if logger_expr is None:
         ctx.error(f"log: no _logger field or get_logger() returning "
-                  f"{LOGGER_QNAME} found on '{param_name}'")
+                  f"{LOGGER_QNAME} found on '{param_ref.name}'")
     return _emit_dispatch(logger_expr, fstr_arg, ctx)

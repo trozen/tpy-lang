@@ -3577,6 +3577,7 @@ class Compiler:
         if self._macro_registry is not None and (
             self._macro_registry.get_macro(module_name, name) is not None
             or self._macro_registry.get_call_macro(module_name, name) is not None
+            or self._macro_registry.get_resolver_macro(module_name, name) is not None
             or self._macro_registry.get_builder_macro(module_name, name) is not None
         ):
             return (module_name, name)

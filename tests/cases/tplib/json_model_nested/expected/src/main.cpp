@@ -143,21 +143,21 @@ std::expected<Address, ::tpystd::tplib::json::parser::JsonError> Address::__json
         }
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "street") {
-            std::string __street_1;
+            std::string __tpy_m_street;
             {
                 auto __try_tmp_7 = __reader.read_str();
                 if (!__try_tmp_7.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_7.error()));
-                __street_1 = ::tpy::unwrap_ref_move(*__try_tmp_7);
+                __tpy_m_street = ::tpy::unwrap_ref_move(*__try_tmp_7);
             }
-            street = __street_1;
+            street = __tpy_m_street;
         } else if (__match_subject_1 == "city") {
-            std::string __city_2;
+            std::string __tpy_m_city;
             {
                 auto __try_tmp_8 = __reader.read_str();
                 if (!__try_tmp_8.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_8.error()));
-                __city_2 = ::tpy::unwrap_ref_move(*__try_tmp_8);
+                __tpy_m_city = ::tpy::unwrap_ref_move(*__try_tmp_8);
             }
-            city = __city_2;
+            city = __tpy_m_city;
         } else {
             {
                 auto __try_tmp_9 = __reader.skip_value();
@@ -229,13 +229,13 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
             switch (static_cast<unsigned char>(__match_subject_1[1])) {
             case 'a': {
                 if (__match_subject_1 == "name") {
-                    std::string __name_1;
+                    std::string __tpy_m_name;
                     {
                         auto __try_tmp_13 = __reader.read_str();
                         if (!__try_tmp_13.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_13.error()));
-                        __name_1 = ::tpy::unwrap_ref_move(*__try_tmp_13);
+                        __tpy_m_name = ::tpy::unwrap_ref_move(*__try_tmp_13);
                     }
-                    name = __name_1;
+                    name = __tpy_m_name;
                     goto __match_end_2;
                 }
                 if (__match_subject_1 == "tags") {
@@ -244,13 +244,13 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
                         if (!__try_tmp_14.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_14.error()));
                     }
                     while (__reader.has_next()) {
-                        std::string __elem_13;
+                        std::string __tpy_m_elem;
                         {
                             auto __try_tmp_15 = __reader.read_str();
                             if (!__try_tmp_15.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_15.error()));
-                            __elem_13 = ::tpy::unwrap_ref_move(*__try_tmp_15);
+                            __tpy_m_elem = ::tpy::unwrap_ref_move(*__try_tmp_15);
                         }
-                        tags.push_back(std::move(__elem_13));
+                        tags.push_back(std::move(__tpy_m_elem));
                     }
                     {
                         auto __try_tmp_16 = __reader.read_array_end();
@@ -265,18 +265,18 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
                             if (!__try_tmp_17.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_17.error()));
                         }
                     } else {
-                        std::string_view __estr_34;
+                        std::string_view __tpy_m_estr_3;
                         {
                             auto __try_tmp_18 = __reader.read_str_raw();
                             if (!__try_tmp_18.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_18.error()));
-                            __estr_34 = ::tpy::unwrap_ref_move(*__try_tmp_18);
+                            __tpy_m_estr_3 = ::tpy::unwrap_ref_move(*__try_tmp_18);
                         }
-                        std::optional<Role> __parsed_35 = ::tpy::EnumUtil<Role>::try_parse(__estr_34);
-                        if ((!__parsed_35.has_value())) {
+                        std::optional<Role> __tpy_m_parsed_3 = ::tpy::EnumUtil<Role>::try_parse(__tpy_m_estr_3);
+                        if ((!__tpy_m_parsed_3.has_value())) {
                             return ::tpy::make_unexpected(::tpystd::tplib::json::parser::JsonError("invalid enum value for 'Role'"));
                         }
-                        Role __backup_role_33 = (*__parsed_35);
-                        backup_role = __backup_role_33;
+                        Role __tpy_m_backup_role = (*__tpy_m_parsed_3);
+                        backup_role = __tpy_m_backup_role;
                     }
                     goto __match_end_2;
                 }
@@ -284,23 +284,23 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
             }
             case 'c': {
                 if (__match_subject_1 == "score") {
-                    double __score_4;
+                    double __tpy_m_score;
                     {
                         auto __try_tmp_19 = __reader.read_float();
                         if (!__try_tmp_19.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_19.error()));
-                        __score_4 = ::tpy::unwrap_ref_move(*__try_tmp_19);
+                        __tpy_m_score = ::tpy::unwrap_ref_move(*__try_tmp_19);
                     }
-                    score = __score_4;
+                    score = __tpy_m_score;
                     goto __match_end_2;
                 }
                 if (__match_subject_1 == "active") {
-                    bool __active_7;
+                    bool __tpy_m_active;
                     {
                         auto __try_tmp_20 = __reader.read_bool();
                         if (!__try_tmp_20.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_20.error()));
-                        __active_7 = ::tpy::unwrap_ref_move(*__try_tmp_20);
+                        __tpy_m_active = ::tpy::unwrap_ref_move(*__try_tmp_20);
                     }
-                    active = __active_7;
+                    active = __tpy_m_active;
                     goto __match_end_2;
                 }
                 if (__match_subject_1 == "scores") {
@@ -309,14 +309,14 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
                         if (!__try_tmp_21.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_21.error()));
                     }
                     while (__reader.has_next()) {
-                        int64_t __raw_15;
+                        int64_t __tpy_m_raw_4;
                         {
                             auto __try_tmp_22 = __reader.read_int();
                             if (!__try_tmp_22.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_22.error()));
-                            __raw_15 = ::tpy::unwrap_ref_move(*__try_tmp_22);
+                            __tpy_m_raw_4 = ::tpy::unwrap_ref_move(*__try_tmp_22);
                         }
-                        int32_t __elem_14 = ::tpy::int_cast_check<int32_t>(__raw_15);
-                        scores.push_back(__elem_14);
+                        int32_t __tpy_m_elem_2 = ::tpy::int_cast_check<int32_t>(__tpy_m_raw_4);
+                        scores.push_back(__tpy_m_elem_2);
                     }
                     {
                         auto __try_tmp_23 = __reader.read_array_end();
@@ -344,20 +344,20 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
                         if (!__try_tmp_25.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_25.error()));
                     }
                     while (__reader.has_next()) {
-                        std::string __dk_20;
+                        std::string __tpy_m_dk;
                         {
                             auto __try_tmp_26 = __reader.read_key();
                             if (!__try_tmp_26.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_26.error()));
-                            __dk_20 = ::tpy::unwrap_ref_move(*__try_tmp_26);
+                            __tpy_m_dk = ::tpy::unwrap_ref_move(*__try_tmp_26);
                         }
-                        int64_t __raw_22;
+                        int64_t __tpy_m_raw_5;
                         {
                             auto __try_tmp_27 = __reader.read_int();
                             if (!__try_tmp_27.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_27.error()));
-                            __raw_22 = ::tpy::unwrap_ref_move(*__try_tmp_27);
+                            __tpy_m_raw_5 = ::tpy::unwrap_ref_move(*__try_tmp_27);
                         }
-                        int32_t __dv_21 = ::tpy::int_cast_check<int32_t>(__raw_22);
-                        ::tpy::__setitem__(metadata, __dk_20, __dv_21);
+                        int32_t __tpy_m_dv = ::tpy::int_cast_check<int32_t>(__tpy_m_raw_5);
+                        ::tpy::__setitem__(metadata, __tpy_m_dk, __tpy_m_dv);
                     }
                     {
                         auto __try_tmp_28 = __reader.read_object_end();
@@ -371,32 +371,32 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
                         if (!__try_tmp_29.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_29.error()));
                     }
                     while (__reader.has_next()) {
-                        std::string __dk_23;
+                        std::string __tpy_m_dk_2;
                         {
                             auto __try_tmp_30 = __reader.read_key();
                             if (!__try_tmp_30.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_30.error()));
-                            __dk_23 = ::tpy::unwrap_ref_move(*__try_tmp_30);
+                            __tpy_m_dk_2 = ::tpy::unwrap_ref_move(*__try_tmp_30);
                         }
-                        std::vector<int32_t> __dv_25 = std::vector<int32_t>{};
+                        std::vector<int32_t> __tpy_m_dv_3 = std::vector<int32_t>{};
                         {
                             auto __try_tmp_31 = __reader.read_array_start();
                             if (!__try_tmp_31.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_31.error()));
                         }
                         while (__reader.has_next()) {
-                            int64_t __raw_27;
+                            int64_t __tpy_m_raw_6;
                             {
                                 auto __try_tmp_32 = __reader.read_int();
                                 if (!__try_tmp_32.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_32.error()));
-                                __raw_27 = ::tpy::unwrap_ref_move(*__try_tmp_32);
+                                __tpy_m_raw_6 = ::tpy::unwrap_ref_move(*__try_tmp_32);
                             }
-                            int32_t __elem_26 = ::tpy::int_cast_check<int32_t>(__raw_27);
-                            __dv_25.push_back(__elem_26);
+                            int32_t __tpy_m_elem_5 = ::tpy::int_cast_check<int32_t>(__tpy_m_raw_6);
+                            __tpy_m_dv_3.push_back(__tpy_m_elem_5);
                         }
                         {
                             auto __try_tmp_33 = __reader.read_array_end();
                             if (!__try_tmp_33.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_33.error()));
                         }
-                        ::tpy::__setitem__(nested_map, __dk_23, std::move(__dv_25));
+                        ::tpy::__setitem__(nested_map, __tpy_m_dk_2, std::move(__tpy_m_dv_3));
                     }
                     {
                         auto __try_tmp_34 = __reader.read_object_end();
@@ -408,28 +408,28 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
             }
             case 'g': {
                 if (__match_subject_1 == "age") {
-                    int64_t __raw_3;
+                    int64_t __tpy_m_raw;
                     {
                         auto __try_tmp_35 = __reader.read_int();
                         if (!__try_tmp_35.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_35.error()));
-                        __raw_3 = ::tpy::unwrap_ref_move(*__try_tmp_35);
+                        __tpy_m_raw = ::tpy::unwrap_ref_move(*__try_tmp_35);
                     }
-                    int32_t __age_2 = ::tpy::int_cast_check<int32_t>(__raw_3);
-                    age = __age_2;
+                    int32_t __tpy_m_age = ::tpy::int_cast_check<int32_t>(__tpy_m_raw);
+                    age = __tpy_m_age;
                     goto __match_end_2;
                 }
                 break;
             }
             case 'i': {
                 if (__match_subject_1 == "big_id") {
-                    std::string_view __raw_9;
+                    std::string_view __tpy_m_raw_3;
                     {
                         auto __try_tmp_36 = __reader.read_number_raw();
                         if (!__try_tmp_36.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_36.error()));
-                        __raw_9 = ::tpy::unwrap_ref_move(*__try_tmp_36);
+                        __tpy_m_raw_3 = ::tpy::unwrap_ref_move(*__try_tmp_36);
                     }
-                    ::tpy::BigInt __big_id_8 = ::tpy::BigInt::from_str(__raw_9);
-                    big_id = __big_id_8;
+                    ::tpy::BigInt __tpy_m_big_id = ::tpy::BigInt::from_str(__tpy_m_raw_3);
+                    big_id = __tpy_m_big_id;
                     goto __match_end_2;
                 }
                 break;
@@ -460,13 +460,13 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
                             if (!__try_tmp_39.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_39.error()));
                         }
                     } else {
-                        std::string __email_36;
+                        std::string __tpy_m_email;
                         {
                             auto __try_tmp_40 = __reader.read_str();
                             if (!__try_tmp_40.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_40.error()));
-                            __email_36 = ::tpy::unwrap_ref_move(*__try_tmp_40);
+                            __tpy_m_email = ::tpy::unwrap_ref_move(*__try_tmp_40);
                         }
-                        email = __email_36;
+                        email = __tpy_m_email;
                     }
                     goto __match_end_2;
                 }
@@ -474,18 +474,18 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
             }
             case 'o': {
                 if (__match_subject_1 == "role") {
-                    std::string_view __estr_11;
+                    std::string_view __tpy_m_estr;
                     {
                         auto __try_tmp_41 = __reader.read_str_raw();
                         if (!__try_tmp_41.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_41.error()));
-                        __estr_11 = ::tpy::unwrap_ref_move(*__try_tmp_41);
+                        __tpy_m_estr = ::tpy::unwrap_ref_move(*__try_tmp_41);
                     }
-                    std::optional<Role> __parsed_12 = ::tpy::EnumUtil<Role>::try_parse(__estr_11);
-                    if ((!__parsed_12.has_value())) {
+                    std::optional<Role> __tpy_m_parsed = ::tpy::EnumUtil<Role>::try_parse(__tpy_m_estr);
+                    if ((!__tpy_m_parsed.has_value())) {
                         return ::tpy::make_unexpected(::tpystd::tplib::json::parser::JsonError("invalid enum value for 'Role'"));
                     }
-                    Role __role_10 = (*__parsed_12);
-                    role = __role_10;
+                    Role __tpy_m_role = (*__tpy_m_parsed);
+                    role = __tpy_m_role;
                     goto __match_end_2;
                 }
                 if (__match_subject_1 == "roles") {
@@ -494,18 +494,18 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
                         if (!__try_tmp_42.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_42.error()));
                     }
                     while (__reader.has_next()) {
-                        std::string_view __estr_18;
+                        std::string_view __tpy_m_estr_2;
                         {
                             auto __try_tmp_43 = __reader.read_str_raw();
                             if (!__try_tmp_43.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_43.error()));
-                            __estr_18 = ::tpy::unwrap_ref_move(*__try_tmp_43);
+                            __tpy_m_estr_2 = ::tpy::unwrap_ref_move(*__try_tmp_43);
                         }
-                        std::optional<Role> __parsed_19 = ::tpy::EnumUtil<Role>::try_parse(__estr_18);
-                        if ((!__parsed_19.has_value())) {
+                        std::optional<Role> __tpy_m_parsed_2 = ::tpy::EnumUtil<Role>::try_parse(__tpy_m_estr_2);
+                        if ((!__tpy_m_parsed_2.has_value())) {
                             return ::tpy::make_unexpected(::tpystd::tplib::json::parser::JsonError("invalid enum value for 'Role'"));
                         }
-                        Role __elem_17 = (*__parsed_19);
-                        roles.push_back(__elem_17);
+                        Role __tpy_m_elem_4 = (*__tpy_m_parsed_2);
+                        roles.push_back(__tpy_m_elem_4);
                     }
                     {
                         auto __try_tmp_44 = __reader.read_array_end();
@@ -518,51 +518,51 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
                         auto __try_tmp_45 = __reader.read_array_start();
                         if (!__try_tmp_45.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_45.error()));
                     }
-                    int64_t __raw_29;
+                    int64_t __tpy_m_raw_7;
                     {
                         auto __try_tmp_46 = __reader.read_int();
                         if (!__try_tmp_46.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_46.error()));
-                        __raw_29 = ::tpy::unwrap_ref_move(*__try_tmp_46);
+                        __tpy_m_raw_7 = ::tpy::unwrap_ref_move(*__try_tmp_46);
                     }
-                    int32_t __t0_28 = ::tpy::int_cast_check<int32_t>(__raw_29);
+                    int32_t __tpy_m_t0 = ::tpy::int_cast_check<int32_t>(__tpy_m_raw_7);
                     if ((__reader.has_next() == false)) {
                         return ::tpy::make_unexpected(::tpystd::tplib::json::parser::JsonError("tuple: not enough elements"));
                     }
-                    int64_t __raw_31;
+                    int64_t __tpy_m_raw_8;
                     {
                         auto __try_tmp_47 = __reader.read_int();
                         if (!__try_tmp_47.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_47.error()));
-                        __raw_31 = ::tpy::unwrap_ref_move(*__try_tmp_47);
+                        __tpy_m_raw_8 = ::tpy::unwrap_ref_move(*__try_tmp_47);
                     }
-                    int32_t __t1_30 = ::tpy::int_cast_check<int32_t>(__raw_31);
+                    int32_t __tpy_m_t1 = ::tpy::int_cast_check<int32_t>(__tpy_m_raw_8);
                     if ((__reader.has_next() == false)) {
                         return ::tpy::make_unexpected(::tpystd::tplib::json::parser::JsonError("tuple: not enough elements"));
                     }
-                    std::string __t2_32;
+                    std::string __tpy_m_t2;
                     {
                         auto __try_tmp_48 = __reader.read_str();
                         if (!__try_tmp_48.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_48.error()));
-                        __t2_32 = ::tpy::unwrap_ref_move(*__try_tmp_48);
+                        __tpy_m_t2 = ::tpy::unwrap_ref_move(*__try_tmp_48);
                     }
                     {
                         auto __try_tmp_49 = __reader.read_array_end();
                         if (!__try_tmp_49.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_49.error()));
                     }
-                    coord = std::tuple<int32_t, int32_t, std::string>{__t0_28, __t1_30, __t2_32};
+                    coord = std::tuple<int32_t, int32_t, std::string>{__tpy_m_t0, __tpy_m_t1, __tpy_m_t2};
                     goto __match_end_2;
                 }
                 break;
             }
             case 'r': {
                 if (__match_subject_1 == "precision") {
-                    double __raw_6;
+                    double __tpy_m_raw_2;
                     {
                         auto __try_tmp_50 = __reader.read_float();
                         if (!__try_tmp_50.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_50.error()));
-                        __raw_6 = ::tpy::unwrap_ref_move(*__try_tmp_50);
+                        __tpy_m_raw_2 = ::tpy::unwrap_ref_move(*__try_tmp_50);
                     }
-                    float __precision_5 = static_cast<float>(__raw_6);
-                    precision = __precision_5;
+                    float __tpy_m_precision = static_cast<float>(__tpy_m_raw_2);
+                    precision = __tpy_m_precision;
                     goto __match_end_2;
                 }
                 if (__match_subject_1 == "friends") {
@@ -571,13 +571,13 @@ std::expected<Profile, ::tpystd::tplib::json::parser::JsonError> Profile::__json
                         if (!__try_tmp_51.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_51.error()));
                     }
                     while (__reader.has_next()) {
-                        Address __elem_16;
+                        Address __tpy_m_elem_3;
                         {
                             auto __try_tmp_52 = Address::__json_decode__(__reader);
                             if (!__try_tmp_52.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_52.error()));
-                            __elem_16 = ::tpy::unwrap_ref_move(*__try_tmp_52);
+                            __tpy_m_elem_3 = ::tpy::unwrap_ref_move(*__try_tmp_52);
                         }
-                        friends.push_back(std::move(__elem_16));
+                        friends.push_back(std::move(__tpy_m_elem_3));
                     }
                     {
                         auto __try_tmp_53 = __reader.read_array_end();
@@ -678,9 +678,9 @@ void Profile::__json_encode__(::tpystd::tplib::json::writer::JsonWriter& __write
     auto __beg_4 = __obj_4.begin();
     auto __end_4 = __obj_4.end();
     for (; __beg_4 != __end_4; ++__beg_4) {
-        auto&& __kv_37 = *__beg_4;
-        std::string __dk = std::get<0>(__kv_37);
-        int32_t __dv = std::get<1>(__kv_37);
+        auto&& __tpy_m_kv = *__beg_4;
+        std::string __dk = std::get<0>(__tpy_m_kv);
+        int32_t __dv = std::get<1>(__tpy_m_kv);
         __writer.key(__dk);
         __writer.write_int32(__dv);
     }
@@ -691,9 +691,9 @@ void Profile::__json_encode__(::tpystd::tplib::json::writer::JsonWriter& __write
     auto __beg_5 = __obj_5.begin();
     auto __end_5 = __obj_5.end();
     for (; __beg_5 != __end_5; ++__beg_5) {
-        auto&& __kv_38 = *__beg_5;
-        std::string_view __dk = std::get<0>(__kv_38);
-        const auto& __dv = std::get<1>(__kv_38);
+        auto&& __tpy_m_kv_2 = *__beg_5;
+        std::string_view __dk = std::get<0>(__tpy_m_kv_2);
+        const auto& __dv = std::get<1>(__tpy_m_kv_2);
         __writer.key(__dk);
         __writer.array_start();
         auto& __obj_6 = __dv;

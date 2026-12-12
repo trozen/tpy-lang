@@ -39,8 +39,6 @@ er staged: value neg
 er staged: count 7
 er staged: count -7
 er value: neg
-er staged: count 10
-er staged: count 10
 er method value: 8
 er method value: -8
 er method value: neg

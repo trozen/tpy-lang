@@ -1,0 +1,1 @@
+first_name / first_type read the enclosing definition's first parameter, which a CPython call of the macro cannot see.

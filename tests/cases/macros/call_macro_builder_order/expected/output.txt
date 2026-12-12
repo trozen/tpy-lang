@@ -1,0 +1,10 @@
+batch 42 0
+through macro_deps 8
+indexed callee 5 2
+builder tuple swap 21
+builder re-exported 12
+builder temporary beside a helper 5 9
+literal slot localhost
+struct before builder (42,)
+builder fresh param 9
+builder named declarations 7

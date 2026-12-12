@@ -1,0 +1,5 @@
+counter_source::__tpy_init: uncovered (module initialization)
+main::__tpy_init: uncovered (module initialization)
+main::Prop.v@34:4: covered (storage: no_proof_required), summary: known
+main::F.__init__@21:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+main::Prop.__init__@30:4: covered (storage: no_proof_required), summary: known

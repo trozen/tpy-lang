@@ -11,5 +11,5 @@ macro_deps("mypkg.helpers")
 @call_macro
 def make_tag(ctx: CallMacroContext, label_arg: MacroArg, value_arg: MacroArg) -> Expr:
     """Expand make_tag("x", val) -> mypkg.helpers.tag("x", val)."""
-    helpers = ast.name("mypkg.helpers")
+    helpers = ctx.module("mypkg.helpers")
     return ast.method_call(helpers, "tag", [label_arg.expr, value_arg.expr])

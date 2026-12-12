@@ -1,0 +1,1 @@
+main.py:12: error: call macro 'log' names the caller's module-level 'sink' through ctx.caller_ref(), which a local binding at the call shadows

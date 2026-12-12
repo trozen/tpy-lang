@@ -13,6 +13,10 @@ class LogHandle:
 class DeferredStr:
     pass
 
+@native("mylog::DeferredArg")
+class DeferredArg:
+    pass
+
 @native("mylog::StaticStr")
 class StaticStr:
     pass

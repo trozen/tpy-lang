@@ -1,0 +1,1 @@
+main.py:7: error: a generated name ('h') used as text or in a position that is not a name; put it in a name position (ast.name, a binder, names= of a quote)

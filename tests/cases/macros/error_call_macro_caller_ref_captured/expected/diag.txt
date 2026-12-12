@@ -1,0 +1,1 @@
+main.py:9: error: call macro 'captured_ref' puts a reference to the caller's 'sink' where the expansion's own binder 'sink' captures it

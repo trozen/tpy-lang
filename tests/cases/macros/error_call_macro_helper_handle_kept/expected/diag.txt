@@ -1,0 +1,1 @@
+main.py:7: error: call macro 'kept_helper' uses the handle of helper 'kh' outside the call that emitted it; emit it in this call

@@ -11,23 +11,26 @@ They are executed via CPython during compilation (not compiled to C++).
 from __future__ import annotations
 
 import copy
+import functools
 import importlib
+import sys
 import textwrap
 from contextlib import contextmanager
 from dataclasses import dataclass, field, fields
 from typing import Any, Callable, Iterator, Literal, NoReturn, Sequence, TYPE_CHECKING
 
-from .parse.nodes import ParseError as _ParseError, unshare as _unshare, assignment as _assignment
+from .parse.nodes import ParseError as _ParseError, unshare as _unshare, assignment as _assignment, is_parse_node as _is_parse_node
+from .typesys import BYTES as _BYTES
 from .typesys import (
     TpyType, NominalType, OwnType,
     OptionalType,
-    TupleType, UnionType, make_set, make_dict, make_list, make_span,
+    TupleType, UnionType, make_set, make_dict, make_list, make_span, make_varargs,
+    param_as_declared,
     FieldInfo as InternalFieldInfo,
     INT8, INT16, INT32, INT64, UINT8, UINT16, UINT32, UINT64,
     own_default,
     is_float_type,
     unwrap_final,
-    unwrap_readonly,
     body_function_info,
     ReadonlyType, SELF,
 )
@@ -53,8 +56,11 @@ from .parse import (
     TpyListComprehension, TpyComprehensionGenerator, TpyDictComprehension,
     TpySetComprehension, TpyIfExpr,
     TpyFString, TpyFStringValue,
-    TpyPattern,
+    TpyPattern, TpyNamedExpr, TpyLambda,
 )
+from .macro_state import (BUILDER_TMP as _BUILDER_TMP,
+                          CURRENT as _ALLOC_CURRENT, NOW as _ALLOC_NOW)
+from .parse.nodes import lexical_fields as _lexical_fields, SynthName as _SynthName
 
 # Public type aliases for macro module type annotations
 Expr = TpyExpr
@@ -84,6 +90,112 @@ if TYPE_CHECKING:
     from .typesys import RecordInfo
 
 
+
+
+# ---------------------------------------------------------------------------
+# Handles: generated names and emitted helpers
+# ---------------------------------------------------------------------------
+
+class Binder:
+    """A generated name (`ast.fresh_tmp`): put it in any name position (a
+    binder, `ast.name(b)`, `names=` of a quote) and the compiler spells it
+    so no binding of the module captures it or is captured by it. It is
+    never text: a string operation on it is an error. A class macro's
+    name is spelled at once (`final`), so it can also name a member."""
+    __slots__ = ("hint", "_id", "final", "minter")
+    _next = 0
+
+    def __init__(self, hint: str, final: str | None = None,
+                 minter: Any = None) -> None:
+        Binder._next += 1
+        self.hint = hint
+        self._id = Binder._next
+        # The class-macro spelling and the module allocator that made it
+        # (unique in that module only).
+        self.final = final
+        self.minter = minter
+
+    def __repr__(self) -> str:
+        return f"Binder({self.hint!r}#{self._id})"
+
+    def __str__(self) -> str:
+        raise MacroError("a generated name (ast.fresh_tmp) used as text; put "
+                         "it in a name position (ast.name, a binder, names= "
+                         "of a quote)")
+
+    __format__ = __add__ = __radd__ = __mod__ = \
+        lambda self, *_a: Binder.__str__(self)
+
+    def __deepcopy__(self, memo: dict) -> "Binder":
+        return self
+
+
+class Helper:
+    """A helper function a call macro emitted (`emit_function`): call it
+    with `ast.call(h, args)` or read it as a value with `ast.name(h)`."""
+    __slots__ = ("name", "token", "inv", "labels")
+
+    def __init__(self, name: str, token: str) -> None:
+        self.name = name
+        self.token = token
+        # The emitting invocation, and each parameter handle's spelling in
+        # the shared function (set by the expander).
+        self.inv: object = None
+        self.labels: dict = {}
+
+    def __repr__(self) -> str:
+        return f"Helper({self.name!r})"
+
+    def __str__(self) -> str:
+        raise MacroError("a helper handle used as text; call it with "
+                         "ast.call(h, ...) or read it with ast.name(h)")
+
+    __format__ = __add__ = __radd__ = __mod__ = \
+        lambda self, *_a: Helper.__str__(self)
+
+    def __deepcopy__(self, memo: dict) -> "Helper":
+        return self
+
+
+@dataclass(frozen=True)
+class Origin:
+    """Where a node of macro output came from, one record per node: the
+    invocation `inv` (an object, unique across modules) whose argument
+    syntax it was or which handed it out, its lexical fields as written
+    (`fields`), and the binder occurrence that binds it (`bound`: for a
+    read, the argument-internal lambda / comprehension node binding its
+    name; for a walrus target, the lambda enclosing it; None: outside).
+    `form` is "" (pasted), "caller" / "param" (a reference to the caller's
+    module name / enclosing parameter, `target` its name, `captured` a
+    rebinding found at the call), or "module" / "builtin" (`target` the
+    module or builtin, `owner` the macro module that made it)."""
+    inv: object
+    fields: tuple = ()
+    bound: object = None
+    form: str = ""
+    target: str = ""
+    owner: str = ""
+    captured: str = ""
+
+    def __deepcopy__(self, memo: dict) -> "Origin":
+        # A clone of a binder and its reads keeps them paired: the read's
+        # binder is the copied one when the same clone copied it.
+        bound = memo.get(id(self.bound), self.bound)
+        if bound is self.bound:
+            return self
+        return Origin(self.inv, self.fields, bound, self.form, self.target,
+                      self.owner, self.captured)
+
+
+_HANDLES = (Binder, Helper)
+
+
+def _member(name: "str | Binder") -> "str | Binder":
+    """A member name: a class macro's generated name is spelled already
+    (any other handle stays and is refused where it is installed)."""
+    if isinstance(name, Binder) and name.final is not None:
+        return name.final
+    return name
 
 # ---------------------------------------------------------------------------
 # MacroError -- raised by macros to report compile errors
@@ -122,6 +234,109 @@ def call_macro(fn: Callable) -> Callable:
     """
     fn._is_call_macro = True
     return fn
+
+
+def resolver_macro(fn: Callable | None = None, *,
+                  metadata: tuple[str, ...] = ()) -> Any:
+    """Mark a function as a resolver macro:
+    `def f(ctx: ResolverContext, *operands: ResolverArg, **kwargs: ResolverArg)`.
+
+    At a call site the compiler strips the leading `metadata` positionals
+    (literals) into `ctx.metadata`, types every other operand without a
+    target (`ResolverArg.type`, None for an operand its slot types), and
+    calls the resolver once; it answers `ctx.function(name)` (the calling
+    module's binding of `name`, an import followed) or
+    `ctx.method(name, receiver=i)` (operand `i`, counted after the
+    metadata), and the call becomes that plain call over the written
+    operands. A function that takes an argument by address is refused.
+    Selection must be deterministic and free of side effects over the
+    written operands and metadata: the compiler may run it again (a pending
+    number or container operand is shown at the type it has so far, and the
+    selection is re-run once it settles; a changed answer is an error).
+    Under CPython the decorated name runs the same selection over
+    stand-in types (the value's class name) and makes the call itself."""
+    def decorate(f: Callable) -> Callable:
+        @functools.wraps(f)
+        def runtime(*ops: Any, **kw: Any) -> Any:
+            meta = dict(zip(metadata, ops[:len(metadata)]))
+            ops = ops[len(metadata):]
+            rctx = _RuntimeResolverContext(meta)
+            target = f(rctx, *[ResolverArg(o, _RuntimeType(o)) for o in ops],
+                       **{k: ResolverArg(v, _RuntimeType(v)) for k, v in kw.items()})
+            if isinstance(target, MethodTarget):
+                recv = ops[target.receiver]
+                rest = [o for j, o in enumerate(ops) if j != target.receiver]
+                return getattr(recv, target.name)(*rest, **kw)
+            g = sys._getframe(1).f_globals
+            return g[target.name](*ops, **kw)
+
+        runtime._is_resolver_macro = True
+        runtime._resolver_fn = f
+        runtime._resolver_metadata = tuple(metadata)
+        return runtime
+    return decorate(fn) if fn is not None else decorate
+
+
+@dataclass(frozen=True)
+class ResolverArg:
+    """One operand of a resolver call: the written node and its
+    target-independent type (None for a contextual operand -- a lambda,
+    an empty literal, a call that infers its type from its slot)."""
+    expr: Any
+    type: Any
+
+
+@dataclass(frozen=True)
+class MethodTarget:
+    name: str
+    receiver: int
+
+
+@dataclass(frozen=True)
+class FunctionTarget:
+    name: str
+
+
+class _RuntimeType:
+    """The CPython-run stand-in for TypeInfo: the value's class name."""
+
+    def __init__(self, v: Any) -> None:
+        self.name = type(v).__name__
+
+
+class _ResolverAnswers:
+    def function(self, name: str) -> FunctionTarget:
+        return FunctionTarget(name)
+
+    def method(self, name: str, *, receiver: int) -> MethodTarget:
+        return MethodTarget(name, receiver)
+
+
+class _RuntimeResolverContext(_ResolverAnswers):
+    def __init__(self, metadata: dict) -> None:
+        self.metadata = metadata
+        self.module_data = None
+
+    def error(self, msg: str, loc: Any = None) -> NoReturn:
+        raise TypeError(msg)
+
+
+class ResolverContext(_ResolverAnswers):
+    """Context passed to a resolver macro at compile time."""
+
+    def __init__(self, ctx: 'SemanticContext', loc: Any,
+                 metadata: dict) -> None:
+        self._ctx = ctx
+        self._loc = loc
+        self.metadata = metadata
+
+    @property
+    def module_data(self) -> Any:
+        return self._ctx.macro_data
+
+    def error(self, msg: str, loc: Any = None) -> NoReturn:
+        from .diagnostics import SemanticError
+        raise SemanticError(msg, loc or self._loc)
 
 
 def function_macro(fn: Callable) -> Callable:
@@ -262,14 +477,12 @@ def macro_deps(*args: str | tuple[str, ...]) -> None:
 
 @dataclass
 class MacroFStringPart:
-    """One expression part of a decomposed f-string.
-
-    Provides the original AST expression, its resolved type, and the
-    format spec (if any). Used by call macros to apply per-type wrapping
-    when building logging or serialization calls.
+    """One expression part of a decomposed f-string: the written AST
+    expression, its format spec and conversion (if any), and whether it is
+    static string storage. A call macro sees syntax only, so a part carries
+    no type; a choice by type belongs in a `@resolver_macro`.
     """
     expr: TpyExpr
-    type: TypeInfo
     format_spec: str | None = None
     conversion: int = -1  # FSTRING_CONV_NONE
     is_static_str: bool = False
@@ -332,10 +545,17 @@ def _is_str_like(typ: TpyType) -> bool:
 
 @dataclass
 class MacroArg:
-    """Argument passed to a call-site macro: the AST expression + resolved type."""
+    """An argument as written: its AST expression, and for a builder macro
+    the type of a literal or a type reference (`type=int`). A call macro's
+    argument is a `SyntaxMacroArg`, which has no type."""
     expr: TpyExpr
-    type: TypeInfo
+    type: TypeInfo | None
     _fstring_parts: list[MacroFStringPart] | None = field(default=None, repr=False)
+    _macro: str = field(default="", repr=False)
+    # Where the argument stands in the call as written (positional ones
+    # first, then keywords in the order written): the order CPython
+    # evaluates them in.
+    position: int = field(default=-1, repr=False)
 
     @property
     def is_fstring(self) -> bool:
@@ -354,13 +574,17 @@ class MacroArg:
         is a list of MacroFStringPart for each expression.
 
         Also accepts plain string literals (treated as a static format
-        template with no expression parts).
+        template with no expression parts) and a name of a module
+        `Final[str]` (one static part).
 
         Returns None if this argument is not an f-string or string literal.
         """
         if isinstance(self.expr, TpyStrLiteral):
             fmt = self.expr.value.replace("{", "{{").replace("}", "}}")
             return fmt, []
+        if isinstance(self.expr, TpyName) and self._fstring_parts:
+            # A module `Final[str]` passed whole: one static part.
+            return "{}", list(self._fstring_parts)
         if not isinstance(self.expr, TpyFString):
             return None
         assert self._fstring_parts is not None, \
@@ -376,6 +600,29 @@ class MacroArg:
                 else:
                     fmt_pieces.append("{}")
         return "".join(fmt_pieces), list(self._fstring_parts)
+
+
+class SyntaxMacroArg(MacroArg):
+    """A call macro's argument: the written syntax only. Reading its type
+    is a located error; a choice by type belongs in a `@resolver_macro`,
+    which sees the operands' types."""
+
+    @property  # type: ignore[override]
+    def type(self) -> TypeInfo | None:
+        from .diagnostics import SemanticError
+        raise SemanticError(
+            f"macro '{self._macro}' reads an argument's type: call macros "
+            f"see syntax only; choose by type in a @resolver_macro",
+            self.expr.loc)
+
+    @type.setter
+    def type(self, _value: TypeInfo | None) -> None:
+        # The dataclass initializer stores the field; a call macro's
+        # argument keeps none.
+        pass
+
+    def __repr__(self) -> str:
+        return f"SyntaxMacroArg(expr={self.expr!r})"
 
 
 # ---------------------------------------------------------------------------
@@ -516,9 +763,97 @@ class CallMacroContext(_MacroContextBase):
     """Context passed to call-site macros for type introspection and diagnostics."""
 
     def __init__(self, ctx: SemanticContext, loc: Any = None,
-                 expected_type: TpyType | None = None) -> None:
+                 func: TpyFunction | None = None,
+                 record: TpyRecord | None = None,
+                 caller_scopes: Any = None,
+                 macro_name: str = "") -> None:
         super().__init__(ctx, loc)
-        self._expected_type = expected_type
+        self._func = func
+        self._record = record
+        self._caller_scopes = caller_scopes or []
+        self._macro_name = macro_name
+        # Set by the expander: the invocation this context serves (the
+        # anchor of every caller / parameter reference it hands out), its
+        # module / builtin forms, its helper emitter, and whether it
+        # expands in a constant initializer or inside another macro's
+        # expansion.
+        self._inv: object = None
+        self._forms: Any = None
+        self._emitter: Callable | None = None
+        self._constant = False
+        self._composed = False
+
+    def emit_function(self, name: str, params: list[tuple[Any, TpyType]],
+                      return_type: TpyType, body: list[TpyStmt]) -> Helper:
+        """Emit a module-private helper function once per module and
+        definition; returns its handle (`ast.call(h, args)`)."""
+        if self._emitter is None:
+            self.error("a call macro cannot emit a function here")
+        # A TypeInfo (`TypeInfo.from_tpy_type`, a builder's argument type)
+        # stands for its type.
+        params = [(p, t.raw_type if isinstance(t, TypeInfo) else t)
+                  for p, t in params]
+        if isinstance(return_type, TypeInfo):
+            return_type = return_type.raw_type
+        return self._emitter(name, params, return_type, body, self._loc)
+
+    def module(self, name: str | None = None) -> TpyExpr:
+        """The macro's own module (None), or a module its `macro_deps`
+        declares: a root for `ast.method_call` / `ast.field_access`."""
+        return self._forms.module_form(name, self._loc)
+
+    def builtin(self, name: str) -> TpyExpr:
+        """The builtin `name`, whatever the caller binds."""
+        return self._forms.builtin_form(name, self._loc)
+
+    def caller_ref(self, name: str) -> TpyExpr:
+        """A reference to `name` as the caller's MODULE binds it (a caller
+        global or import, or a builtin). A binding between the call's module
+        scope and the place the expansion puts it that rebinds the name, or
+        a name the caller's module does not bind, is a located error."""
+        if self._composed:
+            # Called from another macro's expansion: that macro's fallback
+            # calls this one from its own module, where the frame fallback
+            # reads the macro module's globals, not the caller's.
+            raise MacroError(
+                f"macro '{self._macro_name}': ctx.caller_ref({name!r}) in a "
+                f"macro another macro's expansion calls is not supported; "
+                f"the outer macro passes the value as an argument")
+        if self._constant:
+            # A constant initializer (module `Final`, class body) is
+            # resolved where neither the call's scopes nor CPython's frame
+            # fallback say the same thing (a class attribute shadows there).
+            raise MacroError(
+                f"macro '{self._macro_name}': ctx.caller_ref({name!r}) in a "
+                f"constant initializer or class body is not supported; pass "
+                f"the value as an argument")
+        ref = TpyName(name, loc=self._loc)
+        ref._origin = Origin(self._inv, (name,), None, "caller", name)
+        return ref
+
+    def _caller_ref_param(self, name: str) -> TpyExpr:
+        """A reference to parameter `name` of the innermost enclosing
+        definition. A binder between that definition and the place the
+        expansion puts it rebinding the name makes the reference an error."""
+        ref = TpyName(name, loc=self._loc)
+        scopes = list(self._caller_scopes)
+        inner = max((i for i, s in enumerate(scopes) if s.kind == "def"),
+                    default=-1)
+        captured = ""
+        if self._composed:
+            captured = (f"macro '{self._macro_name}' refers to parameter "
+                        f"'{name}' from a macro another macro's expansion "
+                        f"calls; the outer macro passes it as an argument")
+        elif any(s.kind in ("lambda", "comp") for s in scopes[inner + 1:]):
+            # CPython's frame there is the lambda's / comprehension's, so no
+            # fallback reads the def's parameter the way the expansion does
+            # (and only those scopes lie between a def and its call).
+            captured = (f"macro '{self._macro_name}' refers to parameter "
+                        f"'{name}' of the enclosing definition from inside "
+                        f"a lambda, comprehension or generator expression")
+        ref._origin = Origin(self._inv, (name,), None, "param", name,
+                             captured=captured)
+        return ref
 
     @property
     def module_data(self) -> Any:
@@ -531,20 +866,20 @@ class CallMacroContext(_MacroContextBase):
         return self._ctx.macro_data
 
     @property
-    def expected_type(self) -> TypeInfo | None:
-        """Type of the slot this call is being lowered into, or None.
+    def expected_type(self) -> NoReturn:
+        """Not available: a call macro expands before analysis."""
+        self._no_expected("expected_type")
 
-        Populated by sema when the macro call is the directly-hinted
-        expression of an assignment/field-init RHS, a declared-typed call
-        arg, or a declared-typed return -- i.e. wherever sema has an
-        expected type for the call. None in expression-statement and other
-        unhinted positions. Own/readonly/ref wrappers are stripped so the
-        macro sees the user-facing type.
-        """
-        if self._expected_type is None:
-            return None
-        # readonly must be stripped here; from_tpy_type already strips own/ref.
-        return TypeInfo.from_tpy_type(unwrap_readonly(self._expected_type))
+    @property
+    def expected_slot(self) -> NoReturn:
+        """Not available: a call macro expands before analysis."""
+        self._no_expected("expected_slot")
+
+    def _no_expected(self, what: str) -> NoReturn:
+        self.error(
+            f"macro '{self._macro_name}' reads ctx.{what}: call macros "
+            f"expand before analysis and cannot see types; choose by type "
+            f"in a @resolver_macro")
 
     def get_record_fields(self, name: str) -> list[FieldInfo] | None:
         """Get all fields (parent + own) for a macro record, or None.
@@ -574,48 +909,51 @@ class CallMacroContext(_MacroContextBase):
     @property
     def in_method(self) -> bool:
         """True if the call site is inside a method body (self is available)."""
-        record = self._ctx.record_ctx.record
-        if record is None:
-            return False
-        func = self._ctx.func.current_function
-        return isinstance(func, TpyFunction) and func.is_method
+        return (self._record is not None and isinstance(self._func, TpyFunction)
+                and self._func.is_method)
 
     @property
     def self_type(self) -> TypeInfo | None:
         """The current class as TypeInfo, or None if not in a method."""
-        record = self._ctx.record_ctx.record
-        if record is None:
+        if not self.in_method:
             return None
-        func = self._ctx.func.current_function
-        if not isinstance(func, TpyFunction) or not func.is_method:
-            return None
-        return TypeInfo.from_tpy_type(NominalType(record.name))
+        resolved = _resolve_record_name(self._ctx, self._record.name)
+        return resolved or TypeInfo.from_tpy_type(NominalType(self._record.name))
 
     @property
-    def first_param(self) -> tuple[str, TypeInfo] | None:
-        """First parameter of the current function (self for methods), or None.
-
-        For methods, returns ("self", <class TypeInfo>).
-        For free functions, returns the first declared parameter.
-        """
-        func = self._ctx.func.current_function
+    def first_param(self) -> tuple[TpyExpr, TypeInfo | None] | None:
+        """First parameter of the enclosing definition (self for methods),
+        or None: a caller reference to it and its declared type."""
+        func = self._func
         if not isinstance(func, TpyFunction):
             return None
+        if func.is_classmethod:
+            return (self._caller_ref_param("cls"), None)
         if func.is_method and not func.is_staticmethod:
-            st = self.self_type
-            if st is not None:
-                return ("self", st)
-            return None
+            if self.self_type is None:
+                return None
+            return (self._caller_ref_param("self"), self.self_type)
+        kw_start = func.keyword_only_start
+        if func.vararg_name and isinstance(func.vararg_type, TpyType) and (
+                kw_start == 0 or (kw_start is None and not func.params)):
+            # A leading `*args` is the first declared parameter.
+            pack = param_as_declared(make_varargs(func.vararg_type),
+                                     func.declares_whole_readonly)
+            return (self._caller_ref_param(func.vararg_name),
+                    TypeInfo.from_tpy_type(pack))
         if not func.params:
             return None
         name, tpy_type = func.params[0]
-        return (name, TypeInfo.from_tpy_type(tpy_type))
+        return (self._caller_ref_param(name),
+                TypeInfo.from_tpy_type(param_as_declared(
+                    tpy_type, func.declares_whole_readonly))
+                if isinstance(tpy_type, TpyType) else None)
 
     def self_field(self, name: str) -> TpyExpr:
         """Return AST for ``self.<name>``. Only valid when in_method is True."""
         if not self.in_method:
             self.error("self_field() called outside a method context")
-        return TpyFieldAccess(obj=TpyName("self"), field=name)
+        return TpyFieldAccess(obj=self._caller_ref_param("self"), field=name)
 
 
 # ---------------------------------------------------------------------------
@@ -1833,23 +2171,27 @@ class AstBuilder:
     Usage: ``from tpyc.macro_api import ast`` then ``ast.name("x")``.
     """
 
-    def __init__(self) -> None:
-        self._tmp_counter = 0
-
-    def reset_tmp_counter(self) -> None:
-        """Reset the fresh-name counter. Called automatically before each macro invocation."""
-        self._tmp_counter = 0
-
-    def fresh_tmp(self, hint: str = "v") -> str:
-        """Generate a unique temporary variable name."""
-        self._tmp_counter += 1
-        return f"__{hint}_{self._tmp_counter}"
+    def fresh_tmp(self, hint: str = "v") -> "Binder | str":
+        """A generated name: in a call, function or class macro a handle,
+        never text (see `Binder`); in a builder macro a spelled string, as
+        the builder's other names are."""
+        alloc = _ALLOC_CURRENT.get()
+        if alloc is None:
+            raise MacroError("ast.fresh_tmp() outside a macro expansion")
+        if _BUILDER_TMP.get():
+            return alloc.take(hint)
+        if _ALLOC_NOW.get():
+            # A class macro names members the class registers at once.
+            return Binder(hint, alloc.take(hint), alloc)
+        return Binder(hint)
 
     # -- Expressions --
 
-    def name(self, n: str) -> Expr:
+    def name(self, n: "str | Binder | Helper") -> Expr:
         """Create a name reference. Dotted names (e.g. 'mylog.infra') are
         decomposed into a field-access chain so module resolution works."""
+        if isinstance(n, _HANDLES):
+            return TpyName(n)
         if not n or ".." in n or n.startswith(".") or n.endswith("."):
             raise MacroError(f"ast.name(): invalid name {n!r}")
         if "." not in n:
@@ -1860,15 +2202,39 @@ class AstBuilder:
             result = TpyFieldAccess(obj=result, field=part)
         return result
 
-    def call(self, func: str, args: list[Expr] | None = None,
-             call_type: TpyType | None = None) -> Expr:
-        return TpyCall(func=TpyName(func), args=args or [], call_type=call_type)
+    def call(self, func: "str | Expr | Binder | Helper",
+             args: list[Expr] | None = None,
+             call_type: TpyType | None = None, *,
+             kwargs: "dict[str | Binder, Expr] | None" = None,
+             type_args: list[TpyType] | None = None) -> Expr:
+        """A call. `func` is a name, an expression (a form, a lambda) or a
+        handle; a keyword of an emitted helper's parameter is that
+        parameter's handle."""
+        callee = func if isinstance(func, TpyExpr) else self.name(func)
+        call = TpyCall(func=callee, args=args or [], call_type=call_type,
+                       kwargs=dict(kwargs or {}))
+        if type_args:
+            call.type_args = tuple(type_args)
+        return call
 
-    def method_call(self, obj: Expr, method: str, args: list[Expr] | None = None) -> Expr:
-        return TpyMethodCall(obj=obj, method=method, args=args or [])
+    def method_call(self, obj: Expr, method: "str | Binder",
+                    args: list[Expr] | None = None, *,
+                    kwargs: dict[str, Expr] | None = None,
+                    type_args: list[TpyType] | None = None) -> Expr:
+        call = TpyMethodCall(obj=obj, method=_member(method), args=args or [],
+                             kwargs=dict(kwargs or {}))
+        if type_args:
+            call.type_args = tuple(type_args)
+        return call
 
-    def field_access(self, obj: Expr, field: str) -> Expr:
-        return TpyFieldAccess(obj=obj, field=field)
+    def walrus(self, target: Binder, value: Expr) -> Expr:
+        return TpyNamedExpr(target=target, value=value)
+
+    def lambda_(self, params: list[Binder], body: Expr) -> Expr:
+        return TpyLambda(param_names=list(params), body=body)
+
+    def field_access(self, obj: Expr, field: "str | Binder") -> Expr:
+        return TpyFieldAccess(obj=obj, field=_member(field))
 
     def binop(self, left: Expr, op: str, right: Expr) -> Expr:
         return TpyBinOp(left=left, op=op, right=right)
@@ -1919,7 +2285,7 @@ class AstBuilder:
     def if_expr(self, condition: Expr, then_expr: Expr, else_expr: Expr) -> Expr:
         return TpyIfExpr(condition=condition, then_expr=then_expr, else_expr=else_expr)
 
-    def comprehension_generator(self, var: str, iterable: Expr,
+    def comprehension_generator(self, var: "str | Binder", iterable: Expr,
                                 conditions: list[Expr] | None = None,
                                 unpack_vars: list[str | None] | None = None) -> TpyComprehensionGenerator:
         return TpyComprehensionGenerator(var=var, iterable=iterable,
@@ -1928,7 +2294,7 @@ class AstBuilder:
 
     # -- Statements --
 
-    def var_decl(self, name: str, type: TpyType | None = None,
+    def var_decl(self, name: "str | Binder", type: TpyType | None = None,
                  init: Expr | None = None) -> Stmt:
         return TpyVarDecl(name=name, type=type, init=init)
 
@@ -1952,20 +2318,25 @@ class AstBuilder:
     def while_(self, condition: Expr, body: list[Stmt]) -> Stmt:
         return TpyWhile(condition=condition, body=body)
 
-    def for_each(self, var: str, iterable: Expr, body: list[Stmt],
+    def for_each(self, var: "str | Binder", iterable: Expr, body: list[Stmt],
                  is_tuple_unpack: bool = False) -> Stmt:
         return TpyForEach(var=var, iterable=iterable, body=body,
                           is_tuple_unpack=is_tuple_unpack)
 
-    def raise_(self, exception_type: str, args: list[Expr] | None = None) -> Stmt:
-        # The raise a user writes: a dotted name is the attribute chain, so
-        # the class resolves through the scope as `raise m.E` /
-        # `raise m.E(args)` does.
-        callee = self.name(exception_type)
+    def raise_(self, exception_type: "str | Expr",
+               args: list[Expr] | None = None) -> Stmt:
+        """`raise E` / `raise E(args)`: `exception_type` is a written name
+        (dotted: an attribute chain) or a form (`ctx.builtin("ValueError")`,
+        a member of `ctx.module(..)`, `ctx.caller_ref(..)`). The statement
+        is the one the parser makes for the same text."""
+        callee = (exception_type if isinstance(exception_type, TpyExpr)
+                  else self.name(exception_type))
         if not args:
-            if isinstance(callee, TpyFieldAccess):
-                return TpyRaise(raise_expr=callee)
-            return TpyRaise(exception_type=exception_type)
+            if isinstance(callee, TpyName):
+                return TpyRaise(exception_type=callee.name
+                                if not isinstance(exception_type, TpyExpr)
+                                else callee)
+            return TpyRaise(raise_expr=callee)
         if isinstance(callee, TpyFieldAccess):
             return TpyRaise(raise_expr=TpyMethodCall(
                 obj=callee.obj, method=callee.field, args=args))
@@ -1980,11 +2351,24 @@ class AstBuilder:
         return TpyTry(try_body=try_body, handlers=handlers or [],
                        else_body=else_body or [], finally_body=finally_body or [])
 
-    def except_handler(self, exception_type: str | None = None,
-                       binding: str | None = None,
+    def except_handler(self, exception_type: "str | Expr | None" = None,
+                       binding: "str | Binder | None" = None,
                        body: list[Stmt] | None = None) -> TpyExceptHandler:
+        """`except E as b:`; `exception_type` is a written (dotted) name or
+        a form, as for `raise_`; None is a bare `except:`."""
+        if exception_type is None:
+            return TpyExceptHandler(exception_type=None, binding=binding,
+                                    body=body or [])
+        if isinstance(exception_type, TpyExpr):
+            # The parser's fields for the same text: the name and its path,
+            # each holding the form until installation spells it.
+            return TpyExceptHandler(
+                exception_type=exception_type, binding=binding,
+                body=body or [], exception_path=exception_type)
         return TpyExceptHandler(exception_type=exception_type,
-                                binding=binding, body=body or [])
+                                binding=binding, body=body or [],
+                                exception_path=tuple(
+                                    exception_type.split(".")))
 
     def match(self, subject: Expr, cases: list) -> Stmt:
         return TpyMatch(subject=subject, cases=cases)
@@ -1999,7 +2383,8 @@ class AstBuilder:
     def wildcard_pattern(self) -> TpyWildcardPattern:
         return TpyWildcardPattern()
 
-    def tuple_unpack(self, targets: list[str | None], value: Expr) -> Stmt:
+    def tuple_unpack(self, targets: "list[str | Binder | None]",
+                     value: Expr) -> Stmt:
         return TpyTupleUnpack(targets=targets, value=value)
 
     # -- Cloning --
@@ -2026,7 +2411,8 @@ class AstBuilder:
 
     # -- Functions --
 
-    def function(self, name: str, params: list[tuple[str, TpyType]],
+    def function(self, name: "str | Binder",
+                 params: "list[tuple[str | Binder, TpyType]]",
                  return_type: TpyType, body: list[Stmt], *,
                  is_method: bool = False, is_staticmethod: bool = False,
                  is_readonly: bool = False, readonly_opt_out: bool = False,
@@ -2052,25 +2438,35 @@ class AstBuilder:
 
     def _quote(
         self, source: str, kind: Literal["function", "statements", "expression"],
+        names: dict[str, Any] | None = None,
     ) -> list[Stmt] | Expr | Function:
         with _fragment_errors(source):
-            return _FragmentParser.parse_fragment(source, kind=kind)
+            out = _FragmentParser.parse_fragment(source, kind=kind)
+        if not _BUILDER_TMP.get():
+            # A builder deals in strings: its quotes keep the parser's
+            # spellings, as its other names are strings.
+            _own_synth_names(out)
+        if names:
+            out = _fill_names(out, names)
+        return out
 
-    def quote(self, source: str) -> list[Stmt]:
-        """Parse TPy statements from a source string."""
-        return self._quote(source, "statements")
+    def quote(self, source: str, *, names: dict[str, Any] | None = None) -> list[Stmt]:
+        """Parse TPy statements from a source string. `names` fills the
+        listed placeholder identifiers: a Binder / Helper replaces the name
+        at binders and reads, an expression replaces the reads."""
+        return self._quote(source, "statements", names)
 
-    def quote_expr(self, source: str) -> Expr:
+    def quote_expr(self, source: str, *, names: dict[str, Any] | None = None) -> Expr:
         """Parse a single TPy expression from a source string."""
-        return self._quote(source, "expression")
+        return self._quote(source, "expression", names)
 
-    def quote_fun(self, source: str) -> Function:
+    def quote_fun(self, source: str, *, names: dict[str, Any] | None = None) -> Function:
         """Parse a complete function definition from a source string.
 
         Decorators are not supported. To mark as staticmethod, set
         func.is_staticmethod = True on the returned function.
         """
-        return self._quote(source, "function")
+        return self._quote(source, "function", names)
 
 
 @contextmanager
@@ -2094,6 +2490,110 @@ def _fragment_line(source: str, lineno: int | None) -> str:
     lines = _split_source_lines(textwrap.dedent(source).strip()) or [""]
     index = (lineno or 1) - 1
     return lines[index].strip() if 0 <= index < len(lines) else lines[0]
+
+
+def _walk_nodes(v: Any) -> list[Any]:
+    out: list[Any] = []
+    stack = [v]
+    seen: set[int] = set()
+    while stack:
+        x = stack.pop()
+        if isinstance(x, (list, tuple)):
+            stack.extend(x)
+        elif isinstance(x, dict):
+            stack.extend(x.values())
+        elif _is_parse_node(x) and id(x) not in seen:
+            seen.add(id(x))
+            out.append(x)
+            stack.extend(getattr(x, f.name) for f in fields(x))
+    return out
+
+
+def _own_synth_names(tree: Any) -> None:
+    """Names the parser made up for a fragment (`__for_tup_0` for an
+    unpacking loop) become the fragment's own generated names, replaced by
+    identity, so a written `__ma_0` stays a written (refused) name."""
+    synth: dict[str, Binder] = {}
+
+    def own(x: Any) -> Any:
+        if isinstance(x, _SynthName):
+            return synth.setdefault(str.__str__(x), Binder(str.__str__(x)))
+        if isinstance(x, tuple) and x and isinstance(x[0], _SynthName):
+            return (own(x[0]), *x[1:])
+        return x
+    for node in _walk_nodes(tree):
+        for f in _lexical_fields(node):
+            v = getattr(node, f)
+            if isinstance(v, list):
+                setattr(node, f, [own(x) for x in v])
+            elif isinstance(v, tuple):
+                setattr(node, f, tuple(own(x) for x in v))
+            else:
+                setattr(node, f, own(v))
+
+
+def _fill_names(tree: Any, names: dict[str, Any]) -> Any:
+    """`tree` with each listed placeholder identifier filled: at a binder or
+    a read, a handle goes into the field; a read whose fill is an
+    expression is replaced by a copy of it."""
+    def fill(v: Any) -> Any:
+        if isinstance(v, list):
+            return [fill(x) for x in v]
+        if isinstance(v, tuple):
+            return tuple(fill(x) for x in v)
+        if isinstance(v, dict):
+            return {k: fill(x) for k, x in v.items()}
+        params = getattr(type(v), "__dataclass_params__", None)
+        if not _is_parse_node(v) or (params is not None and params.frozen):
+            return v
+        if isinstance(v, TpyName) and v.name in names:
+            f = names[v.name]
+            return copy.deepcopy(f) if isinstance(f, TpyExpr) else TpyName(f, loc=v.loc)
+        lex = _lexical_fields(v)
+        # A label names a parameter: only a helper's (the callee filled
+        # with its Helper handle) takes a Binder for it. Decided before the
+        # callee field is filled.
+        helper_call = (isinstance(v, TpyCall) and isinstance(v.func, TpyName)
+                       and isinstance(v.func.name, str)
+                       and isinstance(names.get(v.func.name), Helper))
+        for f in fields(v):
+            x = getattr(v, f.name)
+            kind = lex.get(f.name)
+            if kind == "labels":
+                setattr(v, f.name, {(names[k] if helper_call and isinstance(
+                    names.get(k), Binder) else k): fill(e)
+                                    for k, e in x.items()})
+                continue
+            if kind is not None:
+                dotted = (x.split(".") if isinstance(x, str) else
+                          list(x) if isinstance(x, tuple) and x
+                          and all(isinstance(e, str) for e in x) else None)
+                if dotted and (len(dotted) > 1 or isinstance(x, tuple)) \
+                        and dotted[0] in names \
+                        and isinstance(names[dotted[0]], TpyExpr):
+                    # `except d.E` with `d` a filled module root.
+                    chain = copy.deepcopy(names[dotted[0]])
+                    for seg in dotted[1:]:
+                        chain = TpyFieldAccess(obj=chain, field=seg)
+                    setattr(v, f.name, chain)
+                elif isinstance(x, str) and x in names:
+                    setattr(v, f.name, names[x])
+                elif isinstance(x, tuple) and kind != "params":
+                    setattr(v, f.name, tuple(
+                        names[e] if isinstance(e, str) and e in names else e
+                        for e in x))
+                elif isinstance(x, list):
+                    setattr(v, f.name, [
+                        (names[e] if isinstance(e, str) and e in names else
+                         (names[e[0]], *e[1:]) if isinstance(e, tuple) and e
+                         and isinstance(e[0], str) and e[0] in names else e)
+                        for e in x])
+                continue
+            if f.name in ("loc", "type"):
+                continue
+            setattr(v, f.name, fill(x))
+        return v
+    return fill(tree)
 
 
 # Module-level singleton
@@ -2162,6 +2662,10 @@ class TypeBuilder:
     @property
     def void(self) -> TpyType:
         return _VOID
+
+    @property
+    def bytes(self) -> TpyType:
+        return _BYTES
 
     @property
     def str(self) -> TpyType:

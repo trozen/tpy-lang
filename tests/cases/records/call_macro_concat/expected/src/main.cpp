@@ -15,14 +15,14 @@ namespace tpyapp::main {
 //     s4 = concat("hello", "world", sep=", ", quote_str=True)
 //     print(s4)
 void main() {
-    ::tpy::String s = (::tpy::str_concat("hello", (::tpy::str_concat(" ", "world"))));
+    ::tpy::String s = (::tpy::str_concat(::tpyapp::strparts::part__str("hello"), (::tpy::str_concat(" ", ::tpyapp::strparts::part__str("world")))));
     std::cout << s << "\n" << ::tpy::check_signals;
     int32_t x = 42;
-    ::tpy::String s2 = (::tpy::str_concat("x", (::tpy::str_concat("=", std::string(::tpy::__str__(x))))));
+    ::tpy::String s2 = (::tpy::str_concat(::tpyapp::strparts::part__str("x"), (::tpy::str_concat("=", ::tpyapp::strparts::part__T<int32_t>(x)))));
     std::cout << s2 << "\n" << ::tpy::check_signals;
-    ::tpy::String s3 = (::tpy::str_concat((::tpy::str_concat("a", (::tpy::str_concat(", ", "b")))), (::tpy::str_concat(", ", "c"))));
+    ::tpy::String s3 = (::tpy::str_concat((::tpy::str_concat(::tpyapp::strparts::part__str("a"), (::tpy::str_concat(", ", ::tpyapp::strparts::part__str("b"))))), (::tpy::str_concat(", ", ::tpyapp::strparts::part__str("c")))));
     std::cout << s3 << "\n" << ::tpy::check_signals;
-    ::tpy::String s4 = (::tpy::str_concat((::tpy::str_concat("'", (::tpy::str_concat("hello", "'")))), (::tpy::str_concat(", ", (::tpy::str_concat("'", (::tpy::str_concat("world", "'"))))))));
+    ::tpy::String s4 = (::tpy::str_concat(::tpyapp::strparts::quoted__str("hello"), (::tpy::str_concat(", ", ::tpyapp::strparts::quoted__str("world")))));
     std::cout << s4 << "\n" << ::tpy::check_signals;
 }
 

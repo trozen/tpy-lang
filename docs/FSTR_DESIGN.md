@@ -105,11 +105,12 @@ buffer without formatting.
 
 #### Call macro decomposition
 
-An f-string argument of a `@call_macro` is analyzed like any f-string and
-handed to the macro as written. `MacroArg.as_fstring()` returns
+An f-string argument of a `@call_macro` is handed to the macro as written,
+before analysis. `MacroArg.as_fstring()` returns
 `(format_template, [MacroFStringPart])` (or None for a non-f-string argument);
 a plain string literal is an f-string with no parts. Each part carries the
-expression AST node, its resolved type, and format spec.
+expression AST node, its declared or literal type (None when it has none
+before analysis), and format spec.
 `MacroFStringPart.is_static_str` is True for: string literals, ternaries of
 literals (recursively), and name references that resolve to a module-level
 `Final[str]` constant -- local or imported. Used to route parts through
@@ -137,9 +138,10 @@ function's context -- the enclosing class (for methods) or function parameters
 
 - `in_method` (bool) -- True when the call site is inside a method body
 - `self_type` (TypeInfo | None) -- the current class, or None
-- `first_param` (tuple[str, TypeInfo] | None) -- first parameter of the
-  current function (self for methods, first declared param for free functions)
-- `self_field(name)` -- returns AST for `self.<name>`
+- `first_param` (tuple[Expr, TypeInfo | None] | None) -- a caller reference
+  to the first parameter of the innermost enclosing function (self for
+  methods, the first declared param for free functions) and its declared type
+- `self_field(name)` -- a caller reference `self.<name>`
 - `get_field_type(type_info, name)` -- TypeInfo for the named field, or None
 - `get_method_return_type(type_info, name)` -- TypeInfo for the method's
   return type, or None
@@ -165,7 +167,7 @@ __tpy__ = {"mod": "macro"}
 from tpyc.macro_api import CallMacroContext, MacroArg, call_macro, macro_deps, ast, Expr
 import log_macro
 
-macro_deps("log_macro", "log_infra")
+macro_deps("log_macro", "log_infra", "log_pack")
 
 @call_macro
 def log_free(ctx: CallMacroContext, logger: MacroArg, fs: MacroArg) -> Expr:
@@ -173,11 +175,12 @@ def log_free(ctx: CallMacroContext, logger: MacroArg, fs: MacroArg) -> Expr:
 
 @call_macro
 def log_free_chain(ctx: CallMacroContext, logger: MacroArg, fs: MacroArg) -> Expr:
-    return ast.call("log_debug", [logger.expr, fs.expr])  # needs log_debug in scope
+    return ast.method_call(ctx.module("log_macro"), "log_debug",
+                           [logger.expr, fs.expr])
 ```
 
 The wrapper declares in `macro_deps` every module its expansion names,
-including those the wrapped macro's expansion names (`log_infra` here): the
+including those the wrapped macro's expansion names (`log_infra`, `log_pack` here): the
 wrapped macro's own `macro_deps` do not carry over to the wrapper's callers. The parameter names are the keywords callers may use
 (`log_free(logger=h, fs=f"...")`). There is no method spelling: inside a
 method, call `log(...)` or `log_debug(self._logger, ...)`; outside, pass the
@@ -206,10 +209,15 @@ def main() -> None:
     log_debug(m._logger, f"s={s} i={i}")
 ```
 
+The test macro reads no types: a static hole becomes `static_str(hole)`,
+every other hole `log_pack.pack(hole)`, an ordinary overload set whose legs
+pick the wrapper -- a string defers its copy (`defer_str`), an `int32` /
+`int64` / `float64` / `bool` passes as it is (`pass_val`), anything else is
+passed by address (`defer_arg`, valid within the one `log_dispatch` call).
 Generates:
 ```cpp
 ::mylog::log_dispatch(m._logger, "s={} i={}",
-    std::tuple<::mylog::DeferredStr, int32_t>{::mylog::defer_str(s), i});
+    std::tuple<::mylog::DeferredStr, int32_t>{::mylog::defer_str(s), ::mylog::pass_val(i)});
 ```
 
 Auto-discovered logger (via context introspection):
@@ -247,10 +255,6 @@ The test case `tests/cases/str/fstr_decompose` exercises each form.
 - **Wrappers are macros**: a function cannot take a decomposed f-string;
   forwarding one needs a `@call_macro` wrapper (`FStr[wrap_fn]` below lifts
   this).
-- **A free call macro's expansion loses its position's use**: a local bound
-  from an expansion that names an existing value copies it
-  (`BUGS.md#call-macro-expansion-loses-consumer`). A wrapper whose expansion
-  is a void call works as a statement.
 - **No definition-time type checking**: errors surface at call sites (like C++
   templates)
 - **Field access**: a macro that reads `obj._logger` at the call site bypasses

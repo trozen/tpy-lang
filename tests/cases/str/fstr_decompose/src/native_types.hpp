@@ -36,6 +36,29 @@ struct StaticStr {
 
 inline StaticStr static_str(std::string_view s) { return StaticStr{s}; }
 
+// A scalar the logger copies as it is.
+template<typename T>
+T pass_val(T v) { return v; }
+
+// Any other value, by address: the pointer is valid only within the one
+// log_dispatch call the argument tuple is built for.
+struct DeferredArg {
+    const void* p;
+    void (*print)(std::ostream&, const void*);
+
+    friend std::ostream& operator<<(std::ostream& os, const DeferredArg& d) {
+        d.print(os, d.p);
+        return os;
+    }
+};
+
+template<typename T>
+DeferredArg defer_arg(const T& x) {
+    return DeferredArg{&x, [](std::ostream& os, const void* p) {
+        os << "[A]" << *static_cast<const T*>(p);
+    }};
+}
+
 // TPy tuple borrow ABI: non-value elements arrive as pointers
 // (std::tuple<DeferredStr*, ...>); deref them, pass values through.
 template<typename A>

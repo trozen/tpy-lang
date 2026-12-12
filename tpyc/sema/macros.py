@@ -32,6 +32,7 @@ from ..macro_api import ClassConstantView, ClassInfo
 from ..macro_loader import validate_and_call_macro, call_macro_field_function
 from ..diagnostics import SemanticError
 from ..symbol_binding import is_macro_kind, walk_attribute_chain
+from .name_alloc import install_handles
 
 
 def _resolve_macro_through_attributes(
@@ -85,9 +86,22 @@ def _admit_added_methods(record: 'TpyRecord', cls_info: ClassInfo) -> None:
     """Write a class macro's output back; a method it adds to a regular
     class follows the rule a written one does."""
     cls_info.apply_to_record()
+    install_handles(cls_info._ctx.name_allocator, record, record.loc)
     if record.linkage == RecordLinkage.DEFAULT:
         for method in cls_info.added_methods:
             check_regular_class_method(record, method)
+
+
+def _inherited_member_names(record: 'TpyRecord',
+                            ctx: 'SemanticContext') -> set[str]:
+    """The members `record`'s ancestors declare: fields, methods,
+    properties and class constants."""
+    out: set[str] = set()
+    for base in record.bases or []:
+        info = ctx.registry.get_record_for_type(base)
+        if info is not None:
+            out |= ctx.registry.class_member_names(info)
+    return out
 
 
 def run_macro_phase_for_record(
@@ -148,6 +162,9 @@ def _apply_class_macros(record: 'TpyRecord', ctx: 'SemanticContext',
                     registry, fld.default_expr, fld.loc)
                 if result is not None:
                     fld.default_obj = result
+        # A generated member name hides no inherited member, whichever
+        # module declares the parent.
+        ctx.name_allocator.avoid(_inherited_member_names(record, ctx))
         validate_and_call_macro(macro_fn, cls_info, kwargs, qname, record.loc)
         _admit_added_methods(record, cls_info)
         record.applied_macros.append(qname)

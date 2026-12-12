@@ -1,0 +1,1 @@
+main.py:7: error: call macro 'wrong_label' passes keyword a generated name to an emitted helper; a helper parameter's keyword is its generated name from ast.fresh_tmp()

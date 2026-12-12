@@ -1,0 +1,39 @@
+nested method 7
+nested function 1 4
+literal operand 4
+view 9
+mutating [7, 7]
+target 307
+metadata a5
+borrow 3
+kw int 17
+kw float 3.5
+ctx list 0 []
+ctx generic 0 []
+ctx lambda 40 8
+lambda by type 42 hi!
+slot typed [4] 4
+pending 1
+generator [1, 2, 3] 3
+async 6 4
+comprehension [1, 2, 3]
+comprehension method [5, 6] 6
+genexpr 10
+overload lambda 40
+statements ctor 2 3
+statements finally 4
+statements try 4
+statements match 1 5
+open type 1
+qualified slot typed 0
+macro to resolver 5
+hidden alias 105
+per-call defaults 5 8 0
+pending list [1, 2, 3]
+pending list widened [1, 2, 3, 5]
+pending container rechecked 1
+pending under overload 1
+two pending 3
+two settled True
+pending nested 17
+pending nested after {1: [1, 2, 3]}

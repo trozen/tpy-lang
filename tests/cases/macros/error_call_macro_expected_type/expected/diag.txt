@@ -1,0 +1,1 @@
+main.py:8: error: macro 'poly' reads ctx.expected_type: call macros expand before analysis and cannot see types; choose by type in a @resolver_macro

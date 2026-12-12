@@ -1,0 +1,1 @@
+main.py:12: error: 'q_meta()': metadata 'digest' must be a literal

@@ -1,15 +1,12 @@
-"""Call macro that reads a MacroArg's TypeInfo, including its type_args --
-exercises TypeInfo.from_tpy_type over a generic whose `N: int` param binds a
-plain int (the `TpyType | int` type-arg convention)."""
+"""Resolver macro that reads a ResolverArg's TypeInfo, including its
+type_args -- exercises TypeInfo.from_tpy_type over a generic whose `N: int`
+param binds a plain int (the `TpyType | int` type-arg convention)."""
 __tpy__ = {"mod": "macro"}
-from tpyc.macro_api import call_macro, CallMacroContext, MacroArg, ast, Expr
+from tpyc.macro_api import resolver_macro
 
 
-@call_macro
-def describe(ctx: CallMacroContext, arg: MacroArg) -> Expr:
+@resolver_macro
+def describe(ctx, arg):
     t = arg.type
-    parts = []
-    for ta in t.type_args:
-        parts.append(str(ta) if isinstance(ta, int) else ta.name)
-    text = f"{len(t.type_args)} args: {', '.join(parts)}"
-    return ast.str_lit(text)
+    parts = [str(ta) if isinstance(ta, int) else ta.name for ta in t.type_args]
+    return ctx.function("two_int32_8" if parts == ["int32", "8"] else "other")

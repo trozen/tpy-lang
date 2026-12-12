@@ -1,0 +1,1 @@
+main.py:6: error: resolver macro 'q_bad' must answer ctx.function(...) or ctx.method(...)

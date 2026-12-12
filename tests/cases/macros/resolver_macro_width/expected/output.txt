@@ -1,0 +1,3 @@
+int64 int64
+float float
+default int32 1

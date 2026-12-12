@@ -11,4 +11,4 @@ def label_b(ctx=None):
     if ctx is None:
         import dep_b
         return dep_b.label()
-    return ast.method_call(ast.name("dep_b"), "label", [])
+    return ast.method_call(ctx.module("dep_b"), "label", [])

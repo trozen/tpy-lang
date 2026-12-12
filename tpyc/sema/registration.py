@@ -122,6 +122,7 @@ from .default_judge import (generic_slot, non_constant_default_message,
                             prefilter)
 from ..typesys import (DefaultDecl, JudgedDefault, default_read,
                       delegating_default_ctor, judged_of, own_default)
+from ..typesys import make_ref, RefType
 from ..symbol_binding import (
     SymbolBinding, SymbolKind, install_binding, lookup_imported,
     protocol_kind_for, resolve_type_path,
@@ -146,6 +147,16 @@ INT_ENUM_UNDERLYING_MAP: dict[str, TpyType] = {
     "int8": INT8, "int16": INT16, "int32": INT32, "int64": INT64,
     "uint8": UINT8, "uint16": UINT16, "uint32": UINT32, "uint64": UINT64,
 }
+
+
+def ref_normalize(fi: FunctionInfo) -> None:
+    """Wrap `fi`'s non-value parameter and return types in RefType, once:
+    the reference form every registered function's signature takes."""
+    if isinstance(fi.return_type, RefType):
+        return
+    fi.return_type = make_ref(fi.return_type)
+    fi.params = [dc_replace(p, type=make_ref(p.type)) if isinstance(p, ParamInfo)
+                 else (p[0], make_ref(p[1])) for p in fi.params]
 
 
 def enum_qname(module_name: str | None, cpp_namespace: str | None, name: str) -> str:
@@ -559,11 +570,18 @@ def _site_owner(site: _DefaultSite) -> str | None:
             if site.scope_record is not None else decl.name)
 
 
+def _field_record(site: _DefaultSite) -> TpyRecord | None:
+    """The class whose field defaults `site` holds, None for a callable's
+    parameter defaults."""
+    return site.record if site.noun == "field" else None
+
+
 def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
                     target_type: 'TpyType | None', loc: object, *,
                     scope_record: str | None = None,
                     compat: 'TypeCompatibility | None' = None,
-                    noun: str = "parameter") -> set[str]:
+                    noun: str = "parameter",
+                    record: TpyRecord | None = None) -> set[str]:
     """Resolve a field or parameter default once, in the scope it is
     written in, as CPython evaluates it at the `def` / class body: every
     leaf of the expression gets the referent the analyzer's judgment, the
@@ -592,7 +610,7 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
 
     def again(e: TpyExpr) -> set[str]:
         return resolve_default(ctx, e, None, loc, scope_record=scope_record,
-                               noun=noun)
+                               noun=noun, record=record)
 
     if isinstance(expr, TpyName):
         head = default_scope_name(ctx, expr.name, scope_record,
@@ -643,6 +661,14 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
         if (imported is not None and ctx.macro_registry is not None
                 and ctx.macro_registry.get_export(*imported) is not None):
             mod, name = imported
+            reg = ctx.macro_registry
+            if (reg.get_call_macro(mod, name) is not None
+                    or reg.get_resolver_macro(mod, name) is not None):
+                # A call macro or resolver is a call here, as its written
+                # expansion would be.
+                if record is not None:
+                    raise non_constant_field_default_error(record, loc)
+                raise SemanticError(non_constant_default_message(noun), loc)
             raise SemanticError(
                 f"{mod}.{name}() can only be used in classes decorated with "
                 f"a macro from '{mod}'", loc)
@@ -2284,6 +2310,10 @@ class TypeRegistrar:
                 promote_macro_types(self.ctx, group.records,
                                     group.functions,
                                     function_signatures=True)
+                # Registered after the module's own pass normalized them.
+                for func in group.functions:
+                    for fi in self.ctx.registry.get_function(func.name) or ():
+                        ref_normalize(fi)
                 derive_record_traits(
                     group.infos, self.ctx,
                     seal_instance(Seal.TYPES, self.ctx.module_name,
@@ -5547,7 +5577,7 @@ class TypeRegistrar:
                         self._pull_default, default, ptype,
                         scope_record=site.scope_record, noun=site.noun,
                         name=pname, members_typed=site.members_typed,
-                        owner=_site_owner(site))
+                        owner=_site_owner(site), record=_field_record(site))
         if self._drained_peers is not None:
             self.resolve_defaults(self._drained_peers)
 
@@ -5760,7 +5790,8 @@ class TypeRegistrar:
                                   scope_record=site.scope_record,
                                   noun=site.noun, name=pname,
                                   members_typed=site.members_typed,
-                                  owner=_site_owner(site))
+                                  owner=_site_owner(site),
+                                  record=_field_record(site))
         judge = self.judge
         assert judge is not None
         if site.protocol and judged.fresh:
@@ -5850,7 +5881,8 @@ class TypeRegistrar:
                     scope_record: str | None, noun: str, name: str,
                     members_typed: bool = True,
                     owner: str | None = None,
-                    source_order: bool = True) -> JudgedDefault:
+                    source_order: bool = True,
+                    record: TpyRecord | None = None) -> JudgedDefault:
         """Judge written default `default` once, where it is written, at the
         slot of the declaration that owns it (`slot`; a generic one judges
         the value alone): resolved in its defining scope
@@ -5859,7 +5891,9 @@ class TypeRegistrar:
         published (`DefaultDecl.judged`). A call meeting a default not
         judged yet judges it then (`judged_now`); one whose judgment is
         under way is a default needing itself, refused with the chain of
-        owners (`owner`, the function or class declaring it)."""
+        owners (`owner`, the function or class declaring it). `record` is
+        the class a field default belongs to (None for a parameter's), whose
+        refusal names the class's remedy."""
         assert self.judge is not None
         decl = default.default_decl
         assert decl is not None, (
@@ -5888,7 +5922,8 @@ class TypeRegistrar:
             return self._judge_owner(default, slot, decl,
                                      scope_record=scope_record, noun=noun,
                                      name=name, members_typed=members_typed,
-                                     owner=owner, source_order=source_order)
+                                     owner=owner, source_order=source_order,
+                                     record=record)
         finally:
             in_progress.pop()
 
@@ -5928,7 +5963,8 @@ class TypeRegistrar:
     def _judge_owner(self, default: TpyExpr, slot: 'TpyType | None',
                      decl: DefaultDecl, *, scope_record: str | None,
                      noun: str, name: str, members_typed: bool,
-                     owner: str | None, source_order: bool) -> JudgedDefault:
+                     owner: str | None, source_order: bool,
+                     record: TpyRecord | None) -> JudgedDefault:
         assert self.judge is not None
         if isinstance(default, TpyTypeParamConstruct):
             judged = JudgedDefault(None, constructs=True, written=default)
@@ -5942,7 +5978,8 @@ class TypeRegistrar:
         modules = resolve_default(
             self.ctx, default, member_slot, default.loc,
             scope_record=scope_record, noun=noun,
-            compat=self.compat if member_slot is not None else None)
+            compat=self.compat if member_slot is not None else None,
+            record=record)
         if (members_typed and slot is not None and concrete is None
                 and isinstance(default, TpyFieldAccess)
                 and default.enum_member_of is not None):

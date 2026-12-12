@@ -1,0 +1,6 @@
+class member 7
+class member 7
+class member 7
+class parameter 42
+function kept handle 9 99
+class handle elsewhere 99

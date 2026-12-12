@@ -1,2 +1,6 @@
 main::__tpy_init: uncovered (module initialization)
 main::main@5:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::__tpy_m_struct_unpack_from_at0_le_u162_u162@15:11: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::__tpy_m_struct_unpack_from_rt_le_i162_i162@20:11: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::__tpy_m_struct_unpack_none_le_u162_u162@25:11: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::__tpy_m_struct_unpack_from_at0_le_u81b_u81b@39:12: uncovered (unsupported return type), summary: opaque (unsupported return type)

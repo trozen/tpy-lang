@@ -21,8 +21,7 @@ class Nested:
     N: Final = 3
     # The comprehension's K is the module Final, not the class's ClassVar.
     COMP: Final[int32] = is_binop([K for i in range(2)])  # tpyc: ok
-    # (A generator expression reads the same way; its discarded frame fails
-    # the strict build, BUGS.md#discarded-macro-arg-genexpr-emitted.)
+    # (A generator expression reads the same way.)
     # Clause 0's iterable reads the class body's earlier N.
     FIRST: Final[int32] = is_binop([i for i in range(N)])  # tpyc: ok
     # The lambda's own parameter K shadows both.

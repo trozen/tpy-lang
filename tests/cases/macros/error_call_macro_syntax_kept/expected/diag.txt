@@ -1,0 +1,1 @@
+main.py:6: error: call macro 'kept_arg' returns syntax of another call (a node kept from an earlier expansion); build it anew or paste this call's arguments

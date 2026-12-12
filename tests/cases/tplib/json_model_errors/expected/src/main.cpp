@@ -144,26 +144,26 @@ std::expected<Item, ::tpystd::tplib::json::parser::JsonError> Item::__json_decod
         }
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "name") {
-            std::string __name_1;
+            std::string __tpy_m_name;
             {
                 auto __try_tmp_11 = __reader.read_str();
                 if (!__try_tmp_11.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_11.error()));
-                __name_1 = ::tpy::unwrap_ref_move(*__try_tmp_11);
+                __tpy_m_name = ::tpy::unwrap_ref_move(*__try_tmp_11);
             }
-            name = __name_1;
+            name = __tpy_m_name;
         } else if (__match_subject_1 == "color") {
-            std::string_view __estr_3;
+            std::string_view __tpy_m_estr;
             {
                 auto __try_tmp_12 = __reader.read_str_raw();
                 if (!__try_tmp_12.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_12.error()));
-                __estr_3 = ::tpy::unwrap_ref_move(*__try_tmp_12);
+                __tpy_m_estr = ::tpy::unwrap_ref_move(*__try_tmp_12);
             }
-            std::optional<Color> __parsed_4 = ::tpy::EnumUtil<Color>::try_parse(__estr_3);
-            if ((!__parsed_4.has_value())) {
+            std::optional<Color> __tpy_m_parsed = ::tpy::EnumUtil<Color>::try_parse(__tpy_m_estr);
+            if ((!__tpy_m_parsed.has_value())) {
                 return ::tpy::make_unexpected(::tpystd::tplib::json::parser::JsonError("invalid enum value for 'Color'"));
             }
-            Color __color_2 = (*__parsed_4);
-            color = __color_2;
+            Color __tpy_m_color = (*__tpy_m_parsed);
+            color = __tpy_m_color;
         } else {
             {
                 auto __try_tmp_13 = __reader.skip_value();

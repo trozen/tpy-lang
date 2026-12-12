@@ -126,30 +126,30 @@ std::expected<Item, ::tpystd::tplib::json::parser::JsonError> Item::__json_decod
         }
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "name") {
-            std::string __name_1;
+            std::string __tpy_m_name;
             {
                 auto __try_tmp_9 = __reader.read_str();
                 if (!__try_tmp_9.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_9.error()));
-                __name_1 = ::tpy::unwrap_ref_move(*__try_tmp_9);
+                __tpy_m_name = ::tpy::unwrap_ref_move(*__try_tmp_9);
             }
-            name = __name_1;
+            name = __tpy_m_name;
         } else if (__match_subject_1 == "count") {
-            int64_t __raw_3;
+            int64_t __tpy_m_raw;
             {
                 auto __try_tmp_10 = __reader.read_int();
                 if (!__try_tmp_10.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_10.error()));
-                __raw_3 = ::tpy::unwrap_ref_move(*__try_tmp_10);
+                __tpy_m_raw = ::tpy::unwrap_ref_move(*__try_tmp_10);
             }
-            int32_t __count_2 = ::tpy::int_cast_check<int32_t>(__raw_3);
-            count = __count_2;
+            int32_t __tpy_m_count = ::tpy::int_cast_check<int32_t>(__tpy_m_raw);
+            count = __tpy_m_count;
         } else if (__match_subject_1 == "active") {
-            bool __active_4;
+            bool __tpy_m_active;
             {
                 auto __try_tmp_11 = __reader.read_bool();
                 if (!__try_tmp_11.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_11.error()));
-                __active_4 = ::tpy::unwrap_ref_move(*__try_tmp_11);
+                __tpy_m_active = ::tpy::unwrap_ref_move(*__try_tmp_11);
             }
-            active = __active_4;
+            active = __tpy_m_active;
         } else {
             {
                 auto __try_tmp_12 = __reader.skip_value();

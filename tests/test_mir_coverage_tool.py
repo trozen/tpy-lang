@@ -20,7 +20,7 @@ pytestmark = pytest.mark.skipif(not _RUN.exists(), reason="scripts/mir_coverage 
 
 # A constructor and a free function that lower, a cross-module call, and a
 # dataclass whose methods do not.
-_CASES = ["none_safety/concrete_assignment_proves", "imports/import_basic", "records/dataclass_astuple"]
+_CASES = ["none_safety/concrete_assignment_proves", "imports/import_basic", "records/dataclass_basic"]
 
 
 def test_run_reports_four_count(tmp_path: Path) -> None:

@@ -15,6 +15,8 @@ loops, or multiple terminals. Those land in phase B.
 """
 from __future__ import annotations
 
+import itertools
+
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Callable
 
@@ -35,7 +37,7 @@ from ..diagnostics import SemanticError
 from .macros import check_regular_class_method
 from ..symbol_binding import SymbolKind, is_kind, walk_attribute_chain
 from ..macro_api import (
-    MacroArg, MacroArgs, BuilderContext, TypeInfo, MacroError, types,
+    Binder, MacroArg, MacroArgs, BuilderContext, TypeInfo, MacroError, types,
 )
 
 if TYPE_CHECKING:
@@ -517,10 +519,9 @@ class BuilderTraceExpander:
         functions both opening an ArgumentParser trace would each mint
         the same suffix-1 record/function name and collide at codegen.
         """
-        counters = self.ctx.builder_trace_fresh_counters
-        n = counters.get(hint, 0) + 1
-        counters[hint] = n
-        return f"{_SYNTH_PREFIX}{hint}_{n}"
+        stem = f"{_SYNTH_PREFIX}{hint}_"
+        return self.ctx.name_allocator.take(
+            hint, (f"{stem}{n}" for n in itertools.count(1)))
 
     def emit_record(
         self, name: str, fields: list[tuple[str, TpyType]],
@@ -540,6 +541,7 @@ class BuilderTraceExpander:
         without having to re-implement the init shape themselves.
         """
         methods = list(methods)
+        name = self._declared_name(name)
         if not any(m.name == "__init__" for m in methods):
             methods.insert(0, _build_default_init(fields, loc))
         unshare(methods)
@@ -593,6 +595,7 @@ class BuilderTraceExpander:
         if resolver is not None:
             from ..parse.resolve_refs import _walk_body
             _walk_body(body, None, resolver)
+        name = self._declared_name(name)
         func = TpyFunction(
             name=name, params=list(params), return_type=return_type,
             body=body,
@@ -601,6 +604,13 @@ class BuilderTraceExpander:
         self.module.functions.append(func)
         self.registrar.register_function(func)
         self._group.functions.append(func)
+        return name
+
+    def _declared_name(self, name: Any) -> Any:
+        """A declaration's name; a handle another macro kind made (a call
+        written before this builder ran) by its spelling, as plain text."""
+        if isinstance(name, Binder):
+            return str.__str__(self.ctx.name_allocator.name_of(name))
         return name
 
     def replace_call(
@@ -612,7 +622,8 @@ class BuilderTraceExpander:
                 "@builder_terminal expansion",
                 loc,
             )
-        self._pending_replacement = _PendingReplacement(fn_name=fn_name, args=args)
+        self._pending_replacement = _PendingReplacement(
+            fn_name=self._declared_name(fn_name), args=args)
 
 
 def _build_record(

@@ -25,15 +25,26 @@ def log(ctx: CallMacroContext, msg: MacroArg | None = None) -> Expr:
     """`log(msg)` expands to `sink(msg)`."""
     if not isinstance(ctx, CallMacroContext):
         return _in_caller("sink", (ctx,), {})
-    return ast.call("sink", [msg.expr])
+    return TpyCall(func=ctx.caller_ref("sink"), args=[msg.expr])
 
 
 @call_macro
 def log_chain(ctx: CallMacroContext, msg: MacroArg | None = None) -> Expr:
-    """`log_chain(msg)` expands to the macro call `log(msg)`."""
+    """`log_chain(msg)` expands to the macro call `log_to(sink, msg)`, the
+    caller's `sink` passed as an argument."""
     if not isinstance(ctx, CallMacroContext):
-        return _in_caller("log", (ctx,), {})
-    return ast.call("log", [msg.expr])
+        return _in_caller("sink", (ctx,), {})
+    return ast.method_call(ctx.module(), "log_to",
+                           [ctx.caller_ref("sink"), msg.expr])
+
+
+@call_macro
+def log_to(ctx: CallMacroContext, fn: MacroArg | None = None,
+           msg: MacroArg | None = None) -> Expr:
+    """`log_to(f, msg)` expands to `f(msg)`."""
+    if not isinstance(ctx, CallMacroContext):
+        return ctx(fn)
+    return TpyCall(func=fn.expr, args=[msg.expr])
 
 
 @call_macro
@@ -42,7 +53,8 @@ def invoke(ctx: CallMacroContext, *args: MacroArg, **kwargs: MacroArg) -> Expr:
     if not isinstance(ctx, CallMacroContext):
         return _in_caller(ctx, args, kwargs)
     name, *rest = args
-    return TpyCall(func=TpyName(name.expr.value), args=[a.expr for a in rest],
+    return TpyCall(func=ctx.caller_ref(name.expr.value),
+                   args=[a.expr for a in rest],
                    kwargs={k: v.expr for k, v in kwargs.items()})
 
 

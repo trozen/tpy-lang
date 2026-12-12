@@ -1,0 +1,1 @@
+main.py:13: error: resolver macro 'q_id' is reached through the package path 'p.sub'; import its module and call it as 'module.q_id(...)'

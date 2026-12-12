@@ -1,0 +1,2 @@
+part_contextual.py:26: warning: copies list[int] into field; use copy() to make this explicit
+part_review.py:25: warning: Own[list[int]] param 'v' is never consumed (not stored in a field, forwarded to another Own[T], or returned)

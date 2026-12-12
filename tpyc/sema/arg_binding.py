@@ -32,7 +32,7 @@ from dataclasses import dataclass, field, replace as dc_replace
 from enum import Enum
 from typing import TYPE_CHECKING, Callable, Sequence
 
-from ..parse.nodes import TpyCoerce, TpyVarargPack
+from ..parse.nodes import callee_display, TpyCoerce, TpyVarargPack
 from ..typesys import ParamInfo, unwrap_ref_type
 from .landings import move_all_landings
 
@@ -570,6 +570,7 @@ class BindReject:
 
 def arity_error_msg(name: str, min_args: int, max_args: int, got: int) -> str:
     """Format an arity mismatch error message."""
+    name = callee_display(name)
     if min_args == max_args:
         return f"'{name}' expects {max_args} argument(s), got {got}"
     return f"'{name}' expects {min_args} to {max_args} arguments, got {got}"

@@ -1,0 +1,1 @@
+main.py:8: error: call macro 'five' emits a function in a constant initializer, which no later pass registers

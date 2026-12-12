@@ -1736,6 +1736,21 @@ class ExpressionAnalyzer:
             return _use_as_part_of(parent, expr)
         return self.describe_statement_use(expr)
 
+    def analyze_call_like(self, expr: 'TpyCall | TpyMethodCall') -> TpyType:
+        """The analysis of a call or a method call (the dispatch arm of
+        `_first_analysis`)."""
+        # Cleared first: a slot step that raises must not leave the
+        # previous resolution's verdict on the node.
+        expr.result_form = ResultForm.NOT_DECLARED
+        raw = self.calls.analyze_raw_call(expr)
+        # A resolver site has become the call it answered, possibly of the
+        # other kind: the result is that call's.
+        typ = (self._call_result(expr, raw) if isinstance(expr, TpyCall)
+               else self._method_call_result(expr, raw))
+        self._settle_unreceived_args(expr)
+        self.calls.commit_unpicked_writes(expr)
+        return typ
+
     def _first_analysis(self, expr: TpyExpr,
                         own: SlotHint | None = None) -> TpyType:
         """The analysis of `expr` under `own`, the hint in force: its
@@ -1803,19 +1818,8 @@ class ExpressionAnalyzer:
             typ = self._analyze_chained_compare(expr)
         elif isinstance(expr, TpyUnaryOp):
             typ = self._analyze_unaryop(expr)
-        elif isinstance(expr, TpyCall):
-            # Cleared first: a slot step that raises must not leave the
-            # previous resolution's verdict on the node.
-            expr.result_form = ResultForm.NOT_DECLARED
-            typ = self._call_result(expr, self.calls.analyze_call(expr))
-            self._settle_unreceived_args(expr)
-            self.calls.commit_unpicked_writes(expr)
-        elif isinstance(expr, TpyMethodCall):
-            expr.result_form = ResultForm.NOT_DECLARED
-            typ = self._method_call_result(
-                expr, self.methods.analyze_method_call(expr))
-            self._settle_unreceived_args(expr)
-            self.calls.commit_unpicked_writes(expr)
+        elif isinstance(expr, (TpyCall, TpyMethodCall)):
+            typ = self.analyze_call_like(expr)
         elif isinstance(expr, TpyFieldAccess):
             typ = self._analyze_field_access(expr)
         elif isinstance(expr, TpyArrayLiteral):
@@ -5336,9 +5340,8 @@ class ExpressionAnalyzer:
                         f"but earlier elements are {ft}{advice}", expr
                     )
 
-        # Only user-written literals warn: a macro/compiler-synthesized literal
-        # (asdict/astuple field copies, etc.) has no source loc and its copies
-        # aren't user-controllable. An `Any` element slot already warns via the
+        # Only user-written literals warn: a compiler-synthesized literal has
+        # no source loc and its copies aren't user-controllable. An `Any` element slot already warns via the
         # dedicated copies-into-Any path -- don't double-warn.
         if expr.loc is not None and not isinstance(expected_elem, AnyType):
             for elem, et in zip(expr.elements, elem_types):
@@ -9045,6 +9048,11 @@ class ExpressionAnalyzer:
         if type_args is not None:
             expr.function_ref_type_args = type_args
         expr.is_function_ref = True
+        # A helper a call macro emitted, read as a value: its handle's use,
+        # stamped at installation, publishes it as a call does.
+        use = getattr(expr, "helper_use", None)
+        if use is not None:
+            self.ctx.call_expander.publish(use, expr.loc)
         expr.function_ref_info = matched
         if nested_def:
             # Frame members have no value form -- reject any

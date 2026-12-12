@@ -70,6 +70,8 @@ void branch_first_self_rebind(bool c, Box& a, Box& b);
 void loop_self_rebind(Box& a, Box& b);
 // def main() -> None:
 void main();
+// t = (struct.unpack("<ii", data), Box(6))  # tpyc: ok
+std::tuple<int32_t, int32_t> __tpy_m_struct_unpack_none_le_i324_i324(::tpy::BytesView __tpy_m_data);
 
 // class Box:
 struct Box {

@@ -4,7 +4,8 @@
 namespace tpyapp::utils {
 
 
-// from dataclasses import dataclass, asdict
+// from dataclasses import dataclass
+// from struct import calcsize
 void __tpy_init() {
 }
 

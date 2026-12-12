@@ -4,18 +4,25 @@
 namespace tpyapp::main {
 
 
+// # A local shadowing the module Final[str]: a dynamic hole
+// def shadowed(h: LogHandle, GREETING: str) -> None:
+//     log_debug(h, f"g={GREETING}")  # tpyc: ok
+void shadowed(::mylog::LogHandle& h, std::string_view GREETING) {
+    ::mylog::log_dispatch(h, "g={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::DeferredStr*>(&(std::get<0>(__t))); }(std::tuple<::mylog::DeferredStr>(::mylog::defer_str(GREETING))));
+}
+
 // # Free function: log() inspects first param for _logger field
 // def log_from_module(mod: Module, val: int32) -> None:
 //     log(f"free_mod={val}")
 void log_from_module(Module& mod, int32_t val) {
-    ::mylog::log_dispatch(mod._logger, "free_mod={}", std::tuple<int32_t>(val));
+    ::mylog::log_dispatch(mod._logger, "free_mod={}", std::tuple<int32_t>(::mylog::pass_val(val)));
 }
 
 // # Free function: log() inspects first param for get_logger() method
 // def log_from_service(svc: Service, val: int32) -> None:
 //     log(f"free_svc={val}")
 void log_from_service(Service& svc, int32_t val) {
-    ::mylog::log_dispatch(svc.get_logger(), "free_svc={}", std::tuple<int32_t>(val));
+    ::mylog::log_dispatch(svc.get_logger(), "free_svc={}", std::tuple<int32_t>(::mylog::pass_val(val)));
 }
 
 // def main() -> None:
@@ -74,11 +81,24 @@ void log_from_service(Service& svc, int32_t val) {
 //
 //     # Plain string with braces to direct call macro
 //     log_debug(h, "direct_val={}")
+//
+//     # Record holes, an unannotated local and an rvalue: the by-address leg
+//     p = Pt(3)
+//     log_debug(h, f"pt={p} new={Pt(4)}")  # tpyc: ok
+//
+//     # A `!r` hole is packed through repr()
+//     log_debug(h, f"r={s!r}")  # tpyc: ok
+//     # A `!r` hole over a module Final[str] is packed through repr() too,
+//     # not taken as a static part
+//     log_debug(h, f"rs={GREETING!r}")  # tpyc: ok
+//     # A whole module Final[str] argument: one static part
+//     log_debug(h, GREETING)  # tpyc: ok
+//     shadowed(h, "local")
 void main() {
     Module m = Module("M");
     std::string_view s = "hello";
     int32_t i = 42;
-    ::mylog::log_dispatch(m._logger, "s={} i={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::DeferredStr*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::mylog::DeferredStr, int32_t>{::mylog::defer_str(s), i}));
+    ::mylog::log_dispatch(m._logger, "s={} i={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::DeferredStr*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::mylog::DeferredStr, int32_t>{::mylog::defer_str(s), ::mylog::pass_val(i)}));
     ::mylog::log_dispatch(m._logger, "status={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::StaticStr*>(&(std::get<0>(__t))); }(std::tuple<::mylog::StaticStr>(::mylog::static_str("ok"))));
     bool flag = true;
     ::mylog::log_dispatch(m._logger, "result={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::StaticStr*>(&(std::get<0>(__t))); }(std::tuple<::mylog::StaticStr>(::mylog::static_str("yes"))));
@@ -86,9 +106,9 @@ void main() {
     ::mylog::log_dispatch(m._logger, "tag={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::DeferredStr*>(&(std::get<0>(__t))); }(std::tuple<::mylog::DeferredStr>(::mylog::defer_str(tag))));
     m.log_explicit(5);
     ::mylog::LogHandle h = ::mylog::LogHandle("F");
-    ::mylog::log_dispatch(h, "free={}", std::tuple<int32_t>(i));
-    ::mylog::log_dispatch(h, "kw={}", std::tuple<int32_t>(i));
-    ::mylog::log_dispatch(h, "chain={}", std::tuple<int32_t>(i));
+    ::mylog::log_dispatch(h, "free={}", std::tuple<int32_t>(::mylog::pass_val(i)));
+    ::mylog::log_dispatch(h, "kw={}", std::tuple<int32_t>(::mylog::pass_val(i)));
+    ::mylog::log_dispatch(h, "chain={}", std::tuple<int32_t>(::mylog::pass_val(i)));
     m.log_auto("ctx", 99);
     Service svc = Service("S");
     svc.log_auto("hello");
@@ -99,6 +119,12 @@ void main() {
     ::mylog::log_dispatch(m._logger, "val={{}}", std::tuple<>{});
     ::mylog::log_dispatch(h, "direct_plain", std::tuple<>{});
     ::mylog::log_dispatch(h, "direct_val={{}}", std::tuple<>{});
+    Pt p = Pt(3);
+    ::mylog::log_dispatch(h, "pt={} new={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::DeferredArg*, ::mylog::DeferredArg*>{&(std::get<0>(__t)), &(std::get<1>(__t))}; }(std::tuple<::mylog::DeferredArg, ::mylog::DeferredArg>{::mylog::defer_arg(p), ::mylog::defer_arg(::tpy::as_mut_lvalue(Pt(4)))}));
+    ::mylog::log_dispatch(h, "r={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::DeferredStr*>(&(std::get<0>(__t))); }(std::tuple<::mylog::DeferredStr>(::mylog::defer_str(std::string(::tpy::repr_of(s))))));
+    ::mylog::log_dispatch(h, "rs={}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::DeferredStr*>(&(std::get<0>(__t))); }(std::tuple<::mylog::DeferredStr>(::mylog::defer_str(std::string(::tpy::repr_of(GREETING))))));
+    ::mylog::log_dispatch(h, "{}", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::mylog::StaticStr*>(&(std::get<0>(__t))); }(std::tuple<::mylog::StaticStr>(::mylog::static_str(GREETING))));
+    ::tpyapp::main::shadowed(h, "local");
 }
 
 // from log_infra import LogHandle

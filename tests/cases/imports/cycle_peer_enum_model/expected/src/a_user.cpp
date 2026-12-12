@@ -43,27 +43,27 @@ std::expected<C, ::tpystd::tplib::json::parser::JsonError> C::__json_decode__(::
         }
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "n") {
-            int64_t __raw_2;
+            int64_t __tpy_m_raw;
             {
                 auto __try_tmp_3 = __reader.read_int();
                 if (!__try_tmp_3.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_3.error()));
-                __raw_2 = ::tpy::unwrap_ref_move(*__try_tmp_3);
+                __tpy_m_raw = ::tpy::unwrap_ref_move(*__try_tmp_3);
             }
-            int32_t __n_1 = ::tpy::int_cast_check<int32_t>(__raw_2);
-            n = __n_1;
+            int32_t __tpy_m_n = ::tpy::int_cast_check<int32_t>(__tpy_m_raw);
+            n = __tpy_m_n;
         } else if (__match_subject_1 == "e") {
-            std::string_view __estr_4;
+            std::string_view __tpy_m_estr;
             {
                 auto __try_tmp_4 = __reader.read_str_raw();
                 if (!__try_tmp_4.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_4.error()));
-                __estr_4 = ::tpy::unwrap_ref_move(*__try_tmp_4);
+                __tpy_m_estr = ::tpy::unwrap_ref_move(*__try_tmp_4);
             }
-            std::optional<::tpyapp::z_peer::E> __parsed_5 = ::tpy::EnumUtil<::tpyapp::z_peer::E>::try_parse(__estr_4);
-            if ((!__parsed_5.has_value())) {
+            std::optional<::tpyapp::z_peer::E> __tpy_m_parsed = ::tpy::EnumUtil<::tpyapp::z_peer::E>::try_parse(__tpy_m_estr);
+            if ((!__tpy_m_parsed.has_value())) {
                 return ::tpy::make_unexpected(::tpystd::tplib::json::parser::JsonError("invalid enum value for 'E'"));
             }
-            ::tpyapp::z_peer::E __e_3 = (*__parsed_5);
-            e = __e_3;
+            ::tpyapp::z_peer::E __tpy_m_e = (*__tpy_m_parsed);
+            e = __tpy_m_e;
         } else {
             {
                 auto __try_tmp_5 = __reader.skip_value();

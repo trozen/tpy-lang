@@ -15,12 +15,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from ..macro_state import macro_running
+
 from ..macro_api import (
     FunctionMacroContext, PostSemaFunctionMacroContext, MacroError,
 )
 from ..diagnostics import SemanticError
 from ..facts import FactError
 from ..identity_map import IdentityMap, IdentitySet
+from .name_alloc import install_handles
 from ..parse.nodes import (
     TpyAssign, TpyDelVar, TpyName, TpyNamedExpr, unshare, walk_body_stmts,
     walrus_bindings, written_names,
@@ -63,7 +66,9 @@ def run_function_macros(
         fmctx = FunctionMacroContext(ctx, func, module_qname, loc=func.loc,
                                      module_data=module_data, record=record)
         try:
-            macro_fn(fmctx, **kwargs)
+            with macro_running():
+                macro_fn(fmctx, **kwargs)
+            install_handles(ctx.name_allocator, func, func.loc)
         except MacroError as e:
             raise SemanticError(str(e), e.loc or func.loc) from e
         except (SemanticError, FactError):
@@ -99,6 +104,7 @@ def run_deferred_sema_macros(
             ctx, func, module_qname, module_data=module_data, record=record)
         try:
             callback(pmctx)
+            install_handles(ctx.name_allocator, func, func.loc)
         except MacroError as e:
             raise SemanticError(str(e), e.loc or func.loc) from e
         except (SemanticError, FactError):

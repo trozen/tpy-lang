@@ -1,0 +1,1 @@
+main.py:7: error: macro 'slot_kind' reads ctx.expected_slot: call macros expand before analysis and cannot see types; choose by type in a @resolver_macro

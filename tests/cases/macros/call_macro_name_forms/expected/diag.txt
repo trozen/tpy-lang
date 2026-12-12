@@ -1,0 +1,2 @@
+part_helpers.py:31: warning: Own[list[int32]] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_helpers.py:32: warning: the return type 'list[int32]' lends the result, but 'x' is created inside 'dangling' and freed when it returns; declare the return type 'Own[list[int32]]' to hand it over

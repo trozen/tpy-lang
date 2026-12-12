@@ -1,0 +1,23 @@
+main::__tpy_init: uncovered (module initialization)
+main::is_pos@15:0: covered (storage: no_proof_required), summary: known
+main::dup_list@19:0: covered (storage: no_proof_required), summary: known
+main::count_list@23:0: covered (storage: no_proof_required), summary: known
+main::make_list@27:0: uncovered (generic body)
+main::make_box@60:0: covered (storage: no_proof_required), summary: known
+main::atarget@64:0: uncovered (async body)
+main::run_async@69:0: uncovered (async body)
+main::run_method@74:0: uncovered (async body)
+main::neg@81:0: covered (storage: no_proof_required), summary: known
+main::pos@85:0: covered (storage: no_proof_required), summary: known
+main::target@89:0: covered (storage: no_proof_required), summary: known
+main::shadowed@93:0: covered (storage: no_proof_required), summary: known
+main::main@98:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+main::<genexpr>@101:34: incomplete (suspension: loan of caller storage held across a suspension)
+main::<genexpr>@102:33: uncovered (unsupported parameter type)
+main::<genexpr>@119:30: uncovered (unsupported parameter type)
+main::Maker.empty@33:4: uncovered (generic body)
+main::Maker.fresh@37:4: uncovered (generic body)
+main::Maker.made@41:4: uncovered (generic body)
+main::Maker.total@44:4: uncovered (async body)
+main::Box.__bool__@56:4: covered (storage: no_proof_required), summary: known
+main::Box.__init__@53:4: covered (storage: no_proof_required), summary: known

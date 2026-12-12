@@ -16,9 +16,10 @@ from typing import (Any, Callable, Iterable, Iterator, NamedTuple, NoReturn,
 from ..holders import Holder, IterHolder
 from ..identity_map import IdentityMap, IdentitySet
 from ..macro_loader import MacroRegistry
+from .call_sites import ResolverSite
 from ..parse.nodes import (DefaultReferent, SourceLocation, TpyIfExpr, TryTier,
-                          is_bound_callee,
-                          binds_before, bound_callee, name_path)
+                          binds_before, bound_callee, is_bound_callee,
+                          name_path)
 from ..parse.imports import EvalKind
 from .. import qnames
 from . import own_copy
@@ -3526,6 +3527,10 @@ class SemanticContext:
     # The names the module's statements bind, nested defs aside: a constant
     # initializer reading one that is not bound yet reads no constant.
     module_bound_names: frozenset[str] = frozenset()
+    # The module's one minter of compiler-introduced names (`name_alloc`),
+    # and its call-macro expander (`call_expander`), once created.
+    name_allocator: Any = None
+    call_expander: Any = None
     # What the module's top-level statements bind, in source order: the
     # binding a constant initializer's head name holds when it runs.
     module_bindings: ModuleBindings | None = None
@@ -6802,15 +6807,30 @@ class SemanticContext:
         carries that, named by a definition, an import or a module
         (`m.f(x)`). A `*expr` among the arguments leaves every position
         open."""
+        if isinstance(call.site, ResolverSite):
+            # A resolver's operands are never taken by address: its commit
+            # refuses a function that would take one.
+            return False
         if isinstance(call, TpyMethodCall):
             module = self.module_named_by(call.obj)
             infos = (self.module_functions(module, call.method)
                      if module else [])
+        elif is_bound_callee(call.func):
+            infos = self.function_infos_of_binding(
+                call.func.default_referent.ctor)
         else:
             name = call.maybe_func_name
             ns = self.func.current_ns
             infos = (self.function_infos_of_binding(ns.lookup(name))
                      if name is not None and ns is not None else [])
+        return self.takes_address_in(infos, call, at)
+
+    def takes_address_in(self, infos: 'list[FunctionInfo]',
+                         call: 'TpyCall | TpyMethodCall',
+                         at: 'int | str') -> bool:
+        """Whether one of `infos` binds the argument of `call` written at
+        `at` at a `Ptr` parameter that takes a value by address
+        (`@value_ptr_coercion`), read from the call's shape alone."""
         infos = [fi for fi in infos if fi.value_ptr_coercion]
         if not infos:
             return False

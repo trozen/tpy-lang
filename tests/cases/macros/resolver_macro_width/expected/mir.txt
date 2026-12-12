@@ -1,0 +1,6 @@
+main::__tpy_init: uncovered (module initialization)
+main::name_int32@8:0: covered (storage: no_proof_required), summary: known
+main::name_int64@12:0: covered (storage: no_proof_required), summary: known
+main::name_float@16:0: covered (storage: no_proof_required), summary: known
+main::take32@20:0: covered (storage: no_proof_required), summary: known
+main::main@24:0: covered (storage: no_proof_required), summary: known

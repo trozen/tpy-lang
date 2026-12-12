@@ -18,7 +18,7 @@ def label(ctx: CallMacroContext, fstr_arg: MacroArg) -> Expr:
     if result is None:
         ctx.error("expected an f-string argument")
     fmt, parts = result
-    infra = ast.name("label_infra")
+    infra = ctx.module("label_infra")
     tagged: list[Expr] = []
     for part in parts:
         tag = "static" if part.is_static_str else "dynamic"

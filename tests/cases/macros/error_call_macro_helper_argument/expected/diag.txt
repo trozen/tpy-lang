@@ -1,0 +1,1 @@
+main.py:8: error: call macro 'helper_paste' puts the call's argument syntax into an emitted helper; pass it to the helper as an argument

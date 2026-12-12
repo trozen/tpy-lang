@@ -1,0 +1,1 @@
+main.py:20: error: resolver macro 'inner' answered 'bump', which takes an argument by address; a resolver macro cannot select such a function

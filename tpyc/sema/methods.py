@@ -832,6 +832,10 @@ class MethodAnalyzer:
 
     def analyze_method_call(self, expr: TpyMethodCall) -> TpyType:
         """Analyze a method call."""
+        if expr.site is not None:
+            committed = self.calls.read_site(expr)
+            if committed is not None:
+                return committed
         # A `.cancel()` read of a bound coroutine handle is not
         # consumption: without this restore, `c = f(); c.cancel()`
         # silences the never-consumed warning while the body never runs.
@@ -1654,8 +1658,14 @@ class MethodAnalyzer:
         self.ctx.record_builtin_callee(
             expr, self.ctx.module_member_builtin(module_name, expr.method))
         module_info = self.ctx.registry.get_module(module_name)
-        if module_info and module_info.functions and expr.method in module_info.functions:
-            overloads = module_info.functions[expr.method]
+        own = None
+        if module_name == self.ctx.module_name:
+            # A call through a binding of the module under analysis (a
+            # resolver's answer): its functions are not exported yet.
+            b = self.ctx.global_ns.lookup_local(expr.method)
+            own = list(b.func_infos) if b is not None and b.func_infos else None
+        if own or (module_info and module_info.functions and expr.method in module_info.functions):
+            overloads = own or module_info.functions[expr.method]
             # asyncio.run / asyncio.create_task: ordinary module functions
             # plus the coroutine-only arg contract (CPython parity).
             _qname = f"{module_name}.{expr.method}"
@@ -1671,7 +1681,7 @@ class MethodAnalyzer:
                 return result
             # Route through builtin path if the function is from a builtin module
             # or has a cpp_template (inline expansion, no C++ function body).
-            is_builtin_func = (module_info.is_builtin
+            is_builtin_func = ((module_info is not None and module_info.is_builtin)
                                or overloads[0].is_builtin_function
                                or overloads[0].cpp_template is not None)
             if is_builtin_func:
@@ -1688,7 +1698,9 @@ class MethodAnalyzer:
                 adopt_temp_call(self.ctx, expr, temp_call)
                 return result
             else:
-                expr.user_module_call = module_name
+                # The entry module's C++ name is not its module name.
+                expr.user_module_call = (self.ctx.cpp_module_name if own
+                                         else module_name)
                 temp_call = TpyCall(func=TpyName(expr.method, loc=expr.loc),
                                     **temp_call_args(expr),
                                     type_args=expr.type_args,
@@ -1721,21 +1733,11 @@ class MethodAnalyzer:
             adopt_temp_call(self.ctx, expr, temp_call, type_args=False)
             return result
 
-        # Check for call-site macro (e.g. dataclasses.asdict(...)).
-        # Walks the re-export chain so macros re-exported through plain
-        # modules (Phase 6) resolve to the macro registry's canonical
-        # (ultimate_module, name) key.
-        if self.ctx.macro_registry:
-            macro_fn = self.ctx.macro_registry.get_call_macro(module_name, expr.method)
-            ult_mod, ult_name = module_name, expr.method
-            if macro_fn is None:
-                chain = self.calls._resolve_call_macro_chain(module_name, expr.method)
-                if chain is not None:
-                    ult_mod, ult_name = chain
-                    macro_fn = self.ctx.macro_registry.get_call_macro(ult_mod, ult_name)
-            if macro_fn is not None:
-                return self.calls._expand_call_macro_from_method(
-                    expr, macro_fn, ult_mod, ult_name)
+        # A dotted call macro or resolver at a position the expander did
+        # not walk (a constant initializer).
+        macro_site = self.calls.unwalked_macro_site(expr, expr.method)
+        if macro_site is not None:
+            return macro_site
 
         raise self.ctx.error(f"Module '{module_name}' has no function '{expr.method}'", expr)
 

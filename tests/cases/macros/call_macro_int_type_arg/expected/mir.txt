@@ -1,3 +1,5 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@16:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
-main::Box.__init__@12:4: uncovered (generic constructor)
+main::two_int32_8@17:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::other@21:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::main@25:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::Box.__init__@13:4: uncovered (generic constructor)

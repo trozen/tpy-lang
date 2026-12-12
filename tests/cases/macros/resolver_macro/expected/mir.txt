@@ -1,0 +1,71 @@
+helpers::__tpy_init: uncovered (module initialization)
+helpers::make_empty@5:0: uncovered (generic body)
+main::__tpy_init: uncovered (module initialization)
+main::inc_int@21:0: covered (storage: no_proof_required), summary: known
+main::nested@25:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::view_case@49:0: uncovered (unsupported view source), summary: opaque (unsupported view source)
+main::fill@56:0: covered (storage: no_proof_required), summary: known
+main::target@61:0: covered (storage: no_proof_required), summary: known
+main::run@65:0: covered (storage: no_proof_required), summary: known
+main::tag_a@70:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::main@89:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Counter.inc@16:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Bag.add@45:4: covered (storage: no_proof_required), summary: known
+main::Holder.get@85:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Counter.__init__@13:4: covered (storage: no_proof_required), summary: known
+main::Bag.__init__@42:4: covered (storage: no_proof_required), summary: known
+main::P.__init__@75:4: covered (storage: no_proof_required), summary: known
+main::Holder.__init__@82:4: covered (storage: no_proof_required), summary: known
+part_contextual::__tpy_init: uncovered (module initialization)
+part_contextual::affine_i@10:0: covered (storage: no_proof_required), summary: known
+part_contextual::affine_f@14:0: covered (storage: no_proof_required), summary: known
+part_contextual::make_empty@41:0: uncovered (generic body)
+part_contextual::first@45:0: uncovered (generic body)
+part_contextual::apply_i@49:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_contextual::apply_s@53:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_contextual::inc_int@57:0: covered (storage: no_proof_required), summary: known
+part_contextual::main@61:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_contextual::Box.put@24:4: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+part_contextual::FBox.put@36:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_contextual::Box.__init__@21:4: covered (storage: no_proof_required), summary: known
+part_contextual::FBox.__init__@33:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_pending::__tpy_init: uncovered (module initialization)
+part_pending::inc_int@9:0: covered (storage: no_proof_required), summary: known
+part_pending::two@13:0: covered (storage: no_proof_required), summary: known
+part_pending::over@18:0: uncovered (no body to lower)
+part_pending::over@23:0: uncovered (no body to lower)
+part_pending::big@27:0: covered (storage: no_proof_required), summary: known
+part_pending::count_ints@31:0: covered (storage: no_proof_required), summary: known
+part_pending::row_count@35:0: uncovered (generic body)
+part_pending::main@39:0: uncovered (unsupported owned-leaf expression type), summary: opaque (unsupported owned-leaf expression type)
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::inc_int@20:0: covered (storage: no_proof_required), summary: known
+part_positions::gen@24:0: uncovered (unsupported hoisted value)
+part_positions::coro@30:0: uncovered (async body)
+part_positions::name_counter@36:0: covered (storage: no_proof_required), summary: known
+part_positions::run@41:0: uncovered (no body to lower)
+part_positions::run@46:0: uncovered (no body to lower)
+part_positions::main@50:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_positions::<genexpr>@56:24: covered (storage: no_facts: storage facts have not been published)
+part_positions::Counter.inc@15:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_positions::Counter.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_review::__tpy_init: uncovered (module initialization)
+part_review::known@10:0: uncovered (generic body)
+part_review::unknown@14:0: uncovered (generic body)
+part_review::run@18:0: uncovered (generic body)
+part_review::target@29:0: covered (storage: no_proof_required), summary: known
+part_review::hidden_alias@33:0: covered (storage: no_proof_required), summary: known
+part_review::timer@53:0: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_review::defaults@57:0: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_review::main@64:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_review::Box.put@25:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_review::Timer.get@49:4: uncovered (unsupported reference parameter passing), summary: opaque (unsupported reference parameter passing)
+part_review::Dur.__init__@40:4: uncovered (missing record layout)
+part_review::Timer.__init__@45:4: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_statements::__tpy_init: uncovered (module initialization)
+part_statements::inc_int@5:0: covered (storage: no_proof_required), summary: known
+part_statements::guarded@22:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_statements::arm@30:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_statements::main@39:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_statements::Acc.bump@16:4: covered (storage: no_proof_required), summary: known
+part_statements::Acc.__init__@12:4: covered (storage: no_proof_required), summary: known

@@ -1,0 +1,1 @@
+main.py:8: error: a macro used the generated name of 'x' as text (a string or a non-name field)

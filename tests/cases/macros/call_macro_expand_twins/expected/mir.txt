@@ -1,0 +1,13 @@
+main::__tpy_init: uncovered (module initialization)
+main::take@23:0: covered (storage: no_proof_required), summary: known
+main::bread@27:0: covered (storage: no_proof_required), summary: known
+main::aliasing@31:0: certified, summary: known
+main::gen@53:0: covered (storage: no_facts: storage facts have not been published)
+main::bval@58:0: uncovered (async body)
+main::aread@63:0: uncovered (async body)
+main::nocopy_positions@70:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@87:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Holder.meth@48:4: covered (storage: no_proof_required), summary: known
+main::P.__init__@13:4: covered (storage: no_proof_required), summary: known
+main::Box.__init__@19:4: covered (storage: no_proof_required), summary: known
+main::Holder.__init__@45:4: covered (storage: no_proof_required), summary: known

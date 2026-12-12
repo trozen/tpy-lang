@@ -862,25 +862,31 @@ std::string tsink(const std::tuple<int32_t, int32_t>& t, int32_t k) {
 }
 
 // def macro_sections() -> None:
-//     p = P(1, 2)
+//     data = b"\x01\x00\x00\x00\x02\x00\x00\x00"
 //     # A call macro's expansion replaces the argument of a defaulted, a keyword
-//     # and a keyword-first call; its argument is a name, which it reads once
-//     # per field (BUGS.md#call-macro-arg-evaluated-per-field).
-//     print("macro-def", tsink(astuple(p)))  # tpyc: ok
-//     print("macro-kw", tsink(astuple(p), k=7))  # tpyc: ok
-//     print("macro-kw-first", tsink(k=8, t=astuple(p)))  # tpyc: ok
+//     # and a keyword-first call.
+//     print("macro-def", tsink(struct.unpack("<ii", data)))  # tpyc: ok
+//     print("macro-kw", tsink(struct.unpack("<ii", data), k=7))  # tpyc: ok
+//     print("macro-kw-first", tsink(k=8, t=struct.unpack("<ii", data)))  # tpyc: ok
 void macro_sections() {
-    P p = P(1, 2);
-    std::cout << "macro-def" << " " << ::tpyapp::main::tsink(std::tuple<int32_t, int32_t>{p.a, p.b}) << "\n" << ::tpy::check_signals;
-    std::cout << "macro-kw" << " " << ::tpyapp::main::tsink(std::tuple<int32_t, int32_t>{p.a, p.b}, 7) << "\n" << ::tpy::check_signals;
-    std::cout << "macro-kw-first" << " " << ::tpyapp::main::tsink(std::tuple<int32_t, int32_t>{p.a, p.b}, 8) << "\n" << ::tpy::check_signals;
+    ::tpy::BytesView data = ::tpy::bytes_literal("\x01\000\000\000\x02\000\000\000", 8);
+    std::cout << "macro-def" << " " << ::tpyapp::main::tsink(::tpyapp::main::__tpy_m_struct_unpack_none_le_i324_i324(data)) << "\n" << ::tpy::check_signals;
+    std::cout << "macro-kw" << " " << ::tpyapp::main::tsink(::tpyapp::main::__tpy_m_struct_unpack_none_le_i324_i324(data), 7) << "\n" << ::tpy::check_signals;
+    std::cout << "macro-kw-first" << " " << ::tpyapp::main::tsink(::tpyapp::main::__tpy_m_struct_unpack_none_le_i324_i324(data), 8) << "\n" << ::tpy::check_signals;
+}
+
+// # A call macro's expansion replaces the argument of a defaulted, a keyword
+// # and a keyword-first call.
+// print("macro-def", tsink(struct.unpack("<ii", data)))  # tpyc: ok
+std::tuple<int32_t, int32_t> __tpy_m_struct_unpack_none_le_i324_i324(::tpy::BytesView __tpy_m_data) {
+    return std::tuple<int32_t, int32_t>{*reinterpret_cast<const int32_t*>(__tpy_m_data.data() + 0), *reinterpret_cast<const int32_t*>(__tpy_m_data.data() + 4)};
 }
 
 // # An awaited select passed positionally evaluates one operand, once, at
 // # every call kind -- the defaulted call and the `k=` call alike (CPython
 // # prints one `eval` line per call; the order of operands is not pinned).
 // import asyncio
-// from dataclasses import dataclass, astuple
+// import struct
 //
 // import await_sel_mod
 //

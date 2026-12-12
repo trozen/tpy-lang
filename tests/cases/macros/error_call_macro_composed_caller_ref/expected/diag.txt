@@ -1,0 +1,1 @@
+main.py:9: error: macro 'sink_ref': ctx.caller_ref('sink') in a macro another macro's expansion calls is not supported; the outer macro passes the value as an argument

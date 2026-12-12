@@ -5,6 +5,7 @@ Function and constructor call analysis.
 """
 
 from __future__ import annotations
+import copy
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass, replace as dc_replace
 from typing import Callable, Iterable, Iterator, Mapping, NamedTuple, NoReturn, TYPE_CHECKING
@@ -14,7 +15,8 @@ from ..compilation_context import get_current_compiler, rendering, require_curre
 
 import math
 from ..module_names import public_module_name
-from ..typesys import (active_render_env, alias_declared_in_tpy, nested_recursive_alias_member,
+from ..typesys import (active_render_env, alias_declared_in_tpy, contains_pending_leaf,
+                       nested_recursive_alias_member,
     RecursiveAliasInstanceType, TypeAliasInfo,
     judged_of, judged_now, record_self_type, signature_only,
     written_default,
@@ -53,19 +55,19 @@ from ..parse import (
     TpyBytesLiteral,
     TpyBinOp, TpyTupleLiteral, TpyTypeParamConstruct, TpyCoerce, TpyLambda,
     TpyDictLiteral, TpySetLiteral,
-    TpyVarargPack, TpyStarUnpack, TpyFString, TpyFStringValue,
+    TpyVarargPack, TpyStarUnpack,
     TpyGeneratorExpression, TpyStmt, TupleElemCapture,
     TpyArrayLiteral, TpyListRepeat, TpyListComprehension,
     TpyDictComprehension, TpySetComprehension, TpyNamedExpr,
 )
-from ..prescan import fact_key_root, isinstance_narrowing_key
+from ..prescan import fact_key_root, isinstance_narrowing_key, literal_constant
 from ..modules import extract_type_params
 from ..modules.type_resolution import iteration_shape, owning_element_slot
 from ..namespace import BindingKind, Blocked, NameBinding
 from ..coercions import (CoercionContext, VALUE_TO_PTR, callable_fits,
                          owning_param)
-from ..symbol_binding import (SymbolKind, is_kind, lookup_imported,
-                              walk_attribute_chain)
+from ..facts import FactError
+from ..symbol_binding import SymbolKind, lookup_imported
 from . import own_copy
 from .arg_binding import (
     ArgBinding, BindReject, CallSource, Candidate, bind, candidate_of,
@@ -81,7 +83,7 @@ from .context import (GenericCallRoute, GenericCtorRoute, OpenCallArgs,
                       PENDING_CONTAINER_TYPES, ProbeSlot,
                       SinkCopy)
 from ..parse.nodes import (DefaultCallee, DefaultReferent, QuotedLocation,
-                          bound_callee, name_path)
+                          become, bound_callee, callee_display, name_path)
 from .literal_utils import (enriched_literal, is_char_literal_init, is_number,
                             ranks_literals)
 from ..diagnostics import NOCOPY_REMEDIATION_HINT, SemanticError
@@ -108,7 +110,7 @@ from .list_elem import without_mutable_twins
 from .call_writes import (
     caller_protocol_param, commit_call_writes, forwards_protocol_param,
 )
-from .context import CallOperands, CapturedWrite
+from .context import CLASS_CONSTANT_CONTEXT, CallOperands, CapturedWrite
 from .loop_frames import call_parts
 from .int_narrowing import proven_cast, same_type_conversion, site_value_range
 from .storage_walk import (Ask, MarkRequest, StorageKey, Use, mark_roots,
@@ -145,8 +147,9 @@ from .pending_num import (bare_slot, literal_entries, pending_leaves, receives_p
 from .type_join import user_type_name
 from .send_chain import why_not_send, why_not_sync, render_chain
 from .bound_check import type_param_bound_error, validate_type_param_bounds
-from ..macro_api import MacroArg, MacroFStringPart, CallMacroContext, TypeInfo, _is_static_str
-from ..macro_loader import expand_call_macro
+from ..macro_api import (TypeInfo, ResolverArg, ResolverContext, MethodTarget,
+                         FunctionTarget)
+from .call_sites import FailedSite, HelperUse, ResolverSite
 
 if TYPE_CHECKING:
     from ..typesys import TypeRegistry
@@ -1956,6 +1959,10 @@ class CallAnalyzer:
                             read_only, copies=own_iterator and not container)
 
     def analyze_call(self, expr: TpyCall) -> TpyType:
+        if expr.site is not None:
+            committed = self.read_site(expr)
+            if committed is not None:
+                return committed
         # Expression callees: callbacks[0](x), get_handler()(x), etc.
         if not isinstance(expr.func, TpyName):
             self.ctx.record_builtin_callee(expr, "")
@@ -2101,21 +2108,11 @@ class CallAnalyzer:
                 return self._analyze_record_constructor(expr, binding.record_info)
             elif binding.kind == BindingKind.IMPORTED_NAME:
                 module_name, func_name = binding.import_source
-                # Check for call-site macro before other handling.
-                # Walks the re-export chain via the attribute table so
-                # `from utils import asdict` (where utils re-exports
-                # from dataclasses) resolves to the macro registered
-                # under the ultimate macro module's key.
-                if self.ctx.macro_registry:
-                    macro_fn = self.ctx.macro_registry.get_call_macro(module_name, func_name)
-                    ult_mod, ult_name = module_name, func_name
-                    if macro_fn is None:
-                        chain = self._resolve_call_macro_chain(module_name, func_name)
-                        if chain is not None:
-                            ult_mod, ult_name = chain
-                            macro_fn = self.ctx.macro_registry.get_call_macro(ult_mod, ult_name)
-                    if macro_fn is not None:
-                        return self._expand_call_macro(expr, macro_fn, ult_mod, ult_name)
+                # A call macro or resolver at a position the expander did
+                # not walk (a constant initializer).
+                macro_site = self.unwalked_macro_site(expr, func_name)
+                if macro_site is not None:
+                    return macro_site
                 qname = f"{module_name}.{func_name}"
                 # Special handling for functions with custom sema
                 if qname == "tpy.copy":
@@ -6633,7 +6630,7 @@ class CallAnalyzer:
                        for i, t in enumerate(typed.positional)])
         texts += [f"{k}={self.compat.call_type_text(t)}"
                   for k, t in typed.keywords]
-        return (f"No matching overload for '{name}' with argument types "
+        return (f"No matching overload for '{callee_display(name)}' with argument types "
                 f"({', '.join(texts)})")
 
     def _handover_no_match_hint(self, views: list[FunctionInfo],
@@ -7065,7 +7062,7 @@ class CallAnalyzer:
         pname, ptype = param
         context = (contexts[i] if contexts is not None
                    and i < len(contexts) and contexts[i] is not None
-                   else f"argument '{pname}'")
+                   else self._arg_context(declared, i, pname))
         vpc = value_ptr and isinstance(ptype, PtrType)
         check_ptype = ptype.pointee if vpc else ptype
         decl = (declared_types[i] if declared_types is not None
@@ -7228,6 +7225,17 @@ class CallAnalyzer:
             if any(n is a for n in scope.nodes for a in args):
                 return scope
         return None
+
+    def _arg_context(self, declared: FunctionInfo | None, i: int,
+                     pname: str) -> str:
+        """How a diagnostic names argument `i`: by its parameter, or by
+        position at a macro-emitted helper, whose parameter names are
+        generated."""
+        expander = self.ctx.call_expander
+        if (declared is not None and expander is not None
+                and expander.is_helper(declared.name)):
+            return f"argument {i + 1}"
+        return f"argument '{pname}'"
 
     def _address_of_arg(self, source: TpyExpr, arg: TpyExpr,
                         ptype: PtrType, pname: str,
@@ -8990,140 +8998,341 @@ class CallAnalyzer:
 
     # -- Call-site macro expansion --
 
-    def _run_call_macro(
-        self,
-        args: list[TpyExpr],
-        kwargs: dict[str, TpyExpr],
-        macro_fn: Callable,
-        module_name: str,
-        func_name: str,
-        loc: object,
-    ) -> tuple[TpyExpr, TpyType]:
-        """Analyze args, call a @call_macro, analyze expansion. Returns (expansion, type)."""
-        # Ensure macro_deps for this call macro's module are populated
-        self._ensure_call_macro_deps(module_name)
-
-        # The hint for the whole call expression is the slot type the macro
-        # result lowers into (CallMacroContext.expected_type). Capture it, then
-        # clear it during arg analysis so it can't leak into arg sub-analysis.
-        expected_type = self.expr.type_hint_here()
-        with self.ctx.slot_hint_scope(None):
-            macro_args = []
-            for a in args:
-                arg_type = self.expr.analyze_expr(a)
-                fstring_parts = None
-                if isinstance(a, TpyFString):
-                    fstring_parts = self._build_fstring_parts(a)
-                macro_args.append(MacroArg(
-                    expr=a,
-                    type=TypeInfo.from_tpy_type(arg_type),
-                    _fstring_parts=fstring_parts,
-                ))
-            macro_kwargs = {}
-            for k, v in kwargs.items():
-                kwarg_type = self.expr.analyze_expr(v)
-                kw_fstring_parts = None
-                if isinstance(v, TpyFString):
-                    kw_fstring_parts = self._build_fstring_parts(v)
-                macro_kwargs[k] = MacroArg(
-                    expr=v,
-                    type=TypeInfo.from_tpy_type(kwarg_type),
-                    _fstring_parts=kw_fstring_parts,
-                )
-        ctx = CallMacroContext(self.ctx, loc=loc, expected_type=expected_type)
-        qname = f"{module_name}.{func_name}"
-        expansion = expand_call_macro(
-            macro_fn, ctx, macro_args, macro_kwargs, qname, loc)
-        # The expansion holds the argument nodes themselves, evaluated where
-        # it places them: they are analyzed there again, as the expansion's,
-        # until a macro states how it evaluates its arguments
-        # (BUGS.md#call-macro-arg-evaluated-per-field).
-        for a in [*args, *kwargs.values()]:
-            self.expr.forget(a)
-        return expansion, self.expr.analyze_expr(expansion)
-
-    def _build_fstring_parts(self, fstr: TpyFString) -> list[MacroFStringPart]:
-        """Pre-compute typed parts for an f-string macro argument.
-
-        Each expression in the f-string has already been analyzed by sema,
-        so we look up its type from the expression type cache.
-        """
-        parts: list[MacroFStringPart] = []
-        for part in fstr.parts:
-            if isinstance(part, TpyFStringValue):
-                expr_type = self.ctx.get_expr_type(part.expr)
-                if expr_type is None:
-                    expr_type = self.expr.analyze_expr(part.expr)
-                parts.append(MacroFStringPart(
-                    expr=part.expr,
-                    type=TypeInfo.from_tpy_type(expr_type),
-                    format_spec=part.format_spec,
-                    conversion=part.conversion,
-                    is_static_str=_is_static_str(part.expr, self.ctx),
-                ))
-        return parts
-
     def _ensure_call_macro_deps(self, module_name: str) -> None:
-        """Register macro dep modules so qualified calls (mod.func) resolve.
-
-        Binds the module name in macro_ns with BindingKind.MODULE. Individual
-        function/record names are NOT injected -- macros should use qualified
-        calls (e.g. ast.method_call(ast.name("mod"), "func", args)) to avoid
-        leaking names into user code.
-        """
+        """Note a call macro module's macro_deps modules as the module's
+        macro dependencies. No name is bound in the caller's namespace: an
+        expansion reaches a dependency only through `ctx.module(..)`'s
+        hidden binding, so a dependency named like a caller name or a
+        builtin (`macro_deps("str")`) hides nothing."""
         macro_reg = self.ctx.macro_registry
         if macro_reg is None:
             return
-        deps = macro_reg.get_deps(module_name)
-        if not deps:
-            return
-        for dep_mod, _ in deps.items():
-            if dep_mod in self.ctx.macro_dep_modules:
-                continue
-            self.ctx.macro_dep_modules.add(dep_mod)
-            module_info = self.ctx.registry.get_module(dep_mod)
-            if module_info is None:
-                continue
-            # Bind the module so qualified calls resolve.
-            # For flat modules: bind the name directly (log_infra -> log_infra).
-            # For dotted modules (e.g. "mylog.infra"): bind the root segment
-            # ("mylog") so ast.name("mylog.infra").func() resolves via the
-            # dotted-module chain in `SemanticContext.module_named_by`.
-            root = dep_mod.split(".")[0]
-            self.ctx.macro_ns.bind_module(dep_mod, alias=root)
+        for dep_mod in (macro_reg.get_deps(module_name) or {}):
+            if self.ctx.registry.get_module(dep_mod) is not None:
+                self.ctx.macro_dep_modules.add(dep_mod)
 
-    def _resolve_call_macro_chain(
-        self, module_name: str, name: str,
-    ) -> tuple[str, str] | None:
-        """Walk the binding chain to find the ultimate call-macro
-        source for `(module_name, name)`. Returns None when no hop
-        lands on a CALL_MACRO binding.
-        """
+    # -- Call-macro and callee-resolver sites --
+
+    def read_site(self, expr: 'TpyCall | TpyMethodCall') -> TpyType | None:
+        """What the expander found at `expr` (`call_expander`): a failed
+        expansion reports its held diagnostics, a resolver site commits
+        its answer (its type returned), a call to an emitted helper
+        publishes the helper. None to analyze the call as written."""
+        site = expr.site
+        if site is None:
+            return None
+        if isinstance(site, FailedSite):
+            self.ctx.diagnostics.extend(site.diagnostics)
+            if not self.ctx.trial_depth:
+                # A trial rolls the diagnostics back: the site keeps them
+                # for the analysis that commits.
+                site.diagnostics = []
+            raise site.error
+        if isinstance(site, ResolverSite):
+            return self.commit_resolver_macro(expr, site)
+        if isinstance(site, HelperUse):
+            self.ctx.call_expander.publish(site, expr.loc)
+        return None
+
+    def unwalked_macro_site(self, expr: 'TpyCall | TpyMethodCall',
+                            name: str) -> TpyType | None:
+        """A call naming a call macro or resolver at a position the
+        expander does not walk (a constant initializer, a parameter
+        default, ...): the expander's lookup at module scope. A constant
+        initializer's macro call expands here, in the constant context;
+        elsewhere a call macro is a located error. None for any other
+        callee."""
         if self.ctx.macro_registry is None:
             return None
-        result = walk_attribute_chain(
-            self.ctx.registry, module_name, name, is_kind(SymbolKind.CALL_MACRO))
-        if result is None:
+        ex = self.analyzer.call_expander
+        found = ex.lookup(expr, [ex._module_scope()])
+        if found is None:
             return None
-        ult_mod, ult_name, _bd = result
-        return (ult_mod, ult_name)
+        if not isinstance(found, (tuple, ResolverSite)):
+            raise self.ctx.error(found.msg, expr)
+        if isinstance(found, ResolverSite):
+            return self.commit_resolver_macro(expr, found, in_place=False)
+        if (self.ctx.func.constant_reads is not None
+                or self.ctx.func.current_function is CLASS_CONSTANT_CONTEXT):
+            expansion = ex.expand_site(expr)
+            expr.macro_expansion = expansion
+            return self.expr.analyze_expr(expansion)
+        raise self.ctx.error(
+            f"call macro '{name}' cannot be used in this position", expr)
 
-    def _expand_call_macro(
-        self, expr: TpyCall, macro_fn: Callable,
-        module_name: str, func_name: str,
-    ) -> TpyType:
-        """Expand a @call_macro on a TpyCall."""
-        expansion, typ = self._run_call_macro(
-            expr.args, expr.kwargs, macro_fn, module_name, func_name, expr.loc)
-        expr.macro_expansion = expansion
-        return typ
+    def _resolver_evidence(self, operand: TpyExpr) -> TpyType | None:
+        """The target-independent type of one resolver operand: analyzed
+        at a probe slot with no hint, as an overload probe analyzes an
+        argument it has no parameter for; None for an operand its context
+        types (a lambda, a function or class named as a value, an empty or
+        inline container literal, a call inferring its type arguments from
+        its slot). A pending number or a pending container local is read
+        without deciding it (`pend.sink` / `pend.list_sink`): its raw type
+        is returned, which `_evidence_display` shows at the cells' types so
+        far and `commit_resolver_macro` checks again once they settle."""
+        if self._is_contextual_fn_arg(operand):
+            return None
+        if (isinstance(operand, (TpyArrayLiteral, TpyDictLiteral, TpySetLiteral))
+                and not getattr(operand, "elements", True)
+                and not getattr(operand, "entries", True)):
+            return None
+        with self.ctx.slot_hint_scope(None), self.ctx.probe_slot_scope(True):
+            with self.ctx.consuming(operand, awaits=True), \
+                    self.expr.pend.sink(operand), \
+                    self.expr.pend.list_sink(operand):
+                try:
+                    t = self.expr.analyze_call_arg(operand, None)
+                except SemanticError:
+                    # An operand whose failed analysis read its slot (a
+                    # generic call inferring its type arguments from it, at
+                    # any depth) is typed by the parameter it lands in, as
+                    # the written call types it.
+                    if self.expr.is_open(operand):
+                        return None
+                    raise
+        if isinstance(t, PENDING_CONTAINER_TYPES) and (
+                isinstance(operand, (TpyArrayLiteral, TpyDictLiteral,
+                                     TpySetLiteral))
+                or self.expr.pend.container_cells(t) is None):
+            return None
+        return t
 
-    def _expand_call_macro_from_method(
-        self, expr: TpyMethodCall, macro_fn: Callable,
-        module_name: str, func_name: str,
-    ) -> TpyType:
-        """Expand a @call_macro on a module.func() TpyMethodCall."""
-        expansion, typ = self._run_call_macro(
-            expr.args, expr.kwargs, macro_fn, module_name, func_name, expr.loc)
-        expr.macro_expansion = expansion
-        return typ
+    def _evidence_display(self, t: TpyType | None) -> TpyType | None:
+        """What a resolver sees of operand evidence `t`: a pending number
+        at the type its cells have so far, a pending container spelled
+        over its parts so shown."""
+        if t is None:
+            return None
+        if isinstance(t, PENDING_CONTAINER_TYPES):
+            return t.spelled(tuple(self._evidence_display(p)
+                                   for p in t.parts()))
+        return self.expr.pend.known_type(strip_int(t))
+
+    def _verify_selection(self, expr: TpyExpr, resolver: Callable,
+                          rctx: ResolverContext, operands: list[TpyExpr],
+                          kwargs: dict[str, TpyExpr],
+                          raw: list[TpyType | None], shown: list,
+                          target: object, func_name: str) -> None:
+        """Re-run the selection once each pending operand settles: a
+        different answer (or a raise) is a located error asking for the
+        annotation that would have fixed the width."""
+        operand_nodes = [*operands, *kwargs.values()]
+
+        def check(i: int, settled: TpyType) -> None:
+            # The settled operand is shown as the first report showed it (a
+            # container spelled over its parts), never as its pending type.
+            settled = self._evidence_display(settled)
+            if contains_pending_leaf(settled):
+                # A nested list literal settles later; `when_elem_known`
+                # reports the container again once it has.
+                return
+            final = [self._evidence_display(t) for t in raw]
+            final[i] = settled
+            args = [ResolverArg(o, TypeInfo.from_tpy_type(t)
+                                if t is not None else None)
+                    for o, t in zip(operand_nodes, final)]
+            mark = len(self.ctx.diagnostics)
+            try:
+                again = resolver._resolver_fn(
+                    rctx, *args[:len(operands)],
+                    **dict(zip(kwargs, args[len(operands):])))
+            except Exception:
+                again = None
+            del self.ctx.diagnostics[mark:]
+            if again == target:
+                return
+            node = operand_nodes[i]
+            what = f"'{node.name}'" if isinstance(node, TpyName) else "an operand"
+            chosen = getattr(target, "name", "?")
+            hint = (f"; annotate its first binding: {node.name}: "
+                    f"{settled} = ..." if isinstance(node, TpyName) else "")
+            raise self.ctx.error(
+                f"'{func_name}()' chose {chosen} for {what} as {shown[i]}, "
+                f"but {what} is {settled}{hint}", expr)
+
+        for i, t in enumerate(raw):
+            if t is None:
+                continue
+            if isinstance(t, PENDING_CONTAINER_TYPES):
+                lc = self.expr.pend.container_cells(t)
+                if lc is not None:
+                    self.expr.pend.when_elem_known(
+                        expr, lc, lambda done, i=i: check(i, done))
+            elif pending_leaves(t):
+                self.expr.pend.defer(
+                    expr, (t,), lambda done, i=i: check(i, done[0]))
+
+    def commit_resolver_macro(self, expr: 'TpyCall | TpyMethodCall',
+                             site: ResolverSite,
+                             in_place: bool = True) -> TpyType:
+        """A @resolver_macro site: type the operands target-independently,
+        run the resolver, and commit a fresh plain call it answers over the
+        written operands, placed in the site's slot by the
+        decided-expression placement."""
+        resolver, module_name, func_name = site.fn, site.module, site.name
+        if expr.double_star_unpack is not None or any(
+                isinstance(a, TpyStarUnpack) for a in expr.args):
+            raise self.ctx.error(
+                f"'{func_name}()': *args / **kwargs are not supported at a "
+                f"resolver macro call", expr)
+        meta_names = resolver._resolver_metadata
+        args = list(expr.args)
+        if len(args) < len(meta_names):
+            raise self.ctx.error(
+                f"'{func_name}()' takes {len(meta_names)} metadata argument(s)",
+                expr)
+        meta = {}
+        for n, a in zip(meta_names, args):
+            if isinstance(a, (TpyStrLiteral, TpyIntLiteral, TpyBoolLiteral)):
+                meta[n] = a.value
+                continue
+            # A signed integer literal (`-1`), the parser's unary form.
+            number = literal_constant(a) if isinstance(a, TpyUnaryOp) else None
+            if number is None or number.is_float or number.value is None:
+                raise self.ctx.error(
+                    f"'{func_name}()': metadata '{n}' must be a literal", a)
+            meta[n] = number.value
+        operands = args[len(meta_names):]
+        kwargs = dict(expr.kwargs)
+        raw = [self._resolver_evidence(o)
+               for o in [*operands, *kwargs.values()]]
+        types = [self._evidence_display(t) for t in raw]
+        rctx = ResolverContext(self.ctx, expr.loc, meta)
+        pos = [ResolverArg(o, TypeInfo.from_tpy_type(t) if t is not None else None)
+               for o, t in zip(operands, types)]
+        kws = {k: ResolverArg(v, TypeInfo.from_tpy_type(t) if t is not None else None)
+               for (k, v), t in zip(kwargs.items(), types[len(operands):])}
+        try:
+            target = resolver._resolver_fn(rctx, *pos, **kws)
+        except (SemanticError, FactError):
+            raise
+        except Exception as e:
+            raise self.ctx.error(
+                f"resolver macro '{module_name}.{func_name}' failed: {e}", expr) from e
+        live = self.expr.live_part
+        ops = [live(o) for o in operands]
+        kw = {k: live(v) for k, v in kwargs.items()}
+        if isinstance(target, MethodTarget):
+            i = target.receiver
+            if not 0 <= i < len(ops):
+                raise self.ctx.error(
+                    f"resolver macro '{func_name}': receiver index {i} out of range", expr)
+            call: TpyExpr = TpyMethodCall(
+                obj=ops[i], method=target.name,
+                args=[o for j, o in enumerate(ops) if j != i], kwargs=kw,
+                loc=expr.loc)
+        elif isinstance(target, FunctionTarget):
+            call = self._resolver_function_call(expr, func_name, target.name,
+                                                ops, kw)
+        else:
+            raise self.ctx.error(
+                f"resolver macro '{func_name}' must answer ctx.function(...) or "
+                f"ctx.method(...)", expr)
+        if self.ctx.trial_depth or not in_place:
+            # A trial rewrites nothing, and a site the expander does not walk
+            # (a constant initializer) is read through its expansion: the
+            # answer is analyzed apart.
+            if not self.ctx.trial_depth:
+                expr.macro_expansion = call
+            return self._analyze_answer(call, func_name,
+                                        lambda: self.expr.analyze_expr(call))
+        if self.ctx.slot_step_commits():
+            self._verify_selection(expr, resolver, rctx, operands, kwargs,
+                                   raw, types, target, func_name)
+        # The site BECOMES the committed call before any consumer reads it,
+        # as a call macro's expansion takes its call's slot: what holds the
+        # site holds the call, analyzed in the site's own analysis.
+        site_node = copy.copy(expr)
+        become(expr, call)
+        try:
+            return self._analyze_answer(expr, func_name,
+                                        lambda: self.analyze_raw_call(expr))
+        except SemanticError:
+            # A refused answer leaves the site a site: an enclosing probe
+            # that retries it (another resolver's evidence) meets the
+            # resolver and its refusal again, never the bare answer.
+            become(expr, site_node)
+            raise
+
+    def analyze_raw_call(self, expr: 'TpyCall | TpyMethodCall') -> TpyType:
+        """A call's own analysis, by its kind (the caller completes the
+        result, `ExpressionAnalyzer.analyze_call_like`)."""
+        if isinstance(expr, TpyMethodCall):
+            return self.methods.analyze_method_call(expr)
+        return self.analyze_call(expr)
+
+    def _analyze_answer(self, call: TpyExpr, func_name: str,
+                        analyze: Callable[[], TpyType]) -> TpyType:
+        """The committed call's analysis, its overload checked against the
+        resolver's rule that no operand is taken by address."""
+        try:
+            result = analyze()
+        except SemanticError:
+            # A module-qualified call refuses an argument a `Ptr` parameter
+            # takes by address (BUGS.md#module-qualified-take-ptr-refused):
+            # name the resolver's reason when that is the overload's.
+            self._refuse_address_taking_answer(call, func_name,
+                                               any_overload=True)
+            raise
+        self._refuse_address_taking_answer(call, func_name)
+        return result
+
+    def _resolver_function_call(self, expr: TpyExpr, resolver: str,
+                                name: str, ops: list[TpyExpr],
+                                kw: dict[str, TpyExpr]) -> TpyExpr:
+        """The call of function `name` a resolver answered: the caller
+        module's binding of it. Where the site sees that binding, the call
+        the user would write (`name(...)`); where a local shadows it, the
+        call through a hidden module binding no caller local can shadow,
+        an import followed to the module that defines it."""
+        mod = self.ctx.module_name
+        b = self.ctx.global_ns.lookup_local(name)
+        ns = self.ctx.func.current_ns
+        if (b is not None and ns is not None and ns.lookup(name) is b
+                and self.ctx.function_infos_of_binding(b)):
+            return TpyCall(func=TpyName(name, loc=expr.loc), args=ops,
+                           kwargs=kw, loc=expr.loc)
+        if (isinstance(b, NameBinding) and b.kind == BindingKind.IMPORTED_NAME
+                and b.import_source is not None):
+            mod, name = b.import_source
+        if not self.ctx.function_infos_of_binding(b):
+            raise self.ctx.error(
+                f"resolver macro '{resolver}' answered '{name}', which the calling "
+                f"module does not bind to a function", expr)
+        alias = f"<rsv:{mod}>"
+        if alias not in self.ctx.macro_ns:
+            self.ctx.macro_ns.bind_module(mod, alias=alias)
+        return TpyMethodCall(obj=TpyName(alias, loc=expr.loc), method=name,
+                             args=ops, kwargs=kw, loc=expr.loc)
+
+    def _refuse_address_taking_answer(self, call: TpyExpr, resolver: str,
+                                      any_overload: bool = False) -> None:
+        """A resolver's operands are never taken by address (prescan reads
+        them so): the overload the committed call selected -- or, when it
+        selected none, any it could have -- may not take one."""
+        if not isinstance(call, (TpyCall, TpyMethodCall)):
+            return
+        if any_overload:
+            module = (self.ctx.module_named_by(call.obj)
+                      if isinstance(call, TpyMethodCall) else None)
+            if module == self.ctx.module_name:
+                # The calling module's own function (the call through its
+                # hidden binding, a local shadowing the name): its module
+                # table is not built yet.
+                infos = self.ctx.function_infos_of_binding(
+                    self.ctx.global_ns.lookup_local(call.method))
+            else:
+                infos = (self.ctx.module_functions(module or "", call.method)
+                         if module else [])
+            name = call.method if isinstance(call, TpyMethodCall) else "?"
+        else:
+            fi = call.resolved_function_info
+            infos = [fi] if fi is not None else []
+            name = fi.name if fi is not None else "?"
+        positions: list[int | str] = [*range(len(call.args)), *call.kwargs]
+        if infos and any(self.ctx.takes_address_in(infos, call, at)
+                         for at in positions):
+            raise self.ctx.error(
+                f"resolver macro '{resolver}' answered '{name}', which takes an "
+                f"argument by address; a resolver macro cannot select such a "
+                f"function", call)

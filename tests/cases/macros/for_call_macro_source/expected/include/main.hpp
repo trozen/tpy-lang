@@ -9,7 +9,6 @@ namespace tpyapp::main {
 
 struct Dyn;
 struct Q;
-struct Pt;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -52,32 +51,6 @@ inline std::ostream& operator<<(std::ostream& os, const Q& obj) {
     return os;
 }
 
-// @dataclass
-// class Pt:
-struct Pt {
-    // a: int
-    ::tpy::BigInt a;
-    // b: int
-    ::tpy::BigInt b;
-
-    Pt() = default;
-    explicit Pt(const ::tpy::BigInt& a, const ::tpy::BigInt& b);
-
-    bool __eq__(const Pt& other) const;
-
-    std::string __repr__() const;
-
-    friend bool operator==(const Pt& lhs, const Pt& other) {
-        return lhs.__eq__(other);
-    }
-    static constexpr std::string_view __tpy_class_name__ = "__main__.Pt";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const Pt& obj) {
-    os << obj.__repr__();
-    return os;
-}
-
 
 // def __init__(self) -> None:
 //     self.raw = b"ab"
@@ -92,17 +65,5 @@ inline ::tpy::Bytes Dyn::__getattr__(std::string_view name) {
 // def __init__(self, n: int) -> None:
 //     self.n = n
 inline Q::Q(const ::tpy::BigInt& n) : n(n) {}
-
-inline Pt::Pt(const ::tpy::BigInt& a, const ::tpy::BigInt& b)
-    : a(a),
-      b(b) {}
-
-inline bool Pt::__eq__(const Pt& other) const {
-    return ((this->a == other.a) && (this->b == other.b));
-}
-
-inline std::string Pt::__repr__() const {
-    return std::format("Pt(a={}, b={})", std::string(::tpy::repr_of(this->a)), std::string(::tpy::repr_of(this->b)));
-}
 void __tpy_init();
 } // namespace tpyapp::main

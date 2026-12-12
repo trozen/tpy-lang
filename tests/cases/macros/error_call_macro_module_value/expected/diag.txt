@@ -1,0 +1,1 @@
+main.py:6: error: call macro 'module_value' uses module 'bm' as a value; a module form is only the root of a member access or a method call

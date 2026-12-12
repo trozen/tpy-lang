@@ -1,0 +1,1 @@
+main.py:8: error: call macro 'use_form' uses a reference to module 'bdep' that macro module 'bm2' does not declare in macro_deps

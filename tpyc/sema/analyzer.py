@@ -6,7 +6,7 @@ Main orchestrator that wires all components together.
 
 from __future__ import annotations
 from dataclasses import replace as dc_replace
-from contextlib import AbstractContextManager, nullcontext
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from typing import Any, Callable, Iterator, Optional, Sequence
 
 from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals
@@ -40,7 +40,7 @@ from .registration import (
     receiver_self_type, _vararg_span_type, skipped_base_ctor_error,
     skipped_base_init_warning, skipped_base_inits, publish_written_type,
     publish_constant_value,
-    DefaultScopeName, body_binding,
+    DefaultScopeName, body_binding, ref_normalize,
 )
 from ..parse.nodes import (
     TpyStrLiteral, TpyAssign, TpyIf, TpyWhile, TpyForEach,
@@ -51,6 +51,8 @@ from ..parse.nodes import (
     VarLinkage, is_module_declaration,
 )
 from ..parse.module_settings import NATIVE_MODULE
+from .. import macro_state
+from .name_alloc import NameAllocator
 from .expressions import _collect_body_name_refs
 from ..interop.sema_validators import (
     validate_export_class_dunders, warn_export_class_return_alias,
@@ -157,6 +159,7 @@ from .registration import returns_borrow_rooted_at_self
 from ..parse.parser import reorder_fields_by_init
 from .desugar_suspensions import desugar_suspension_positions
 from .builder_trace import BuilderTraceExpander
+from .call_expander import CallExpander
 from .function_macros import run_function_macros, run_deferred_sema_macros
 from ..symbol_binding import (
     SymbolKind, install_binding, protocol_kind_for,
@@ -527,6 +530,7 @@ class SemanticAnalyzer:
         )
         # Chain: global_ns -> macro_ns -> builtins_ns
         self.ctx.macro_ns = Namespace(parent=self.ctx.builtins_ns)
+        self.ctx.name_allocator = NameAllocator()
         self.ctx.global_ns = Namespace(parent=self.ctx.macro_ns)
 
         # Guards the workspace-wide owning-slot discharge against a second
@@ -578,6 +582,7 @@ class SemanticAnalyzer:
         self.methods = MethodAnalyzer(
             self.ctx, self.type_ops, self.protocols, self.compat, self.deduction
         )
+        self.calls.analyzer = self
         self.expr = ExpressionAnalyzer(
             self.ctx, self.type_ops, self.operators, self.protocols, self.compat,
             self.narrowing, self.calls, self.methods,
@@ -974,6 +979,12 @@ class SemanticAnalyzer:
             ri.shadows_local_type = not members.isdisjoint(shadow_names)
 
     def register_records_and_protocols(self, module: TpyModule) -> None:
+        self._module = module
+        # A class macro's fresh names are members the class registers now.
+        with self.allocating(now=True):
+            self._register_records_and_protocols(module)
+
+    def _register_records_and_protocols(self, module: TpyModule) -> None:
         """Sub-phase 2: enums, records (incl. macro application), then
         protocols, inheritance + value-type validation, recursive-union
         detection, and type-alias registration. Everything declaration-
@@ -1312,28 +1323,71 @@ class SemanticAnalyzer:
         self._check_subprotocol_substitutes(module)
         self.check_declared_bounds()
 
+    @property
+    def call_expander(self) -> CallExpander:
+        ex = getattr(self, "_call_expander", None)
+        if ex is None:
+            ex = self._call_expander = self.ctx.call_expander = \
+                CallExpander(self)
+        return ex
+
+    @property
+    def name_allocator(self) -> NameAllocator:
+        return self.ctx.name_allocator
+
+    @contextmanager
+    def allocating(self, now: bool = False) -> Iterator[None]:
+        """`ast.fresh_tmp` draws from this module's allocator meanwhile."""
+        token = macro_state.CURRENT.set(self.name_allocator)
+        now_token = macro_state.NOW.set(now)
+        try:
+            yield
+        finally:
+            macro_state.NOW.reset(now_token)
+            macro_state.CURRENT.reset(token)
+
+    def _expand_call_macros_in(self, record: TpyRecord | None,
+                               func: TpyFunction) -> None:
+        if self._call_macros_active:
+            self.call_expander.expand_def(func, record)
+
     def expand_bodies(self, module: TpyModule) -> None:
-        """Step 2: every eager body rewrite, top-level builder first."""
-        if module.top_level_stmts:
-            self._expand_builder_trace_top_level(module.top_level_stmts)
-        # One worklist: every definition, written or emitted, gets its
-        # function macros, then its builder traces, exactly once; what a
-        # round emits is the next round.
-        seen: IdentitySet[TpyFunction] = IdentitySet()
-        for rounds in range(_EXPANSION_ROUNDS + 1):
-            batch = [d for d in module_defs(module) if d[1] not in seen]
-            if not batch:
-                break
-            if rounds == _EXPANSION_ROUNDS:
-                raise SemanticError(
-                    f"macro expansion did not settle after "
-                    f"{_EXPANSION_ROUNDS} rounds: an emitted definition "
-                    f"keeps emitting definitions", batch[0][1].loc)
-            seen.update(func for _, func in batch)
-            self._expand_function_macros_in(batch, module)
-            self._expand_builder_traces(batch)
-        for _, func in module_defs(module, nested=True):
-            desugar_suspension_positions(func)
+        """Step 2: every eager body rewrite, top-level builder first;
+        `ast.fresh_tmp` draws from this module's allocator meanwhile."""
+        with self.allocating():
+            self._call_macros_active = self.call_expander.active(module)
+            self.call_expander.emitting = True
+            if module.top_level_stmts:
+                if self._call_macros_active:
+                    self.call_expander.expand_top_level(module.top_level_stmts)
+                self._expand_builder_trace_top_level(module.top_level_stmts)
+                if self._call_macros_active:
+                    self.call_expander.expand_top_level(module.top_level_stmts)
+            # One worklist: every definition, written or emitted, gets its
+            # function macros, then its builder traces, exactly once; what a
+            # round emits is the next round.
+            seen: IdentitySet[TpyFunction] = IdentitySet()
+            for rounds in range(_EXPANSION_ROUNDS + 1):
+                batch = [d for d in module_defs(module) if d[1] not in seen]
+                if not batch:
+                    break
+                if rounds == _EXPANSION_ROUNDS:
+                    raise SemanticError(
+                        f"macro expansion did not settle after "
+                        f"{_EXPANSION_ROUNDS} rounds: an emitted definition "
+                        f"keeps emitting definitions", batch[0][1].loc)
+                seen.update(func for _, func in batch)
+                self._expand_function_macros_in(batch, module)
+                for record, func in batch:
+                    self._expand_call_macros_in(record, func)
+                    self._expand_builder_traces([(record, func)])
+                    self._expand_call_macros_in(record, func)
+            self.call_expander.emitting = False
+            for _, func in module_defs(module, nested=True):
+                desugar_suspension_positions(func)
+            # Every body-producing pass has run: what macros left is checked
+            # and the emitted helpers register.
+            self.call_expander.seal()
 
     def publish_body_facts(self, module: TpyModule) -> None:
         """Step 3: the body facts, decided over the expanded bodies; ends at
@@ -1475,17 +1529,33 @@ class SemanticAnalyzer:
         the post-sema deferred function macros."""
         for record in module.all_records():
             self._analyze_record_methods(record)
+        ex = self.call_expander
         try:
+            # A helper a call macro emitted is analyzed (and kept) only
+            # once sema has reached a call to it.
+            staged: list[TpyFunction] = []
             for func in module.functions:
                 if self._skip_body_analysis(func):
                     continue
+                if ex.is_staged(func):
+                    staged.append(func)
+                    continue
                 self._analyze_function(func)
+            while ready := [f for f in staged if not ex.is_staged(f)]:
+                for func in ready:
+                    staged.remove(func)
+                    self._analyze_function(func)
+            if staged:
+                dropped = IdentitySet(staged)
+                module.functions[:] = [f for f in module.functions
+                                       if f not in dropped]
         except SemanticError as e:
             self._note_overload_copy(e)
             raise
         # Drain post-sema deferred function macros now, while this module's
         # expr_types are populated -- they read inferred types Pass 7 just set.
-        self._drain_deferred_sema_macros(module)
+        with self.allocating():
+            self._drain_deferred_sema_macros(module)
 
     def settle_body_facts(self) -> None:
         """Body phase 3, once every body of the import component is
@@ -1606,24 +1676,11 @@ class SemanticAnalyzer:
         """
         current_module = self.ctx.module_name
 
-        def _ref_params(params: list) -> list:
-            result = []
-            for p in params:
-                if isinstance(p, ParamInfo):
-                    result.append(dc_replace(p, type=make_ref(p.type)))
-                else:
-                    # Legacy tuple (name, type) form
-                    result.append((p[0], make_ref(p[1])))
-            return result
-
         for overloads in self.ctx.registry.functions.values():
             for fi in overloads:
                 if fi.originating_module is None and not fi.is_builtin_function and not fi.builtin_decorator_key:
                     fi.originating_module = current_module
-                if isinstance(fi.return_type, RefType):
-                    continue
-                fi.return_type = make_ref(fi.return_type)
-                fi.params = _ref_params(fi.params)
+                ref_normalize(fi)
         for rec in self.ctx.registry.records.values():
             for method_list in rec.methods.values():
                 for fi in method_list:
@@ -1633,10 +1690,7 @@ class SemanticAnalyzer:
                         # module registration carry RecordInfo.module set during
                         # their owning module's sema; trust that when present.
                         fi.originating_module = rec.module or current_module
-                    if isinstance(fi.return_type, RefType):
-                        continue
-                    fi.return_type = make_ref(fi.return_type)
-                    fi.params = _ref_params(fi.params)
+                    ref_normalize(fi)
 
     @staticmethod
     def _propagate_mutation_facts(analyzers: 'Sequence[SemanticAnalyzer]') -> None:
@@ -4663,6 +4717,7 @@ class SemanticAnalyzer:
         for kind, getter in (
             (SymbolKind.CLASS_MACRO, registry.get_macro),
             (SymbolKind.CALL_MACRO, registry.get_call_macro),
+            (SymbolKind.RESOLVER_MACRO, registry.get_resolver_macro),
             (SymbolKind.BUILDER_MACRO, registry.get_builder_macro),
         ):
             if getter(module_name, name) is not None:

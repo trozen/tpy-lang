@@ -57,7 +57,7 @@ WithDel take() {
 //     print("clamp", c.lo, c.hi)
 //     # The declared order stands for the dataclass views.
 //     pt = Point(1, 2)
-//     print("dataclass", pt, astuple(pt))
+//     print("dataclass", pt)
 //     match pt:
 //         case Point(a, b):
 //             print("dataclass match", a, b)
@@ -79,7 +79,7 @@ void main() {
     Clamp c = Clamp(9, 2);
     std::cout << "clamp" << " " << c.lo << " " << c.hi << "\n" << ::tpy::check_signals;
     Point pt = Point(1, 2);
-    std::cout << "dataclass" << " " << pt << " " << ::tpy::TuplePrinter(std::tuple<int32_t, int32_t>{pt.x, pt.y}) << "\n" << ::tpy::check_signals;
+    std::cout << "dataclass" << " " << pt << "\n" << ::tpy::check_signals;
     int32_t a;
     int32_t b;
     auto& __match_subject_1 = pt;
@@ -90,7 +90,7 @@ void main() {
     }
 }
 
-// from dataclasses import astuple, dataclass
+// from dataclasses import dataclass
 //
 // from ctormac import drop_first, swap
 void __tpy_init() {

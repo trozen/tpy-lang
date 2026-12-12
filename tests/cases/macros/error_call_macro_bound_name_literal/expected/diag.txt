@@ -1,0 +1,1 @@
+main.py:7: error: call macro 'bind_literal' binds the name 't' directly; paste an argument, or use ctx.caller_ref / ctx.module / ctx.builtin / ast.fresh_tmp

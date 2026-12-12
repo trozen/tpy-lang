@@ -1,7 +1,7 @@
 # The expansions a void call-macro statement takes (print, @error_return,
 # setattr), a discarded non-void @error_return expansion, and the other
 # non-void macro statements that keep their call path.
-from dataclasses import asdict, astuple, dataclass
+from dataclasses import dataclass
 from typing import Any
 
 import stmt_macros
@@ -150,12 +150,6 @@ def main() -> None:
     except Neg:
         print("er value: neg")
     try:
-        # inverse: an @error_return expansion with another in its arguments
-        # keeps the call's path (the discard arm does not take it)
-        invoke("count", count(10))  # tpyc: ok
-    except Neg:
-        print("er value: nested neg")
-    try:
         # the same through a non-void @error_return METHOD
         send(ck, "count", 8)  # tpyc: ok
         send(ck, "count", -8)  # tpyc: ok
@@ -192,7 +186,7 @@ def main() -> None:
     # inverse: a non-void expansion, discarded and evaluated once
     invoke("mk", 7)  # tpyc: ok
     d = D(1, "x")
-    # inverse: non-void builtin call macros discarded
-    asdict(d)  # tpyc: ok
-    astuple(d)  # tpyc: ok
+    # inverse: non-void builtin calls through a call macro, discarded
+    invoke("repr", d)  # tpyc: ok
+    invoke("str", d)  # tpyc: ok
     print("discard: done")

@@ -1,0 +1,1 @@
+The builder and function macros here run only under tpyc: CPython has no macro expansion.

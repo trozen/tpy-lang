@@ -1,0 +1,1 @@
+main.py:9: error: call macro 'helper_caller_ref' puts a reference to the caller's 'G' into an emitted helper; pass it to the helper as an argument

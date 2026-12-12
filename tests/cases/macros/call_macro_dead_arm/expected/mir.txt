@@ -1,0 +1,7 @@
+main::__tpy_init: uncovered (module initialization)
+main::calcsize_dead@10:0: covered (storage: no_proof_required), summary: known
+main::narrowed_dead@19:0: covered (storage: no_proof_required), summary: known
+main::builder_dead@25:0: covered (storage: no_proof_required), summary: known
+main::helper_dead@33:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::main@41:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::__tpy_m_struct_unpack_none_le_i162@38:25: uncovered (unsupported return type), summary: opaque (unsupported return type)

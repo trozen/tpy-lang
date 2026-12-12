@@ -1,0 +1,1 @@
+main.py:7: error: call macros emit 'const' with two different definitions that the program both uses

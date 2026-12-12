@@ -1,0 +1,30 @@
+hdep::__tpy_init: uncovered (module initialization)
+hdep::ten@7:0: covered (storage: no_proof_required), summary: known
+hdep::C.sm@19:4: covered (storage: no_proof_required)
+hnames::__tpy_init: uncovered (module initialization)
+hnames::twice@5:0: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::run@24:0: covered (storage: no_proof_required), summary: known
+main::outer@29:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::rows@36:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::main@42:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::__tpy_m_keep@49:4: covered (storage: no_proof_required), summary: known
+main::Mod.__init__@17:4: covered (storage: no_proof_required), summary: known
+part_builtin_global::__tpy_init: uncovered (module initialization)
+part_builtin_global::len@6:0: covered (storage: no_proof_required), summary: known
+part_builtin_global::main@10:0: covered (storage: no_proof_required), summary: known
+part_builtin_modvar::__tpy_init: uncovered (module initialization)
+part_builtin_modvar::main@8:0: covered (storage: no_proof_required), summary: known
+part_emit::__tpy_init: uncovered (module initialization)
+part_emit::main@8:0: covered (storage: no_proof_required), summary: known
+part_emit::__tpy_m_bump@16:26: covered (storage: no_proof_required), summary: known
+part_emit::__tpy_m_const_2@22:27: covered (storage: no_proof_required), summary: known
+part_scopes::__tpy_init: uncovered (module initialization)
+part_scopes::pasted_param@19:0: covered (storage: no_proof_required), summary: known
+part_scopes::shared_node@24:0: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_scopes::ident@29:0: covered (storage: no_proof_required), summary: known
+part_scopes::edited_clone@33:0: covered (storage: no_proof_required), summary: known
+part_scopes::hidden_alias_name@38:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_scopes::main@43:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_scopes::Local.ten@15:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_scopes::Box.__init__@10:4: covered (storage: no_proof_required), summary: known

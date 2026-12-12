@@ -1,0 +1,8 @@
+main::__tpy_init: uncovered (module initialization)
+main::off@11:0: covered (storage: no_proof_required), summary: opaque (summary global access)
+main::main@17:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
+main::__tpy_m_struct_unpack_from_rt_le_i162_i162@20:11: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::__tpy_m_struct_unpack_from_at0_le_i162_i162@23:11: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::__tpy_m_struct_unpack_none_le_i162_i162_i162@26:14: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::__tpy_m_struct_unpack_from_at2_le_i162_i162@29:11: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::__tpy_m_struct_unpack_none_le_u81_u81@32:25: uncovered (unsupported return type), summary: opaque (unsupported return type)

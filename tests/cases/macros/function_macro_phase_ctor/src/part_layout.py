@@ -1,9 +1,9 @@
 # Reordered constructors in classes whose layout has more to it: a
 # destructor (the move constructor's init list), a base class, a generic
 # class; constructors a macro leaves alone keep working; a dataclass keeps
-# its declared field order for repr / astuple / match.
+# its declared field order for repr / match.
 import builtins as b
-from dataclasses import astuple, dataclass
+from dataclasses import dataclass
 from tpy import Covariant, Own, ReturnException, int32
 from ctormac import drop_first, swap
 
@@ -168,7 +168,7 @@ def main() -> None:
     print("clamp", c.lo, c.hi)
     # The declared order stands for the dataclass views.
     pt = Point(1, 2)
-    print("dataclass", pt, astuple(pt))
+    print("dataclass", pt)
     match pt:
         case Point(a, b):
             print("dataclass match", a, b)

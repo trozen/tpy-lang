@@ -1,0 +1,44 @@
+"""Per-execution-context state of macro runs, light enough for the macro
+loader to import.
+
+ContextVars rather than module globals or fields of the `ast` builder: a
+macro module reaches `ast.fresh_tmp` through the shared `ast` singleton,
+and each compile (a thread, a forked compile server's request) sees only
+the allocator of the module it is analyzing."""
+from __future__ import annotations
+
+from contextvars import ContextVar
+from typing import Any
+
+# The allocator `ast.fresh_tmp` mints from, set by the analyzer around the
+# passes that run macros; NOW while class macros run, whose generated names
+# are members the class registers at once.
+CURRENT: ContextVar[Any] = ContextVar("tpyc_name_allocator", default=None)
+NOW: ContextVar[bool] = ContextVar("tpyc_name_now", default=False)
+# Set while a builder macro's method runs: `ast.fresh_tmp` there returns
+# the allocator's spelling as a string, as the builder's
+# `fresh_module_name` / `emit_function` deal in strings.
+BUILDER_TMP: ContextVar[bool] = ContextVar("tpyc_builder_tmp", default=False)
+# Set while a macro's Python code runs: a generated name may not become text.
+MACRO_RUNNING: ContextVar[bool] = ContextVar("tpyc_macro_running",
+                                             default=False)
+
+
+class builder_running:
+    """Context manager: a builder macro's method runs meanwhile."""
+
+    def __enter__(self) -> None:
+        self._token = BUILDER_TMP.set(True)
+
+    def __exit__(self, *_exc: Any) -> None:
+        BUILDER_TMP.reset(self._token)
+
+
+class macro_running:
+    """Context manager: a macro's own code runs meanwhile."""
+
+    def __enter__(self) -> None:
+        self._token = MACRO_RUNNING.set(True)
+
+    def __exit__(self, *_exc: Any) -> None:
+        MACRO_RUNNING.reset(self._token)

@@ -1,0 +1,1 @@
+main.py:10: error: macro 'tname' reads an argument's type: call macros see syntax only; choose by type in a @resolver_macro

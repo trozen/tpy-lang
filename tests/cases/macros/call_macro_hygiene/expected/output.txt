@@ -1,0 +1,22 @@
+binder [5, 5]
+walrus 5
+clone 8
+first_param param inner
+unused capture peek
+builtin 3
+builtin under local 3 5
+builtin under global 3 99
+builtin under module variable 3 5
+caller_ref module variable 42
+cached ast 10 10
+dep name 8
+helper local 4
+helper shared 2 2
+pasted parameter 11
+shared node 20
+two scopes 12
+comprehension builtin name 3
+edited clone 2
+cloned composition 6
+hidden alias name 142
+global walrus 7

@@ -11,9 +11,8 @@ std::vector<Q> mk() {
 }
 
 // def main() -> None:
-//     p = Pt(1, 2)
-//     # call macro expanding to a fresh dict
-//     for k in asdict(p):  # tpyc: ok
+//     # a macro expanding to a fresh list literal
+//     for k in m_id([1, 2]):  # tpyc: ok
 //         print("macro_fresh:", k)
 //     # user call macros, one nested, expanding to a fresh call
 //     for q in m_id(mk()):  # tpyc: ok
@@ -21,17 +20,22 @@ std::vector<Q> mk() {
 //         print("macro_user:", q.n)
 //     for q in m_id(m_id(mk())):  # tpyc: ok
 //         print("macro_nested:", q.n)
+//     # a macro expanding to existing storage: the loop iterates `qs` itself,
+//     # so the writes land in it
+//     qs = [Q(1), Q(2)]
+//     for q in m_id(qs):  # tpyc: ok
+//         q.n += 10
+//     print("macro_storage:", qs[0].n, qs[1].n)
 //     # 2-arg getattr also expands in sema; its `__getattr__` returns a value
 //     d = Dyn()
 //     for c in getattr(d, "x"):  # tpyc: ok
 //         print("macro_getattr:", c)
 void main() {
-    Pt p = Pt(::tpy::BigInt(1), ::tpy::BigInt(2));
-    auto __obj_0 = ::tpy::ordered_map<std::string, ::tpy::BigInt>({{"a", p.a}, {"b", p.b}});
+    auto __obj_0 = {1, 2};
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        std::string_view k = *__beg_0;
+        int32_t k = *__beg_0;
         std::cout << "macro_fresh:" << " " << k << "\n" << ::tpy::check_signals;
     }
     auto __obj_1 = ::tpyapp::main::mk();
@@ -49,21 +53,25 @@ void main() {
         auto&& q = *__beg_2;
         std::cout << "macro_nested:" << " " << q.n << "\n" << ::tpy::check_signals;
     }
-    Dyn d = Dyn();
-    auto __obj_3 = d.__getattr__("x");
+    std::array<Q, 2> qs = {Q(::tpy::BigInt(1)), Q(::tpy::BigInt(2))};
+    auto& __obj_3 = qs;
     auto __beg_3 = __obj_3.begin();
     auto __end_3 = __obj_3.end();
     for (; __beg_3 != __end_3; ++__beg_3) {
-        uint8_t c = *__beg_3;
+        auto&& q = *__beg_3;
+        q.n = (q.n) + (::tpy::BigInt(10));
+    }
+    std::cout << "macro_storage:" << " " << ::tpy::__getitem__(qs, 0).n << " " << ::tpy::__getitem__(qs, 1).n << "\n" << ::tpy::check_signals;
+    Dyn d = Dyn();
+    auto __obj_4 = d.__getattr__("x");
+    auto __beg_4 = __obj_4.begin();
+    auto __end_4 = __obj_4.end();
+    for (; __beg_4 != __end_4; ++__beg_4) {
+        uint8_t c = *__beg_4;
         std::cout << "macro_getattr:" << " " << static_cast<int>(c) << "\n" << ::tpy::check_signals;
     }
 }
 
-// # A `for` over a sema-expanded call (a call macro, 2-arg getattr) whose
-// # expansion is a fresh value compiles; one that names existing storage is
-// # refused (macros/error_for_call_macro_source).
-// from dataclasses import dataclass, asdict
-//
 // from fresh_macro import m_id
 //
 // main()

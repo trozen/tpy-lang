@@ -1,0 +1,50 @@
+module iter 10
+module iter 20
+module form 4
+binder token hint 7 <b:1:a__b>
+text literal <b:1:t> {'<b:1:t>': 1} <b:1:x>
+text 7
+pasted [2, 3, 4, 2, 3, 4] 12 4 3
+pasted index 10
+own module 4 3
+filtered dep 4
+keywords 34 5
+dep class 7
+pasted call kept 42 42
+quote forms 5 [1] 2
+type args 5 6
+dep results [5, 6, 1] 1 9
+struct written (65,)
+struct macro (65,)
+late producers 2 12
+star import 5
+subscript generic 0
+subscript index [1, 1]
+pasted walrus 5 5
+builtins scalars True 123 3 99 98 97
+builtins containers [1, 2] {} 99
+builtins iteration [0, 1, 2] [10, 21] 99 98
+builtins param [2, 3] 7
+builtins method
+builtins method len 2
+builtins module len 2 True 2 17
+builtins builders 42
+builtins alias call 5
+helpers cached body 2 2
+helpers nested def 2
+helpers same name 2 22
+helpers as value 42
+helpers built lambda 42
+helpers rollback 7
+helpers keyword 10 11 9
+helpers keyword local 6
+helpers multi assign 10
+helpers walrus header 6
+helpers builtin 3
+helpers caller local 42
+helpers unpack loop 10
+helpers through a macro 5
+helpers lend [1, 2, 3]
+helpers except 7 7 1 14
+helpers raise 3 0
+helpers raise caught

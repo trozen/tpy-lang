@@ -82,22 +82,22 @@ std::expected<Msg, ::tpystd::tplib::json::parser::JsonError> Msg::__json_decode_
         }
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "color") {
-            std::string __color_1;
+            std::string __tpy_m_color;
             {
                 auto __try_tmp_5 = __reader.read_str();
                 if (!__try_tmp_5.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_5.error()));
-                __color_1 = ::tpy::unwrap_ref_move(*__try_tmp_5);
+                __tpy_m_color = ::tpy::unwrap_ref_move(*__try_tmp_5);
             }
-            color = __color_1;
+            color = __tpy_m_color;
         } else if (__match_subject_1 == "value") {
-            int64_t __raw_3;
+            int64_t __tpy_m_raw;
             {
                 auto __try_tmp_6 = __reader.read_int();
                 if (!__try_tmp_6.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_6.error()));
-                __raw_3 = ::tpy::unwrap_ref_move(*__try_tmp_6);
+                __tpy_m_raw = ::tpy::unwrap_ref_move(*__try_tmp_6);
             }
-            int32_t __value_2 = ::tpy::int_cast_check<int32_t>(__raw_3);
-            value = __value_2;
+            int32_t __tpy_m_value = ::tpy::int_cast_check<int32_t>(__tpy_m_raw);
+            value = __tpy_m_value;
         } else {
             {
                 auto __try_tmp_7 = __reader.skip_value();

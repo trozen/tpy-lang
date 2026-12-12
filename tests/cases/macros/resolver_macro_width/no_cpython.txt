@@ -1,0 +1,1 @@
+A resolver's CPython fallback selects by the value's class name, which cannot tell int32 from int64.

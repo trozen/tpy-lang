@@ -138,7 +138,7 @@ Examples of the policy in action:
 | [`struct`](#struct) | P1 | Partial | ~60% | macro | unpack/calcsize only; `pack` needs statement-expr or buffer builder |
 | [`bisect`](#bisect) | P1 | Done | 100% | pure | All four functions implemented generically over `Comparable` |
 | [`enum`](#enum) | P1 | Partial | ~70% | macro | Enum/IntEnum/auto, methods on the body, lookup by name/value, iteration; missing StrEnum/Flag, `len(E)`, functional API |
-| [`dataclasses`](#dataclasses) | P1 | Partial | ~80% | macro | frozen/order/inheritance/asdict/astuple/__post_init__; missing InitVar, replace(), metadata |
+| [`dataclasses`](#dataclasses) | P1 | Partial | ~80% | macro | frozen/order/inheritance/__post_init__; missing asdict/astuple, InitVar, replace(), metadata |
 | [`typing`](#typing) | P1 | Partial | ~60% | native | Protocols/Sized/Iterator/TypedDict/Unpack; missing Generic, TypeVar, ParamSpec, ClassVar |
 | [`datetime`](#datetime) | P1 | Partial | ~95% | pure | v1-v4 landed: `timedelta` + `date` + `time`/`datetime` incl. fixed-offset `timezone` AND `ZoneInfo` awareness (closed value union tz slot), PEP 495 fold, strftime/strptime/fromisoformat, timestamp/astimezone (iterative local-inverse), TZ-honoring Hinnant date backend, dt.date()/dt.time() accessors, `timedelta` float operators (`td / number`, `td */` float, round-half-to-even). Deferred: aware `time`, `timedelta` float constructor args (`timedelta(hours=1.5)` -- rejected; use integer components) **Un-importable at `--default-int int64`** (BigInt compiles) -- see BUGS.md "18 stdlib modules fail sema". |
 | [`zoneinfo`](#datetime) | P1 | Partial | ~90% | pure | v4: `ZoneInfo` (value type, interned zone id, per-instant DST offsets; equal-by-key = CPython's per-key cache behavior) + `ZoneInfoNotFoundError` + `available_timezones()` (provider's zone db -- every key constructs; CPython's placeholder entries Factory/localtime excluded, declared) + `ZoneInfo.fromutc`. Permanent: `no_cache`/`clear_cache` (identity semantics + mid-run db reload are outside the value-typed pin-once model). Deferred: `from_file`, `TZPATH`/`reset_tzpath` (backend work) **Un-importable at `--default-int int64`** (BigInt compiles) -- see BUGS.md "18 stdlib modules fail sema". |
@@ -962,7 +962,7 @@ Current: `lib/tpy/struct.py` -- macro module. Format string must be literal.
 | Big-endian byte order (`>`, `!`) | Missing | Need `std::byteswap` wrappers in unsafe |
 | Format codes `e` (f16), `P` (ptr), `n`/`N` (ssize_t/size_t) | Missing | |
 
-Tests: `struct_unpack`.
+Tests: `struct_unpack`, `struct_unpack_helpers` (one emitted helper per (operation, offset mode, parsed format); CPython's positional-only parameters).
 
 ### bisect
 
@@ -1004,7 +1004,7 @@ Current: `lib/tpy/dataclasses.py` -- macro module.
 |---|---|---|
 | `@dataclass(frozen, order)` | Done | |
 | `field(default, default_factory)` | Done | |
-| `asdict()`, `astuple()` | Done | Recurse into nested dataclasses, lists, dicts, tuples |
+| `asdict()`, `astuple()` | Missing | A located "not supported yet" error since call macros expand before analysis (TODO.md "dataclass conversion") |
 | `@dataclass(slots)` | N/A | All TPy records use inline storage |
 | `@dataclass(eq=False, repr=False, init=False)` | Missing | Opt-outs |
 | `@dataclass(kw_only)` | Missing | |

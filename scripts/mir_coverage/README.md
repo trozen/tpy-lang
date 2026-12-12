@@ -44,7 +44,7 @@ storage gap.
 uv run python scripts/mir_coverage/run.py                       # tests sample + stdlib (+ examples if found)
 uv run python scripts/mir_coverage/run.py --corpus tests -j 3 --out /tmp/agents/mir-coverage/now
 uv run python scripts/mir_coverage/run.py --corpus examples --examples ~/src/tpy-examples
-uv run python scripts/mir_coverage/run.py --cases imports/import_basic records/dataclass_astuple
+uv run python scripts/mir_coverage/run.py --cases imports/import_basic records/dataclass_basic
 uv run python scripts/mir_coverage/run.py --out NEW --compare OLD   # blocker transitions per body
 uv run python scripts/mir_coverage/run.py --out DIR --report-only   # re-analyze an existing run
 ```

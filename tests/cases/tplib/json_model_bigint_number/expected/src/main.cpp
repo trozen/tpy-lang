@@ -51,22 +51,22 @@ std::expected<Repo, ::tpystd::tplib::json::parser::JsonError> Repo::__json_decod
         }
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "name") {
-            std::string __name_1;
+            std::string __tpy_m_name;
             {
                 auto __try_tmp_5 = __reader.read_str();
                 if (!__try_tmp_5.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_5.error()));
-                __name_1 = ::tpy::unwrap_ref_move(*__try_tmp_5);
+                __tpy_m_name = ::tpy::unwrap_ref_move(*__try_tmp_5);
             }
-            name = __name_1;
+            name = __tpy_m_name;
         } else if (__match_subject_1 == "stars") {
-            std::string_view __raw_3;
+            std::string_view __tpy_m_raw;
             {
                 auto __try_tmp_6 = __reader.read_number_raw();
                 if (!__try_tmp_6.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_6.error()));
-                __raw_3 = ::tpy::unwrap_ref_move(*__try_tmp_6);
+                __tpy_m_raw = ::tpy::unwrap_ref_move(*__try_tmp_6);
             }
-            ::tpy::BigInt __stars_2 = ::tpy::BigInt::from_str(__raw_3);
-            stars = __stars_2;
+            ::tpy::BigInt __tpy_m_stars = ::tpy::BigInt::from_str(__tpy_m_raw);
+            stars = __tpy_m_stars;
         } else {
             {
                 auto __try_tmp_7 = __reader.skip_value();

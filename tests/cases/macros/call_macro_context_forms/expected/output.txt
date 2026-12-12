@@ -1,0 +1,6 @@
+classmethod cls
+dropped argument 17
+class constant True
+dependency named str 7 8
+review first pack args
+review first readonly readonly[Item] readonly[Item]

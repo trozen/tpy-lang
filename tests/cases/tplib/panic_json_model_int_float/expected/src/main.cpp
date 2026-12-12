@@ -28,14 +28,14 @@ std::expected<M, ::tpystd::tplib::json::parser::JsonError> M::__json_decode__(::
         }
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "n") {
-            std::string_view __raw_2;
+            std::string_view __tpy_m_raw;
             {
                 auto __try_tmp_5 = __reader.read_number_raw();
                 if (!__try_tmp_5.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_5.error()));
-                __raw_2 = ::tpy::unwrap_ref_move(*__try_tmp_5);
+                __tpy_m_raw = ::tpy::unwrap_ref_move(*__try_tmp_5);
             }
-            ::tpy::BigInt __n_1 = ::tpy::BigInt::from_str(__raw_2);
-            n = __n_1;
+            ::tpy::BigInt __tpy_m_n = ::tpy::BigInt::from_str(__tpy_m_raw);
+            n = __tpy_m_n;
         } else {
             {
                 auto __try_tmp_6 = __reader.skip_value();

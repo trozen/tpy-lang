@@ -1,0 +1,34 @@
+main::__tpy_init: uncovered (module initialization)
+main::first@17:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::second@25:0: covered (storage: no_proof_required), summary: known
+main::literal_slot@29:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::fresh_param@41:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::named_decls@48:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::main@55:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::generated@19:13: covered (storage: no_proof_required)
+main::__tpy_m_struct_unpack_none_le_i324@37:8: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::__tpy_builder_argparse_help_1@33:11: uncovered (unsupported return type)
+main::__tpy_builder_argparse_parse_1@33:11: uncovered (unsupported expression form)
+main::__tpy_builder_work_1@44:8: covered (storage: no_proof_required)
+main::__tpy_m_generated@51:13: covered (storage: no_proof_required)
+main::__tpy_builder_argparse_args_1.__init__@33:11: covered (storage: no_proof_required), summary: known
+main::Gen.__init__@51:13: covered (storage: no_proof_required), summary: known
+part_deps::__tpy_init: uncovered (module initialization)
+part_deps::main@12:0: covered (storage: no_proof_required), summary: known
+part_deps::Rec.size@1:0: covered (storage: no_proof_required), summary: known
+part_deps::Rec.__init__@8:4: covered (storage: no_proof_required), summary: known
+part_indexed::__tpy_init: uncovered (module initialization)
+part_indexed::main@17:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_indexed::P.pick@12:4: uncovered (generic body)
+part_indexed::P.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_review::__tpy_init: uncovered (module initialization)
+part_review::swap@10:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_review::size_through_bridge@17:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_review::tmp_fn@24:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_review::main@32:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_review::swapped@13:13: covered (storage: no_proof_required)
+part_review::__tpy_builder_size_of_1@20:13: covered (storage: no_proof_required)
+part_review::__tpy_m_tpy_m_x@28:13: covered (storage: no_proof_required)
+part_review::__tpy_m_x_1@35:47: covered (storage: no_proof_required), summary: known
+sizebridge::__tpy_init: uncovered (module initialization)
+sizes::__tpy_init: uncovered (module initialization)

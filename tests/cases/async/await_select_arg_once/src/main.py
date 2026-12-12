@@ -2,7 +2,7 @@
 # every call kind -- the defaulted call and the `k=` call alike (CPython
 # prints one `eval` line per call; the order of operands is not pinned).
 import asyncio
-from dataclasses import dataclass, astuple
+import struct
 from tpy import int32, dispatch
 import await_sel_mod
 
@@ -135,24 +135,17 @@ async def go(c: bool) -> None:
         print("raise-kw", str(e2), e2.code)
 
 
-@dataclass
-class P:
-    a: int32
-    b: int32
-
-
 def tsink(t: tuple[int32, int32], k: int32 = 5) -> str:
     return f"{t[0]} {t[1]} {k}"
 
 
 def macro_sections() -> None:
-    p = P(1, 2)
+    data = b"\x01\x00\x00\x00\x02\x00\x00\x00"
     # A call macro's expansion replaces the argument of a defaulted, a keyword
-    # and a keyword-first call; its argument is a name, which it reads once
-    # per field (BUGS.md#call-macro-arg-evaluated-per-field).
-    print("macro-def", tsink(astuple(p)))  # tpyc: ok
-    print("macro-kw", tsink(astuple(p), k=7))  # tpyc: ok
-    print("macro-kw-first", tsink(k=8, t=astuple(p)))  # tpyc: ok
+    # and a keyword-first call.
+    print("macro-def", tsink(struct.unpack("<ii", data)))  # tpyc: ok
+    print("macro-kw", tsink(struct.unpack("<ii", data), k=7))  # tpyc: ok
+    print("macro-kw-first", tsink(k=8, t=struct.unpack("<ii", data)))  # tpyc: ok
 
 
 asyncio.run(go(True))

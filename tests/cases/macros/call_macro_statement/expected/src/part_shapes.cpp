@@ -174,12 +174,6 @@ int32_t mk(int32_t n) {
 //     except Neg:
 //         print("er value: neg")
 //     try:
-//         # inverse: an @error_return expansion with another in its arguments
-//         # keeps the call's path (the discard arm does not take it)
-//         invoke("count", count(10))  # tpyc: ok
-//     except Neg:
-//         print("er value: nested neg")
-//     try:
 //         # the same through a non-void @error_return METHOD
 //         send(ck, "count", 8)  # tpyc: ok
 //         send(ck, "count", -8)  # tpyc: ok
@@ -216,9 +210,9 @@ int32_t mk(int32_t n) {
 //     # inverse: a non-void expansion, discarded and evaluated once
 //     invoke("mk", 7)  # tpyc: ok
 //     d = D(1, "x")
-//     # inverse: non-void builtin call macros discarded
-//     asdict(d)  # tpyc: ok
-//     astuple(d)  # tpyc: ok
+//     # inverse: non-void builtin calls through a call macro, discarded
+//     invoke("repr", d)  # tpyc: ok
+//     invoke("str", d)  # tpyc: ok
 //     print("discard: done")
 void main() {
     std::cout << "print:" << "-" << 1 << "-" << 2 << "\n" << ::tpy::check_signals;
@@ -310,42 +304,34 @@ void main() {
         __after_try_19:;
     }
     {
-        ({ auto __er_24 = ::tpyapp::part_shapes::count(({ auto __er_23 = ::tpyapp::part_shapes::count(10); if (!__er_23.has_value()) goto __except_22; ::tpy::unwrap_ref_move(*__er_23); })); if (!__er_24.has_value()) goto __except_22; ::tpy::unwrap_ref_move(*__er_24); });
+        {
+            auto __try_tmp_23 = ck.count(8);
+            if (!__try_tmp_23.has_value()) goto __except_22;
+        }
+        {
+            auto __try_tmp_24 = ck.count(-8);
+            if (!__try_tmp_24.has_value()) goto __except_22;
+        }
         goto __after_try_22;
         // except Neg:
         __except_22:;
-        std::cout << "er value: nested neg" << "\n" << ::tpy::check_signals;
+        std::cout << "er method value: neg" << "\n" << ::tpy::check_signals;
         __after_try_22:;
     }
     {
         {
-            auto __try_tmp_26 = ck.count(8);
+            auto __try_tmp_26 = ::tpyapp::part_shapes::relay_value(9);
             if (!__try_tmp_26.has_value()) goto __except_25;
         }
         {
-            auto __try_tmp_27 = ck.count(-8);
+            auto __try_tmp_27 = ::tpyapp::part_shapes::relay_value(-9);
             if (!__try_tmp_27.has_value()) goto __except_25;
         }
         goto __after_try_25;
         // except Neg:
         __except_25:;
-        std::cout << "er method value: neg" << "\n" << ::tpy::check_signals;
-        __after_try_25:;
-    }
-    {
-        {
-            auto __try_tmp_29 = ::tpyapp::part_shapes::relay_value(9);
-            if (!__try_tmp_29.has_value()) goto __except_28;
-        }
-        {
-            auto __try_tmp_30 = ::tpyapp::part_shapes::relay_value(-9);
-            if (!__try_tmp_30.has_value()) goto __except_28;
-        }
-        goto __after_try_28;
-        // except Neg:
-        __except_28:;
         std::cout << "er propagate value: neg" << "\n" << ::tpy::check_signals;
-        __after_try_28:;
+        __after_try_25:;
     }
     Bag bag = Bag();
     bag.__setattr__("x", ::tpy::make_any(::tpy::BigInt(5)));
@@ -364,15 +350,15 @@ void main() {
     std::cout << "alias:" << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_shapes::mk(7);
     D d = D(1, "x");
-    (void)(::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>(::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>({{"a", d.a}, {"b", d.b}})));
-    std::tuple<int32_t, std::string>{d.a, d.b};
+    std::string(::tpy::repr_of(d));
+    (void)(std::string(::tpy::__str__(d)));
     std::cout << "discard: done" << "\n" << ::tpy::check_signals;
 }
 
 // # The expansions a void call-macro statement takes (print, @error_return,
 // # setattr), a discarded non-void @error_return expansion, and the other
 // # non-void macro statements that keep their call path.
-// from dataclasses import asdict, astuple, dataclass
+// from dataclasses import dataclass
 //
 // import stmt_macros
 // from fixtures import Neg

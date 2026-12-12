@@ -193,20 +193,21 @@ void elem_enum_value() {
 // def elem_call_macro() -> None:
 //     # elem_call_macro: a call macro expands in place; its expansion is the
 //     # element.
-//     d = D(1, 2)
-//     t = (astuple(d), Box(6))  # tpyc: ok
+//     data = b"\x01\x00\x00\x00\x02\x00\x00\x00"
+//     t = (struct.unpack("<ii", data), Box(6))  # tpyc: ok
 //     print("elem_call_macro", t[0], t[1].v)
 void elem_call_macro() {
-    D d = D(1, 2);
-    auto t = std::tuple<std::tuple<int32_t, int32_t>, Box>{std::tuple<int32_t, int32_t>{d.a, d.b}, Box(6)};
+    ::tpy::BytesView data = ::tpy::bytes_literal("\x01\000\000\000\x02\000\000\000", 8);
+    auto t = std::tuple<std::tuple<int32_t, int32_t>, Box>{::tpyapp::main::__tpy_m_struct_unpack_none_le_i324_i324(data), Box(6)};
     std::cout << "elem_call_macro" << " " << ::tpy::TuplePrinter(std::get<0>(t)) << " " << std::get<1>(t).v << "\n" << ::tpy::check_signals;
 }
 
 // def elem_asdict() -> None:
-//     # elem_asdict: a dict-building call macro as a literal element (the
-//     # dict member is not printed: BUGS.md#tuple-dict-member-print-rejects).
+//     # elem_asdict: a call macro expanding to a dict literal as a literal
+//     # element (the dict member is not printed:
+//     # BUGS.md#tuple-dict-member-print-rejects).
 //     d = D(1, 2)
-//     t = (asdict(d), 3)  # tpyc: ok
+//     t = (m_id({"a": d.a, "b": d.b}), 3)  # tpyc: ok
 //     print("elem_asdict", t[1])
 void elem_asdict() {
     D d = D(1, 2);
@@ -279,11 +280,19 @@ void main() {
     ::tpyapp::main::loop_self_rebind(::tpy::as_mut_lvalue(Box(1)), ::tpy::as_mut_lvalue(Box(2)));
 }
 
+// t = (struct.unpack("<ii", data), Box(6))  # tpyc: ok
+std::tuple<int32_t, int32_t> __tpy_m_struct_unpack_none_le_i324_i324(::tpy::BytesView __tpy_m_data) {
+    return std::tuple<int32_t, int32_t>{*reinterpret_cast<const int32_t*>(__tpy_m_data.data() + 0), *reinterpret_cast<const int32_t*>(__tpy_m_data.data() + 4)};
+}
+
 // # A first declaration is built for the binding kind the planner picks: a tuple
 // # rebound to itself, the shapes whose kind the planner took over from the
 // # declaration arms, and tuple-literal elements constructed in place.
-// from dataclasses import asdict, astuple, dataclass
+// import struct
+// from dataclasses import dataclass
 // from enum import Enum
+//
+// from pm import m_id
 //
 // main()
 void __tpy_init() {

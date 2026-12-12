@@ -49,17 +49,17 @@ void main() {
     ::tpy::bytearray_setitem(ba, 5, 255);
     ::tpy::bytearray_setitem(ba, 6, 3);
     ::tpy::Bytes data = ::tpy::Bytes(ba);
-    auto __tup_1 = std::tuple<uint16_t, uint16_t>{*reinterpret_cast<const uint16_t*>(data.data() + 0), *reinterpret_cast<const uint16_t*>(data.data() + 2)};
+    auto __tup_1 = ::tpyapp::main::__tpy_m_struct_unpack_from_at0_le_u162_u162(data);
     uint16_t a = std::get<0>(__tup_1);
     uint16_t b = std::get<1>(__tup_1);
     std::cout << a << "\n" << ::tpy::check_signals;
     std::cout << b << "\n" << ::tpy::check_signals;
-    auto __tup_2 = std::tuple<int16_t, int16_t>{*reinterpret_cast<const int16_t*>(data.data() + 4), *reinterpret_cast<const int16_t*>(data.data() + (::tpy::add_check<int32_t>(4, 2)))};
+    auto __tup_2 = ::tpyapp::main::__tpy_m_struct_unpack_from_rt_le_i162_i162(data, 4);
     int16_t c = std::get<0>(__tup_2);
     int16_t d = std::get<1>(__tup_2);
     std::cout << c << "\n" << ::tpy::check_signals;
     std::cout << d << "\n" << ::tpy::check_signals;
-    auto __tup_3 = std::tuple<uint16_t, uint16_t>{*reinterpret_cast<const uint16_t*>(data.data() + 0), *reinterpret_cast<const uint16_t*>(data.data() + 2)};
+    auto __tup_3 = ::tpyapp::main::__tpy_m_struct_unpack_none_le_u162_u162(data);
     uint16_t e = std::get<0>(__tup_3);
     uint16_t f = std::get<1>(__tup_3);
     std::cout << e << "\n" << ::tpy::check_signals;
@@ -71,11 +71,34 @@ void main() {
     ::tpy::ByteArray ba2 = ::tpy::bytearray_from_size(2);
     ::tpy::bytearray_setitem(ba2, 0, 1);
     ::tpy::bytearray_setitem(ba2, 1, 0);
-    auto __tup_4 = std::tuple<bool, bool>{::tpy::truthy(((::tpy::Bytes(ba2))[0] != 0)), ::tpy::truthy(((::tpy::Bytes(ba2))[1] != 0))};
+    auto __tup_4 = ::tpyapp::main::__tpy_m_struct_unpack_from_at0_le_u81b_u81b(::tpy::Bytes(ba2));
     bool t = std::get<0>(__tup_4);
     bool f2 = std::get<1>(__tup_4);
     std::cout << ::tpy::print_bool(t) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(f2) << "\n" << ::tpy::check_signals;
+}
+
+// # unpack_from with uint16
+// a, b = unpack_from('<HH', data, 0)
+std::tuple<uint16_t, uint16_t> __tpy_m_struct_unpack_from_at0_le_u162_u162(::tpy::BytesView __tpy_m_data) {
+    return std::tuple<uint16_t, uint16_t>{*reinterpret_cast<const uint16_t*>(__tpy_m_data.data() + 0), *reinterpret_cast<const uint16_t*>(__tpy_m_data.data() + 2)};
+}
+
+// # unpack_from with int16 at offset
+// c, d = unpack_from('<hh', data, int32(4))
+std::tuple<int16_t, int16_t> __tpy_m_struct_unpack_from_rt_le_i162_i162(::tpy::BytesView __tpy_m_data_2, int32_t __tpy_m_offset) {
+    return std::tuple<int16_t, int16_t>{*reinterpret_cast<const int16_t*>(__tpy_m_data_2.data() + __tpy_m_offset), *reinterpret_cast<const int16_t*>(__tpy_m_data_2.data() + (::tpy::add_check<int32_t>(__tpy_m_offset, 2)))};
+}
+
+// # unpack (no offset)
+// e, f = unpack('<HH', data)
+std::tuple<uint16_t, uint16_t> __tpy_m_struct_unpack_none_le_u162_u162(::tpy::BytesView __tpy_m_data_3) {
+    return std::tuple<uint16_t, uint16_t>{*reinterpret_cast<const uint16_t*>(__tpy_m_data_3.data() + 0), *reinterpret_cast<const uint16_t*>(__tpy_m_data_3.data() + 2)};
+}
+
+// t, f2 = unpack_from('<??', bytes(ba2), 0)
+std::tuple<bool, bool> __tpy_m_struct_unpack_from_at0_le_u81b_u81b(::tpy::BytesView __tpy_m_data_4) {
+    return std::tuple<bool, bool>{::tpy::truthy(((__tpy_m_data_4)[0] != 0)), ::tpy::truthy(((__tpy_m_data_4)[1] != 0))};
 }
 
 // # struct.unpack_from, struct.unpack, struct.calcsize

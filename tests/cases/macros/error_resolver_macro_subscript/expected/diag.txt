@@ -1,0 +1,1 @@
+main.py:17: error: resolver macro 'pick' is called with a subscript; a resolver macro takes no type arguments or index

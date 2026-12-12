@@ -6,14 +6,13 @@ namespace tpyapp::main {
 Pair* p{};
 
 // # Call-macro re-export through a plain module. utils.py does
-// # `from dataclasses import dataclass, asdict`; main consumes both
-// # via utils. Phase 6 originally wired the chain only for class
-// # decorators; this test guards the call-macro and builder-macro
-// # paths after the post-Phase-8 review fix.
-// from utils import dataclass, asdict
+// # `from dataclasses import dataclass` and `from struct import calcsize`;
+// # main consumes both via utils: the re-export chain reaches the class macro,
+// # the call macro and the builder macro alike.
+// from utils import dataclass, calcsize
 //
 // p = Pair(int32(3), int32(4))
-// print(asdict(p))
+// print(p.x, p.y, calcsize("<ii"))
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;
@@ -21,7 +20,7 @@ void __tpy_init() {
 
     static Pair __global_slot_1 = Pair(3, 4);
     p = &__global_slot_1;
-    std::cout << ::tpy::DictPrinter(::tpy::ordered_map<std::string, int32_t>({{"x", p->x}, {"y", p->y}})) << "\n" << ::tpy::check_signals;
+    std::cout << p->x << " " << p->y << " " << 8 << "\n" << ::tpy::check_signals;
 }
 
 } // namespace tpyapp::main

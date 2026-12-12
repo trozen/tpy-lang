@@ -101,30 +101,30 @@ std::expected<User, ::tpystd::tplib::json::parser::JsonError> User::__json_decod
         }
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "name") {
-            std::string __name_1;
+            std::string __tpy_m_name;
             {
                 auto __try_tmp_5 = __reader.read_str();
                 if (!__try_tmp_5.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_5.error()));
-                __name_1 = ::tpy::unwrap_ref_move(*__try_tmp_5);
+                __tpy_m_name = ::tpy::unwrap_ref_move(*__try_tmp_5);
             }
-            name = __name_1;
+            name = __tpy_m_name;
         } else if (__match_subject_1 == "age") {
-            int64_t __raw_3;
+            int64_t __tpy_m_raw;
             {
                 auto __try_tmp_6 = __reader.read_int();
                 if (!__try_tmp_6.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_6.error()));
-                __raw_3 = ::tpy::unwrap_ref_move(*__try_tmp_6);
+                __tpy_m_raw = ::tpy::unwrap_ref_move(*__try_tmp_6);
             }
-            int32_t __age_2 = ::tpy::int_cast_check<int32_t>(__raw_3);
-            age = __age_2;
+            int32_t __tpy_m_age = ::tpy::int_cast_check<int32_t>(__tpy_m_raw);
+            age = __tpy_m_age;
         } else if (__match_subject_1 == "active") {
-            bool __active_4;
+            bool __tpy_m_active;
             {
                 auto __try_tmp_7 = __reader.read_bool();
                 if (!__try_tmp_7.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_7.error()));
-                __active_4 = ::tpy::unwrap_ref_move(*__try_tmp_7);
+                __tpy_m_active = ::tpy::unwrap_ref_move(*__try_tmp_7);
             }
-            active = __active_4;
+            active = __tpy_m_active;
         } else if (__match_subject_1 == "email") {
             if ((__reader.peek() == ::tpystd::tplib::json::parser::JsonToken::NONE)) {
                 {
@@ -132,13 +132,13 @@ std::expected<User, ::tpystd::tplib::json::parser::JsonError> User::__json_decod
                     if (!__try_tmp_8.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_8.error()));
                 }
             } else {
-                std::string __email_5;
+                std::string __tpy_m_email;
                 {
                     auto __try_tmp_9 = __reader.read_str();
                     if (!__try_tmp_9.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_9.error()));
-                    __email_5 = ::tpy::unwrap_ref_move(*__try_tmp_9);
+                    __tpy_m_email = ::tpy::unwrap_ref_move(*__try_tmp_9);
                 }
-                email = __email_5;
+                email = __tpy_m_email;
             }
         } else {
             {
