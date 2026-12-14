@@ -69,7 +69,7 @@ void main() {
 
 // print("helper dead", struct.unpack("<h", data))
 std::tuple<int16_t> __tpy_m_struct_unpack_none_le_i162(::tpy::BytesView __tpy_m_data_2) {
-    return std::tuple<int16_t>(*reinterpret_cast<const int16_t*>(__tpy_m_data_2.data() + 0));
+    return std::tuple<int16_t>(::tpy::read_unaligned<int16_t>(__tpy_m_data_2.data() + 0));
 }
 
 // # A failing macro expansion is reported only if analysis reaches its call: in

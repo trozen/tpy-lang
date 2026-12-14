@@ -55,25 +55,25 @@ void main() {
 // # runtime offset: `off()` runs once
 // a, b = struct.unpack_from("<hh", data, off())  # tpyc: ok
 std::tuple<int16_t, int16_t> __tpy_m_struct_unpack_from_rt_le_i162_i162(::tpy::BytesView __tpy_m_data, int32_t __tpy_m_offset) {
-    return std::tuple<int16_t, int16_t>{*reinterpret_cast<const int16_t*>(__tpy_m_data.data() + __tpy_m_offset), *reinterpret_cast<const int16_t*>(__tpy_m_data.data() + (::tpy::add_check<int32_t>(__tpy_m_offset, 2)))};
+    return std::tuple<int16_t, int16_t>{::tpy::read_unaligned<int16_t>(__tpy_m_data.data() + __tpy_m_offset), ::tpy::read_unaligned<int16_t>(__tpy_m_data.data() + (::tpy::add_check<int32_t>(__tpy_m_offset, 2)))};
 }
 
 // # literal offset: folded, no added check
 // c, d = struct.unpack_from("<hh", data, 0)  # tpyc: ok
 std::tuple<int16_t, int16_t> __tpy_m_struct_unpack_from_at0_le_i162_i162(::tpy::BytesView __tpy_m_data_2) {
-    return std::tuple<int16_t, int16_t>{*reinterpret_cast<const int16_t*>(__tpy_m_data_2.data() + 0), *reinterpret_cast<const int16_t*>(__tpy_m_data_2.data() + 2)};
+    return std::tuple<int16_t, int16_t>{::tpy::read_unaligned<int16_t>(__tpy_m_data_2.data() + 0), ::tpy::read_unaligned<int16_t>(__tpy_m_data_2.data() + 2)};
 }
 
 // # no offset, same format: its own helper
 // e, f, g = struct.unpack("<hhh", data)  # tpyc: ok
 std::tuple<int16_t, int16_t, int16_t> __tpy_m_struct_unpack_none_le_i162_i162_i162(::tpy::BytesView __tpy_m_data_3) {
-    return std::tuple<int16_t, int16_t, int16_t>{*reinterpret_cast<const int16_t*>(__tpy_m_data_3.data() + 0), *reinterpret_cast<const int16_t*>(__tpy_m_data_3.data() + 2), *reinterpret_cast<const int16_t*>(__tpy_m_data_3.data() + 4)};
+    return std::tuple<int16_t, int16_t, int16_t>{::tpy::read_unaligned<int16_t>(__tpy_m_data_3.data() + 0), ::tpy::read_unaligned<int16_t>(__tpy_m_data_3.data() + 2), ::tpy::read_unaligned<int16_t>(__tpy_m_data_3.data() + 4)};
 }
 
 // # CPython's keyword: the offset by name
 // h, i = struct.unpack_from("<hh", data, offset=2)  # tpyc: ok
 std::tuple<int16_t, int16_t> __tpy_m_struct_unpack_from_at2_le_i162_i162(::tpy::BytesView __tpy_m_data_4) {
-    return std::tuple<int16_t, int16_t>{*reinterpret_cast<const int16_t*>(__tpy_m_data_4.data() + 2), *reinterpret_cast<const int16_t*>(__tpy_m_data_4.data() + 4)};
+    return std::tuple<int16_t, int16_t>{::tpy::read_unaligned<int16_t>(__tpy_m_data_4.data() + 2), ::tpy::read_unaligned<int16_t>(__tpy_m_data_4.data() + 4)};
 }
 
 // # one parsed layout, two spellings: one helper

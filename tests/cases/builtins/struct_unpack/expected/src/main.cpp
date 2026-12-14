@@ -41,6 +41,12 @@ namespace tpyapp::main {
 //     t, f2 = unpack_from('<??', bytes(ba2), 0)
 //     print(t)   # True
 //     print(f2)  # False
+//
+//     # A read at an odd offset is no aligned typed read (undefined behavior,
+//     # caught by the undefined-behavior sanitizer of the zig build).
+//     odd = b"\x00\x01\x00\x00\x00\xfe\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00\xf8\x3f"
+//     i, q, x = unpack_from('<iqd', odd, 1)
+//     print(i, q, x)  # 1 -2 1.5
 void main() {
     ::tpy::ByteArray ba = ::tpy::bytearray_from_size(16);
     ::tpy::bytearray_setitem(ba, 0, 1);
@@ -76,29 +82,40 @@ void main() {
     bool f2 = std::get<1>(__tup_4);
     std::cout << ::tpy::print_bool(t) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(f2) << "\n" << ::tpy::check_signals;
+    ::tpy::BytesView odd = ::tpy::bytes_literal("\000\x01\000\000\000\xfe\xff\xff\xff\xff\xff\xff\xff\000\000\000\000\000\000\xf8?", 21);
+    auto __tup_5 = ::tpyapp::main::__tpy_m_struct_unpack_from_at1_le_i324_i648_f648(odd);
+    int32_t i = std::get<0>(__tup_5);
+    int64_t q = std::get<1>(__tup_5);
+    double x = std::get<2>(__tup_5);
+    std::cout << i << " " << q << " " << ::tpy::print_float(x) << "\n" << ::tpy::check_signals;
 }
 
 // # unpack_from with uint16
 // a, b = unpack_from('<HH', data, 0)
 std::tuple<uint16_t, uint16_t> __tpy_m_struct_unpack_from_at0_le_u162_u162(::tpy::BytesView __tpy_m_data) {
-    return std::tuple<uint16_t, uint16_t>{*reinterpret_cast<const uint16_t*>(__tpy_m_data.data() + 0), *reinterpret_cast<const uint16_t*>(__tpy_m_data.data() + 2)};
+    return std::tuple<uint16_t, uint16_t>{::tpy::read_unaligned<uint16_t>(__tpy_m_data.data() + 0), ::tpy::read_unaligned<uint16_t>(__tpy_m_data.data() + 2)};
 }
 
 // # unpack_from with int16 at offset
 // c, d = unpack_from('<hh', data, int32(4))
 std::tuple<int16_t, int16_t> __tpy_m_struct_unpack_from_rt_le_i162_i162(::tpy::BytesView __tpy_m_data_2, int32_t __tpy_m_offset) {
-    return std::tuple<int16_t, int16_t>{*reinterpret_cast<const int16_t*>(__tpy_m_data_2.data() + __tpy_m_offset), *reinterpret_cast<const int16_t*>(__tpy_m_data_2.data() + (::tpy::add_check<int32_t>(__tpy_m_offset, 2)))};
+    return std::tuple<int16_t, int16_t>{::tpy::read_unaligned<int16_t>(__tpy_m_data_2.data() + __tpy_m_offset), ::tpy::read_unaligned<int16_t>(__tpy_m_data_2.data() + (::tpy::add_check<int32_t>(__tpy_m_offset, 2)))};
 }
 
 // # unpack (no offset)
 // e, f = unpack('<HH', data)
 std::tuple<uint16_t, uint16_t> __tpy_m_struct_unpack_none_le_u162_u162(::tpy::BytesView __tpy_m_data_3) {
-    return std::tuple<uint16_t, uint16_t>{*reinterpret_cast<const uint16_t*>(__tpy_m_data_3.data() + 0), *reinterpret_cast<const uint16_t*>(__tpy_m_data_3.data() + 2)};
+    return std::tuple<uint16_t, uint16_t>{::tpy::read_unaligned<uint16_t>(__tpy_m_data_3.data() + 0), ::tpy::read_unaligned<uint16_t>(__tpy_m_data_3.data() + 2)};
 }
 
 // t, f2 = unpack_from('<??', bytes(ba2), 0)
 std::tuple<bool, bool> __tpy_m_struct_unpack_from_at0_le_u81b_u81b(::tpy::BytesView __tpy_m_data_4) {
     return std::tuple<bool, bool>{::tpy::truthy(((__tpy_m_data_4)[0] != 0)), ::tpy::truthy(((__tpy_m_data_4)[1] != 0))};
+}
+
+// i, q, x = unpack_from('<iqd', odd, 1)
+std::tuple<int32_t, int64_t, double> __tpy_m_struct_unpack_from_at1_le_i324_i648_f648(::tpy::BytesView __tpy_m_data_5) {
+    return std::tuple<int32_t, int64_t, double>{::tpy::read_unaligned<int32_t>(__tpy_m_data_5.data() + 1), ::tpy::read_unaligned<int64_t>(__tpy_m_data_5.data() + 5), ::tpy::read_unaligned<double>(__tpy_m_data_5.data() + 13)};
 }
 
 // # struct.unpack_from, struct.unpack, struct.calcsize

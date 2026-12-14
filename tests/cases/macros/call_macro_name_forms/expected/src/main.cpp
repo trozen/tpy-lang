@@ -249,7 +249,7 @@ int32_t __tpy_m_keep(int32_t __tpy_m_v) {
 // # the evaluation-order policy's, BUGS.md#subexpression-right-to-left-eval, so not printed)
 // w = struct.unpack_from("<h", offset=offset(), buffer=buffer())
 std::tuple<int16_t> __tpy_m_struct_unpack_from_rt_ob_le_i162(int32_t __tpy_m_offset, ::tpy::BytesView __tpy_m_data) {
-    return std::tuple<int16_t>(*reinterpret_cast<const int16_t*>(__tpy_m_data.data() + __tpy_m_offset));
+    return std::tuple<int16_t>(::tpy::read_unaligned<int16_t>(__tpy_m_data.data() + __tpy_m_offset));
 }
 
 // # Every name a call macro builds has its meaning fixed by the form that

@@ -132,35 +132,35 @@ def unsafe_transfer_ownership[T](p: Ptr[T]) -> Own[T]: ...
 def unsafe_move_out[T](p: Ptr[T]) -> Own[T]: ...
 
 # unsafe_read_*: read typed values from a byte buffer at a byte offset.
-# Uses reinterpret_cast -- safe on little-endian targets (x86, ARM).
-@cpp_template("*reinterpret_cast<const int8_t*>({0}.data() + {1})")
+# Reads the host's byte order at any alignment (::tpy::read_unaligned).
+@cpp_template("::tpy::read_unaligned<int8_t>({0}.data() + {1})")
 def unsafe_read_i8(data: bytes, offset: int32) -> int8: ...
 
 @cpp_template("({0})[{1}]")
 def unsafe_read_u8(data: bytes, offset: int32) -> uint8: ...
 
-@cpp_template("*reinterpret_cast<const int16_t*>({0}.data() + {1})")
+@cpp_template("::tpy::read_unaligned<int16_t>({0}.data() + {1})")
 def unsafe_read_i16(data: bytes, offset: int32) -> int16: ...
 
-@cpp_template("*reinterpret_cast<const uint16_t*>({0}.data() + {1})")
+@cpp_template("::tpy::read_unaligned<uint16_t>({0}.data() + {1})")
 def unsafe_read_u16(data: bytes, offset: int32) -> uint16: ...
 
-@cpp_template("*reinterpret_cast<const int32_t*>({0}.data() + {1})")
+@cpp_template("::tpy::read_unaligned<int32_t>({0}.data() + {1})")
 def unsafe_read_i32(data: bytes, offset: int32) -> int32: ...
 
-@cpp_template("*reinterpret_cast<const uint32_t*>({0}.data() + {1})")
+@cpp_template("::tpy::read_unaligned<uint32_t>({0}.data() + {1})")
 def unsafe_read_u32(data: bytes, offset: int32) -> uint32: ...
 
-@cpp_template("*reinterpret_cast<const int64_t*>({0}.data() + {1})")
+@cpp_template("::tpy::read_unaligned<int64_t>({0}.data() + {1})")
 def unsafe_read_i64(data: bytes, offset: int32) -> int64: ...
 
-@cpp_template("*reinterpret_cast<const uint64_t*>({0}.data() + {1})")
+@cpp_template("::tpy::read_unaligned<uint64_t>({0}.data() + {1})")
 def unsafe_read_u64(data: bytes, offset: int32) -> uint64: ...
 
-@cpp_template("*reinterpret_cast<const float*>({0}.data() + {1})")
+@cpp_template("::tpy::read_unaligned<float>({0}.data() + {1})")
 def unsafe_read_f32(data: bytes, offset: int32) -> float32: ...
 
-@cpp_template("*reinterpret_cast<const double*>({0}.data() + {1})")
+@cpp_template("::tpy::read_unaligned<double>({0}.data() + {1})")
 def unsafe_read_f64(data: bytes, offset: int32) -> float: ...
 
 @native("tpy::bytes_read_sub")

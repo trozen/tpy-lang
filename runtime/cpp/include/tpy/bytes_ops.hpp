@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <concepts>
 #include <cstdint>
+#include <cstring>
 #include <functional>
 #include <iostream>
 #include <ranges>
@@ -445,6 +446,17 @@ inline Bytes bytes_upper(BytesView b) {
 inline bool bytes_contains_sub(BytesView haystack, BytesView needle) {
     return std::search(haystack.begin(), haystack.end(),
                        needle.begin(), needle.end()) != haystack.end();
+}
+
+// A typed read from a byte buffer at any offset: through memcpy, since a
+// cast pointer read is undefined behavior at an address T's alignment
+// does not allow (a bytes literal's data sits at any address).
+template <typename T>
+inline T read_unaligned(const uint8_t* p) {
+    static_assert(std::is_trivially_copyable_v<T>);
+    T value;
+    std::memcpy(&value, p, sizeof(T));
+    return value;
 }
 
 inline Bytes bytes_read_sub(BytesView data, int32_t offset, int32_t count) {

@@ -40,4 +40,10 @@ def main() -> None:
     print(t)   # True
     print(f2)  # False
 
+    # A read at an odd offset is no aligned typed read (undefined behavior,
+    # caught by the undefined-behavior sanitizer of the zig build).
+    odd = b"\x00\x01\x00\x00\x00\xfe\xff\xff\xff\xff\xff\xff\xff\x00\x00\x00\x00\x00\x00\xf8\x3f"
+    i, q, x = unpack_from('<iqd', odd, 1)
+    print(i, q, x)  # 1 -2 1.5
+
 main()

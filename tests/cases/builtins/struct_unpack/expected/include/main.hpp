@@ -19,6 +19,8 @@ std::tuple<int16_t, int16_t> __tpy_m_struct_unpack_from_rt_le_i162_i162(::tpy::B
 std::tuple<uint16_t, uint16_t> __tpy_m_struct_unpack_none_le_u162_u162(::tpy::BytesView __tpy_m_data_3);
 // t, f2 = unpack_from('<??', bytes(ba2), 0)
 std::tuple<bool, bool> __tpy_m_struct_unpack_from_at0_le_u81b_u81b(::tpy::BytesView __tpy_m_data_4);
+// i, q, x = unpack_from('<iqd', odd, 1)
+std::tuple<int32_t, int64_t, double> __tpy_m_struct_unpack_from_at1_le_i324_i648_f648(::tpy::BytesView __tpy_m_data_5);
 
 void __tpy_init();
 } // namespace tpyapp::main

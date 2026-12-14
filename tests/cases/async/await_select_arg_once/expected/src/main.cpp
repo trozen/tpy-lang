@@ -879,7 +879,7 @@ void macro_sections() {
 // # and a keyword-first call.
 // print("macro-def", tsink(struct.unpack("<ii", data)))  # tpyc: ok
 std::tuple<int32_t, int32_t> __tpy_m_struct_unpack_none_le_i324_i324(::tpy::BytesView __tpy_m_data) {
-    return std::tuple<int32_t, int32_t>{*reinterpret_cast<const int32_t*>(__tpy_m_data.data() + 0), *reinterpret_cast<const int32_t*>(__tpy_m_data.data() + 4)};
+    return std::tuple<int32_t, int32_t>{::tpy::read_unaligned<int32_t>(__tpy_m_data.data() + 0), ::tpy::read_unaligned<int32_t>(__tpy_m_data.data() + 4)};
 }
 
 // # An awaited select passed positionally evaluates one operand, once, at
