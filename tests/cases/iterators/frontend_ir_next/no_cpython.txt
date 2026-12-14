@@ -1,0 +1,1 @@
+The iterator class comes from a frontend plugin's IR (`src/counter.itp`), a module CPython cannot import.

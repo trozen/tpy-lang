@@ -1,0 +1,17 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@32:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::Counter.__iter__@17:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Counter.__next__: uncovered (error-return body)
+main::Declared.__iter__@28:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Declared.__next__: uncovered (error-return body)
+main::Counter.__init__@13:4: covered (storage: no_proof_required), summary: known
+main::Declared.__init__@24:4: covered (storage: no_proof_required), summary: known
+part_declared::__tpy_init: uncovered (module initialization)
+part_declared::main@38:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_declared::Steps.__next__@22:4: uncovered (error-return body)
+part_declared::MacroSteps.__next__: uncovered (error-return body)
+part_declared::Steps.__init__@16:4: covered (storage: no_proof_required), summary: known
+part_declared::MacroSteps.__init__@33:4: covered (storage: no_proof_required), summary: known
+part_protocol::__tpy_init: uncovered (module initialization)
+part_protocol::drain@7:0: uncovered (unsupported parameter type)
+part_protocol::main@16:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)

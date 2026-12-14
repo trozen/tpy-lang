@@ -2131,6 +2131,16 @@ class TpyRaise(TpyStmt):
     raised_spelled_class: bool = False
     cause_spelled_class: bool = False
 
+    @classmethod
+    def of(cls, operand: TpyExpr | None, cause: TpyExpr | None = None,
+           loc: SourceLocation | None = None) -> 'TpyRaise':
+        """`raise <operand>`: a bare name is the type form, which sema tells
+        a class (instantiated) from a variable at; anything else is the
+        expression form (None: the bare re-raise)."""
+        if isinstance(operand, TpyName):
+            return cls(exception_type=operand.name, cause=cause, loc=loc)
+        return cls(raise_expr=operand, cause=cause, loc=loc)
+
     def exprs(self) -> list[TpyExpr]:
         return [e for e in (self.raise_expr, self.cause) if e is not None]
 

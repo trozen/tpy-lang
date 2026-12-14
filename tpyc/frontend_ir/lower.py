@@ -602,9 +602,10 @@ def _lower_stmt(
                                 plugin_name, fm, diags)
             if value is None:
                 return None
-        out = TpyRaise(raise_expr=value)
-        out.loc = loc
-        return out
+        # A raise the IR left unlocated reports at its operand's location.
+        if loc is None and value is not None:
+            loc = value.loc
+        return TpyRaise.of(value, loc=loc)
     if isinstance(stmt, Match):
         subject = _lower_expr(stmt.subject, name_to_origin, plugin_name, fm, diags)
         if subject is None:

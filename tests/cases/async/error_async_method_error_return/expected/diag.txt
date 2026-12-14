@@ -1,0 +1,1 @@
+main.py:15: error: async def + @error_return is not yet supported on async method 'fetch' of 'Fetcher'

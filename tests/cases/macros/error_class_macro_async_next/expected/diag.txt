@@ -1,0 +1,1 @@
+main.py:9: error: async def __next__ is not supported on 'Counter': a `for` calls __next__ without awaiting it; for async iteration define __anext__ and use `async for`

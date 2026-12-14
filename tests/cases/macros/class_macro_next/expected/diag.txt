@@ -1,0 +1,2 @@
+part_declared.py:22: warning: __next__() has no 'raise StopIteration' -- iterator will loop forever if caller exhausts it
+part_declared.py:32: warning: __next__() has no 'raise StopIteration' -- iterator will loop forever if caller exhausts it

@@ -1,0 +1,3 @@
+{
+    "plugin": "tests/cases/iterators/frontend_ir_next/itp_plugin.py"
+}

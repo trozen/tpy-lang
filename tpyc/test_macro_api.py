@@ -6,8 +6,9 @@ the method-context properties (is_method / self_type).
 import pytest
 
 from tpyc.diagnostics import SemanticError
-from tpyc.macro_api import FunctionMacroContext, PostSemaFunctionMacroContext
-from tpyc.parse.nodes import TpyFunction, TpyRecord
+from tpyc.macro_api import (FunctionMacroContext, PostSemaFunctionMacroContext,
+                            ast)
+from tpyc.parse.nodes import TpyFunction, TpyName, TpyRaise, TpyRecord
 
 
 def _ctx() -> FunctionMacroContext:
@@ -140,3 +141,23 @@ def test_macro_deps_imports_outside_the_compiler(tmp_path, monkeypatch):
     macro_api.macro_deps(("walk_dep_mod", "LOADED"))
     assert sys.modules["walk_dep_mod"].LOADED
     assert macro_api._pending_macro_deps is None
+
+
+
+# --- AstBuilder.raise_: the parser's statement for the same text ----------
+
+def test_raise_of_quoted_name_is_the_type_form() -> None:
+    # A plain quoted name is `raise E` as parsed, not a form to install.
+    stmt = ast.raise_(ast.quote_expr("StopIteration"))
+    assert stmt.exception_type == "StopIteration" and stmt.raise_expr is None
+    # Unlocated: installation reports it at the macro's call site, not at
+    # the quoted text's own line.
+    assert stmt.loc is None
+
+
+def test_raise_positional_second_field_is_the_expression_form() -> None:
+    # Macros build `TpyRaise(None, expr)` positionally: the second field is
+    # the raised expression, the first the type form's name.
+    expr = TpyName(name="err")
+    stmt = TpyRaise(None, expr)
+    assert stmt.exception_type is None and stmt.raise_expr is expr

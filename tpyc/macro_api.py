@@ -2332,11 +2332,12 @@ class AstBuilder:
         callee = (exception_type if isinstance(exception_type, TpyExpr)
                   else self.name(exception_type))
         if not args:
-            if isinstance(callee, TpyName):
-                return TpyRaise(exception_type=callee.name
-                                if not isinstance(exception_type, TpyExpr)
-                                else callee)
-            return TpyRaise(raise_expr=callee)
+            if (isinstance(callee, TpyName)
+                    and getattr(callee, "_origin", None) is not None):
+                # A form (`ctx.builtin(..)`) stays a form until a call
+                # macro's installation spells it.
+                return TpyRaise(exception_type=callee)
+            return TpyRaise.of(callee)
         if isinstance(callee, TpyFieldAccess):
             return TpyRaise(raise_expr=TpyMethodCall(
                 obj=callee.obj, method=callee.field, args=args))

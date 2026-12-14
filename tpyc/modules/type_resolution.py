@@ -313,7 +313,7 @@ def get_error_return_next_element_type(tpy_type: "TpyType", registry: "TypeRegis
         return None
     owner, _, type_subst = found
     for method in owner.get_method_overloads("__next__"):
-        if method.error_return_type == "builtins.StopIteration" and len(method.params) == 0:
+        if method.error_return_type == qnames.STOP_ITERATION and len(method.params) == 0:
             inner = unwrap_ref_type(method.return_type)
             if isinstance(inner, OwnType) and not keep_own:
                 inner = inner.wrapped

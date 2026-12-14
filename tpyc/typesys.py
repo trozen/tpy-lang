@@ -152,6 +152,27 @@ def bare_name(name: str) -> str:
     return name.rsplit(".", 1)[-1]
 
 
+def implicit_error_return(name: str) -> str | None:
+    """The bare exception name a method called `name` carries as its error
+    return when it declares none: the iterator step (`__next__`) signals
+    exhaustion through `StopIteration`."""
+    return "StopIteration" if name == "__next__" else None
+
+
+def async_error_return_refusal(method: str, owner: str, error_return: str,
+                               explicit: bool) -> str:
+    """The refusal of an async method carrying an error return; `explicit`
+    says its producer declared it, else it is `implicit_error_return`'s."""
+    if explicit:
+        return (f"async def + @error_return is not yet supported on "
+                f"async method '{method}' of '{owner}'")
+    # Not a "yet": a `for` never awaits __next__ (CPython loops over
+    # coroutine objects), so an async one is no iterator step at all.
+    return (f"async def {method} is not supported on '{owner}': a `for` "
+            f"calls {method} without awaiting it; for async iteration "
+            f"define __anext__ and use `async for`")
+
+
 def qualify_exception_name(
     name: str, registry: 'TypeRegistry', current_module: str | None = None,
 ) -> str:

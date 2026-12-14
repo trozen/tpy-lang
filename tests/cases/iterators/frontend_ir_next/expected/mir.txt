@@ -1,0 +1,9 @@
+counter::__tpy_init: uncovered (module initialization)
+counter::Counter.__iter__: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)
+counter::Counter.__next__: uncovered (error-return body)
+counter::Counter.__init__: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)
+driver::__tpy_init: uncovered (module initialization)
+driver::main@11:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+item::__tpy_init: uncovered (module initialization)
+item::Node.__init__@7:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)

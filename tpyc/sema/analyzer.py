@@ -3716,7 +3716,7 @@ class SemanticAnalyzer:
             # Warn if __next__ has no raise StopIteration (likely infinite loop);
             # a binding's C++ handles StopIteration.
             if (method.name == "__next__" and not is_binding(method)
-                    and not _body_has_raise(method.body, "builtins.StopIteration")):
+                    and not _body_has_raise(method.body, qnames.STOP_ITERATION)):
                 self.ctx.warning(
                     "__next__() has no 'raise StopIteration' -- "
                     "iterator will loop forever if caller exhausts it",

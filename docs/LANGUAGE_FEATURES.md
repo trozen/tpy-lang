@@ -5275,7 +5275,7 @@ See [docs/ITERATOR_DESIGN.md](ITERATOR_DESIGN.md) for the full iterator design d
 Two patterns for user-defined iterators:
 
 **Pattern 1: Python-compatible** — `__next__(self) -> T` + `raise StopIteration` (runs in both tpyc and CPython).
-The compiler auto-applies `@error_return(StopIteration)`, producing `std::expected<T, StopIteration>` in C++:
+The compiler auto-applies `@error_return(StopIteration)` to every method named `__next__` that declares no error return -- written in Python, built by a macro (`ast.function`) or lowered from a frontend plugin's IR alike -- producing `std::expected<T, StopIteration>` in C++:
 
 ```python
 from __future__ import annotations
@@ -5318,6 +5318,7 @@ class NumberRange:
 **Rules**:
 - Direct `obj.__next__()` calls require `try/except StopIteration` (compile error if unhandled, since `__next__` is `@error_return(StopIteration)`)
 - `raise StopIteration` is only allowed inside `__next__` methods (or functions with `@error_return(StopIteration)`)
+- **Restriction (documented):** `async def __next__` is refused, from source, a class macro or a frontend plugin alike (*a `for` calls __next__ without awaiting it; for async iteration define __anext__ and use `async for`*). CPython accepts it as a plain coroutine method, but a `for` over it never ends: each step returns an un-awaited coroutine and no step raises StopIteration. Async iteration is `__aiter__` / `__anext__` with `async for`.
 - `next(it)` builtin supported -- calls `it.__next__()`, requires `try/except StopIteration` like direct `__next__()` calls
 - Inside a generator or `async def`, the `try` that is a compile error today is the one meeting BOTH conditions at once: it needs frame states of its own (it holds an `await`/`yield`, or a `break`/`continue` leaving it) AND it holds a call its `except StopIteration` (or any other `ReturnException` type) handler would catch. The frame has no edge for that failing unwrap to take (BUGS.md#frame-try-next-error-return-miscompiles); move the handled call into a helper function the frame calls, or keep the transfer inside the `try`. Either condition alone is fine: a `try` holding a handled call but no suspension and no transfer leaving it compiles, including one nested inside a decomposed outer `try`; and a `try` that only *wraps* suspending code without calling anything the handler catches (`try: yield x / except StopIteration: pass`) is unrestricted -- nothing can enter that handler, since TPy never throws a `ReturnException`
 

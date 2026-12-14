@@ -1,0 +1,13 @@
+implicit 1
+implicit 2
+implicit 3
+explicit 1
+explicit 2
+declared 1
+declared 2
+declared done
+macro declared 1
+macro declared done
+protocol 1
+protocol 2
+protocol stop

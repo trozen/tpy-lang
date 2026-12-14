@@ -1,0 +1,2 @@
+# Content ignored: ../itp_plugin.py builds this module (the entry, calling
+# driver.main()) from the file name alone.

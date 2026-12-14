@@ -1456,8 +1456,8 @@ Detail for the tracker table in "v1 plan and status" (top). **v1.0 = phases
    iterator" shape, marshals a fresh instance like any other `Own` return;
    the borrow-vs-`Own` warning fires only for non-`self` borrow sources);
    `__next__` -> `Py_tp_iternext` --
-   `__next__` is implicitly `@error_return(StopIteration)` (the parser
-   default), so the compiled method returns `std::expected<T,
+   `__next__` is implicitly `@error_return(StopIteration)` (applied
+   at method registration), so the compiled method returns `std::expected<T,
    StopIteration>` rather than throwing on exhaustion; the wrapper checks
    `.has_value()` and calls `set_py_err_from` on the `StopIteration` value
    directly (no throw/catch needed for that path -- `StopIteration` is a

@@ -237,11 +237,11 @@ def validate_export_class_dunders(ctx: 'SemanticContext',
                 raise SemanticError(
                     f"exposed class '{record.name}': '{m.name}' cannot be "
                     f"declared on an @native record", loc)
-            # __next__ is implicitly @error_return(StopIteration) (the
-            # parser default -- see parse/parser.py), so it is exempted
-            # from the blanket @error_return reject: the container-slot
-            # wrapper unwraps the resulting std::expected itself instead
-            # of the normal boundary catch.
+            # __next__ is implicitly @error_return(StopIteration)
+            # (`implicit_error_return`, applied at method registration),
+            # so it is exempted from the blanket @error_return reject: the
+            # container-slot wrapper unwraps the resulting std::expected
+            # itself instead of the normal boundary catch.
             shape = export_method_shape_error(
                 m, allow_error_return=m.name in _EXPORT_CLASS_NEXT_DUNDERS)
             if shape is not None:

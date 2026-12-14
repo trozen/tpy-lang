@@ -1,0 +1,2 @@
+main.py:23: warning: __next__() has no 'raise StopIteration' -- iterator will loop forever if caller exhausts it
+main.py:31: error: Cannot iterate over type Steps

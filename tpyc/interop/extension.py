@@ -1619,12 +1619,13 @@ class ExtensionGenerator:
                                 reg_arg: str, cppvar: str
                                 ) -> tuple[str, str] | None:
         """Emit __next__ -> Py_tp_iternext (iternextfunc/unaryfunc shape).
-        `__next__` is implicitly `@error_return(StopIteration)` (the parser
-        default), so the compiled method returns `std::expected<T,
-        StopIteration>` rather than throwing on exhaustion -- unwrap it
-        directly (`set_py_err_from` on the StopIteration value, no try/catch
-        needed for that path) rather than reusing `_emit_boundary_catch`'s
-        catch-a-thrown-exception shape, which does not apply here."""
+        `__next__` is implicitly `@error_return(StopIteration)`
+        (`implicit_error_return`, applied at method registration), so the
+        compiled method returns `std::expected<T, StopIteration>` rather
+        than throwing on exhaustion -- unwrap it directly (`set_py_err_from`
+        on the StopIteration value, no try/catch needed for that path)
+        rather than reusing `_emit_boundary_catch`'s catch-a-thrown-exception
+        shape, which does not apply here."""
         info = cls["info"]
         if "__next__" not in info.methods:
             return None

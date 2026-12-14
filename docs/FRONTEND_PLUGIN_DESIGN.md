@@ -750,8 +750,12 @@ class DecoratorEntry:
 
 The registry is **compiler-owned**: TPy core preloads the registry with
 its built-in decorators (`tpy.native` -> BUILTIN_LOWERING,
-`tpy.readonly` -> BUILTIN_LOWERING, `tpy.error_return` ->
-BUILTIN_LOWERING, `tpy.dataclass` -> MACRO, etc.). Each plugin
+`tpy.readonly` -> BUILTIN_LOWERING, `tpy.dataclass` -> MACRO, etc.).
+Today only `tpy.native` is routed (`CORE_DECORATORS`,
+`tpyc/frontend_ir/decorators.py`); `tpy.error_return` is not built yet
+(TODO.md "A frontend-IR plugin cannot spell `@error_return(E)`"), so an
+IR method's only error return is the implicit one a `__next__` gets at
+registration. Each plugin
 contributes additional entries via its `decorator_manifest` ClassVar at
 load time. Conflicts (two sources registering the same name with
 different routes) are a hard load-time error.

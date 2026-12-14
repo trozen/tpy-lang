@@ -13,7 +13,7 @@ from ..typesys import (
     generic_opt_trait_cpp, readonly_access, type_arg_cpp, ArgPos,
     template_args_cpp,
     TpyType, NominalType, OwnType, TypeParamRef, TypeParamKind, ReadonlyType, VoidType, SelfType,
-    MethodSignature, is_protocol_type,
+    MethodSignature, is_protocol_type, implicit_error_return,
     unwrap_readonly, unwrap_ref_type, shadowed_local_cpp_name,
     ConcreteCoroType, unwrap_send_sync,
     unwrap_qualifiers, error_return_uses_borrow_slot,
@@ -896,11 +896,12 @@ class ProtocolGenerator:
                        or concept_type_cpp(method_sig.return_type))
             # Skip return type check when the C++ return doesn't match the
             # protocol signature: protocol returns (Iterator[T] -- can't
-            # convertible_to a concept), __next__ (C++ returns
-            # std::expected<T, StopIteration>, not T), and Self on __iter__
+            # convertible_to a concept), a method with an implicit error
+            # return (__next__: C++ returns std::expected<T, StopIteration>,
+            # not T), and Self on __iter__
             # (just checks the expression is valid, not the return type).
             skip_return_check = (is_protocol_type(method_sig.return_type)
-                                 or method_sig.name == "__next__"
+                                 or implicit_error_return(method_sig.name) is not None
                                  or (isinstance(method_sig.return_type, SelfType)
                                      and method_sig.name not in DUNDER_TO_BINARY_OP))
 

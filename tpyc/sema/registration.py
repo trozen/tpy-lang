@@ -61,7 +61,8 @@ from ..typesys import (ElementEffect, is_any_int_type, is_numeric_type, unwrap_o
     register_return_exception, is_return_exception,
     attach_type_param_bounds, without_type_param_bounds, is_value_type_bound,
     has_auto_readonly, has_auto_own,
-    qualify_exception_name, ensure_qualified,
+    qualify_exception_name, implicit_error_return, async_error_return_refusal,
+    ensure_qualified,
     OptionalType, UnionType, LiteralType, NoneType,
     C3LinearizationError,
     same_base_type,
@@ -2894,6 +2895,16 @@ class TypeRegistrar:
                                else None)
             native_mutates, element_effect = self._declared_arg_effects(
                 method, method_param_infos)
+            # Methods built by the IR lowering or a macro reach here without
+            # the parser, so the implicit error return is applied here, and
+            # the parser's async refusal repeated for them.
+            declared_error_return = (method.error_return
+                                     or implicit_error_return(method.name))
+            if method.is_async and declared_error_return:
+                raise SemanticError(async_error_return_refusal(
+                    method.name, record.display_name, declared_error_return,
+                    explicit=method.error_return is not None),
+                    method.loc or record.loc)
             func_info = FunctionInfo(
                 name=method.name,
                 body=method,
@@ -2930,9 +2941,10 @@ class TypeRegistrar:
                 _emits_cpp_defaults=emits_cpp_defaults(method),
                 type_params=list(method.type_params),
                 type_param_bounds=method_type_param_bounds,
-                error_return_type=(qualify_exception_name(method.error_return, self.ctx.registry,
+                error_return_type=(qualify_exception_name(declared_error_return,
+                                                          self.ctx.registry,
                                                           self.ctx.module_name)
-                                   if method.error_return else None),
+                                   if declared_error_return else None),
                 kwarg_name=method.kwarg_name,
                 owning_type_qname=owning_type_qname,
                 is_auto_readonly_mutable_clone=method.is_auto_readonly_mutable_clone,
@@ -2967,7 +2979,7 @@ class TypeRegistrar:
             # ReturnException validation is deferred to validate_method_error_returns()
             # because the ReturnException marker on exception records is set by
             # the shape step (`classify_throwable`), which runs after register_record.
-            if method.error_return:
+            if func_info.error_return_type:
                 method.error_return = func_info.error_return_type
             if method.is_property_getter or method.is_property_setter:
                 # Property getter/setter share a name -- store both in the list

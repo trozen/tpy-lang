@@ -17,7 +17,7 @@ from ..typesys import (
     FieldInfo, NominalType, own_default, OptionalType, RecordInfo, TupleType, TypeRegistry, UnionType,
     FunctionInfo, MethodSignature, ProtocolInfo, TypeParamKind, LiteralValue, LiteralTag,
     CallableType,
-    bare_name, unwrap_own,
+    async_error_return_refusal, bare_name, implicit_error_return, unwrap_own,
 )
 from ..module_names import public_module_name
 from ..identity_map import IdentityMap
@@ -3030,21 +3030,24 @@ class Parser:
                 label = "@classmethod" if is_classmethod else "@staticmethod"
                 raise ParseError(f"{label} method '{node.name}' cannot be a generator", node)
 
-        # __next__ methods implicitly get @error_return(StopIteration)
-        if node.name == "__next__" and error_return is None:
-            error_return = "StopIteration"
+        # Registration applies the same rule to every method; it is applied
+        # here too so class macros, which read the node before registration,
+        # see it.
+        error_return_written = error_return is not None
+        if error_return is None:
+            error_return = implicit_error_return(node.name)
 
         is_async = isinstance(node, ast.AsyncFunctionDef)
         if is_async:
-            # Mirror the free async def exclusion rules from _parse_def.
+            # Mirror the free async def exclusion rules from _parse_def
             if is_generator:
                 raise ParseError(
                     f"async generators (async def + yield) are not yet supported "
                     f"on async method '{node.name}' of '{class_name}'", node)
             if error_return is not None:
-                raise ParseError(
-                    f"async def + @error_return is not yet supported on "
-                    f"async method '{node.name}' of '{class_name}'", node)
+                raise ParseError(async_error_return_refusal(
+                    node.name, class_name, error_return,
+                    explicit=error_return_written), node)
             if method_linkage != FunctionLinkage.DEFAULT:
                 display = self._LINKAGE_DISPLAY_NAMES.get(
                     method_linkage, method_linkage.value)
@@ -4231,14 +4234,11 @@ class Parser:
         if exc is None:
             # Bare raise (re-raise) -- validated by sema to be inside except block
             return TpyRaise(loc=loc)
-        # raise Name
-        if isinstance(exc, ast.Name):
-            name = exc.id
-            return TpyRaise(exception_type=name, cause=cause, loc=loc)
         # raise <expr>: a construction `E(args)` as any other operand
         # (`raise obj.make_err()`, `raise errors[i]`)
-        return TpyRaise(raise_expr=self._parse_expr(exc), cause=cause,
-                        loc=loc)
+        operand = (TpyName(name=exc.id, loc=self._loc(exc))
+                   if isinstance(exc, ast.Name) else self._parse_expr(exc))
+        return TpyRaise.of(operand, cause=cause, loc=loc)
 
     def _except_clause_types(self, h: ast.ExceptHandler) -> list[str]:
         """Resolve a non-bare except clause to its list of caught type names.

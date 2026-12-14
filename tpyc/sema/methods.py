@@ -13,7 +13,7 @@ from ..typesys import (
     ElementEffect,
     TpyType, NominalType, OwnType, OptionalType, PendingListType, PendingSetType,
     SuperType, TypeParamRef, FunctionInfo, protocol_param_infos, VOID, is_protocol_type,
-    make_readonly,
+    make_readonly, implicit_error_return,
     PtrType, ReadonlyType, unwrap_readonly,
     PendingGenericInstanceType, IntLiteralType, CallableType, unwrap_ref_type, unwrap_qualifiers, unwrap_send_sync, is_any_int_type,
     unwrap_own, ConcreteCoroType, receiver_lends_handle,
@@ -2446,10 +2446,10 @@ class MethodAnalyzer:
         # empty list means no defaults declared at protocol method level.
         params = protocol_param_infos(raw_params, param_defaults, num_posonly,
                                       keyword_only_start)
-        # __next__ on Iterator protocol has implicit @error_return(StopIteration)
-        error_return_type = None
-        if method_name == "__next__":
-            error_return_type = "builtins.StopIteration"
+        # A protocol method cannot declare @error_return, so only the
+        # implicit one applies; it names the builtin, never a shadowing record.
+        implicit = implicit_error_return(method_name)
+        error_return_type = f"builtins.{implicit}" if implicit else None
         return FunctionInfo(
             name=method_name, params=params, return_type=return_type,
             is_method=True,
