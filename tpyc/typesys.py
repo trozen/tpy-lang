@@ -7746,8 +7746,9 @@ def span_is_readonly(t: 'TpyType') -> bool:
 
 
 def view_is_inherently_const(t: 'TpyType') -> bool:
-    """Distinguish views a method can return from self's storage and still
-    leave its receiver unwritten (`const_inferable`).
+    """Distinguish views a method can return from self's storage without
+    handing out write access to it (a C++ `const` member may return them,
+    `const_inferable`).
 
     A mutable Span[T] / SpanIter[T] hands the caller write access to self.
     StrView, BytesView, Span[readonly[T]], and SpanIter[readonly[T]] are
@@ -11249,8 +11250,8 @@ class FunctionInfo:
     # member), never inferred from the body. An emission fact -- acceptance
     # never reads it. Read through `root` (`emits_const`).
     _emits_const: bool = field(default=False, compare=False)
-    # A call leaves the receiver unwritten: declared readonly, or proven by
-    # the Phase-2 inference (`infer_method_const`). The write record's
+    # A call leaves the receiver unwritten: declared readonly, or its body
+    # writes nothing of self (`infer_method_const`). The write record's
     # answer, which sema's effect readers take; `_emits_const` is the C++
     # spelling. Read through `root` (`receiver_unwritten`).
     _receiver_unwritten: bool = field(default=False, compare=False)
@@ -11272,7 +11273,7 @@ class FunctionInfo:
     # compare/repr=False to keep dataclass equality and reprs unaffected.
     canonical_fi: Optional['FunctionInfo'] = field(default=None, compare=False, repr=False)
     # The receiver write fact skips the mutable clone of an @auto_readonly
-    # pair (`const_inferable`): the const sibling is the readonly half.
+    # pair (`receiver_follows_body`): the const sibling is the readonly half.
     is_auto_readonly_mutable_clone: bool = False
     # The components of the declared result whose access follows the
     # receiver (`auto_readonly_components`; RESULT_ROOT for the whole result):
@@ -11616,13 +11617,6 @@ class FunctionInfo:
     def extern_name(self) -> Optional[str]:
         """Backward compat alias for native_name."""
         return self.native_name
-
-    @property
-    def receiver_kept_unwritten(self) -> bool:
-        """`receiver_unwritten`, unless the method is withheld
-        (`const_withheld`: a `@readonly(False)` opt-out, a `@dynamic`
-        override), so a call still needs a mutable receiver."""
-        return self.receiver_unwritten and not self.root.const_withheld
 
     @property
     def declares_whole_readonly(self) -> bool:

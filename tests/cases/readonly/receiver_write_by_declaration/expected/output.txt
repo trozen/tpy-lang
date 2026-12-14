@@ -1,0 +1,9 @@
+match_withheld: 3 1
+match_dynamic: 3 1
+match_plain: 3 1
+match_readonly_borrow: 3 1
+match_writable_borrow: 3 1
+frame_readonly_borrow: 1 5
+frame_readonly_borrow: pass 0
+frame_readonly_borrow: 1 5
+frame_readonly_borrow: pass 1

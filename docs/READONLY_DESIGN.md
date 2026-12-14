@@ -939,8 +939,12 @@ is `std::optional<std::tuple<const A*, B*>>`, an unmarked
   error. Returned through a select or an alias it still loses the readonly
   (`BUGS.md#narrowed-readonly-member-loses-readonly`).
 - A method returning a writable borrow of its own storage never gets the
-  receiver write fact `receiver_unwritten` (the return grants write access);
-  one returning a pointee can.
+  receiver write fact `receiver_unwritten`: the return marks its receiver
+  written in the body's facts (TODO "A returned writable borrow is a lend,
+  not a write"); one returning a pointee can. The fact otherwise follows the
+  body for every method a declaration does not decide (consuming,
+  `@readonly(False)`, a `@dynamic` override, an `@auto_readonly` mutable
+  clone): constructors, in-place operators and accessors included.
 - A readonly the user did not spell -- an implicitly-readonly dunder
   (`__add__` returning `self` or a parameter), a `@pure` method (a free
   `@pure` function's return stays as written), a frozen record --

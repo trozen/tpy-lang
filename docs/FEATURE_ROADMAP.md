@@ -1583,11 +1583,15 @@ readonly dunder, a `ValueType`'s member). `tpyc/sema/mutation_propagation.py::in
 still runs in Phase 2 (call-graph fixpoint), but it sets the write fact
 `receiver_unwritten` that sema's effect questions read (borrow checks,
 copy-vs-borrow, narrowing); receiver enforcement, protocol conformance and
-overload selection read the declaration (`declared_readonly`). Excluded from
-the write fact: staticmethods, consuming methods (`Own[Self]` receiver),
-`auto_readonly` mutable clones, property accessors, constructors / in-place
-operators (`_NEVER_INFER_CONST`), and methods that return a borrow from self's
-mutable storage.
+overload selection read the declaration (`declared_readonly`). The write
+fact follows the body (2026-12-12, `receiver_follows_body`); excluded by
+declaration are staticmethods, consuming methods (`Own[Self]` receiver),
+`auto_readonly` mutable clones and withheld methods (`@readonly(False)`, a
+`@dynamic` override). A return lending self's storage marks `self` written
+in the body's facts, so such a method is never recorded unwritten. Property
+accessors, constructors / in-place operators (`_NEVER_INFER_CONST`) and a
+return lending self's storage are also excluded from a `ValueType`'s inferred
+C++ `const` members (`const_inferable`).
 
 **Dependencies**: `@readonly` system (done). Effect framework would generalize this.
 

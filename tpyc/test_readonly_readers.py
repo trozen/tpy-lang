@@ -24,8 +24,7 @@ EFFECT = "effect"
 INFERENCE = "inference"
 
 EMITTED = frozenset({"emits_const", "emits_whole_const"})
-WRITE_FACT = frozenset({"receiver_unwritten", "receiver_kept_unwritten",
-                        "whole_unwritten"})
+WRITE_FACT = frozenset({"receiver_unwritten", "whole_unwritten"})
 FACTS = ("declared_readonly", "readonly_causes", "declares_whole_readonly",
          *sorted(EMITTED), *sorted(WRITE_FACT))
 
@@ -54,7 +53,6 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/sema/analyzer.py", "_const_value_type_members"): EMISSION,
     ("tpyc/sema/analyzer.py", "_override_writes_nothing"): EFFECT,
     ("tpyc/sema/call_lends.py", "_sources"): EFFECT,
-    ("tpyc/sema/call_lends.py", "getter_holds_root"): EFFECT,
     ("tpyc/sema/calls.py", "_analyze_print_call"): DECLARATION,
     ("tpyc/sema/calls.py", "_analyze_tpy_copy"): DECLARATION,
     ("tpyc/sema/calls.py", "_analyze_tpy_own_iter"): DECLARATION,
@@ -118,7 +116,6 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/thir/validate.py", "_check_frame_receiver"): EMISSION,
     ("tpyc/typesys.py", "__post_init__"): DECLARATION,
     ("tpyc/typesys.py", "declares_no_writes"): EFFECT,
-    ("tpyc/typesys.py", "receiver_kept_unwritten"): EFFECT,
     ("tpyc/typesys.py", "whole_unwritten"): EFFECT,
     ("tpyc/typesys.py", "declares_whole_readonly"): DECLARATION,
     ("tpyc/typesys.py", "declared_param"): DECLARATION,

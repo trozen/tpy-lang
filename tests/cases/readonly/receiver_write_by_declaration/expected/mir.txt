@@ -1,0 +1,18 @@
+main::__tpy_init: uncovered (module initialization)
+main::match_withheld@51:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::match_dynamic@61:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::match_plain@71:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::match_readonly_borrow@81:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::match_writable_borrow@91:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::walk@101:0: uncovered (unsupported hoisted value)
+main::look_ro@106:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+main::frame_readonly_borrow@110:0: uncovered (unsupported hoisted value)
+main::main@118:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Holder.size@34:4: covered (storage: no_proof_required)
+main::Holder.count@38:4: covered (storage: no_proof_required)
+main::Holder.ping@41:4: covered (storage: no_proof_required)
+main::Holder.ro@44:4: covered (storage: no_proof_required)
+main::Holder.rw@47:4: covered (storage: no_proof_required)
+main::Dog.__init__@15:4: covered (storage: no_proof_required), summary: known
+main::Cat.__init__@22:4: covered (storage: no_proof_required), summary: known
+main::Holder.__init__@30:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)

@@ -1,0 +1,3 @@
+main.py:55: warning: 'h.pet' may be mutated by 'count()' in this arm while pattern bindings borrow its storage; the bindings dangle (undefined behavior). Copy the bound values before the call
+main.py:65: warning: 'h.pet' may be mutated by 'ping()' in this arm while pattern bindings borrow its storage; the bindings dangle (undefined behavior). Copy the bound values before the call
+main.py:95: warning: 'h.pet' may be mutated by 'rw()' in this arm while pattern bindings borrow its storage; the bindings dangle (undefined behavior). Copy the bound values before the call

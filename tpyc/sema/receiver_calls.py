@@ -187,8 +187,9 @@ def implicit_calls(node: TpyExpr | TpyStmt) -> list[ImplicitCall]:
 
 
 def call_mutates_receiver(fi: FunctionInfo, *, handle_climbs: bool = False) -> bool:
-    """Whether calling `fi` may mutate its receiver: its C++ member is not
-    const (`receiver_kept_unwritten`), or it lends a writable handle into the receiver
+    """Whether calling `fi` may mutate its receiver: its receiver write fact
+    does not record it unwritten (`receiver_unwritten`), or it lends a
+    writable handle into the receiver
     (`receiver_lends_handle`) -- nothing tracks the copies of a handle, so
     the call is the write, whatever is done with its result -- unless the one
     name the handle reaches its referent through climbs to the receiver
@@ -200,7 +201,7 @@ def call_mutates_receiver(fi: FunctionInfo, *, handle_climbs: bool = False) -> b
     the binding takes, or roots back to the receiver at the mutation site."""
     if receiver_lends_handle(fi) and not handle_climbs:
         return True
-    return not (fi.receiver_kept_unwritten or fi.is_pure
+    return not (fi.receiver_unwritten or fi.is_pure
                 or fi.is_auto_readonly_mutable_clone)
 
 

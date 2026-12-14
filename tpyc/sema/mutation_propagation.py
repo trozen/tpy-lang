@@ -23,7 +23,7 @@ from ..value_category import param_written
 # (TODO.md "Drop the structural_protocol_slot re-export").
 from .call_writes import structural_protocol_slot  # noqa: F401
 
-# Methods never recorded receiver-unwritten, whatever their body does.
+# Members never emitted C++ `const` by inference, whatever their body does.
 _NEVER_INFER_CONST = frozenset({"__init__", "__del__"}) | CONST_PARAMS_METHODS
 
 
@@ -259,59 +259,54 @@ def _resolve_cycle(cycle_fis: list[FunctionInfo]) -> None:
 
 
 def infer_method_const(all_fis: list[FunctionInfo]) -> None:
-    """Back-propagate the receiver write fact: mark methods proven
-    non-self-mutating.
-
-    A method is eligible when:
-    - It is a method (is_method=True) but not a staticmethod.
-    - It is not already readonly (explicit @readonly or built-in).
-    - It is not in _NEVER_INFER_CONST (constructors, in-place operators).
-    - It is not a consuming method (Own[Self] receiver).
-    - Phase 1 + Phase 2 determined self_mutated=False.
-    - The return value is not self's own storage (`return_lends_self_storage`).
-
-    The last condition: a method returning a mutable reference into self's
-    storage hands the caller write access to self, so its receiver is not
-    unwritten. A reference reached through a `Ptr` or borrowing view self
-    holds is not self's storage, so it does not count.
-
-    Sets the write fact (`receiver_unwritten`), which sema's effect readers
-    take. The C++ spelling (`emits_const`) is never inferred: it follows
-    the declaration.
-    """
+    """Back-propagate the receiver write fact (`receiver_unwritten`): a
+    method whose body writes nothing of its self (`receiver_follows_body`)
+    leaves its receiver unwritten. Sema's effect readers take it; the C++
+    spelling (`emits_const`) is never inferred: it follows the
+    declaration."""
     for fi in all_fis:
-        if not fi.receiver_unwritten and const_inferable(fi) and not fi.self_mutated:
+        if (not fi.receiver_unwritten and receiver_follows_body(fi)
+                and not fi.self_mutated):
             fi.receiver_unwritten = True
 
 
+def receiver_follows_body(fi: FunctionInfo) -> bool:
+    """Whether a call's write of `fi`'s receiver is what its body writes
+    of `self`: every bodied method but one whose declaration says the call
+    may write it whatever the body does -- a consuming method (it moves
+    the receiver), a withheld one (`const_withheld`: `@readonly(False)`, a
+    `@dynamic` override) -- or the mutable clone of an `@auto_readonly`
+    pair, which answers as the pair's declaration does. Read off the root,
+    so a call site's view answers as its root does."""
+    root = fi.root
+    return (root.is_method and not root.is_staticmethod
+            and not (fi.is_consuming or root.is_consuming)
+            and not root.is_auto_readonly_mutable_clone
+            and not root.const_withheld
+            and root.direct_self_mutated is not None)
+
+
 def const_inferable(fi: FunctionInfo) -> bool:
-    """Whether `infer_method_const` records `fi`'s receiver unwritten once
-    Phase 2 finds it does not mutate its self -- every condition but that
-    one."""
-    if not fi.is_method or fi.is_staticmethod:
+    """Whether a `ValueType` member that writes nothing of its self may be
+    emitted as a C++ `const` member (`_const_value_type_members`): its
+    receiver write follows its body (`receiver_follows_body`) and no C++
+    spelling rule keeps the member mutable. An emission question only,
+    never the receiver write fact."""
+    if not receiver_follows_body(fi):
         return False
-    if fi.is_consuming:
-        return False
-    if fi.is_auto_readonly_mutable_clone:
-        # The const sibling is the pair's readonly half; the mutable clone
-        # is the half a call picks for a mutable receiver.
-        return False
-    # An accessor's receiver keeps its declared const-ness: an inferred enum
-    # getter returning a module list would const-project the list
+    # An accessor keeps its declared const-ness: an inferred enum getter
+    # returning a module list would const-project the list
     # (BUGS.md#enum-property-getter-non-const).
     if fi.is_property_getter or fi.is_property_setter:
         return False
     if fi.name in _NEVER_INFER_CONST:
         return False
-    if fi.direct_self_mutated is None:
-        # Phase 1 facts not collected (should not happen for local methods)
-        return False
     if fi.root.return_lends_self_storage:
-        # Return value is self's storage -- the caller can write self
-        # through it. Inherently-const views carry no mutable alias.
-        # A by-value result holding an open `T` (bare or as `T | None`) is
-        # marked lending only because its instantiation may be a view;
-        # returned by value, it hands out no reference into self.
+        # A const member cannot hand out a mutable reference into self.
+        # Inherently-const views carry none; a by-value result holding an
+        # open `T` (bare or as `T | None`) is marked lending only because
+        # its instantiation may be a view -- returned by value, it hands
+        # out no reference into self.
         ret = unwrap_readonly(fi.return_type)
         return (view_is_inherently_const(fi.return_type)
                 or (ret.is_value_type()
@@ -493,16 +488,15 @@ def _protocol_only_write(edge: MutationCallEdge, slot: int) -> bool:
 
 def receiver_must_be_mutable(callee: FunctionInfo) -> bool:
     """Whether a call needs a mutable receiver: the callee writes its self,
-    or it is never recorded receiver-unwritten for another reason (a
-    declared mutable return into self, a consuming or never-const method, a
-    withheld const). A receiver edge reads this, not `self_mutated` alone."""
+    or its receiver write fact does not follow its body
+    (`receiver_follows_body`) and it is not declared unwritten. A receiver
+    edge reads this, not `self_mutated` alone."""
     if callee.is_staticmethod:
         # A static or class method (`is_staticmethod` covers both) has no
         # receiver for the call to need.
         return False
-    return callee.self_mutated or not (
-        callee.receiver_kept_unwritten
-        or (const_inferable(callee) and not callee.root.const_withheld))
+    return callee.root.self_mutated or not (
+        callee.receiver_unwritten or receiver_follows_body(callee))
 
 
 def call_param_written(records: 'Mapping[object, CallArgWrites]',

@@ -694,9 +694,14 @@ C++ `const` on a parameter or receiver follows the declaration only
 `codegen_cpp/param_const.py`; `emits_const`); the body never decides it.
 What the body decides is the write fact sema's effect questions read: the
 finalized `mutated_params`, and for a method the receiver fact
-`receiver_unwritten` (`mutation_propagation.infer_method_const`), which keeps
-its inherently-const-view exception for a method whose return lends
-`self`'s storage. A readonly return marks no write on the root it borrows
+`receiver_unwritten` (`mutation_propagation.infer_method_const`), which
+follows the body's final `self_mutated` for every method its declaration does
+not decide (`receiver_follows_body`: not a consuming, withheld or
+`@auto_readonly` mutable-clone method), read off the root so a call site's
+view answers as its root. The C++ const gates (constructors, in-place
+operators, accessors, a return lending `self`'s storage) are
+`const_inferable`'s alone, the question a `ValueType`'s inferred const
+members ask. A readonly return marks no write on the root it borrows
 (`SemanticContext.escape_marks`), and a parameter the body writes stays
 written even when it is also returned. A method whose mutable return borrows
 a parameter keeps that parameter in the mutated set. A DECLARED borrow (`result=` "borrow" / "element") is a mutable use

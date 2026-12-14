@@ -178,11 +178,13 @@ def _member_hop(registry: 'TypeRegistry', owner_type: 'TpyType | None',
 
 def getter_holds_root(fi: FunctionInfo) -> bool:
     """Whether a write through what getter `fi` returns writes its
-    receiver: not for a `@readonly` / `@pure` getter, nor for a declared
-    return that is fresh (`Own[...]`, a value with nothing borrowed in it),
-    a handle or readonly; every other return -- a reference, a borrow-form
-    tuple into the receiver -- lends the receiver writable."""
-    if fi.is_pure or fi.receiver_unwritten:
+    receiver: not for a getter declared `@readonly` / `@pure`
+    (`declares_readonly_receiver`; what its body writes is not a lend
+    question), nor for a declared return that is fresh (`Own[...]`, a value
+    with nothing borrowed in it), a handle or readonly; every other return
+    -- a reference, a borrow-form tuple into the receiver -- lends the
+    receiver writable."""
+    if fi.declares_readonly_receiver:
         return False
     rt = fi.return_type
     if rt is None:

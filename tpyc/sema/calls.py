@@ -1233,7 +1233,7 @@ class CallAnalyzer:
         self.pending_copy_receiver_calls.clear()
         for fi, lost, site in pending:
             root = fi.root
-            if fi.receiver_kept_unwritten:
+            if fi.receiver_unwritten:
                 continue
             if root.direct_self_mutated is not None and not root.self_mutated:
                 continue

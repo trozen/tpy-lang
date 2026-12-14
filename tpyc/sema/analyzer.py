@@ -276,7 +276,7 @@ def _override_writes_nothing(record_info: RecordInfo,
     """Whether a call of the override `func` leaves its receiver unwritten
     (the write fact), so declaring it readonly would fill a @readonly slot."""
     fi = body_method_info(record_info, func)
-    return fi is not None and fi.receiver_kept_unwritten
+    return fi is not None and fi.receiver_unwritten
 
 
 def _readonly_remedy(causes: frozenset[ReadonlyCause],
@@ -1775,8 +1775,8 @@ class SemanticAnalyzer:
         protocol conformance and acceptance read the declaration as
         before. Members whose receiver keeps its declared access stay as
         they are (`const_inferable`: a constructor, an accessor, the
-        mutable clone of an `@auto_readonly` pair, ...), as does a
-        withheld one (`const_withheld`). `is_value_type` is known only
+        mutable clone of an `@auto_readonly` pair, a withheld one
+        (`const_withheld`), ...). `is_value_type` is known only
         once the record is registered, after its methods."""
         for record in module.all_records():
             record_info = self.ctx.registry.get_record(record.name)
@@ -1784,8 +1784,7 @@ class SemanticAnalyzer:
                 continue
             for method in record.methods:
                 fi = body_method_info(record_info, method)
-                if (fi is None or not const_inferable(fi)
-                        or fi.root.const_withheld):
+                if fi is None or not const_inferable(fi):
                     continue
                 fi.root.emits_const = True
                 method.emits_const = True
@@ -3832,8 +3831,7 @@ class SemanticAnalyzer:
                     # Generator and async methods: union the frame's param
                     # captures, mirroring the free-function finalize. The
                     # frame's self reference is not represented as -1 yet, a
-                    # lifetime gap only: the receiver write fact reads
-                    # return_lends_self_storage; see BUGS.md.
+                    # lifetime gap only; see BUGS.md.
                     if method.is_generator or method.is_async:
                         returned = returned | TypeRegistrar.generator_borrow_param_indices(
                             [p.type for p in method_fi.params])

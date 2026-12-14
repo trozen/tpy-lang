@@ -2950,9 +2950,6 @@ class TypeRegistrar:
             if method.is_generator:
                 # The frame also stores the receiver by reference, but -1 is
                 # not stamped yet; the receiver borrow is tracked in BUGS.md.
-                # (The receiver write fact reads `return_lends_self_storage`,
-                # so a -1 here would keep the receiver from being recorded
-                # unwritten.)
                 self._stamp_iterator_retention(method, func_info)
             elif contract is not None and contract.declares_borrow:
                 # What the stub declares replaces the signature inference.
