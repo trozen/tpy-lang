@@ -193,8 +193,9 @@ Two clients use it:
   then carries one `tpy| WARNING: forked compiles stopped` line. Refused
   cases are counted in a `tpy| forked compiles: N case(s) compiled
   in-process` line.
-- The nightly runs every row with `--no-fork-compile`, so the path users
-  run (`Compiler.compile()` in one process) is what it tests.
+- The nightly's `cpy-3.12` row runs with `--no-fork-compile`, so the path
+  users run (`Compiler.compile()` in one process) is tested every night;
+  the other rows fork.
 - Everything else (direct `compile_with_diagnostics` callers,
   subprocess-based tests) compiles in-process.
 - Debug a compile with `--no-fork-compile`: a forked child's stdin is

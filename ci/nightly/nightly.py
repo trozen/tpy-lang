@@ -146,15 +146,19 @@ def container_script(cfg: dict, smoke: bool) -> str:
     return "\n".join(setup + [f"uv run pytest {shlex.join(pytest_args)}"])
 
 
-# Every row compiles each case in-process, the way users compile: the
-# forked compiles that make local runs fast are a test-harness path.
+# A row with "in_process" compiles each case the way users compile; the
+# others fork compiles from a server that has the stdlib analyzed, which
+# makes the front end several times faster.  One in-process row covers the
+# user path: it does not depend on the C++ toolchain.
 PLAIN_COMPILE_ARGS = ["--no-fork-compile"]
 
 
 def suite_pytest_args(cfg: dict, smoke: bool, junit: str) -> list[str]:
     """A pytest row's arguments -- shared by the docker backend and the GitHub
     Actions matrix (ci/nightly/gha.py), so both run the same phases."""
-    pytest_args = [f"--junitxml={junit}", *PLAIN_COMPILE_ARGS]
+    pytest_args = [f"--junitxml={junit}"]
+    if cfg.get("in_process"):
+        pytest_args += PLAIN_COMPILE_ARGS
     # --no-exec rows need no C++ toolchain, so `cxx` is optional for them.
     if cfg.get("cxx"):
         pytest_args.insert(0, f"--cxx={cfg['cxx']}")
@@ -260,7 +264,9 @@ def _run_docker(cfg: dict, src_dir: Path, out_dir: Path, smoke: bool,
 def native_pytest_args(smoke: bool, junit: str, cxx: str | None = None) -> list[str]:
     """A native-host row's arguments: the full comp+exec+cpy run, the
     toolchain auto-detected unless the host needs `cxx` pinned."""
-    pytest_args = ["--force-exec", f"--junitxml={junit}", *PLAIN_COMPILE_ARGS]
+    # Forked compiles exist only on Linux, so a native (macOS) run is
+    # in-process either way.
+    pytest_args = ["--force-exec", f"--junitxml={junit}"]
     if cxx:
         pytest_args.insert(0, f"--cxx={cxx}")
     if smoke:

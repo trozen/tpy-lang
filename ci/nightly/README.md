@@ -167,9 +167,12 @@ unchanged cases is exactly what a breakage-catching nightly must not do, and
 a marker's key may not capture every environmental input (a libstdc++ point
 update, a system-lib bump on the system-deps config). The CPython-version
 rows instead pass `--no-exec` (comp + cpy, no C++ build), so the exec cache
-never applies to them. Every row also passes `--no-fork-compile`: the
-forked compiles that speed up local runs (`tests/README.md` "Forked
-compiles") are a harness path, and the nightly tests the one users run.
+never applies to them. The rows compile through the forked compiles that
+speed up local runs (`tests/README.md` "Forked compiles"), which cuts the
+front end to about a third; the one row marked `"in_process": true`
+(`cpy-3.12`) passes `--no-fork-compile`, so the path users run is tested
+every night. It is a CPython row because that path does not depend on the
+C++ toolchain, and a row without C++ builds stays far from the job cap.
 
 ## One-time box setup
 
