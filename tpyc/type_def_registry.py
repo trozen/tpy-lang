@@ -1922,12 +1922,16 @@ def _populate_factories() -> None:
     # source of factory truth. is_value_type mirrors PtrType.is_value_type()
     # for the conformance check that iterates over canonical instances.
     #
-    # `_ptr_factory` is effectively runtime-dead in normal parse flow:
-    # the type_resolver's `tpy:Ptr` structural-wrapper branch (canonical
-    # walker-tagged name) fires before generic-factory resolution, so
-    # the factory is reached only via `find_factory_by_simple_name`
-    # existence checks (parser subscript-as-value, sema "requires: from
-    # tpy import Ptr" hint) and the FACTORY_SNAPSHOT conformance tests.
+    # The type_resolver's `tpy:Ptr` structural-wrapper branch (canonical
+    # walker-tagged name) fires before generic-factory resolution for a
+    # `Ptr` imported from `tpy`; an annotation spelling a re-export of it
+    # (`from side import Ptr`, where `side` imports it from `tpy`) misses
+    # that branch and resolves through `_ptr_factory` in
+    # `_resolve_generic_type_from_ref`. The factory is also reached via
+    # `find_factory_by_simple_name` existence checks (parser
+    # subscript-as-value, sema "requires: from tpy import Ptr" hint), an
+    # arg-less `Ptr()` at an annotated slot (sema's `factory_of_binding`
+    # of the name's binding) and the FACTORY_SNAPSHOT conformance tests.
     # The ReadonlyType normalization above matches the resolver's own
     # Ptr handling so both paths stay semantically interchangeable if
     # the structural branch ever goes away.

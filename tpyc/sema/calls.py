@@ -1690,18 +1690,6 @@ class CallAnalyzer:
                     if subst else ctor)
         return resolved, subst
 
-    def _callee_binding(self, expr: TpyCall) -> 'NameBinding | None':
-        """What a call's callee name binds: the active read of it in the
-        scope being analyzed (`resolve_name`, which diagnoses a local of
-        the function no binding reaches), or, for a filled parameter
-        default's constructor, where the default is written
-        (`DefaultReferent.ctor`) -- the one by-name dispatch of
-        `analyze_call` serves both."""
-        ref = expr.func.default_referent
-        if ref is not None:
-            return ref.ctor
-        return self.ctx.resolve_name(expr.func_name, expr)
-
     def _callee_type_alias(self, name: str, binding: 'NameBinding | None'
                            ) -> 'TypeAliasInfo | None':
         """The type alias a callee spelled `name` names, from `binding`,
@@ -1970,7 +1958,7 @@ class CallAnalyzer:
 
         # Before ANY outward resolution: a name local to the function names
         # nothing outer, whatever the registry knows by that name.
-        callee = self._callee_binding(expr)
+        callee = self.ctx.callee_binding(expr)
         self.ctx.record_builtin_callee(expr, self.ctx.builtin_target(callee))
 
         # A type alias is not callable (CPython: `TypeAliasType` objects are

@@ -1,0 +1,16 @@
+local_class: 3
+module: 5
+imported: 11 12 13 14 15
+comprehension: [1]
+genexpr_type_param: 1
+macro: 3
+user_list local: [42, 1]
+user_list return: [42, 2]
+user_list arg: 2
+user_list field: [42, 3]
+user_list gen: [2, 42]
+user_list nested: 3
+user_list async: [42, 8, 9]
+unshadowed: [9]
+unshadowed alias: built
+loop: 13

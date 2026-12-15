@@ -6206,12 +6206,55 @@ class SemanticContext:
         `del`)."""
         return self._resolve(name, node, verb)[0]
 
+    def callee_binding(self, expr: 'TpyCall', query: bool = False
+                       ) -> 'NameBinding | None':
+        """What a call's callee name binds: for a filled parameter
+        default's constructor, where the default is written
+        (`DefaultReferent.ctor`), else the name here -- the read
+        (`resolve_name`, which diagnoses a local of the function no binding
+        reaches) or, with `query`, the side-effect-free `bound_name`."""
+        assert isinstance(expr.func, TpyName)
+        ref = expr.func.default_referent
+        if ref is not None:
+            return ref.ctor
+        if query:
+            return self.bound_name(expr.func_name)
+        return self.resolve_name(expr.func_name, expr)
+
+    def bound_name(self, name: str) -> 'NameBinding | None':
+        """The namespace binding a read of `name` here reaches, without the
+        read's diagnostics, loop-variable promotion or constant-read check.
+        None when nothing binds it and for any `Blocked` name, a promoted
+        loop local included."""
+        found, _ = self._lookup_binding(name)
+        return found if isinstance(found, NameBinding) else None
+
+    def binds_below_module(self, name: str) -> bool:
+        """Whether what a read of `name` here reaches is bound nearer than
+        the module: a local or parameter of this function or of one it is
+        nested in, a comprehension or generator target -- a local no
+        binding reaches included."""
+        found, owner = self._lookup_binding(name)
+        return isinstance(found, Blocked) or (
+            found is not None and self._level_of(owner) != "module")
+
+    def _lookup_binding(self, name: str
+                        ) -> 'tuple[NameBinding | Blocked | None, Namespace | None]':
+        """The lookup `_resolve` reads `name` by: the innermost namespace
+        binding and the level holding it, else, outside every namespace, a
+        local of the function no binding reaches (`Blocked`)."""
+        ns = self.func.current_ns
+        if ns is not None:
+            return ns.lookup_owned(name)
+        scope = self.func.current_scope
+        looked = scope.lookup(name) if scope is not None else None
+        return (looked if isinstance(looked, Blocked) else None), None
+
     def _resolve(self, name: str, node: 'TpyExpr | TpyStmt | None',
                  verb: str) -> 'tuple[NameBinding | None, Namespace | None]':
         """`resolve_name`, with the namespace level holding the binding."""
         fs = self.func
-        ns = fs.current_ns
-        found, owner = ns.lookup_owned(name) if ns is not None else (None, None)
+        found, owner = self._lookup_binding(name)
         read = self.name_read(name)
         if read.comp is not None or read.int_type_param:
             return (found if isinstance(found, NameBinding) else None), owner
@@ -6223,11 +6266,6 @@ class SemanticContext:
             raise self.error(
                 f"Recursive nested functions are not supported. "
                 f"'{name}' cannot call itself", node)
-        if found is None and ns is None:
-            scope = fs.current_scope
-            looked = scope.lookup(name) if scope is not None else None
-            if isinstance(looked, Blocked):
-                found = looked
         if isinstance(found, Blocked):
             scope = fs.current_scope
             if scope is None or scope.bound_type(name) is None:
@@ -7009,22 +7047,35 @@ class SemanticContext:
             (root.type_params or ()) if isinstance(root, TpyFunction) else (),
             info.qualified_name() if info is not None else None)
 
-    def in_generic_scope(self) -> bool:
-        """Whether the body under analysis may name a type parameter: its
-        own function's, an enclosing function's (a nested def), or its
-        class's."""
-        if self.record_ctx.type_params:
-            return True
+    def type_params_in_scope(self) -> frozenset[str]:
+        """The type parameters the body under analysis may name: its own
+        function's, every enclosing function's, and its class's."""
+        root = self.func.body_root
+        rooted = root.type_params if isinstance(root, TpyFunction) else None
+        return self._chain_type_params() | frozenset(rooted or ())
+
+    def _chain_type_params(self) -> frozenset[str]:
+        """`type_params_in_scope` but for the function a generator
+        expression's enclosing nested def is written in (`body_root`),
+        which its scope chain does not reach."""
+        names = set(self.record_ctx.type_params or ())
         func = self.func.current_function
         if isinstance(func, TpyFunction) and func.type_params:
-            return True
+            names.update(func.type_params)
         scope = self.func.current_scope
         while scope is not None:
             outer = scope.outer_function if scope.function_root else None
             if isinstance(outer, TpyFunction) and outer.type_params:
-                return True
+                names.update(outer.type_params)
             scope = scope.parent
-        return False
+        return frozenset(names)
+
+    def in_generic_scope(self) -> bool:
+        """Whether the body under analysis may name a type parameter as a
+        type argument. A generator expression in a nested def may not: its
+        frame is not emitted generic over them
+        (BUGS.md#genexpr-in-nested-def-type-param-refused)."""
+        return bool(self._chain_type_params())
 
     def in_function_body(self) -> bool:
         """Whether the code being analyzed is a `def`'s body, not the

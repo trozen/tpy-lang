@@ -326,9 +326,10 @@ def generic_constructor_factory(ctx: 'SemanticContext',
                                 expr: TpyExpr) -> 'TypeDef | None':
     """The generic type factory an argument-less constructor call such as
     `list()`, `dict()` or `set()` names, whose type arguments only its
-    context can give; None for any other expression. A filled parameter
-    default's callee is looked up by the binding it has where the default
-    is written (`DefaultReferent.ctor`), as `analyze_call` dispatches it."""
+    context can give; None for any other expression. The factory is the
+    one the callee name's binding builds through (`callee_binding`), as
+    `analyze_call` dispatches the call -- never a builtin of the same
+    spelling, except for a type parameter's name (below)."""
     # The empty container's own analysis spells its record as the call's
     # type; met again at a slot, it is still the factory.
     if not (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
@@ -336,11 +337,16 @@ def generic_constructor_factory(ctx: 'SemanticContext',
             and (expr.call_type is None
                  or isinstance(expr.call_type, PENDING_CONTAINER_TYPES))):
         return None
-    ref = expr.func.default_referent
-    if ref is not None and ref.ctor is not None:
-        td = ctx.factory_of_binding(ref.ctor)
-    else:
+    if (expr.func.default_referent is None
+            and expr.func_name in ctx.type_params_in_scope()
+            and not ctx.binds_below_module(expr.func_name)):
+        # Stopgap: a type parameter is not a binding, so where its name
+        # reaches no binding nearer than the module this site looks the
+        # name up by spelling (BUGS.md#type-param-not-a-binding).
         td = find_factory_by_simple_name(expr.func_name)
+    else:
+        binding = ctx.callee_binding(expr, query=True)
+        td = ctx.factory_of_binding(binding) if binding is not None else None
     return td if td is not None and td.param_kinds else None
 
 
