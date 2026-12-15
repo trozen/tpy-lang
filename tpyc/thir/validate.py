@@ -721,7 +721,7 @@ def _check_own_cpp_name(owner: str, node: THIRNode) -> None:
                 _fail(owner, node, "a handler capture without its own C++ "
                                    "name, or a C++ name without a capture")
     # A node spelling its binding off the record it carries
-    # (`emit._binding_cpp`) takes the record's C++ name only from a record
+    # (`nodes.binding_cpp_name`) takes the record's C++ name only from a record
     # of its own name: another name's record would leave the Python name.
     if isinstance(node, (THIRVarDecl, THIRPtrLocalDecl, THIRPtrLocalRebind,
                          THIRErrorReturnBind, THIRFrameSlotWrite)):
@@ -845,11 +845,7 @@ def _check_node(owner: str, node: THIRNode) -> None:
     if isinstance(node, (THIRVarDecl, THIRPtrLocalDecl, THIRPtrLocalRebind, THIRAssign)):
         if isinstance(node, THIRAssign) and node.optional_record_assignment is not None:
             fact = node.optional_record_assignment
-            # A move is transparent: it keeps its source's form.
-            valid_form = builds_assigned_record(node.value) and (
-                node.value.form is node.value.value.form
-                if isinstance(node.value, THIRMove)
-                else node.value.form is Form.STORAGE)
+            valid_form = builds_assigned_record(node.value)
             if (not isinstance(fact, THIRBorrowedRecord) or fact.readonly is not False
                     or not isinstance(node.target, THIRName)
                     or node.target.result_type != fact.type

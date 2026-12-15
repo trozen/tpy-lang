@@ -1885,6 +1885,13 @@ def _rebind_writes(node: object) -> Iterator[tuple[
     elif isinstance(node, THIRTupleUnpack) and node.tuple_target is not None:
         for t in node.elem_targets:
             yield node.tuple_binding, t.index, t
+    elif isinstance(node, THIRTupleUnpack):
+        # A per-target unpack's own writes: an owned element handed to a
+        # reference local declared ahead fills that local's storage, one
+        # slot per target even when two targets name one local.
+        for i, w in enumerate(node.writes):
+            if isinstance(w, THIRAssign):
+                yield w.binding, i, w
 
 
 @dataclass

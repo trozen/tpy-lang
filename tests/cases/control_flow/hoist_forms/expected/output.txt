@@ -1,0 +1,150 @@
+== c True
+atomic arms 5
+atomic loop 12
+atomic generic 33
+atomic bare loop 1
+atomic bare arms 7
+tuple loop 102 4
+tuple call 102 20
+tuple for else 109 9
+tuple while 102 2
+mutex arms [1, 3]
+mutex loop [12, 7]
+rwlock loop [21, 5]
+condvar notified
+unpack arms 101 2
+unpack loop 52 20
+unpack rebind 8 0
+unpack repeat 7 0
+unpack list [9, 3] [1]
+unpack dict {1: 3, 2: 3} {1: 2}
+unpack set True True True False
+walrus loop 42
+with open closed
+with open loop closed
+with open method closed
+with open try finally
+with open try closed
+with open gen 1
+lambda arms 2
+lambda loop 8
+lambda match 2
+lambda try 21
+lambda while 6
+lambda late 6
+lambda late k 100
+named function arms 3
+method 1
+ctor 41
+closure 11
+with body 4 104
+lend exit 104
+try finally done
+try finally 7
+match arm 9 9
+error_return 11
+gen 1
+gen 20
+gen 21
+gen 32
+exit 40
+gen 41
+gen head scope 8
+gen head rebind 8
+gen head rebind 3
+async with 4
+aexit 3
+async with after 4
+head aexit 3
+async head scope 4
+walrus 1
+walrus rebound 15 23
+holders 16 17 19
+annotated 2
+frame 4
+error_return 6
+generic 8
+cursor 4
+cursor 5
+cursor wrap 7
+shadow hoist 30
+shadow error_return 32
+shadow alias True
+shadow walrus 37
+shadow field 38
+async array 34 35
+== c False
+atomic arms 5
+atomic loop 12
+atomic generic 34
+atomic bare loop 1
+atomic bare arms 8
+tuple loop 102 4
+tuple call 102 20
+tuple for else 109 9
+tuple while 102 2
+mutex arms [2, 3]
+mutex loop [12, 7]
+rwlock loop [21, 5]
+condvar notified
+unpack arms 105 6
+unpack loop 52 20
+unpack rebind 8 0
+unpack repeat 7 0
+unpack list [9, 3] [1]
+unpack dict {1: 3, 2: 3} {1: 2}
+unpack set True True True False
+walrus loop 42
+with open closed
+with open loop closed
+with open method closed
+with open try finally
+with open try closed
+with open gen 1
+lambda arms 6
+lambda loop 8
+lambda match 4
+lambda try 11
+lambda while 6
+lambda late 5
+lambda late k 100
+named function arms 6
+method 2
+ctor 42
+closure 12
+with body 5 104
+lend exit 104
+try finally done
+try finally 8
+match arm 10 10
+error_return 12
+gen 2
+gen 20
+gen 21
+gen 32
+exit 40
+gen 41
+gen head scope 8
+gen head rebind 8
+gen head rebind 3
+async with 5
+aexit 4
+async with after 5
+head aexit 3
+async head scope 4
+holders 20 3 22
+annotated 3
+frame 5
+error_return 7
+generic 9
+cursor 4
+cursor 5
+cursor wrap 7
+shadow hoist 31
+shadow error_return bad
+shadow alias False
+shadow field 39
+async array 34 35
+alias unpack 0 True
+alias unpack 1 True
+global 100

@@ -6,9 +6,10 @@
  * `Atomic` field would otherwise be non-movable -- forcing a custom relocating
  * move (and its drop flag) onto the wrapper. Instead we add the move ctor once
  * here, by inheritance, so `Atomic` stays member-wise movable and exactly
- * `std::atomic`-sized. The move relocates via a relaxed load + reconstruct,
- * race-free because a TPy move implies exclusive ownership of the source; copy
- * stays deleted (forking a shared counter is a bug).
+ * `std::atomic`-sized. The move relocates via a relaxed load + reconstruct
+ * (the move-assignment via a relaxed load + store), race-free because a TPy
+ * move implies exclusive ownership of the source; copy stays deleted (forking
+ * a shared counter is a bug).
  *
  * Everything else is `std::atomic`'s own: load/store/exchange/fetch_* are
  * inherited, and compare-exchange goes through the tuple helpers below (which
@@ -42,6 +43,13 @@ struct MovableAtomic : std::atomic<T> {
         // that keeps `Atomic` drop-flag-free (fires on any moved instantiation).
         static_assert(sizeof(MovableAtomic) == sizeof(std::atomic<T>),
                       "MovableAtomic must add no storage over std::atomic<T>");
+    }
+    // Same exclusivity argument as the move ctor, for both sides: a TPy
+    // rebind of an owned Atomic (`x = Atomic(1)` into a hoisted slot) holds
+    // the target and the source exclusively.
+    MovableAtomic& operator=(MovableAtomic&& other) noexcept {
+        this->store(other.load(std::memory_order_relaxed), std::memory_order_relaxed);
+        return *this;
     }
     MovableAtomic(const MovableAtomic&) = delete;
     MovableAtomic& operator=(const MovableAtomic&) = delete;

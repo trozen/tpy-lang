@@ -9352,11 +9352,13 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             _witness("expr.walrus_btuple_slot")
             wrec = lc.binding(e.target)
             lent = slot_payload_lent(cvt, lc)
+            cpp_type = cvt.to_cpp_return()
             node = THIRWalrus(
                 result_type=cvt, name=e.target,
                 cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value,
-                cpp_type=cvt.to_cpp_return(),
+                cpp_type=cpp_type,
+                placeholder=emit_prims.placeholder_init(cvt, cpp_type),
                 slot_cpp=lc.render_type(cvt), lent=lent,
                 tail="name", loc=loc, binding=wrec)
             lc.storage_slots.stamp(node, e)

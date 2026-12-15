@@ -4742,17 +4742,22 @@ class StatementAnalyzer:
                     note_with_target_rebound(self.ctx, item.target, stmt)
                 self.ctx.func.with_target_names.add(item.target)
                 item.enter_type = resolved
-                if (item.target_read_after and not stmt.is_async
-                        and item.enter_call is not None):
+                if item.target_read_after and not stmt.is_async:
                     # What the target borrows -- the manager's storage, or
                     # what the manager borrows from -- outlives the
                     # statement (`enclose_head_roots`, once callee facts
-                    # are final).
+                    # are final). A native manager's enter runs no TPy code,
+                    # so the item carries no `enter_call` (which would
+                    # invalidate narrowing); its borrow is asked of the
+                    # same call, built for that question only.
+                    enter_read = item.enter_call or TpyMethodCall(
+                        obj=item.context_expr, method=enter_method, args=[],
+                        resolved_function_info=enter_info, loc=item.loc)
                     f = self.ctx.func
                     self.ctx.deferred_head_enclosures.append((
                         ParkedFunctionState(f.current_function, f,
                                             f.current_scope, f.current_ns),
-                        item.enter_call, resolved))
+                        enter_read, resolved))
                 self.ctx.func.current_scope.define(item.target, resolved)
                 pushed.append((item.target, self.ctx.func.current_scope,
                                register_binder(

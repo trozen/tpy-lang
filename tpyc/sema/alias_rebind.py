@@ -457,18 +457,47 @@ def _name_bindings(body: list[TpyStmt]
     return out
 
 
+def _loop_bound_names(body: list[TpyStmt]) -> frozenset[str]:
+    """The names a declaration inside a loop body binds, so each pass runs
+    it again (a nested def is a body of its own). Not the prescan's
+    `LoopBindings.body`: that counts the once-run `else` clause too."""
+    out: set[str] = set()
+
+    def walk(stmts: list[TpyStmt], in_loop: bool) -> None:
+        for s in stmts:
+            if isinstance(s, TpyNestedDef):
+                continue
+            if in_loop and isinstance(s, TpyVarDecl):
+                out.add(s.name)
+            if isinstance(s, (TpyForEach, TpyWhile)):
+                walk(s.body, True)
+                walk(s.orelse, in_loop)
+                continue
+            for sub in s.sub_bodies():
+                walk(sub, in_loop)
+
+    walk(body, False)
+    return frozenset(out)
+
+
 def rebinds_owning_tuple(ctx: 'SemanticContext', func: 'TpyFunction | None',
                          name: str, reassigned: 'Iterable[str]', *,
-                         excluded: 'Iterable[str]' = ()) -> bool:
+                         excluded: 'Iterable[str]' = (),
+                         predeclared: 'Iterable[str]' = ()) -> bool:
     """A tuple local of a plain function body that the body rebinds and
     that holds a reference element of its own at some binding (its
     `tuple_elem_owned`): a pointer tuple that owns, each owned element the
-    scalar reference local at its site. Not a parameter or a `nonlocal`
-    (`excluded`), or a name some other statement kind binds. It reads the
-    syntax and the bindings' ownership stamps only, so asked during the
-    body walk it sees the bindings stamped so far: a yes then is final, a
-    no may still turn into one."""
-    if func is None or name not in reassigned or name in excluded:
+    scalar reference local at its site. A name a loop body binds and the
+    body declares in front of a compound statement (`predeclared`: from
+    `branch_decl_sites`, complete only once the body is analyzed) counts
+    as rebound -- its one binding runs once per pass into that one
+    declaration. Not a
+    parameter or a `nonlocal` (`excluded`), or a name some other statement
+    kind binds. It reads the syntax and the bindings' ownership stamps
+    only, so asked during the body walk it sees the bindings stamped so
+    far: a yes then is final, a no may still turn into one."""
+    if (func is None or name in excluded
+            or (name not in reassigned and name not in predeclared)):
         return False
     bindings = tuple_name_bindings(ctx, func, name)
     return bool(bindings) and any(_owns_pointer_element(ctx, b)
@@ -845,13 +874,15 @@ class PointerTupleOwner(NamedTuple):
 
 
 def _owners(ctx: 'SemanticContext', func: TpyFunction,
-            reassigned: 'Iterable[str]', excluded: 'Iterable[str]'
+            reassigned: 'Iterable[str]', excluded: 'Iterable[str]',
+            predeclared: 'Iterable[str]' = ()
             ) -> 'dict[str, PointerTupleOwner]':
     tuple_name_bindings(ctx, func, "")
     return {n: PointerTupleOwner(n, func.name)
             for n, b in ctx.tuple_bindings_by_func[func].items()
             if b and rebinds_owning_tuple(ctx, func, n, reassigned,
-                                          excluded=excluded)}
+                                          excluded=excluded,
+                                          predeclared=predeclared)}
 
 
 def pointer_tuple_names(ctx: 'SemanticContext', func: 'TpyFunction | None',
@@ -922,7 +953,12 @@ def finalize_pointer_tuples(ctx: 'SemanticContext',
         return
     f = ctx.func
     excluded = frozenset(f.current_param_names | f.current_nonlocal_names)
-    owners = _owners(ctx, func, f.current_reassigned_vars, excluded)
+    # A resumable body keeps such a tuple in its frame slot instead.
+    predeclared = (frozenset() if func.is_generator or func.is_async
+                   else frozenset(f.branch_decl_sites)
+                   & _loop_bound_names(func.body))
+    owners = _owners(ctx, func, f.current_reassigned_vars, excluded,
+                     predeclared)
     ctx.pointer_tuple_seeds[func] = (owners, excluded)
     ctx.function_states[func] = f
     if nested:

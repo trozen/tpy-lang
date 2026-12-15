@@ -2173,6 +2173,10 @@ THIR_FACES: frozenset[str] = frozenset({
     # A reused plain scalar/str target (lowering): `a = std::get<i>(...);`
     # -- the declared-name assign, no decl.
     "stmt.tuple_unpack.assign_target",
+    # An owned element handed to a reference local declared ahead
+    # (`_owned_unpack_write`): the owning optional or the pointer's own
+    # storage takes the object.
+    "stmt.tuple_unpack.owned_target_write",
     # An Own[F1-record] element landing in a module-level POINTER-SLOT global:
     # `static T __global_slot_N = std::move(std::get<i>(__tup_N));` +
     # `g = &__global_slot_N;` (the pointer-local reassign tail).

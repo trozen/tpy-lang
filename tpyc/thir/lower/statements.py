@@ -7116,6 +7116,9 @@ def _scope_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
             note_detail("tuple_unpack.target_const")
             raise ThirUnsupported("stmt.tuple_unpack", loc=loc)
         return _unpack_reseat(name, rec, read, slot, lc, declared, loc)
+    write = _owned_unpack_write(stmt, i, src, rec, lc, declared, loc)
+    if write is not None:
+        return write
     # A target in scope keeps the element type sema saw at its write, a
     # literal one when the source's leaves are literals.
     if (name in blocked or owned or is_ref
@@ -7139,6 +7142,43 @@ def _scope_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
                                       cpp_name=lc.name_cpp(name),
                                       result_type=dt),
                       value=value, binding=rec, loc=loc)
+
+
+def _owned_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
+                        rec: BindingRepr, lc: '_LowerCtx',
+                        declared: dict[str, TpyType], loc
+                        ) -> 'THIRStmt | None':
+    """An owned element handed to a reference local declared ahead (a
+    hoist, an earlier binding, an earlier target of the same statement):
+    the owning optional takes it in place (`optional_storage_write`), a
+    pointer local through storage of its own (`own_storage_write`), as a
+    fresh assignment's object lands. None for any other binding, and for
+    an object C++ cannot relocate into that storage."""
+    an = lc.analyzer
+    name = stmt.targets[i]
+    tt = unwrap_ref_type(_bindings.unpack_target_type(stmt, i, an))
+    if not (stmt.owns_target(i) and src.owns and record_like(tt, an)
+            and name in declared and not lc.resumable_leaf_mode
+            and unwrap_readonly(tt).is_movable()):
+        return None
+    target = lc.declaring(name)
+    pointer_write = (target.pointer and target.form is BindingForm.POINTER
+                     and not target.global_slot and not target.head_target
+                     and target.construct is not BindingConstruct.OPT_TRAIT)
+    if not (target.optional_storage or pointer_write):
+        return None
+    value = _unpack_convert(src.read(i), _unpack_local_slot(
+        stmt, i, tt, BindingForm.VALUE, SlotConstruct.DIRECT_INIT, lc),
+        lc, loc)
+    target_t = declared[name]
+    if target.optional_storage:
+        write = optional_storage_write(name, target_t, value, lc, loc)
+    else:
+        write = own_storage_write(name, target_t, value, unwrap_readonly(tt),
+                                  RebindStorage.OWN, None, None, lc, loc,
+                                  lambda: "stmt.tuple_unpack")
+    _witness("stmt.tuple_unpack.owned_target_write")
+    return replace(write, binding=rec)
 
 
 def _reseat_unpack_write(stmt: TpyTupleUnpack, i: int, rec: BindingRepr,
@@ -7165,6 +7205,9 @@ def _reseat_unpack_write(stmt: TpyTupleUnpack, i: int, rec: BindingRepr,
                            const=rec.const)
         return _unpack_reseat(name, rec, r.at(slot), slot, lc, declared, loc)
     else:
+        write = _owned_unpack_write(stmt, i, src, rec, lc, declared, loc)
+        if write is not None:
+            return write
         note_detail("tuple_unpack.target_form")
         raise ThirUnsupported("stmt.tuple_unpack", loc=loc)
     value = _unpack_convert(r, slot, lc, loc)
@@ -9825,18 +9868,13 @@ def _fresh_pointer_write(stmt: 'TpyVarDecl | BindingSource',
                          loc, *, temps: bool = True) -> THIRAssign:
     """A fresh source's write of a pointer-family local: converted at the
     local's slot as storage of the write's own holds it (the plan's
-    request), the storage filled as what it holds takes a value
-    (`slot_fill`), the local re-pointed at it -- a generic `T | None`
-    local only at a pointer instantiation, which the runtime decides. A
-    resumable frame's storage of its own is the field its slot prescan
-    reserved for the site."""
+    request), then written as `own_storage_write` writes it. A resumable
+    frame's storage of its own is the field its slot prescan reserved for
+    the site."""
     an = lc.analyzer
-    rec = lc.declaring(stmt.name)
-    trait = rec.construct is BindingConstruct.OPT_TRAIT
     site = _write_site(stmt)
     t = declared[stmt.name]
     plan = _fresh_plan(stmt, ptr_u, lc, declared, loc, temps=temps)
-    held_t = unwrap_readonly(plan.storage_request.type)
     if lc.resumable_leaf_mode:
         storage = (RebindStorage.IN_PLACE if frame_write_in_place(
             site, stmt.name, stmt.init, t, an,
@@ -9844,33 +9882,70 @@ def _fresh_pointer_write(stmt: 'TpyVarDecl | BindingSource',
             else RebindStorage.OWN)
     else:
         storage = _rebind_storage(stmt, stmt.name, lc)
+    return own_storage_write(stmt.name, vtype, plan.expr,
+                             unwrap_readonly(plan.storage_request.type),
+                             storage, ptr_u, site, lc, loc,
+                             lambda: stmt_reject_reason(stmt))
+
+
+def optional_storage_write(name: str, target_t: TpyType, value: THIRExpr,
+                           lc: '_LowerCtx', loc) -> THIRAssign:
+    """THE write of an object into a single-bind non-value local's owning
+    `std::optional<T>` (a hoist's `optional_storage`), by every binding
+    form that hands one over."""
+    return THIRAssign(
+        target=THIRName(result_type=target_t, name=name,
+                        cpp_name=lc.name_cpp(name), loc=loc),
+        value=value,
+        optional_record_assignment=(
+            borrowed_record(target_t, False, lc.analyzer)
+            if builds_assigned_record(value) and unwrap_readonly(
+                unwrap_ref_type(value.result_type)) == target_t
+            else None),
+        rebuild=frame_object_slot(target_t),
+        loc=loc)
+
+
+def own_storage_write(name: str, vtype: 'TpyType | None', value: THIRExpr,
+                      held_t: TpyType, storage: RebindStorage,
+                      ptr_u: 'UnionType | None', site: object,
+                      lc: '_LowerCtx', loc,
+                      reason: Callable[[], str]) -> THIRAssign:
+    """THE write of a fresh object into a pointer-family local's storage
+    of its own, by every binding form that hands one over (an assignment,
+    a walrus, an owned unpack element): `value`,
+    of type `held_t`, fills the storage as what it holds takes a value
+    (`slot_fill`), and the local re-points at it -- a generic `T | None`
+    local only at a pointer instantiation, which the runtime decides."""
+    an = lc.analyzer
+    rec = lc.declaring(name)
+    trait = rec.construct is BindingConstruct.OPT_TRAIT
     fill = slot_fill(held_t, storage, variant=ptr_u is not None)
     frame_slot = None
     if lc.resumable_leaf_mode and fill is not SlotFill.IN_PLACE:
         frame_slot = frame_ptr_slot_name(lc.frame, site)
         if frame_slot is None:
             note_detail("decl.opt_reseat_source")
-            raise ThirUnsupported(stmt_reject_reason(stmt))
+            raise ThirUnsupported(reason())
     _witness("reseat.fresh")
     if trait:
         # The instantiation decides whether the storage holds the value
         # (a pointer form) or the local does (a value form).
         assert isinstance(held_t, OptionalType) and fill is SlotFill.ASSIGN
-        relift, value = SlotLift.OPT_TRAIT, plan.expr
+        relift = SlotLift.OPT_TRAIT
         slot_cpp = generic_opt_fresh_slot_cpp(held_t, constructed=False)
     elif ptr_u is not None:
         relift, slot_cpp = SlotLift.VARIANT, union_storage_cpp(held_t)
-        value = plan.expr
     else:
         relift = (SlotLift.OPTIONAL if isinstance(held_t, OptionalType)
                   else SlotLift.ADDRESS)
         pointee = _rebind_slot_target(held_t, an)
         slot_cpp = lc.render_type(pointee)
-        value = (plan.expr if fill is SlotFill.IN_PLACE
-                 else _spell_brace(plan.expr, pointee, lc))
+        if fill is not SlotFill.IN_PLACE:
+            value = _spell_brace(value, pointee, lc)
     return THIRAssign(
-        target=THIRName(result_type=vtype, name=stmt.name,
-                        cpp_name=lc.name_cpp(stmt.name), loc=loc),
+        target=THIRName(result_type=vtype, name=name,
+                        cpp_name=lc.name_cpp(name), loc=loc),
         value=value,
         rebind_storage=(RebindStorage.IN_PLACE if fill is SlotFill.IN_PLACE
                         else RebindStorage.OWN),
@@ -10063,18 +10138,7 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
         # itself -- moved, copied or fresh: the optional built from the
         # subclass would run a user `__init__` taking it.
         value = as_base_of_read(value, target_t, lc) or value
-        return THIRAssign(
-            target=THIRName(result_type=target_t, name=stmt.name,
-                            cpp_name=lc.name_cpp(stmt.name),
-                            loc=loc),
-            value=value,
-            optional_record_assignment=(
-                borrowed_record(target_t, False, analyzer)
-                if builds_assigned_record(value) and unwrap_readonly(
-                    unwrap_ref_type(value.result_type)) == target_t
-                else None),
-            rebuild=frame_object_slot(target_t),
-            loc=loc)
+        return optional_storage_write(stmt.name, target_t, value, lc, loc)
     # Every other write of a pointer local is its one write
     # (`_lower_pointer_write`).
     if lc.declaring(stmt.name).pointer and stmt.name in declared:

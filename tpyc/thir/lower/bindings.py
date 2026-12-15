@@ -2600,6 +2600,10 @@ def _try_hoist_type_ok(vtype: TpyType, analyzer) -> bool:
             # their sources and take the borrow-tuple hoist instead.
             or _p._value_tuple(vtype, analyzer) is not None
             or _p._slice_object_type(vtype)
+            # A typed callable predecls the empty `std::function<...> x;`
+            # each arm's lambda converts into, as the straight-line rebind
+            # assigns it.
+            or _p._callable_value(vtype)
             # A VALUE-record hoist (`z = ZoneInfo(key)` inside a try):
             # the plain-value arm predecls the default-constructed
             # record (`::tpystd::datetime::ZoneInfo z;`), the body assign
@@ -2718,6 +2722,9 @@ def _nonvalue_hoist_rung(site, name: str, var_type: TpyType,
     an, pre, func = ctx.analyzer, ctx.prescan, ctx.func
     stmt = site.node
     at_match = isinstance(stmt, TpyMatch)
+    # A pointer tuple is held as one at every binding, whatever `Own` its
+    # one binding's declared type spells (`ptr_tuple_form`).
+    var_type = ptr_tuple_form(name, inp, func) or var_type
     if _p._optional_borrow_tuple(var_type, an) is not None:
         return _HoistRung(F.OPT_BORROW_TUPLE)
     var_opt = pointer_repr_optional(var_type)

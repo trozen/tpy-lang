@@ -431,23 +431,21 @@ def test_bodyless_binding_says_it_has_no_body():
 
 # One body lowers, the next rejects, a later one lowers and the module init
 # never gets its turn -- the no-THIR states the dump must keep apart. The rejecting shape is a
-# rebound record a tuple unpack takes an owned element into
-# (BUGS.md#sync-unpack-into-rebound-local-rejects); if lowering ever admits it
-# this test goes vacuous, which the first assertion catches.
+# `for` head in both arms of an `if` read after it (`foreach.var_shadow`); if
+# lowering ever admits it this test goes vacuous, which the first assertion
+# catches.
 _REJECTING_MODULE = (
-    "from tpy import int32, Own\n\n\n"
-    "class Point:\n"
-    "    x: int32\n\n"
-    "    def __init__(self, x: int32) -> None:\n"
-    "        self.x = x\n\n\n"
-    "def mk(i: int32) -> tuple[Own[Point], int32]:\n"
-    "    return (Point(i), i)\n\n\n"
+    "from tpy import int32\n\n\n"
     "def lowers(n: int32) -> int32:\n"
     "    return n + 1\n\n\n"
-    "def rejects() -> None:\n"
-    "    p = Point(1)\n"
-    "    p, n = mk(2)\n"
-    "    print(p.x, n)\n\n\n"
+    "def rejects(c: bool) -> None:\n"
+    "    if c:\n"
+    "        for s in ['a']:\n"
+    "            pass\n"
+    "    else:\n"
+    "        for s in ['b']:\n"
+    "            pass\n"
+    "    print(s)\n\n\n"
     "def after() -> int32:\n"
     "    return 2\n\n\n"
     "def main() -> None:\n    print(lowers(1))\nmain()\n")

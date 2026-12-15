@@ -245,22 +245,20 @@ class Cell:
 
 def test_bodyless_and_rejected_are_distinct() -> None:
     out = dump("""\
-from tpy import int32, Own
+from tpy import int32
 from tpy.extern import native
 @native(binding="C")
 def external(x: int32) -> int32: ...
-class Point:
-    x: int32
-    def __init__(self, x: int32):
-        self.x = x
-def mk(i: int32) -> tuple[Own[Point], int32]:
-    return (Point(i), i)
 def before() -> int32:
     return 1
-def rejects() -> None:
-    p = Point(1)
-    p, n = mk(2)
-    print(p.x, n)
+def rejects(c: bool) -> None:
+    if c:
+        for s in ["a"]:
+            pass
+    else:
+        for s in ["b"]:
+            pass
+    print(s)
 def after() -> int32:
     return 2
 """)

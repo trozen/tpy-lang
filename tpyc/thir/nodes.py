@@ -3115,6 +3115,14 @@ class THIRWrapperDefault:
     value: bool | int | float | str | None  # the first member's `TypeDef.zero_value`
 
 
+def binding_cpp_name(name: str, rec: 'BindingRepr | None') -> str:
+    """The C++ name of binding `name` for a node that carries its record
+    instead of a `THIRName` (`THIRName.spell`): the record's spelling only
+    when the record is that name's."""
+    return THIRName.spell(name, rec.cpp_name if rec is not None
+                          and rec.name == name else None)
+
+
 class HoistDecl(NamedTuple):
     """A hoisted predeclaration line `cpp_type name<init>;`. `init` is the
     placeholder suffix (`emit_prims.placeholder_init`), empty for a bare
@@ -3125,6 +3133,11 @@ class HoistDecl(NamedTuple):
     # The binding table's record of the hoisted name (a hoist the record
     # declares; None for a predecl built by hand).
     binding: 'BindingRepr | None' = None
+
+    @property
+    def cpp_name(self) -> str:
+        """The declared C++ name."""
+        return binding_cpp_name(self.name, self.binding)
 
 
 @dataclass(frozen=True)
@@ -3594,9 +3607,15 @@ class THIRAssign(THIRStmt):
 
 def builds_assigned_record(value: THIRExpr) -> bool:
     """Whether `value` builds the record an `optional_record_assignment`
-    writes: a construct, a copy, a move, or a subclass's base part."""
-    return (isinstance(value, (THIRCtorCall, THIRCopy, THIRMove))
-            or (isinstance(value, THIRFormConvert) and value.base_copy))
+    writes: a construct, a copy, a move, or a subclass's base part, in
+    storage form. A move keeps its source's form, so a move out of a
+    borrowed element builds no record."""
+    if not (isinstance(value, (THIRCtorCall, THIRCopy, THIRMove))
+            or (isinstance(value, THIRFormConvert) and value.base_copy)):
+        return False
+    if isinstance(value, THIRMove):
+        return value.form is value.value.form
+    return value.form is Form.STORAGE
 
 
 @dataclass(frozen=True)
