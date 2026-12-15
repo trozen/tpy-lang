@@ -11370,19 +11370,6 @@ class FunctionInfo:
     # a diagnostic can tell a library declaration from the user's;
     # `originating_module` stays None for it.
     declaring_module: str | None = field(default=None, compare=False)
-    # Codegen ABI facts: param indices whose emitted spelling and inner
-    # surface should be const, the declaration's verdict materialized by
-    # `param_const.populate_const_borrow_params` after Phase 2. None = not
-    # yet computed (consumers fall back to
-    # mutable spellings). Distinguished from sema facts (mutated_params,
-    # return_borrows_from): these never feed back into mutation analysis.
-    # Populated on the RAW fi only; the public accessor below forwards
-    # through `root`, so a substituted fi transparently reads the raw
-    # fi's verdict -- writers go through `set_const_borrow_verdict`.
-    # ONE set: the signature spelling and the inner surface answer together
-    # for every type (`decide_param_const` returns both bools equal), so a
-    # second set could only ever disagree by accident.
-    _const_borrow_params: Optional[frozenset[int]] = None
     # Send/Sync frame facts (docs/SEND_SYNC_DESIGN.md OQ3). frame_type is the
     # memoized own-slot classification, computed lazily by sema/frame_traits.py
     # from the raw materials below (lazy because awaited sub-frames may
@@ -11599,19 +11586,12 @@ class FunctionInfo:
                 and call_spelling(self).kind is not CallSpellingKind.TEMPLATE)
 
     @property
-    def const_borrow_params(self) -> Optional[frozenset[int]]:
-        return self.root._const_borrow_params
-
-    def const_borrow_param(self, index: int) -> bool:
-        """Whether parameter `index` takes the const borrow ABI (the
-        `const_borrow_params` verdict), the slot an argument is lowered at."""
-        cbp = self.const_borrow_params
-        return bool(cbp) and index in cbp
-
-    def set_const_borrow_verdict(self, sig: frozenset[int]) -> None:
-        """Store the per-param const ABI verdict on THIS fi (the raw fi --
-        `populate_const_borrow_params` runs before any substitution)."""
-        self._const_borrow_params = sig
+    def const_borrow_params(self) -> frozenset[int]:
+        """The indices of the parameters the ROOT signature declares
+        readonly (`declared_param`)."""
+        root = self.root
+        return frozenset(i for i in range(len(root.params))
+                         if root.declared_param(i).readonly)
 
     @property
     def is_decorator_stub(self) -> bool:
@@ -11888,12 +11868,9 @@ def declared_params(types: 'Iterable[TpyType]', whole: bool) -> tuple[DeclaredPa
 
 def body_param_consts(fi: 'FunctionInfo | None',
                       func: 'TpyFunction') -> frozenset[int]:
-    """The one const verdict of `func`'s parameters, which its signature is
-    declared with: the stored `FunctionInfo.const_borrow_params` call sites
-    read too (`fi`, the body's analyzed info), or, for a declaration with no
-    analyzed body, what the declaration states (`declared_param_consts`)."""
-    if fi is not None and fi.const_borrow_params is not None:
-        return fi.const_borrow_params
+    """The indices of `func`'s parameters its declaration states readonly
+    (`declared_param_consts`), the one const verdict call sites read too
+    (`param_contract.param_const`). `fi` is not read."""
     consts = declared_param_consts(
         (t for _, t in func.params), whole=func.declares_whole_readonly)
     return frozenset(i for i, c in enumerate(consts) if c)

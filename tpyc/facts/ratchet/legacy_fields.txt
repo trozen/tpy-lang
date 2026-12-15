@@ -19,7 +19,6 @@ FieldInfo.native_name
 FieldInfo.type
 FunctionInfo._call_edges
 FunctionInfo._compiler_spelling
-FunctionInfo._const_borrow_params
 FunctionInfo._direct_elem_mutated_params
 FunctionInfo._direct_mutated_params
 FunctionInfo._direct_protocol_only_mutated_params

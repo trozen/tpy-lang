@@ -690,8 +690,8 @@ be live, composed by AND along a chain). Its one reader is
 reference climb ignores it and crosses every member but a handle field.
 
 C++ `const` on a parameter or receiver follows the declaration only
-(`typesys.declared_param_consts`, materialized as `const_borrow_params` by
-`codegen_cpp/param_const.py`; `emits_const`); the body never decides it.
+(`typesys.declared_param_consts`, read at every call site through
+`thir/param_contract.param_const`; `emits_const`); the body never decides it.
 What the body decides is the write fact sema's effect questions read: the
 finalized `mutated_params`, and for a method the receiver fact
 `receiver_unwritten` (`mutation_propagation.infer_method_const`), which

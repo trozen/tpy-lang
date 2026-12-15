@@ -1,0 +1,1 @@
+Binds hand-written C++ classes (@native Holder, Plain, UHolder, G in src/native_types.hpp): CPython has no implementation of them.

@@ -1,0 +1,42 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::Sq.area@38:4: covered (storage: no_proof_required), summary: known
+fixtures::P.__init__@12:4: covered (storage: no_proof_required), summary: known
+fixtures::Q.__init__@20:4: covered (storage: no_proof_required), summary: known
+fixtures::Sq.__init__@34:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::main@38:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::Holder.tup@17:4: uncovered (no body to lower)
+main::Holder.dyn@20:4: uncovered (no body to lower)
+main::TwinHolder.tup@30:4: covered (storage: no_proof_required), summary: known
+main::TwinHolder.dyn@34:4: uncovered (unsupported parameter type)
+main::Holder.__init__@14:4: uncovered (no body to lower)
+main::TwinHolder.__init__@26:4: covered (storage: no_proof_required), summary: known
+part_generic::__tpy_init: uncovered (module initialization)
+part_generic::at@29:0: uncovered (generic body)
+part_generic::main@36:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_generic::G.empty@18:4: uncovered (no body to lower)
+part_generic::TwinG.empty@25:4: uncovered (generic body)
+part_generic::G.__init__@16:4: uncovered (no body to lower)
+part_generic::TwinG.__init__@22:4: uncovered (generic constructor)
+part_plain::__tpy_init: uncovered (module initialization)
+part_plain::main@47:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_plain::Plain.tup@17:4: uncovered (no body to lower)
+part_plain::Plain.dyn@19:4: uncovered (no body to lower)
+part_plain::Plain.tup_ro@21:4: uncovered (no body to lower)
+part_plain::Plain.tup_self@23:4: uncovered (no body to lower)
+part_plain::TwinPlain.tup@32:4: covered (storage: no_proof_required), summary: known
+part_plain::TwinPlain.dyn@36:4: uncovered (unsupported parameter type)
+part_plain::TwinPlain.tup_ro@39:4: covered (storage: no_proof_required), summary: known
+part_plain::TwinPlain.tup_self@42:4: covered (storage: no_proof_required), summary: known
+part_plain::Plain.__init__@15:4: uncovered (no body to lower)
+part_plain::TwinPlain.__init__@29:4: covered (storage: no_proof_required), summary: known
+part_union::__tpy_init: uncovered (module initialization)
+part_union::via@47:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_union::main@58:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_union::UHolder.pick@16:4: uncovered (no body to lower)
+part_union::TwinUHolder.pick@26:4: covered (storage: no_proof_required), summary: known
+part_union::TwinUHolder.pick_mut@31:4: covered (storage: no_proof_required), summary: known
+part_union::UPlain.pick_mut@44:4: uncovered (no body to lower)
+part_union::UHolder.__init__@13:4: uncovered (no body to lower)
+part_union::TwinUHolder.__init__@22:4: covered (storage: no_proof_required), summary: known
+part_union::UPlain.__init__@42:4: uncovered (no body to lower)

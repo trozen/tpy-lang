@@ -3349,9 +3349,9 @@ class THIRPtrLocalDecl(THIRStmt):
     # RECORD_HOISTED over a generator / coroutine frame, which is not
     # assignable: the slot is re-emplaced instead (see THIRAssign.rebuild).
     rebuild: bool = False
-    # `const T*` (not `T*`): the pointee is a readonly source (name in
-    # `const_indirect_locals`); only the pointer line takes
-    # the prefix -- the rebind `std::optional<T>` slot stays non-const.
+    # `const T*` (not `T*`): the pointee is a readonly source; only the
+    # pointer line takes the prefix -- the rebind `std::optional<T>` slot
+    # stays non-const.
     is_const: bool = False
     # OPT_STORAGE_CALL of a generic `T | None` local: its trait spelling
     # (`opt_val_or_ptr_t<T>`), which takes the slot's value by its

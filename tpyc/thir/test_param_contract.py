@@ -286,3 +286,66 @@ def test_param_written_reads_the_declaration_where_no_facts_exist() -> None:
         # A bodyless `@readonly` stub writes nothing by declaration.
         assert not param_written(_fn(registry, "probe_count"), 0)
         assert not param_written(None, 0)
+
+
+CONST_SOURCE = """\
+from typing import Self
+from tpy import int32, pure, readonly
+from tpy.extern import native
+
+class P:
+    n: int32
+    def __init__(self, n: int32):
+        self.n = n
+
+class Box[T]:
+    def __init__(self) -> None:
+        pass
+    def see(self, x: T) -> int32:
+        return 1
+
+@native
+class NBox:
+    def __init__(self) -> None: ...
+    @readonly
+    def look(self, x: P) -> int32: ...
+    def peek(self, x: readonly[P], y: P) -> int32: ...
+    def only(self: readonly[Self], x: P) -> int32: ...
+
+@pure
+def weigh(x: P) -> int32:
+    return x.n
+
+def subject(p: P) -> None:
+    b = Box[readonly[P]]()
+    b.see(p)
+    n = NBox()
+    n.look(p)
+    n.peek(p, p)
+    n.only(p)
+    weigh(p)
+"""
+
+
+def test_param_const_reads_the_root_declaration() -> None:
+    compiler, modules = _compile(CONST_SOURCE)
+    entry = _entry(modules)
+    fn = next(f for f in entry.ast.functions if f.name == "subject")
+    see, look, peek, only, weigh = (
+        fn.body[i].expr.resolved_function_info for i in (1, 3, 4, 5, 6))
+    with activate_compiler(compiler):
+        # `Box[readonly[P]].see` is substituted at `T := readonly[P]`, but its
+        # root declares `x: T`: the substitution does not make it readonly.
+        assert see is not see.root and see.params[0].type != see.root.params[0].type
+        assert not param_const(see, 0)
+        # A stub has no Phase-2 facts; its declaration answers: `@readonly`
+        # makes every parameter readonly, `readonly[...]` only its own.
+        assert look.root.direct_mutated_params is None
+        assert param_const(look, 0)
+        assert param_const(peek, 0) and not param_const(peek, 1)
+        # A readonly receiver alone leaves the parameters mutable; `@pure`
+        # promises every parameter, as `@readonly` does.
+        assert not param_const(only, 0)
+        assert param_const(weigh, 0)
+        assert not param_const(peek, -1) and not param_const(peek, len(peek.params))
+        assert not param_const(None, 0)

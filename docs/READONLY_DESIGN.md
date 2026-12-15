@@ -940,8 +940,9 @@ is `std::optional<std::tuple<const A*, B*>>`, an unmarked
   (`BUGS.md#narrowed-readonly-member-loses-readonly`).
 - A method returning a writable borrow of its own storage never gets the
   receiver write fact `receiver_unwritten`: the return marks its receiver
-  written in the body's facts (TODO "A returned writable borrow is a lend,
-  not a write"); one returning a pointee can. The fact otherwise follows the
+  written in the body's facts
+  (`BUGS.md#frame-loop-returned-borrow-counts-as-write`; MIR owns the
+  fix); one returning a pointee can. The fact otherwise follows the
   body for every method a declaration does not decide (consuming,
   `@readonly(False)`, a `@dynamic` override, an `@auto_readonly` mutable
   clone): constructors, in-place operators and accessors included.

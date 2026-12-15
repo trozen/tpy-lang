@@ -4683,10 +4683,7 @@ class CallAnalyzer:
         before Phase 2 finalizes even the intra-module facts. A parameter with
         a mutable borrow surface that is not `readonly` is therefore treated
         as a write, whatever the callee does; `readonly` is the one escape
-        hatch. Asking `const_borrow_params` here would answer differently for
-        an imported callee (verdict frozen) than for an intra-module one
-        (verdict still None in Phase 1), making the local's C++ form depend on
-        where its callee lives.
+        hatch.
 
         The argument's whole dotted path is the key, so `zap(i)` reaches the
         view of `i.name` through the prefix match

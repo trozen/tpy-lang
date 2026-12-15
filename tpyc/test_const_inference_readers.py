@@ -4,11 +4,8 @@ receiver unwritten whatever it returns. The C++ const (`emits_const`) is never
 inferred from it; `const_inferable` keeps the emission-only gates (a returned
 mutable borrow into self, a constructor, an in-place operator, an accessor)."""
 
-from types import SimpleNamespace
-
 import pytest
 
-from .codegen_cpp.functions import FunctionGenerator
 from .parse import TpyFunction
 from .sema.call_lends import getter_holds_root
 from .sema.mutation_propagation import (
@@ -18,7 +15,7 @@ from .sema.mutation_propagation import (
 from .typesys import (
     BYTESVIEW, INT32, STRVIEW, FunctionInfo, NominalType, OptionalType,
     OwnType, ParamInfo, ReadonlyType, RecordInfo, TpyType, TupleType,
-    TypeParamRef, TypeRegistry, UnionType, make_span,
+    TypeParamRef, UnionType, body_method_info, make_span,
 )
 
 
@@ -80,14 +77,11 @@ def test_const_inference_consumers(
     assert not fi.emits_const
     assert not fi.declared_readonly
 
-    registry = TypeRegistry()
-    registry.records["Owner"] = RecordInfo("Owner", [], methods={"get": [fi]})
-    ctx = SimpleNamespace(analyzer=SimpleNamespace(registry=registry))
-    generator = FunctionGenerator(ctx, None, None)
+    record = RecordInfo("Owner", [], methods={"get": [fi]})
     # The method's facts are the finalized mutation set whole: a return root
     # the body also writes stays written, and a readonly return marks no
     # write of its own to subtract.
-    assert generator._method_body_info(method, "Owner").mutated_params == remaining
+    assert body_method_info(record, method).mutated_params == remaining
     assert fi.return_borrows_from is roots
     assert fi.mutated_params is mutated
 

@@ -10,8 +10,8 @@ the argument or the call's kind:
   (`THIRCallableSignature.passings`, `THIRParam.passing`) is read; a stub
   family publishes the one `signature_passings` derives from its declared
   const verdicts.
-- const: the callee's const verdict (`FunctionInfo.const_borrow_params`,
-  the materialized `declared_param_consts`), or a declared `readonly[...]`.
+- const: the callee's declaration (`param_const`: a `readonly[...]`
+  parameter or a whole-readonly callable).
 - pointer: a by-value `Ptr[T]` apart from a borrow pointer (the Optional /
   union borrow form), and whether the pointer's pointee is const.
 - materializes: who copies an lvalue into an owned parameter -- the
@@ -149,13 +149,12 @@ def bound_passing(p: THIRParam) -> ParamPassing | None:
 
 
 def param_const(fi: FunctionInfo | None, index: int) -> bool:
-    """Whether the callee's const verdict makes parameter `index` a const
-    borrow (`const_borrow_params`, kept on the raw FunctionInfo: a
-    substituted one reads it through its root). False for no callee."""
-    if fi is None:
-        return False
-    verdict = fi.const_borrow_params
-    return bool(verdict) and index in verdict
+    """Whether the callee declares parameter `index` readonly
+    (`declared_param`), analyzed body or stub alike. Asked of the ROOT
+    signature: a substitution `U := readonly[T]` does not make the
+    parameter readonly (`FunctionInfo.const_borrow_params`). False for no
+    callee or no such parameter."""
+    return fi is not None and index in fi.const_borrow_params
 
 
 def _declared_trait(fi: FunctionInfo | None, index: int) -> bool:
@@ -497,9 +496,9 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
     has one, or whose body publishes `published` for it. Where nothing is
     published (a stub or template family, a
     generic or resumable body, a base constructor), the passing is the one
-    `ptype` takes at the const verdict -- a stub's declared one
-    (`stub_param_consts`) included. A published `const T&` is const
-    whatever the verdict says: the signature is what the callee renders.
+    `ptype` takes at the declared const (`param_const`). A published
+    `const T&` is const whatever the verdict says: the signature is what
+    the callee renders.
     The retention is asked of the call context: `call` (or the receiver
     `recv` where no call node states it), argument `arg`, typed by
     `analyzer` (`retention`). `record_site` is the node a call asked
@@ -514,11 +513,7 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
     writes = (call_param_written(analyzer.call_arg_writes, site, fi, index)
               if site is not None and analyzer is not None
               else param_written(fi, index))
-    # A binding's or a protocol requirement's declaration is its C++
-    # signature (the requirement's concept and virtual read the view too).
-    verdict = param_const(fi, index) or bool(
-        fi is not None and (is_binding(fi) or signature_only(fi))
-        and 0 <= index < len(fi.params) and stub_param_consts(fi)[index])
+    verdict = param_const(fi, index)
     passing = published if published is not None else published_passing(signature, index)
     if passing is None and isinstance(ptype, TpyType):
         passing = ptype.param_passing(const_ref_slot(ptype, verdict))

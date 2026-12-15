@@ -1,0 +1,25 @@
+tup: 3 3
+dyn: 5 5
+dyn lvalue: 10 10
+tup after: 7 7
+dyn after: 17 17
+plain tup: 4 4
+plain tup wrote: 2 2
+plain dyn: 5 5
+plain dyn lvalue: 10 10
+plain tup_ro: 4 4
+plain tup_self: 5 5
+plain tup_self wrote: 3 3
+plain tup_ro after: 7 7
+plain dyn after: 17 17
+union p: 3 3
+union q: 31 31
+union after: 8 8 81 81
+union mut p: 9 9
+union mut q: 101 101
+union mut wrote: 8 8 10 10
+via ro: 5 5
+via mut: 6 7
+via ro: 51 51
+via mut: 71 91
+generic none: True True

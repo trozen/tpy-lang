@@ -1558,7 +1558,6 @@ class AsyncCoroCodegen:
         old_optional_fields = self.ctx.generator_optional_fields
         old_frame_slot_locals = self.ctx.generator_frame_slot_locals
         old_borrow_form_loop_vars = self.ctx.generator_borrow_form_loop_vars
-        old_frame_const_bindings = self.ctx.frame_const_bindings
         old_self_ref = self.ctx.generator_self_ref
         old_in_method = self.ctx.in_method
         old_method_record = self.ctx.current_method_record_type
@@ -1579,21 +1578,11 @@ class AsyncCoroCodegen:
         self.ctx.generator_optional_fields = set()
         self.ctx.generator_frame_slot_locals = set()
         self.ctx.generator_borrow_form_loop_vars = set()
-        self.ctx.frame_const_bindings = set(
-            self._frame_of(func).const_bindings)
 
         local_ns = Namespace(parent=self.ctx.analyzer.global_ns)
         for pname, ptype in func.params:
             local_ns.bind_variable(pname, ptype)
 
-        # NOT the frame's capture verdict (`frame_capture_const_names`), and
-        # the two are not interchangeable: this pair is what the BODY's
-        # signature model assumes per param, so it names value captures the
-        # frame holds by copy (a scalar, an owned `str`) which never produce a
-        # const field, while the capture verdict adds the explicit
-        # `readonly[T]` / ptr-variant deep half the body model does not reach.
-        # Measured over the corpus: they diverge in BOTH directions (TODO.md).
-        crp, dcbp = self.functions.compute_body_const_sets(func, record_name)
         # Like a sync method: a generator/async method on a generic
         # record needs the record's type-param bounds in scope so for-loop
         # over `self.items: T` resolves T to its protocol bound (otherwise
@@ -1609,7 +1598,6 @@ class AsyncCoroCodegen:
             self.ctx, self.functions.protocols, self.types,
             func.params, func.return_type, func, local_ns,
             indent_level=1, is_method=bool(record_name),
-            const_ref_params=crp, deep_const_borrow_params=dcbp,
             owning_record_name=record_name,
             record_type_param_bounds=record_bounds,
         )
@@ -1648,7 +1636,6 @@ class AsyncCoroCodegen:
             self.ctx.generator_optional_fields = old_optional_fields
             self.ctx.generator_frame_slot_locals = old_frame_slot_locals
             self.ctx.generator_borrow_form_loop_vars = old_borrow_form_loop_vars
-            self.ctx.frame_const_bindings = old_frame_const_bindings
             self.ctx.generator_self_ref = old_self_ref
             self.ctx.in_method = old_in_method
             self.ctx.current_method_record_type = old_method_record

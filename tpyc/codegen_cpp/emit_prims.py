@@ -34,17 +34,16 @@ from ..parse.nodes import (
     TpyIntLiteral, TpyLiteralPattern, TpyMatchCase,
     TpyName, TpyNoneLiteral, TpyOrPattern, TpyPattern,
     TpyStrLiteral,
-    TpyTupleUnpack, TpyVarDecl,
     TpyWildcardPattern,
 )
 from ..sema.literal_utils import fixed_int_literal_value_from_expr
 from ..sema.registration import receiver_self_type
 from ..type_def_registry import is_fixed_int_type
-from ..typesys import pointer_repr_optional, result_decl, union_borrow_form
+from ..typesys import pointer_repr_optional, result_decl
 from ..typesys import (
     AnyType, LiteralType,
     NominalType, OptionalType,
-    OwnType, ReadonlyType, TpyType, TupleType,
+    OwnType, TpyType, TupleType,
     UnionType, VoidType,
     error_return_to_cpp, exception_record_cpp, handler_exception_record,
     is_own_pointer_repr_optional, is_polymorphic_subclass_fact,
@@ -52,8 +51,6 @@ from ..typesys import (
     param_takes_ownership,
     unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
 )
-from ..value_category import (const_indirect_local,
-                              unpack_source_const_slots)
 from .context import INDENT, CodeGenError, FinallyContext, escape_cpp_name
 from .protocols import signature_return_cpp
 from .variant_access import VariantAccess
@@ -133,29 +130,6 @@ def is_plain_nonvalue(ctx: 'CodeGenContext', t: TpyType) -> bool:
     # fresh value (`t = [1, 2]`) stays by value -- the is_rvalue_source
     # rule in the indirection decision draws that line (mirrors list/dict/record).
     return ctx.is_plain_nonvalue(t)
-
-
-def is_const_indirect(ctx: 'CodeGenContext', target_type: TpyType | None,
-                      init: TpyExpr | None,
-                      stmt: 'TpyVarDecl | None' = None) -> bool:
-    """Check if a local variable should use const indirection (const T* or
-    const T&): `const_indirect_local` over the body scope's const names."""
-    return const_indirect_local(
-        ctx.analyzer, target_type, init, stmt,
-        storage_const=ctx.is_const_storage_source,
-        name_const=lambda n: (n in ctx.const_ref_params
-                              or n in ctx.const_indirect_locals
-                              or n in ctx.deep_const_borrow_params))
-
-
-def unpack_source_has_const_slots(ctx: 'CodeGenContext',
-                                  stmt: TpyTupleUnpack) -> bool:
-    """True when the unpack source has const-typed borrow slots
-    (`unpack_source_const_slots`): a deep-const (declared readonly) param,
-    or a synthesized for-loop tuple iterating a const-bound source."""
-    return unpack_source_const_slots(
-        stmt.value, lambda n: (n in ctx.deep_const_borrow_params
-                               or n in ctx.const_storage_form_tuple_locals))
 
 
 # -- declared-type resolution ----------------------------------------------
@@ -426,19 +400,17 @@ def emit_isinstance_extractions(
 # exactly the ctor's params; stale same-named entries flip name-keyed
 # verdicts). Add here when seed_param_locals starts writing a new set.
 # (var_types, a dict, is snapshotted and cleared separately by that caller.)
-# NB other name-keyed per-body fields (const_ref_params, declared_vars,
+# NB other name-keyed per-body fields (declared_vars,
 # local_scope_names, narrowed_vars) stay stale through the window; none
 # has a demonstrated MIL-render consumer.
 PARAM_LOCAL_SET_FIELDS = (
-    "pointer_locals", "const_indirect_locals", "optional_locals",
-    "storage_form_tuple_locals",
+    "pointer_locals", "optional_locals", "storage_form_tuple_locals",
 )
 
 
 def seed_param_locals(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
                       params: list[tuple[str, TpyType]],
                       local_ns: Namespace,
-                      deep_const_borrow_params: set[str],
                       func: 'TpyFunction | None' = None) -> None:
     """Classify params into the pointer-form local sets access dispatch reads
     (`PARAM_LOCAL_SET_FIELDS` + `var_types`) so a pointer-repr param derefs
@@ -454,16 +426,8 @@ def seed_param_locals(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
             # A nullable static protocol param is the pointer repr.
             if infos[0].has_none:
                 ctx.pointer_locals.add(pname)
-                ctx.const_indirect_locals.add(pname)
         elif pointer_repr_optional(actual) is not None:
             ctx.pointer_locals.add(pname)
-            # `const P*` when annotated `readonly[...]` OR when the inferred
-            # verdict const-consts it (readonly fn/method whose param address
-            # does not escape) -- same addr-escape-aware verdict the signature
-            # renders, so borrow-locals off this receiver spell const to match.
-            if (isinstance(ptype, ReadonlyType)
-                    or pname in deep_const_borrow_params):
-                ctx.const_indirect_locals.add(pname)
         # Own[OptionalType[P_ref]]: param renders as `std::optional<P>&&`
         # (storage form), but body access patterns are the same as a
         # storage-form Optional local: arrow for member access (uses
@@ -478,15 +442,6 @@ def seed_param_locals(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
             ctx.optional_locals.add(pname)
             ctx.var_types[pname] = actual.wrapped
             local_ns.bind_variable(pname, actual.wrapped)
-        elif union_borrow_form(actual) is not None:
-            # Deep-const members (`const T*`) when the param is `readonly[...]`
-            # OR the const verdict deep-consts it (readonly fn/method whose
-            # param address does not escape). `deep_const_borrow_params` is the
-            # same addr-escape-aware verdict the signature and call site read,
-            # so the body's `std::get<T*>` matches the param decl.
-            if (isinstance(ptype, ReadonlyType)
-                    or pname in deep_const_borrow_params):
-                ctx.const_indirect_locals.add(pname)
         owns = (func.takes_ownership_of(pname, ptype) if func is not None
                 else param_takes_ownership(ptype))
         if owns and isinstance(actual, TupleType):
@@ -505,8 +460,7 @@ def seed_param_locals(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
 @contextmanager
 def seed_param_locals_scoped(
         ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
-        params: list[tuple[str, TpyType]], local_ns: Namespace,
-        deep_const_borrow_params: set[str]) -> Iterator[None]:
+        params: list[tuple[str, TpyType]], local_ns: Namespace) -> Iterator[None]:
     """Seed the param classification (`seed_param_locals`) for the body of
     the with-block, then restore the exact ctx sets it writes. For callers
     that run before `setup_body_scope`/`reset_scope` (the ctor member-init
@@ -525,8 +479,7 @@ def seed_param_locals_scoped(
         for f in PARAM_LOCAL_SET_FIELDS:
             setattr(ctx, f, set())
         ctx.var_types = {}
-        seed_param_locals(ctx, protocols, params, local_ns,
-                          deep_const_borrow_params)
+        seed_param_locals(ctx, protocols, params, local_ns)
         yield
     finally:
         for f, prev in saved.items():
@@ -541,8 +494,6 @@ def setup_body_scope(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
                      local_ns: Namespace, indent_level: int = 1,
                      is_method: bool = False,
                      record_type_param_bounds: dict[str, TpyType] | None = None,
-                     const_ref_params: set[str] | None = None,
-                     deep_const_borrow_params: set[str] | None = None,
                      owning_record_name: str | None = None,
                      return_cpp: str | None = None) -> 'ScanResult | None':
     """Reset per-scope ctx state and repopulate it for the given function.
@@ -553,8 +504,6 @@ def setup_body_scope(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
     (reassigned-param copies, etc.).
     """
     ctx.reset_scope()
-    ctx.const_ref_params = const_ref_params if const_ref_params is not None else set()
-    ctx.deep_const_borrow_params = deep_const_borrow_params if deep_const_borrow_params is not None else set()
     ctx.declared_vars = {pname for pname, _ in params}
     ctx.var_types = {pname: unwrap_ref_type(ptype) for pname, ptype in params}
     ctx.local_scope_names = {pname for pname, _ in params}
@@ -577,8 +526,7 @@ def setup_body_scope(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
     # Classify params into the pointer-form local sets (pointer_locals,
     # optional_locals, ...) that access
     # dispatch consults so `->` vs `.` / move / variant-form are correct.
-    seed_param_locals(ctx, protocols, params, local_ns,
-                      ctx.deep_const_borrow_params, func)
+    seed_param_locals(ctx, protocols, params, local_ns, func)
     # Generator-promoted locals are struct fields; pre-seed var_types
     # so codegen sites that consult it (e.g. address-of for tuple
     # slots) see the original TPy type rather than the synthetic
@@ -989,7 +937,6 @@ __all__ = [
     "emit_isinstance_extractions",
     "extract_int_literal",
     "gen_range_overflow_check",
-    "is_const_indirect",
     "is_duplicable_expr",
     "is_plain_nonvalue",
     "is_simple_lvalue",
@@ -1007,5 +954,4 @@ __all__ = [
     "seed_param_locals_scoped",
     "setup_body_scope",
     "sub_has_field_condition",
-    "unpack_source_has_const_slots",
 ]

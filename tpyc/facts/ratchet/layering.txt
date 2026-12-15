@@ -45,8 +45,6 @@ parse/nodes -> sema/arg_binding [tc] ArgBinding
 parse/nodes -> sema/context [tc] LoanInfo
 parse/nodes -> sema/storage_walk [tc] StorageKey
 parse/type_resolver -> import_order [tc] ReaderView
-sema/analyzer -> codegen_cpp [pkg] <package>
-sema/analyzer -> codegen_cpp/param_const [func] populate_const_borrow_params
 sema/calls -> codegen_cpp [pkg] <package>
 sema/calls -> codegen_cpp/context [func] qualified_cpp_name
 sema/compatibility -> codegen_cpp [pkg] <package>
@@ -146,13 +144,12 @@ typesys -> sema/storage_walk [tc] StorageKey
 # soft
 codegen_cpp/context -> parse [top] SourceLocation,SubscriptDunder,TpyArrayLiteral,TpyCall,TpyCoerce,TpyDictComprehension,TpyDictLiteral,TpyExpr,TpyFieldAccess,TpyGeneratorExpression,TpyIfExpr,TpyImport,TpyListComprehension,TpyListRepeat,TpyMethodCall,TpyName,TpyNamedExpr,TpySetComprehension,TpySetLiteral,TpySlice,TpySubscript,TpyTupleUnpack,TpyVarDecl,VarLinkage
 codegen_cpp/context -> sema [tc] SemanticAnalyzer
-codegen_cpp/context -> value_category [top] CONTAINER_LITERAL_NODES,call_returns_cpp_ref,call_value_optional,const_storage_source,is_lvalue_iterable,is_rvalue_source,is_value_emit_rvalue
+codegen_cpp/context -> value_category [top] CONTAINER_LITERAL_NODES,call_returns_cpp_ref,call_value_optional,is_lvalue_iterable,is_rvalue_source,is_value_emit_rvalue
 codegen_cpp/emit_prims -> parse [pkg] <package>
-codegen_cpp/emit_prims -> parse/nodes [top] SourceLocation,TpyAsPattern,TpyBoolLiteral,TpyCapturePattern,TpyClassPattern,TpyCoerce,TpyExpr,TpyFieldAccess,TpyFloatLiteral,TpyFunction,TpyIntLiteral,TpyLiteralPattern,TpyMatchCase,TpyName,TpyNoneLiteral,TpyOrPattern,TpyPattern,TpyStrLiteral,TpyTupleUnpack,TpyVarDecl,TpyWildcardPattern
+codegen_cpp/emit_prims -> parse/nodes [top] SourceLocation,TpyAsPattern,TpyBoolLiteral,TpyCapturePattern,TpyClassPattern,TpyCoerce,TpyExpr,TpyFieldAccess,TpyFloatLiteral,TpyFunction,TpyIntLiteral,TpyLiteralPattern,TpyMatchCase,TpyName,TpyNoneLiteral,TpyOrPattern,TpyPattern,TpyStrLiteral,TpyWildcardPattern
 codegen_cpp/emit_prims -> sema [pkg] <package>
 codegen_cpp/emit_prims -> sema/literal_utils [top] fixed_int_literal_value_from_expr
 codegen_cpp/emit_prims -> sema/registration [top] receiver_self_type
-codegen_cpp/emit_prims -> value_category [top] const_indirect_local,unpack_source_const_slots
 codegen_cpp/forms -> parse [pkg] <package>
 codegen_cpp/forms -> parse/nodes [top] TpyExpr,TpyFieldAccess,TpyForEach,TpyName,TpySubscript,is_property_getter_read
 codegen_cpp/forms -> value_category [top] call_returns_cpp_ref,getitem_call_of,reads_storage_form_optional

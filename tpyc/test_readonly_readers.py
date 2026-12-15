@@ -29,10 +29,10 @@ FACTS = ("declared_readonly", "readonly_causes", "declares_whole_readonly",
          *sorted(EMITTED), *sorted(WRITE_FACT))
 
 READERS: dict[tuple[str, str], str] = {
-    ("tpyc/codegen_cpp/functions.py", "compute_body_const_sets"): EMISSION,
     ("tpyc/typesys.py", "body_param_consts"): EMISSION,
     ("tpyc/typesys.py", "result_decl"): EMISSION,
     ("tpyc/frame_capture.py", "capture_const_names"): EMISSION,
+    ("tpyc/codegen_cpp/functions.py", "param_consts"): EMISSION,
     ("tpyc/codegen_cpp/records.py", "_gen_record_decl"): EMISSION,
     ("tpyc/emitted_members.py", "clone_families"): EMISSION,
     ("tpyc/emitted_members.py", "readonly"): EMISSION,

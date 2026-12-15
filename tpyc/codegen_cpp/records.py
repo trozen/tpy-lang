@@ -926,7 +926,7 @@ class RecordGenerator:
         last = max([start - 1] + [i for i, (pname, _t) in
                                   enumerate(init.params)
                                   if pname in protocol_params])
-        consts = self.functions.param_consts(init, record.name)
+        consts = self.functions.param_consts(init)
         args: list[DelegatedArg] = []
         for i in range(last + 1):
             pname, ptype = init.params[i]
@@ -977,7 +977,7 @@ class RecordGenerator:
         proto_params = self.functions.protocols.get_all_protocol_params(init.params)
         has_dynamic = self.functions._has_dynamic_protocol_params(init.params)
         # Ctor params are const as declared, as any method's are.
-        init_pc = self.functions.param_consts(init, record.name)
+        init_pc = self.functions.param_consts(init)
         incoming = self.functions.published_incoming(init)
         if proto_params or has_dynamic:
             cpp_params = self.functions.gen_params_with_protocols(

@@ -26,7 +26,7 @@ from io import StringIO
 #   are emitted.
 MethodEmitMode = Literal["inline", "decl", "def_hpp", "def_cpp"]
 
-from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access, result_lends, union_borrow_form, varargs_as_const, vararg_pack_is_const
+from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access, result_lends, varargs_as_const, vararg_pack_is_const
 from ..typesys import (
     default_emittable_at, emits_cpp_defaults, none_default_cpp_spelling,
     TpyType, NominalType, OwnType, ReadonlyType, OptionalType, PendingListType, is_fn_type, CallableType,
@@ -38,7 +38,6 @@ from ..typesys import (
     error_return_to_cpp, unwrap_ref_type,
     property_getter_returns_storage_ref,
     bare_name, TupleGlobalLayout, global_tuple_layout,
-    body_function_info, body_method_info,
     variant_cpp_name_of, judged_of,
     SlotKind,
 )
@@ -52,7 +51,7 @@ from ..parse.nodes import (
 from .context import INDENT, module_to_cpp_namespace, escape_cpp_name, forward_param, qualified_cpp_name, expand_cpp_template, module_variable_cpp, CodeGenError, module_init_function, module_init_namespace, native_init_namespace
 from . import emit_prims
 from .param_const import signature_passings
-from ..typesys import ResultShape, body_param_consts, result_decl
+from ..typesys import ResultShape, declared_param_consts, result_decl
 from ..thir.frame import param_type_cpp
 from .type_resolution import (resolve_global_binding_type,
                               resolve_stmt_type_cascade)
@@ -821,79 +820,13 @@ class FunctionGenerator:
         return signature_return_cpp(return_type, self.ctx.analyzer,
                                     const=const, cpp_error=cpp_error)
 
-    def _build_param_const_sets(
-        self,
-        params: list[tuple[str, 'TpyType']],
-        param_consts: frozenset[int],
-        owned: 'frozenset[str]' = frozenset(),
-    ) -> tuple[set[str], set[str]]:
-        """Compute (const_ref_params, deep_const_borrow_params) in one pass,
-        from the stored const verdict (`param_consts`).
-
-        - const_ref_params: param names emitted as `const T&` in C++. Body
-          codegen uses this to emit explicit `const T&` / `T&` for
-          element-borrow locals instead of `auto&`. Tracks ordinary
-          T&-shaped params and ptr-variant unions; Optional and Tuple
-          surfaces have their own semantics in deep_const_borrow_params.
-        - deep_const_borrow_params: param names whose inner spelling is
-          const everywhere it surfaces (Optional `const T*`, tuple slots
-          `const T*` / `const T&`). Read by body codegen for unpacked
-          locals, alias propagation, and call-site lowering.
-
-        A rebound parameter the body holds an owned copy of (`owned`,
-        `THIRParam.rebound_owned`) is never const.
-        """
-        const_ref: set[str] = set()
-        deep: set[str] = set()
-        for i, (pname, ptype) in enumerate(params):
-            if i not in param_consts:
-                continue
-            if pname in owned:
-                continue
-            inner = unwrap_readonly(unwrap_ref_type(ptype))
-            if inner.is_ref_param() or union_borrow_form(inner) is not None:
-                const_ref.add(pname)
-            deep.add(pname)
-        return const_ref, deep
-
-    def compute_body_const_sets(
-        self, func: TpyFunction, record_name: str | None
-    ) -> tuple[set[str], set[str]]:
-        """Compute (const_ref_params, deep_const_borrow_params) for a
-        resumable frame's body, from its published parameters."""
-        frame = self.ctx.thir_resumable_frames[func]
-        crp, dcbp = self._build_param_const_sets(
-            func.params, self.param_consts(func, record_name),
-            frozenset(p.name for p in frame.params if p.rebound_owned))
-        # `_build_param_const_sets` only looks at `func.params`; `self` isn't
-        # in there, so the readonly-self add lives at the caller.
-        if func.emits_const and record_name is not None:
-            crp.add("self")
-        return crp, dcbp
-
-    def param_consts(self, func: TpyFunction,
-                     record_name: str | None = None) -> frozenset[int]:
-        """The one const verdict of `func`'s parameters: the stored
-        `FunctionInfo.const_borrow_params` call sites read too, or, for a
-        declaration with no analyzed body, what the declaration states
-        (`declared_param_consts`)."""
-        return body_param_consts(
-            self._func_body_info(func) if record_name is None
-            else self._method_body_info(func, record_name), func)
-
-    def _func_body_info(self, func: TpyFunction) -> FunctionInfo | None:
-        """The FunctionInfo carrying `func`'s analysis facts; None for a
-        declaration-only stub (@native, a @dispatch binding)."""
-        if func.is_stub:
-            return None
-        return body_function_info(self.ctx.analyzer.registry, func)
-
-    def _method_body_info(self, method: TpyFunction, record_name: str) -> FunctionInfo | None:
-        """The FunctionInfo carrying `method`'s analysis facts; None for a
-        declaration-only stub."""
-        if method.is_stub:
-            return None
-        return body_method_info(self.ctx.analyzer.registry.get_record(record_name), method)
+    def param_consts(self, func: TpyFunction) -> frozenset[int]:
+        """The indices of `func`'s parameters its declaration states
+        readonly (`declared_param_consts`), the one const verdict call sites
+        read too (`param_contract.param_const`)."""
+        consts = declared_param_consts(
+            (t for _, t in func.params), whole=func.declares_whole_readonly)
+        return frozenset(i for i, c in enumerate(consts) if c)
 
     def _has_dynamic_protocol_params(self, params: list[tuple[str, TpyType]]) -> bool:
         """Check if any params are @dynamic protocol types (need Base& codegen)."""
@@ -1168,7 +1101,7 @@ class FunctionGenerator:
         applies, and shims don't repeat C++ default arguments).
         """
         return self.gen_params(method.params, method.type_params,
-                               param_consts=self.param_consts(method, record_name),
+                               param_consts=self.param_consts(method),
                                func=method)
 
     def method_variant_name(self, decl: TpyFunction,
@@ -1331,7 +1264,7 @@ class FunctionGenerator:
         # A forwarder's body never assigns its parameters.
         incoming = (self.published_incoming(method) if forward_to is None
                     else {})
-        pc = self.param_consts(method, record_name)
+        pc = self.param_consts(method)
         # C++ rejects default arguments repeated on both the in-class declaration
         # and the out-of-line definition. Emit defaults only on the decl side.
         emit_defaults = not is_def_mode

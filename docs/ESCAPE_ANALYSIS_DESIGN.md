@@ -874,14 +874,15 @@ With 8a.5:
   `effective_storage_through_borrows` so that `mutating_callee(v)` where
   `v = items[i]` records a Phase 2 call edge mapping back to `items`.
 - Codegen for element borrow locals emits explicit `const T& v` or `T& v` based on
-  whether the source container is in `const_ref_params` (set by `FunctionGenerator`
-  before each body gen from the function's `mutated_params`). Const propagates
+  whether the source container parameter is declared readonly (its declaration's
+  `declared_param`, read through `param_contract.param_const`); the deferred mark
+  feeds the parameter's mutation facts, not its C++ const. Const propagates
   transitively: if `v` is `const T&`, an alias `w = v` also gets `const T&`.
 - Any ALIAS/FIELD borrow chain rooted at an ELEMENT borrow is also deferred
   (`w = v`, `x = w`, ... where `v = items[i]`): binding an alias only files a loan,
   and only a write through it marks, climbing the loans back to `items`
-  (`SemanticContext.storage_climb`), so a read-only alias chain of any depth keeps
-  `const T&` for the source container.
+  (`SemanticContext.storage_climb`), so a read-only alias chain of any depth leaves
+  the source container unwritten.
 
 #### 8b. Return-Value Borrow Contracts
 

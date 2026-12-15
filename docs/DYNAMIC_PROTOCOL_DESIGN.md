@@ -405,7 +405,7 @@ Cached lazily on `RecordInfo._is_polymorphic_class` (stable after Phase-1 sema).
   `if isinstance(var, Sub):` with a strict subclass `Sub`, emits
   `(const) Sub& __var = *dynamic_cast<(const) Sub*>(var);` once at branch
   entry; subsequent reads of `var` route through `__var`. Const-ness
-  matches the source (`deep_const_borrow_params` / `const_ref_params`).
+  matches the source (a parameter declared readonly, a const binding).
   Skipped when `narrowed_type == source_inner` (identity from `is not None`,
   no cast needed) and for tuple form (no single subclass).
 - **Sema** (`_analyze_isinstance` + `_isinstance_facts`): both Optional-direct

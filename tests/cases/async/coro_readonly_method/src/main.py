@@ -1,13 +1,5 @@
-# Regression: guards two fixes that interlock at the same emit site.
-# (1) `compute_body_const_sets` populates `const_ref_params={'self'}`
-#     for @readonly async methods so the frame's const-source verdict fires for
-#     `self.field` -> loop var binds as `const auto& it` (const ref).
-# (2) `frame_field_shadows` suppresses the `(*it)` peel that would
-#     otherwise misfire because sema added `it` to `generator_locals`
-#     while codegen emits it as a C++-scoped local.
-# Both fixes are required for this body to compile and emit correct
-# const code; the `const auto& it = *__beg_0;` line in the snapshot is
-# the load-bearing assertion.
+# A for loop over a `self` field in a `@readonly` async method, after an
+# await: the loop variable is bound once per iteration and reads through self.
 import asyncio
 from tpy import int32, readonly
 

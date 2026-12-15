@@ -11,13 +11,13 @@ spelling.
 
 The verdict moves the param and its inner pointers / refs / tuple slots
 together for every type (T& -> const T&; T* -> const T*; tuple<T*, ...> ->
-tuple<const T*, ...>). FunctionInfo materializes it once
-(`populate_const_borrow_params`).
+tuple<const T*, ...>). Call sites read it through
+`param_contract.param_const`.
 """
 
 from __future__ import annotations
 
-from ..typesys import TpyType, FunctionInfo
+from ..typesys import TpyType
 from ..type_def_registry import ParamPassing
 
 
@@ -25,16 +25,3 @@ def signature_passings(types: tuple[TpyType, ...], consts: tuple[bool, ...]) -> 
     """How each parameter is passed at its const verdict -- the fact a
     definition's `THIRParam.passing` publishes, asked of the same types."""
     return tuple(t.param_passing(const) for t, const in zip(types, consts, strict=True))
-
-
-def populate_const_borrow_params(fi: FunctionInfo) -> None:
-    """Populate FunctionInfo.const_borrow_params: the declared verdict
-    (`declared_param_consts`) of each parameter, materialized once after
-    Phase 2 so call sites read the signature's verdict, never re-derive it.
-    """
-    if fi.mutated_params is None:
-        # Phase-2 hasn't run for this function -- leave as None to signal
-        # "not analyzed" downstream.
-        return
-    fi.set_const_borrow_verdict(frozenset(
-        i for i in range(len(fi.params)) if fi.declared_param(i).readonly))

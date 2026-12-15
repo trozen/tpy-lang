@@ -1740,13 +1740,6 @@ class SemanticAnalyzer:
                 _collect_from(mod_info)
         propagate_mutation_facts(all_fis)
         infer_method_const(all_fis)
-        # Materialize per-param const ABI facts AFTER readonly is finalized
-        # (infer_method_const sets emits_const): the union deep-const verdict
-        # keys off fi.emits_const, so it must run last. Imported inside the
-        # method to avoid the codegen_cpp <-> sema import cycle.
-        from ..codegen_cpp.param_const import populate_const_borrow_params
-        for fi in all_fis:
-            populate_const_borrow_params(fi)
 
     def _protocol_only_params(self, param_list: list[str]) -> frozenset[int]:
         """The params this body writes only through their structural

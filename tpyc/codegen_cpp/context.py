@@ -47,7 +47,6 @@ from ..value_category import (
     call_returns_cpp_ref as _call_returns_cpp_ref_shared,
     call_value_optional,
     CONTAINER_LITERAL_NODES,
-    const_storage_source as _const_storage_source_shared,
     is_value_emit_rvalue as _is_value_emit_rvalue_shared,
     is_lvalue_iterable,
 )
@@ -1312,8 +1311,7 @@ class LocalCppForm(Enum):
         a storage-form-tuple slot). Same lift as `OPTIONAL_STORAGE`
         (`tpy::optional_to_ptr`); separate variant because these names
         are NOT in `pointer_locals` (their access doesn't route through
-        `->`) and may be in `const_storage_form_optional_locals` for
-        const-source iteration.
+        `->`).
       * `STORAGE_TUPLE` -- `std::tuple<std::optional<T>, ...>` storage form.
         For-loop variables iterating storage containers, locals initialized
         from another storage-form source, `Own[tuple[T|None, ...]]` params.
@@ -1372,12 +1370,9 @@ class LocalScopeSnap:
     local_scope_names: set[str]
     pointer_locals: set[str]
     optional_locals: set[str]
-    const_indirect_locals: set[str]
     storage_form_tuple_locals: set[str]
-    const_storage_form_tuple_locals: set[str]
     own_borrow_tuple_locals: set[str]
     storage_form_optional_locals: set[str]
-    const_storage_form_optional_locals: set[str]
     ref_bound_locals: set[str]
     rebind_slots: dict[str, str]
     plain_rebind_slots: set[str]
@@ -1466,10 +1461,9 @@ class CodeGenContext:
     # storage_form_tuple_locals membership must survive the same restores.
     walrus_storage_tuple_locals: set[str] = field(default_factory=set)
     # Borrow-only walrus locals bound as T* pointers (decl is function-scope
-    # via temps): pointer_locals/declared membership (+ const) must survive
+    # via temps): pointer_locals/declared membership must survive
     # the branch-scope restores like the rewrites above.
     walrus_pointer_locals: set[str] = field(default_factory=set)
-    walrus_const_pointer_locals: set[str] = field(default_factory=set)
     # Owning-slot name for a function-scope tuple slot (a branch-hoisted owning
     # tuple local, or a reassigned-borrow walrus) whose `rebind_slots` mapping
     # must survive branch-scope restores. The slot decl is function-scope
@@ -1502,13 +1496,6 @@ class CodeGenContext:
     error_return_stmt_handled: bool = False
     current_func_params: dict[str, TpyType] = field(default_factory=dict)
     current_type_param_bounds: dict[str, TpyType] = field(default_factory=dict)
-    const_ref_params: set[str] = field(default_factory=set)
-    # Param names whose declared const surface goes deep -- inner
-    # tuple slots, pointer-form Optional inner, etc. Drives body codegen
-    # decisions for tuple unpack, alias propagation, call-site lowering.
-    # Subset of const_ref_params for ordinary T& params; also includes
-    # Optional/Tuple param names that const_ref_params doesn't track.
-    deep_const_borrow_params: set[str] = field(default_factory=set)
 
     # --- Temporary variable management ---
     temps: TempState = field(default_factory=TempState)
@@ -1530,7 +1517,6 @@ class CodeGenContext:
     # optional_locals directly (the pointer-form value read, the optional-ptr
     # argument pass, and the var-decl / rebind paths).
     optional_locals: set[str] = field(default_factory=set)
-    const_indirect_locals: set[str] = field(default_factory=set)
     # Pre-bound polymorphic-isinstance cast locals for the C++17 if-init form
     # (var -> ptr local name), bound before the condition is emitted; the
     # isinstance bool-check and cast-and-cache extraction both consult this
@@ -1543,11 +1529,6 @@ class CodeGenContext:
     # Read sites need a per-element lend to flow into pointer-form
     # tuple params/destructure targets.
     storage_form_tuple_locals: set[str] = field(default_factory=set)
-    # Subset of storage_form_tuple_locals: locals iterated from a const-bound
-    # source (const list&, dict.values(), self.field in readonly method, ...).
-    # When unpacking these, the storage->pointer wrap must produce const slots
-    # because optional_to_ptr returns `const T*` from a const optional<T>&.
-    const_storage_form_tuple_locals: set[str] = field(default_factory=set)
     # Subset of storage_form_tuple_locals: locals bound from a per-element-Own
     # tuple RETURN, whose C++ shape is that return's MIXED borrow render
     # (`std::tuple<A, B*>`) rather than a storage materialization. They are
@@ -1564,10 +1545,6 @@ class CodeGenContext:
     # consumer sites needing `P*` insert `optional_to_ptr` based on it.
     # Disjoint from `optional_locals` (which tracks Own[Opt[T_ref]] params).
     storage_form_optional_locals: set[str] = field(default_factory=set)
-    # Subset of storage_form_optional_locals: locals bound from a const-bound
-    # source (mirror of const_storage_form_tuple_locals -- when the producing
-    # iteration yields const optional<T>&, the lift must produce const T*).
-    const_storage_form_optional_locals: set[str] = field(default_factory=set)
     # Names where codegen has emitted a C++-scoped local declaration in the
     # current scope that shadows a putative frame field of the same name.
     # Sema treats every function-level local as a potential frame field
@@ -1731,11 +1708,6 @@ class CodeGenContext:
     # to the value yield slot -- but pointer-repr Optional/Union locals (also
     # in pointer_locals) must NOT be deref'd that way, hence a dedicated set.
     generator_borrow_form_loop_vars: set[str] = field(default_factory=set)
-    # The enclosing resumable frame's const bindings
-    # (`THIRResumableFrame.const_bindings`, shared by reference so
-    # the prescan's own additions are visible to the slot spellings it decides
-    # next). Empty outside a frame. Read through `frame_binding_is_const`.
-    frame_const_bindings: set[str] = field(default_factory=set)
     # When generating a generator method's __next__() body, self -> __self
     generator_self_ref: str | None = None
 
@@ -1893,14 +1865,11 @@ class CodeGenContext:
         self.global_declared_vars = set()
         self.pointer_locals = set()
         self.optional_locals = set()
-        self.const_indirect_locals = set()
         self.storage_form_tuple_locals = set()
-        self.const_storage_form_tuple_locals = set()
         self.own_borrow_tuple_locals = set()
         self.borrow_form_tuple_locals = set()
         self.optional_borrow_tuple_locals = set()
         self.storage_form_optional_locals = set()
-        self.const_storage_form_optional_locals = set()
         self.slots.reset()
         self.rebind_slots = {}
         self.plain_rebind_slots = set()
@@ -1936,7 +1905,6 @@ class CodeGenContext:
         self.walrus_deref_rewrites = {}
         self.walrus_storage_tuple_locals = set()
         self.walrus_pointer_locals = set()
-        self.walrus_const_pointer_locals = set()
         self.match_counter = 0
         self.iter_counter = 0
         self.unpack_counter = 0
@@ -2002,12 +1970,9 @@ class CodeGenContext:
             local_scope_names=self.local_scope_names.copy(),
             pointer_locals=self.pointer_locals.copy(),
             optional_locals=self.optional_locals.copy(),
-            const_indirect_locals=self.const_indirect_locals.copy(),
             storage_form_tuple_locals=self.storage_form_tuple_locals.copy(),
-            const_storage_form_tuple_locals=self.const_storage_form_tuple_locals.copy(),
             own_borrow_tuple_locals=self.own_borrow_tuple_locals.copy(),
             storage_form_optional_locals=self.storage_form_optional_locals.copy(),
-            const_storage_form_optional_locals=self.const_storage_form_optional_locals.copy(),
             ref_bound_locals=self.ref_bound_locals.copy(),
             rebind_slots=dict(self.rebind_slots),
             plain_rebind_slots=self.plain_rebind_slots.copy(),
@@ -2022,12 +1987,9 @@ class CodeGenContext:
         self.local_scope_names = snap.local_scope_names.copy()
         self.pointer_locals = snap.pointer_locals.copy()
         self.optional_locals = snap.optional_locals.copy()
-        self.const_indirect_locals = snap.const_indirect_locals.copy()
         self.storage_form_tuple_locals = snap.storage_form_tuple_locals.copy()
-        self.const_storage_form_tuple_locals = snap.const_storage_form_tuple_locals.copy()
         self.own_borrow_tuple_locals = snap.own_borrow_tuple_locals.copy()
         self.storage_form_optional_locals = snap.storage_form_optional_locals.copy()
-        self.const_storage_form_optional_locals = snap.const_storage_form_optional_locals.copy()
         self.ref_bound_locals = snap.ref_bound_locals.copy()
         self.rebind_slots = dict(snap.rebind_slots)
         self.plain_rebind_slots = snap.plain_rebind_slots.copy()
@@ -2042,7 +2004,6 @@ class CodeGenContext:
         self.pointer_locals.update(self.walrus_pointer_locals)
         self.declared_vars.update(self.walrus_pointer_locals)
         self.local_scope_names.update(self.walrus_pointer_locals)
-        self.const_indirect_locals.update(self.walrus_const_pointer_locals)
         self.rebind_slots.update(self.persistent_rebind_slots)
 
     @contextmanager
@@ -2606,39 +2567,6 @@ class CodeGenContext:
                     return True
         return False
 
-    def frame_binding_is_const(self, name: str) -> bool:
-        """Whether the enclosing resumable frame binds `name` to const storage.
-
-        The frame's ONE answer for a NAME: the const-borrow capture verdict for
-        a param / a `@readonly` receiver, and `FrameLocalLayout.const` for a
-        local (a loop var over a const source, a borrow alias rooted at one).
-        Every spelling derived from such a name -- the iterator and view frame
-        slots, an element-pointer lift, the field itself -- must ask this, or
-        the frame declares a const field and initializes it from a mutable
-        deduction (or the reverse). False outside a resumable body."""
-        return name in self.frame_const_bindings
-
-    def is_const_storage_source(self, expr: TpyExpr) -> bool:
-        """True when `expr` reads from a const-bound storage location, so
-        element addresses derived from it come out `const T*`: an lvalue chain
-        (field / subscript, arbitrarily deep) rooted at a const receiver
-        (self in a readonly method, const param/local), or a name bound const
-        (const-storage loop var, declared-const param/local), or a call whose
-        result is const (`call_result_const`) and lends storage: a borrowing
-        view, or a reference.
-        """
-        return _const_storage_source_shared(
-            self.analyzer, expr, root_const=self._name_binds_const,
-            name_const=lambda n: (n in self.const_storage_form_tuple_locals
-                                  or self._name_binds_const(n)))
-
-    def _name_binds_const(self, name: str) -> bool:
-        """A const param / local / frame binding by name: the root a const
-        storage chain may start from."""
-        return (name in self.const_ref_params
-                or name in self.const_indirect_locals
-                or self.frame_binding_is_const(name))
-
     def callee_returns_own_ptr_optional(self, init: 'TpyExpr') -> bool:
         """True when `init` is a call handing back its pointer-repr Optional
         result as the storage `std::optional<T>` (`call_value_optional`: an
@@ -2752,12 +2680,8 @@ class CodeGenContext:
                 # mid-emission.
                 self.pointer_locals.add(lname)
                 self.generator_borrow_form_loop_vars.add(lname)
-                if verdict.const:
-                    self.const_indirect_locals.add(lname)
             elif kind is FrameLocalKind.OPT_PTR:
                 self.pointer_locals.add(lname)
-                if verdict.const:
-                    self.const_indirect_locals.add(lname)
             elif kind is FrameLocalKind.REBIND_PTR:
                 self.pointer_locals.add(lname)
             elif kind is FrameLocalKind.BORROW_TUPLE:
