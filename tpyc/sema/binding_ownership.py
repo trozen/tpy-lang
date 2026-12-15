@@ -513,15 +513,6 @@ def generator_object(ctx: 'SemanticContext', func: object,
     return body is not None and name in body.generator_objects
 
 
-def pointer_hoisted(ctx: 'SemanticContext', func: object,
-                    name: str) -> bool:
-    """Whether local `name` of `func` is hoisted to a slot its binds
-    re-point (`BodyOwnership.hoisted`): what it owns, no read may move out
-    of in place."""
-    body = ctx.body_ownership.get(func)
-    return body is not None and name in body.hoisted
-
-
 def frame_field_ownership(ctx: 'SemanticContext', func: object,
                           name: str) -> BindingOwnership:
     """A resumable frame field's ownership: its LOCAL entry, else -- a

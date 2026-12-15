@@ -1378,7 +1378,7 @@ def _route_hoists(stmt: TpyMatch, analyzer, declared: dict[str, TpyType],
     hoist_declared: list[tuple[str, TpyType, BindingRepr]] = []
     captures = {binding.name for case in stmt.cases
                 for binding in iter_capture_bindings(case.pattern)}
-    for name, raw in analyzer.if_branch_decls.get(stmt, {}).items():
+    for name, raw in prescan.placement.ahead_of(stmt).items():
         if name in declared:
             continue
         rec = _statements._hoist_record(stmt, name, lc)
@@ -1413,7 +1413,7 @@ def _match_route(
 
     The subject is admitted once, for every tier (`_subject_admission`);
     the route adds the tier's own shape gates. The sema hoist
-    (`if_branch_decls`) follows the try arm's discipline: already-declared
+    (`PlacementTable.ahead_of`) follows the try arm's discipline: already-declared
     names skip, fresh names admit by their hoist records (`_route_hoists`),
     and every arm body walks with them in scope."""
     if subject is _Subject.REFUSE:

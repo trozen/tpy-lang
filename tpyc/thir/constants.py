@@ -28,6 +28,7 @@ from ..parse.nodes import (
     TpyFunction, TpyMethodCall, TpyName, TpyStrLiteral, TpyTupleLiteral, TpyVarDecl,
     walk_expr_tree,
 )
+from ..placement import EMPTY_PLACEMENT
 from ..sema.call_lends import Retention
 from ..sema.landings import default_boundary, peek_member
 from ..sema.registration import receiver_self_type
@@ -193,7 +194,8 @@ def lower_constant_node(expr, target_type: 'TpyType | None', analyzer, *,
     carrier = TpyFunction(name="__tpy_const", params=[],
                           return_type=VoidType(), body=[])
     lc = _LowerCtx(carrier, analyzer, render_type,
-                   render_resolve=render_resolve)
+                   render_resolve=render_resolve,
+                   placement=EMPTY_PLACEMENT)
     declared = dict(const_scope)
     lc.prescan.global_readonly = frozenset(const_scope)
     bindings.plan_and_install(lc, [], declared, const_scope=True)
@@ -362,13 +364,15 @@ def _lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
                               return_type=VoidType(),
                               body=[node], is_method=True)
         lc = _LowerCtx(carrier, analyzer, render_type, self_receiver="self",
-                       record_name=landing.record)
+                       record_name=landing.record,
+                       placement=EMPTY_PLACEMENT)
     else:
         carrier = TpyFunction(name="__tpy_const", params=[],
                               return_type=VoidType(),
                               body=[node] if isinstance(node, TpyVarDecl)
                               else [])
-        lc = _LowerCtx(carrier, analyzer, render_type)
+        lc = _LowerCtx(carrier, analyzer, render_type,
+                       placement=EMPTY_PLACEMENT)
     lc.prescan.global_readonly = frozenset(const_scope)
     try:
         bindings.plan_and_install(lc, list(carrier.body), declared,

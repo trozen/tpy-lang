@@ -1225,6 +1225,45 @@ outside a trial is an internal error (`TPY_ASSERT_ANALYZED_ONCE`), and so is a r
 the step does not commit (`TPY_ASSERT_SLOT_EFFECTS`), both set by `conftest.py`; structural tests in
 `tpyc/sema/test_analyze_once.py` and `tpyc/sema/test_slot_reads.py`.
 
+### Placement table
+
+Where sema places a body's locals is one fact per body, the placement table
+(`tpyc/placement.py`, `PlacementTable`). Sema writes it during the body's walk:
+`SemanticContext.record_branch_decls` is its one writer of the declarations it
+puts in front of a statement (`ahead_of`, one dict per statement that every
+later record on it extends, in record order, and the statements per name,
+`front_names`) or in each arm of an `if` (`arm_decls`), and the scope-escape
+hoist backs a local by a slot at the top of the body (`entry_backed_names`).
+Whether a `for` head assigns a local declared before the loop (`assigns`) is
+read off the head itself, which an await-lifted copy of the loop carries over.
+
+The table lives on the function state (`FunctionTrackingState.placement`), so a
+nested def starts a table of its own. A state snapshot (a nested def, an
+overload trial) rolls back the statements per name and the entry backing, but
+not the per-statement records (`PlacementTable.__deepcopy__`): those maps and
+their dicts come back as themselves, because an incremental caller goes on
+extending a dict, `resolve_all` settles the types in them in place
+(`front_maps`), and a rejected trial's records stay as the AST flags they go
+with (`TpyForEach.hoist_loop_var`) do. Their registration for settlement,
+`front_maps`, is rolled back: the snapshot gives it a new list over the same
+dicts, so a dict a rejected trial registers stays readable but is not settled
+(BUGS.md#losing-trial-tuple-loop-local-refused). The table is
+sealed and stored per body when the body's analysis ends
+(`SemanticAnalyzer.function_placements`, every analyzed body, empty or not);
+a record after that is an internal error. Lowering reads a body's placement
+only through the table its prescan carries (`_Prescan.placement`): the
+lowering and the binding planner swap it with the prescan when they enter a
+nested def, a body without its table is an internal error, and a constant's
+or default's synthetic carrier gets the empty table. Sema's walk-time readers
+(the loop-head rules, the copy verdict, the owning-tuple seed) read the live
+table of the body being analyzed.
+
+The table records only where sema places today; the representation sets that
+also reach placement (`hoisted_vars`, the owning-tuple seed's
+`_loop_bound_names`) stay as they are. Rows for every local, and the
+placements only lowering decides (a walrus's scope, the `with` root, rebind
+slots), are TODO.md "Storage placement driven by MIR" step (2)'s next items.
+
 ### Fact model
 
 A **managed fact** is an attribute of an info object that one provider

@@ -1353,12 +1353,9 @@ class LocalScopeSnap:
 
     If a new "what locals exist" field is added to CodeGenContext, add it here too.
 
-    Note: hoisted_vars and branch_hoisted_vars are NOT snapshotted -- they are
-    function-scoped accumulators. A stale entry from a prior branch's nested if
-    causes unnecessary hoisting but not incorrect code. borrow_form_tuple_locals
-    is excluded for the same reason: its names are branch-hoisted declarations
-    emitted BEFORE the branches, so they are correct for every sibling branch
-    and persist to function exit (reset_scope clears them). Similarly,
+    Note: borrow_form_tuple_locals is NOT snapshotted: its names are
+    branch-hoisted declarations emitted BEFORE the branches, so they are
+    correct for every sibling branch and persist to function exit (reset_scope clears them). Similarly,
     frame_field_shadows is NOT snapshotted -- entries are either discarded by
     the emit site that introduced them (for-loop iter var, scoped to the loop
     body) or persist to function exit where `reset_scope` clears them (with-as
@@ -1590,12 +1587,6 @@ class CodeGenContext:
     move_through_vars: set[str] = field(default_factory=set)
 
     # --- Hoisted variable tracking ---
-    # Locals whose storage must live at FUNCTION scope because a branch
-    # construct pre-declares them (try/finally, branch decls).
-    hoisted_vars: set[str] = field(default_factory=set)
-    # Branch-hoisted pointer-locals: declared by _emit_branch_decls for if/match/try.
-    # Rvalue slots for these vars must go to pending_hoist_decls, not block scope.
-    branch_hoisted_vars: set[str] = field(default_factory=set)
     # Tuple locals forward-declared in borrow (pointer) form `std::tuple<..., T*>`
     # (no-init branch-hoist of a pointer-repr tuple). Their assignments stay in
     # borrow form -- the storage<->pointer wrap must NOT fire when writing into
@@ -1881,8 +1872,6 @@ class CodeGenContext:
         self.ref_bound_locals = set()
         self.aliased_vars = set()
         self.move_through_vars = set()
-        self.hoisted_vars = set()
-        self.branch_hoisted_vars = set()
         self.comp_local_names = set()
         self.frame_field_shadows = set()
         self.pending_hoist_decls = []

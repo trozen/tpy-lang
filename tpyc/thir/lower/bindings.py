@@ -2614,7 +2614,7 @@ def _try_hoist_type_ok(vtype: TpyType, analyzer) -> bool:
 
 def _hoist_row(site, name, typ, inp: 'PlanInputs', visible):
     """A sema branch-first predecl at the head of an if / while / for /
-    try / with / match (`if_branch_decls`): the representation its
+    try / with / match (`PlacementTable.ahead_of`): the representation its
     statement predeclares -- or, for a hoist the statement cannot
     predeclare, no form. The hoist builders (statements.py
     `_hoist_builder`) read nothing else to pick the declaration."""
@@ -2800,6 +2800,7 @@ def _ptr_null_hoist(stmt, name, vt, inp: 'PlanInputs', ctx) -> bool:
         return False
     try:
         route = _st._select_for_each_route(stmt, inp.analyzer,
+                                           ctx.prescan.placement,
                                            ctx.declared_view, frozenset(),
                                            ctx.names_with("pointer"))
     except ThirUnsupported:
@@ -2938,10 +2939,11 @@ def _loop_row(site, name, typ, inp: 'PlanInputs', visible):
     f: dict = {}
     yields_const = _st._iteration_yields_const(it.iterable, ctx, an)
     consuming = (it.consuming if it.consuming is not None
-                 else _st._for_consuming_route(stmt, an, ctx.declared_view)
+                 else _st._for_consuming_route(stmt, an, inp.prescan.placement,
+                                               ctx.declared_view)
                  is not None)
     elem = it.bound
-    kind = step_binding(it, an, consuming=consuming)
+    kind = step_binding(it, an, inp.prescan.placement, consuming=consuming)
     if kind is not None:
         f["loop_binding"] = kind
         # A reference over a const iteration deduces const (`auto&&`); a
@@ -3784,7 +3786,7 @@ class _Planner:
         an = self.analyzer
         # A statement's sema hoists are predeclared before any of it lowers,
         # its condition's walrus included.
-        hoists = an.if_branch_decls.get(s) or {}
+        hoists = (self.prescan or self.inp.prescan).placement.ahead_of(s)
         hrec = {n: self._record(self._site("hoist", s), n,
                                 unwrap_ref_type(t) if t is not None else None,
                                 node)

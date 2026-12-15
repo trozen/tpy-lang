@@ -7,6 +7,7 @@ import copy
 from typing import TYPE_CHECKING
 from collections.abc import (Callable, Iterable, Iterator, Mapping,
                              Set as AbstractSet)
+from ...placement import PlacementTable
 from .storage import alias_binding, borrowed_record, full_expression_record, global_name_binding, hoisted_binding, optional_layout, storage_borrow, tuple_layout, union_literal
 from .callables import (CallSignature, call_signature, definition_signature, setitem_stub_callee,
                         method_signature, with_method_callees)
@@ -947,7 +948,7 @@ def _loop_var_shadows_global_ok(stmt: TpyForEach, analyzer,
         unwrap_readonly(unwrap_ref_type(unwrap_send_sync(et)))
 
 
-def _for_loop_shape_ok(stmt: TpyForEach, analyzer, declared: dict[str, TpyType],
+def _for_loop_shape_ok(stmt: TpyForEach, analyzer, placement: PlacementTable, declared: dict[str, TpyType],
                        allow_hoist: bool = False,
                        allow_branch_decls: bool = False,
                        shadowable_globals: 'AbstractSet[str]'
@@ -961,15 +962,15 @@ def _for_loop_shape_ok(stmt: TpyForEach, analyzer, declared: dict[str, TpyType],
     `allow_hoist` admits the hidden-counter / assign-binding rebind
     (`hoist_loop_var`, a loop var used after the loop); `stmt.var in declared` is
     then expected (the rebind case) and not a reject. `allow_branch_decls` admits
-    the branch-first-decl predecls (`if_branch_decls`) the caller renders through
+    the branch-first-decl predecls (`PlacementTable.ahead_of`) the caller renders through
     `hoist_decls`; without it those reject (the route has no predecl
     equivalent)."""
     if (stmt.is_async or stmt.enum_iterable is not None
             or stmt.consuming_iter_fi is not None):
         return False
-    if not allow_branch_decls and analyzer.if_branch_decls.get(stmt):
+    if not allow_branch_decls and placement.ahead_of(stmt):
         return False
-    if stmt.hoist_loop_var:
+    if placement.assigns(stmt):
         return allow_hoist
     return (stmt.var not in declared
             or _loop_var_shadows_global_ok(stmt, analyzer, declared,
@@ -1007,7 +1008,7 @@ class _ForEachRoute:
     literal_src_type: 'TpyType | None' = None
 
 
-def _for_range_route(stmt: TpyForEach, analyzer,
+def _for_range_route(stmt: TpyForEach, analyzer, placement: PlacementTable,
                      declared: dict[str, TpyType],
                      shadowable_globals: 'AbstractSet[str]'
                      = frozenset()) -> '_ForEachRoute | None':
@@ -1019,7 +1020,7 @@ def _for_range_route(stmt: TpyForEach, analyzer,
     # (an arbitrary-precision counter cannot overflow).
     it = stmt.iterable
     if not _is_range_call(it) or not _for_loop_shape_ok(
-            stmt, analyzer, declared, allow_hoist=True,
+            stmt, analyzer, placement, declared, allow_hoist=True,
             allow_branch_decls=True,
             shadowable_globals=shadowable_globals):
         return None
@@ -1108,7 +1109,7 @@ def _head_borrows_fresh_storage_tuple(it: TpyExpr, analyzer) -> bool:
 
 
 def _for_each_container_route(
-        stmt: TpyForEach, analyzer,
+        stmt: TpyForEach, analyzer, placement: PlacementTable,
         declared: dict[str, TpyType],
         pointers: 'AbstractSet[str]',
         shadowable_globals: 'AbstractSet[str]' = frozenset(),
@@ -1123,7 +1124,7 @@ def _for_each_container_route(
     # borrow alias) loop var. A generator/user-iterator
     # (the generic `__iter__`/`__next__` loop) and the
     # shared richer for-shapes take other routes.
-    if not _for_loop_shape_ok(stmt, analyzer, declared, allow_hoist=True,
+    if not _for_loop_shape_ok(stmt, analyzer, placement, declared, allow_hoist=True,
                               allow_branch_decls=True,
                               shadowable_globals=shadowable_globals):
         return None
@@ -1358,7 +1359,7 @@ def _aliasing_loop_elem(et: 'TpyType | None') -> bool:
     return not eu.is_value_type() or (isinstance(eu, TupleType)
                                       and eu.has_pointer_repr_element())
 
-def _for_consuming_route(stmt: TpyForEach, analyzer,
+def _for_consuming_route(stmt: TpyForEach, analyzer, placement: PlacementTable,
                          declared: dict[str, TpyType]) -> '_ForEachRoute | None':
     """`for x in s:` over an object given up to its consuming `__iter__`:
     sema hands the source over (`stmt.consuming_iter_fi`: a name at its
@@ -1369,7 +1370,8 @@ def _for_consuming_route(stmt: TpyForEach, analyzer,
     (`::tpy::step_range`: the iterator's own when it has one, else its
     `__next__`), and the loop var binds the element each step hands over.
     The other richer for-shapes are excluded."""
-    if stmt.var in declared or not for_consuming_shape(stmt, analyzer):
+    if stmt.var in declared or not for_consuming_shape(stmt, analyzer,
+                                                          placement):
         return None
     return _ForEachRoute(route="container",
                          elem_type=resolved_loop_elem_type(stmt, analyzer),
@@ -1378,7 +1380,7 @@ def _for_consuming_route(stmt: TpyForEach, analyzer,
 
 
 
-def _for_enum_route(stmt: TpyForEach, analyzer,
+def _for_enum_route(stmt: TpyForEach, analyzer, placement: PlacementTable,
                     declared: dict[str, TpyType]) -> '_ForEachRoute | None':
     """`for c in Color:` -- range over `::tpy::EnumUtil<E>::members` (an lvalue
     static array). The loop var binds
@@ -1387,7 +1389,8 @@ def _for_enum_route(stmt: TpyForEach, analyzer,
     if stmt.enum_iterable is None:
         return None
     if (stmt.is_async or stmt.is_tuple_unpack
-            or stmt.consuming_iter_fi is not None or stmt.hoist_loop_var):
+            or stmt.consuming_iter_fi is not None
+            or placement.assigns(stmt)):
         return None
     if stmt.var in declared:
         return None
@@ -1432,7 +1435,7 @@ def _unpack_head_iterable_ok(stmt: TpyForEach) -> bool:
 
 
 def _for_iter_proto_route(
-        stmt: TpyForEach, analyzer,
+        stmt: TpyForEach, analyzer, placement: PlacementTable,
         declared: dict[str, TpyType],
         pointers: 'AbstractSet[str]',
         iterator_objects: 'AbstractSet[str]' = frozenset(),
@@ -1450,7 +1453,7 @@ def _for_iter_proto_route(
     `__iter__`/`__next__` -- a C++ lvalue, `auto& __src_N`). Protocol-typed
     params (the template-param spelling), fields, and gen-valued locals are
     not lowered yet."""
-    if not _for_loop_shape_ok(stmt, analyzer, declared,
+    if not _for_loop_shape_ok(stmt, analyzer, placement, declared,
                               shadowable_globals=shadowable_globals):
         return None
     it = stmt.iterable
@@ -1717,7 +1720,7 @@ def _tuple_unpack_reject_tag(stmt: TpyForEach, analyzer,
     return "tuple.iter_shape"
 
 
-def _for_each_reject_detail(stmt: TpyForEach, analyzer,
+def _for_each_reject_detail(stmt: TpyForEach, analyzer, placement: PlacementTable,
                             declared: dict[str, TpyType],
                             narrowed: AbstractSet[str]) -> str:
     """Sub-classify a rejected for-each for the reject detail (diagnostic
@@ -1735,9 +1738,9 @@ def _for_each_reject_detail(stmt: TpyForEach, analyzer,
         return "foreach.enum_iterable"
     if stmt.consuming_iter_fi is not None:
         return "foreach.consuming_iter"
-    if stmt.hoist_loop_var:
+    if placement.assigns(stmt):
         return "foreach.hoist_loop_var"
-    if analyzer.if_branch_decls.get(stmt):
+    if placement.ahead_of(stmt):
         return "foreach.branch_decls"
     if stmt.var in declared:
         return "foreach.var_shadow"
@@ -1794,7 +1797,7 @@ def protocol_iterable_ok(lc: '_LowerCtx', it: TpyExpr) -> bool:
 
 
 def _select_for_each_route(
-        stmt: TpyForEach, analyzer, declared: dict[str, TpyType],
+        stmt: TpyForEach, analyzer, placement: PlacementTable, declared: dict[str, TpyType],
         narrowed: AbstractSet[str],
         pointers: 'AbstractSet[str]',
         iterator_objects: 'AbstractSet[str]' = frozenset(),
@@ -1830,31 +1833,31 @@ def _select_for_each_route(
         _witness("foreach.narrowed_proto_src")
         route = _ForEachRoute(route="iter_proto", elem_type=net)
     elif _is_range_call(stmt.iterable):
-        route = _for_range_route(stmt, analyzer, declared,
+        route = _for_range_route(stmt, analyzer, placement, declared,
                                  shadowable_globals)
         if route is None:
             # The counter loop declined: the container route's
             # range-object leg admits the zero-literal-step slice.
-            route = _for_each_container_route(stmt, analyzer, declared,
+            route = _for_each_container_route(stmt, analyzer, placement, declared,
                                               pointers, shadowable_globals,
                                               tparam_bounds=tparam_bounds)
     elif stmt.enum_iterable is not None:
-        route = _for_enum_route(stmt, analyzer, declared)
+        route = _for_enum_route(stmt, analyzer, placement, declared)
     else:
-        route = _for_consuming_route(stmt, analyzer, declared)
+        route = _for_consuming_route(stmt, analyzer, placement, declared)
         if route is None:
-            route = _for_each_container_route(stmt, analyzer, declared,
+            route = _for_each_container_route(stmt, analyzer, placement, declared,
                                               pointers, shadowable_globals,
                                               tparam_bounds=tparam_bounds)
         if route is None:
-            route = _for_iter_proto_route(stmt, analyzer, declared,
+            route = _for_iter_proto_route(stmt, analyzer, placement, declared,
                                           pointers, iterator_objects,
                                           protocol_param_ok=protocol_param_ok,
                                           tparam_bounds=tparam_bounds,
                                           shadowable_globals=(
                                               shadowable_globals))
     if route is None:
-        note_detail(_for_each_reject_detail(stmt, analyzer, declared, narrowed))
+        note_detail(_for_each_reject_detail(stmt, analyzer, placement, declared, narrowed))
         raise ThirUnsupported(stmt_reject_reason(stmt))
     if route.consuming:
         # The one arm whose capture is NOT about the source as written: it
@@ -4959,7 +4962,7 @@ def stmt_bound(stmt: TpyStmt, lc: _LowerCtx) -> 'tuple[Hand, ...]':
     in_frame = lc.frame is not None
     return statement_hands(
         stmt, lc.frame.escaping_names if in_frame else frozenset(),
-        in_frame, lc.analyzer)
+        in_frame, lc.analyzer, lc.prescan.placement)
 
 
 def await_bound(payload: 'THIRAwaitSuspension',
@@ -7933,7 +7936,7 @@ def _lower_constexpr_branches(stmt: TpyIf, var: str, lc: _LowerCtx,
     """The shared then/else walk of the two constexpr-if arms: each branch
     lowers with the subject DECLARED-retyped to its branch fact (no
     extraction alias). branch_decls_ok: the constexpr-hoist reject already
-    turned away any if with AFTER-branch uses (if_branch_decls), so a first
+    turned away any if with AFTER-branch uses (`PlacementTable.ahead_of`), so a first
     decl reaching the walk is branch-local -- a plain block-scoped decl
     inside the constexpr arm."""
     then_declared = dict(declared)
@@ -7966,7 +7969,7 @@ def _lower_nullproto_guard_if(stmt: TpyIf, var: str, lc: _LowerCtx,
     if lc.render_concept is None:
         note_detail("if.nullproto_no_renderer")
         raise ThirUnsupported(stmt_reject_reason(stmt))
-    if lc.analyzer.if_branch_decls.get(stmt):
+    if lc.prescan.placement.ahead_of(stmt):
         note_detail("if.nullproto_hoist")
         raise ThirUnsupported(stmt_reject_reason(stmt))
     if (var in lc.narrow.narrowed or var in lc.narrow.spelled
@@ -8001,7 +8004,7 @@ def _lower_constexpr_if(stmt: TpyIf, info, lc: _LowerCtx,
     if lc.render_concept is None:
         note_detail("if.constexpr_no_renderer")
         raise ThirUnsupported(stmt_reject_reason(stmt))
-    if lc.analyzer.if_branch_decls.get(stmt):
+    if lc.prescan.placement.ahead_of(stmt):
         note_detail("if.constexpr_hoist")
         raise ThirUnsupported(stmt_reject_reason(stmt))
     if (var in lc.narrow.narrowed or var in lc.narrow.spelled
@@ -12372,7 +12375,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
         finfo = (None if info is not None or minfo is not None
                  or oinfo is not None or ainfo is not None
                  else _folded_narrow_info(stmt.condition, lc))
-        hoists = analyzer.if_branch_decls.get(stmt, {})
+        hoists = lc.prescan.placement.ahead_of(stmt)
         if hoists and (info is not None or minfo is not None
                        or oinfo is not None or ainfo is not None
                        or finfo is not None):
@@ -12903,7 +12906,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
         # for-each ladder minus its loop-var flavors: the value family, and
         # the shared non-value admission (the RESUMABLE kind opens for leaf
         # mode as OPT_STORAGE, as at the for head).
-        while_hoists = analyzer.if_branch_decls.get(stmt, {})
+        while_hoists = lc.prescan.placement.ahead_of(stmt)
         while_bindings: list[THIRHoistedBinding] = []
         while_hoist = _Hoist(stmt, bindings=while_bindings)
         _admit_hoists(while_hoist, while_hoists, declared, lc)
@@ -13117,8 +13120,9 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
     if isinstance(stmt, TpyTupleUnpack):
         return _lower_unpack_stmt(stmt, scope)
     if isinstance(stmt, TpyForEach):
+        placement = lc.prescan.placement
         route = _select_for_each_route(
-            stmt, analyzer, declared, lc.narrow.narrowed.keys(),
+            stmt, analyzer, placement, declared, lc.narrow.narrowed.keys(),
             lc.names_with("pointer"), lc.names_with("iterator_object"),
             protocol_param_ok=protocol_iterable_ok(lc, stmt.iterable),
             tparam_bounds=lc.tparam_bounds,
@@ -13128,11 +13132,11 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
         # (a fresh declared copy, so a body decl can't leak past the loop).
         et = route.elem_type
         # Branch-first-declared value locals used after the loop (sema's
-        # `if_branch_decls`) predecl before the loop like _emit_branch_decls and
+        # `PlacementTable.ahead_of`) predecl before the loop like _emit_branch_decls and
         # enter the CALLER's `declared` (function scope), so a nested loop and
         # the post-loop reads see them. Gated to the plain-value predecl family;
         # includes the loop var itself when it is hoisted (used after the loop).
-        foreach_hoists = analyzer.if_branch_decls.get(stmt, {})
+        foreach_hoists = lc.prescan.placement.ahead_of(stmt)
         foreach_bindings: list[THIRHoistedBinding] = []
         foreach_hoist = _Hoist(stmt, bindings=foreach_bindings)
         _admit_hoists(foreach_hoist, foreach_hoists, declared, lc)
@@ -13196,7 +13200,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
             return build_loop_node(
                 "range", stmt.var, et, body, lc, declared,
                 range_call=it, step_kind=route.step_kind,
-                hoist_loop_var=stmt.hoist_loop_var,
+                hoist_loop_var=placement.assigns(stmt),
                 target_written=target_written,
                 hoist_decls=foreach_hoist_decls,
                 hoisted_bindings=tuple(foreach_bindings),
@@ -13315,7 +13319,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 iterable, typed_brace_cpp=lc.render_type(route.literal_src_type))
         hoisted_bt = (_borrow_tuple_local_type(stmt.var, declared,
                                              lc.names_with("storage_tuple"))
-                      if stmt.hoist_loop_var else None)
+                      if placement.assigns(stmt) else None)
         # A loop var used after the loop is predeclared as a borrow tuple:
         # each step (`*__beg_N`) is lent to it element by element.
         hoisted_step = (lent_holder(et, hoisted_bt, lc, loc=loc)
@@ -13335,7 +13339,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
             binding=_loop_var_record(stmt.var, stmt, lc),
             iterable_lvalue=route.iterable_lvalue,
             consuming=route.consuming,
-            hoist_loop_var=stmt.hoist_loop_var,
+            hoist_loop_var=placement.assigns(stmt),
             str_literal_iterable=route.str_literal_iterable,
             hoisted_step=hoisted_step,
             hoist_decls=foreach_hoist_decls,
@@ -13831,7 +13835,7 @@ def _lower_try(stmt: TpyTry, lc: _LowerCtx, declared: dict[str, TpyType],
         # to a single ReturnException handler -- defensive.
         note_detail("try.return_handlers")
         raise ThirUnsupported(stmt_reject_reason(stmt))
-    hoists = lc.analyzer.if_branch_decls.get(stmt, {})
+    hoists = lc.prescan.placement.ahead_of(stmt)
     # A try inside a branch / loop hoists here rather than at function top:
     # the predecl is emitted at the try itself, so the C++ scope IS the
     # enclosing block. The name enters the caller's branch-local
@@ -14019,7 +14023,7 @@ def _lower_with(stmt: TpyWith, lc: _LowerCtx, declared: dict[str, TpyType],
     narrowing and persistent-alias state around the try
     body. `body_terminates` comes from `stmts_terminate`, so
     the per-layer normal-exit elision folds at emit. Sema's hoist
-    (`if_branch_decls`) renders like `_lower_try`'s -- the plain-value
+    (`PlacementTable.ahead_of`) renders like `_lower_try`'s -- the plain-value
     predecl family entering the CALLER's `declared` (body writes lower as
     reassigns against the predecl slot). A with nested in a branch or loop
     hoists at the with itself, like the try sibling, so the predecl's C++
@@ -14039,7 +14043,7 @@ def _lower_with(stmt: TpyWith, lc: _LowerCtx, declared: dict[str, TpyType],
     if resumable:
         owned_ctx = (lc.frame.with_owned_ctx_map if lc.frame is not None else IdentityMap()).get(
             stmt)
-    hoists = lc.analyzer.if_branch_decls.get(stmt, {})
+    hoists = lc.prescan.placement.ahead_of(stmt)
     # A with inside a branch / loop hoists here rather than at function top,
     # like the try sibling: the predecl is emitted at the with itself, and
     # the name enters the caller's branch-local `declared`.

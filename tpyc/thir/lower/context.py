@@ -18,6 +18,7 @@ from ...parse.nodes import (TpyExpr, TpyForEach, TpyMatch,
                             TpyWith,
                             iter_capture_bindings, walrus_bindings)
 from ...identity_map import IdentityMap, IdentitySet
+from ...placement import PlacementTable
 from ...sema.landings import Boundary, lookup as lookup_landing
 from ...value_category import ElemPath
 from ...prescan import scan_reassigned_vars
@@ -1589,6 +1590,12 @@ def _param_facts(params, analyzer) -> _ParamFacts:
     )
 
 
+def body_placement(func: TpyFunction, analyzer) -> 'PlacementTable':
+    """Where sema placed `func`'s locals: every analyzed body has a table,
+    so a miss is an internal error, never an empty answer."""
+    return analyzer.function_placements[func]
+
+
 class _Prescan:
     """Per-function prescan facts the binding classifier reads -- the same sets
     codegen seeds into ctx (see setup_body_scope), recomputed here from the
@@ -1601,9 +1608,13 @@ class _Prescan:
                  "own_tuple_params",
                  "has_self", "is_constructor", "global_seeded", "global_readonly",
                  "global_cpp", "global_write_cpp", "native_globals",
-                 "global_slots")
+                 "global_slots", "placement")
 
-    def __init__(self, func: TpyFunction, analyzer) -> None:
+    def __init__(self, func: TpyFunction, analyzer,
+                 placement: 'PlacementTable | None' = None) -> None:
+        self.placement: PlacementTable = (
+            placement if placement is not None
+            else body_placement(func, analyzer))
         (self.param_names, self.owned_viewfam_params, self.own_tuple_params,
          self.value_opt_params) = _param_facts(func.params, analyzer)
         # Whether the callable has a `self` receiver (instance method) -- the
@@ -1668,8 +1679,7 @@ class _Prescan:
         self.hoisted = analyzer.function_hoisted_vars.get(func, set())
         # The scope-escape subset of `hoisted` (a `try`'s predeclarations
         # are no escape): the storage policy's `hoisted` input.
-        self.escape_hoisted = analyzer.function_escape_hoisted_vars.get(
-            func, set())
+        self.escape_hoisted = self.placement.entry_backed_names()
         self.move_through = analyzer.function_move_through_vars.get(
             func, set())
         # The `del x` move-sink skip: names some alias binds to (codegen's
@@ -1757,9 +1767,8 @@ def nested_def_prescan(func: TpyFunction, outer: _Prescan, analyzer,
     # its slot inside the closure body.
     prescan.hoisted = outer.hoisted | analyzer.function_hoisted_vars.get(
         func, set())
-    prescan.escape_hoisted = (
-        outer.escape_hoisted
-        | analyzer.function_escape_hoisted_vars.get(func, set()))
+    prescan.escape_hoisted = (outer.escape_hoisted
+                              | prescan.placement.entry_backed_names())
     return prescan
 
 
@@ -2086,6 +2095,8 @@ _PRESCAN_NOT_NAME_KEYED = (
     # its own prescan, and a lambda parameter spelled `self` is shadowed
     # through `self_receiver` / `member_self` instead.
     "has_self", "is_constructor",
+    # Keyed by the function's statements.
+    "placement",
 )
 _PRESCAN_INHERITED_BY_DESIGN = (
     # Fences for SYNTHESIZED names, which must avoid shadowed spellings too.
@@ -2204,7 +2215,8 @@ class _LowerCtx:
                  self_is_pointer: bool = True,
                  render_resolve=None,
                  render_concept=None,
-                 top_level_scope: bool = False) -> None:
+                 top_level_scope: bool = False,
+                 placement: 'PlacementTable | None' = None) -> None:
         self.analyzer = analyzer
         self.func = func
         # The arguments sema filled from their callees' defaults, which
@@ -2248,7 +2260,7 @@ class _LowerCtx:
         # Those params as the body publishes them (`body_params`), each with
         # its declaration; set before the body's statements lower.
         self.body_params: 'tuple[THIRParam, ...]' = ()
-        self.prescan = _Prescan(func, analyzer)
+        self.prescan = _Prescan(func, analyzer, placement)
         # Module-init walk: names live at NAMESPACE scope (pre-declared by the
         # generator, so every write is an assignment), slot temps are `static
         # __global_slot_N`, and non-value globals are writable pointer slots --

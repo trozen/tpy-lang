@@ -3471,7 +3471,7 @@ class PendingNums:
                        for n, t in func.current_scope.bindings.items()]
         tables += [(f"loop variable '{n}'", e.var_type)
                    for n, e in func.pending_loop_vars.items()]
-        for decls in func.pending_branch_decl_maps:
+        for decls in func.placement.front_maps:
             tables += [(f"branch declaration '{n}'", t) for n, t in decls.items()]
         for what, t in tables:
             if isinstance(t, TpyType) and contains_pending_num(t):

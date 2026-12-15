@@ -111,6 +111,7 @@ from .storage_walk import (StorageKey, Use, container_path_key, holder_root,
 
 if TYPE_CHECKING:
     from ..parse import TpyComprehensionGenerator, TpyExpr, TpyWithItem
+    from ..placement import PlacementTable
     from ..typesys import FunctionInfo
     from .context import SemanticContext
 
@@ -923,6 +924,9 @@ class PendingSourceWrite:
     locals (`through`), decided once the body's loans are known
     (`resolve_source_writes`)."""
     func: object
+    # The table of `func`'s walk, read when the body never reaches its own
+    # resolve (`resolve_leftover_source_writes`).
+    placement: 'PlacementTable'
     node: 'TpyForEach | TpyComprehensionGenerator'
     elem_type: 'TpyType | None'
     source: LoopSource
@@ -946,32 +950,33 @@ def note_source_writes(ctx: 'SemanticContext',
     if src is None:
         return
     if src.unknown:
-        stamp_copy_verdicts(ctx, node, elem_type)
+        stamp_copy_verdicts(ctx, node, elem_type, ctx.func.placement)
         return
     # None: liveness never reached the loop, so the variable may be live.
     if isinstance(node, TpyForEach) and node.var_live_after is not False:
         # A module slot stays live after the module body, into functions
         # whose write summaries do not exist yet: no whole-body proof.
         if any(ctx.binds_module_slot(n) for n in node.head_targets()):
-            stamp_copy_verdicts(ctx, node, elem_type, outliving_only=True)
+            stamp_copy_verdicts(ctx, node, elem_type, ctx.func.placement,
+                                outliving_only=True)
         else:
             ctx.pending_source_writes.append(PendingSourceWrite(
-                ctx.func.current_function, node, elem_type, src,
-                frozenset(), whole_body=True))
+                ctx.func.current_function, ctx.func.placement, node,
+                elem_type, src, frozenset(), whole_body=True))
     proof = _SourceProof(ctx, src.types)
     try:
         proof.run(region)
     except NotInert:
-        stamp_copy_verdicts(ctx, node, elem_type)
+        stamp_copy_verdicts(ctx, node, elem_type, ctx.func.placement)
         return
     if not proof.through:
         return
     if ctx.is_top_level:
-        stamp_copy_verdicts(ctx, node, elem_type)
+        stamp_copy_verdicts(ctx, node, elem_type, ctx.func.placement)
     else:
         ctx.pending_source_writes.append(PendingSourceWrite(
-            ctx.func.current_function, node, elem_type, src,
-            frozenset(proof.through)))
+            ctx.func.current_function, ctx.func.placement, node,
+            elem_type, src, frozenset(proof.through)))
 
 
 def resolve_source_writes(ctx: 'SemanticContext', owned: 'set[str]',
@@ -1004,7 +1009,7 @@ def resolve_source_writes(ctx: 'SemanticContext', owned: 'set[str]',
                     whole[key] = None
             if whole[key] is None:
                 stamp_copy_verdicts(ctx, entry.node, entry.elem_type,
-                                    outliving_only=True)
+                                    entry.placement, outliving_only=True)
                 continue
             through = whole[key]
         roots = entry.source.roots
@@ -1019,6 +1024,7 @@ def resolve_source_writes(ctx: 'SemanticContext', owned: 'set[str]',
                 hit = bool(reach & roots)
             if hit:
                 stamp_copy_verdicts(ctx, entry.node, entry.elem_type,
+                                    entry.placement,
                                     outliving_only=entry.whole_body)
                 break
     ctx.pending_source_writes = keep
@@ -1029,13 +1035,15 @@ def resolve_leftover_source_writes(ctx: 'SemanticContext') -> None:
     copies."""
     for entry in ctx.pending_source_writes:
         stamp_copy_verdicts(ctx, entry.node, entry.elem_type,
+                            entry.placement,
                             outliving_only=entry.whole_body)
     ctx.pending_source_writes = []
 
 
 def stamp_copy_verdicts(ctx: 'SemanticContext',
                         node: 'TpyForEach | TpyComprehensionGenerator',
-                        elem_type: 'TpyType | None', *,
+                        elem_type: 'TpyType | None',
+                        placement: 'PlacementTable', *,
                         outliving_only: bool = False) -> None:
     """The one copy verdict of each binding the loop makes, read by the
     view rule and the binding planner: the loop variable copies a value
@@ -1046,7 +1054,7 @@ def stamp_copy_verdicts(ctx: 'SemanticContext',
     value targets read). `outliving_only`: the rest of the body may write
     the source of a variable read after its loop, so only the bindings that
     outlive the loop copy -- a variable declared before the loop
-    (`hoist_loop_var`, the loop's `if_branch_decls`), a head target bound
+    (`hoist_loop_var`, the loop's `PlacementTable.ahead_of`), a head target bound
     to such a name or to an outer one. A verdict once set stays set."""
     unpacks = (node.is_tuple_unpack if isinstance(node, TpyForEach)
                else node.unpack_vars is not None)
@@ -1062,7 +1070,7 @@ def stamp_copy_verdicts(ctx: 'SemanticContext',
                     and holds_only_values(t)):
                 continue
             if outliving_only and not (
-                    name in ctx.if_branch_decls.get(node, {})
+                    name in placement.ahead_of(node)
                     or (i < len(head.is_new) and not head.is_new[i])):
                 continue
             copies[i] = True
@@ -1070,8 +1078,8 @@ def stamp_copy_verdicts(ctx: 'SemanticContext',
         head.target_copies = copies
         return
     if outliving_only and not (isinstance(node, TpyForEach) and (
-            node.hoist_loop_var
-            or node.var in ctx.if_branch_decls.get(node, {}))):
+            placement.assigns(node)
+            or node.var in placement.ahead_of(node))):
         return
     if elem_type is not None and holds_only_values(elem_type):
         node.copies_var = True

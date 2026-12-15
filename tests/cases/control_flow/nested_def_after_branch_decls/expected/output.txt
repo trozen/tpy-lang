@@ -1,0 +1,32 @@
+unrelated: 1 7
+capture: 1
+capture: 40 40
+capture: 2
+capture: 40 40
+widen: 3000000001 7
+try: 1
+try: 2
+match: 10
+match: 20
+method: 2
+ctor: 1
+ctor: 2
+nested_arms: inner 1
+nested_arms: 1 7
+list_capture: [1, 9, 5, 9] [1, 9, 5, 9] 4
+list_capture: [2, 3, 9, 5, 9] [2, 3, 9, 5, 9] 5
+trial: 20
+trial_if: 20 1
+leftover: 0
+leftover_list: 0
+arm_across: 1
+arm_across: 2
+arm_across: 7
+arm_across: 1
+arm_across: 4
+arm_across: 7
+async_branch: 1
+gen_branch: 2
+gen_branch: 5
+trial: 99
+trial_if: 99

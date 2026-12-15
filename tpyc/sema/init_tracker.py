@@ -540,7 +540,7 @@ NOT_NAME_KEYED_FIELDS = (
     "in_finally", "in_return_value",
     "pending_resolutions", "pre_analyzed_method_args",
     "pending_elem_type_fields", "pending_composite_exprs",
-    "pending_container_exprs", "pending_branch_decl_maps", "arm_decl_sites",
+    "pending_container_exprs", "arm_decl_sites",
     "pending_generic_instances",
     "pending_str_resolutions",
     "pending_bytes_resolutions", "base_init_calls", "super_del_call",
@@ -585,7 +585,7 @@ RECORDS_NOT_NAMING_VARIABLES = {
 # flow facts keyed by binding, not by spelling".
 WHOLE_BODY_NAME_FIELDS = (
     "pinned_view_aliases", "pending_loop_vars", "var_scope_depth",
-    "hoisted_vars", "escape_hoisted_vars", "owned_locals",
+    "hoisted_vars", "owned_locals",
     "ever_owned_locals", "owned_generator_locals", "stmt_borrow_decls",
     "nonstmt_bound_names", "nonstmt_borrow_bindings", "nonowning_sites",
     "move_through_vars", "current_reassigned_vars", "body_bound_names",
@@ -600,7 +600,7 @@ WHOLE_BODY_NAME_FIELDS = (
     "authoritative_types", "authoritative_type_lines", "pending_num_names",
     "pending_num_excluded", "pending_num_rebound", "first_bindings",
     "group_declared",
-    "fresh_bindings", "branch_decl_sites",
+    "fresh_bindings", "placement",
     "pending_cell_of", "global_declarations", "outer_scope_locals",
     "outer_assigned_locals",
     "current_nonlocal_names", "enclosing_declared_names",

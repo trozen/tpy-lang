@@ -142,6 +142,7 @@ from .record_traits import derive_record_traits
 from ..facts import (Seal, at_seal, current_state, is_published, note_seal, provides,
                      seal_instance, standalone_facts)
 from .may_interrupt import stamp_may_interrupt
+from ..placement import EMPTY_PLACEMENT
 from .loop_frames import resolve_leftover_source_writes, resolve_loop_frame_calls
 from ..value_category import origin_shared, peel_coerce, wants_move
 from .mutation_propagation import (propagate_mutation_facts, infer_method_const,
@@ -630,11 +631,11 @@ class SemanticAnalyzer:
         # plain function they hold their frame in an optional.
         self.function_closed_frames: IdentityMap = IdentityMap()
 
-        # Per-function/method hoisted vars (try/finally + branch predecl)
+        # Per-function/method hoisted vars (the scope-escape hoists and a
+        # `try`'s predeclarations but a RETURN-tier one)
         self.function_hoisted_vars: IdentityMap = IdentityMap()
-        # Their scope-escape subset alone: a binding kept across loop passes
-        # (the storage policy's `hoisted` input).
-        self.function_escape_hoisted_vars: IdentityMap = IdentityMap()
+        # Per analyzed body, where it places its locals (`tpyc.placement`).
+        self.function_placements: IdentityMap = self.ctx.function_placements
 
         # Per-function/method move-through vars (lvalue alias promoted to rvalue)
         self.function_move_through_vars: IdentityMap = IdentityMap()
@@ -654,13 +655,8 @@ class SemanticAnalyzer:
         # Per-function `global x` declarations (for codegen)
         self.function_global_decls: IdentityMap = IdentityMap()
 
-        # Branch-declared vars that need pre-declaration before if-statements
-        self.if_branch_decls: IdentityMap = IdentityMap()
         # The narrowing each statement leaves for the rest of its list
         self.post_stmt_facts: IdentityMap = IdentityMap()
-        # Branch-declared vars each arm of an if declares itself (the if is
-        # the whole else body of another if), with the one joined type
-        self.arm_branch_decls: IdentityMap = IdentityMap()
 
         # Convenience aliases for public API
         self.registry = self.ctx.registry
@@ -1514,7 +1510,11 @@ class SemanticAnalyzer:
         self.ctx.module_init_function = TpyFunction(
             name="__tpy_init", params=[], return_type=VOID,
             body=module.top_level_stmts)
-        if module.top_level_stmts:
+        if not module.top_level_stmts:
+            # Lowered all the same, with nothing to place.
+            self.function_placements[self.ctx.module_init_function] = (
+                EMPTY_PLACEMENT)
+        else:
             self.ctx.module_top_level_stmts = module.top_level_stmts
             self._analyze_top_level(
                 self.ctx.module_init_function, self._declared_globals,
@@ -2558,6 +2558,7 @@ class SemanticAnalyzer:
                 self.ctx.module_attributes.pop(func.name, None)
         self.function_scan_results.pop(func, None)
         self.function_frame_local_roots.pop(func, None)
+        self.function_placements.pop(func, None)
         self.ctx.genexpr_roots.pop(func, None)
         for creations in self.ctx.genexpr_creators.values():
             creations[:] = [g for g in creations if g.func is not func]
@@ -2636,15 +2637,15 @@ class SemanticAnalyzer:
         closed = deleted & set(self.ctx.func.frame_local_roots)
         if closed:
             self.function_closed_frames[func] = frozenset(closed)
+        placement = self.ctx.func.placement
+        placement.seal()
+        self.function_placements[func] = placement
         # A nested def's branch pre-declarations are placed by the closure
         # lowering and need no slot: only its scope-escape hoists count.
-        hoisted = (self.ctx.func.escape_hoisted_vars if nested
+        hoisted = (placement.entry_backed_names() if nested
                    else self.ctx.func.hoisted_vars)
         if hoisted:
-            self.function_hoisted_vars[func] = hoisted.copy()
-        if self.ctx.func.escape_hoisted_vars:
-            self.function_escape_hoisted_vars[func] = (
-                self.ctx.func.escape_hoisted_vars.copy())
+            self.function_hoisted_vars[func] = set(hoisted)
         if self.ctx.func.move_through_vars:
             self.function_move_through_vars[func] = self.ctx.func.move_through_vars.copy()
         if self.ctx.func.ever_owned_locals:
@@ -2665,9 +2666,7 @@ class SemanticAnalyzer:
             # a nested def holds no def of its own, only lambdas.
             self._record_escaping_captured_locals(
                 func, func.body, {p for p, _ in func.params}, set())
-        self.if_branch_decls.update(self.ctx.if_branch_decls)
         self.post_stmt_facts.update(self.ctx.post_stmt_facts)
-        self.arm_branch_decls.update(self.ctx.arm_branch_decls)
 
     def _finalize_nested_def_escapes(self) -> None:
         """Finalize escape analysis for nested defs after the enclosing function is analyzed."""

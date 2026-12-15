@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator
 from typing import TYPE_CHECKING, Callable, NamedTuple
 
+from ...placement import PlacementTable
 from ...codegen_cpp.context import CodeGenError
 from ...codegen_cpp.forms import LoopBinding, binds_handed_over_step, loop_binding_kind
 from ...parse.nodes import (
@@ -882,7 +883,7 @@ def _clauses(e: TpyExpr, bound: HandleUse, lives_on: bool,
         later.extend(filters)
         escaping, carried = _kept_reads(later, analyzer)
         targets = [(g.var, loop_bound_element(g, analyzer),
-                    loop_target_refers(g, analyzer))]
+                    loop_target_refers(g, analyzer, None))]
         if g.head is not None:
             # An unpack clause's names, each as its member binds.
             targets += binding_target(g.head)[1]
@@ -1020,8 +1021,8 @@ def _flag(flags: 'list[bool]', i: int) -> bool:
 
 
 def statement_hands(stmt: TpyStmt, escaping: 'frozenset[str]',
-                    in_frame: bool, analyzer: 'ValueCategoryAnalyzer'
-                    ) -> 'tuple[Hand, ...]':
+                    in_frame: bool, analyzer: 'ValueCategoryAnalyzer',
+                    placement: PlacementTable) -> 'tuple[Hand, ...]':
     """THE statement classification: what statement `stmt` hands each of
     its expressions, one rule per statement kind (`_STMT_RULES`), given the
     names carried out of their binding (`escaping`). A discarded
@@ -1034,7 +1035,7 @@ def statement_hands(stmt: TpyStmt, escaping: 'frozenset[str]',
     its names' own uses, past the statement, where none of them carries a
     borrow of it out (a resumable body only); a stored, returned, yielded
     or raised value escapes."""
-    consumed = _STMT_RULES[type(stmt)](stmt, escaping, analyzer)
+    consumed = _STMT_RULES[type(stmt)](stmt, escaping, analyzer, placement)
     bound = binding_target(stmt)
     lives_on = (in_frame and bound is not None and not any(
         _target_hands_out(n, t, refers, escaping)
@@ -1078,28 +1079,33 @@ def _aug_value(stmt: TpyAugAssign, analyzer: 'ValueCategoryAnalyzer'
 
 
 def _none(stmt: TpyStmt, escaping: 'frozenset[str]',
-           analyzer: 'ValueCategoryAnalyzer') -> 'tuple[TpyExpr, ...]':
+           analyzer: 'ValueCategoryAnalyzer',
+           placement: PlacementTable) -> 'tuple[TpyExpr, ...]':
     return ()
 
 
 def _all(stmt: TpyStmt, escaping: 'frozenset[str]',
-          analyzer: 'ValueCategoryAnalyzer') -> 'tuple[TpyExpr, ...]':
+          analyzer: 'ValueCategoryAnalyzer',
+          placement: PlacementTable) -> 'tuple[TpyExpr, ...]':
     return tuple(e for e in stmt.exprs() if e is not None)
 
 
 def _for_each(stmt: TpyStmt, escaping: 'frozenset[str]',
-               analyzer: 'ValueCategoryAnalyzer') -> 'tuple[TpyExpr, ...]':
-    return (() if loop_target_hands_out(stmt, escaping, analyzer)
+               analyzer: 'ValueCategoryAnalyzer',
+               placement: PlacementTable) -> 'tuple[TpyExpr, ...]':
+    return (() if loop_target_hands_out(stmt, escaping, analyzer, placement)
             else (stmt.iterable,))
 
 
 def _condition(stmt: TpyStmt, escaping: 'frozenset[str]',
-                analyzer: 'ValueCategoryAnalyzer') -> 'tuple[TpyExpr, ...]':
+                analyzer: 'ValueCategoryAnalyzer',
+                placement: PlacementTable) -> 'tuple[TpyExpr, ...]':
     return (stmt.condition,)
 
 
 def _with(stmt: TpyStmt, escaping: 'frozenset[str]',
-           analyzer: 'ValueCategoryAnalyzer') -> 'tuple[TpyExpr, ...]':
+           analyzer: 'ValueCategoryAnalyzer',
+           placement: PlacementTable) -> 'tuple[TpyExpr, ...]':
     return tuple(item.context_expr for item in stmt.items
                  if not _target_hands_out(
                      item.target, item.enter_type,
@@ -1107,7 +1113,8 @@ def _with(stmt: TpyStmt, escaping: 'frozenset[str]',
 
 
 def _match(stmt: TpyStmt, escaping: 'frozenset[str]',
-            analyzer: 'ValueCategoryAnalyzer') -> 'tuple[TpyExpr, ...]':
+            analyzer: 'ValueCategoryAnalyzer',
+            placement: PlacementTable) -> 'tuple[TpyExpr, ...]':
     guards = tuple(case.guard for case in stmt.cases
                    if case.guard is not None)
     captures = [c for case in stmt.cases
@@ -1119,13 +1126,15 @@ def _match(stmt: TpyStmt, escaping: 'frozenset[str]',
 
 
 def _store(stmt: TpyStmt, escaping: 'frozenset[str]',
-           analyzer: 'ValueCategoryAnalyzer') -> 'tuple[TpyExpr, ...]':
+           analyzer: 'ValueCategoryAnalyzer',
+           placement: PlacementTable) -> 'tuple[TpyExpr, ...]':
     # An assignment's target is the place written, not a value handed on.
     return (stmt.target,)
 
 
 def _raise(stmt: TpyStmt, escaping: 'frozenset[str]',
-           analyzer: 'ValueCategoryAnalyzer') -> 'tuple[TpyExpr, ...]':
+           analyzer: 'ValueCategoryAnalyzer',
+           placement: PlacementTable) -> 'tuple[TpyExpr, ...]':
     # The raised object escapes; the cause is a discarded value.
     return (stmt.cause,) if stmt.cause is not None else ()
 
@@ -1171,13 +1180,14 @@ def _target_hands_out(name: 'str | None', t: 'TpyType | None',
 
 
 def loop_target_hands_out(stmt: TpyForEach, escaping: 'frozenset[str]',
-                          analyzer: 'ValueCategoryAnalyzer') -> bool:
+                          analyzer: 'ValueCategoryAnalyzer',
+                          placement: PlacementTable) -> bool:
     """Whether a loop's target is carried out of its binding (`escaping`)
     while its elements carry a borrow -- into what the loop's source
     built, which then outlives the statement."""
     return _target_hands_out(
         stmt.var, loop_bound_element(stmt, analyzer),
-        loop_target_refers(stmt, analyzer), escaping)
+        loop_target_refers(stmt, analyzer, placement), escaping)
 
 
 class IterStep(NamedTuple):
@@ -1215,7 +1225,7 @@ def iter_step(node: 'TpyForEach | TpyComprehensionGenerator',
               else resolved_loop_elem_type(node, analyzer))
         return IterStep(node, node.iterable, node.elem_type,
                         _bound_element(et, node), node.const_loop_var,
-                        node.hoist_loop_var, None,
+                        PlacementTable.assigns(node), None,
                         binds_handed_over_step(node), node.copies_var,
                         node.is_tuple_unpack)
     et = elem if elem is not None else loop_element_type(node.iterable,
@@ -1242,7 +1252,8 @@ def loop_bound_element(node: 'TpyForEach | TpyComprehensionGenerator',
 
 
 def loop_binding_of(node: 'TpyForEach | TpyComprehensionGenerator',
-                    analyzer: 'ValueCategoryAnalyzer', *,
+                    analyzer: 'ValueCategoryAnalyzer',
+                    placement: 'PlacementTable | None', *,
                     elem: 'TpyType | None' = None,
                     consuming: 'bool | None' = None
                     ) -> 'LoopBinding | None':
@@ -1252,12 +1263,15 @@ def loop_binding_of(node: 'TpyForEach | TpyComprehensionGenerator',
     which, unknown before the body is lowered, is the part the statement's
     own facts decide (`for_consuming_shape`)."""
     return step_binding(iter_step(node, analyzer, elem=elem), analyzer,
-                        consuming=consuming)
+                        placement, consuming=consuming)
 
 
-def step_binding(step: IterStep, analyzer: 'ValueCategoryAnalyzer', *,
+def step_binding(step: IterStep, analyzer: 'ValueCategoryAnalyzer',
+                 placement: 'PlacementTable | None', *,
                  consuming: 'bool | None' = None) -> 'LoopBinding | None':
-    """`loop_binding_of` over a step already built."""
+    """`loop_binding_of` over a step already built. `placement` is the
+    table of the body holding a `for` statement; a comprehension clause's
+    step decides its consuming itself and reads none."""
     node = step.node
     if step.bound is None:
         return None
@@ -1266,19 +1280,21 @@ def step_binding(step: IterStep, analyzer: 'ValueCategoryAnalyzer', *,
     if consuming is None:
         # Whether the body already declares the variable is a lowering
         # fact sema records nothing of: read as consuming, it refers.
-        consuming = for_consuming_shape(node, analyzer)
+        assert placement is not None
+        consuming = for_consuming_shape(node, analyzer, placement)
     return loop_binding_kind(step.bound, step.const, hoisted=step.hoisted,
                              consuming=consuming, copies=step.copies,
                              handed_over=step.handed_over)
 
 
 def loop_target_refers(node: 'TpyForEach | TpyComprehensionGenerator',
-                       analyzer: 'ValueCategoryAnalyzer') -> bool:
+                       analyzer: 'ValueCategoryAnalyzer',
+                       placement: 'PlacementTable | None') -> bool:
     """Whether a loop's variable refers to the element rather than holding
     a value of its own: its binding (`loop_binding_of`) is a reference,
     or a value of a still-pending view. A hoisted slot's form is the
     planner's storage decision, read as the element's (`element_borrow_form`)."""
-    kind = loop_binding_of(node, analyzer)
+    kind = loop_binding_of(node, analyzer, placement)
     et = loop_bound_element(node, analyzer)
     if kind is None or kind is LoopBinding.ASSIGN:
         return element_borrow_form(et, node.copies_var)
@@ -1293,13 +1309,14 @@ _REFERS = frozenset((LoopBinding.REFERENCE, LoopBinding.CONST_REFERENCE,
 
 
 def escaping_names(body: 'list[TpyStmt]',
-                   analyzer: 'ValueCategoryAnalyzer') -> 'frozenset[str]':
+                   analyzer: 'ValueCategoryAnalyzer',
+                   placement: PlacementTable) -> 'frozenset[str]':
     """`_escaping_once` to its fixed point: a loop whose target escapes
     hands its source on (`statement_hands`), which may carry a name read
     there out too."""
     names: 'frozenset[str]' = frozenset()
     while True:
-        more = _escaping_once(body, analyzer, names)
+        more = _escaping_once(body, analyzer, placement, names)
         if more == names:
             return names
         names = more
@@ -1307,6 +1324,7 @@ def escaping_names(body: 'list[TpyStmt]',
 
 def _escaping_once(body: 'list[TpyStmt]',
                    analyzer: 'ValueCategoryAnalyzer',
+                   placement: PlacementTable,
                    known: 'frozenset[str]') -> 'frozenset[str]':
     """The names a frame's await-lifted `body` carries a value out of the
     statement that bound it with: a read the bound rule says escapes (an
@@ -1323,7 +1341,8 @@ def _escaping_once(body: 'list[TpyStmt]',
                 # long as the function the `def` binds.
                 out.update(s.captured_names)
                 continue
-            for hand in walk_hands(statement_hands(s, known, True, analyzer),
+            for hand in walk_hands(statement_hands(s, known, True, analyzer,
+                                                   placement),
                                    analyzer):
                 if isinstance(hand.node, TpyName) and (
                         hand.bound is HandleUse.ESCAPES):

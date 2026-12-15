@@ -25,7 +25,7 @@ TOP = {
     "coercions": "sema", "emitted_members": "sema", "macro_api": "sema",
     "temp_schedule": "thir_core", "import_order": "driver",
     "value_category": "sema", "prescan": "sema", "liveness": "sema",
-    "run_bindings": "sema",
+    "run_bindings": "sema", "placement": "sema",
     "frame_capture": "sema", "storage_trace": "sema", "macro_loader": "sema",
     "macro_state": "sema",
     "mir_diagnostics": "mir", "mir_workspace": "mir",

@@ -25,6 +25,7 @@ from enum import Enum
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse import nodes as N
 from ..parse.nodes import is_parse_node
+from ..placement import PlacementTable
 from ..diagnostics import Diagnostic, DiagnosticLevel, Scope
 from ..namespace import ConstantKind, Namespace
 from ..prescan import LiteralLocals
@@ -60,6 +61,14 @@ def _pending_copy(source: N.TpyName) -> PendingCopy:
                        DiagnosticLevel.WARNING,
                        lambda note: "copies B into owned storage" + note,
                        None)
+
+
+def _placement() -> PlacementTable:
+    table = PlacementTable()
+    table.record(N.TpyPassStmt(), {'b': INT32})
+    table.record(N.TpyIf(N.TpyName("c"), [], []), {'r': INT32}, per_arm=True)
+    table.back_at_entry('e')
+    return table
 
 
 def _populated() -> FunctionTrackingState:
@@ -111,7 +120,7 @@ def _populated() -> FunctionTrackingState:
         var_decl_by_name={'x': N.TpyVarDecl("x", None, None)},
         first_bindings={'w': (N.TpyVarDecl("w", None, None),)},
         fresh_bindings={'v': [(N.TpyVarDecl("v", None, None), INT32)]},
-        branch_decl_sites={'b': [N.TpyPassStmt()]},
+        placement=_placement(),
         literal_locals=LiteralLocals(single_stores={'s': N.TpyName("v")}),
         pending_return_borrows=[
             {'b': ("return b", [(N.TpyReturn(N.TpyName("b")), None)])}],
@@ -189,7 +198,7 @@ _FIXTURE_FIELDS = {
     'pending_yield_root_checks',
     'pending_view_storage_checks',
     'unread_coro_locals', 'consume_causes', 'var_decl_by_name', 'first_bindings',
-    'fresh_bindings', 'branch_decl_sites',
+    'fresh_bindings', 'placement',
     'literal_locals',
     'pending_return_borrows',
     'pre_analyzed_method_args', 'bind_kinds', 'gate_sites',
@@ -317,6 +326,19 @@ def test_the_copy_holds_no_cloned_node() -> None:
     assert (copied.current_call_edges[0].callee_fi
             is state.current_call_edges[0].callee_fi)
     assert copied.current_awaited_subframes[0] is state.current_awaited_subframes[0]
+    # The placement table copies each field as the store it replaced
+    # (docs/ARCHITECTURE.md "Placement table"): the per-statement maps are the very
+    # ones, the settle list is the copy's own over the same dicts, and the
+    # names' sites and entry backing are its own.
+    assert copied.placement.ahead is state.placement.ahead
+    assert copied.placement.arms is state.placement.arms
+    assert copied.placement.front_maps is not state.placement.front_maps
+    assert all(a is b for a, b in zip(copied.placement.front_maps,
+                                      state.placement.front_maps,
+                                      strict=True))
+    assert copied.placement.front_sites is not state.placement.front_sites
+    assert copied.placement.entry_backed is not state.placement.entry_backed
+    assert copied.placement.entry_backed == state.placement.entry_backed == {'e'}
     assert copied.owning_reads[1].source is state.owning_reads[1].source
     assert (copied.pending_generic_instances[1].expr
             is state.pending_generic_instances[1].expr)

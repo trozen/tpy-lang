@@ -1139,7 +1139,7 @@ class StatementAnalyzer:
             if stmt.is_tuple_unpack:
                 written.update(t for t in stmt.head_targets()
                                if self._head_binds_first(t, stmt))
-            elif ((stmt.hoist_loop_var
+            elif ((self.ctx.func.placement.assigns(stmt)
                     or self.declared_local_type(stmt.var) is not None)
                     and not self._head_rebind_uncredited(stmt)):
                 written.add(stmt.var)
@@ -1451,7 +1451,7 @@ class StatementAnalyzer:
              or self.ctx.func.current_scope.bound_type(name))
         return (name in self.ctx.func.frame_local_roots
                 and holds_generator_object(t)
-                and name not in self.ctx.func.escape_hoisted_vars)
+                and not self.ctx.func.placement.backs_at_entry(name))
 
     def _frame_block_keeps(self, block_new: 'AbstractSet[str]',
                            predecl: 'AbstractSet[str]', block: str, *,
@@ -2878,7 +2878,7 @@ class StatementAnalyzer:
                 return
             if name not in scope_bound_names([s]):
                 continue
-            if name in self.ctx.if_branch_decls.get(s, {}):
+            if name in self.ctx.func.placement.ahead_of(s):
                 return
             if i + 1 < len(body):
                 # A hoist takes its const from the name's function-wide
@@ -3380,7 +3380,7 @@ class StatementAnalyzer:
                 loop_var_needs_ownership = (
                     stmt.var in self.ctx.func.consumed_loop_vars)
                 consuming_fi = None
-                if stmt.hoist_loop_var:
+                if self.ctx.func.placement.assigns(stmt):
                     # A loop variable read after the loop is no element the
                     # consuming iterator hands over.
                     self.compat.lent_iteration(inner_iterable_type,
@@ -5526,7 +5526,7 @@ class StatementAnalyzer:
         bindings decide (`derived_binding`); a pending one is decided
         with its function. A head assigning an existing local declares
         nothing."""
-        if not stmt.hoist_loop_var:
+        if not self.ctx.func.placement.assigns(stmt):
             stmt.elem_type = make_ref(declared)
         self._record_for_loop_var_type(
             stmt, unwrap_ref_type(stmt.elem_type))
@@ -5541,7 +5541,7 @@ class StatementAnalyzer:
         value over a pending one (`y = xs[0]`): it gets a derived cell, so
         a store into it, a capture of it or a use that needs its type
         works on its own cell, never widening the container's."""
-        if stmt.hoist_loop_var:
+        if self.ctx.func.placement.assigns(stmt):
             # The head assigns the existing local, which reads as its own
             # type; `_check_loop_var_rebind` holds the element to it, or
             # joins it into the local's cell.
@@ -5566,14 +5566,14 @@ class StatementAnalyzer:
         if pending is None or pending.head_stmt is not None:
             return False
         anchor = self.expr._pending_decl_anchor(pending.first_stack)
-        return name in self.ctx.if_branch_decls.get(anchor, {})
+        return name in self.ctx.func.placement.ahead_of(anchor)
 
     def _declaration_in_scope(self, name: str, stmt: TpyStmt) -> bool:
         """Whether a C++ declaration of local `name` is in scope at `stmt`:
         a parameter, a `nonlocal` name, or written at a statement whose
         declarations reach it (`DefReach.declared_before`) -- a first
         binding of the name (a `with` target's at its statement), or a
-        statement it is declared in front of (`if_branch_decls`). Not a
+        statement it is declared in front of (`PlacementTable.sites_of`). Not a
         flow fact: a `del` ends no C++ scope, and a declaration in a
         sibling block reaches no merge after it."""
         func = self.ctx.func.current_function
@@ -5588,7 +5588,7 @@ class StatementAnalyzer:
         reach = def_reach(self.ctx.def_reach_cache, func, stmt)
         sites = itertools.chain(
             (node for node, _ in self.ctx.func.fresh_bindings.get(name, ())),
-            self.ctx.func.branch_decl_sites.get(name, ()))
+            self.ctx.func.placement.sites_of(name))
         return any(reach.declared_before(site, stmt) for site in sites)
 
     def _head_rebind_uncredited(self, stmt: TpyForEach) -> bool:
@@ -5597,7 +5597,8 @@ class StatementAnalyzer:
         loop (BUGS.md#loop-head-rebind-read-after-refused): a hoisted head
         over a non-body-first local, unless it is a declared local the head
         binds first (`_head_binds_first`)."""
-        if not stmt.hoist_loop_var or self._is_body_first_local(stmt.var):
+        if (not self.ctx.func.placement.assigns(stmt)
+                or self._is_body_first_local(stmt.var)):
             return False
         return (self.declared_local_type(stmt.var) is None
                 or not self._head_binds_first(stmt.var, stmt))
@@ -5932,7 +5933,7 @@ class StatementAnalyzer:
                 # binding of that local: its entry keeps the first binding's
                 # anchor, which is where the one declaration stands. A
                 # declared local the head writes is declared already.
-                if (not stmt.hoist_loop_var
+                if (not self.ctx.func.placement.assigns(stmt)
                         and self.declared_local_type(var_name) is None):
                     self.ctx.func.pending_loop_vars[var_name] = PendingLocal(
                         resolved, tuple(self.ctx.func.compound_stack), stmt,

@@ -90,7 +90,8 @@ from ..nodes import THIRBorrowedRecord, THIRParam
 from .storage import record_receiver
 from .functions import body_root_names, method_self_type_by_name
 from ..validate import validate_resumable_frame
-from .context import FrameLocalClass, binding_source_sites
+from .context import (FrameLocalClass, binding_source_sites,
+                      body_placement)
 from .statements import (_rebind_slot_target, frame_write,
                          frame_write_in_place, frame_write_reassigns)
 from .bindings import (body_rebound_names, declaring_sites,
@@ -803,7 +804,8 @@ class FrameBuilder:
             lifted_body=state.lifted_body,
             escaping_names=escaping_names(
                 state.lifted_body if state.lifted_body is not None
-                else func.body, self.analyzer),
+                else func.body, self.analyzer,
+                body_placement(func, self.analyzer)),
             for_loop_info=state.for_loop_info,
             for_info_by_uid=state.for_info_by_uid,
             for_uid_map=state.for_uid_map,
@@ -909,7 +911,7 @@ class FrameBuilder:
             return stmt
         # Preserve the original stmt object (and its id) when sub-body
         # lifting produced no actual changes -- any analyzer-side
-        # id(stmt)-keyed dict (e.g. if_branch_decls) would otherwise be
+        # id(stmt)-keyed dict (e.g. the placement table) would otherwise be
         # orphaned by a spurious clone.
         replacements: dict[str, list[TpyStmt]] = {}
         for f in fields(stmt):

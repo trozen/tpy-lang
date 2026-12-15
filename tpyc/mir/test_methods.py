@@ -209,7 +209,11 @@ class Cell:
     entry = _entry(modules)
     _, ctx = compiler.generate_code_and_thir(entry)
     node, fn = next((node, fn) for node, fn in ctx.thir_functions.items() if node.name == "constant")
-    specialized = lower_thir(replace(node, **flags), entry.analyzer, self_type=fn.receiver.type)
+    twin = replace(node, **flags)
+    # The twin is the analyzed body, with its placement.
+    entry.analyzer.function_placements[twin] = (
+        entry.analyzer.function_placements[node])
+    specialized = lower_thir(twin, entry.analyzer, self_type=fn.receiver.type)
     assert specialized is None or specialized.receiver is None
 
 

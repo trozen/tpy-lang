@@ -310,7 +310,7 @@ def _slot_bound(fs: 'FunctionTrackingState', name: str) -> bool:
     capture may copy the pointer. Read off the function state, since the
     ownership table is written after the closure pass."""
     return (name in fs.current_reassigned_vars or name in fs.hoisted_vars
-            or name in fs.escape_hoisted_vars)
+            or fs.placement.backs_at_entry(name))
 
 
 def _calls_error_return(init: TpyExpr | None) -> bool:
@@ -640,7 +640,7 @@ def _warn_loop_rebinds(ctx: 'SemanticContext', loop: TpyStmt,
         for name in names:
             binding = bindings.get(name)
             if (binding is None or name not in rebound
-                    or name in fs.escape_hoisted_vars):
+                    or fs.placement.backs_at_entry(name)):
                 continue
             if (binding.kind is ReadKind.SITE
                     or (binding.kind in (ReadKind.LOCAL, ReadKind.PARAM)

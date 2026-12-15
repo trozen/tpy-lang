@@ -489,7 +489,7 @@ def rebinds_owning_tuple(ctx: 'SemanticContext', func: 'TpyFunction | None',
     `tuple_elem_owned`): a pointer tuple that owns, each owned element the
     scalar reference local at its site. A name a loop body binds and the
     body declares in front of a compound statement (`predeclared`: from
-    `branch_decl_sites`, complete only once the body is analyzed) counts
+    `PlacementTable.front_names`, complete only once the body is analyzed) counts
     as rebound -- its one binding runs once per pass into that one
     declaration. Not a
     parameter or a `nonlocal` (`excluded`), or a name some other statement
@@ -955,7 +955,7 @@ def finalize_pointer_tuples(ctx: 'SemanticContext',
     excluded = frozenset(f.current_param_names | f.current_nonlocal_names)
     # A resumable body keeps such a tuple in its frame slot instead.
     predeclared = (frozenset() if func.is_generator or func.is_async
-                   else frozenset(f.branch_decl_sites)
+                   else frozenset(f.placement.front_names())
                    & _loop_bound_names(func.body))
     owners = _owners(ctx, func, f.current_reassigned_vars, excluded,
                      predeclared)

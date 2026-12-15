@@ -2471,7 +2471,7 @@ class LocalTypeDeduction:
                     or decl.init is None):
                 continue
             target = self._settled_decl_type(
-                self.ctx.arm_branch_decls[if_stmt][name])
+                self.ctx.func.placement.arm_decls(if_stmt)[name])
             if target is None:
                 continue
             own = self.ctx.var_types.get(decl)
@@ -2646,7 +2646,7 @@ class LocalTypeDeduction:
         # Branch-decl snapshots capture binding types before the deferred
         # container resolution; codegen renders them directly (predecl /
         # frame-slot init), so finalize each map recorded by this function.
-        for decls in self.ctx.func.pending_branch_decl_maps:
+        for decls in self.ctx.func.placement.front_maps:
             for name, vtype in decls.items():
                 if vtype is not None:
                     decls[name] = self._deep_resolve_pending(vtype)

@@ -2010,14 +2010,14 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
     lc.frame_local_types = dict(gen_local_types)
     # The frame ctx seeds var_types from generator_locals and then
     # OVERWRITES each branch-first-declared name with sema's branch-decl
-    # snapshot (`if_branch_decls`), whose container types are forced off
-    # the fixed-size Array optimization (sibling arms may bind different
+    # snapshot (`PlacementTable.ahead_of`), whose container types are forced
+    # off the fixed-size Array optimization (sibling arms may bind different
     # lengths). Renders spelling the slot must see the same override. A
-    # per-arm snapshot (`arm_branch_decls`) is the same one type.
+    # per-arm snapshot (`arm_decls`) is the same one type.
+    placement = lc.prescan.placement
     for _stmt in _iter_nested_stmts(list(func.body)):
-        for _bname, _btype in ((analyzer.if_branch_decls.get(_stmt) or {})
-                               | (analyzer.arm_branch_decls.get(_stmt)
-                                  or {})).items():
+        for _bname, _btype in {**placement.ahead_of(_stmt),
+                               **placement.arm_decls(_stmt)}.items():
             if _bname in frame_fields and _btype is not None:
                 lc.frame_local_types[_bname] = unwrap_ref_type(_btype)
     lc.resumable_leaf_mode = True

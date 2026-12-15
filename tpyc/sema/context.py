@@ -79,6 +79,7 @@ from ..namespace import (BindingKind, Blocked, BodyBinding, ConstantDecl,
 from ..symbol_binding import (SymbolBinding, SymbolKind, lookup_imported,
                               install_binding, resolve_definer,
                               resolve_type_path, walk_attribute_chain)
+from ..placement import PlacementTable
 from ..run_bindings import ModuleBindings, RunBinding, RunBindingKind
 from ..type_def_registry import (TypeDef, enum_info_of, get_type_def,
                                  int_traits_of, is_borrowing_view_type)
@@ -2166,14 +2167,9 @@ class FunctionTrackingState:
     # they were analyzed; resolve_all gives each the type its record
     # resolved to.
     pending_container_exprs: list[object] = field(default_factory=list)
-    # Branch-decl snapshot dicts (the `if_branch_decls` values recorded by
-    # this function's branch producers). The snapshots capture binding types
-    # BEFORE the deferred container resolution, so resolve_all must finalize
-    # each registered map or a Pending* leaf reaches codegen's to_cpp().
-    pending_branch_decl_maps: list[dict] = field(default_factory=list)
-    # (`arm_branch_decls` key, name, the arm statement declaring it), inner
-    # links first (analysis order): resolve_all gives each declaring binding
-    # the joined type once it settles.
+    # (`PlacementTable.arm_decls` key, name, the arm statement declaring
+    # it), inner links first (analysis order): resolve_all gives each
+    # declaring binding the joined type once it settles.
     arm_decl_sites: list[tuple[TpyStmt, str, TpyStmt]] = field(
         default_factory=list)
 
@@ -2217,13 +2213,13 @@ class FunctionTrackingState:
 
     # --- Scope escape tracking ---
     var_scope_depth: dict[str, int] = field(default_factory=dict)
+    # The scope-escape hoists (`PlacementTable.entry_backed_names`) and a
+    # `try`'s predeclarations but a RETURN-tier one: slots no use moves
+    # out of.
     hoisted_vars: set[str] = field(default_factory=set)
     # (alias, source) pairs the scope-escape check warned about: the
     # alias-rebind pass owes those no second warning at the source's rebind.
     escape_warned_aliases: set[tuple[str, str]] = field(default_factory=set)
-    # Names the scope-escape check moved to a function-scope slot, warned or
-    # precautionary. `hoisted_vars` also holds the branch pre-declarations.
-    escape_hoisted_vars: set[str] = field(default_factory=set)
     rvalue_vars: set[str] = field(default_factory=set)
     owned_locals: set[str] = field(default_factory=set)
     # Accumulator: all locals that were ever owned. Survives FlowFacts
@@ -2638,9 +2634,8 @@ class FunctionTrackingState:
     fresh_bindings: dict[str, list[tuple['TpyStmt | TpyExpr',
                                          'TpyType | None']]] = (
         field(default_factory=dict))
-    # Per name, the statements `if_branch_decls` declares it in front of.
-    branch_decl_sites: dict[str, list['TpyStmt']] = field(
-        default_factory=dict)
+    # Where the body places its locals (`tpyc.placement`).
+    placement: PlacementTable = field(default_factory=PlacementTable)
     # Whether the generator yields a `T | None` ternary straight into its
     # yield slot: there its arms take the trait form, which
     # `note_opt_trait_slots` then records as the body's yielded value.
@@ -3864,15 +3859,13 @@ class SemanticContext:
     name_initializer: 'TpyExpr | None' = None
 
     # --- Branch-declared variable tracking ---
-    if_branch_decls: IdentityMap = field(default_factory=IdentityMap)
+    # Per analyzed body, its placement table, sealed when stored
+    # (`SemanticAnalyzer._store_analysis_results`).
+    function_placements: IdentityMap = field(default_factory=IdentityMap)
     # Per statement: the codegen-relevant narrowing facts (same filter as
     # an `if`'s branch facts) that hold after it and did not hold before
     # it -- what the rest of its list may assume.
     post_stmt_facts: IdentityMap = field(default_factory=IdentityMap)
-    # The same snapshot for an `if` that is the whole `else` body of another
-    # `if`: each arm declares these names at its own binding, all with the
-    # one type recorded here.
-    arm_branch_decls: IdentityMap = field(default_factory=IdentityMap)
     # Per branching statement, the names first bound inside it that it did
     # NOT hoist: their storage is the block's. A loop-body local hoisted to
     # that statement must not take them for outer storage.
@@ -5326,20 +5319,14 @@ class SemanticContext:
 
     def record_branch_decls(self, stmt: TpyStmt, mapping: dict, *,
                             per_arm: bool = False) -> dict:
-        """Store a branch-decl snapshot for `stmt`, registered for the
-        pending-container finalization in resolve_all (see
-        pending_branch_decl_maps). Incremental callers keep mutating the
-        one registered dict. `per_arm` places the declarations in each arm
-        (`arm_branch_decls`) instead of in front of `stmt`."""
+        """Declare `mapping`'s locals in front of `stmt` in the body's
+        placement table (`per_arm`: in each arm of `stmt`), whose dicts
+        resolve_all settles. Incremental callers keep mutating the one dict
+        returned."""
         for typ in mapping.values():
             if typ is not None:
                 self._force_branch_decl_lists(typ)
-        table = self.arm_branch_decls if per_arm else self.if_branch_decls
         if not per_arm:
-            for name in mapping:
-                sites = self.func.branch_decl_sites.setdefault(name, [])
-                if not sites or sites[-1] is not stmt:
-                    sites.append(stmt)
             # Declared in front of `stmt`: the block that holds it. A `stmt`
             # off the open stack (an arm's own statement) keeps the deeper
             # depth, which only owns a view more often.
@@ -5348,13 +5335,7 @@ class SemanticContext:
                     for name in mapping:
                         self.func.decl_block_depth[name] = i
                     break
-        existing = table.get(stmt)
-        if existing is not None:
-            existing.update(mapping)
-            return existing
-        table[stmt] = mapping
-        self.func.pending_branch_decl_maps.append(mapping)
-        return mapping
+        return self.func.placement.record(stmt, mapping, per_arm=per_arm)
 
     def _force_branch_decl_lists(self, typ: TpyType) -> None:
         """Force pending list literals reaching a branch-decl slot off the

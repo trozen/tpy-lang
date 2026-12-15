@@ -4194,7 +4194,7 @@ class THIRForRange(THIRStmt):
     # Body writes must not alter induction, even for a target local to the loop.
     target_written: bool = False
     # Branch-first-declared value locals used after the loop (sema's
-    # `if_branch_decls`): `{cpp_type} {name};` predecls before the loop.
+    # `PlacementTable.ahead_of`): `{cpp_type} {name};` predecls before the loop.
     # Includes the loop var itself when `hoist_loop_var`.
     hoist_decls: tuple[HoistDecl, ...] = ()
     hoisted_bindings: tuple[THIRHoistedBinding, ...] = ()
@@ -4663,7 +4663,7 @@ class THIRTry(THIRStmt):
     present. `err_opt_cpp` pre-renders the binding's error type for the
     `__err_opt_N` decl (None when the handler has no binding).
 
-    `hoist_decls` is the sema hoist (`if_branch_decls[stmt]`) rendered at
+    `hoist_decls` is the sema hoist (`PlacementTable.ahead_of(stmt)`) rendered at
     lowering as `(name, cpp_type)` pairs in sema's sorted order -- names spell
     RAW (no escape). The finally body re-emits at every exit
     site through the emit-state finally-frame stack (the with frames' stmt-list

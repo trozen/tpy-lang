@@ -1604,7 +1604,6 @@ class FunctionGenerator:
             self.ctx.reassigned_vars = set()
             self.ctx.rvalue_reassigned_vars = set()
             self.ctx.lvalue_reassigned_vars = set()
-        self.ctx.hoisted_vars = set(analyzer.function_hoisted_vars.get(carrier, ()))
         self.ctx.move_through_vars = set(
             analyzer.function_move_through_vars.get(carrier, ()))
         self.ctx.current_ns = self.ctx.analyzer.global_ns

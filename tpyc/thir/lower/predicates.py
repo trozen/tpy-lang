@@ -12,6 +12,7 @@ import math
 from enum import Enum, auto
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from ...placement import PlacementTable
 from ...parse.nodes import (
     TpyForEach,
     TpyLambda,
@@ -11253,16 +11254,17 @@ def resolved_loop_elem_type(stmt: TpyForEach, analyzer) -> 'TpyType | None':
     return view_et if view_et is not None else et
 
 
-def for_consuming_shape(stmt: TpyForEach, analyzer) -> bool:
+def for_consuming_shape(stmt: TpyForEach, analyzer,
+                        placement: 'PlacementTable') -> bool:
     """The part of the consuming route (`_for_consuming_route`) the
     statement's own facts decide: everything but whether the body already
     declares its variable."""
     if not for_hands_source_over(stmt):
         return False
     if (stmt.is_async or stmt.enum_iterable is not None
-            or stmt.hoist_loop_var):
+            or placement.assigns(stmt)):
         return False
-    if analyzer.if_branch_decls.get(stmt):
+    if placement.ahead_of(stmt):
         return False
     return _for_each_elem_binding_ok(resolved_loop_elem_type(stmt, analyzer))
 

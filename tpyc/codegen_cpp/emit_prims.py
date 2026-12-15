@@ -519,7 +519,6 @@ def setup_body_scope(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
         ctx.rvalue_reassigned_vars = set()
         ctx.lvalue_reassigned_vars = set()
         ctx.aliased_vars = set()
-    ctx.hoisted_vars = ctx.analyzer.function_hoisted_vars.get(func, set())
     ctx.move_through_vars = ctx.analyzer.function_move_through_vars.get(func, set())
     ctx.sema_ever_owned_locals = ctx.analyzer.function_ever_owned_locals.get(func, set())
     ctx.sema_stmt_borrow_decls = ctx.analyzer.function_stmt_borrow_decls.get(func, {})

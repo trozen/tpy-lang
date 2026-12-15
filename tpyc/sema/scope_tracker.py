@@ -414,7 +414,7 @@ class ScopeTracker:
     def _hoist(self, target_name: str, source_name: str, *,
                warned: bool) -> None:
         self.ctx.func.hoisted_vars.add(source_name)
-        self.ctx.func.escape_hoisted_vars.add(source_name)
+        self.ctx.func.placement.back_at_entry(source_name)
         # A hoisted local is a pointer slot (`T* x = &(var)`), which the
         # loop binding it was bound off cannot fill const.
         self.ctx.mark_binding_written(StorageKey.of_name(source_name))
