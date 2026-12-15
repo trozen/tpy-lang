@@ -66,7 +66,7 @@ from ...typesys import CallSpellingKind, call_spelling, is_binding
 from ...typesys import element_access, element_access_getitem, generic_opt_trait_type, open_none_type, open_type_param
 from ...typesys import NONE, pending_view_of, protocol_param_alternatives
 from ...typesys import (
-    RecordInfo, body_function_info, body_method_info,
+    RecordInfo,
     ConcreteFrameType,
     ConcreteGenType,
     substitute_type_params_simple,
@@ -156,6 +156,7 @@ from ...type_def_registry import (
 )
 from ...sema.numeric_lattice import widen_numeric_types
 from ..param_contract import slot_deep_const
+from ..signature import body_info, declared_readonly_at
 from ...coercions import (BIGINT_NARROW, OPTIONAL_STR_TO_STRVIEW,
                            OPTIONAL_STRVIEW_TO_STR, Coercion, CoercionContext,
                           IDENTITY_STR_COERCIONS,
@@ -7641,46 +7642,22 @@ def copy_ptr_optional_peel(e: TpyExpr, analyzer) -> 'TpyExpr | None':
             else None)
 
 
-def _owning_fi(func: TpyFunction, analyzer,
-               record_name: str | None) -> 'FunctionInfo | None':
-    """The registry FunctionInfo a callable's param verdicts live on: the one
-    registered from `func`'s body -- on the owning record for a method, in
-    the function registry otherwise -- the one codegen's signature reads
-    (`param_consts`)."""
-    if record_name is not None:
-        return body_method_info(analyzer.registry.get_record(record_name), func)
-    return body_function_info(analyzer.registry, func)
-
-def param_in_verdict(fi: 'FunctionInfo | None', func: TpyFunction, name: str, attr: str) -> bool:
-    """Whether param `name` of `func` is in `fi`'s `attr` verdict set (a
-    param-index set on the registry FunctionInfo)."""
-    verdict = getattr(fi, attr, None) if fi is not None else None
-    if not verdict:
-        return False
+def declared_const(fi: 'FunctionInfo | None', func: TpyFunction, name: str) -> bool:
+    """Whether param `name` of body `func` is declared const: its
+    declaration's (`ParamDecl.const` of `fi`, the FunctionInfo of its
+    body, `body_info`, else of `func`), the const its signature prints."""
     idx = next((i for i, (n, _) in enumerate(func.params) if n == name), None)
-    return idx is not None and idx in verdict
-
-def _param_const_verdict(name: str, func: TpyFunction, analyzer,
-                         record_name: str | None, attr: str) -> bool:
-    """Whether param `name` is in the function's `attr` verdict set
-    (`const_borrow_params`, a param-index set on the registry
-    FunctionInfo). A method's FunctionInfo
-    lives on the owning record (`record_name`), a free function's in the
-    function registry -- the same lookup codegen's
-    `param_consts` uses (`_owning_fi`)."""
-    return param_in_verdict(_owning_fi(func, analyzer, record_name), func, name, attr)
+    return idx is not None and declared_readonly_at(func if fi is None else fi, idx)
 
 def _param_is_deep_const(name: str, func: TpyFunction, analyzer,
                          record_name: str | None = None) -> bool:
     """Whether param `name` carries the const verdict read for its INNER
-    surface (`FunctionInfo.const_borrow_params` -- discriminant-only use, no
-    address escape), which deep-consts a pointer-variant param's pointees
+    surface (`declared_const`), which deep-consts a pointer-variant param's pointees
     (`::tpy::Union<const A*, const B*>`) in the signature and every
     narrowed-member spelling. The separate name is the QUESTION, not a
     second set: `_param_is_const_at` asks the same verdict for the signature
     spelling."""
-    return _param_const_verdict(name, func, analyzer, record_name,
-                                "const_borrow_params")
+    return declared_const(body_info(analyzer.registry, func, record_name), func, name)
 
 def _opt_ptr_param_deep_const(name: str, lc) -> bool:
     """An Optional-ptr PARAM receiver spelled `const H*`: seed_param_locals
@@ -7695,26 +7672,10 @@ def _opt_ptr_param_deep_const(name: str, lc) -> bool:
 
 def _param_is_const_at(name: str, func: TpyFunction, fi: 'FunctionInfo | None') -> bool:
     """Whether param `name` is emitted `const`, read off `fi`, the
-    FunctionInfo holding `func`'s param verdicts (`_owning_fi`): the sema
-    fact `FunctionInfo.const_borrow_params` (param indices), which equals
-    codegen's `const_ref_params` for a function's plain F1-record (ref)
-    params. This holds for a readonly callable (method or free function)
-    too: a `@readonly` callable's non-value param is stored as
-    `Ref(ReadonlyType(T))`, so `decide_param_const` takes the `ReadonlyType`
-    early-exit -- the forced-const (codegen body) and inferred
-    (`const_borrow_params`) verdicts traverse the same branch, making the
-    inferred set exact. The verdict set is None when Phase-2 has not run --
-    unreachable for an admitted function (Phase-1 always sets
-    `mutated_params`), so the resulting not-const is a safe default, not a
-    divergence. The binding table's parameter record carries the answer
-    (`BindingRepr.const`)."""
-    return param_in_verdict(fi, func, name, "const_borrow_params")
-
-def param_passing(name: str, typ: TpyType, func: TpyFunction, fi: 'FunctionInfo | None') -> ParamPassing:
-    """How `func`'s parameter `name` of type `typ` is passed, its verdicts
-    read off `fi` (`_owning_fi`): the body's `THIRParam.passing` and the
-    passing every callee signature of that body publishes for it."""
-    return typ.param_passing(_param_is_const_at(name, func, fi))
+    FunctionInfo of `func`'s analyzed body (`body_info`): its declared
+    const (`declared_const`). The binding table's parameter record carries
+    the answer (`BindingRepr.const`)."""
+    return declared_const(fi, func, name)
 
 def _ptr_pointee_is_readonly(name: str, func: TpyFunction) -> bool:
     """Whether `name` is a pointer param whose POINTEE is readonly. A
@@ -10437,7 +10398,7 @@ def _arg_ptr_union_slot(ptype: TpyType | None, analyzer,
                         ) -> 'tuple[UnionType, bool] | None':
     """The pointer-variant union of a non-Own call-arg slot (the member/None
     inline-lift target) plus its deep-const verdict (a `readonly[...]`
-    annotation or the callee's `const_borrow_params` fact, threaded as
+    annotation or the callee's declared const (`param_const`), threaded as
     `readonly_target`), or None. A deep-const slot spells const pointees on
     the lift and takes one of the const conversions on already-union args.
     An `Own[union]` slot is the value-variant auto-move cascade and
@@ -10961,38 +10922,20 @@ def _tparam_value(t: 'TpyType | None') -> bool:
         unwrap_send_sync(t))))
 
 def _generic_root_subst(e: TpyCall, analyzer) -> 'tuple[FunctionInfo, dict[str, TpyType]]':
-    """The stub the args resolve against + the inferred substitution for a
-    plain generic free call -- ONE derivation shared by the gate
-    (`_generic_plain_arg_ok`) and lowering (`_lower_generic_plain_call`), so
-    the two cannot drift. An OVERLOAD GROUP resolves to the sema-selected
-    stub (sema's `func_info` pick), a single-stub group to its only entry;
-    the kind classifier already pinned the targs/type-params arity."""
-    fis = analyzer.registry.get_function(e.func_name)
-    root = (e.resolved_function_info
-            if len(fis) > 1 and e.resolved_function_info is not None
-            else fis[0])
-    subst = dict(zip(root.type_params, e.inferred_type_args))
-    # An @overload group resolves to a per-call fi whose params sema already
-    # SUBSTITUTED, while the emitted function is the impl TEMPLATE, whose slots
-    # are still `T`. Recover the declared stub -- the one whose params
-    # reproduce the resolved signature under this substitution -- so every
-    # consumer asks about the slot the template actually spells. Without it a
-    # bare-`T` slot is invisible on this route and the verdicts that key on it
-    # (the arg rows, the frame-borrow temp) silently do not apply.
-    if any(not _is_type_param_slot(unwrap_ref_type(p.type))
-           for p in root.params) and subst:
-        for cand in fis:
-            if len(cand.params) != len(root.params):
-                continue
-            if any(_is_type_param_slot(unwrap_ref_type(p.type))
-                   for p in cand.params) and all(
-                    substitute_type_params_simple(unwrap_ref_type(c.type),
-                                                  subst)
-                    == unwrap_ref_type(r.type)
-                    for c, r in zip(cand.params, root.params)):
-                root = cand
-                break
-    return root, subst
+    """The declaration a plain generic free call binds and the substitution
+    it binds it by, as sema stamped them on the call's view
+    (`FunctionInfo.call_binding`), which lowering
+    (`_lower_generic_plain_call`) reads. An `@overload` group's view is rooted at the stub the call picked, whose
+    slots are the template's `T`s."""
+    fi = e.resolved_function_info
+    assert fi is not None, "generic call without a resolved callee"
+    binding = fi.call_binding
+    if binding is None:
+        # Type arguments with no binding to name them would bind nothing.
+        assert not e.inferred_type_args, (
+            f"Internal error: generic call of '{fi.name}' carries type arguments but no binding")
+        return fi.root, {}
+    return fi.root, dict(binding.fn_args)
 
 def _is_range_call(it: TpyExpr) -> bool:
     """The `range(...)` iterable form (a call sema resolved to the builtin,

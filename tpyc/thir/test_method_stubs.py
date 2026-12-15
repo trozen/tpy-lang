@@ -4,6 +4,7 @@ parameter 0), and the container fact of parameters, owned locals and
 loops. Analysis only -- no render reads them."""
 
 from collections.abc import Iterator
+from .testutil import forged_declared_passings, forged_passing, forged_passings
 from dataclasses import replace
 
 import pytest
@@ -142,7 +143,8 @@ def test_a_method_stub_binds_the_instantiated_receiver_first(lowered) -> None:
     stubs = _stubs(lowered["methods"])
     xs = _list(INT32)
     append, = (s for s in stubs["builtins.list.append"] if s.signature.param_types[0] == xs)
-    assert append.identity == th.THIRStubIdentity("builtins.list.append", (xs, OwnType(INT32)))
+    assert (append.identity.qualified_name, append.identity.param_types) == (
+        "builtins.list.append", (xs, OwnType(INT32)))
     assert append.signature.passings == (ParamPassing.MUT_REF, ParamPassing.VALUE)
     assert append.signature.return_type == VoidType() and append.readonly == (False, False)
     assert append.receiver and not append.mutates_elements and append.contract is None
@@ -186,8 +188,8 @@ def test_a_subscript_write_publishes_the_setitem_overload_its_index_selects(lowe
     assert len(items) == 4 and all(item.stub_callee is not None for item in items)
     literal, augmented, keyed, record = (item.stub_callee for item in items)
     # An int literal index selects the int32 overload, never the slice ones.
-    assert literal.identity == th.THIRStubIdentity("builtins.list.__setitem__",
-                                                   (_list(INT32), INT32, OwnType(INT32)))
+    assert (literal.identity.qualified_name, literal.identity.param_types) == (
+        "builtins.list.__setitem__", (_list(INT32), INT32, OwnType(INT32)))
     assert literal.mutates_elements and literal.receiver and literal.contract is None
     assert augmented == literal
     assert keyed.identity.param_types[1] == STR and keyed.readonly == (False, False, False)
@@ -229,12 +231,11 @@ def _damaged_method_stubs(stub: th.THIRStubCallee) -> list[tuple[th.THIRStubCall
         (replace(stub, identity=replace(stub.identity, param_types=other),
                  signature=replace(signature, param_types=other)),
          "method stub callee disagrees with its receiver"),
-        (replace(stub, signature=replace(signature, passings=(ParamPassing.CONST_REF, *signature.passings[1:]))),
+        (replace(stub, signature=forged_declared_passings(signature, (ParamPassing.CONST_REF,
+                                                                       *signature.passings[1:]))),
          "method stub callee disagrees with its receiver"),
         (replace(stub, identity=replace(stub.identity, param_types=signature.param_types[:1]),
-                 signature=replace(signature, param_types=signature.param_types[:1],
-                                   passings=signature.passings[:1]),
-                 readonly=stub.readonly[:1]),
+                 signature=forged_passings(signature, signature.passings[:1], param_types=signature.param_types[:1])),
          "method stub callee disagrees with its receiver"),
     ]
 

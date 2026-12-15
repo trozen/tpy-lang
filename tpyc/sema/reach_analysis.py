@@ -230,6 +230,11 @@ def _iter_typed_children(node) -> list[TpyType]:
             # whatever a callee's body happens to store.
             if k in ("own_copy_obligations", "own_copy_forwards"):
                 continue
+            # A call's binding (`CallBinding`) names the record declaring
+            # the callee, which the call reaches through its receiver's
+            # type, never by name.
+            if k == "call_binding":
+                continue
             if v is None or isinstance(v, (str, int, float, bool, bytes)):
                 continue
             if isinstance(v, TpyType):

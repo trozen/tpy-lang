@@ -350,7 +350,7 @@ def summarize_function(declaration: th.THIRFunction, body: MIRFunction, prepared
             return MIRSummaryResult.opaque("summary parameter binding mismatch")
     bindings = list(body.parameter_bindings)
     if twin:
-        twin_receiver = parameter_binding(replace(effective[0], passing=callee.signature.passings[0]))
+        twin_receiver = parameter_binding(replace(effective[0], decl=callee.signature.params[0]))
         if isinstance(twin_receiver, str):
             return MIRSummaryResult.opaque("summary parameter binding mismatch")
         bindings[0] = twin_receiver

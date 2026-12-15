@@ -1,9 +1,11 @@
-"""Unit tests for the one declared const verdict of a parameter."""
+"""Unit tests for the one declared const verdict of a parameter
+(`ParamDecl.const`)."""
 
+from ..thir.signature import param_decls
 from ..typesys import (
     CallableType, FunctionInfo, INT32, NominalType, OptionalType, ParamInfo,
-    ReadonlyType, RefType, SendType, SyncType, TupleType, declared_param,
-    callable_part, declared_param_consts, is_callable_type, is_fn_type,
+    ReadonlyType, RefType, SendType, SyncType, TupleType, VOID, declared_param,
+    callable_part, is_callable_type, is_fn_type,
     make_fn_type,
     make_varargs, param_access_core,
 )
@@ -13,40 +15,48 @@ T = NominalType("T")
 OPT_T = OptionalType(T)
 
 
+def decl_consts(types, *, whole: bool) -> tuple[bool, ...]:
+    """The const each parameter of a callable declaring `types` is declared
+    with (`ParamDecl.const`), `@readonly` as a whole when `whole`."""
+    fi = FunctionInfo(name="f", params=[ParamInfo(f"p{i}", t) for i, t in enumerate(types)],
+                      return_type=VOID, declared_readonly=whole)
+    return tuple(d.const for d in param_decls(fi, None))  # type: ignore[arg-type]
+
+
 class TestDeclaredParamConsts:
     """The declared verdict sees `readonly[...]` where the type mapping
     renders the parameter's own const: at the top, under a `Send` / `Sync`
     bound, as an Optional's payload."""
 
     def test_top_level_readonly(self):
-        assert declared_param_consts((ReadonlyType(T), T), whole=False) == (True, False)
+        assert decl_consts((ReadonlyType(T), T), whole=False) == (True, False)
 
     def test_readonly_under_send_and_sync(self):
         types = (RefType(SendType(ReadonlyType(T))), SyncType(ReadonlyType(T)),
                  SendType(T))
-        assert declared_param_consts(types, whole=False) == (True, True, False)
+        assert decl_consts(types, whole=False) == (True, True, False)
 
     def test_readonly_optional_payload(self):
         types = (OptionalType(ReadonlyType(T)), OptionalType(SendType(ReadonlyType(T))),
                  OPT_T)
-        assert declared_param_consts(types, whole=False) == (True, True, False)
+        assert decl_consts(types, whole=False) == (True, True, False)
 
     def test_whole_callable_declaration(self):
-        assert declared_param_consts((T, INT32), whole=True) == (True, True)
+        assert decl_consts((T, INT32), whole=True) == (True, True)
 
     def test_whole_declaration_leaves_a_callable_bare(self):
         fn = CallableType((INT32,), INT32)
-        assert declared_param_consts((fn, SendType(fn), make_fn_type((INT32,), INT32)),
+        assert decl_consts((fn, SendType(fn), make_fn_type((INT32,), INT32)),
                                      whole=True) == (False, False, False)
 
     def test_undeclared_is_not_const(self):
         types = (T, OPT_T, TupleType((T, T)))
-        assert declared_param_consts(types, whole=False) == (False, False, False)
+        assert decl_consts(types, whole=False) == (False, False, False)
 
 
 class TestDeclaredParam:
     """`declared_param` peels the parameter's own `readonly[...]` where
-    `declared_param_consts` sees it and keeps the wrappers around it."""
+    `decl_consts` sees it and keeps the wrappers around it."""
 
     def test_core_peels_own_access(self):
         assert param_access_core(ReadonlyType(T)) == T

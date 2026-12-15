@@ -13,6 +13,7 @@ from .param_contract import (
 )
 from .lower.callables import resolved_callee
 from .nodes import THIRParam
+from .testutil import passed_param
 from .testutil import _compile, _entry
 
 SOURCE = """\
@@ -116,42 +117,42 @@ def _list_append(registry) -> FunctionInfo:
     return fi
 
 
-def test_body_own_parameter_is_materialized_by_the_caller(registry) -> None:
+def test_body_own_parameter_is_materialized_by_the_caller(registry, analyzer) -> None:
     # `def eat(a: Own[A])` renders `A&&`: no lvalue binds it, so the caller copies.
     fi = _fn(registry, "eat")
-    c = param_contract(fi, 0, fi.params[0].type)
+    c = param_contract(fi, 0, fi.params[0].type, analyzer=analyzer)
     assert c.materializes is Materializer.CALLER
     assert c.passing is ParamPassing.OWN
     assert c.retention is None and not c.frame_captured
 
 
-def test_binding_own_reference_is_materialized_by_the_caller(registry) -> None:
+def test_binding_own_reference_is_materialized_by_the_caller(registry, analyzer) -> None:
     # `xs.append(a)` binds `T&&` as the TPy twin's `Own[T]` does: the caller copies `a`.
     fi = _list_append(registry)
-    assert param_contract(fi, 0, fi.params[0].type).materializes is Materializer.CALLER
+    assert param_contract(fi, 0, fi.params[0].type, analyzer=analyzer).materializes is Materializer.CALLER
 
 
-def test_binding_own_value_is_materialized_by_the_callee(registry) -> None:
+def test_binding_own_value_is_materialized_by_the_callee(registry, analyzer) -> None:
     # A binding's `Own[int32]` takes the value itself: the callee binds the lvalue.
     fi = _fn(registry, "probe_keep")
-    assert param_contract(fi, 0, fi.params[0].type).materializes is Materializer.CALLEE
+    assert param_contract(fi, 0, fi.params[0].type, analyzer=analyzer).materializes is Materializer.CALLEE
 
 
-def test_generator_factory_captures_its_arguments(registry) -> None:
+def test_generator_factory_captures_its_arguments(registry, analyzer) -> None:
     fi = _fn(registry, "count")
-    assert param_contract(fi, 0, fi.params[0].type).frame_captured
+    assert param_contract(fi, 0, fi.params[0].type, analyzer=analyzer).frame_captured
 
 
-def test_result_borrowing_a_parameter_is_retained(registry) -> None:
+def test_result_borrowing_a_parameter_is_retained(registry, analyzer) -> None:
     # `first` returns a borrow of parameter 0; parameter 1 is only read.
     fi = _fn(registry, "first")
     assert 0 in fi.root.return_borrows_from
-    assert param_contract(fi, 0, fi.params[0].type).retention == (
+    assert param_contract(fi, 0, fi.params[0].type, analyzer=analyzer).retention == (
         Retention.MEASURED | Retention.MEASURED_RESULT)
-    assert param_contract(fi, 1, fi.params[1].type).retention is None
+    assert param_contract(fi, 1, fi.params[1].type, analyzer=analyzer).retention is None
 
 
-def test_binding_retention_reads_its_signature(registry) -> None:
+def test_binding_retention_reads_its_signature(registry, analyzer) -> None:
     # A body-less insert stub may keep a copy of what it is handed
     # (`xs.append(a)` keeps it, in fact).
     fi = _list_append(registry)
@@ -163,37 +164,37 @@ def test_binding_retention_reads_its_signature(registry) -> None:
     assert retention(_fn(registry, "first"), -1) is Retention.MEASURED
 
 
-def test_readonly_union_parameter_has_a_const_pointee(registry) -> None:
+def test_readonly_union_parameter_has_a_const_pointee(registry, analyzer) -> None:
     # `pick(u: readonly[A | B])` takes `Union<const A*, const B*>`.
     fi = _fn(registry, "pick")
-    c = param_contract(fi, 0, fi.params[0].type)
+    c = param_contract(fi, 0, fi.params[0].type, analyzer=analyzer)
     assert c.pointer is PointerKind.BORROW and c.const_pointee and c.const
 
 
-def test_ptr_parameter_is_a_by_value_pointer(registry) -> None:
+def test_ptr_parameter_is_a_by_value_pointer(registry, analyzer) -> None:
     fi = _fn(registry, "poke")
-    c = param_contract(fi, 0, fi.params[0].type)
+    c = param_contract(fi, 0, fi.params[0].type, analyzer=analyzer)
     assert c.pointer is PointerKind.BY_VALUE and not c.const_pointee
 
 
-def test_protocol_parameter_adapts(registry) -> None:
+def test_protocol_parameter_adapts(registry, analyzer) -> None:
     # A structural protocol deduces the argument's type; a @dynamic one adapts it.
     measure = _fn(registry, "measure")
-    assert param_contract(measure, 0, measure.params[0].type).adapts is Adapts.STRUCTURAL
+    assert param_contract(measure, 0, measure.params[0].type, analyzer=analyzer).adapts is Adapts.STRUCTURAL
     call = _fn(registry, "call")
-    assert param_contract(call, 0, call.params[0].type).adapts is Adapts.DYNAMIC
+    assert param_contract(call, 0, call.params[0].type, analyzer=analyzer).adapts is Adapts.DYNAMIC
     first = _fn(registry, "first")
-    assert param_contract(first, 0, first.params[0].type).adapts is None
+    assert param_contract(first, 0, first.params[0].type, analyzer=analyzer).adapts is None
 
 
-def test_const_verdict_and_stub_passing(registry) -> None:
+def test_const_verdict_and_stub_passing(registry, analyzer) -> None:
     # `first` declares parameter 1 readonly: the verdict makes it a const borrow.
     first = _fn(registry, "first")
-    assert param_contract(first, 1, first.params[1].type).const
+    assert param_contract(first, 1, first.params[1].type, analyzer=analyzer).const
     # A free stub publishes nothing of its own: the contract derives its
     # passing from the declared `readonly[A]`.
     peek = _fn(registry, "probe_peek")
-    assert param_contract(peek, 0, peek.params[0].type).passing is ParamPassing.CONST_REF
+    assert param_contract(peek, 0, peek.params[0].type, analyzer=analyzer).passing is ParamPassing.CONST_REF
 
 
 def test_published_passing_wins(registry, analyzer) -> None:
@@ -201,10 +202,10 @@ def test_published_passing_wins(registry, analyzer) -> None:
     fi = _fn(registry, "first")
     sig = resolved_callee(fi, analyzer).signature
     assert published_passing(sig, 1) is ParamPassing.CONST_REF
-    assert param_contract(fi, 1, fi.params[1].type, signature=sig).passing is sig.passings[1]
+    assert param_contract(fi, 1, fi.params[1].type, signature=sig, analyzer=analyzer).passing is sig.passings[1]
     assert published_passing(sig, 5) is None
     assert bound_passing(THIRParam("a", fi.params[0].type)) is None
-    assert bound_passing(THIRParam("a", fi.params[0].type, passing=ParamPassing.MUT_REF)) is ParamPassing.MUT_REF
+    assert bound_passing(passed_param("a", fi.params[0].type, passing=ParamPassing.MUT_REF)) is ParamPassing.MUT_REF
 
 
 def test_published_const_ref_is_const(registry, analyzer) -> None:
@@ -215,7 +216,7 @@ def test_published_const_ref_is_const(registry, analyzer) -> None:
     sig = resolved_callee(fi, analyzer).signature
     assert sig.passings[0] is ParamPassing.CONST_REF
     assert param_const(fi, 0)
-    assert param_contract(fi, 0, fi.params[0].type, signature=sig).const
+    assert param_contract(fi, 0, fi.params[0].type, signature=sig, analyzer=analyzer).const
 
 
 WRITTEN_SOURCE = """\

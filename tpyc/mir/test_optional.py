@@ -1,6 +1,7 @@
 """Optional copies retain values or referents; extraction needs a current guard."""
 
 from dataclasses import replace
+from ..thir.testutil import forged_passing, forged_passings
 
 import pytest
 
@@ -334,7 +335,7 @@ def test_internal_record_member_assembly(artifacts: Artifacts) -> None:
                          form=th.Form.BORROW)
     # The frontend's parameter-reseat gate is pinned separately; this checks
     # the admitted IR operation without claiming that source spelling works.
-    other = replace(fn.params[1], passing=ParamPassing.MUT_REF,
+    other = forged_passing(fn.params[1], ParamPassing.MUT_REF,
                     borrowed_record=replace(fn.params[1].borrowed_record, readonly=False))
     ir = lower(replace(fn, params=(fn.params[0], other),
                        body=(replace(decl, init=member), *fn.body[1:])))

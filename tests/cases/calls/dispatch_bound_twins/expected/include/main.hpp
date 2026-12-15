@@ -4,8 +4,13 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "part_collide.hpp"
+#include "part_collide/item.hpp"
+#include "part_keyword.hpp"
 
 namespace tpyapp::main {
+
+inline auto& collide_main = ::tpyapp::part_collide::item::main;
 
 struct P;
 

@@ -189,10 +189,10 @@ from .functions import (
 from . import bindings as _bindings
 from . import match as _match
 from ...typesys import polymorphic_source_inner
-from .callables import body_passings, definition_signature
+from .callables import body_param_decls, callee_declarations, definition_signature
+from ..signature import body_info, declared_contract, result_decl
 from .predicates import (
     _already_pointer_source,
-    _owning_fi,
     structural_protocol,
     _eligible_ptr_value,
     _value_record_slot,
@@ -2021,11 +2021,12 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
             if _bname in frame_fields and _btype is not None:
                 lc.frame_local_types[_bname] = unwrap_ref_type(_btype)
     lc.resumable_leaf_mode = True
+    owning = body_info(analyzer.registry, func, record_name)
     lc.signature = definition_signature(
         tuple(t for _, t in func.params),
         func.return_type if isinstance(func.return_type, TpyType) else VoidType(),
-        body_passings(func, _owning_fi(func, analyzer, record_name)), analyzer,
-        getter=func.is_property_getter)
+        body_param_decls(func, owning, analyzer.registry), analyzer,
+        getter=func.is_property_getter, result=result_decl(func, member=record_name is not None))
     yield_result = yield_slot(lc) if is_generator else None
     declared: dict[str, TpyType] = {
         n: unwrap_ref_type(t) for n, t in func.params
@@ -2855,11 +2856,12 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
     if saw_async_with:
         _witness("res.async_with")
     _witness("res.body")
+    # The frame published its params with names and types only; the
+    # binding table, built by this walk, decides their layout facts.
+    lc.body_params = body_params(func.params, lc, analyzer, published=cfg.params)
     res_leaves = THIRResumableLeaves(
         frame=cfg, leaves=leaves,
-        # The frame published its params with names and types only; the
-        # binding table, built by this walk, decides their layout facts.
-        params=body_params(func.params, lc, analyzer, published=cfg.params),
+        params=lc.body_params,
         signature=lc.signature,
         yield_hosts_temps=(yield_result is not None
                            and yield_result.placement
@@ -2875,7 +2877,10 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
         embedding_edges=cfg.embedding_edges + tuple(
             h.embeds for h in lc.head_holders if h.embeds is not None))
     _bindings.report_unentered(lc, cfg.decomposed)
-    validate_resumable_leaves(func.name, res_leaves, lowered=True)
+    validate_resumable_leaves(
+        func.name, res_leaves, lowered=True,
+        declared=declared_contract(func, owning, analyzer.registry, member=record_name is not None),
+        callee_declaration=callee_declarations(analyzer))
     return res_leaves
 
 
@@ -2945,7 +2950,8 @@ def _lower_member_nested_def(
     validate_stmts(func.name, out,
                    func.return_type if isinstance(func.return_type, TpyType)
                    else None, lowered=True, opt_trait_slots=opt_trait_slots,
-                   def_line=func_loc.line if func_loc is not None else None)
+                   def_line=func_loc.line if func_loc is not None else None,
+                   callee_declaration=callee_declarations(analyzer))
     return out
 
 

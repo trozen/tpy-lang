@@ -1,1 +1,5 @@
-main.py:39: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_operator.py:12: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_operator.py:20: warning: may copy A into field if not a value type; use copy() to make this explicit
+part_operator.py:51: warning: may copy B into field if not a value type; use copy() to make this explicit
+part_operator.py:52: warning: may copy B into field if not a value type; use copy() to make this explicit
+main.py:41: warning: may copy T into field if not a value type; use copy() to make this explicit

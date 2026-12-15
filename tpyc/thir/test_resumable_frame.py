@@ -183,13 +183,18 @@ _FRAME_RULES = [
      "holds a cond slot"),
     ("params_mirror", lambda f: dataclasses.replace(f, params=()),
      "params do not mirror the source parameters"),
-    ("params_capture", lambda f: dataclasses.replace(f, captures=()),
-     "a param has no capture kind"),
+    ("params_capture", lambda f: dataclasses.replace(
+        f, params=tuple(dataclasses.replace(p, decl=None) for p in f.params)),
+     "a param has no declaration"),
     ("params_const", lambda f: dataclasses.replace(
         f, const_params=frozenset({"nope"})),
      "a const capture names no param"),
+    # The frame's capture kinds are its parameters' declarations': an edit
+    # of the declaration is an edit of the kind the printer reads.
     ("params_capture_kind", lambda f: dataclasses.replace(
-        f, captures=tuple(k.value for k in f.captures)),
+        f, params=tuple(dataclasses.replace(
+            p, decl=dataclasses.replace(p.decl, capture=p.decl.capture.value))
+            for p in f.params)),
      "a capture kind is no FrameCaptureKind"),
     ("params_type", lambda f: dataclasses.replace(
         f, params=tuple(dataclasses.replace(p, type=None) for p in f.params)),

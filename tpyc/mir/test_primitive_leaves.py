@@ -6,6 +6,7 @@ import pytest
 
 from ..compilation_context import activate_compiler
 from ..thir import nodes as th
+from ..thir.testutil import passed_param
 from ..thir.testutil import _compile, _entry
 from ..type_def_registry import ParamPassing
 from ..typesys import (
@@ -410,7 +411,7 @@ def test_literal_ranges_are_per_type() -> None:
     assert isinstance(result, MIRNotCovered) and result.reason == "unsupported literal value"
     x = th.THIRName(UINT8, "x")
     compare = th.THIRBinOp(BOOL, x, "<", th.THIRLiteral(IntLiteralType(-1), -1), None)
-    fn = th.THIRFunction("g", (th.THIRParam("x", UINT8, passing=ParamPassing.VALUE),), BOOL, (th.THIRReturn(compare),), th.THIRFunctionLayout())
+    fn = th.THIRFunction("g", (passed_param("x", UINT8, passing=ParamPassing.VALUE),), BOOL, (th.THIRReturn(compare),), th.THIRFunctionLayout())
     result = lower_function(fn, MIRBodyId("leaves", "g"))
     assert isinstance(result, MIRNotCovered) and result.reason == "unsupported literal value"
 

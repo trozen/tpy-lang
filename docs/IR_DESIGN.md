@@ -1089,7 +1089,8 @@ with a const `self`, value-scalar params only. This is what first put F1/F2 unde
 the whole-corpus byte-diff over *real* corpus code (every prior form rung routed
 zero cases -- their shapes live in methods). **M2 (landed, increment 12): record
 params on methods** -- a method-level const-param verdict read from the owning
-record's `const_borrow_params`. **M3 constructors / member-init-list: M3a (landed,
+record's `const_borrow_params` (historical: that store is gone; the verdict is
+the parameter's declaration record, `ParamDecl.const`). **M3 constructors / member-init-list: M3a (landed,
 increment 14)** -- the whole-ctor `THIRConstructor` node (MIL split from body) + a
 MIL-tail emitter, for the pure-MIL scalar slice (flat record, every init hoists,
 empty body). **M3b-copy (landed, increment 15)** -- record / `Optional[record]`
@@ -1131,7 +1132,8 @@ BEFORE committing F1.** That is the one risk that could push back up the design.
 *Gate MET (2026-06, in-tree implementation): F1 lowers real non-value functions
 through THIR-with-form, byte-identical to the AST path across the full corpus with
 `--thir-codegen` forced. The criterion held -- `is_const` is a pure sema read
-(`FunctionInfo.const_borrow_params` for the param receiver + `ReadonlyType`), never
+(`FunctionInfo.const_borrow_params` for the param receiver + `ReadonlyType`;
+historical: today `ParamDecl.const`), never
 walk-accumulated `const_indirect_locals` (an F1 receiver is a param, and the const
 F1-local case is tracked in a per-function `const_locals` set seeded in source
 order); `move` does not enter the read slice. No node-shape revisit was needed.*
@@ -1486,11 +1488,12 @@ prove still apply to the committed-snapshot oracle that replaced them.
   rvalue arm admitted a shape whose INNER call then failed the record-result gate
   until the arg lower threaded BORROW_BIND. The unit pin that asserts the arm
   actually routes (not just that the predicate returns True) is what surfaces this.
-- **Sema attaches an EMPTY-params synthetic ctor fi for records with no own
-  `__init__`** (inherited param-ful inits, `@native` records, TypedDict) -- the real
-  param list lives in `ri.init_params` triples (name, type, default), which the AST
-  arg loop reads as a fallback. Any THIR arity/param logic keyed on `fi.params`
-  silently mis-rejects these; route through `_ctor_effective_params`.
+- **A construction of a record with no own `__init__` binds a constructor view**
+  -- the inherited `__init__`, or the field constructor (`RecordInfo.field_ctor`)
+  of a `@native` record or a TypedDict -- whose `fi.params` are the parameters
+  the THIR arity/param logic reads; `ri.init_params` triples are no fallback,
+  but for a `**kwargs: Unpack[TD]` construction, which still reads them
+  (`_typed_dict_ctor_call`; TODO.md "A `**kwargs: Unpack[TD]` construction binds no constructor declaration").
 - **The same emit can be per-arg-loop, not per-construct:** the consuming
   `own_iter(std::move(b))` wrap for an `Iterable[Own[T]]` name arg fires on the
   STUB-METHOD arg loop but NOT the free-native loop (`xs.extend(b)` wraps,

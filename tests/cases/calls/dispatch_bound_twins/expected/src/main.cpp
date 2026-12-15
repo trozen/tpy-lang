@@ -11,14 +11,21 @@ namespace tpyapp::main {
 //     print(f(p, lambda q: q.v))  # tpyc: ok
 //     print(f(4, lambda q: q + 1))  # tpyc: ok
 //     print(f("ab", lambda s: len(s)))  # tpyc: ok
+//     part_keyword.main()
+//     collide_main()
 void main() {
     P p = P(::tpy::BigInt(3));
     std::cout << ([](P& q) -> ::tpy::BigInt { return q.v; })(p) << "\n" << ::tpy::check_signals;
     std::cout << ([](int32_t q) -> ::tpy::BigInt { return ::tpy::BigInt((::tpy::add_check<int32_t>(q, 1))); })(4) << "\n" << ::tpy::check_signals;
     std::cout << ([](std::string_view s) -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(s)); })("ab") << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_keyword::main();
+    ::tpyapp::part_collide::item::main();
 }
 
 // from tpy.extern import cpp_template
+//
+// import part_keyword
+// from part_collide.item import main as collide_main
 //
 // main()
 void __tpy_init() {

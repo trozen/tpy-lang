@@ -1,6 +1,7 @@
 """User method calls lower through their callee's summary, whose parameter 0 is the receiver."""
 
 from dataclasses import dataclass, replace
+from ..thir.testutil import forged_passing, forged_passings
 
 import pytest
 
@@ -323,7 +324,7 @@ def test_a_damaged_receiver_binding_is_refused(program: _Program) -> None:
     # A readonly receiver written, a receiver passed beyond its access, the receiver missing.
     assert summary_problem(replace(total, writes=frozenset({written})), no_layouts()) == (
         "unsupported call write field or access")
-    forged = replace(total, parameters=(replace(receiver, passing=ParamPassing.MUT_REF),))
+    forged = replace(total, parameters=(forged_passing(receiver, ParamPassing.MUT_REF),))
     assert summary_problem(forged, no_layouts()) == (
         "call parameter binding differs from its derivation")
     push = _known(program, "Counter.push")
@@ -352,7 +353,7 @@ def test_a_call_consuming_another_callees_summary_is_refused(active: _Program) -
 def test_a_readonly_holder_cannot_receive_a_mutating_call(active: _Program) -> None:
     fn = active.functions["use"]
     param = fn.params[0]
-    readonly = replace(fn, params=(replace(param, passing=ParamPassing.CONST_REF,
+    readonly = replace(fn, params=(forged_passing(param, ParamPassing.CONST_REF,
                                            borrowed_record=replace(param.borrowed_record, readonly=True)),))
     result = lower_function(readonly, MIRBodyId("methods", "use"), definitions=active.definitions,
                             summaries=active.workspace.summaries)

@@ -241,6 +241,13 @@ def qualify_exception_name(
     return name
 
 
+def error_cpp(error: str | None, analyzer) -> str | None:
+    """The C++ error type an `@error_return(error)` declaration wraps its
+    result with (`error_return_to_cpp`); None for no declaration."""
+    return (error_return_to_cpp(error, analyzer.ctx.module_name, analyzer.registry)
+            if error else None)
+
+
 def error_return_to_cpp(name: str, current_module: str | None,
                         registry: 'TypeRegistry') -> str:
     """Map a qualified exception name to its C++ type name.
@@ -4225,6 +4232,15 @@ def unwrap_ref_type(t: 'TpyType') -> 'TpyType':
     return t
 
 
+def peel_param_wrappers(t: 'TpyType') -> 'TpyType':
+    """A parameter type without its readonly, Send / Sync and reference
+    wrappers. A `Send[P]` slot arrives as `Ref[Send[P]]` -- the marker is
+    not canonically outermost -- so the readonly and Send / Sync wrappers
+    are peeled on both sides of the Ref. An `Own` or Optional is kept."""
+    return unwrap_readonly(unwrap_send_sync(unwrap_ref_type(
+        unwrap_readonly(unwrap_send_sync(t)))))
+
+
 def peel_slot(t: 'TpyType') -> 'TpyType':
     """The payload a slot or a leaf of type `t` holds: every `Own`,
     `readonly`, reference and Send/Sync wrapper peeled, in whatever order
@@ -4491,61 +4507,13 @@ def generator_slot_cpp(yt: TpyType, render: 'Callable[[TpyType], str]') -> str:
     return cpp
 
 
-class ResultShape(Enum):
-    """Where a body hands out its value (`ResultDecl.shape`)."""
-    # The function's own C++ return (`signature_return_cpp`).
-    SIGNATURE = auto()
-    # A coroutine's Poll payload (`async_payload_cpp`).
-    ASYNC_PAYLOAD = auto()
-    # A generator's element slot (`generator_slot_cpp`).
-    GENERATOR_SLOT = auto()
-
-
-class ResultDecl(NamedTuple):
-    """How a function declares the value its body hands out (`result_decl`):
-    the shape, the type, whether the return is spelled const, and the C++
-    error type an `@error_return` wraps it with."""
-    shape: ResultShape
-    type: TpyType
-    const: bool = False
-    cpp_error: 'str | None' = None
-
-
-def result_decl(func: 'TpyFunction', analyzer, *, member: bool,
-                resolve: 'Callable[[TpyType], TpyType] | None' = None
-                ) -> ResultDecl:
-    """The one decision of the C++ type `func` declares the value its body
-    hands out with, which its printer spells and its lowering builds a
-    returned or yielded None at. `member`: a record's method, whose return
-    is never const-qualified by the receiver's const (`emits_const`). A
-    nested def's lambda spells its return at the type `resolve` gives it,
-    neither const nor wrapped."""
-    if func.is_generator:
-        return ResultDecl(ResultShape.GENERATOR_SLOT,
-                          func.generator_yield_type)
-    if func.is_async:
-        return ResultDecl(ResultShape.ASYNC_PAYLOAD, func.return_type)
-    if func.is_nested_def:
-        rt = func.return_type
-        return ResultDecl(ResultShape.SIGNATURE,
-                          resolve(rt) if resolve is not None else rt)
-    cpp_error = (error_return_to_cpp(func.error_return,
-                                     analyzer.ctx.module_name,
-                                     analyzer.registry)
-                 if func.error_return else None)
-    return ResultDecl(ResultShape.SIGNATURE, func.return_type,
-                      const=func.emits_const and not member,
-                      cpp_error=cpp_error)
-
-
-def frame_result_cpp(decl: ResultDecl,
-                     render: 'Callable[[TpyType], str]') -> str:
-    """The spelling of a resumable body's result slot `decl` (an async
-    payload or a generator's element slot)."""
-    if decl.shape is ResultShape.GENERATOR_SLOT:
-        return generator_slot_cpp(decl.type, render)
-    assert decl.shape is ResultShape.ASYNC_PAYLOAD, decl
-    return async_payload_cpp(decl.type, render)
+def frame_result_cpp(typ: TpyType, render: 'Callable[[TpyType], str]', *,
+                     generator: bool) -> str:
+    """The spelling of a resumable body's result slot of type `typ`: a
+    generator's element slot, else an async payload."""
+    if generator:
+        return generator_slot_cpp(typ, render)
+    return async_payload_cpp(typ, render)
 
 
 def classify_result_representation(
@@ -6166,8 +6134,11 @@ def inner_type_param_names(typ: TpyType | None) -> set[str]:
     return set(inner_type_param_refs(typ))
 
 
-def inner_type_param_refs(typ: TpyType | None) -> dict[str, TypeParamRef]:
-    """`inner_type_param_names`, each with the reference that names it."""
+def inner_type_param_refs(typ: TpyType | None, *,
+                          int_kind: bool = False) -> dict[str, TypeParamRef]:
+    """`inner_type_param_names`, each with the reference that names it;
+    `int_kind`: an integer parameter in a nominal type's arguments (`N` of
+    `Array[T, N]`) too."""
     refs: dict[str, TypeParamRef] = {}
     if typ is None:
         return refs
@@ -6177,8 +6148,20 @@ def inner_type_param_refs(typ: TpyType | None) -> dict[str, TypeParamRef]:
         if isinstance(current, TypeParamRef):
             refs.setdefault(current.name, current)
             continue
-        stack.extend(current.inner_types())
+        if int_kind and isinstance(current, NominalType) and current.type_args:
+            stack.extend(a for a in current.type_args if isinstance(a, TpyType))
+        else:
+            stack.extend(current.inner_types())
     return refs
+
+
+def total_subst(typ: TpyType, subst: Mapping[str, 'TpyType | int']
+                ) -> dict[str, 'TpyType | int']:
+    """`subst` made total over `typ`: every other type parameter `typ`
+    names, integer ones included, maps to itself -- so a sema
+    substitution of `typ` (which refuses an unknown parameter) applies
+    `subst` alone."""
+    return {**inner_type_param_refs(typ, int_kind=True), **subst}
 
 
 def named_class_types(typ: TpyType) -> Iterator['NominalType']:
@@ -7864,9 +7847,9 @@ def vararg_pack_is_const(name: str, func: 'TpyFunction') -> bool:
     """Whether `name` is body `func`'s `*args` pack and its ELEMENTS are
     const: emitted `varargs<const T>` (`pack_emits_const` of the body,
     whose pack a whole-readonly declaration made readonly at body analysis).
-    A pack's const-ness is not in `const_borrow_params`; a consumer asking a
-    parameter's own const verdict alone spells a mutable borrow out of a
-    const element."""
+    A pack's const-ness is not its parameter's declared const
+    (`ParamDecl.const`); a consumer asking that alone spells a mutable
+    borrow out of a const element."""
     if func.vararg_name is None or name != func.vararg_name:
         return False
     return _pack_const(False, next((t for n, t in func.params if n == name), None))
@@ -11012,6 +10995,83 @@ class MutationCallEdge:
     protocol_receiver: bool = False
 
 
+@dataclass(frozen=True)
+class CallBinding:
+    """How a per-call view of a callee (`FunctionInfo.call_binding`) binds
+    its root's declaration: the view's parameters are the root's,
+    substituted by `subst()` and then refined (`refine`). Written where
+    the view is built (`bind_view`), never re-derived by a reader.
+
+    `owner`: the record declaring the root, at this receiver / class /
+    constructed type, as written (`readonly[U]`, `Own[X]` kept); None for
+    a free function. `class_args` binds the declaring record's type
+    parameters (a method type parameter the class shadows included),
+    `fn_args` the root's own ones, keyed by the ROOT's names. `refined`:
+    per-parameter types applied after the substitution, by parameter index
+    -- an element-fed position received `Own[X]` (`fed_callable_params`,
+    `own_fed_iterable_params`)."""
+    owner: 'TpyType | None'
+    class_args: Mapping[str, 'TpyType | int']
+    fn_args: Mapping[str, 'TpyType | int']
+    refined: tuple[tuple[int, 'TpyType'], ...] = ()
+
+    def subst(self) -> dict[str, 'TpyType | int']:
+        """The substitution of the root's type parameters."""
+        return {**self.class_args, **self.fn_args}
+
+    def refine(self, i: int, t: 'TpyType') -> 'TpyType':
+        """Parameter `i`'s substituted type `t` as the call takes it."""
+        for j, r in self.refined:
+            if j == i:
+                return r
+        return t
+
+    def with_refined(self, refined: Iterable[tuple[int, 'TpyType']]
+                     ) -> 'CallBinding':
+        """This binding with further refinements (later ones win)."""
+        merged = dict(self.refined)
+        merged.update(refined)
+        return dc_replace(self, refined=tuple(sorted(merged.items())))
+
+    def settled(self, settle: Callable[['TpyType'], 'TpyType']) -> 'CallBinding':
+        """Every type argument and refinement passed through `settle` (a
+        pending view's resolution)."""
+        def each(m: Mapping[str, 'TpyType | int']) -> dict[str, 'TpyType | int']:
+            return {k: settle(v) if isinstance(v, TpyType) else v
+                    for k, v in m.items()}
+        return dc_replace(self, owner=(settle(self.owner)
+                                       if self.owner is not None else None),
+                          class_args=each(self.class_args),
+                          fn_args=each(self.fn_args),
+                          refined=tuple((i, settle(t)) for i, t in self.refined))
+
+
+def bind_view(view: 'FunctionInfo', root: 'FunctionInfo',
+              owner: 'TpyType | None',
+              class_args: Mapping[str, 'TpyType | int'],
+              fn_args: Mapping[str, 'TpyType | int'],
+              refined: tuple[tuple[int, 'TpyType'], ...] = ()) -> 'FunctionInfo':
+    """Stamp `view`, a per-call view of `root` its builder just made, with
+    the binding it was built by (`CallBinding`); returns `view`. The one
+    writer of `call_binding`: every view builder calls it before the view
+    escapes."""
+    assert view.root is root, (
+        f"Internal error: view of '{view.name}' bound to a foreign root")
+    view.call_binding = CallBinding(owner, dict(class_args), dict(fn_args),
+                                    refined)
+    return view
+
+
+def bind_like(view: 'FunctionInfo', source: 'FunctionInfo') -> 'FunctionInfo':
+    """`bind_view` for `view`, a copy of view `source` at its parameters:
+    `source`'s binding of their one root; returns `view`."""
+    b = source.call_binding
+    if b is None:
+        return view
+    return bind_view(view, source.root, b.owner, b.class_args, b.fn_args,
+                     b.refined)
+
+
 _NO_CONSTRUCTION_VALUE = object()
 
 
@@ -11293,6 +11353,11 @@ class FunctionInfo:
     # evolve through Phase 1 + Phase 2), never a stale snapshot.
     # compare/repr=False to keep dataclass equality and reprs unaffected.
     canonical_fi: Optional['FunctionInfo'] = field(default=None, compare=False, repr=False)
+    # On a view: how its parameters bind the root's declaration
+    # (`CallBinding`), stamped by its builder (`bind_view`). None on a root,
+    # on a view whose parameters are the root's own, and on a FunctionInfo
+    # sema synthesizes with no declaration behind it.
+    call_binding: Optional[CallBinding] = field(default=None, compare=False, repr=False)
     # The receiver write fact skips the mutable clone of an @auto_readonly
     # pair (`receiver_follows_body`): the const sibling is the readonly half.
     is_auto_readonly_mutable_clone: bool = False
@@ -11534,11 +11599,7 @@ class FunctionInfo:
         `def f(p: readonly[P])` read alike. A transient view; the stored
         type is unchanged. A callable parameter is never readonly
         (`declared_param`)."""
-        t = self.params[i].type
-        view = param_as_declared(
-            unwrap_ref_type(t),
-            self.declares_whole_readonly and self.declared_param(i).readonly)
-        return make_ref(view) if isinstance(t, RefType) else view
+        return declared_param_view(self.params[i].type, self.declares_whole_readonly)
 
     @property
     def overloaded(self) -> bool:
@@ -11584,14 +11645,6 @@ class FunctionInfo:
         return (self.overloaded and self.variant_cpp_name is None
                 and not self.is_generic()
                 and call_spelling(self).kind is not CallSpellingKind.TEMPLATE)
-
-    @property
-    def const_borrow_params(self) -> frozenset[int]:
-        """The indices of the parameters the ROOT signature declares
-        readonly (`declared_param`)."""
-        root = self.root
-        return frozenset(i for i in range(len(root.params))
-                         if root.declared_param(i).readonly)
 
     @property
     def is_decorator_stub(self) -> bool:
@@ -11807,12 +11860,21 @@ def param_may_be_written(fi: 'FunctionInfo', idx: int, *,
         fi, symbol_bindings_only=symbol_bindings_only)
 
 
+def declaring_def(fi: 'FunctionInfo') -> 'TpyFunction | None':
+    """The def `fi`'s root was registered from -- a unique free function,
+    an overload or `@dispatch` variant, a method or one clone of a method
+    pair, a stub's included (`FunctionInfo.body`; `declaration` is set
+    only for a unique free function, `variant_decl` only for a variant);
+    None for a signature no def declares (`signature_only`, a callable
+    value, a synthesized constructor)."""
+    root = fi.root
+    return root.body or root.variant_decl or root.declaration
+
+
 def signature_only(fi: 'FunctionInfo') -> bool:
     """A signature with no def behind it (a protocol method's call info):
     no binding's own C++ spelling stands behind its parameters."""
-    root = fi.root
-    return (root.body is None and root.declaration is None
-            and not root.is_callable_value)
+    return declaring_def(fi) is None and not fi.root.is_callable_value
 
 
 def readonly_elements(typ: 'NominalType') -> bool:
@@ -11864,26 +11926,6 @@ def declared_param(t: 'TpyType', whole: bool) -> DeclaredParam:
 def declared_params(types: 'Iterable[TpyType]', whole: bool) -> tuple[DeclaredParam, ...]:
     """`declared_param` of each of `types`."""
     return tuple(declared_param(t, whole) for t in types)
-
-
-def body_param_consts(fi: 'FunctionInfo | None',
-                      func: 'TpyFunction') -> frozenset[int]:
-    """The indices of `func`'s parameters its declaration states readonly
-    (`declared_param_consts`), the one const verdict call sites read too
-    (`param_contract.param_const`). `fi` is not read."""
-    consts = declared_param_consts(
-        (t for _, t in func.params), whole=func.declares_whole_readonly)
-    return frozenset(i for i, c in enumerate(consts) if c)
-
-
-def declared_param_consts(types: 'Iterable[TpyType]', *, whole: bool) -> tuple[bool, ...]:
-    """The const verdict a declaration states per parameter of `types`,
-    with no body inferred: readonly by declaration (`declared_param`) --
-    a `readonly[...]` parameter, or a whole-callable promise (`@pure`,
-    `@readonly`), which makes every parameter readonly on a method as on a
-    free function, as it does on the TPy twin (docs/READONLY_DESIGN.md
-    "@readonly decorator")."""
-    return tuple(d.readonly for d in declared_params(types, whole))
 
 
 def declared_param_takes(param: DeclaredParam, source: DeclaredParam) -> bool:
@@ -11981,6 +12023,16 @@ def param_as_declared(t: 'TpyType', whole_readonly: bool) -> 'TpyType':
         return varargs_as_const(t) if whole_readonly else t
     t = canonical_readonly(t)
     return make_readonly(t) if whole_readonly else t
+
+
+def declared_param_view(t: 'TpyType', whole: bool) -> 'TpyType':
+    """Parameter type `t` of a callable whose whole-readonly flag is
+    `whole` as the body binds it (`param_as_declared`), a `Ref` kept: under
+    a whole-readonly declaration it reads as its spelled `readonly[...]`
+    twin, but for a parameter that declaration leaves bare
+    (`declared_param`: a callable)."""
+    view = param_as_declared(unwrap_ref_type(t), whole and declared_param(t, whole).readonly)
+    return make_ref(view) if isinstance(t, RefType) else view
 
 
 def param_readonly_as_declared(

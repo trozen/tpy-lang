@@ -1,0 +1,13 @@
+str: 2 2 -1 -1
+plain: 3 3
+rec: 2 2 3 3 -1 -1
+keep: 13 13 23 23
+open: 3 24 24
+inherited: 4 -1
+binders: 7
+open self: 7 7
+self binders: 1 2
+method: 4 2
+generator: [3, 13] 13
+async: 23 24
+nested: 36 35

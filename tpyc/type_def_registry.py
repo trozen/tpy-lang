@@ -1224,6 +1224,15 @@ def protocol_info_of(t: "TpyType") -> Optional["ProtocolInfo"]:
     return td.protocol if td is not None else None
 
 
+def protocol_getitem(protocol: "TpyType") -> "tuple[MethodSignature, ProtocolInfo] | None":
+    """`protocol`'s `__getitem__` requirement and the protocol it is read
+    through; None when it declares none."""
+    info = protocol_info_of(protocol)
+    sig = (next((m for m in info.methods if m.name == "__getitem__"), None)
+           if info is not None else None)
+    return (sig, info) if sig is not None else None
+
+
 def return_exception_marker(record: "RecordInfo") -> "NominalType | None":
     """The `ReturnException` marker among the protocols `record` itself lists,
     or None. The one place that spells the test: the marker does not propagate

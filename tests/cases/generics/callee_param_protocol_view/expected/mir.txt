@@ -1,0 +1,46 @@
+main::__tpy_init: uncovered (module initialization)
+main::str_generic@54:0: uncovered (unsupported parameter type)
+main::str_concrete@58:0: uncovered (unsupported parameter type)
+main::plain_generic@62:0: uncovered (unsupported parameter type)
+main::plain_concrete@67:0: uncovered (unsupported parameter type)
+main::rec_generic@71:0: uncovered (unsupported parameter type)
+main::rec_concrete@75:0: uncovered (unsupported parameter type)
+main::keep_generic@79:0: uncovered (unsupported parameter type)
+main::keep_concrete@83:0: uncovered (unsupported parameter type)
+main::open_bound@87:0: uncovered (generic body)
+main::inherited_generic@96:0: uncovered (unsupported parameter type)
+main::via_a@113:0: uncovered (generic body)
+main::via_b@118:0: uncovered (generic body)
+main::main@139:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+main::Text.put@38:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::Bump.put@43:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Bump.keep@49:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::OnlyB.bbb@125:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::SourceB.get@135:4: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+main::Rec.__init__@13:4: covered (storage: no_proof_required), summary: known
+main::SourceB.__init__@132:4: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_open_self::__tpy_init: uncovered (module initialization)
+part_open_self::ident@7:0: uncovered (generic body)
+part_open_self::via_b@31:0: uncovered (generic body)
+part_open_self::main@52:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_open_self::Runner.forwarded@15:4: uncovered (generic body)
+part_open_self::Node.peer@27:4: covered (storage: no_proof_required), summary: known
+part_open_self::AB.me@42:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_open_self::AB.aaa@45:4: covered (storage: no_proof_required), summary: known
+part_open_self::AB.bbb@48:4: covered (storage: no_proof_required), summary: known
+part_open_self::Runner.__init__@12:4: uncovered (generic constructor)
+part_open_self::Node.__init__@24:4: covered (storage: no_proof_required), summary: known
+part_open_self::AB.__init__@39:4: covered (storage: no_proof_required), summary: known
+part_open_self_api::__tpy_init: uncovered (module initialization)
+part_open_self_api::plain_peer@11:0: uncovered (generic body)
+part_open_self_api::via_a@27:0: uncovered (generic body)
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::gen@42:0: uncovered (unsupported parameter type)
+part_positions::run@48:0: uncovered (async body)
+part_positions::nested@53:0: uncovered (unsupported parameter type)
+part_positions::main@60:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_positions::Text.put@21:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::Bump.put@26:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_positions::Holder.via@37:4: uncovered (unsupported parameter type)
+part_positions::Rec.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_positions::Holder.__init__@34:4: covered (storage: no_proof_required), summary: known

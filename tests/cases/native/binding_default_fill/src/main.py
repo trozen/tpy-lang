@@ -8,6 +8,7 @@ from tpy import Own, int32, int64, dispatch, readonly
 from tpy.extern import native, cpp_template, export
 import nbind
 import part_aggregate
+import part_pack_default
 from nbind import limited, add2, lim
 
 MAXP: Final[int64] = 99
@@ -364,6 +365,7 @@ def main() -> None:
     f: Callable[[], int32] = lambda: cppdef(7)  # tpyc: ok
     print("pos-lambda", f())
     part_aggregate.main()
+    part_pack_default.main()
 
 
 main()

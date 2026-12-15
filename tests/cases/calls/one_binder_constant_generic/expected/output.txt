@@ -13,6 +13,7 @@ ctor 16777217.0 16777217 16777217
 decl 16777217
 fn int32 int64
 small 200
+inherited static 4
 ctor print 3
 ctor closures 4 6 [3, 3]
 ctor fields 3 6 3 6 6
@@ -32,3 +33,7 @@ covariant 2 1
 covariant union 5
 covariant bound 3 7 animal
 shadow 999 7 7 [7] 14 7
+operator 3 4 True
+operator False True
+operator inplace 7
+operator caller abc abc 7

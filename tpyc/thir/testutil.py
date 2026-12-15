@@ -4,11 +4,14 @@ wrappers, ctor lowering, and common source fixtures."""
 from __future__ import annotations
 
 import io
+from collections.abc import Iterable
+from dataclasses import replace
+from typing import TYPE_CHECKING
 
 from .. import get_lib_dir
 from ..compilation_context import activate_compiler
 from ..compiler import Compiler
-from ..type_def_registry import declared_native_facts, restore_declared_native_facts
+from ..type_def_registry import ParamPassing, declared_native_facts, restore_declared_native_facts
 from ..parse.nodes import (RebindStorage, TpyFunction, TpyStmt,
                            walk_body_stmts)
 from .emit import emit_thir_constructor_tail
@@ -17,8 +20,44 @@ from .lower import resumable as _resumable
 from .lower.bindings import BindingTable
 from .lower.context import _LowerCtx
 from .frame import THIRResumableFrame
-from .nodes import THIRResumableLeaves
-from ..typesys import has_body
+from .nodes import THIRCallableSignature, THIRParam, THIRResumableLeaves, THIRStubCallee
+from .signature import ParamDecl, param_decls
+from ..sema.protocols import _requirement_info
+from ..typesys import MethodSignature, ProtocolInfo, TpyType, has_body, requirement_whole_readonly
+
+if TYPE_CHECKING:
+    from ..sema.analyzer import SemanticAnalyzer
+
+
+# Hand-built records: production builds every `ParamDecl` through the
+# deciders (`tpyc/thir/signature.py`), never from a passing or a
+# requirement read on its own.
+
+
+def passed_decl(name: str, typ: TpyType, passing: ParamPassing) -> ParamDecl:
+    """A parameter of `typ` declared to pass at `passing`: a signature's
+    parameter re-read at the type a call binds it, or a hand-built one."""
+    const = passing is ParamPassing.CONST_REF
+    return ParamDecl(name, typ, const, passing, whole=const)
+
+
+def passed_decls(types: 'Iterable[TpyType]', passings: 'Iterable[ParamPassing]') -> tuple[ParamDecl, ...]:
+    """`passed_decl` of each of `types` at its passing."""
+    return tuple(passed_decl(f"p{i}", t, p) for i, (t, p) in enumerate(zip(types, passings, strict=True)))
+
+
+def requirement_param_decls(sig: 'MethodSignature', protocol_info: 'ProtocolInfo',
+                            analyzer: 'SemanticAnalyzer') -> tuple[ParamDecl, ...]:
+    """The parameters of protocol requirement `sig` as read through
+    `protocol_info` (a requirement inherited by a `@readonly` child
+    protocol is readonly there): the records `param_decls` gives the
+    requirement's FunctionInfo, built as a call's root is
+    (`ProtocolChecker.requirement_root`), at no substitution."""
+    fi = _requirement_info(sig.name, analyzer.protocols.bound_requirement(sig, {}),
+                           declared_readonly=requirement_whole_readonly(sig, protocol_info),
+                           error_return_type=None, declaring_module=None)
+    return param_decls(fi, analyzer.registry)
+
 
 _STDLIB_DIRS = [get_lib_dir() / "tpy"]
 
@@ -267,3 +306,57 @@ def _reject_reasons(err) -> list[str]:
         return []
     return [f"{err.component}:{err.reason}"]
 
+
+
+def forged_passing(obj, passing, **changes):
+    """`obj` with its parameter passing replaced by `passing` (and the other
+    `changes`): a `THIRParam` through a declaration of the const that
+    passes its type so (None: unpublished), anything else (a MIR binding)
+    field by field."""
+    if not isinstance(obj, THIRParam):
+        return replace(obj, passing=passing, **changes)
+    obj = replace(obj, **changes)
+    if passing is None:
+        return replace(obj, decl=None)
+    return replace(obj, decl=passed_decl(obj.name, obj.type, passing))
+
+
+def forged_passings(signature, passings, **changes):
+    """`signature` with its parameter passings replaced by `passings` (and
+    the other `changes`), each declared at the const that passes its type
+    so (None: unpublished)."""
+    signature = replace(signature, **changes)
+    if passings is None:
+        return replace(signature, params=None)
+    passings = tuple(passings)
+    if len(passings) != len(signature.param_types):
+        # A count the signature's types do not match: declared at the
+        # prefix's types, so the validator sees the mismatch.
+        types = (signature.param_types + signature.param_types)[:len(passings)]
+        return replace(signature, params=passed_decls(types, passings))
+    return replace(signature, params=passed_decls(signature.param_types, passings))
+
+
+def forged_declared_passings(signature: THIRCallableSignature,
+                             passings: Iterable[ParamPassing]) -> THIRCallableSignature:
+    """`signature` with each parameter's declared passing replaced by
+    `passings`, its declared const kept: a passing its const disagrees
+    with."""
+    return replace(signature, params=tuple(
+        replace(d, passing=p) for d, p in zip(signature.params, passings, strict=True)))
+
+
+def forged_consts(callee: THIRStubCallee, consts: Iterable[bool]) -> THIRStubCallee:
+    """Stub callee `callee` with its declared const per parameter replaced
+    by `consts` (`THIRStubCallee.readonly`), each parameter's passing kept."""
+    signature = callee.signature
+    params = tuple(replace(d, readonly=c, whole=c)
+                   for d, c in zip(signature.params, consts, strict=True))
+    return replace(callee, signature=replace(signature, params=params))
+
+
+def passed_param(name: str, typ: TpyType, *args: object, passing: ParamPassing,
+                 **kwargs: object) -> THIRParam:
+    """A parameter of `typ` declared at whichever const passes it at
+    `passing` (`passed_decl`)."""
+    return THIRParam(name, typ, *args, decl=passed_decl(name, typ, passing), **kwargs)

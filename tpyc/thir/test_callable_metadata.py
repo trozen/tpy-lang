@@ -93,9 +93,10 @@ def test_aliases_reexports_and_namespaces_keep_declaration_identity(artifacts: A
     assert facts[3].identity == th.THIRFunctionIdentity("other", "choose")
     assert facts[4] == functions["choose"].resolved_callee
     assert facts[4].identity == th.THIRFunctionIdentity("main", "choose")
-    assert facts[0].signature == th.THIRCallableSignature(
-        (BOOL, INT32), INT32, passings=(ParamPassing.VALUE, ParamPassing.VALUE),
-        return_representation=Representation.STORAGE)
+    signature = facts[0].signature
+    assert (signature.param_types, signature.return_type, signature.passings,
+            signature.return_representation) == (
+        (BOOL, INT32), INT32, (ParamPassing.VALUE, ParamPassing.VALUE), Representation.STORAGE)
     assert "custom_helpers" in nodes[0].callee_cpp
     assert "custom_entry" in nodes[-1].callee_cpp
     assert calls(functions["shadow"])[0].resolved_callee is None

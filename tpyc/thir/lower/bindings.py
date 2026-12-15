@@ -99,6 +99,7 @@ from ..source import BindingConstruct as BC
 from ..source import BindingForm as F
 from ..source import BindingRefinement as R
 from ..source import MoveRow as M
+from ..signature import body_info
 from . import checks as _checks
 from . import predicates as _p
 from ..frame import FrameLocalKind, frame_ptr_slot_name
@@ -1065,7 +1066,7 @@ def _param_row(site, name, typ, inp: PlanInputs, visible):
             f["frame_owned_view"] = True
     # The const verdicts of the function whose parameter it is; `THIRParam`
     # and every reader in the body read them off this record.
-    fi = _p._owning_fi(func, analyzer, inp.record_name)
+    fi = body_info(analyzer.registry, func, inp.record_name)
     f["const"] = _p._param_is_const_at(name, func, fi)
     f["deep_const"] = (
         _p._param_is_deep_const(name, func, analyzer, inp.record_name)

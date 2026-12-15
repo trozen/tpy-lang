@@ -125,7 +125,7 @@ and collapses an `@auto_readonly` clone pair -- linked where sema makes it,
 `single_method_body` keeps its one-body-or-None rule for sema's with-exit
 check. One builder, `thir/lower/callables.method_callee`, resolves every role
 from that body, its declared parameters passing as the body's own
-`THIRParam.passing` reads them (`predicates.param_passing`). A getter or
+`THIRParam.passing` reads them (`ParamDecl`, `thir/signature.py`). A getter or
 `@auto_readonly` def is one callable whose receiver passes `const_ref` and
 whose borrowed result follows the receiver's access at the call
 (`THIRCallableSignature.result_follows_receiver`); the call records the
@@ -690,8 +690,10 @@ be live, composed by AND along a chain). Its one reader is
 reference climb ignores it and crosses every member but a handle field.
 
 C++ `const` on a parameter or receiver follows the declaration only
-(`typesys.declared_param_consts`, read at every call site through
-`thir/param_contract.param_const`; `emits_const`); the body never decides it.
+(`typesys.declared_param`, published per parameter as `ParamDecl.const`
+by `thir/signature.py` and read at every call site through
+`thir/param_contract.param_const`; `emits_const`); the body never
+decides it.
 What the body decides is the write fact sema's effect questions read: the
 finalized `mutated_params`, and for a method the receiver fact
 `receiver_unwritten` (`mutation_propagation.infer_method_const`), which
@@ -2241,6 +2243,29 @@ callee, etc. The methods share:
   a builtin's `key=` / `reverse=` included, which the ranking reads
   placed by position. Only the committing step lays the call out, and
   only there does `receive_winner_args` receive filled defaults.
+
+Every per-call callee view (a `FunctionInfo` copy of its root's signature,
+`canonical_fi` set) carries the `CallBinding` it was built by -- the record
+declaring the root at the call's receiver (`owner`), the class arguments of
+that record, the root's own function arguments and per-parameter
+refinements -- written by the one binder (`typesys.bind_view`) where the
+view is built, never re-derived by a reader. `sema/call_binding.py` checks
+it: under `TPY_ASSERT_CALL_BINDINGS` (on under the test harness) every
+view an analyzed module holds -- on its parse nodes and on the resolution
+results they hold (`ResolvedBinop`, `ResolvedUnaryop`, `PropertyInfo`) --
+must have its root's parameters under that binding, an owner that is the
+record declaring the root at the binding's class arguments
+(`TypeOperations.binding_owner`), and no argument for a type parameter
+neither that record nor the root declares. Its result must be the root's
+result under the same substitution its parameters take
+(`call_binding._bound_type`), for every bound view but a constructor's,
+which hands out the record it builds rather than its `__init__`'s None.
+A free function binds no owner and no class arguments. A protocol
+requirement's view is bound at the protocol it is called through, a
+field constructor's at the class it builds; no record declares either
+root, so neither owner is checked. A requirement's root is already the
+protocol's declaration at its arguments, so its view binds no class
+argument.
 
 Splitting `CallAnalyzer` by call-shape would either require mix-ins
 (all assembled back into one `CallAnalyzer` -- no structural gain)

@@ -1,12 +1,14 @@
 """Shared mutation and reseating over THIR emitted from unit-owned source."""
 
 from collections.abc import Iterator
+from ..thir.testutil import forged_passing, forged_passings
 from dataclasses import fields, replace
 
 import pytest
 
 from ..compilation_context import activate_compiler
 from ..thir import nodes as th
+from ..thir.testutil import passed_param
 from ..thir.testutil import _compile, _entry
 from ..thir.validate import THIRValidationError, validate_function as validate_thir
 from ..type_def_registry import ParamPassing
@@ -212,7 +214,7 @@ def test_alias_conversions_cannot_acquire_ownership_effects(
 @pytest.mark.parametrize("typ", [BOOL, INT32])
 def test_scalar_nominals_cannot_claim_borrowed_record_facts(typ: NominalType) -> None:
     # The fact is not read: a scalar binds by its type, never at a reference passing.
-    fn = th.THIRFunction("f", (th.THIRParam("x", typ, th.THIRBorrowedRecord(typ, False), passing=ParamPassing.MUT_REF),),
+    fn = th.THIRFunction("f", (passed_param("x", typ, th.THIRBorrowedRecord(typ, False), passing=ParamPassing.MUT_REF),),
                          INT32, (th.THIRReturn(th.THIRLiteral(INT32, 1)),), th.THIRFunctionLayout())
     not_covered(fn, "call parameter passing differs from its type")
 
@@ -354,7 +356,7 @@ def test_unknown_reference_and_access_upgrade_are_not_covered(functions: dict[st
                       alias_binding=replace(alias.alias_binding, source="missing"))
     not_covered(replace(fn, body=(unknown, store, ret)), "unknown reference source")
     param = fn.params[0]
-    readonly = replace(param, passing=ParamPassing.CONST_REF,
+    readonly = forged_passing(param, ParamPassing.CONST_REF,
                        borrowed_record=replace(param.borrowed_record, readonly=True))
     not_covered(replace(fn, params=(readonly,)), "alias increases access")
 

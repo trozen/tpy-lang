@@ -10,13 +10,17 @@ namespace tpyapp::main {
 //     print(c["host"])
 //     print(c["port"])
 //     print(c["debug"])
+//     part_qualified.main()
 void main() {
     Config c = Config("example.com", 9090, true);
     std::cout << c.host << "\n" << ::tpy::check_signals;
     std::cout << c.port << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(c.debug) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_qualified::main();
 }
 
+// import part_qualified
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

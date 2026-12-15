@@ -39,7 +39,8 @@ from ..parse.nodes import (
 from ..sema.literal_utils import fixed_int_literal_value_from_expr
 from ..sema.registration import receiver_self_type
 from ..type_def_registry import is_fixed_int_type
-from ..typesys import pointer_repr_optional, result_decl
+from ..thir.signature import result_decl
+from ..typesys import error_cpp, pointer_repr_optional
 from ..typesys import (
     AnyType, LiteralType,
     NominalType, OptionalType,
@@ -103,12 +104,11 @@ def nested_def_signature(types: 'TypeResolver', func: TpyFunction,
         resolved = types.resolve_type(ptype)
         cpp_name = incoming.get(pname, escape_cpp_name(pname))
         params.append(resolved.to_cpp_param(cpp_name))
-    decl = result_decl(func, analyzer, member=False,
-                       resolve=types.resolve_type)
+    decl = result_decl(func, member=False, resolve=types.resolve_type)
     ret_cpp = (None if isinstance(decl.type, VoidType)
                else signature_return_cpp(decl.type, analyzer,
                                          const=decl.const,
-                                         cpp_error=decl.cpp_error))
+                                         cpp_error=error_cpp(decl.error, analyzer)))
     return ", ".join(params), ret_cpp
 
 

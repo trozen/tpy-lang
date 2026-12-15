@@ -1,6 +1,6 @@
-# Method positions: an inferred-const method of a generic class (its `T`
-# parameter renders const), a method type parameter, and two `T` parameters in
-# one closure; plus a reassigned ValueType-bounded parameter.
+# Method positions: a method of a generic class capturing its `T` parameter,
+# a method type parameter, and two `T` parameters in one closure; plus a
+# reassigned ValueType-bounded parameter.
 from typing import Callable
 from tpy import ValueType
 
@@ -13,8 +13,7 @@ class Box[T]:
 
     def mk(self, x: T) -> Callable[[], None]:
         def g() -> None:  # tpyc: ok
-            # const method: the capture keeps the const the signature renders
-            # (BUGS.md#open-t-param-const-method-binding-not-const)
+            # the capture spells its slot from the parameter's own type
             print("meth.T", x)
         return g
 

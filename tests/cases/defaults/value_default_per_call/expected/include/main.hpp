@@ -11,6 +11,8 @@
 #include "part_callers.hpp"
 #include "part_cross.hpp"
 #include "part_forms.hpp"
+#include "part_kwargs.hpp"
+#include "part_native_kwargs.hpp"
 #include "part_positions.hpp"
 #include "part_reads.hpp"
 

@@ -7,6 +7,7 @@ definition's result; MIR derives each call's access from the receiver it
 binds). Analysis only -- no render reads it."""
 
 from dataclasses import replace
+from .testutil import forged_passing, forged_passings
 
 import pytest
 
@@ -942,11 +943,9 @@ def test_validator_rejects_a_definition_callee_that_disagrees_with_its_receiver(
             replace(fn, resolved_callee=replace(callee, identity=replace(callee.identity, owner="__main__.Gauge"))),
             replace(fn, resolved_callee=replace(callee, signature=replace(
                 signature, param_types=(INT32, *signature.param_types[1:])))),
-            replace(fn, resolved_callee=replace(callee, signature=replace(
-                signature, passings=(ParamPassing.CONST_REF, *signature.passings[1:])))),
+            replace(fn, resolved_callee=replace(callee, signature=forged_passings(signature, (ParamPassing.CONST_REF, *signature.passings[1:])))),
             # The declared parameters follow the receiver.
-            replace(fn, resolved_callee=replace(callee, signature=replace(
-                signature, param_types=signature.param_types[:1], passings=signature.passings[:1])))):
+            replace(fn, resolved_callee=replace(callee, signature=forged_passings(signature, signature.passings[:1], param_types=signature.param_types[:1])))):
         with pytest.raises(THIRValidationError, match="resolved callee disagrees with definition"):
             validate_function(damaged)
     with pytest.raises(THIRValidationError, match="invalid resolved callee"):
@@ -976,8 +975,7 @@ def test_validator_rejects_a_method_callee_that_disagrees_with_its_call(program:
             replace(call, args=()),  # arity
             replace(call, resolved_callee=replace(callee, signature=replace(
                 signature, param_types=(INT32, *signature.param_types[1:])))),
-            replace(call, resolved_callee=replace(callee, signature=replace(
-                signature, passings=(ParamPassing.VALUE, *signature.passings[1:])))),
+            replace(call, resolved_callee=replace(callee, signature=forged_passings(signature, (ParamPassing.VALUE, *signature.passings[1:])))),
             replace(call, cpp_template="({self}).push({0})"),
             replace(call, native_function_name="::tpy::push"),
             replace(call, method_targs_cpp=("int32_t",)),
@@ -1009,7 +1007,7 @@ def _clones(program: Program, name: str) -> tuple[th.THIRFunction, th.THIRFuncti
 def test_validator_rejects_a_follows_receiver_signature_on_a_mutable_receiver(accessors: Program) -> None:
     _, const = _clones(accessors, "me")
     callee = const.resolved_callee
-    damaged = replace(callee, signature=replace(callee.signature, passings=(ParamPassing.MUT_REF,)))
+    damaged = replace(callee, signature=forged_passings(callee.signature, (ParamPassing.MUT_REF,)))
     with pytest.raises(THIRValidationError, match="follows-receiver signature needs a const receiver"):
         validate_function(replace(const, resolved_callee=damaged))
 
@@ -1081,7 +1079,7 @@ def test_validator_rejects_a_definition_whose_passings_differ_from_its_parameter
     validate_function(setter)
     callee = setter.resolved_callee
     for passing in (ParamPassing.CONST_REF, ParamPassing.MUT_REF):
-        damaged = replace(callee, signature=replace(callee.signature, passings=(ParamPassing.MUT_REF, passing)))
+        damaged = replace(callee, signature=forged_passings(callee.signature, (ParamPassing.MUT_REF, passing)))
         with pytest.raises(THIRValidationError, match="resolved callee disagrees with definition"):
             validate_function(replace(setter, resolved_callee=damaged))
 

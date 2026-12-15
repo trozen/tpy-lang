@@ -1,2 +1,5 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@10:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+main::main@11:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_qualified::__tpy_init: uncovered (module initialization)
+part_qualified::main@6:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+td_fixtures::__tpy_init: uncovered (module initialization)

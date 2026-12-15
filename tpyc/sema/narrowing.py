@@ -38,7 +38,7 @@ from ..prescan import (
 from ..namespace import BindingKind, NameBinding
 from ..diagnostics import OPTIONAL_VALUE_TRUTHINESS_WARNING
 from ..type_def_registry import (is_char_type, is_enum_type, is_int_enum_type,
-                                 protocol_ancestor_at, protocol_info_of)
+                                 protocol_ancestor_at, protocol_getitem, protocol_info_of)
 from .context import binds_value_copy
 from .flow_facts import GuardFacts
 from .dead_arms import decided_truth, truthy_operands
@@ -239,19 +239,14 @@ class NarrowingTracker:
 
     def _get_protocol_getitem_type(self, protocol: NominalType) -> TpyType | None:
         """Get __getitem__ return type for a protocol (returns None on failure)."""
-        protocol_info = protocol_info_of(protocol)
-        if protocol_info is None:
+        found = protocol_getitem(protocol)
+        if found is None:
             return None
-        type_subst: dict[str, TpyType] = {}
+        method_sig, protocol_info = found
         if protocol_info.type_params and protocol.type_args:
-            type_subst = dict(zip(protocol_info.type_params, protocol.type_args))
-        for method_sig in protocol_info.methods:
-            if method_sig.name == "__getitem__":
-                if type_subst:
-                    return call_result_form(self.type_ops.substitute_types(
-                        method_sig.return_type, type_subst))
-                return method_sig.return_type
-        return None
+            return call_result_form(self.type_ops.substitute_types(
+                method_sig.return_type, dict(zip(protocol_info.type_params, protocol.type_args))))
+        return method_sig.return_type
 
     # -- Condition fact extraction --------------------------------------
 

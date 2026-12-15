@@ -12,6 +12,8 @@ import part_cross
 import part_forms
 import part_positions
 import part_reads
+import part_kwargs
+import part_native_kwargs
 
 SECS: Final[int64] = 20
 # Arithmetic a default does not compute, named by a Final.
@@ -88,6 +90,8 @@ def main() -> None:
     part_positions.main()
     part_reads.main()
     part_callers.main()
+    part_kwargs.main()
+    part_native_kwargs.main()
 
 
 main()

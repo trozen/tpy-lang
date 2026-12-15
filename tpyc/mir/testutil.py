@@ -25,6 +25,7 @@ from .value import (
 )
 from .region_flow import MIRRegionFlow
 from ..thir import nodes as th
+from ..thir.testutil import passed_decl
 from ..thir.scalar_leaves import MIRClass, value_class
 from ..type_def_registry import ParamPassing
 from ..typesys import OwnType, TpyType, return_representation
@@ -90,7 +91,7 @@ def bound(typ: TpyType, passing: ParamPassing, readonly: bool = False,
     """The binding `parameter_binding` derives for a hand-built summary's
     parameter of declared type `typ` (at access `readonly` where THIR
     publishes no fact)."""
-    binding = parameter_binding(th.THIRParam("", typ, borrowed_record=ref, passing=passing),
+    binding = parameter_binding(th.THIRParam("", typ, borrowed_record=ref, decl=passed_decl("", typ, passing)),
                                 Declared(readonly) if ref is None else FUNCTION)
     assert isinstance(binding, MIRParameterBinding), binding
     return binding
@@ -137,7 +138,7 @@ def slot_param(slot: MIRSlot, passing: ParamPassing | None = None) -> th.THIRPar
     typ = OwnType(shape.type) if shape.is_storage else shape.type
     if passing is None:
         passing = typ.param_passing(shape.readonly)
-    return th.THIRParam(slot.name or "", typ, passing=passing, **facts)
+    return th.THIRParam(slot.name or "", typ, decl=passed_decl(slot.name or "", typ, passing), **facts)
 
 
 def records_of(*layouts: MIRRecordLayout) -> MIRRecords:
@@ -281,13 +282,13 @@ def construction(layout: MIRRecordLayout, *arguments: MIRSlotId, may_raise: bool
     key = (layout, may_raise)
     summary = _HAND_SUMMARIES.get(key)
     if summary is None:
-        params = tuple(th.THIRParam(f"p{i}", f.type, passing=f.type.param_passing(False))
+        params = tuple(th.THIRParam(f"p{i}", f.type, decl=passed_decl(f"p{i}", f.type, f.type.param_passing(False)))
                        for i, f in enumerate(layout.fields))
         bindings = tuple(parameter_binding(p) for p in params)
         assert all(isinstance(b, MIRParameterBinding) for b in bindings), bindings
         result = OwnType(layout.type)
         signature = th.THIRCallableSignature(tuple(p.type for p in params), result,
-                                             passings=tuple(p.passing for p in params),
+                                             params=tuple(p.decl for p in params),
                                              return_representation=return_representation(result))
         callee = th.THIRResolvedCallee(constructor_identity(layout.type), signature)
         transfers = frozenset(

@@ -36,7 +36,7 @@ from .typesys import (
     is_dyn_protocol, is_owned_leaf, substitute_type_params_structural,
     unwrap_qualifiers, CallableType, LiteralType, PendingViewType, is_fn_type,
     peel_binding, PendingContainerType, ListRepeatType, param_may_be_written,
-    contains_reference_type, peel_slot, owned_payload,
+    contains_reference_type, peel_slot, peel_param_wrappers, owned_payload,
     without_type_param_bounds, PendingGenericInstanceType,
 )
 from .parse import (
@@ -2187,11 +2187,7 @@ def protocol_slot(ptype: TpyType | None) -> NominalType | None:
     """
     if not isinstance(ptype, TpyType):
         return None
-    u = unwrap_readonly(unwrap_send_sync(ptype))
-    # A `Send[P]` slot arrives as `Ref[Send[P]]` -- the marker is not
-    # canonically outermost -- so peel the Ref and the marker again (Send
-    # is erased wherever it sits).
-    u = unwrap_readonly(unwrap_send_sync(unwrap_ref_type(u)))
+    u = peel_param_wrappers(ptype)
     if isinstance(u, OwnType) or not is_protocol_type(u):
         return None
     return u

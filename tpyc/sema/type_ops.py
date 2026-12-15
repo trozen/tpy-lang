@@ -36,7 +36,7 @@ from ..typesys import (
     type_param_names,
     resolve_int_literals, INT_TYPE_ARG_MAX, unowned, replace_holes, hole_param,
     contains_unknown_element, view_owned_leaf, peel_slot,
-    readonly_receiver_may_run,
+    readonly_receiver_may_run, bind_view, total_subst,
 )
 from ..facts import records_unsolved
 from ..coercions import resolve_coercion, CoercionContext, callable_value_fits
@@ -3757,7 +3757,7 @@ class TypeOperations:
                 substituted_bounds[renamed.get(param_name, param_name)] = (
                     self.substitute_type_params(bound, effective_subst))
 
-        return FunctionInfo(
+        view = FunctionInfo(
             name=method.name,
             params=substituted_params,
             return_type=substituted_return,
@@ -3821,6 +3821,98 @@ class TypeOperations:
             owning_type_qname=method.owning_type_qname,
             canonical_fi=method.root,
         )
+        return self.bind_substituted(view, method, effective_subst)
+
+    def binding_owner(self, root: FunctionInfo,
+                      class_args: Mapping[str, TpyType | int]
+                      ) -> TpyType | None:
+        """The record declaring `root` at `class_args`, as written
+        (`CallBinding.owner`); None for a callee no record declares."""
+        if not root.owning_type_qname:
+            return None
+        record = self.ctx.registry.find_record_by_qname(root.owning_type_qname)
+        return self.record_at(record, class_args) if record is not None else None
+
+    def record_at(self, record: 'RecordInfo',
+                  class_args: Mapping[str, TpyType | int]) -> TpyType:
+        """`record` at `class_args`, a parameter they do not bind kept."""
+        pattern = self.record_pattern(record)
+        if not record.type_params:
+            return pattern
+        return self.substitute_type_params(pattern, {
+            tp: class_args.get(tp, TypeParamRef(tp))
+            for tp in record.type_params})
+
+    def declared_class_args(self, root: FunctionInfo,
+                            subst: Mapping[str, TpyType | int]
+                            ) -> dict[str, TpyType | int]:
+        """The entries of `subst` a binding of `root` names as class
+        arguments: the declaring record's own params, none of `root`'s own
+        type params. A subclass receiver's substitution (`Child[str]`
+        reading `Base.__init__`) brings params the declaring record does
+        not have."""
+        declaring = self.declaring_class_params(root)
+        own = set(root.type_params) - (declaring or set())
+        return {k: v for k, v in subst.items()
+                if k not in own and (declaring is None or k in declaring)}
+
+    def compose_binding(self, method: FunctionInfo,
+                        subst: Mapping[str, TpyType | int]
+                        ) -> 'tuple[dict[str, TpyType | int], dict[str, TpyType | int], tuple[tuple[int, TpyType], ...]]':
+        """The class and function arguments of `method.root` that a view
+        of `method` substituted by `subst` binds, and its refinements:
+        `method`'s own binding (identity where it has none) followed by
+        `subst`."""
+        root = method.root
+        declaring = self.declaring_class_params(root)
+        class_params = declaring or set()
+        fn_names = {tp for tp in root.type_params if tp not in class_params}
+        prior = method.call_binding
+
+        def then(v: TpyType | int) -> TpyType | int:
+            if not isinstance(v, TpyType):
+                return v
+            if isinstance(v, TypeParamRef) and isinstance(subst.get(v.name), int):
+                # A type argument takes an integer binder's value, as an
+                # `Array[T, N]` extent does; a type position keeps `N`.
+                return subst[v.name]
+            return self.substitute_type_params(
+                v, total_subst(v, subst))
+
+        if prior is None:
+            fn_args = {k: v for k, v in subst.items() if k in fn_names}
+            return self.declared_class_args(root, subst), fn_args, ()
+        class_args = {k: then(v) for k, v in prior.class_args.items()}
+        fn_args = {k: then(v) for k, v in prior.fn_args.items()}
+        for k, v in subst.items():
+            if k in class_args or k in fn_args:
+                continue
+            if k in fn_names:
+                fn_args[k] = v
+            elif k in class_params:
+                class_args[k] = v
+        refined = tuple((i, then(t)) for i, t in prior.refined)
+        return class_args, fn_args, refined  # type: ignore[return-value]
+
+    def bind_substituted(self, view: FunctionInfo, method: FunctionInfo,
+                         subst: Mapping[str, TpyType | int]) -> FunctionInfo:
+        """`bind_view` for `view`, `method` substituted by `subst`."""
+        class_args, fn_args, refined = self.compose_binding(method, subst)
+        # The view's parameters keep a literal argument's marker for the
+        # coercion of its argument; the binding is the call's type
+        # arguments, as the call instantiates them.
+        def settle(m: dict[str, TpyType | int]) -> dict[str, TpyType | int]:
+            return {k: resolve_inferred_type_arg(
+                v, self.ctx.default_int_for_literal) for k, v in m.items()}
+        class_args, fn_args = settle(class_args), settle(fn_args)
+        owner = self.binding_owner(method.root, class_args)
+        prior = method.call_binding
+        if owner is None and prior is not None and prior.owner is not None:
+            # No record declares the root (a protocol requirement): the
+            # owner its view was bound at, substituted alike.
+            owner = self.substitute_type_params(
+                prior.owner, total_subst(prior.owner, subst))
+        return bind_view(view, method.root, owner, class_args, fn_args, refined)
 
     def bind_inherited_method(
         self, method: FunctionInfo, receiver: NominalType,

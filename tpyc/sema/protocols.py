@@ -23,6 +23,7 @@ from ..typesys import (
     unwrap_send_sync, unwrap_ref_type, unwrap_readonly, returns_cpp_reference_shape,
     readonly_receiver_may_run, requirement_whole_readonly,
     DeclaredParam, declared_param, declared_params, declared_param_takes,
+    protocol_param_infos,
     is_dynamic_dispatch_inner, ptr_text_pointee, peel_slot,
 )
 from ..identity_map import IdentityMap
@@ -48,10 +49,10 @@ from ..type_def_registry import (
     is_fixed_int_type, is_big_int_type, is_char_type, is_str_category, is_bool_type,
     is_enum_type, is_int_enum_type, protocol_info_of, protocol_ancestor_at,
     protocol_effective_methods, protocol_effective_fields, type_param_subst,
-    protocol_cache, restate_signature,
+    protocol_cache, protocol_mro, restate_signature,
     methods_at_reference,
 )
-from ..typesys import is_dyn_protocol, is_numeric_type, own_arg_is_identity, unwrap_own, without_own
+from ..typesys import implicit_error_return, is_dyn_protocol, is_numeric_type, own_arg_is_identity, unwrap_own, without_own
 from ..type_def_registry import type_def_of
 from .dyn_erasure import record_inherits_dynamic
 from .elem_paths import (
@@ -607,6 +608,57 @@ class ProtocolConformanceKind(Enum):
     """
     EXPLICIT = "explicit"
     STRUCTURAL = "structural"
+
+
+RequirementBinding = tuple[list[tuple[str, TpyType]], TpyType, "str | None",
+                           list, int, "int | None"]
+
+
+def _protocol_method_module(protocol: NominalType,
+                            method_name: str) -> str | None:
+    """The module of the protocol along `protocol`'s method resolution
+    order that declares `method_name`."""
+    info = protocol_info_of(protocol)
+    if info is None:
+        return None
+    for owner in (info, *map(protocol_info_of, protocol_mro(info))):
+        if owner is not None and any(m.name == method_name
+                                     for m in owner.methods):
+            return owner.module or "__main__"
+    return None
+
+
+def requirement_view(root: FunctionInfo,
+                     bound: RequirementBinding) -> FunctionInfo:
+    """A call's view of protocol requirement `root`
+    (`ProtocolChecker.requirement_root`) at its bound signature: fresh
+    parameters, every declaration fact read off the root."""
+    return _requirement_info(root.name, bound,
+                             declared_readonly=root.declared_readonly,
+                             error_return_type=root.error_return_type,
+                             declaring_module=root.declaring_module,
+                             canonical_fi=root)
+
+
+def _requirement_info(name: str, bound: RequirementBinding, *,
+                      declared_readonly: bool,
+                      error_return_type: str | None,
+                      declaring_module: str | None,
+                      canonical_fi: FunctionInfo | None = None
+                      ) -> FunctionInfo:
+    """A protocol requirement's FunctionInfo at its bound signature, with
+    fresh parameters: the root, or (`canonical_fi`) a call's view of it."""
+    raw_params, return_type, cpp_template, defaults, n_posonly, kw_start = bound
+    return FunctionInfo(
+        name=name,
+        params=protocol_param_infos(raw_params, defaults, n_posonly, kw_start),
+        return_type=return_type, is_method=True,
+        declared_readonly=declared_readonly,
+        cpp_template=cpp_template,
+        error_return_type=error_return_type,
+        declaring_module=declaring_module,
+        canonical_fi=canonical_fi,
+    )
 
 
 class ProtocolChecker:
@@ -2199,62 +2251,87 @@ class ProtocolChecker:
         return protocol_effective_fields(protocol_info,
                                          self.type_ops.substitute_types)
 
-    def get_protocol_method_signature(
+    def bound_requirement(
+        self, method_sig: 'MethodSignature', type_subst: dict[str, TpyType],
+    ) -> tuple[list[tuple[str, TpyType]], TpyType, str | None, list, int,
+               int | None]:
+        """Requirement `method_sig` as a call binds it by `type_subst`
+        (`protocol_method_declaration`): (params, return_type, cpp_template,
+        param_defaults, num_posonly_params, keyword_only_start), `Self` and
+        the protocol's type parameters substituted."""
+        method_name = method_sig.name
+        params = [
+            (pname, self.type_ops.substitute_types(ptype, type_subst))
+            for pname, ptype in method_sig.params
+        ]
+        return_type = call_result_form(
+            self.type_ops.substitute_types(method_sig.return_type, type_subst))
+        cpp_template = method_sig.cpp_template
+        # .py protocols don't have cpp templates; use dunder map
+        if cpp_template is None:
+            cpp_template = get_dunder_cpp_template(method_name)
+        return (params, return_type, cpp_template,
+                method_sig.param_defaults,
+                method_sig.num_posonly_params,
+                method_sig.keyword_only_start)
+
+    def protocol_method_declaration(
         self,
         protocol: NominalType,
         method_name: str,
         self_type: TpyType | None = None,
-    ) -> tuple[list[tuple[str, TpyType]], TpyType, str | None, list, int,
-               int | None] | None:
-        """Get a method's signature from a protocol.
-
-        Returns (params, return_type, cpp_template, param_defaults,
-        num_posonly_params, keyword_only_start) with Self
-        substituted, or None if not found. Searches the protocol and all its
-        parent protocols. `param_defaults` is the parallel default list (None
-        per required param, TpyExpr per optional param); empty when no defaults
-        were declared.
-
-        Args:
-            protocol: The protocol to look up the method in
-            method_name: Name of the method to find
-            self_type: Type to substitute for Self (defaults to protocol if None).
-                       For bounded type params like T: Sized, pass T so that
-                       Self in signatures resolves to T, not the protocol.
-        """
-        # Default Self to the protocol type if not specified
+    ) -> 'tuple[MethodSignature, dict[str, TpyType]] | None':
+        """The declaration of `protocol`'s method `method_name` (its own or
+        inherited, `collect_protocol_methods`) and the substitution a call
+        on `protocol` binds it by: `Self` (`self_type`, else the protocol)
+        and the protocol's type parameters. None if not found."""
         actual_self = self_type if self_type is not None else protocol
-
         protocol_info = protocol_info_of(protocol)
         if protocol_info is None:
             return None
-
-        # Find the method (including inherited methods)
-        all_methods = self.collect_protocol_methods(protocol_info)
-        for method_sig in all_methods:
+        for method_sig in self.collect_protocol_methods(protocol_info):
             if method_sig.name == method_name:
-                # Build type substitution: Self -> actual_self, plus protocol type params
                 type_subst: dict[str, TpyType] = {"Self": actual_self}
                 if protocol_info.type_params and protocol.type_args:
-                    type_subst.update(dict(zip(protocol_info.type_params, protocol.type_args)))
-
-                # Substitute Self and type params in params and return type
-                params = [
-                    (pname, self.type_ops.substitute_types(ptype, type_subst))
-                    for pname, ptype in method_sig.params
-                ]
-                return_type = call_result_form(
-                    self.type_ops.substitute_types(method_sig.return_type, type_subst))
-                cpp_template = method_sig.cpp_template
-                # .py protocols don't have cpp templates; use dunder map
-                if cpp_template is None:
-                    cpp_template = get_dunder_cpp_template(method_name)
-                return (params, return_type, cpp_template,
-                        method_sig.param_defaults,
-                        method_sig.num_posonly_params,
-                        method_sig.keyword_only_start)
-
+                    type_subst.update(dict(zip(protocol_info.type_params,
+                                               protocol.type_args)))
+                return method_sig, type_subst
         return None
+
+    def requirement_root(
+        self, protocol: NominalType, method_name: str,
+        self_type: TpyType | None = None,
+    ) -> 'tuple[FunctionInfo, RequirementBinding] | None':
+        """The root a call of `protocol`'s method `method_name` on a
+        receiver of `self_type` (`protocol_method_declaration`) views, with
+        the bound signature (`bound_requirement`) its views are built from:
+        the requirement as the reached protocol declares it at its type
+        arguments and `Self`, as a hand-written protocol over those types
+        declares it. None if not found.
+
+        Built per call, never memoized: `TypeParamRef` equality is name and
+        kind only, so a root keyed by types would be shared between two
+        generics' equal-named binders."""
+        info = protocol_info_of(protocol)
+        if info is None:
+            return None
+        found = self.protocol_method_declaration(protocol, method_name,
+                                                 self_type)
+        if found is None:
+            return None
+        method_sig, _ = found
+        bound = self.bound_requirement(*found)
+        root = _requirement_info(
+            method_name, bound,
+            declared_readonly=requirement_whole_readonly(method_sig, info),
+            # A protocol method cannot declare @error_return, so only the
+            # implicit one applies; it names the builtin, never a shadowing record.
+            error_return_type=(f"builtins.{implicit}"
+                               if (implicit := implicit_error_return(method_name))
+                               else None),
+            declaring_module=_protocol_method_module(protocol, method_name),
+        )
+        return root, bound
 
     def lookup_protocol_method_return(
         self,

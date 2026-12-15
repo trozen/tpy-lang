@@ -1,6 +1,7 @@
 """Calls consume finalized evidence and remain real argument-use events."""
 
 from dataclasses import replace
+from ..thir.testutil import forged_passing, forged_passings
 from pathlib import Path
 import sys
 
@@ -468,8 +469,7 @@ def test_call_coverage_checks_selected_signature_and_contract(artifacts: Artifac
     elif damage in ("unpublished", "passings"):
         # The call and the summary agree on a signature whose passings are not the bindings'.
         assert call.resolved_callee.signature.passings == (ParamPassing.CONST_REF,)
-        callee = replace(call.resolved_callee, signature=replace(
-            call.resolved_callee.signature, passings=None if damage == "unpublished" else (ParamPassing.MUT_REF,)))
+        callee = replace(call.resolved_callee, signature=forged_passings(call.resolved_callee.signature, None if damage == "unpublished" else (ParamPassing.MUT_REF,)))
         summary = replace(entry.summary, callee=callee)
         assert summary_problem(summary, no_layouts()) == reason
         entries[callee.identity] = MIRSummaryResult(MIRSummaryState.KNOWN, summary)

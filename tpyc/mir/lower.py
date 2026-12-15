@@ -1528,7 +1528,7 @@ class _Lowering:
             self.scope["self"] = _Bound(receiver)
         names: dict[str, MIRSlotId] = {}
         for p, param in zip(header.params, bound, strict=True):
-            _plain(p, {"name", "type", "passing", "borrowed_record", "optional_layout", "union_layout", "tuple_layout"})
+            _plain(p, {"name", "type", "decl", "borrowed_record", "optional_layout", "union_layout", "tuple_layout"})
             _require(node, p.name not in self.scope, "duplicate binding")
             # A body's parameter carries the facts THIR published for it.
             binding = parameter_binding(param)

@@ -1,6 +1,15 @@
 main::__tpy_init: uncovered (module initialization)
-main::f@18:0: uncovered (no body to lower)
 main::f@23:0: uncovered (no body to lower)
 main::f@28:0: uncovered (no body to lower)
-main::main@31:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
-main::P.__init__@12:4: covered (storage: no_proof_required), summary: known
+main::f@33:0: uncovered (no body to lower)
+main::main@36:0: uncovered (stub declares no contract), summary: opaque (stub declares no contract)
+main::P.__init__@17:4: covered (storage: no_proof_required), summary: known
+part_collide::__tpy_init: uncovered (module initialization)
+part_collide.item::__tpy_init: uncovered (module initialization)
+part_collide.item::bump@10:0: uncovered (no body to lower)
+part_collide.item::main@13:0: covered (storage: no_proof_required), summary: known
+part_keyword::__tpy_init: uncovered (module initialization)
+part_keyword::echo@11:0: uncovered (no body to lower)
+part_keyword::echo@18:0: uncovered (no body to lower)
+part_keyword::both@22:0: covered (storage: no_proof_required), summary: known
+part_keyword::main@26:0: covered (storage: no_proof_required), summary: known

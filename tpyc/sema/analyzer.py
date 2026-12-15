@@ -9,6 +9,7 @@ from dataclasses import replace as dc_replace
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from typing import Any, Callable, Iterator, Optional, Sequence
 
+from .call_binding import ASSERT_CALL_BINDINGS, check_module_call_bindings
 from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals
 from ..typesys import (
     declared_params, param_as_declared,
@@ -5050,3 +5051,6 @@ def analyze_component_bodies(
         ctx = analyzer.ctx
         resolve_loop_bindings(ctx.loop_binders, ctx.binding_writes,
                               ctx.binding_edges)
+    if ASSERT_CALL_BINDINGS:
+        for analyzer, module in members:
+            check_module_call_bindings(analyzer.type_ops, module)

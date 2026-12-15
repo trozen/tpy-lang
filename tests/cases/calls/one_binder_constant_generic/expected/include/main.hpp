@@ -8,6 +8,7 @@
 #include "part_covariant.hpp"
 #include "part_ctor.hpp"
 #include "part_headers.hpp"
+#include "part_operator.hpp"
 #include "part_resumable.hpp"
 #include "part_shadow.hpp"
 
@@ -16,6 +17,8 @@ namespace tpyapp::main {
 template<typename T> struct Holder;
 template<std::size_t N> struct Box;
 template<std::size_t M> struct Small;
+template<std::size_t N> struct Base;
+template<std::size_t K> struct Child;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -37,6 +40,8 @@ template<typename __F0>
       { __fn() } -> std::convertible_to<int32_t>;
   }
 int32_t call(__F0&& f);
+// def inherited_static() -> None:
+void inherited_static();
 // def main() -> None:
 void main();
 
@@ -92,6 +97,38 @@ struct Small {
 template<std::size_t M>
 inline std::ostream& operator<<(std::ostream& os, const Small<M>& obj) {
     ::tpy::print_object_default(os, Small<M>::__tpy_class_name__, obj);
+    return os;
+}
+
+// class Base[N: int]:
+template<std::size_t N>
+struct Base {
+
+    Base() = default;
+
+    // @staticmethod
+    // def first(xs: Array[int32, N]) -> int32:
+    static int32_t first(std::array<int32_t, N>& xs);
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
+};
+
+template<std::size_t N>
+inline std::ostream& operator<<(std::ostream& os, const Base<N>& obj) {
+    ::tpy::print_object_default(os, Base<N>::__tpy_class_name__, obj);
+    return os;
+}
+
+// class Child[K: int](Base[K]):
+template<std::size_t K>
+struct Child : Base<K> {
+
+    Child() = default;
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
+};
+
+template<std::size_t K>
+inline std::ostream& operator<<(std::ostream& os, const Child<K>& obj) {
+    ::tpy::print_object_default(os, Child<K>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -156,6 +193,14 @@ inline void Box<N>::nested() {
 template<std::size_t M>
 inline void Small<M>::run() {
     std::cout << "small" << " " << static_cast<int>(::tpy::int_cast_check<uint8_t>(::tpy::int_cast_check<int32_t>(M))) << "\n" << ::tpy::check_signals;
+}
+
+// @staticmethod
+// def first(xs: Array[int32, N]) -> int32:
+//     return xs[0]
+template<std::size_t N>
+inline int32_t Base<N>::first(std::array<int32_t, N>& xs) {
+    return ::tpy::__getitem__(xs, 0);
 }
 
 // def call(f: Fn[[], int32]) -> int32:

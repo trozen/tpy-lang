@@ -5,6 +5,7 @@ everything in it; the container object itself, which every holder of it
 keeps, is never reached by its own shape or elements write."""
 
 from dataclasses import replace
+from tpyc.thir.testutil import passed_decls
 from types import SimpleNamespace
 
 import pytest
@@ -15,7 +16,7 @@ from ..thir import nodes as th
 from ..thir.testutil import _compile, _entry
 from ..type_def_registry import ParamPassing, latch_declared_native_flags
 from ..typesys import (
-    BOOL, INT32, STR, NominalType, OwnType, RefType, VoidType, return_representation, unwrap_readonly, unwrap_ref_type,
+    BOOL, INT32, STR, FunctionInfo, NominalType, OwnType, RefType, VoidType, return_representation, unwrap_readonly, unwrap_ref_type,
 )
 from .definitions import declared_fields
 from .call_contract import (
@@ -158,10 +159,11 @@ def append_summary(container=CELLS, element=CELL, passing: ParamPassing = ParamP
     """`list.append` as its stub derives it: a mutable receiver that does
     not preserve references writes its shape; the element is moved in."""
     signature = th.THIRCallableSignature((container, OwnType(element)), VoidType(),
-                                         passings=(ParamPassing.MUT_REF, passing),
+                                         params=passed_decls((container, OwnType(element)), (ParamPassing.MUT_REF, passing)),
                                          return_representation=return_representation(VoidType()))
-    callee = th.THIRStubCallee(th.THIRStubIdentity("builtins.list.append", signature.param_types),
-                               signature, None, (False, False), receiver=True)
+    callee = th.THIRStubCallee(th.THIRStubIdentity("builtins.list.append", signature.param_types,
+                                                     FunctionInfo("append", [], return_type=VoidType())),
+                               signature, None, receiver=True)
     summary = stub_summary(callee)
     assert isinstance(summary, MIRCallSummary), summary
     assert summary.writes == frozenset({MIRParameterWrite(0, (STRUCTURE,))})
@@ -392,7 +394,7 @@ def test_a_cursor_over_owned_container_storage_depends_on_its_regions() -> None:
 def element_call(result: MIRSlot, argument: MIRSlot, record: bool = True, path: tuple = ()) -> MIRFunction:
     signature = th.THIRCallableSignature((argument.type,), RefType(result.type),
                                          borrowed_result=th.THIRBorrowedRecord(result.type, False),
-                                         passings=(ParamPassing.MUT_REF,),
+                                         params=passed_decls((argument.type,), (ParamPassing.MUT_REF,)),
                                          return_representation=return_representation(RefType(result.type)))
     callee = th.THIRResolvedCallee(th.THIRFunctionIdentity("containers", "first"), signature)
     # A record argument is lent as the record it is.

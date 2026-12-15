@@ -198,7 +198,9 @@ def test_scalar_projection_does_not_admit_temporary_owned_backing(artifacts: Art
     literal = fn.body[0].init
     read = th.THIRSubscript(result_type=typ, receiver=literal,
                             index=th.THIRLiteral(result_type=INT32, value=index), tuple_index=index)
-    callee = replace(fn.resolved_callee, signature=replace(fn.resolved_callee.signature, return_type=typ))
+    sig = fn.resolved_callee.signature
+    callee = replace(fn.resolved_callee, signature=replace(
+        sig, return_type=typ, result=sig.result and sig.result._replace(type=typ)))
     fn = replace(fn, body=(th.THIRReturn(value=read),), return_type=typ, resolved_callee=callee)
     validate_thir(fn)
     result = lower_function(fn, MIRBodyId("temporary", "projection"),

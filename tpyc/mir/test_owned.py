@@ -10,6 +10,7 @@ from ..compilation_context import activate_compiler
 from ..codegen_cpp.forms import LocalBinding
 from ..parse import RebindStorage
 from ..thir import nodes as th
+from ..thir.testutil import passed_param
 from ..thir.lower.storage import record_layout
 from ..thir.testutil import _compile, _entry, force_in_place
 from ..thir.validate import THIRValidationError, validate_constructor, validate_function
@@ -307,7 +308,7 @@ def test_constructor_arguments_are_complete_and_pure(
     functions, constructors = artifacts
     fn = functions["shared"]
     declaration = replace(fn.body[0], init=change(fn.body[0].init))
-    fn = replace(fn, params=(th.THIRParam("n", INT32, passing=ParamPassing.VALUE),), body=(declaration, *fn.body[1:]))
+    fn = replace(fn, params=(passed_param("n", INT32, passing=ParamPassing.VALUE),), body=(declaration, *fn.body[1:]))
     result = lower_function(fn, MIRBodyId("owned", fn.name),
                             definitions=MIRDefinitions(constructors))
     if reason is None:

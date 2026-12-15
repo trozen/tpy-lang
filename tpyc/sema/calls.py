@@ -30,7 +30,7 @@ from ..typesys import (active_render_env, alias_declared_in_tpy, contains_pendin
     TpyType, NominalType, AliasRef, OwnType, slot_wrapper, OptionalType, TupleType, param_takes_ownership, make_list, PendingListType, PendingViewType, PendingNumType,
     is_polymorphic_class_type, is_dynamic_dispatch_inner, polymorphic_source_inner,
     IntLiteralType, resolve_int_literals,
-    ListLiteralInfo, FunctionInfo, RecordInfo, TypeParamRef,
+    ListLiteralInfo, FunctionInfo, RecordInfo, TypeParamRef, bind_view, CallBinding,
     PtrType, is_readonly_ptr, VoidType, is_void_like_type, ParamInfo, ReadonlyType,
     strip_auto_readonly, apply_auto_readonly,
     UNKNOWN_ELEMENT, UnknownElementType, PendingDictType, DictLiteralInfo, PendingSetType, SetLiteralInfo,
@@ -1031,7 +1031,7 @@ def fed_callable_params(decl: FunctionInfo, resolved: FunctionInfo,
             pts[j] = owned[slot.param_types[j].name]
         params[i] = dc_replace(params[i],
                                type=dc_replace(got, param_types=tuple(pts)))
-    return dc_replace(resolved, params=params)
+    return _refined_view(resolved, params)
 
 
 def own_fed_iterable_params(
@@ -1056,7 +1056,22 @@ def own_fed_iterable_params(
         slot = unwrap_send_sync(unwrap_ref_type(decl[i].type))
         params[i] = dc_replace(params[i],
                                type=slot.with_inner_types((owned[elem],)))
-    return dc_replace(matched, params=params)
+    return _refined_view(matched, params)
+
+
+def _refined_view(view: FunctionInfo,
+                  params: 'list[ParamInfo]') -> FunctionInfo:
+    """`view` taking `params`, which refine some of its own after the
+    substitution: the binding records each one that changed."""
+    refined = dc_replace(view, params=params)
+    changed = [(i, p.type) for i, (p, old) in enumerate(zip(params, view.params))
+               if p.type is not old.type]
+    if changed and refined.root is not refined:
+        binding = (view.call_binding or CallBinding(None, {}, {})
+                   ).with_refined(changed)
+        bind_view(refined, refined.root, binding.owner, binding.class_args,
+                  binding.fn_args, binding.refined)
+    return refined
 
 
 def _is_fn_slot_param(ptype: TpyType) -> bool:
@@ -1658,17 +1673,38 @@ class CallAnalyzer:
         if type_subst and commit:
             self.ctx.record_own_copy_instantiation(record, type_subst,
                                                    is_record=True, at=expr)
-        has_init = (cand is not None and cand.declared is not None
-                    and cand.declared is not record.field_ctor)
-        expr.resolved_function_info = FunctionInfo(
+        # The constructor the construction binds: an `__init__`, or the
+        # field constructor of a record without one.
+        declared = cand.declared if cand is not None else None
+        stamp = FunctionInfo(
             name=record.name,
-            params=cand.matched.params if has_init else [],
+            params=cand.matched.params if declared is not None else [],
             return_type=return_type,
             declared_readonly=False,
             is_constructor=True,
             constructs_native=record.is_native,
-            canonical_fi=cand.declared.root if has_init else None,
+            canonical_fi=declared.root if declared is not None else None,
         )
+        bound = cand.matched.call_binding if declared is not None else None
+        if bound is not None:
+            # A field constructor is declared by no record of its own: it
+            # builds the constructed class.
+            stamp = bind_view(stamp, stamp.root,
+                              bound.owner if bound.owner is not None
+                              else self.type_ops.record_at(record, bound.class_args),
+                              bound.class_args, bound.fn_args, bound.refined)
+        else:
+            # Unsubstituted: a non-generic constructor, or none. Its binding
+            # names the declaring record's class params only (an inherited
+            # `Base.__init__` built for `Child[str]` binds none).
+            class_args = self.type_ops.declared_class_args(stamp.root, type_subst or {})
+            owner = (self.type_ops.binding_owner(stamp.root, class_args)
+                     if declared is not None else None)
+            stamp = bind_view(stamp, stamp.root,
+                              owner if owner is not None
+                              else self.type_ops.record_at(record, class_args),
+                              class_args, {})
+        expr.resolved_function_info = stamp
 
 
     def _ctor_at(self, record: RecordInfo, ctor: FunctionInfo,

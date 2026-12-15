@@ -19,7 +19,7 @@ from . import nodes as th
 from .lower import iter_module_callables, lower_function
 from .scalar_leaves import binds_cursor, declared_members
 from .test_method_stubs import _replace_node, nodes
-from .testutil import _compile, _entry
+from .testutil import _compile, _entry, forged_consts
 from .validate import THIRValidationError, validate_function
 
 HEADER = """\
@@ -319,7 +319,7 @@ def test_the_validator_rejects_an_element_write_on_a_method_that_declares_no_wri
         validate_function(fn)
         put = _calls(fn)["__main__.Ring.put"]
         stub = put.stub_callee
-        for damaged in (replace(stub, readonly=(True, *stub.readonly[1:])),
+        for damaged in (forged_consts(stub, (True, *stub.readonly[1:])),
                         replace(stub, contract=th.THIRStubContract.PURE)):
             with pytest.raises(THIRValidationError, match="invalid stub callee"):
                 validate_function(_replace_node(fn, put, replace(put, stub_callee=damaged)))

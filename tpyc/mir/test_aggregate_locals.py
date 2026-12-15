@@ -10,7 +10,7 @@ import pytest
 from ..compilation_context import activate_compiler
 from ..parse import RebindStorage
 from ..thir import nodes as th
-from ..thir.testutil import _compile, _entry
+from ..thir.testutil import _compile, _entry, forged_consts
 from ..typesys import Representation
 from .call_contract import call_result
 from .collect import MIRBodyVerdict, MIRVerdictStatus, enumerate_bodies
@@ -534,7 +534,8 @@ def test_record_and_container_call_results_derive_alike(program: _Program) -> No
                   if isinstance(getattr(stmt, "expr", None), th.THIRMethodCall))
     for typ in (_body(program, "first_record").return_type, _body(program, "first_list").return_type):
         for readonly in (False, True):
-            stub = replace(append, readonly=(readonly, *append.readonly[1:]), signature=replace(
-                append.signature, return_type=typ, return_representation=Representation.REFERENCE))
+            stub = forged_consts(append, (readonly, *append.readonly[1:]))
+            stub = replace(stub, signature=replace(
+                stub.signature, return_type=typ, return_representation=Representation.REFERENCE))
             assert call_result(stub, False) == th.THIRBorrowedRecord(typ, readonly), (typ, readonly)
             assert call_result(replace(stub, receiver=False), False) is None, (typ, readonly)

@@ -58,8 +58,7 @@ inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v
 
 // def mk(self, x: T) -> Callable[[], None]:
 //     def g() -> None:  # tpyc: ok
-//         # const method: the capture keeps the const the signature renders
-//         # (BUGS.md#open-t-param-const-method-binding-not-const)
+//         # the capture spells its slot from the parameter's own type
 //         print("meth.T", x)
 //     return g
 template<typename T>

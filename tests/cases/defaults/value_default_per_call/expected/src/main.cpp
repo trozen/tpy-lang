@@ -60,6 +60,8 @@ void shadow_free(int64_t make_dur) {
 //     part_positions.main()
 //     part_reads.main()
 //     part_callers.main()
+//     part_kwargs.main()
+//     part_native_kwargs.main()
 void main() {
     ::tpyapp::main::free(::tpyapp::main::Loc(4), ::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(5)), ::std::tuple<::tpyapp::main::Loc, ::std::int64_t>{::tpyapp::main::Loc(1), 2});
     ::tpyapp::main::finals(::tpyapp::durs::Dur(::tpyapp::main::SECS), ::tpyapp::durs::Dur(static_cast<::std::int64_t>(::tpyapp::durs::BASE)), ::tpyapp::main::Loc(::tpyapp::main::TWO_SECS), ::tpystd::datetime::timedelta(::tpy::BigInt(0), ::tpy::BigInt(::tpyapp::main::SECS)));
@@ -75,6 +77,8 @@ void main() {
     ::tpyapp::part_positions::main();
     ::tpyapp::part_reads::main();
     ::tpyapp::part_callers::main();
+    ::tpyapp::part_kwargs::main();
+    ::tpyapp::part_native_kwargs::main();
 }
 
 // # A parameter default constructing a value type from constants and `Final`
@@ -90,6 +94,8 @@ void main() {
 // import part_forms
 // import part_positions
 // import part_reads
+// import part_kwargs
+// import part_native_kwargs
 //
 // main()
 // # module statement: a global named like the class the filled default builds

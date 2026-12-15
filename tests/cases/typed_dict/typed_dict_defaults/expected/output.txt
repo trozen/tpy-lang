@@ -1,3 +1,4 @@
 example.com
 9090
 True
+qualified 2 7

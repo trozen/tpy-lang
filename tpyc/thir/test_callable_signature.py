@@ -2,6 +2,7 @@
 stub callee's declared identity, signature and contract."""
 
 from collections.abc import Iterator
+from .testutil import forged_passing, forged_passings
 from dataclasses import replace
 
 import pytest
@@ -107,7 +108,7 @@ def test_native_template_and_constructor_stubs(lowered) -> None:
         assert nodes[name].stub_callee is not None, name
         assert nodes[name].resolved_callee is None, name
     log10 = nodes["log10"].stub_callee
-    assert log10.identity == th.THIRStubIdentity("math.log10", (FLOAT,))
+    assert (log10.identity.qualified_name, log10.identity.param_types) == ("math.log10", (FLOAT,))
     assert log10.signature.passings == (ParamPassing.VALUE,)
     assert log10.signature.return_type == FLOAT
     assert log10.signature.return_representation is Representation.STORAGE
@@ -119,7 +120,7 @@ def test_native_template_and_constructor_stubs(lowered) -> None:
     # An initializer's result is the type it initializes, not its `None`.
     ctor = nodes["int"].stub_callee
     assert nodes["int"].constructs
-    assert ctor.identity == th.THIRStubIdentity("builtins.int.__init__", (FLOAT,))
+    assert (ctor.identity.qualified_name, ctor.identity.param_types) == ("builtins.int.__init__", (FLOAT,))
     assert isinstance(ctor.signature.return_type, NominalType)
     assert ctor.signature.return_type.qualified_name() == "builtins.int"
     assert ctor.signature.return_representation is Representation.STORAGE
@@ -190,16 +191,15 @@ def test_validator_rejects_conflicting_and_malformed_callee_facts(lowered) -> No
     check(stub)
     with pytest.raises(THIRValidationError, match="both a resolved and a stub callee"):
         check(replace(user, stub_callee=stub.stub_callee))
-    short = replace(user.resolved_callee.signature, passings=(ParamPassing.VALUE,))
+    short = forged_passings(user.resolved_callee.signature, (ParamPassing.VALUE,))
     with pytest.raises(THIRValidationError, match="invalid resolved callee"):
         check(replace(user, resolved_callee=replace(user.resolved_callee, signature=short)))
     fact = stub.stub_callee
     for broken in (
-        replace(fact, signature=replace(fact.signature, passings=())),
-        replace(fact, signature=replace(fact.signature, passings=None)),
+        replace(fact, signature=forged_passings(fact.signature, ())),
+        replace(fact, signature=forged_passings(fact.signature, None)),
         replace(fact, signature=replace(fact.signature, return_representation=Representation.VIEW)),
         replace(fact, identity=replace(fact.identity, param_types=())),
-        replace(fact, readonly=()),
     ):
         with pytest.raises(THIRValidationError, match="invalid stub callee"):
             check(replace(stub, stub_callee=broken))
@@ -207,7 +207,7 @@ def test_validator_rejects_conflicting_and_malformed_callee_facts(lowered) -> No
         check(replace(stub, args=()))
     # A definition whose published passings disagree with its parameters.
     bump = functions["bump"]
-    wrong = replace(bump.resolved_callee.signature, passings=(ParamPassing.CONST_REF,) * 3)
+    wrong = forged_passings(bump.resolved_callee.signature, (ParamPassing.CONST_REF,) * 3)
     with pytest.raises(THIRValidationError, match="resolved callee disagrees"):
         validate_function(replace(bump, resolved_callee=replace(bump.resolved_callee, signature=wrong)))
 

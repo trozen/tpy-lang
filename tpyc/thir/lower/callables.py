@@ -12,18 +12,20 @@ from ...type_def_registry import ParamPassing, get_type_def
 from ...typesys import (is_binding,
     AnyType, FunctionInfo, FunctionLinkage, NominalType, ReadonlyType,
     RecordInfo, RefType, TpyType, VoidType, contains_pending_leaf, contains_type_param, is_fn_type, is_protocol_type,
-    accessor_role, body_method_info, declares_whole_result_following, property_getter_returns_storage_ref,
+    accessor_role, body_method_info, declares_whole_result_following, declaring_def, property_getter_returns_storage_ref,
     receiver_neutral_return, return_representation, unwrap_readonly, unwrap_ref_type,
     unwrap_send_sync,
 )
 from ..nodes import (
     THIRBorrowedRecord, THIRCallableSignature, THIRExpr, THIRFunctionIdentity, THIRMethodCall, THIRResolvedCallee,
-    THIRStubCallee, THIRStubContract, THIRStubIdentity, declared_param_type, receiver_param,
+    THIRStubCallee, THIRStubContract, THIRStubIdentity, declared_param_type,
 )
-from ...codegen_cpp.param_const import signature_passings
-from ..param_contract import method_stub_param_consts, published_passing, stub_param_consts
+from ..param_contract import published_passing
 from ..scalar_leaves import native_container_subject, record_owner
-from .predicates import param_passing
+from ..signature import (ASSERT_PARAM_DECLS, DeclaredContract, ParamDecl, ResultDecl, body_param_decls,
+                         declared_contract, initializer_stub, param_decls, receiver_decl,
+                         result_decl)
+from ..validate import CalleeDeclaration
 from .storage import borrowed_record
 
 if TYPE_CHECKING:
@@ -129,30 +131,30 @@ def _borrowed_result(returned: TpyType, analyzer: 'SemanticAnalyzer',
 
 def callable_signature(types: tuple[TpyType, ...], return_type: TpyType,
                        borrowed_result: THIRBorrowedRecord | None,
-                       passings: tuple[ParamPassing, ...] | None, analyzer: 'SemanticAnalyzer', *,
-                       follows_receiver: bool = False, getter: bool = False) -> THIRCallableSignature:
+                       params: tuple[ParamDecl, ...] | None, analyzer: 'SemanticAnalyzer', *,
+                       follows_receiver: bool = False, getter: bool = False,
+                       result: ResultDecl | None = None) -> THIRCallableSignature:
     """The one constructor of a callable's contract, for a definition and
-    for every call that binds one: the result's representation and, for a
-    property getter (`getter`), whether it hands back its storage by
-    reference are decided here from the return type."""
+    for every call that binds one: `params` the callee's declaration of
+    each parameter bound at `types`, `result` its declared result. The
+    result's representation and, for a property getter (`getter`), whether
+    it hands back its storage by reference are decided here from the
+    return type."""
     return THIRCallableSignature(
-        types, return_type, borrowed_result, passings, return_representation(return_type),
+        types, return_type, borrowed_result, params, return_representation(return_type),
         result_follows_receiver=follows_receiver,
-        storage_reference_result=getter and property_getter_returns_storage_ref(return_type))
+        storage_reference_result=getter and property_getter_returns_storage_ref(return_type),
+        result=result)
 
 
 def definition_signature(types: tuple[TpyType, ...], return_type: TpyType,
-                         passings: tuple[ParamPassing, ...] | None, analyzer: 'SemanticAnalyzer', *,
-                         getter: bool = False) -> THIRCallableSignature:
+                         params: tuple[ParamDecl, ...] | None, analyzer: 'SemanticAnalyzer', *,
+                         getter: bool = False, result: ResultDecl | None = None
+                         ) -> THIRCallableSignature:
     """The contract a body lowers under when no call binds it as its unique
     target (`resolved_callee`): its own parameters and result as lowered."""
-    return callable_signature(types, return_type, _borrowed_result(return_type, analyzer), passings,
-                              analyzer, getter=getter)
-
-
-def body_passings(declaration: TpyFunction, owning: FunctionInfo | None) -> tuple[ParamPassing, ...]:
-    # The body's own THIRParam passings, so the definition and every call agree.
-    return tuple(param_passing(n, t, declaration, owning) for n, t in declaration.params)
+    return callable_signature(types, return_type, _borrowed_result(return_type, analyzer), params,
+                              analyzer, getter=getter, result=result)
 
 
 @dataclass(frozen=True)
@@ -226,9 +228,10 @@ def resolved_callee(fi: FunctionInfo | None, analyzer: 'SemanticAnalyzer',
     if not _closed_signature(fi):
         return None
     types = tuple(p.type for p in fi.params)
-    return THIRResolvedCallee(THIRFunctionIdentity(module, root.name),
-                              callable_signature(types, fi.return_type, _borrowed_result(fi.return_type, analyzer),
-                                                 body_passings(declaration, group[0]), analyzer))
+    signature = callable_signature(types, fi.return_type, _borrowed_result(fi.return_type, analyzer),
+                                   body_param_decls(declaration, root, analyzer.registry), analyzer,
+                                   result=result_decl(declaration, member=False))
+    return THIRResolvedCallee(THIRFunctionIdentity(module, root.name), signature)
 
 
 def method_receiver(func: TpyFunction, self_type: TpyType | None,
@@ -324,12 +327,14 @@ def method_callee(fi: FunctionInfo | None, receiver: TpyType | None, analyzer: '
     types = (owner.type, *(p.type for p in fi.params))
     if not _closed_types((*types, ret)):
         return None
+    signature = callable_signature(types, ret, _borrowed_result(ret, analyzer, twin),
+                                   (receiver_decl(owner.type, defined.readonly),
+                                    *body_param_decls(body, body_method_info(declaring, body), registry)),
+                                   analyzer, follows_receiver=twin, getter=role == "fget",
+                                   result=result_decl(body, member=True))
     return THIRResolvedCallee(
         THIRFunctionIdentity(_identity_module(root, analyzer), root.name, root.owning_type_qname, role),
-        callable_signature(types, ret, _borrowed_result(ret, analyzer, twin),
-                           (receiver_param(defined).passing,
-                            *body_passings(body, body_method_info(declaring, body))),
-                           analyzer, follows_receiver=twin, getter=role == "fget"))
+        signature)
 
 
 def method_definition(func: TpyFunction, receiver: THIRBorrowedRecord | None,
@@ -353,6 +358,66 @@ def method_definition(func: TpyFunction, receiver: THIRBorrowedRecord | None,
     return callee, twin and callee is not None
 
 
+def identity_declaration(identity: THIRFunctionIdentity, analyzer: 'SemanticAnalyzer'
+                         ) -> DeclaredContract | None:
+    """The contract a resolved callee's identity names, as its declaration
+    states it: the function its module binds the identity to, or the body
+    defining the method in its role (`Compiler.callable_body`, an
+    `@auto_readonly` pair's const clone) of a record of that module, with
+    the receiver that body binds (`method_receiver`). None when it names
+    none."""
+    registry = analyzer.registry
+    if identity.owner is None:
+        info = registry.get_module(identity.module)
+        group = info.functions.get(identity.name) if info is not None else None
+        if not group or len(group) != 1 or group[0].root.declaration is None:
+            return None
+        return declared_contract(group[0].root.declaration, group[0], registry, member=False)
+    body = _callable_body(identity.owner, identity.name, identity.accessor)
+    td = get_type_def(identity.owner)
+    fi = body_method_info(td.record, body) if body is not None and td is not None else None
+    if fi is None or _identity_module(fi.root, analyzer) != identity.module:
+        return None
+    receiver = method_receiver(body, record_owner(td.record), analyzer)
+    if receiver is None:
+        return None
+    return declared_contract(body, fi, registry, member=True, receiver=receiver)
+
+
+def callee_declarations(analyzer: 'SemanticAnalyzer') -> CalleeDeclaration | None:
+    """The resolver of a resolved or stub callee's declared contract
+    (`identity_declaration`, `stub_declaration`) the validator checks a
+    body's calls with; None outside the test harness."""
+    if not ASSERT_PARAM_DECLS:
+        return None
+    return lambda identity: (stub_declaration(identity, analyzer)
+                             if isinstance(identity, THIRStubIdentity)
+                             else identity_declaration(identity, analyzer))
+
+
+def stub_declaration(identity: THIRStubIdentity, analyzer: 'SemanticAnalyzer',
+                     ) -> DeclaredContract | None:
+    """The contract a stub callee's identity names, as its declaration
+    states it (`stub_callee`, `method_stub_callee`): the overload it
+    selected, with the receiver its first type binds for a member."""
+    stub = identity.declaration
+    # An `@auto_readonly` pair's clones are two roots: `emits_const` is the selected clone's.
+    receiver = stub.is_method and stub.name != "__init__"
+    return DeclaredContract(
+        param_decls(stub, analyzer.registry),
+        _declared_result(stub, _initialized_record(stub, analyzer)),
+        receiver_decl(identity.param_types[0], stub.emits_const) if receiver else None)
+
+
+def _initialized_record(fi: FunctionInfo, analyzer: 'SemanticAnalyzer') -> NominalType | None:
+    """The record an initializer stub `fi` (a builtin type's `__init__`)
+    builds, which its call hands back; None for any other callee."""
+    if not initializer_stub(fi):
+        return None
+    record = analyzer.registry.find_record_by_qname(fi.owning_type_qname)
+    return analyzer.type_ops.record_pattern(record) if record is not None else None
+
+
 def _not_a_stub(fi: FunctionInfo, arity: int) -> bool:
     """The bindings a stub's declaration does not describe alone: no bound
     symbol or template, a consuming or resumable callee, a callable value,
@@ -374,13 +439,13 @@ def stub_callee(fi: FunctionInfo | None, result_type: TpyType, analyzer: 'Semant
     variadics, keyword packs, a wrapper the call adds)."""
     if fi is None:
         return None
-    initializer = fi.is_method and fi.name == "__init__" and not fi.is_staticmethod
+    initializer = initializer_stub(fi)
     if _not_a_stub(fi, arity) or (fi.is_method and not initializer):
         return None
     if initializer:
         # An initializer returns None; the call yields the type it initializes.
         built = unwrap_send_sync(unwrap_readonly(unwrap_ref_type(result_type)))
-        if (not fi.owning_type_qname or not isinstance(built, NominalType) or built.type_args
+        if (not isinstance(built, NominalType) or built.type_args
                 or built.qualified_name() != fi.owning_type_qname):
             return None
         name, ret = f"{fi.owning_type_qname}.{fi.name}", built
@@ -389,12 +454,21 @@ def stub_callee(fi: FunctionInfo | None, result_type: TpyType, analyzer: 'Semant
     types = tuple(p.type for p in fi.params)
     if not name or any(_open_stub_type(t) for t in (*types, ret)):
         return None
-    consts = stub_param_consts(fi)
-    signature = callable_signature(types, ret, None, signature_passings(types, consts), analyzer)
+    signature = callable_signature(types, ret, None, param_decls(fi, analyzer.registry), analyzer,
+                                   result=_declared_result(fi, _initialized_record(fi, analyzer)))
     # An initializer template rendering its argument hands that argument back.
-    return THIRStubCallee(THIRStubIdentity(name, types), signature, _stub_contract(fi), consts,
+    return THIRStubCallee(THIRStubIdentity(name, types, fi.root), signature, _stub_contract(fi),
                           constructs_result=initializer and not renders_its_argument(fi.cpp_template),
                           result_origins=stub_result_origins(fi, analyzer, receiver=False))
+
+
+def _declared_result(fi: FunctionInfo, constructs: TpyType | None = None) -> ResultDecl | None:
+    """The result stub `fi`'s def declares (`result_decl`); an initializer's
+    is the construction of the record it builds (`constructs`)."""
+    declaration = declaring_def(fi)
+    if declaration is None:
+        return None
+    return result_decl(declaration, member=fi.root.is_method, constructs=constructs)
 
 
 def _stub_contract(fi: FunctionInfo) -> THIRStubContract | None:
@@ -435,10 +509,12 @@ def method_stub_callee(fi: FunctionInfo | None, receiver: TpyType | None, analyz
     types = (bare, *(p.type for p in fi.params))
     if any(_open_stub_type(t) for t in (*types, fi.return_type, *bound)):
         return None
-    consts = method_stub_param_consts(fi)
-    signature = callable_signature(types, fi.return_type, None, signature_passings(types, consts), analyzer)
-    return THIRStubCallee(THIRStubIdentity(f"{fi.owning_type_qname}.{fi.name}", types), signature,
-                          _stub_contract(fi), consts, mutates_elements=fi.native_mutates,
+    signature = callable_signature(types, fi.return_type, None,
+                                   (receiver_decl(bare, fi.emits_const),
+                                    *param_decls(fi, analyzer.registry)), analyzer,
+                                   result=_declared_result(fi))
+    return THIRStubCallee(THIRStubIdentity(f"{fi.owning_type_qname}.{fi.name}", types, fi.root), signature,
+                          _stub_contract(fi), mutates_elements=fi.native_mutates,
                           receiver=True, bound_arguments=tuple(bound),
                           result_origins=stub_result_origins(fi, analyzer, receiver=True))
 

@@ -5,6 +5,7 @@ refuse: they are checked for presence (`validated`), not for every field
 selection proven (`validate_function`)."""
 
 from dataclasses import replace
+from ..thir.testutil import forged_passing, forged_passings
 
 import pytest
 
@@ -234,7 +235,7 @@ def test_each_parameter_slot_holds_its_binding() -> None:
         validated(replace(fn, parameter_bindings=(forged, *bindings[1:])))
     # Every binding has a passing, a constructor's built receiver's included.
     with pytest.raises(MIRValidationError, match="parameter malformed call parameter binding"):
-        validated(replace(fn, parameter_bindings=(replace(union, passing=None), *bindings[1:])))
+        validated(replace(fn, parameter_bindings=(forged_passing(union, None), *bindings[1:])))
     # A slot no binding derives (a scalar Optional by pointer) is left without
     # one, so the count refuses it.
     maybe = MIRSlot(MIRSlotId(BODY, len(SLOTS)), optional_shape(OptionalType(INT32), leaf_shape(INT32)),

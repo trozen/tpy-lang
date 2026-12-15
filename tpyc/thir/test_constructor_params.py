@@ -10,6 +10,7 @@ import pytest
 
 from . import nodes as th
 from .test_inherited_records import Program
+from ..typesys import STR
 from .validate import THIRValidationError, validate_constructor
 
 SOURCE = """\
@@ -84,3 +85,15 @@ def test_a_constructor_parameter_fact_must_agree_with_its_type(program: Program)
     wrong = replace(p, borrowed_record=th.THIRBorrowedRecord(program.type("Point"), False))
     with pytest.raises(THIRValidationError, match="borrowed record fact disagrees with parameter"):
         validate_constructor(replace(takes, params=(wrong,)))
+
+
+def test_a_constructor_result_must_be_its_layouts_construction(program: Program) -> None:
+    # MIR certifies the constructor's callee from the result it publishes.
+    ctor = program.ctors["Point"]
+    assert ctor.record_layout is not None
+    validate_constructor(ctor, lowered=True)
+    with pytest.raises(THIRValidationError, match="not its layout's construction"):
+        validate_constructor(replace(ctor, result=ctor.result._replace(type=STR)),
+                             lowered=True)
+    with pytest.raises(THIRValidationError, match="publishes no result"):
+        validate_constructor(replace(ctor, result=None), lowered=True)

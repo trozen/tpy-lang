@@ -48,5 +48,8 @@ pos-async 6005 6 0
 pos-comprehension [5, 1005]
 pos-lambda 7005
 aggregate 7 8 1 8 7 3
+pack-default 13 23
+pack-default-ctor 17
+kwargs-default-ctor 5 7 6
 pos-module 4005 4012
 filled-call-default-module 1003

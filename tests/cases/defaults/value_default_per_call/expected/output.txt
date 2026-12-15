@@ -30,4 +30,6 @@ gen [12]
 async 16
 kw 6 1
 dynamic 13
+kwargs 7
+native kwargs 8
 module 12

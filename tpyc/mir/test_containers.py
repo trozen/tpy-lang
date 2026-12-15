@@ -5,6 +5,9 @@ container fields and container results lower against the layout the type
 derives; the validator re-derives it and rejects every damaged shape."""
 
 import re
+from ..thir.testutil import forged_passing, forged_passings
+from tpyc.thir.signature import ParamDecl
+from tpyc.thir.testutil import passed_decls
 from dataclasses import dataclass, fields, is_dataclass, replace
 
 import pytest
@@ -15,7 +18,7 @@ from ..thir import nodes as th
 from ..thir.testutil import _compile, _entry
 from ..type_def_registry import ParamPassing, latch_declared_native_flags
 from ..typesys import (
-    BOOL, INT32, STR, NominalType, OwnType, ReadonlyType, TpyType, TupleType, VoidType, make_list, make_span,
+    BOOL, INT32, STR, FunctionInfo, NominalType, OwnType, ReadonlyType, TpyType, TupleType, VoidType, make_list, make_span,
     return_representation, unwrap_readonly, unwrap_ref_type,
 )
 from .call_contract import MIRCallSummary
@@ -277,11 +280,15 @@ def _setitem_stub(receiver: NominalType, preserves: bool = True) -> th.THIRStubC
     # The real stub takes the value as `Own[T]`.
     element = OwnType(declared_members(receiver)[0])
     params = (receiver, INT32, element)
-    signature = th.THIRCallableSignature(params, VoidType(), None,
-                                         (ParamPassing.MUT_REF, ParamPassing.VALUE, ParamPassing.OWN),
+    # The key is readonly by declaration.
+    receiver_decl, _, element_decl = passed_decls(
+        params, (ParamPassing.MUT_REF, ParamPassing.VALUE, ParamPassing.OWN))
+    key = ParamDecl("key", INT32, True, ParamPassing.VALUE, whole=True)
+    signature = th.THIRCallableSignature(params, VoidType(), None, (receiver_decl, key, element_decl),
                                          return_representation(VoidType()))
-    return th.THIRStubCallee(th.THIRStubIdentity(f"{receiver.qualified_name()}.__setitem__", params), signature,
-                             None, (False, True, False), mutates_elements=preserves, receiver=True)
+    return th.THIRStubCallee(th.THIRStubIdentity(f"{receiver.qualified_name()}.__setitem__", params,
+                                                  FunctionInfo("__setitem__", [], return_type=VoidType())), signature,
+                             None, mutates_elements=preserves, receiver=True)
 
 
 def _rewrite(node, change):
@@ -585,7 +592,7 @@ def test_kept_refusals(active) -> None:
     assert isinstance(_lower(active, "nested"), MIRFunction)
     # A container a parameter cannot write.
     fn = _published(active.functions["set_scalar"])
-    readonly = replace(fn, params=tuple(replace(p, passing=ParamPassing.CONST_REF) for p in fn.params))
+    readonly = replace(fn, params=tuple(forged_passing(p, ParamPassing.CONST_REF) for p in fn.params))
     assert lower_function(readonly, MIRBodyId("containers", "ro"), definitions=active.definitions).reason \
         == "readonly element store"
 
@@ -767,7 +774,7 @@ def test_validator_rejects_damaged_container_storage(active) -> None:
 def _container_call(fn: MIRFunction, target: str, ret: TpyType, argument: str) -> MIRFunction:
     """`fn` with the literal building `target` replaced by a call of a user
     callee taking `argument`'s int32 by value and returning `ret`."""
-    signature = th.THIRCallableSignature((INT32,), ret, None, (ParamPassing.VALUE,), return_representation(ret))
+    signature = th.THIRCallableSignature((INT32,), ret, None, passed_decls((INT32,), (ParamPassing.VALUE,)), return_representation(ret))
     summary = MIRCallSummary(th.THIRResolvedCallee(th.THIRFunctionIdentity("containers", "made"), signature),
                              (bound(INT32, ParamPassing.VALUE),), frozenset({0}),
                              frozenset(), frozenset(), frozenset(), frozenset(), False)
@@ -1016,5 +1023,5 @@ def test_validator_rejects_a_readonly_span_lent_mutably(calls) -> None:
              "call container argument mismatch")
     # A view binding is by value by construction: the summary check refuses any other passing.
     summary, = fn.call_summaries
-    damaged = replace(summary, parameters=(replace(summary.parameters[0], passing=ParamPassing.CONST_REF),))
+    damaged = replace(summary, parameters=(forged_passing(summary.parameters[0], ParamPassing.CONST_REF),))
     _rejects(_with_summary(fn, summary, damaged), "call parameter passing differs from its type")

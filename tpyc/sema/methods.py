@@ -12,8 +12,8 @@ from .. import qnames
 from ..typesys import (
     ElementEffect,
     TpyType, NominalType, OwnType, OptionalType, PendingListType, PendingSetType,
-    SuperType, TypeParamRef, FunctionInfo, protocol_param_infos, VOID, is_protocol_type,
-    make_readonly, implicit_error_return,
+    SuperType, TypeParamRef, FunctionInfo, bind_like, bind_view, VOID, is_protocol_type,
+    make_readonly,
     PtrType, ReadonlyType, unwrap_readonly,
     PendingGenericInstanceType, IntLiteralType, CallableType, unwrap_ref_type, unwrap_qualifiers, unwrap_send_sync, is_any_int_type,
     unwrap_own, ConcreteCoroType, receiver_lends_handle,
@@ -36,7 +36,7 @@ from ..prescan import expr_to_narrowing_key
 from .compatibility import InferredSlot, inferred_receiver
 from .landings import param_boundary
 from ..diagnostics import OPTIONAL_NONE_ACCESS_WARNING, SemanticError
-from ..type_def_registry import is_list, is_set, is_borrowing_view_type, protocol_info_of, protocol_mro
+from ..type_def_registry import is_list, is_set, is_borrowing_view_type, protocol_info_of
 from .bound_check import builtin_owned, raise_if_class_param_bound_violated
 from .arg_binding import (
     ArgBinding, Candidate, CallSource, SlotKind, adopt_temp_call, candidate_of, relayout,
@@ -63,6 +63,7 @@ from .receiver_calls import (call_mutates_receiver, check_receiver_call_loans,
                              check_readonly_deref_hop,
                              receiver_is_readonly, record_protocol_arg_calls)
 from ..symbol_binding import SymbolBinding, SymbolKind
+from .protocols import requirement_view
 
 if TYPE_CHECKING:
     from .context import SemanticContext
@@ -1620,7 +1621,7 @@ class MethodAnalyzer:
                 expr.loc, bounds=False)
             expr.type_args = tuple(formed.type_args) + tuple(
                 expr.type_args[n_class:])
-        virtual_func = FunctionInfo(
+        virtual_func = bind_like(FunctionInfo(
             name=method.name, params=method.params, return_type=method.return_type,
             is_staticmethod=method.is_staticmethod,
             is_classmethod=method.is_classmethod,
@@ -1628,7 +1629,7 @@ class MethodAnalyzer:
             type_param_bounds=all_bounds,
             cpp_template=method.cpp_template,
             canonical_fi=method.root,
-        )
+        ), method)
         temp_call = TpyCall(func=TpyName(expr.method, loc=expr.loc),
                             **temp_call_args(expr),
                             type_args=expr.type_args,
@@ -1913,6 +1914,7 @@ class MethodAnalyzer:
             cpp_template=method.cpp_template,
             canonical_fi=method.root,
         )
+        bind_like(stamp, view)
         by_slot = dict(typed)
         held = {i: by_slot[i] for i, p in enumerate(method.params)
                 if i in by_slot and contains_type_param(p.type, unresolved)}
@@ -2253,7 +2255,7 @@ class MethodAnalyzer:
             return self._resolve_and_check_args(expr, [method_info], class_subst)
 
         # Build a partial FunctionInfo with only new params for inference
-        partial_func = FunctionInfo(
+        partial_func = bind_like(FunctionInfo(
             name=method_info.name,
             params=method_info.params,
             return_type=method_info.return_type,
@@ -2262,7 +2264,7 @@ class MethodAnalyzer:
                                if k in new_params},
             cpp_template=method_info.cpp_template,
             canonical_fi=method_info.root,
-        )
+        ), method_info)
 
         # Pre-substitute class params in the method signature so inference
         # only needs to resolve new params; a new param the substitution
@@ -2402,88 +2404,33 @@ class MethodAnalyzer:
         back = {new: old for old, new in renames.items()}
         return {back.get(tp, tp): t for tp, t in method_subst.items()}, binding
 
-    def _is_protocol_method_readonly(self, protocol: NominalType, method_name: str) -> bool:
-        """Check if a protocol method is readonly (per-method or protocol-level).
-
-        Searches inherited methods too, so a @readonly method from a parent
-        protocol is correctly recognized.
-        """
-        proto_info = protocol_info_of(protocol)
-        if proto_info is None:
-            return False
-        if proto_info.is_readonly:
-            return True
-        for msig in self.protocols.collect_protocol_methods(proto_info):
-            if msig.name == method_name:
-                return msig.is_readonly
-        return False
-
-    @staticmethod
-    def _protocol_method_module(protocol: NominalType,
-                                method_name: str) -> str | None:
-        """The module of the protocol along `protocol`'s method resolution
-        order that declares `method_name`."""
-        info = protocol_info_of(protocol)
-        if info is None:
-            return None
-        for owner in (info, *map(protocol_info_of, protocol_mro(info))):
-            if owner is not None and any(m.name == method_name
-                                         for m in owner.methods):
-                return owner.module or "__main__"
-        return None
-
-    def _build_protocol_method_info(self, protocol: NominalType, method_name: str,
-                                     raw_params: list[tuple[str, TpyType]],
-                                     return_type: TpyType,
-                                     cpp_template: str | None = None,
-                                     param_defaults: list | None = None,
-                                     num_posonly: int = 0,
-                                     keyword_only_start: int | None = None,
-                                     ) -> FunctionInfo:
-        """Build a FunctionInfo for a protocol method signature, its `/`
-        and `*` markers as declared."""
-        # param_defaults is parallel to raw_params (None for required, TpyExpr for optional);
-        # empty list means no defaults declared at protocol method level.
-        params = protocol_param_infos(raw_params, param_defaults, num_posonly,
-                                      keyword_only_start)
-        # A protocol method cannot declare @error_return, so only the
-        # implicit one applies; it names the builtin, never a shadowing record.
-        implicit = implicit_error_return(method_name)
-        error_return_type = f"builtins.{implicit}" if implicit else None
-        return FunctionInfo(
-            name=method_name, params=params, return_type=return_type,
-            is_method=True,
-            declared_readonly=self._is_protocol_method_readonly(protocol, method_name),
-            cpp_template=cpp_template,
-            error_return_type=error_return_type,
-            declaring_module=self._protocol_method_module(protocol, method_name),
-        )
-
     def _analyze_protocol_or_bound_method(self, expr: TpyMethodCall, obj_type: TpyType) -> TpyType | None:
         """Analyze method calls on protocol-typed values or bounded type parameters."""
         if is_protocol_type(obj_type):
-            method_sig = self.protocols.get_protocol_method_signature(obj_type, expr.method)
-            if method_sig is None:
-                raise self.ctx.error(f"Protocol '{obj_type.name}' has no method '{expr.method}'", expr)
-            raw_params, return_type, cpp_template, param_defaults, n_posonly, kw_start = method_sig
-            fi = self._build_protocol_method_info(
-                obj_type, expr.method, raw_params, return_type,
-                cpp_template, param_defaults, n_posonly, kw_start)
+            fi = self._protocol_method_view(obj_type, expr, None)
             return self._resolve_and_check_args(expr, [fi], {})
 
         if isinstance(obj_type, TypeParamRef):
             bound = self.type_ops.get_type_param_bound(obj_type)
             if bound is not None and is_protocol_type(bound):
-                method_sig = self.protocols.get_protocol_method_signature(bound, expr.method, self_type=obj_type)
-                if method_sig is None:
-                    raise self.ctx.error(f"Protocol '{bound.name}' has no method '{expr.method}'", expr)
-                raw_params, return_type, cpp_template, param_defaults, n_posonly, kw_start = method_sig
-                fi = self._build_protocol_method_info(
-                    bound, expr.method, raw_params, return_type,
-                    cpp_template, param_defaults, n_posonly, kw_start)
+                fi = self._protocol_method_view(bound, expr, obj_type)
                 return self._resolve_and_check_args(expr, [fi], {})
 
         return None
+
+    def _protocol_method_view(self, protocol: NominalType,
+                              expr: TpyMethodCall,
+                              self_type: TpyType | None) -> FunctionInfo:
+        """Method `expr.method` of `protocol` as a call on a receiver of
+        `self_type` (the protocol itself when None) binds it: a view of the
+        requirement's root (`ProtocolChecker.requirement_root`)."""
+        found = self.protocols.requirement_root(protocol, expr.method,
+                                                self_type)
+        if found is None:
+            raise self.ctx.error(
+                f"Protocol '{protocol.name}' has no method '{expr.method}'", expr)
+        root, bound = found
+        return bind_view(requirement_view(root, bound), root, protocol, {}, {})
 
     def _analyze_super_method_call(self, expr: TpyMethodCall, super_type: SuperType) -> TpyType:
         """Analyze a super().method() call.

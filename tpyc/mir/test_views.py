@@ -5,6 +5,7 @@ copies through the view, and the view conflicts are the existing structural
 kinds (replacement, scope end, return escape)."""
 
 import re
+from ..thir.testutil import forged_passing, forged_passings
 from dataclasses import dataclass, replace
 
 import pytest
@@ -444,7 +445,7 @@ def test_validator_rejects_damaged_view_facts(active) -> None:
         validate_function(reseat)
     with pytest.raises(MIRValidationError, match="parameter call parameter passing differs from its type"):
         binding, = explicit.parameter_bindings
-        validate_function(replace(explicit, parameter_bindings=(replace(binding, passing=ParamPassing.VIEW),)))
+        validate_function(replace(explicit, parameter_bindings=(forged_passing(binding, ParamPassing.VIEW),)))
     # A view result claiming a writable borrow.
     with pytest.raises(MIRValidationError, match="unsupported return type or access"):
         validate_function(replace(explicit, borrowed_result=th.THIRBorrowedRecord(STRVIEW, False)))

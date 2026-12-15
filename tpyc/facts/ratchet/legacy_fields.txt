@@ -45,6 +45,7 @@ FunctionInfo.auto_readonly_params_resolved
 FunctionInfo.body
 FunctionInfo.borrow_declared
 FunctionInfo.builtin_decorator_key
+FunctionInfo.call_binding
 FunctionInfo.callable_type
 FunctionInfo.canonical_fi
 FunctionInfo.checks_signals

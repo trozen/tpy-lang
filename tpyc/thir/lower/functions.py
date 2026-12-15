@@ -7,7 +7,10 @@ from collections.abc import Mapping
 from dataclasses import replace
 from ..storage_facts import collect_storage_facts
 from ..temp_plan import prepare_temporaries
-from .callables import definition_signature, method_definition, method_receiver, resolved_definition
+from .callables import (body_param_decls, callee_declarations, definition_signature, method_definition,
+                        method_receiver, resolved_definition)
+from ..signature import (ASSERT_PARAM_DECLS, DeclaredContract, body_info, declared_contract,
+                         published_params, result_decl)
 from ..scalar_leaves import record_owner
 from .storage import borrowed_record, optional_layout, record_layout, tuple_parameter_layout
 from ...identity_map import IdentityMap
@@ -38,7 +41,6 @@ from ...sema.landings import arg_boundary
 from ..param_contract import arg_retention
 from ...typesys import (
     RecordInfo,
-    body_function_info,
     body_method_info,
     is_dyn_protocol,
     is_fn_type,
@@ -496,18 +498,21 @@ def body_params(src_params, lc: _LowerCtx, analyzer, *,
             n for n, t in src_params
             if bindings.param_rebound_owned(n, t, rebound))
         owned = set(incoming)
-    return tuple(THIRParam(
+    owning = body_info(analyzer.registry, lc.func, lc.record_name)
+    decls = {d.name: d for d in body_param_decls(lc.func, owning, analyzer.registry)}
+    params = tuple(THIRParam(
         name=n, type=t,
         rebound_owned=n in owned,
         incoming_cpp=incoming.get(n),
-        passing=t.param_passing(recs[n].const),
+        decl=decls[n],
         union_layout=_union_source_layout(n, t, lc, recs[n]),
-        borrowed_record=borrowed_record(t, recs[n].const, analyzer),
+        borrowed_record=borrowed_record(t, decls[n].const, analyzer),
         optional_layout=optional_layout(t, analyzer, borrow=True,
-                                        readonly=recs[n].const),
+                                        readonly=decls[n].const),
         tuple_layout=tuple_parameter_layout(
             t, analyzer, readonly=recs[n].deep_const),
     ) for n, t in src_params)
+    return params
 
 
 def lower_function(func: TpyFunction, analyzer, render_type=None,
@@ -532,8 +537,8 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
         return None
     # A static method has no receiver -- it lowers like a free function, but
     # keeps `record_name` so `_param_is_const_at` resolves its param verdicts from
-    # the method's FunctionInfo on the owning record (the same lookup codegen's
-    # `param_consts` uses). That holds for either spelling of a
+    # the method's FunctionInfo on the owning record (`body_info`, the lookup
+    # codegen's signature reads too). That holds for either spelling of a
     # static: the parser's (`is_method` set) and the macro API's (`is_method`
     # clear, ownership carried only by `self_type`).
     is_record_method = self_type is not None and (func.is_method
@@ -577,6 +582,7 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
         note(ex.reason, ex.loc, ex.message)
         return None
     params = body_params(func.params, lc, analyzer)
+    lc.body_params = params
     rt = func.return_type if isinstance(func.return_type, TpyType) else VoidType()
     receiver = (method_receiver(func, self_type, analyzer)
                 if self_receiver is not None else None)
@@ -587,8 +593,9 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
     # body's contract is its own parameters and result as lowered.
     own = params if receiver is None else (receiver_param(receiver), *params)
     lc.signature = (defined.signature if defined is not None else definition_signature(
-        tuple(p.type for p in own), rt, tuple(p.passing for p in own), analyzer,
-        getter=func.is_property_getter))
+        tuple(p.type for p in own), rt, published_params(p.decl for p in own), analyzer,
+        getter=func.is_property_getter,
+        result=result_decl(func, member=self_type is not None)))
     try:
         param_copies = param_entry_copies(
             ((p.name, p.type) for p in params), incoming_names(params))
@@ -596,10 +603,7 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
                             function_body=True)
         if lc.unhandled_hoists:
             raise ThirUnsupported("body.hoisted_vars")
-        body_fi = (body_method_info(analyzer.registry.get_record(record_name),
-                                    func)
-                   if record_name is not None
-                   else body_function_info(analyzer.registry, func))
+        body_fi = body_info(analyzer.registry, func, record_name)
         fn = THIRFunction(
             name=func.name,
             signature=lc.signature,
@@ -623,7 +627,17 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
             fn.body, plan, borrowed_result=(fn.resolved_callee.signature.borrowed_result
                                            if fn.resolved_callee is not None else None)))
         bindings.report_unentered(lc)
-        validate_function(fn, lowered=True)
+        member = self_type is not None
+        # An access twin publishes the signature its const clone defines.
+        clone = func.clone_of if access_twin else None
+        validate_function(
+            fn, lowered=True,
+            declared=declared_contract(func, body_fi, analyzer.registry,
+                                       member=member, receiver=receiver),
+            published=(declared_contract(clone, body_info(analyzer.registry, clone, record_name), analyzer.registry,
+                                         member=member, receiver=method_receiver(clone, self_type, analyzer))
+                       if clone is not None else None),
+            callee_declaration=callee_declarations(analyzer))
         return fn
     except ThirUnsupported as ex:
         note(ex.reason, ex.loc, ex.message)
@@ -869,22 +883,35 @@ def lower_constructor(record, init_method: TpyFunction, analyzer,
                 message_init,
                 field_identity=identities.get(qnames.EXCEPTION_MESSAGE_FIELD)))
         body_declared = dict(declared)
+        # The record over its own type parameters as the registry declares
+        # them, bounds included (`self_type` carries none).
+        constructs = (analyzer.type_ops.record_pattern(ri) if ri.type_params
+                      else self_type)
+        params = body_params(init_method.params, lc, analyzer)
+        # The body reads its parameters' records off `lc.body_params`.
+        lc.body_params = params
         ctor = THIRConstructor(
             record_name=record.name,
             record_layout=layout,
-            params=body_params(init_method.params, lc, analyzer),
+            params=params,
             mil_inits=tuple(field_inits),
             base_inits=tuple(base_inits),
             body=_lower_stmts(body_stmts, lc, body_declared,
                               function_body=True),
             opt_trait_slots=(init_fi.opt_trait_slots
                               if init_fi is not None else None),
+            result=result_decl(init_method, member=True, constructs=constructs),
         )
         plan = prepare_temporaries(ctor.body)
         ctor = replace(ctor, temp_plan=plan, storage_facts=collect_storage_facts(
             ctor.body, plan, ctor.mil_inits + ctor.base_inits))
         bindings.report_unentered(lc)
-        validate_constructor(ctor, lowered=True)
+        validate_constructor(
+            ctor, lowered=True,
+            declared=declared_contract(init_method, body_info(analyzer.registry, init_method, record.name),
+                                       analyzer.registry, member=True,
+                                       constructs=constructs),
+            callee_declaration=callee_declarations(analyzer))
         return ctor
     except ThirUnsupported as ex:
         note(ex.reason, ex.loc, ex.message)
@@ -1483,7 +1510,9 @@ def lower_top_level(module: TpyModule, analyzer, global_types, *,
             raise ThirUnsupported("top_level.slot_alloc",
                                   loc=getattr(slot_node, "loc", None))
         bindings.report_unentered(lc)
-        validate_function(fn, lowered=True)
+        validate_function(fn, lowered=True,
+                          declared=DeclaredContract((), None) if ASSERT_PARAM_DECLS else None,
+                          callee_declaration=callee_declarations(analyzer))
         return fn
     except ThirUnsupported as ex:
         note(ex.reason, ex.loc, ex.message)

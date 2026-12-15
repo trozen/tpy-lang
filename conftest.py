@@ -29,6 +29,12 @@ os.environ.setdefault("TPY_ASSERT_BINDER_CARRIERS", "1")
 # Likewise a plain assignment to a managed fact, or a publish by a module
 # that is not the fact's provider (tpyc/facts).
 os.environ.setdefault("TPY_FACT_CHECKS", "1")
+# Likewise a per-call callee view whose parameters its binding does not
+# give (tpyc/sema/call_binding.py).
+os.environ.setdefault("TPY_ASSERT_CALL_BINDINGS", "1")
+# Likewise a published parameter declaration other than its declaration's
+# (tpyc/thir/signature.py).
+os.environ.setdefault("TPY_ASSERT_PARAM_DECLS", "1")
 
 from tpyc.compilation_context import activate_compiler
 from tpyc.facts import FactState

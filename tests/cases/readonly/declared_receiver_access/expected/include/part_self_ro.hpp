@@ -135,7 +135,7 @@ struct Adder {
 
     // def total(self, prefix: Sized, *xs: Point) -> int32:
     template<::tpystd::typing::Sized T_prefix>
-    int32_t total(T_prefix&& prefix, ::tpy::varargs<Point> xs);
+    int32_t total(T_prefix&& prefix, ::tpy::varargs<Point> xs = {});
     static constexpr std::string_view __tpy_class_name__ = "part_self_ro.Adder";
 };
 

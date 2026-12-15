@@ -277,7 +277,7 @@ not completion of the broader M2 work package.
 | `MIRBodyId`, `MIRSlotId`; lowering's local binding map | Keep deterministic body-scoped holder IDs and the one-binding-per-name restriction; no new symbol resolver |
 | `NominalType` qualified identity and structured type arguments (`typesys.py`) | Reuse canonical type identity, never short record names or rendered C++ types |
 | `_decl_one_write` (`pointer_local_plan`) and name-reseat arms in `thir/lower/statements.py` | These already choose reference alias / pointer bind / pointer reseat; attach the semantic operation at these construction sites |
-| `THIRParam` construction in `thir/lower/functions.py` (the param record's `const`, from `_param_is_const_at`) and finalized `FunctionInfo.const_borrow_params` | Project the admitted parameter's borrowed-reference category and access capability; do not parse its emitted signature |
+| `THIRParam` construction in `thir/lower/functions.py` (the param record's `const`, from `_param_is_const_at`) and the declaration record `ParamDecl.const` (`thir/signature.py`) | Project the admitted parameter's borrowed-reference category and access capability; do not parse its emitted signature |
 | Direct field lowering and `_field_cpp` in `thir/lower/expressions.py` | Carry declaring nominal owner, source field name and field type before the source name becomes presentation spelling |
 | `BindKind` / `ctx.func.bind_kinds` in `sema/alias_rebind.py` | Not an input to MIR: the per-function table is reset before lowering; do not resurrect a stale analyzer lookup |
 | `RebindStorage`, `THIRCopy`, `THIRMove`, `THIRFormConvert` | Existing facts for later owning/storage slices, not permission to admit their semantics in M2.1 |
@@ -2335,15 +2335,13 @@ as the corpus grows).
   value, passing, private_owned)` (`call_contract.derived_binding`; the
   class, storage and loan access are its properties); an unpublished
   passing fails closed, and the caller cross-checks
-  `THIRCallableSignature.passings` against them. Both passings come from one helper,
-  `predicates.param_passing`, over the FunctionInfo that holds the body's
-  const verdicts: the definition's `THIRParam.passing` and the signature
-  every call publishes for it (a stub's from its declaration,
-  `param_contract.stub_param_consts`); the validator (`call_contract.summary_problem`,
-  and the caller's check at lowering) enforces that the two agree. A
-  callable whose FunctionInfo carries no const verdict passes not-const on
-  both sides, and an accessor or twin named like an in-place dunder takes
-  the forced-const rule a method does. An owned-leaf
+  `THIRCallableSignature.passings` against them. Both passings are read off
+  the callee's declaration record (`ParamDecl`, `thir/signature.py`): the
+  definition's `THIRParam.passing` and the signature every call publishes
+  for it; the validator (`call_contract.summary_problem`,
+  and the caller's check at lowering) enforces that the two agree. An
+  accessor or twin named like an in-place dunder takes the forced-const
+  rule a method does. An owned-leaf
   argument at CONST_REF / VIEW passing is lent for the call (a borrow of a
   name, a global handle, a static literal or an admitted temporary); at
   VALUE / OWN it is copied. A user callee's owned-leaf result is fresh
@@ -3184,10 +3182,10 @@ validator) and `tpyc/mir/test_return_origins.py` (MIR).
   call's declared write facts when there are several; collapsing a pair
   there would change which diagnostics fire.
 - **Setter passings.** Sema pops accessor FunctionInfos from the method
-  table before const inference, so they carry no `const_borrow_params`;
-  the callee publishes each declared parameter by the one helper the
-  body's own `THIRParam.passing` reads (`predicates.param_passing`):
-  `param_passing(False)` of its expanded type, and the validator checks
+  table before const inference; the callee publishes each declared
+  parameter from the declaration record the body's own `THIRParam.passing`
+  reads (`ParamDecl`, `thir/signature.py`): the passing of its expanded
+  type at its declared const, and the validator checks
   the definition's passings against the body's `THIRParam.passing`. An
   `int32` value passes VALUE, `str` VIEW, `Own[str]` VALUE, a record,
   `readonly[R]` or a container OWN, each expanded to `Own[...]`

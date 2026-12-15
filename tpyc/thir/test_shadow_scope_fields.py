@@ -63,6 +63,7 @@ def _bare_ctx() -> 'ctx._LowerCtx':
         setattr(prescan, a, frozenset())
     lc.prescan = prescan
     lc.params = ()
+    lc.body_params = ()
     lc.narrow = ctx._NarrowScope()
     lc.self_receiver = None
     lc.member_self = False

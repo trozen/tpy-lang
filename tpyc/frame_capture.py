@@ -230,7 +230,7 @@ def param_type_cpp(ptype: 'TpyType', *, const: bool,
                    render: 'Callable[[TpyType], str] | None' = None
                    ) -> 'str | None':
     """The C++ type a parameter declared `ptype` is held at, at its const
-    verdict `const` (`body_param_consts`, or the frame's const capture): a
+    verdict `const` (`ParamDecl.const`, or the frame's const capture): a
     resumable body's frame capture of kind `kind` (`frame_param_cpp`, its
     storage spelled by `render`; None for the kinds the frame printer
     spells itself), else the signature's (`TpyType.param_decl_cpp`). The

@@ -31,7 +31,7 @@ from ..type_def_registry import ParamPassing, is_float32_type
 from ..sema.landings import literal_token_type
 from ..sema.int_narrowing import renders_its_argument
 from ..typesys import (
-    FloatLiteralType, IntLiteralType, NominalType, OptionalType, OwnType,
+    FloatLiteralType, FunctionInfo, IntLiteralType, NominalType, OptionalType, OwnType,
     RecursiveAliasInstanceType, UnionType, Representation, ResolvedBinop, ResolvedUnaryop, STRVIEW,
     TpyType, TupleType, unwrap_qualifiers,
     certified_primitive_comparison, certified_primitive_conversion, certified_primitive_op,
@@ -42,6 +42,7 @@ from ..typesys import (
     union_holds_nested_none,
 )
 from .scalar_leaves import view_compatible
+from .signature import ParamDecl, ResultDecl, receiver_decl
 from .source import BindingRepr, SelectResult, Source, TraitAbi
 from ..cpp_names import escape_cpp_name
 
@@ -1264,15 +1265,17 @@ class THIRFunctionIdentity:
 
 @dataclass(frozen=True)
 class THIRCallableSignature:
-    """`passings` is how each parameter is passed, from the same declared
-    const verdict the definition's `THIRParam.passing` reads;
-    `return_representation` is `typesys.return_representation` of
-    `return_type`. None means unpublished (a hand-built signature), which a
-    consumer must refuse rather than guess."""
+    """`params` is each parameter as its callable declares it (`ParamDecl`,
+    the receiver of a method first) and `param_types` the type the call
+    binds it at; `result` is the declared result (`ResultDecl`), None for
+    a callable with no declaration of its own. `return_representation` is
+    `typesys.return_representation` of `return_type`. None means
+    unpublished (a hand-built signature), which a consumer must refuse
+    rather than guess."""
     param_types: tuple[TpyType, ...]
     return_type: TpyType
     borrowed_result: THIRBorrowedRecord | None = None
-    passings: tuple[ParamPassing, ...] | None = None
+    params: tuple[ParamDecl, ...] | None = None
     return_representation: Representation | None = None
     # The borrowed result has the access of the receiver bound at the call
     # (an `@auto_readonly` callable: its body is certified against a const
@@ -1282,6 +1285,22 @@ class THIRCallableSignature:
     # (`std::optional<T>&`, `::tpy::Union<A, B>&`) where any other callable
     # returns the pointer form by value (`property_getter_returns_storage_ref`).
     storage_reference_result: bool = False
+    result: ResultDecl | None = None
+
+    @property
+    def consts(self) -> tuple[bool, ...] | None:
+        """Each parameter's declared const at the type the call binds it
+        (`ParamDecl.const_at`)."""
+        if self.params is None:
+            return None
+        return tuple(d.const_at(t) for t, d in zip(self.param_types, self.params, strict=True))
+
+    @property
+    def passings(self) -> tuple[ParamPassing, ...] | None:
+        """How each parameter is passed (`ParamDecl.passing_at`)."""
+        if self.params is None:
+            return None
+        return tuple(d.passing_at(t) for t, d in zip(self.param_types, self.params, strict=True))
 
     def hands_over(self, result_type: TpyType) -> bool:
         """Whether a call of this signature yielding `result_type` hands the
@@ -1308,12 +1327,23 @@ class THIRStubContract(Enum):
     TRANSIENT = "transient"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class THIRStubIdentity:
-    """A stub callee's identity: overloads of one stub share the qualified
-    name, so the parameter types keep two of them apart in one body."""
+    """A stub callee's identity: its qualified name, the parameter types it
+    is instantiated at, and the declaration the call selected (the
+    overload's root FunctionInfo), compared by identity -- two overloads
+    instantiated at the same types are two callees, and a module function
+    and a record member of one qualified name never meet."""
     qualified_name: str
     param_types: tuple[TpyType, ...]
+    declaration: FunctionInfo
+
+    def __eq__(self, other: object) -> bool:
+        return (isinstance(other, THIRStubIdentity) and self.declaration is other.declaration
+                and self.qualified_name == other.qualified_name and self.param_types == other.param_types)
+
+    def __hash__(self) -> int:
+        return hash((self.qualified_name, self.param_types, id(self.declaration)))
 
 
 @dataclass(frozen=True)
@@ -1337,8 +1367,7 @@ class THIRStubCallee:
     function, a builtin type's `__init__`, or a method of a native builtin
     type -- read off its FunctionInfo; there is no body to derive anything
     from. `signature.return_type` is the constructed type for an
-    initializer. `readonly` is the const verdict the stub declares per
-    parameter; `contract` None means the stub declares nothing beyond its
+    initializer. `contract` None means the stub declares nothing beyond its
     signature.
 
     A method stub (`receiver`) binds the call's INSTANTIATED receiver as
@@ -1366,12 +1395,17 @@ class THIRStubCallee:
     identity: THIRStubIdentity
     signature: THIRCallableSignature
     contract: THIRStubContract | None
-    readonly: tuple[bool, ...]
     mutates_elements: bool = False
     receiver: bool = False
     bound_arguments: tuple[TpyType, ...] = ()
     constructs_result: bool = False
     result_origins: frozenset[int] = frozenset()
+
+    @property
+    def readonly(self) -> tuple[bool, ...] | None:
+        """The const the stub declares per parameter: its signature's
+        (`THIRCallableSignature.consts`)."""
+        return self.signature.consts
 
 
 @dataclass(frozen=True)
@@ -1477,8 +1511,8 @@ class THIRUnionArgLift(THIRExpr):
 
     `variant_cpp` is the slot's pointer-variant spelling, fixed at lowering:
     const-pointee (`::tpy::Union<const A*, ...>`) for a deep-const slot (a
-    `readonly[...]` annotation or the callee's `const_borrow_params`
-    verdict), the mutable spelling otherwise. Beyond that split the member
+    `readonly[...]` annotation or the callee's declared const,
+    `ParamDecl.const`), the mutable spelling otherwise. Beyond that split the member
     render is const-blind (it spells the callee's variant
     whatever the source's const-ness -- a const source into a MUTABLE slot is
     a miscompile, see BUGS.md). BORROW
@@ -5235,9 +5269,9 @@ class THIRParam:
     optional_layout: THIROptionalLayout | None = None
     union_layout: THIRUnionLayout | None = None
     tuple_layout: THIRTupleLayout | None = None
-    # How the signature passes it (`TpyType.param_passing` at the param's
-    # const verdict); None when unpublished (a hand-built body).
-    passing: ParamPassing | None = None
+    # The parameter as its callable declares it; None when unpublished (a
+    # hand-built body).
+    decl: ParamDecl | None = None
     # The source expression a compiler-made parameter stands for (a
     # generator expression's source, built where the expression is
     # written), which a diagnostic spells it by; None for a declared one.
@@ -5250,6 +5284,11 @@ class THIRParam:
     # owned copy takes the parameter's own name (`__param_<n>`); None where
     # the parameter keeps its name.
     incoming_cpp: str | None = None
+
+    @property
+    def passing(self) -> ParamPassing | None:
+        """How the signature passes it: as declared."""
+        return None if self.decl is None else self.decl.passing
 
 
 def incoming_names(params: 'Iterable[THIRParam]') -> dict[str, str]:
@@ -5317,7 +5356,7 @@ def receiver_param(receiver: THIRBorrowedRecord) -> THIRParam:
     """A method's receiver as the parameter 0 its callee signature binds,
     passed at the receiver's access."""
     return THIRParam("self", receiver.type, borrowed_record=receiver,
-                     passing=receiver.type.param_passing(receiver.readonly))
+                     decl=receiver_decl(receiver.type, receiver.readonly))
 
 
 def effective_params(root: 'THIRFunction | THIRConstructor | THIRResumableLeaves | THIRResumableFrame'
@@ -5382,6 +5421,9 @@ class THIRConstructor:
     storage_facts: THIRStorageFacts | None = None
     # As `THIRFunction.opt_trait_slots`, the `__init__` body's.
     opt_trait_slots: 'frozenset[OptTraitKey] | None' = None
+    # The construction result the `__init__` declares (`result_decl`), a
+    # generic record's included; None on a hand-built constructor.
+    result: ResultDecl | None = None
 
 
 @dataclass(frozen=True)
@@ -5519,7 +5561,7 @@ def body_header(root: 'THIRFunction | THIRConstructor | THIRResumableLeaves | TH
         return THIRBodyHeader(root.name, root.params, root.receiver, root.signature)
     if isinstance(root, THIRConstructor):
         return THIRBodyHeader(f"{root.record_name}.__init__", root.params, None,
-                              constructor_signature(root) if root.record_layout is not None else None)
+                              constructor_signature(root) if root.result is not None else None)
     if isinstance(root, THIRResumableLeaves):
         return replace(body_header(root.frame), params=root.params,
                        signature=root.signature)
@@ -5529,13 +5571,15 @@ def body_header(root: 'THIRFunction | THIRConstructor | THIRResumableLeaves | TH
 def constructor_signature(ctor: THIRConstructor) -> THIRCallableSignature:
     """The callable a constructor is: a function of its parameters handing
     the caller its record by value (`Own[R]`), built where the caller
-    receives it."""
-    result = OwnType(ctor.record_layout.type)
-    passings = tuple(p.passing for p in ctor.params)
+    receives it: the result its lowering published (`THIRConstructor.result`)."""
+    result = ctor.result
+    assert result is not None, f"Internal error: constructor of '{ctor.record_name}' publishes no result"
+    decls = tuple(p.decl for p in ctor.params)
     return THIRCallableSignature(
-        tuple(unwrap_ref_type(p.type) for p in ctor.params), result,
-        passings=passings if all(p is not None for p in passings) else None,
-        return_representation=return_representation(result))
+        tuple(unwrap_ref_type(p.type) for p in ctor.params), result.type,
+        params=decls if all(d is not None for d in decls) else None,
+        return_representation=return_representation(result.type),
+        result=result)
 
 
 def hoists_declaration(node: THIRNode) -> bool:

@@ -1,6 +1,7 @@
 """A summary's return origin is a path into a parameter, resolved by the caller like a write place."""
 
 from dataclasses import dataclass, replace
+from tpyc.thir.testutil import passed_decls
 
 import pytest
 
@@ -409,7 +410,7 @@ def _record_summary(param: NominalType, readonly: bool, *, ret=None, borrowed=No
     """A hand-built free function over one borrowed record parameter."""
     ret = ret if ret is not None else VoidType()
     passing = param.param_passing(readonly)
-    signature = th.THIRCallableSignature((param,), ret, borrowed, (passing,), return_representation(ret))
+    signature = th.THIRCallableSignature((param,), ret, borrowed, passed_decls((param,), (passing,)), return_representation(ret))
     callee = th.THIRResolvedCallee(th.THIRFunctionIdentity("main", "nested"), signature)
     binding = bound(param, passing, ref=th.THIRBorrowedRecord(param, readonly))
     return MIRCallSummary(callee, (binding,), frozenset({0}), frozenset(MIRParameterWrite(0, p) for p in writes),
@@ -831,7 +832,7 @@ def test_a_whole_container_rooted_in_an_elements_region_is_refused() -> None:
     layout = (leaf_shape(INT32),)
     xs = MIRSlot(MIRSlotId(body, 0), borrowed_shape(INTS, members=layout), MIRSlotKind.PARAMETER, "xs")
     ys = MIRSlot(MIRSlotId(body, 1), borrowed_shape(INTS, members=layout), MIRSlotKind.LOCAL, "ys")
-    signature = th.THIRCallableSignature((INTS,), INTS, None, (ParamPassing.MUT_REF,), return_representation(INTS))
+    signature = th.THIRCallableSignature((INTS,), INTS, None, passed_decls((INTS,), (ParamPassing.MUT_REF,)), return_representation(INTS))
     callee = th.THIRResolvedCallee(th.THIRFunctionIdentity("main", "ident"), signature)
     summary = MIRCallSummary(callee, (bound(INTS, ParamPassing.MUT_REF),), frozenset({0}),
                              frozenset(), frozenset(), frozenset({MIRReturnOrigin(0)}), frozenset(), True)
@@ -851,7 +852,7 @@ def test_a_span_argument_is_projected_once() -> None:
     layout = (leaf_shape(INT32),)
     t = MIRSlot(MIRSlotId(body, 0), borrowed_shape(span, members=layout), MIRSlotKind.LOCAL, "t")
     u = MIRSlot(MIRSlotId(body, 1), borrowed_shape(span, members=layout), MIRSlotKind.LOCAL, "u")
-    signature = th.THIRCallableSignature((span,), span, None, (ParamPassing.VALUE,), return_representation(span))
+    signature = th.THIRCallableSignature((span,), span, None, passed_decls((span,), (ParamPassing.VALUE,)), return_representation(span))
     callee = th.THIRResolvedCallee(th.THIRFunctionIdentity("main", "ident"), signature)
     xs_elements = MIRReferent(MIRPlace(MIRSlotId(MIRBodyId("main", "caller"), 0), (MIRContainerElements(),)), True)
     state = {MIRPlace(t.id): frozenset({xs_elements})}

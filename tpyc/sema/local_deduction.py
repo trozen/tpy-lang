@@ -15,7 +15,7 @@ from ..coercions import CoercionContext
 from ..parse import TpyExpr, TpyStmt, TpyName, TpyCall, TpyMethodCall, TpyCoerce, TpyFunction, TpyListRepeat, TpyAugAssign, SourceLocation
 from ..parse.nodes import (name_path, TpyStrLiteral, TpySubscript, TpyArrayLiteral,
                            TpyVarDecl, TpyNoneLiteral, TpyTupleLiteral, TpySlice)
-from ..typesys import (
+from ..typesys import (bind_view,
     PendingGenericInstanceInfo, RecordInfo, pending_view_of,
     contains_pending_num, nests_pending_view,
 
@@ -2507,11 +2507,21 @@ class LocalTypeDeduction:
         for node, attr in self.ctx.func.pending_elem_type_fields:
             current = getattr(node, attr)
             if isinstance(current, tuple):
-                # A call's inferred type arguments (`note_pending_type_args`).
-                setattr(node, attr, tuple(
-                    self._deep_resolve_pending(
+                # A call's inferred type arguments (`note_pending_type_args`),
+                # and the binding of the view it resolved to with them.
+                def settle(t: TpyType) -> TpyType:
+                    return self._deep_resolve_pending(
                         t, settle_views=nests_pending_view(t))
-                    if isinstance(t, TpyType) else t for t in current))
+                setattr(node, attr, tuple(
+                    settle(t) if isinstance(t, TpyType) else t
+                    for t in current))
+                fi = getattr(node, "resolved_function_info", None)
+                if fi is not None and fi.call_binding is not None:
+                    # A fresh view: the call's may have escaped already.
+                    b = fi.call_binding.settled(settle)
+                    node.resolved_function_info = bind_view(
+                        dc_replace(fi, canonical_fi=fi.root), fi.root,
+                        b.owner, b.class_args, b.fn_args, b.refined)
                 continue
             if isinstance(current, list):
                 # One type per target (an unpack's).

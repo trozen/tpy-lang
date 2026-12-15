@@ -21,7 +21,7 @@ from ..typesys import binds_runtime_symbol, body_function_info, callable_part
 from ..typesys import param_takes_ownership, call_spelling, CallSpellingKind
 from ..typesys import contains_reference_type, loan_class, Loan, classify_result_representation, ResultPosition, ResultRepresentation, bound_as_spelled, is_void_like_type
 from ..typesys import answers_as_call, element_access_getitem, store_slot_type, store_takes_elements
-from ..typesys import protocol_param_infos
+from ..typesys import protocol_param_infos, requirement_whole_readonly
 from ..typesys import CallableResultForm, bare_open_carries, param_holds_callee_copy, result_lends
 from ..typesys import (ParamPassing, frame_module_qual,
     same_class,
@@ -79,7 +79,7 @@ from ..type_def_registry import (
     is_basic_slice_type, is_slice_type,
     int_traits_of,
     is_enum_type, is_int_enum_type, enum_info_of, is_value_text_enum_type,
-    find_factory_by_simple_name, protocol_info_of,
+    find_factory_by_simple_name, protocol_getitem, protocol_info_of,
     type_def_of, is_borrowing_view_type,
 )
 from ..namespace import BindingKind, Blocked, NameBinding
@@ -441,13 +441,6 @@ def _readonly_result(ret: TpyType) -> TpyType:
     caller's `Ref` -- a `__getitem__` declared to return a reference carries
     its own `Ref`, which would otherwise end up INSIDE the readonly."""
     return make_readonly(unwrap_ref_type(ret))
-
-
-def _protocol_getitem_is_readonly(protocol: NominalType) -> bool:
-    info = protocol_info_of(protocol)
-    if info is None:
-        return True
-    return all(m.is_readonly for m in info.methods if m.name == "__getitem__")
 
 
 def _expr_has_error_return_call(expr: TpyExpr) -> bool:
@@ -7773,10 +7766,11 @@ class ExpressionAnalyzer:
                         f"argument '{index[0]}'", [index[1]], SLICE), expr)
                 raise self.ctx.error(
                     f"Slicing is not supported for {inner_obj_type}", expr)
-            self._protocol_subscript_key(expr, actual)
+            # One verdict for the key's coercion and the receiver's credit.
+            whole_readonly = requirement_whole_readonly(*protocol_getitem(actual))
+            self._protocol_subscript_key(expr, actual, whole_readonly)
             # A protocol method has no FunctionInfo: the credit is eager.
-            if (not expr.is_write_target
-                    and not _protocol_getitem_is_readonly(actual)):
+            if not expr.is_write_target and not whole_readonly:
                 credit_implicit_receiver_call(
                     self.ctx, expr.obj, actual, None, "__getitem__", expr)
             if readonly:
@@ -7918,10 +7912,11 @@ class ExpressionAnalyzer:
         return ret if expr.slice_key else make_ref(ret)
 
     def _protocol_subscript_key(self, expr: TpySubscript,
-                                protocol: NominalType) -> None:
+                                protocol: NominalType, readonly: bool) -> None:
         """The key of a subscript on a protocol receiver, received at its
-        `__getitem__`'s index parameter as a call's argument is; the bounds
-        proof is taken off the key as written."""
+        `__getitem__`'s index parameter as a call's argument is, the
+        requirement whole-readonly per `readonly`; the bounds proof is taken
+        off the key as written."""
         with self.pend.sink(expr.index):
             key_type = self.analyze_call_arg(expr.index)
         found = self._protocol_getitem_index(protocol)
@@ -7933,8 +7928,7 @@ class ExpressionAnalyzer:
             name="__getitem__",
             params=protocol_param_infos([(name, index)], None),
             return_type=None, is_method=True,
-            declared_readonly=self.methods._is_protocol_method_readonly(
-                protocol, "__getitem__"),
+            declared_readonly=readonly,
             originating_module=info.module or None)
         if is_any_int_type(index):
             self._check_subscript_bounds_safe(expr)
@@ -7950,12 +7944,10 @@ class ExpressionAnalyzer:
         """The name and type (at `protocol`'s type args) of the key
         parameter of `protocol`'s one-key `__getitem__`; None when it
         declares none."""
-        info = protocol_info_of(protocol)
-        sig = (next((m for m in info.methods if m.name == "__getitem__"
-                     and len(m.params) == 1), None)
-               if info is not None else None)
-        if sig is None:
+        found = protocol_getitem(protocol)
+        if found is None or len(found[0].params) != 1:
             return None
+        sig, info = found
         name, index = sig.params[0][0], sig.params[0][1]
         if info.type_params and protocol.type_args:
             index = self.type_ops.substitute_types(
@@ -8233,14 +8225,17 @@ class ExpressionAnalyzer:
         return self.ctx.error(f"Type '{shown}' {what}", loc)
 
     def _bound_variant(self, method: FunctionInfo,
-                       subst: dict[str, TpyType]) -> FunctionInfo:
+                       subst: dict[str, TpyType | int]) -> FunctionInfo:
         """The subscript variant `method` as its subscript calls it:
-        substituted at the receiver (`subst`), its template placeholders
-        resolved, and carrying its unchecked twin bound the same way."""
+        substituted at the receiver (`subst`, int-kind args included), its
+        template placeholders resolved by the type args, and carrying its
+        unchecked twin bound the same way."""
+        types = {k: v for k, v in subst.items() if isinstance(v, TpyType)}
+
         def bound(f: FunctionInfo) -> FunctionInfo:
             if subst:
                 f = self.type_ops.substitute_method_type_params(f, subst)
-            return self.calls.resolve_template_placeholders(f, subst)
+            return self.calls.resolve_template_placeholders(f, types)
         fi = bound(method)
         if method.unchecked_twin is None:
             return fi

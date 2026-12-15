@@ -15,9 +15,9 @@ from typing import Callable, Sequence, TypeVar
 
 from .typesys import (
     TpyType, NominalType, OwnType, NONE,
-    is_protocol_type, is_dyn_protocol, is_fn_type,
+    is_protocol_type, is_dyn_protocol, is_fn_type, OptionalType,
     ParamInfo, unwrap_readonly, unwrap_ref_type, protocol_param_alternatives,
-    without_readonly,
+    without_readonly, peel_param_wrappers,
 )
 from .parse import TpyFunction, TpyRecord
 from .parse.nodes import DEL_HOOK, INIT_METHOD, MOVE_HOOK
@@ -62,6 +62,20 @@ def is_static_protocol_param(typ: TpyType) -> bool:
     with the codegen resolution): a bare protocol, `P | None` or a
     protocol union; never @dynamic, never a concrete frame struct."""
     return protocol_param_alternatives(typ, resolve_protocol_type) is not None
+
+
+def dynamic_protocol_param(typ: TpyType) -> NominalType | None:
+    """The `@dynamic` protocol a parameter adapts its argument to: bare,
+    readonly, `Send` / `Sync` or nullable (`P | None`, taken by pointer);
+    None for any other parameter."""
+    unwrapped = peel_param_wrappers(typ)
+    if isinstance(unwrapped, OptionalType):
+        unwrapped = peel_param_wrappers(unwrapped.inner)
+    resolved = resolve_protocol_type(unwrapped)
+    if not is_protocol_type(resolved):
+        return None
+    info = protocol_info_of(resolved)
+    return resolved if info is not None and info.is_dynamic else None  # type: ignore[return-value]
 
 
 def static_protocol_params(

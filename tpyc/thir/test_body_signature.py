@@ -3,6 +3,7 @@ the callee-signature constructor before the body lowers, the very object
 its `resolved_callee` publishes when it has one."""
 
 from dataclasses import replace
+from .testutil import forged_passing, forged_passings
 
 import pytest
 
@@ -165,12 +166,13 @@ def test_validator_holds_a_lowered_body_to_its_signature(ctx) -> None:
     signature = eq.signature
     for damaged, why in (
             (replace(eq, signature=None), "without a valid signature"),
-            (replace(eq, signature=replace(signature, param_types=signature.param_types[:1],
-                                           passings=signature.passings[:1])), "signature disagrees"),
+            (replace(eq, signature=forged_passings(signature, signature.passings[:1], param_types=signature.param_types[:1])), "signature disagrees"),
+            # The declared result moves with it: the definition still returns its own type.
             (replace(eq, signature=replace(signature, return_type=INT32,
-                                           return_representation=Representation.STORAGE)),
+                                           return_representation=Representation.STORAGE,
+                                           result=signature.result and signature.result._replace(type=INT32))),
              "signature disagrees"),
-            (replace(eq, signature=replace(signature, passings=(ParamPassing.MUT_REF,) * 2)),
+            (replace(eq, signature=forged_passings(signature, (ParamPassing.MUT_REF,) * 2)),
              "signature disagrees"),
             (replace(eq, signature=replace(signature, storage_reference_result=True)),
              "without a valid signature"),

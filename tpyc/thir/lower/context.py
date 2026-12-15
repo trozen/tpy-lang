@@ -22,7 +22,8 @@ from ...sema.landings import Boundary, lookup as lookup_landing
 from ...value_category import ElemPath
 from ...prescan import scan_reassigned_vars
 from ...typesys import (contains_type_param, generic_opt_trait_type, trait_form_local, pointer_repr_optional, union_borrow_form,
-                        yield_uses_borrow_slot, yield_result_representation, frame_result_cpp, result_decl)
+                        yield_uses_borrow_slot, yield_result_representation, frame_result_cpp)
+from ..signature import result_decl
 from ...type_def_registry import ParamPassing, has_view_param_form
 from ...typesys import (
     AnyType,
@@ -86,7 +87,7 @@ from .predicates import (
 )
 
 if TYPE_CHECKING:
-    from ..nodes import HoistDecl, THIRExpr
+    from ..nodes import HoistDecl, THIRExpr, THIRParam
     from .expressions import RootPlacement
 
 
@@ -1497,7 +1498,7 @@ def yield_slot(lc: '_LowerCtx') -> 'Slot | None':
         return None
     # A storage element slot is `std::optional<storage_t<T>>` at every `T`.
     return replace(slot, decl_cpp=frame_result_cpp(
-        result_decl(lc.func, lc.analyzer, member=False), lc.render_type),
+        result_decl(lc.func, member=False).type, lc.render_type, generator=True),
                    none_in_place=rep is ResultRepresentation.STORAGE)
 
 
@@ -1516,7 +1517,7 @@ def async_payload_slot(lc: '_LowerCtx') -> 'Slot | None':
                         rt, position=ResultPosition.ASYNC_PAYLOAD),
                     implicit_move=False)
     return (replace(slot, decl_cpp=frame_result_cpp(
-        result_decl(lc.func, lc.analyzer, member=False), lc.render_type))
+        result_decl(lc.func, member=False).type, lc.render_type, generator=False))
             if slot is not None else None)
 
 
@@ -2035,7 +2036,7 @@ _SHADOWED_NARROW_FACTS = ("narrowed", "subject_union", "union_layouts",
 # nested def or lambda that rebinds the name.
 #
 # Shadowed by `shadow_scope` itself rather than through a table.
-_SHADOWED_LC_BY_HAND = ("params", "narrow", "self_receiver", "member_self",
+_SHADOWED_LC_BY_HAND = ("params", "body_params", "narrow", "self_receiver", "member_self",
                         "stmt_entry")
 _LC_NOT_NAME_KEYED = (
     # Whether the expression being lowered is a compound head whose state
@@ -2172,7 +2173,7 @@ class _LowerCtx:
     __slots__ = ("analyzer", "func", "frame", "prescan", "render_type",
                  "render_resolve", "tparam_bounds",
                  "forwarded_map",
-                 "params", "in_nested_def", "capture_sites",
+                 "params", "body_params", "in_nested_def", "capture_sites",
                  "self_receiver", "self_cpp", "self_is_pointer",
                  "record_name",
                  "resumable_leaf_mode", "placement", "slot_hoist_ok",
@@ -2244,6 +2245,9 @@ class _LowerCtx:
         self.global_binding_scope = not (func.is_async or func.is_generator)
         # The SIGNATURE params this body is lowered against.
         self.params = tuple(func.params)
+        # Those params as the body publishes them (`body_params`), each with
+        # its declaration; set before the body's statements lower.
+        self.body_params: 'tuple[THIRParam, ...]' = ()
         self.prescan = _Prescan(func, analyzer)
         # Module-init walk: names live at NAMESPACE scope (pre-declared by the
         # generator, so every write is an assignment), slot temps are `static
@@ -2777,6 +2781,7 @@ class _LowerCtx:
         saved_lc = [getattr(self, a) for a in _SHADOWED_LC_STATE]
         saved_prescan = [getattr(prescan, a) for a in _SHADOWED_PRESCAN_FACTS]
         saved_params = self.params
+        saved_body_params = self.body_params
         saved_narrow = self.narrow
         saved_receiver = self.self_receiver
         saved_member_self = self.member_self
@@ -2788,6 +2793,7 @@ class _LowerCtx:
         for a, v in zip(_SHADOWED_PRESCAN_FACTS, saved_prescan):
             setattr(prescan, a, _without_names(v, names, shared=True))
         self.params = tuple(p for p in saved_params if p[0] not in names)
+        self.body_params = tuple(p for p in saved_body_params if p.name not in names)
         narrow = saved_narrow.snapshot()
         for f in _SHADOWED_NARROW_FACTS:
             setattr(narrow, f, _without_names(getattr(narrow, f), names,
@@ -2811,6 +2817,7 @@ class _LowerCtx:
             for a, v in zip(_SHADOWED_PRESCAN_FACTS, saved_prescan):
                 setattr(prescan, a, v)
             self.params = saved_params
+            self.body_params = saved_body_params
             self.narrow = saved_narrow
             self.self_receiver = saved_receiver
             self.member_self = saved_member_self

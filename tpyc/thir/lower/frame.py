@@ -21,9 +21,10 @@ from typing import TYPE_CHECKING
 
 from ...identity_map import IdentityMap, IdentitySet
 from ...sema.dead_arms import replace_child
-from .callables import body_passings
+from .callables import body_param_decls
+from ..signature import body_info
 from .frame_seat import escaping_names
-from .predicates import _is_range_call, _owning_fi
+from .predicates import _is_range_call
 from ...prescan import loop_bindings_of
 from ...parse.nodes import (
     RebindStorage, TpyFunction, TpyAwait, TpyStmt, TpyVarDecl,
@@ -39,7 +40,6 @@ from ...typesys import (
     IntLiteralType, NominalType, TpyType, OptionalType, OwnType,
     ReadonlyType, TupleType, TypeParamRef, VoidType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync,
     varargs_as_const, is_readonly_ptr, is_dyn_protocol,
-    body_function_info, body_method_info,
     pointer_repr_optional, is_protocol_type,
     coro_struct_owner,
 )
@@ -104,6 +104,7 @@ from .frame_cfg import (CFGBuilder, _CFGNotYetSupported, _top_level_await_in,
 
 if TYPE_CHECKING:
     from ...typesys import FunctionInfo
+    from ..signature import ParamDecl
 
 
 @dataclass
@@ -114,7 +115,7 @@ class FrameBuildEnv:
     const name sets); the frame is decided before any body scope exists, so
     it carries its own: the parameter types, the parameter const verdicts
     (`const_ref_params` / `deep_const_borrow_params`, the frame-capture
-    reading of `FunctionInfo.const_borrow_params`) and the frame's const
+    reading of each parameter's `ParamDecl.const`) and the frame's const
     bindings, which the alias and loop prescans grow as they classify (a
     nested loop over a const loop var reads what the outer one decided).
     The rules themselves are the shared ones in `value_category`; only the
@@ -528,38 +529,27 @@ def loop_field_drops(fname: str, owner: FrameLoopOwner,
     return True
 
 
-def frame_deep_const_verdict(
-        analyzer, func: TpyFunction,
-        record_name: 'str | None') -> 'frozenset[int] | None':
-    """The per-param deep-const verdict off the RAW fi of `func`'s body."""
-    fi = frame_function_info(analyzer, func, record_name)
-    return fi.const_borrow_params if fi is not None else None
-
-
-def frame_function_info(analyzer, func: TpyFunction,
-                        record_name: 'str | None') -> 'FunctionInfo | None':
-    """The registry FunctionInfo of the generator / coroutine `func`, or
-    None for a nested def (it lives in its enclosing body's namespace)."""
-    if record_name:
-        return body_method_info(analyzer.registry.get_record(record_name), func)
-    return body_function_info(analyzer.registry, func)
+def frame_deep_const_verdict(decls: 'tuple[ParamDecl, ...]') -> 'frozenset[int]':
+    """The parameters of a frame's body declared const (`decls`, its
+    `body_param_decls`), the const its factory prints."""
+    return frozenset(i for i, d in enumerate(decls) if d.const)
 
 
 def frame_name_of(analyzer, func: TpyFunction, record_name: 'str | None') -> str:
     """The name the frame struct of generator / coroutine `func` is spelled
     from (`FunctionInfo.frame_cpp_name`), the same one a call site that
     embeds the frame reads off the callee it resolved."""
-    fi = frame_function_info(analyzer, func, record_name)
+    fi = body_info(analyzer.registry, func, record_name)
     return fi.frame_cpp_name if fi is not None else func.name
 
 
 def frame_capture_const_names(
-        analyzer, is_static_protocol_param: 'Callable[[TpyType], bool]',
+        decls: 'tuple[ParamDecl, ...]', is_static_protocol_param: 'Callable[[TpyType], bool]',
         func: TpyFunction, record_name: 'str | None') -> 'tuple[set[str], set[str], set[str]]':
     """The frame's per-capture const verdict by NAME (`capture_const_names`),
-    off the raw FunctionInfo of `func`'s body."""
+    off the declarations of `func`'s parameters (`decls`)."""
     return capture_const_names(
-        func, frame_deep_const_verdict(analyzer, func, record_name),
+        func, frame_deep_const_verdict(decls),
         is_static_protocol_param, member=record_name is not None)
 
 
@@ -617,6 +607,10 @@ class FrameBuilder:
         self.state = FrameBuildState()
         self.env: 'FrameBuildEnv | None' = None
         self.frame_locals: 'tuple[THIRFrameLocal, ...]' = ()
+        # The body's parameters as declared, read once: the capture const
+        # verdicts seed from them and the frame publishes them.
+        self.decls = body_param_decls(func, body_info(self.analyzer.registry, func, record_name),
+                                      self.analyzer.registry)
 
     def get_expr_type(self, expr: TpyExpr) -> 'TpyType | None':
         """The sema type of `expr`, readonly stripped (C++ carries const in
@@ -654,7 +648,7 @@ class FrameBuilder:
         # mutable spelling (a pointer-repr Optional, an owned value) is
         # not, or alias locals would type against a field that isn't const.
         crp, dcbp, pack = frame_capture_const_names(
-            self.analyzer, self.deps.is_static_protocol_param, func,
+            self.decls, self.deps.is_static_protocol_param, func,
             record_name)
         mark_frame_const(state, *crp, *dcbp, *pack)
         self.env = FrameBuildEnv(
@@ -748,7 +742,7 @@ class FrameBuilder:
     def _owns_receiver(self, func: TpyFunction) -> bool:
         if self.record_name is None:
             return False
-        fi = frame_function_info(self.analyzer, func, self.record_name)
+        fi = body_info(self.analyzer.registry, func, self.record_name)
         assert fi is not None, func.name
         return fi.frame_receiver_type is not None
 
@@ -756,8 +750,7 @@ class FrameBuilder:
         func, state = self.func, self.state
         # Published before any signature prints: the factory's signature,
         # like the body's definition and its callers, reads each passing.
-        passings = body_passings(
-            func, _owning_fi(func, self.analyzer, self.record_name))
+        decls = self.decls
         # A pack emitted const is captured as its `varargs<const T>`.
         # A rebound parameter's owned field keeps its own name: the frame
         # renames no incoming storage.
@@ -767,13 +760,12 @@ class FrameBuilder:
                                  type=(varargs_as_const(unwrap_ref_type(ptype))
                                        if vararg_pack_is_const(pname, func)
                                        else ptype),
-                                 passing=passing,
+                                 decl=decl,
                                  source_span=func.genexpr_source_spans.get(pname),
                                  rebound_owned=param_rebound_owned(
                                      pname, ptype, rebound))
-                       for (pname, ptype), passing in zip(func.params, passings))
-        captures = tuple(capture_kind(func, pname, ptype, self.deps.is_static_protocol_param)
-                         for pname, ptype in func.params)
+                       for (pname, ptype), decl in zip(func.params, decls, strict=True))
+        captures = tuple(d.capture for d in decls)
         const_params = frame_const_params(
             func, tuple(p.passing for p in params), captures,
             self.env.deep_const_borrow_params)
@@ -794,7 +786,6 @@ class FrameBuilder:
             record_name=self.record_name,
             shape=self.shape,
             params=params,
-            captures=captures,
             const_params=const_params,
             receiver=self._receiver(func),
             owns_receiver=self._owns_receiver(func),
@@ -840,8 +831,8 @@ class FrameBuilder:
                 _stmts_have_any_return([s.source for s in body])
                 for _, body in cfg.finally_helpers),
             opt_trait_slots=(fi.opt_trait_slots if (
-                fi := frame_function_info(self.analyzer, func,
-                                          self.record_name)) is not None
+                fi := body_info(self.analyzer.registry, func,
+                                self.record_name)) is not None
                 else None),
         )
 

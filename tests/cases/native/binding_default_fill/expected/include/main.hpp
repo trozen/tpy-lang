@@ -11,6 +11,7 @@
 #include "tpystd/asyncio/_executor/_executor.hpp"
 #include "nbind.hpp"
 #include "part_aggregate.hpp"
+#include "part_pack_default.hpp"
 
 namespace tpyapp::main {
 

@@ -926,7 +926,7 @@ class RecordGenerator:
         last = max([start - 1] + [i for i, (pname, _t) in
                                   enumerate(init.params)
                                   if pname in protocol_params])
-        consts = self.functions.param_consts(init)
+        decls = self.functions.declared_params(init, record.name)
         args: list[DelegatedArg] = []
         for i in range(last + 1):
             pname, ptype = init.params[i]
@@ -938,12 +938,12 @@ class RecordGenerator:
                                              init.kwarg_name):
                 args.append(DelegatedArg(
                     i, ptype, None, mut_ref_pack=(
-                        pname == init.kwarg_name and i not in consts
+                        pname == init.kwarg_name and not decls[i].const
                         and ptype.param_passing() is ParamPassing.MUT_REF)))
                 continue
             assert default is not None
             args.append(DelegatedArg(i, ptype, default,
-                                     const=i in consts))
+                                     const=decls[i].const))
         return args
 
     def _delegating_ctor_args(self, record: TpyRecord) -> list[str]:
@@ -977,17 +977,16 @@ class RecordGenerator:
         proto_params = self.functions.protocols.get_all_protocol_params(init.params)
         has_dynamic = self.functions._has_dynamic_protocol_params(init.params)
         # Ctor params are const as declared, as any method's are.
-        init_pc = self.functions.param_consts(init)
+        init_pc = self.functions.declared_params(init, record.name)
         incoming = self.functions.published_incoming(init)
         if proto_params or has_dynamic:
             cpp_params = self.functions.gen_params_with_protocols(
                 init.params,
                 init.type_params,
-                param_consts=init_pc,
+                decls=init_pc,
                 defaults=init_defaults,
                 emit_defaults=emit_defaults,
                 is_member=True, func=init,
-                passings=self.functions.published_passings(init),
                 incoming=incoming,
             )
             template_header = ""
@@ -1002,7 +1001,7 @@ class RecordGenerator:
         cpp_params = self.functions.gen_params(
             init.params,
             init.type_params,
-            param_consts=init_pc,
+            decls=init_pc,
             defaults=init_defaults,
             emit_defaults=emit_defaults,
             class_type_params=set(record.type_params) if record.type_params else None,

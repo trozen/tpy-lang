@@ -2,6 +2,7 @@
 out, and the callers that take it as a record value."""
 
 from dataclasses import dataclass, replace
+from ..thir.testutil import forged_passing, forged_passings
 
 import pytest
 
@@ -647,7 +648,7 @@ def test_a_kept_slot_lent_directly_needs_a_lending_passing(active, passing: Para
                 and stmt.value.summary.callee.identity.name == "read"):
             return stmt
         call = stmt.value
-        binding = replace(call.summary.parameters[0], passing=passing)
+        binding = forged_passing(call.summary.parameters[0], passing)
         summary = replace(call.summary, parameters=(binding,))
         return replace(stmt, value=replace(call, arguments=(storage.id,), summary=summary))
 

@@ -9,7 +9,6 @@ from dataclasses import replace as dc_replace
 from typing import TYPE_CHECKING, Callable, Iterable, Iterator, NamedTuple
 
 from ..typesys import (
-    call_result_form,
     TpyType, IntLiteralType, FloatLiteralType, LiteralType,
     ResolvedBinop, ResolvedUnaryop, FunctionInfo, ParamInfo, RecordInfo,
     FLOAT, PendingContainerType, OwnType, unwrap_ref_type,
@@ -172,7 +171,7 @@ class RankedDunder(NamedTuple):
     to apply to it, and whether its call passes the receiver const so C++
     runs it (`pins_const_receiver`)."""
     method: FunctionInfo
-    subst: dict[str, TpyType]
+    subst: dict[str, TpyType | int]
     const_receiver: bool = False
 
 
@@ -438,9 +437,9 @@ class OperatorResolver:
         """The ranked winner with its substitution: the receiver's type
         params, and a type param of the method's own as the ranking bound
         it from the arguments (`ranked`, `OverloadPick.subst`; a
-        class-shadowed name stays the class's). None when the ranking bound
-        not every one of them."""
-        bind = _type_entries(type_subst)
+        class-shadowed name stays the class's), int-kind ones included.
+        None when the ranking bound not every one of them."""
+        bind = dict(type_subst)
         own_params = [tp for tp in method.type_params if tp not in type_subst]
         if not own_params:
             return RankedDunder(method, bind)
@@ -474,17 +473,12 @@ class OperatorResolver:
     def _make_resolved(self, found: RankedDunder,
                        step: DunderStep) -> ResolvedBinop:
         """Create ResolvedBinop with type params substituted in method signature."""
-        method, type_subst = found.method, found.subst
+        method, full_subst = found.method, found.subst
+        type_subst = _type_entries(full_subst)
         receiver_type = step.effective
-        if type_subst:
-            new_params = [
-                dc_replace(p, type=substitute_type_params_simple(p.type, type_subst))
-                for p in method.params
-            ]
-            new_return = call_result_form(substitute_type_params_simple(
-                method.return_type, type_subst))
-            method = dc_replace(method, params=new_params, return_type=new_return,
-                                canonical_fi=method.root)
+        if full_subst:
+            method = self.type_ops.substitute_method_type_params(
+                method, full_subst)
         # Unwrap Ref from return type -- Ref is a codegen-level concern,
         # sema expression types should not carry it.
         ret = unwrap_ref_type(method.return_type)
@@ -520,14 +514,9 @@ class OperatorResolver:
 
     def received_params(self, result: ResolvedBinop) -> list[ParamInfo]:
         """The resolved dunder's operand parameter as its explicit call
-        receives the operand: substituted at the receiver's type args,
-        int-kind ones included (`N` of an `ArrayList[T, N]` receiver)."""
-        method = result.method
-        full = (self.type_ops.build_type_substitution(result.receiver_type)
-                if result.receiver_type is not None else {})
-        if any(not isinstance(v, TpyType) for v in full.values()):
-            method = self.type_ops.substitute_method_type_params(method, full)
-        return method.params[:1]
+        receives the operand: the view's, bound at the receiver's type args
+        (int-kind ones included, `N` of an `ArrayList[T, N]` receiver)."""
+        return result.method.params[:1]
 
     def dunder_overloads(self, record: RecordInfo | None,
                          name: str) -> list[FunctionInfo]:

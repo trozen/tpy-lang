@@ -47,7 +47,7 @@ body of the module.
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextvars import ContextVar
 from dataclasses import fields as dc_fields
 
@@ -63,9 +63,9 @@ from ..sema.landings import landing_exempt, union_members
 from ..sema.own_copy import OptTraitKey
 from ..typesys import generic_opt_trait_type, pointer_repr_optional, property_getter_returns_storage_ref
 from ..typesys import (
-    AliasRef, NoneType, AnyType, NominalType, OptionalType, OwnType, PtrType, ReadonlyType,
+    AliasRef, FunctionInfo, NoneType, AnyType, NominalType, OptionalType, OwnType, PtrType, ReadonlyType,
     Representation, method_definer_in_mro, same_class,
-    TupleType, receiver_neutral_return,
+    TupleType, receiver_neutral_return, contains_type_param,
     UnionType, TpyType,
     TypeParamRef,
     is_inert_leaf, return_representation, is_void_like_type, unwrap_qualifiers, unwrap_readonly, unwrap_ref_type,
@@ -75,6 +75,8 @@ from .scalar_leaves import (
     holds_elements, leaf_constant, leaf_global, modeled_ancestors, native_container_subject, native_container_type,
     optional_record_field, owned_leaf, storage_leaf,
 )
+from .signature import (DeclaredContract, ParamDecl, ResultDecl, ResultShape,
+                        construction_result, initializer_stub)
 from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_children,
     own_flush_children,
     may_leave_function,
@@ -258,19 +260,34 @@ def _check_union(owner: str, node: object, layout: THIRUnionLayout,
 
 
 def _signature_problem(signature: object) -> bool:
+    """Whether `signature` is malformed or contradicts itself."""
     if (not isinstance(signature, THIRCallableSignature)
             or not isinstance(signature.param_types, tuple)
             or not all(isinstance(t, TpyType) for t in signature.param_types)
             or not isinstance(signature.return_type, TpyType)):
         return True
-    passings = signature.passings
-    if passings is not None and (
-            not isinstance(passings, tuple) or len(passings) != len(signature.param_types)
-            or not all(isinstance(p, ParamPassing) for p in passings)):
+    params = signature.params
+    if params is not None and (
+            not isinstance(params, tuple) or len(params) != len(signature.param_types)
+            or not all(isinstance(p, ParamDecl) for p in params)):
         return True
     if type(signature.storage_reference_result) is not bool or (
             signature.storage_reference_result
             and not property_getter_returns_storage_ref(signature.return_type)):
+        return True
+    result = signature.result
+    if result is not None and (
+            not isinstance(result, ResultDecl) or not isinstance(result.shape, ResultShape)
+            or not isinstance(result.type, TpyType) or type(result.const) is not bool
+            or not (result.error is None or isinstance(result.error, str) and result.error)
+            # A closed declared return is the type the signature returns, at
+            # the reference form the signature binds it; only a result that
+            # follows the receiver takes its access from the call.
+            or result.shape is ResultShape.SIGNATURE and not contains_type_param(result.type)
+            and unwrap_ref_type(result.type) != unwrap_ref_type(signature.return_type)
+            and not (signature.result_follows_receiver
+                     and unwrap_readonly(unwrap_ref_type(result.type))
+                     == unwrap_readonly(unwrap_ref_type(signature.return_type)))):
         return True
     return (signature.return_representation is not None
             and signature.return_representation is not return_representation(signature.return_type))
@@ -284,6 +301,7 @@ def _check_callee(owner: str, node: object, fact: THIRResolvedCallee) -> None:
             or not (fact.identity.owner is None or isinstance(fact.identity.owner, str) and fact.identity.owner)
             or _signature_problem(fact.signature)):
         _fail(owner, node, "invalid resolved callee")
+    _check_declared_callee(owner, node, fact.identity, fact.signature, receiver=fact.identity.owner is not None)
     accessor = fact.identity.accessor
     signature = fact.signature
     # A getter binds the receiver alone, a setter the receiver and the value.
@@ -301,6 +319,41 @@ def _check_callee(owner: str, node: object, fact: THIRResolvedCallee) -> None:
     if (signature.result_follows_receiver and signature.borrowed_result is not None
             and not signature.borrowed_result.readonly):
         _fail(owner, node, "follows-receiver signature needs a readonly result")
+
+
+def _check_declared_params(owner: str, node: object, params: 'Sequence[THIRParam]',
+                           declared: tuple[ParamDecl, ...], what: str) -> None:
+    """The parameters a completed body or frame carries are its
+    declaration's records, in order, each paired with its own name."""
+    if (tuple(p.decl for p in params) != declared
+            or any(p.decl is None or p.name != p.decl.name for p in params)):
+        _fail(owner, node, f"{what} parameters differ from the declaration's")
+
+
+def _check_declared_callee(owner: str, node: object, identity: THIRFunctionIdentity | THIRStubIdentity,
+                           signature: THIRCallableSignature, *, receiver: bool) -> None:
+    """A resolved or stub callee publishes the records of the declaration
+    its identity names (`callables.callee_declarations`)."""
+    resolve = _CALLEE_DECLARATION.get()
+    if resolve is None:
+        return
+    declared = resolve(identity)
+    if declared is None:
+        _fail(owner, node, "callee names no declaration")
+    _check_published(owner, node, signature, declared, receiver=receiver)
+
+
+def _check_published(owner: str, node: object, signature: THIRCallableSignature,
+                     declared: DeclaredContract, *, receiver: bool) -> None:
+    """A published signature carries its declaration's records: a method's
+    receiver, every other parameter and the whole result."""
+    params = signature.params
+    if params is not None and receiver:
+        if not params or params[0] != declared.receiver:
+            _fail(owner, node, "published receiver differs from the declaration's")
+        params = params[1:]
+    if params != declared.params or signature.result != declared.result:
+        _fail(owner, node, "published signature differs from the declaration's")
 
 
 def _check_method_callee(owner: str, node: THIRMethodCall, fact: THIRResolvedCallee) -> None:
@@ -362,15 +415,23 @@ def _check_base_qualifier(owner: str, node: THIRMethodCall, q: THIRBaseQualifier
 
 
 def _stub_callee_problem(fact: THIRStubCallee) -> bool:
-    return (not isinstance(fact, THIRStubCallee) or not isinstance(fact.identity, THIRStubIdentity)
+    # The stub's shape alone; its records are compared with the declaration
+    # its identity selects by `_check_declared_callee`.
+    if (not isinstance(fact, THIRStubCallee) or not isinstance(fact.identity, THIRStubIdentity)
             or not isinstance(fact.identity.qualified_name, str) or not fact.identity.qualified_name
-            or _signature_problem(fact.signature)
+            or not isinstance(fact.identity.declaration, FunctionInfo)
+            or fact.identity.declaration.root is not fact.identity.declaration):
+        return True
+    # An initializer's call hands back the record it builds: the type the
+    # signature returns.
+    result = fact.signature.result if isinstance(fact.signature, THIRCallableSignature) else None
+    return (_signature_problem(fact.signature)
+            or initializer_stub(fact.identity.declaration) and result is not None
+            and result.type != OwnType(fact.signature.return_type)
             or fact.identity.param_types != fact.signature.param_types
             or fact.signature.passings is None or not isinstance(fact.signature.return_representation, Representation)
             or fact.signature.borrowed_result is not None
             or not (fact.contract is None or isinstance(fact.contract, THIRStubContract))
-            or not isinstance(fact.readonly, tuple) or len(fact.readonly) != len(fact.signature.param_types)
-            or not all(type(r) is bool for r in fact.readonly)
             or type(fact.mutates_elements) is not bool or type(fact.receiver) is not bool
             or type(fact.constructs_result) is not bool or fact.constructs_result and fact.receiver
             or not isinstance(fact.result_origins, frozenset)
@@ -392,6 +453,7 @@ def _check_method_stub_callee(owner: str, node: THIRMethodCall | THIRSetItem, fa
     if (len(types) != arity + 1 or types[0] != unwrap_send_sync(native_container_subject(receiver))
             or fact.signature.passings[0] is not types[0].param_passing(fact.readonly[0])):
         _fail(owner, node, "method stub callee disagrees with its receiver")
+    _check_declared_callee(owner, node, fact.identity, fact.signature, receiver=True)
 
 
 def _check_stub_callee(owner: str, node: THIRCall, fact: THIRStubCallee) -> None:
@@ -403,6 +465,7 @@ def _check_stub_callee(owner: str, node: THIRCall, fact: THIRStubCallee) -> None
             or node.callee_expr is not None or node.template_args_cpp is not None
             or (node.native_name is None and node.cpp_template is None and node.callee_cpp is None)):
         _fail(owner, node, "stub callee on incompatible call")
+    _check_declared_callee(owner, node, fact.identity, fact.signature, receiver=False)
 
 
 def _check_captures(owner: str, node: THIRLambda | THIRNestedDef) -> None:
@@ -481,6 +544,11 @@ def _select_ref_type(t: TpyType) -> TpyType:
 # record on every binding-emitting node (`statements.stamp_bindings`):
 # there a node without one is a lowering bug; hand-built THIR may omit it.
 _LOWERED: ContextVar[bool] = ContextVar("thir_validate_lowered", default=False)
+# The declared contract a resolved or stub callee's identity names, for the
+# body being validated (`callables.callee_declarations`); None when unchecked.
+CalleeDeclaration = Callable[[THIRFunctionIdentity | THIRStubIdentity], DeclaredContract | None]
+_CALLEE_DECLARATION: ContextVar[CalleeDeclaration | None] = (
+    ContextVar("thir_validate_callee_declaration", default=None))
 # Set while a resumable frame's leaves are walked: the only body whose
 # writes fill a frame field.
 _IN_FRAME: ContextVar[bool] = ContextVar("thir_validate_in_frame",
@@ -1902,16 +1970,25 @@ def _check_param(owner: str, param: THIRParam) -> None:
         _fail(owner, param, "borrowed record fact disagrees with parameter")
 
 
-def validate_function(fn: THIRFunction, *, lowered: bool = False) -> None:
+def validate_function(fn: THIRFunction, *, lowered: bool = False,
+                      declared: DeclaredContract | None = None,
+                      published: DeclaredContract | None = None,
+                      callee_declaration: CalleeDeclaration | None
+                      = None) -> None:
     """`lowered`: the lowering built `fn`, so every binding-emitting node
-    carries its record (`_LOWERED`)."""
+    carries its record (`_LOWERED`). `declared`: the body's contract as its
+    declaration states it; `published`: the one its signature publishes,
+    when that is another callable's (an access twin's const clone).
+    `callee_declaration` resolves the contract a resolved callee names."""
     token = _LOWERED.set(lowered)
     slots = _OPT_TRAIT_SLOTS.set(fn.opt_trait_slots)
+    callees = _CALLEE_DECLARATION.set(callee_declaration)
     try:
         if generic_opt_trait_type(fn.return_type) is not None:
             _opt_trait_fed(fn.name, fn, None, None, "result")
-        _validate_function(fn)
+        _validate_function(fn, declared, published)
     finally:
+        _CALLEE_DECLARATION.reset(callees)
         _OPT_TRAIT_SLOTS.reset(slots)
         _LOWERED.reset(token)
 
@@ -1936,7 +2013,8 @@ def _check_signature(fn: THIRFunction, signature: THIRCallableSignature, what: s
         _fail(fn.name, fn, f"{what} disagrees with definition")
 
 
-def _validate_function(fn: THIRFunction) -> None:
+def _validate_function(fn: THIRFunction, declared: DeclaredContract | None = None,
+                       published: DeclaredContract | None = None) -> None:
     if fn.receiver is not None:
         fact = fn.receiver
         if (not isinstance(fact, THIRBorrowedRecord) or not isinstance(fact.type, NominalType)
@@ -1965,6 +2043,10 @@ def _validate_function(fn: THIRFunction) -> None:
         if callee is not None and callee.signature is not fn.signature:
             _fail(fn.name, fn, "resolved callee is not the body's signature")
         _check_signature(fn, fn.signature, "signature")
+        if declared is not None:
+            _check_declared_params(fn.name, fn, fn.params, declared.params, "body")
+            _check_published(fn.name, fn, fn.signature, published or declared,
+                             receiver=fn.receiver is not None)
     if type(fn.access_twin) is not bool or fn.access_twin and (
             fn.resolved_callee is None or not fn.resolved_callee.signature.result_follows_receiver
             or fn.receiver is None or fn.receiver.readonly):
@@ -2078,20 +2160,37 @@ def _check_no_statement_temp(owner: str, node: THIRNode) -> None:
 
 
 def validate_constructor(ctor: THIRConstructor, *,
-                         lowered: bool = False) -> None:
+                         lowered: bool = False,
+                         declared: DeclaredContract | None = None,
+                         callee_declaration: CalleeDeclaration | None
+                         = None) -> None:
+    """`declared`: the `__init__` contract as its declaration states it,
+    whose parameters the constructor carries; `callee_declaration` as
+    `validate_function`'s."""
     token = _LOWERED.set(lowered)
     slots = _OPT_TRAIT_SLOTS.set(ctor.opt_trait_slots)
+    callees = _CALLEE_DECLARATION.set(callee_declaration)
     try:
-        _validate_constructor(ctor)
+        _validate_constructor(ctor, declared)
     finally:
+        _CALLEE_DECLARATION.reset(callees)
         _OPT_TRAIT_SLOTS.reset(slots)
         _LOWERED.reset(token)
 
 
-def _validate_constructor(ctor: THIRConstructor) -> None:
+def _validate_constructor(ctor: THIRConstructor, declared: DeclaredContract | None = None) -> None:
     owner = f"{ctor.record_name}.__init__"
     for param in ctor.params:
         _check_param(owner, param)
+    if _LOWERED.get():
+        # MIR certifies the constructor's callee from its result.
+        if ctor.result is None:
+            _fail(owner, ctor, "constructor publishes no result")
+        if (ctor.record_layout is not None
+                and ctor.result != construction_result(ctor.record_layout.type)):
+            _fail(owner, ctor, "constructor result is not its layout's construction")
+    if declared is not None:
+        _check_declared_params(owner, ctor, ctor.params, declared.params, "constructor")
     for mil in ctor.mil_inits:
         if mil.field_identity is not None and (
                 ctor.record_layout is None
@@ -2137,15 +2236,19 @@ def validate_definitions(functions: 'Sequence[THIRFunction]') -> None:
 def validate_stmts(owner: str, stmts, return_type=None, *,
                    lowered: bool = False,
                    opt_trait_slots: 'frozenset[OptTraitKey] | None' = None,
-                   def_line: 'int | None' = None) -> None:
+                   def_line: 'int | None' = None,
+                   callee_declaration: CalleeDeclaration | None
+                   = None) -> None:
     """Validate a statement block that is not a whole function body -- a
     frame nested def's member body, a seam's leaf block. A member body is
     checked against its frame's sema record (`opt_trait_slots`) in the
-    nested def's own scope, `def_line`."""
+    nested def's own scope, `def_line`; `callee_declaration` as
+    `validate_function`'s."""
     stmts = tuple(stmts)
     token = _LOWERED.set(lowered)
     slots = _OPT_TRAIT_SLOTS.set(opt_trait_slots)
     scope = _OPT_TRAIT_SCOPE.set(def_line)
+    callees = _CALLEE_DECLARATION.set(callee_declaration)
     try:
         if generic_opt_trait_type(return_type) is not None:
             _opt_trait_fed(owner, stmts, None, None,
@@ -2154,19 +2257,27 @@ def validate_stmts(owner: str, stmts, return_type=None, *,
             _walk(owner, stmt, return_type)
         _check_hold_scopes(owner, stmts)
     finally:
+        _CALLEE_DECLARATION.reset(callees)
         _OPT_TRAIT_SCOPE.reset(scope)
         _OPT_TRAIT_SLOTS.reset(slots)
         _LOWERED.reset(token)
 
 
 def validate_resumable_leaves(owner: str, leaves: THIRResumableLeaves, *,
-                              lowered: bool = False) -> None:
+                              lowered: bool = False,
+                              declared: DeclaredContract | None = None,
+                              callee_declaration: CalleeDeclaration | None
+                              = None) -> None:
+    """`declared`: the frame's contract as its declaration states it,
+    which its parameters, its leaves' and its signature carry."""
     token = _LOWERED.set(lowered)
     frame_token = _IN_FRAME.set(True)
     slots = _OPT_TRAIT_SLOTS.set(leaves.frame.opt_trait_slots)
+    callees = _CALLEE_DECLARATION.set(callee_declaration)
     try:
-        _validate_resumable_leaves(owner, leaves)
+        _validate_resumable_leaves(owner, leaves, declared)
     finally:
+        _CALLEE_DECLARATION.reset(callees)
         _OPT_TRAIT_SLOTS.reset(slots)
         _IN_FRAME.reset(frame_token)
         _LOWERED.reset(token)
@@ -2180,8 +2291,8 @@ _EXPR_ROLES = frozenset({
     LeafRole.ASYNC_FOR_ITERABLE, LeafRole.RANGE_BOUND})
 
 
-def _validate_resumable_leaves(owner: str,
-                               leaves: THIRResumableLeaves) -> None:
+def _validate_resumable_leaves(owner: str, leaves: THIRResumableLeaves,
+                               declared: DeclaredContract | None = None) -> None:
     """Same structural gate the ordinary bodies get, applied to a resumable
     frame's leaves: every leaf is keyed by a slot of its frame, has the
     form its slot's role fixes, and is walked at the flush right of its
@@ -2195,8 +2306,7 @@ def _validate_resumable_leaves(owner: str,
     `__tpy_async_ret` slot, so the frame's declared return type is not the
     sink type of that value render. A nested def's member body is
     validated where it is lowered, under the member's own return type."""
-    if _LOWERED.get() and (leaves.signature is None
-                           or _signature_problem(leaves.signature)):
+    if _LOWERED.get() and (leaves.signature is None or _signature_problem(leaves.signature)):
         _fail(owner, leaves, "lowered body without a valid signature")
     if _LOWERED.get():
         if (tuple(p.name for p in leaves.params)
@@ -2204,6 +2314,10 @@ def _validate_resumable_leaves(owner: str,
             _fail(owner, leaves, "leaf params do not mirror the frame's")
         for param in leaves.params:
             _check_param(owner, param)
+        if declared is not None:
+            _check_declared_params(owner, leaves, leaves.frame.params, declared.params, "frame")
+            _check_declared_params(owner, leaves, leaves.params, declared.params, "body")
+            _check_published(owner, leaves, leaves.signature, declared, receiver=False)
     own = {id(s) for s in leaves.frame.slots()}
     for slot, leaf in leaves.leaves.items():
         if not isinstance(slot, THIRLeafSlot) or id(slot) not in own:
@@ -2606,8 +2720,8 @@ def validate_resumable_frame(frame: THIRResumableFrame) -> None:
     _check_frame_receiver(owner, frame)
     if tuple(p.name for p in frame.params) != tuple(n for n, _ in frame.func.params):
         _fail(owner, frame, "params do not mirror the source parameters")
-    if len(frame.captures) != len(frame.params):
-        _fail(owner, frame, "a param has no capture kind")
+    if any(p.decl is None for p in frame.params):
+        _fail(owner, frame, "a param has no declaration")
     if not all(isinstance(k, FrameCaptureKind) for k in frame.captures):
         _fail(owner, frame, "a capture kind is no FrameCaptureKind")
     if any(p.type is None for p in frame.params):

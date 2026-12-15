@@ -1,3 +1,6 @@
 3
 5
 2
+keyword 11
+keyword both 23
+collide 9

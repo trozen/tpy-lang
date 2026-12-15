@@ -349,7 +349,6 @@ from .predicates import (
     _resolved_str_value,
     _resolved_viewfam_value,
     _strview_coerce_name,
-    _generic_root_subst,
     _is_range_call,
     _range_counter_type,
     _runtime_bigint,
@@ -3589,15 +3588,9 @@ def _free_callee_kind(e: TpyCall, analyzer, *,
         # temp rule). An OVERLOAD GROUP resolves to the sema-selected stub --
         # the `func_info` pick, which the arity of the template-arg
         # list depends on -- and spells that variant's own name
-        # (`apply__Fn_T_T__T<int32_t>(f1, 5)`).
-        fis = analyzer.registry.get_function(e.func_name)
-        if fis is None:
-            note_detail("call.callee_kind.generic")
-            return None
-        if len(fis) > 1:
-            root = fi
-        else:
-            root = fis[0]
+        # (`apply__Fn_T_T__T<int32_t>(f1, 5)`). The declaration is the one
+        # the call's view is rooted at.
+        root = fi.root
         if (not root.type_params or not e.inferred_type_args
                 or len(e.inferred_type_args) != len(root.type_params)):
             note_detail("call.callee_kind.generic")
@@ -6745,19 +6738,6 @@ def _own_union_call_pass_arg(a: TpyExpr, ptype: TpyType | None,
     return (_eligible_ptr_union(rtu, analyzer) == ut
             and not call_returns_cpp_ref(analyzer, a.resolved_function_info))
 
-def _ctor_effective_params(e: TpyCall, ri) -> 'list[ParamInfo]':
-    """The param list the record-ctor arg loop reads: the synthetic fi's, or
-    -- when the record has NO own `__init__` but registered init_params (an
-    inherited param-ful `__init__`) -- the registry triples, the
-    init_params fallback. `_ctor_shape_ok` already pinned the
-    arity of whichever source applies."""
-    fi = e.resolved_function_info
-    if fi.params or not e.args:
-        return fi.params
-    if ri is None or ri.get_method_overloads("__init__") or not ri.init_params:
-        return fi.params
-    return [ParamInfo(n, t) for n, t, _ in ri.init_params]
-
 def _ctor_arity_ok(e: TpyCall, fi) -> bool:
     """Positional arity for a raw-name record-ctor call. Exact arity is the
     common case; fewer args are admitted when the OMITTED trailing params all
@@ -6804,8 +6784,9 @@ def _ctor_shape_ok(e: TpyCall, analyzer, *, native_ok: bool = False) -> bool:
     THIRCtorCall lowering), args through the ctor arg loop with every
     special arm structurally unreachable. This is the arg-blind
     shape/registry core used before recursive TpyCall lowering validates the
-    constructor arguments. Native / cpp_template / multi-overload / TypedDict
-    ctors take other emit shapes -> reject.
+    constructor arguments. Native / cpp_template / multi-overload ctors and
+    a `**kwargs: Unpack[TD]` construction (no constructor fi,
+    `_typed_dict_ctor_call`) take other emit shapes -> reject.
 
     `native_ok` opens the ONE native ctor face whose emit IS the record
     branch: a plain `@native` record (never `@native_c`, whose aggregate
@@ -6919,8 +6900,7 @@ def _ctor_shape_ok(e: TpyCall, analyzer, *, native_ok: bool = False) -> bool:
         # No OWN __init__: either the implicit default ctor (zero-arg call,
         # fi-arity already pinned it) or an INHERITED param-ful __init__
         # (sema attaches a synthetic ctor fi with EMPTY params; the real
-        # param list lives in ri.init_params, which the lowering reads via
-        # _ctor_effective_params). Arity for the inherited face checks the
+        # param list lives in ri.init_params). Arity for the inherited face checks the
         # triples: exact, or omitted trailing params that carry a default.
         if not inherited_arity:
             return True
@@ -6999,8 +6979,7 @@ def _ctor_instantiation_ok(e: TpyCall, analyzer) -> bool:
         # Mirror _ctor_shape_ok's inherited-init face: own overloads beside a
         # param-less synthetic fi is a shape mismatch this gate does not
         # model; otherwise arity checks the init_params triples (exact, or
-        # omitted trailing params that carry a default). The arg loop reads
-        # the same triples via _ctor_effective_params.
+        # omitted trailing params that carry a default).
         if ri.get_method_overloads("__init__"):
             return False
         ip = ri.init_params
@@ -9814,19 +9793,17 @@ def _method_call_arg_ok(
         return note_detail("method.arg_recv_unresolved")
     overloads = analyzer.registry.get_method_overloads_with_parents(
         ri, call.method)
-    if not overloads:
-        # A property SETTER call has a synthetic method name (`set_value`) --
-        # the accessor is registered under the property name, so the registry
-        # lookup misses; the resolved setter fi supplies the arg-temp slot.
-        setter_fi = call.fi
-        if setter_fi is not None and setter_fi.is_property_setter:
-            overloads = [setter_fi]
-        else:
-            return False
     mfi = call.fi
-    bound = bound_method_overload(overloads, mfi)
-    if bound is None:
+    # A property SETTER call has a synthetic method name (`set_value`) --
+    # the accessor is registered under the property name, so the registry
+    # lookup misses.
+    if not overloads and not (mfi is not None and mfi.is_property_setter):
+        return False
+    if mfi is None:
         return note_detail("method.arg_unbound_overload")
+    # The declaration the call binds (its view's root), whose slots the
+    # argument rows read.
+    bound = mfi.root
     return _record_method_arg_ok(
         a, ptype, index, bound, locals_, analyzer,
         temps_ok=temps_ok, narrowed=narrowed, param_names=param_names,
@@ -9871,7 +9848,7 @@ def _protocol_method_call_supported(e: TpyMethodCall, fi, locals_: dict[str, Tpy
     `escape_cpp_name(e.method)` -- `_plain_method_fi_ok` already rejected the
     LiteralType params that would mangle it, and the @native rename is rejected
     below -- so no overload-set check is needed here (unlike the record arm,
-    whose arg-temp decisions read the bound variant, `bound_method_overload`).
+    whose arg-temp decisions read the bound variant, its view's root).
 
     Args: the shared pass-through rows only (`_shared_pass_through_arg` -- the
     rows whose render is decided by the arg itself, so the fallback
@@ -10058,8 +10035,8 @@ def _x_comp_slot_const(req: _ArgReq) -> bool:
     builtin stub carries no signature-const facts and every container slot it
     spells is a `const T&` (the cell's own premise, unstated until the two
     method halves shared it); a resolved record overload states the verdict
-    per position in `const_borrow_params`; a callee with no such facts
-    declines."""
+    per position in its declaration (`param_const`); a callee with no
+    such facts declines."""
     if req.stub_slot:
         return True
     return param_const(req.overload, req.index)
@@ -11563,7 +11540,7 @@ def _record_method_call_supported(e: TpyMethodCall, fi, locals_: dict[str, TpyTy
     inherited method emits identically for the admitted arg shapes). A
     variant of a set renders under its own name (`_method_member_cpp`), a
     clone pair under the plain name C++ keeps apart by the receiver. The
-    arguments read the variant sema bound (`bound_method_overload`). A native_name RENAME on an actually-native
+    arguments read the variant sema bound (its view's root). A native_name RENAME on an actually-native
     record IS admitted (the file-handle `fh.write` shape -- member = native_name,
     a plain member call), and so is a `@cpp_template` / function-form
     `@native` binding on one (`_binding_shape_ok`), which the
@@ -12664,62 +12641,6 @@ def _none_unit_arg(a: TpyExpr, ptype: 'TpyType | None') -> 'NoneType | None':
     if isinstance(pt, OwnType):
         pt = unwrap_readonly(pt.wrapped)
     return pt if isinstance(pt, NoneType) else None
-
-def bound_method_overload(overloads: 'list[FunctionInfo]',
-                          resolved: 'FunctionInfo | None') -> 'FunctionInfo | None':
-    """The RAW registry entry (TypeParamRef params intact, the phase-2
-    verdicts on it) of the variant sema bound the call to, or None when the
-    call names none of `overloads`. The method argument gate and the
-    method-call render both read the argument slots off this one entry, so
-    an overload set whose variants differ in what they mutate is judged
-    and rendered by the same variant."""
-    if resolved is None:
-        return None
-    return next((f for f in overloads if f.root is resolved.root), None)
-
-
-def _raw_record_overloads(t: 'TpyType | None', method_name: str,
-                          analyzer) -> 'list[FunctionInfo]':
-    """The record's RAW registry entries for `method_name`, or [] for a
-    non-record type. Resolved through the MRO
-    (`get_method_overloads_with_parents`) so an INHERITED generic method
-    sees the same entries the shape gate admitted."""
-    rt = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
-          if t is not None else None)
-    if isinstance(rt, OwnType):
-        rt = unwrap_readonly(rt.wrapped)
-    if not isinstance(rt, NominalType):
-        return []
-    ri = analyzer.registry.receiver_record(rt)
-    if ri is None:
-        return []
-    return analyzer.registry.get_method_overloads_with_parents(ri, method_name)
-
-
-def _raw_record_method_fi(call: MethodCallFacts,
-                          locals_: dict[str, TpyType],
-                          analyzer) -> 'FunctionInfo | None':
-    """The raw registry entry of the variant the call binds
-    (`bound_method_overload`). `_tparam_slot_temp_arg` keys its temp
-    decision on the RAW param being a bare T."""
-    return bound_method_overload(
-        _raw_record_overloads(_receiver_type(call.recv, call.dispatch_type,
-                                             locals_, analyzer),
-                              call.method, analyzer),
-        call.fi)
-
-
-def _raw_record_ctor_fi(rtype: 'TpyType | None',
-                        analyzer) -> 'FunctionInfo | None':
-    """The CONSTRUCTED record's raw `__init__` fi. The ctor arg loop is
-    handed the SUBSTITUTED slots, so the genericity of the emitted parameter
-    (`explicit Boxed(const T& value)`) is only readable here. The first
-    entry: a call resolves to a synthetic constructor FunctionInfo, not to
-    an `__init__` entry, and a TPy-bodied class has one `__init__` (sema
-    refuses a constructor set; only a binding class has several)."""
-    overloads = _raw_record_overloads(rtype, "__init__", analyzer)
-    return overloads[0] if overloads else None
-
 
 def _tparam_slot_temp_arg(a: TpyExpr, ptype: 'TpyType | None', idx: int,
                           method_fi, analyzer, *,

@@ -1082,9 +1082,6 @@ class THIRResumableFrame:
     # layout facts the binding table decides. The receiver is not one: it
     # is `receiver`.
     params: 'tuple[THIRParam, ...]'
-    # Per parameter, aligned with `params`: how the frame holds it across
-    # suspensions.
-    captures: 'tuple[FrameCaptureKind, ...]'
     # The parameters whose capture the frame const-qualifies: the declared
     # const-borrow verdict (`readonly[T]`, a whole-readonly callable).
     const_params: frozenset[str]
@@ -1175,6 +1172,14 @@ class THIRResumableFrame:
     for_setups: 'dict[int, THIRForIterSetup]' = field(init=False, repr=False)
     _locals_by_name: 'dict[str, THIRFrameLocal]' = field(init=False,
                                                          repr=False)
+
+
+    @property
+    def captures(self) -> 'tuple[FrameCaptureKind | None, ...]':
+        """Per parameter, aligned with `params`: how the frame holds it
+        across suspensions, as its declaration says (`ParamDecl.capture`)."""
+        return tuple(p.decl.capture if p.decl is not None else None
+                     for p in self.params)
 
     def __post_init__(self) -> None:
         self.for_setups = {}

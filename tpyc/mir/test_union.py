@@ -1,6 +1,7 @@
 """Union copies retain values/referents; narrowing reads the selected payload."""
 
 from dataclasses import replace
+from ..thir.testutil import forged_passing, forged_passings
 
 import pytest
 
@@ -193,7 +194,7 @@ def test_internal_record_member_assembly(artifacts: Artifacts) -> None:
     member = th.THIRName(name="other", result_type=other.borrowed_record.type, form=th.Form.BORROW)
     # Source construction is still gated; pass its semantic operation through
     # THIR coverage and MIR lowering without claiming frontend admission.
-    other = replace(other, passing=ParamPassing.MUT_REF,
+    other = forged_passing(other, ParamPassing.MUT_REF,
                     borrowed_record=replace(other.borrowed_record, readonly=False))
     # The member the record lands in rides its identity conversion.
     landed = th.THIRCoerce(result_type=member.result_type, expr=member,

@@ -296,7 +296,10 @@ commit are the exception for one-off questions, not the default.
 
 Wave-6 landing note (2026-07-21): the ctor face grew the no-own-`__init__`
 param source (`_ctor_effective_params` reading `ri.init_params` -- inherited
-inits, `@native`/`@native_c` records, TypedDict) and the `@native_c`
+inits, `@native`/`@native_c` records, TypedDict; historical: a construction
+now reads the constructor sema stamps, a record without `__init__` -- a
+TypedDict included -- its `RecordInfo.field_ctor`; a `**kwargs: Unpack[TD]`
+construction still reads `init_params`, `_typed_dict_ctor_call`) and the `@native_c`
 aggregate spelling (`THIRCtorCall.brace_init`); the free-call classifier
 grew NATIVE/NATIVE_C linkage arms; the method surface grew the
 container-family field receiver, the Own copy-temp arg row

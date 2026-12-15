@@ -41,7 +41,8 @@ from ..typesys import (ResultPosition, ResultRepresentation,
                        classify_result_representation,
                        async_payload_cpp, frame_result_cpp,
                        pointer_repr_optional,
-                       qualify_shadowed_nominals, result_decl)
+                       qualify_shadowed_nominals)
+from ..thir.signature import body_info, result_decl
 from ..typesys import generic_opt_trait_cpp, open_type_param, IntLiteralType, NominalType, OwnType, TpyType, OptionalType, ReadonlyType, TupleType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync, VoidType, is_fn_type, ConcreteFrameType, type_arg_cpp, ArgPos
 from ..value_category import for_source_is_rvalue
 from ..type_def_registry import (is_str_type, is_big_int_type,
@@ -65,7 +66,7 @@ from ..thir.frame import (
 )
 from ..thir.frame import param_type_cpp
 from ..thir.lower.frame import (
-    FrameBuildDeps, awaited_frame_name, build_resumable_frame, frame_function_info,
+    FrameBuildDeps, awaited_frame_name, build_resumable_frame,
     frame_name_of,
 )
 from ..thir.frame import region_cleanups
@@ -721,9 +722,8 @@ class AsyncCoroCodegen:
 
     def _ret_cpp(self, func: TpyFunction) -> str:
         """The coro's Poll payload C++ type (`result_decl`)."""
-        return frame_result_cpp(result_decl(func, self.ctx.analyzer,
-                                            member=False),
-                                self.types.type_to_cpp)
+        return frame_result_cpp(result_decl(func, member=False).type,
+                                self.types.type_to_cpp, generator=False)
 
     def _is_void_return(self, func: TpyFunction) -> bool:
         """True iff func's declared return is `None` -- i.e. the top-level
@@ -1399,7 +1399,7 @@ class AsyncCoroCodegen:
             # actions the destructor runs (no per-action fact exists).
             self._emit_frame_dtor(
                 out, struct_name, dtor_cases,
-                emit_prims.defer_signals_cpp(frame_function_info(self.ctx.analyzer, func, record_name)),
+                emit_prims.defer_signals_cpp(body_info(self.ctx.analyzer.registry, func, record_name)),
                 func)
 
         # Body-method forward declaration + per-shape extra methods.
@@ -1705,9 +1705,8 @@ class AsyncCoroCodegen:
         next_iter_mixin element arg (`_generator_iter_base`); the two must stay
         identical, so they share this single source (`result_decl`, the
         decision the body's yields convert into)."""
-        return frame_result_cpp(result_decl(func, self.ctx.analyzer,
-                                            member=False),
-                                self.types.type_to_cpp)
+        return frame_result_cpp(result_decl(func, member=False).type,
+                                self.types.type_to_cpp, generator=True)
 
     def _generator_iter_base(self, func: TpyFunction,
                              record_name: str | None = None) -> str:

@@ -6,6 +6,7 @@ import pytest
 
 from ..compilation_context import activate_compiler
 from ..thir import nodes as th
+from ..thir.testutil import passed_param
 from ..thir.lower.functions import lower_function as lower_thir
 from ..thir.testutil import _compile, _entry
 from ..thir.validate import THIRValidationError, validate_function as validate_thir
@@ -216,7 +217,7 @@ def test_receiver_and_body_kind_must_agree(artifacts: Artifacts) -> None:
     fn = artifacts[0]["direct"]
     assert lower(fn).kind is MIRBodyKind.METHOD
     uncovered(replace(fn, receiver=replace(fn.receiver, type=INT32)), "unknown reference source")
-    uncovered(replace(fn, params=(th.THIRParam("self", INT32, passing=ParamPassing.VALUE),)), "duplicate binding")
+    uncovered(replace(fn, params=(passed_param("self", INT32, passing=ParamPassing.VALUE),)), "duplicate binding")
     with pytest.raises(THIRValidationError, match="invalid receiver fact"):
         validate_thir(replace(fn, receiver=replace(fn.receiver, readonly=1)))
 

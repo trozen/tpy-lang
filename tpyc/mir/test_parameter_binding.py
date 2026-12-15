@@ -4,12 +4,14 @@ summary all bind a parameter by the class, holding and loan access it
 derives from the `THIRParam` alone."""
 
 from dataclasses import dataclass, replace
+from ..thir.testutil import forged_passing, forged_passings
 
 import pytest
 
 from ..compilation_context import activate_compiler
 from ..mir_workspace import MIRCallWorkspace
 from ..thir import nodes as th
+from ..thir.testutil import passed_param
 from ..thir.scalar_leaves import MIRClass
 from ..thir.testutil import _compile, _entry
 from ..type_def_registry import ParamPassing
@@ -385,7 +387,7 @@ def test_a_lent_record_and_a_lent_container_bind_by_one_rule(active: _Program, n
                                                                             readonly=readonly))) == binding
         assert parameter_binding(replace(param, borrowed_record=None)) == binding
     # Both are lent by reference only.
-    assert parameter_binding(replace(param, passing=ParamPassing.VALUE)) == (
+    assert parameter_binding(forged_passing(param, ParamPassing.VALUE)) == (
         "call parameter passing differs from its type")
 
 
@@ -398,7 +400,7 @@ def test_a_declared_readonly_container_binds_readonly(active: _Program) -> None:
 def test_a_stub_container_binds_at_its_declared_access(active: _Program) -> None:
     param = _param(active, "container")
     for readonly in (False, True):
-        lent = replace(param, passing=param.type.param_passing(readonly))
+        lent = forged_passing(param, param.type.param_passing(readonly))
         binding = parameter_binding(lent, Declared(readonly))
         assert (binding.cls, binding.storage, binding.readonly) == (MIRClass.CONTAINER, False, readonly)
         # A loan is passed at its declared access: the declaration, not the passing, decides it.
@@ -415,7 +417,7 @@ def test_a_wrapper_passed_off_its_types_passing_is_refused(active: _Program) -> 
     assert binding.passing is ParamPassing.POINTER
     assert derived_binding(binding.declared, ParamPassing.VALUE, binding.value) == (
         "call parameter passing differs from its type")
-    assert parameter_contract_problem(replace(binding, passing=ParamPassing.VALUE)) is not None
+    assert parameter_contract_problem(forged_passing(binding, ParamPassing.VALUE)) is not None
 
 
 def test_a_tuple_parameter_lends_one_object_per_pointer_member_at_its_own_access(active: _Program) -> None:
@@ -535,7 +537,7 @@ def test_a_stub_binds_at_its_declared_access(active: _Program) -> None:
         # A `readonly[...]` container reads only at any declared access and passing.
         assert parameter_binding(wrapped, Declared(readonly)).readonly
     # A stub record binds by its type too: `readonly[R]` reads only.
-    record = th.THIRParam("p", ReadonlyType(_binding(active, "record").type), passing=ParamPassing.CONST_REF)
+    record = passed_param("p", ReadonlyType(_binding(active, "record").type), passing=ParamPassing.CONST_REF)
     bound = parameter_binding(record, Declared(True))
     assert isinstance(bound, MIRParameterBinding), bound
     assert (bound.cls, bound.storage, bound.readonly) == (MIRClass.RECORD, False, True)
@@ -547,7 +549,7 @@ def test_a_forged_stub_access_differs_from_its_declaration(active: _Program) -> 
     # The stub's bindings are re-derived from its declaration, never from their passing alone.
     receiver = summary.parameters[0]
     for forged in (reaccess(receiver, not receiver.readonly),
-                   reaccess(replace(receiver, passing=ParamPassing.CONST_REF), True)):
+                   reaccess(forged_passing(receiver, ParamPassing.CONST_REF), True)):
         damaged = replace(summary, parameters=(forged, *summary.parameters[1:]))
         assert summary_problem(damaged, no_layouts()) == "stub summary differs from its declaration"
 
@@ -563,7 +565,7 @@ def test_the_access_twin_rebinds_only_its_receiver_access(active: _Program) -> N
     result = summarize_function(twin, lowered, prepared(lowered), active.definitions)
     assert result.state is MIRSummaryState.KNOWN, result.reason
     receiver = lowered.parameter_bindings[0]
-    assert result.summary.parameters[0] == reaccess(replace(receiver, passing=ParamPassing.CONST_REF), True)
+    assert result.summary.parameters[0] == reaccess(forged_passing(receiver, ParamPassing.CONST_REF), True)
     assert result.summary.parameters == _summary(active, "Shelf.me").parameters
 
 
@@ -589,17 +591,17 @@ def test_each_refusal_names_its_reason(active: _Program) -> None:
     bump, mut_span = _param(active, "bump"), _param(active, "mut_span")
     ref = record.borrowed_record
     cases = [
-        (replace(record, passing=None), "unpublished parameter passing"),
+        (forged_passing(record, None), "unpublished parameter passing"),
         (replace(container, tuple_layout=pair.tuple_layout), "conflicting layout facts"),
         (replace(pair, optional_layout=maybe.optional_layout), "conflicting layout facts"),
-        (replace(span, passing=ParamPassing.CONST_REF), "call parameter passing differs from its type"),
-        (replace(view, passing=ParamPassing.CONST_REF), "call parameter passing differs from its type"),
-        (replace(container, passing=ParamPassing.VALUE), "call parameter passing differs from its type"),
+        (forged_passing(span, ParamPassing.CONST_REF), "call parameter passing differs from its type"),
+        (forged_passing(view, ParamPassing.CONST_REF), "call parameter passing differs from its type"),
+        (forged_passing(container, ParamPassing.VALUE), "call parameter passing differs from its type"),
         (replace(maybe, optional_layout="payload"), "missing or invalid layout fact"),
-        (replace(maybe, passing=ParamPassing.VALUE), "call parameter passing differs from its type"),
-        (replace(lent, passing=ParamPassing.MUT_REF), "call parameter passing differs from its type"),
+        (forged_passing(maybe, ParamPassing.VALUE), "call parameter passing differs from its type"),
+        (forged_passing(lent, ParamPassing.MUT_REF), "call parameter passing differs from its type"),
         # An object handed over by reference.
-        (replace(_param(active, "owned_record"), passing=ParamPassing.CONST_REF),
+        (forged_passing(_param(active, "owned_record"), ParamPassing.CONST_REF),
          "call parameter passing differs from its type"),
     ]
     # A per-kind fact is never read: forged, of another record or class, or
@@ -626,7 +628,7 @@ def test_each_refusal_names_its_reason(active: _Program) -> None:
     for param, reason in cases:
         assert _bound(param) == reason, (param, reason)
     # A scalar handed over is a container method's element.
-    scalar = th.THIRParam("n", OwnType(INT32), passing=ParamPassing.VALUE)
+    scalar = passed_param("n", OwnType(INT32), passing=ParamPassing.VALUE)
     assert parameter_binding(scalar, Declared(False)).private_owned
 
 
@@ -646,14 +648,14 @@ def test_an_owned_container_is_handed_over_at_own_only(active: _Program) -> None
     assert isinstance(parameter_binding(param), MIRParameterBinding)
     # By value it would be a copy the caller makes, not the object it hands
     # over: `Own[list[T]]` is passed at OWN only.
-    assert parameter_binding(replace(param, passing=ParamPassing.VALUE)) == (
+    assert parameter_binding(forged_passing(param, ParamPassing.VALUE)) == (
         "call parameter passing differs from its type")
 
 
 def test_a_lent_record_or_container_is_never_the_callees_storage(active: _Program) -> None:
     record, container = _param(active, "record"), _param(active, "container")
-    for param in (replace(record, passing=ParamPassing.VALUE), replace(record, passing=ParamPassing.TRAIT),
-                  replace(container, passing=ParamPassing.OWN)):
+    for param in (forged_passing(record, ParamPassing.VALUE), forged_passing(record, ParamPassing.TRAIT),
+                  forged_passing(container, ParamPassing.OWN)):
         assert parameter_binding(param) == "call parameter passing differs from its type", param
 
 
@@ -677,14 +679,14 @@ def test_a_binding_without_its_holding_is_refused(active: _Program) -> None:
     either, maybe = _param(active, "either"), _param(active, "maybe")
     cases = [
         # A view handed over: a view never owns what it views.
-        (th.THIRParam("v", OwnType(view.type), passing=ParamPassing.VALUE), "unsupported parameter type"),
-        (th.THIRParam("xs", OwnType(span.type), passing=ParamPassing.VALUE), "unsupported parameter type"),
+        (passed_param("v", OwnType(view.type), passing=ParamPassing.VALUE), "unsupported parameter type"),
+        (passed_param("xs", OwnType(span.type), passing=ParamPassing.VALUE), "unsupported parameter type"),
         # A tuple, union or Optional without its layout.
         (replace(pair, tuple_layout=None), "unsupported parameter type"),
         (replace(either, union_layout=None), "unsupported parameter type"),
         (replace(maybe, optional_layout=None), "unsupported parameter type"),
         # A scalar leaf is the callee's value only by value.
-        (replace(scalar, passing=ParamPassing.CONST_REF), "call parameter passing differs from its type"),
+        (forged_passing(scalar, ParamPassing.CONST_REF), "call parameter passing differs from its type"),
         # Sema strips `readonly[...]` off a scalar parameter; a wrapped one is no inert leaf.
         (replace(scalar, type=ReadonlyType(INT32)), "unsupported parameter type"),
     ]
@@ -735,7 +737,7 @@ def test_the_contract_refuses_each_forged_value(active: _Program) -> None:
         # A record handed over is held by value, at no passing but its own.
         (replace(owned_record, value=replace(owned_record.value, holding=MIRHolding.POINTER)),
          "reference type mismatch"),
-        (replace(owned_record, passing=ParamPassing.CONST_REF), "call parameter passing differs from its type"),
+        (forged_passing(owned_record, ParamPassing.CONST_REF), "call parameter passing differs from its type"),
     ]
     for forged, reason in cases:
         assert _contract(forged) == reason, (forged, reason)
@@ -850,19 +852,19 @@ def test_a_body_refuses_what_only_a_stub_binds(active: _Program) -> None:
     owned_record = _param(active, "owned_record")
     # A record handed over binds the caller's temporary at OWN only (its
     # type's passing), as exactly `Own[R]`.
-    assert _bound(replace(owned_record, passing=ParamPassing.VALUE)) == "call parameter passing differs from its type"
+    assert _bound(forged_passing(owned_record, ParamPassing.VALUE)) == "call parameter passing differs from its type"
     assert _bound(replace(owned_record, type=ReadonlyType(owned_record.type))) == "unsupported parameter type"
     # A scalar element handed over, a protocol parameter: a container method's or a stub's.
-    assert _bound(th.THIRParam("n", OwnType(INT32), passing=ParamPassing.VALUE)) == "unsupported parameter type"
+    assert _bound(passed_param("n", OwnType(INT32), passing=ParamPassing.VALUE)) == "unsupported parameter type"
     protocol, = _stub(active, "container").callee.signature.param_types
-    assert _bound(th.THIRParam("x", protocol, passing=ParamPassing.CONST_REF)) == "unsupported parameter type"
+    assert _bound(passed_param("x", protocol, passing=ParamPassing.CONST_REF)) == "unsupported parameter type"
 
 
 def test_the_contract_refuses_what_only_a_stub_binds(active: _Program) -> None:
     # Without a stub's declared access a binding is a function's, which
     # takes neither a protocol parameter nor a scalar element handed over.
     protocol, = _stub(active, "container").parameters
-    element = parameter_binding(th.THIRParam("n", OwnType(INT32), passing=ParamPassing.VALUE),
+    element = parameter_binding(passed_param("n", OwnType(INT32), passing=ParamPassing.VALUE),
                                 Declared(False))
     assert element.private_owned
     for binding, readonly, reason in ((protocol, True, "unsupported parameter type"),
@@ -906,7 +908,7 @@ def test_a_summary_refuses_a_declaration_passing_its_body_did_not_bind(active: _
     fn = active.functions["record"]
     binding, = _body(active, "record").parameter_bindings
     other = ParamPassing.MUT_REF if binding.passing is ParamPassing.CONST_REF else ParamPassing.CONST_REF
-    damaged = replace(fn, params=(replace(fn.params[0], passing=other),))
+    damaged = replace(fn, params=(forged_passing(fn.params[0], other),))
     body = _body(active, "record")
     result = summarize_function(damaged, body, prepared(body), active.definitions)
     assert result.state is MIRSummaryState.OPAQUE and result.reason == "summary parameter binding mismatch"
@@ -917,7 +919,7 @@ def test_a_fact_of_another_class_conflicts(active: _Program) -> None:
     bump, maybe_scalar = _param(active, "bump"), _param(active, "maybe_scalar")
     protocol, = _stub(active, "container").callee.signature.param_types
     cases = [
-        (th.THIRParam("x", protocol, tuple_layout=pair.tuple_layout, passing=ParamPassing.CONST_REF),
+        (passed_param("x", protocol, tuple_layout=pair.tuple_layout, passing=ParamPassing.CONST_REF),
          "conflicting layout facts"),
         # A union layout is of its declared union, checked before the class.
         (replace(record, borrowed_record=None, union_layout=either.union_layout), "unsupported union layout"),
@@ -946,7 +948,7 @@ def test_access_follows_its_named_source(active: _Program) -> None:
     declared = _param(active, "readonly_record")
     assert loan_access(declared.type, MIRClass.RECORD, Passing(ParamPassing.MUT_REF))
     # The binding never passes it so: `readonly[R]` is passed at CONST_REF only.
-    assert parameter_binding(replace(declared, passing=ParamPassing.MUT_REF)) == (
+    assert parameter_binding(forged_passing(declared, ParamPassing.MUT_REF)) == (
         "call parameter passing differs from its type")
     # An Optional record payload's access is the one THIR published: read-only only where declared
     # (`readonly[P] | None`), never inferred from a body that only reads it.

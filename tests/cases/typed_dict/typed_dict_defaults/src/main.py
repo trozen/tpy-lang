@@ -1,6 +1,7 @@
 # TypedDict: field default values are ignored (warning emitted), all fields required
 from typing import TypedDict
 from tpy import int32
+import part_qualified
 
 class Config(TypedDict):
     host: str = "localhost"  # tpyc: warning(/default value.*ignored/)
@@ -13,5 +14,6 @@ def main() -> None:
     print(c["host"])
     print(c["port"])
     print(c["debug"])
+    part_qualified.main()
 
 main()

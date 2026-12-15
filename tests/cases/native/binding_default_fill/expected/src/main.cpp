@@ -230,6 +230,7 @@ __coro_coro coro(::nb::Q& q) {
 //     f: Callable[[], int32] = lambda: cppdef(7)  # tpyc: ok
 //     print("pos-lambda", f())
 //     part_aggregate.main()
+//     part_pack_default.main()
 void main() {
     ::nb::Q q = ::nb::Q();
     q.emplace_back(::nb::E::A, 3, 0);
@@ -327,6 +328,7 @@ void main() {
     std::function<int32_t()> f = []() -> int32_t { return ::nb::cppdef(7, 5); };
     std::cout << "pos-lambda" << " " << f() << "\n" << ::tpy::check_signals;
     ::tpyapp::part_aggregate::main();
+    ::tpyapp::part_pack_default::main();
 }
 
 // import asyncio
@@ -335,6 +337,7 @@ void main() {
 // from tpy.extern import native, cpp_template, export
 // import nbind
 // import part_aggregate
+// import part_pack_default
 //
 // main()
 // # Position: module-level statement.

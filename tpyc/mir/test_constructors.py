@@ -2,6 +2,7 @@
 initializes every field before any other use of `self`."""
 
 from dataclasses import replace
+from ..thir.testutil import forged_passing, forged_passings
 from collections.abc import Callable
 
 import pytest
@@ -193,7 +194,7 @@ def test_incomplete_or_unsupported_initialization_fails_closed(
 
 def test_constructor_parameter_needs_published_passing(artifacts: Artifacts) -> None:
     ctor = artifacts[0]["Plain"]
-    bad = replace(ctor, params=(replace(ctor.params[0], passing=None),))
+    bad = replace(ctor, params=(forged_passing(ctor.params[0], None),))
     assert MIRDefinitions((bad,)).records[ctor.record_layout.type] == "unpublished parameter passing"
 
 

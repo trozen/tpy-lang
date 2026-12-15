@@ -1,6 +1,7 @@
 """Returned aliases preserve parameter origins and emitted access independently."""
 
 from dataclasses import replace
+from tpyc.thir.testutil import passed_decls
 from pathlib import Path
 
 import pytest
@@ -473,7 +474,7 @@ def test_call_result_retains_storage_across_scope_exit() -> None:
     body, observed = scoped_loop("record")
     ref = THIRBorrowedRecord(CELL, False)
     callee = THIRResolvedCallee(THIRFunctionIdentity("retention", "identity"),
-                                THIRCallableSignature((RefType(CELL),), RefType(CELL), ref, (ParamPassing.MUT_REF,),
+                                THIRCallableSignature((RefType(CELL),), RefType(CELL), ref, passed_decls((RefType(CELL),), (ParamPassing.MUT_REF,)),
                                                       Representation.REFERENCE))
     summary = MIRCallSummary(callee, (bound(RefType(CELL), ParamPassing.MUT_REF, ref=ref),),
                              frozenset({0}), frozenset(), frozenset(), frozenset({MIRReturnOrigin(0)}), frozenset(), True)

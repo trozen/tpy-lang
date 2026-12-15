@@ -10,6 +10,7 @@ from ..thir.nodes import (
     effective_params,
 )
 from ..thir.param_contract import bound_passing
+from ..thir.signature import ParamDecl
 from ..thir.scalar_leaves import (
     MIRClass, binds_cursor, container_element, container_view, holds_loan, members_problem, modeled_members, native_container_subject,
     native_container_type, owned_leaf, owned_value_type,
@@ -286,16 +287,19 @@ def _parameter_class(typ: TpyType) -> tuple[bool, MIRClass | None]:
     return False, subject_class(typ)
 
 
-def parameter_binding(p: THIRParam, context: BindingContext = FUNCTION) -> MIRParameterBinding | str:
+def parameter_binding(p: THIRParam, context: BindingContext = FUNCTION,
+                      passing: ParamPassing | None = None) -> MIRParameterBinding | str:
     """How a callee binds parameter `p` in `context` -- a body's parameter
     or receiver, a summary's, a constructor's, a stub's -- by the one
     derivation (`derived_binding`) from its declared type, its passing and
     the wrapper THIR's one layout fact lays out (`layout_fact`,
     `laid_value`), checked by the contract (`parameter_contract_problem`).
-    The passing is the parameter contract's (`param_contract.bound_passing`).
-    Else the reason; what a stub takes is its caller's to check
-    (`_stub_binding`)."""
-    passing = bound_passing(p)
+    The passing is the parameter contract's (`param_contract.bound_passing`),
+    or `passing`, the one a call binds the declaration at (a stub's,
+    `_stub_binding`). Else the reason; what a stub takes is its caller's to
+    check."""
+    if passing is None:
+        passing = bound_passing(p)
     if passing is None:
         return "unpublished parameter passing"
     declared = param_type(p)
@@ -601,8 +605,8 @@ def result_problem(typ: TpyType, ref: THIRBorrowedRecord | None, representation:
 _STUB_PROTOCOL_PASSINGS = BORROWING_PASSINGS | {ParamPassing.VALUE, ParamPassing.TRAIT}
 
 
-def _stub_binding(callee: THIRStubCallee, typ: TpyType, passing: ParamPassing, readonly: bool, *,
-                  method: bool) -> MIRParameterBinding | str:
+def _stub_binding(callee: THIRStubCallee, decl: ParamDecl, typ: TpyType, passing: ParamPassing,
+                  readonly: bool, *, method: bool) -> MIRParameterBinding | str:
     """A stub's non-receiver parameter (`parameter_binding` at its declared
     access `readonly`), admitted only where the declaration says what the
     stub does with it: a protocol parameter of a pure stub, read only
@@ -613,9 +617,11 @@ def _stub_binding(callee: THIRStubCallee, typ: TpyType, passing: ParamPassing, r
     it views and cannot write through it); a scalar by value; and, at a
     method, an element handed over to the container. A parameter published
     as a VIEW is read only whatever the stub declares: nothing writes
-    through a view."""
+    through a view. `decl` is the parameter as the signature publishes it,
+    bound here at the call's `typ` and `passing`."""
     readonly = readonly or passing is ParamPassing.VIEW
-    binding = parameter_binding(THIRParam("", typ, passing=passing), Declared(readonly))
+    binding = parameter_binding(THIRParam(decl.name, typ, decl=decl), Declared(readonly),
+                                passing=passing)
     if isinstance(binding, str):
         return "stub parameter is not a readonly leaf"
     if binding.protocol:
@@ -632,6 +638,12 @@ def _stub_binding(callee: THIRStubCallee, typ: TpyType, passing: ParamPassing, r
             or method and binding.private_owned and container_element(binding.type)):
         return "stub parameter is not a readonly leaf"
     return binding
+
+
+def _unpublished_params(signature: THIRCallableSignature) -> bool:
+    """`signature` publishes no record per parameter it binds: its passings
+    and consts (`THIRCallableSignature.passings`) cannot be read."""
+    return signature.params is None or len(signature.params) != len(signature.param_types)
 
 
 def stub_summary(callee: THIRStubCallee) -> MIRCallSummary | str:
@@ -653,10 +665,10 @@ def stub_summary(callee: THIRStubCallee) -> MIRCallSummary | str:
             or not isinstance(callee.signature, THIRCallableSignature)):
         return "invalid stub callee"
     identity, signature = callee.identity, callee.signature
+    if _unpublished_params(signature):
+        return "stub signature unpublished"
     if (not isinstance(identity.qualified_name, str) or not identity.qualified_name
             or identity.param_types != signature.param_types
-            or not isinstance(callee.readonly, tuple) or len(callee.readonly) != len(signature.param_types)
-            or any(type(r) is not bool for r in callee.readonly)
             or type(callee.mutates_elements) is not bool or type(callee.receiver) is not bool
             or type(callee.constructs_result) is not bool or callee.constructs_result and callee.receiver
             or not isinstance(callee.result_origins, frozenset)
@@ -672,13 +684,13 @@ def stub_summary(callee: THIRStubCallee) -> MIRCallSummary | str:
         return "stub declares no contract"
     if not isinstance(callee.contract, THIRStubContract):
         return "invalid stub callee"
-    if (signature.passings is None or len(signature.passings) != len(signature.param_types)
-            or signature.return_representation is None
+    if (signature.return_representation is None
             or signature.return_representation is not return_representation(signature_result(signature))):
         return "stub signature unpublished"
     bindings: list[MIRParameterBinding] = []
-    for typ, passing, readonly in zip(signature_params(signature), signature.passings, callee.readonly):
-        binding = _stub_binding(callee, typ, passing, readonly, method=False)
+    for decl, typ, passing, readonly in zip(signature.params, signature_params(signature), signature.passings,
+                                            callee.readonly):
+        binding = _stub_binding(callee, decl, typ, passing, readonly, method=False)
         if isinstance(binding, str):
             return binding
         bindings.append(binding)
@@ -777,8 +789,7 @@ def _method_stub_summary(callee: THIRStubCallee) -> MIRCallSummary | str:
     fresh, whatever the method declares (`method_stub_callee` publishes no
     origin for it). Every method may raise."""
     signature = callee.signature
-    if (signature.passings is None or len(signature.passings) != len(signature.param_types)
-            or signature.return_representation is None
+    if (signature.return_representation is None
             or signature.return_representation is not return_representation(signature_result(signature))):
         return "stub signature unpublished"
     if not signature.param_types or not (callee.contract is None or isinstance(callee.contract, THIRStubContract)):
@@ -794,13 +805,14 @@ def _method_stub_summary(callee: THIRStubCallee) -> MIRCallSummary | str:
         return "container holds a borrow"
     if (problem := members_problem(receiver)) is not None:
         return problem
-    receiver_binding = parameter_binding(THIRParam("self", receiver, passing=signature.passings[0]),
+    receiver_binding = parameter_binding(THIRParam("self", receiver, decl=signature.params[0]),
                                          Declared(callee.readonly[0]))
     if isinstance(receiver_binding, str):
         return receiver_binding
     bindings = [receiver_binding]
-    for typ, passing, readonly in zip(signature_params(signature)[1:], signature.passings[1:], callee.readonly[1:]):
-        binding = _stub_binding(callee, typ, passing, readonly, method=True)
+    for decl, typ, passing, readonly in zip(signature.params[1:], signature_params(signature)[1:],
+                                            signature.passings[1:], callee.readonly[1:]):
+        binding = _stub_binding(callee, decl, typ, passing, readonly, method=True)
         if isinstance(binding, str):
             return binding
         bindings.append(binding)

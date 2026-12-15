@@ -7,11 +7,12 @@ operator operand, keys on the resolved signature and the index), never of
 the argument or the call's kind:
 
 - passing: the `ParamPassing` the signature renders. The published one
-  (`THIRCallableSignature.passings`, `THIRParam.passing`) is read; a stub
-  family publishes the one `signature_passings` derives from its declared
-  const verdicts.
-- const: the callee's declaration (`param_const`: a `readonly[...]`
-  parameter or a whole-readonly callable).
+  (`THIRCallableSignature.passings`, `THIRParam.passing`, both read off the
+  callee's `ParamDecl`s) is read.
+- const: the declared const of the parameter (`ParamDecl.const`: a
+  `readonly[...]` parameter or a whole-readonly callable, asked of the
+  ROOT declaration), or a declared `readonly[...]` at the type the call
+  binds.
 - pointer: a by-value `Ptr[T]` apart from a borrow pointer (the Optional /
   union borrow form), and whether the pointer's pointee is const.
 - materializes: who copies an lvalue into an owned parameter -- the
@@ -28,7 +29,9 @@ the argument or the call's kind:
   `@dynamic` protocol.
 - instantiation_storage: an open parameter of a callee with no TPy body (a
   runtime template, an inline `@cpp_template`): the C++ takes the
-  instantiation's own storage, not a borrow pointer at it.
+  instantiation's own storage, not a borrow pointer at it -- the
+  declaration's (`ParamDecl.instantiation_storage`), but at a construction
+  that binds a class's C++ constructors (`class_ctor`).
 - declared_only: the callee's signature is declared rather than inferred
   from an analyzed body, so a reference parameter binds what it is handed.
 - signature_only: no def stands behind the declared signature (a protocol
@@ -39,6 +42,7 @@ the argument or the call's kind:
 
 from dataclasses import dataclass
 from enum import Enum, auto
+from typing import TYPE_CHECKING
 
 from ..parse.nodes import (TpyBytesLiteral, TpyExpr, TpyStmt, TpyStrLiteral,
                            TpyTupleLiteral)
@@ -62,6 +66,10 @@ from ..value_category import (protocol_binding, ValueCategoryAnalyzer, frame_fac
                               param_written, protocol_slot,
                               protocol_twin_slot, instantiated_slot)
 from .nodes import THIRCallableSignature, THIRParam
+from .signature import ParamDecl, declared_readonly_at, param_decl
+
+if TYPE_CHECKING:
+    from ..type_def_registry import TypeRegistry
 
 
 class PointerKind(Enum):
@@ -96,7 +104,10 @@ class Adapts(Enum):
 
 @dataclass(frozen=True)
 class ParamContract:
-    """The facts above for one parameter of one resolved callee."""
+    """The facts above for one parameter of one resolved callee: its
+    declaration (`decl`, None where the callee declares none, a pack's
+    element) and what the call binds it at -- `passing` and `const` are
+    the call's effective ones, at the type it binds."""
     passing: ParamPassing | None
     const: bool
     pointer: PointerKind
@@ -105,30 +116,32 @@ class ParamContract:
     retention: Retention | None
     frame_captured: bool
     adapts: Adapts | None
-    instantiation_storage: bool = False
     declared_only: bool = False
     signature_only: bool = False
     written: bool = False
+    decl: ParamDecl | None = None
+    # The call constructs a class whose C++ constructors it binds, never
+    # the template its `__init__` declares (`binds_class_ctor`).
+    class_ctor: bool = False
+
+    @property
+    def instantiation_storage(self) -> bool:
+        return _instantiation_storage(self.decl, self.class_ctor)
+
+
+def _instantiation_storage(decl: ParamDecl | None, class_ctor: bool) -> bool:
+    """Whether a parameter declared `decl` takes the instantiation's own
+    storage (`ParamDecl.instantiation_storage`); at a construction binding
+    the class's C++ constructors (`class_ctor`) only an open parameter is a
+    template parameter."""
+    if decl is None:
+        return False
+    if class_ctor:
+        return contains_type_param(decl.type)
+    return decl.instantiation_storage
 
 
 # --- passing
-
-
-def stub_param_consts(fi: FunctionInfo) -> tuple[bool, ...]:
-    """The const verdict a body-less stub declares per parameter: a
-    `readonly[...]` parameter, or a whole-callable promise -- `@pure` or
-    `@readonly`, which sema reads as "mutates no argument" for a callee it
-    cannot analyze, on a method as on a free function (the TPy twin's
-    `@readonly` makes every parameter readonly). A receiver-only declaration
-    (`self: readonly[Self]`, an `@auto_readonly` clone) promises only its
-    receiver, so its parameters are const only where declared `readonly[...]`."""
-    return tuple(fi.declared_param(i).readonly for i in range(len(fi.params)))
-
-
-def method_stub_param_consts(fi: FunctionInfo) -> tuple[bool, ...]:
-    """A method stub's const verdicts, its receiver first: the method's
-    `@readonly` for the receiver, then each declared parameter's."""
-    return (fi.emits_const, *stub_param_consts(fi))
 
 
 def published_passing(signature: THIRCallableSignature | None, index: int) -> ParamPassing | None:
@@ -148,13 +161,22 @@ def bound_passing(p: THIRParam) -> ParamPassing | None:
 # --- const
 
 
+def declared_at(fi: FunctionInfo | None, index: int,
+                registry: 'TypeRegistry') -> ParamDecl | None:
+    """Parameter `index` of `fi` as declared; None for no callee or no
+    such parameter."""
+    if fi is None or not 0 <= index < len(fi.root.params):
+        return None
+    return param_decl(fi, index, registry)
+
+
 def param_const(fi: FunctionInfo | None, index: int) -> bool:
     """Whether the callee declares parameter `index` readonly
-    (`declared_param`), analyzed body or stub alike. Asked of the ROOT
+    (`ParamDecl.const`), analyzed body or stub alike. Asked of the ROOT
     signature: a substitution `U := readonly[T]` does not make the
-    parameter readonly (`FunctionInfo.const_borrow_params`). False for no
-    callee or no such parameter."""
-    return fi is not None and index in fi.const_borrow_params
+    parameter readonly. False for no callee or no such parameter."""
+    return (fi is not None and 0 <= index < len(fi.root.params)
+            and declared_readonly_at(fi, index))
 
 
 def _declared_trait(fi: FunctionInfo | None, index: int) -> bool:
@@ -453,25 +475,18 @@ def adapts(ptype: TpyType | None) -> Adapts | None:
 # --- what the callee's declaration states
 
 
-def instantiation_storage(fi: FunctionInfo | None, index: int) -> bool:
-    """Parameter `index` of a callee with no TPy body (a binding, an
-    inline `@cpp_template`) is declared over an open type or a protocol,
-    either one a C++ template parameter: the template takes the
-    instantiation's storage. An inline template specialized for the call
-    (a builtin stub with no declaration of its own, its protocol
-    parameters already substituted) declares none it could convert to."""
-    if fi is None or not is_binding(fi):
-        return False
-    root = fi.root
-    if fi.cpp_template is not None:
-        if root.declaration is None:
-            return True
-        params = root.declaration.params
-        if not 0 <= index < len(params):
-            return False
-        declared = params[index][1]
-        return contains_type_param(declared) or adapts(declared) is not None
-    return 0 <= index < len(root.params) and contains_type_param(root.params[index].type)
+def binds_class_ctor(fi: FunctionInfo | None) -> bool:
+    """A construction binding a native class's `@cpp_template` `__init__`
+    calls the class's C++ constructors: the construction's view does not
+    take the template (`_stamp_construction`)."""
+    return (fi is not None and fi.is_constructor and fi.cpp_template is None
+            and fi.root.cpp_template is not None and is_binding(fi))
+
+
+def instantiation_storage(fi: FunctionInfo | None, index: int, registry: 'TypeRegistry') -> bool:
+    """`ParamContract.instantiation_storage` of parameter `index` of a
+    call's resolved callee `fi`."""
+    return _instantiation_storage(declared_at(fi, index, registry), binds_class_ctor(fi))
 
 
 def declared_only(fi: FunctionInfo | None) -> bool:
@@ -502,7 +517,9 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
     The retention is asked of the call context: `call` (or the receiver
     `recv` where no call node states it), argument `arg`, typed by
     `analyzer` (`retention`). `record_site` is the node a call asked
-    without `call` (a method's) keeps its write record at."""
+    without `call` (a method's) keeps its write record at. `analyzer`'s
+    registry resolves the declaration's types; without one the contract
+    holds no declaration."""
     # The call's write record answers only where it grants a binding's
     # structural slot the view form of a `str` / `bytes` literal (its
     # argument's own members); every other contract, free or method, is
@@ -513,6 +530,7 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
     writes = (call_param_written(analyzer.call_arg_writes, site, fi, index)
               if site is not None and analyzer is not None
               else param_written(fi, index))
+    decl = declared_at(fi, index, analyzer.registry) if analyzer is not None else None
     verdict = param_const(fi, index)
     passing = published if published is not None else published_passing(signature, index)
     if passing is None and isinstance(ptype, TpyType):
@@ -532,10 +550,11 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
         retention=retention(fi, index, call, analyzer, arg, recv),
         frame_captured=frame_captured(fi),
         adapts=adapts(ptype),
-        instantiation_storage=instantiation_storage(fi, index),
         declared_only=declared_only(fi),
         signature_only=fi is not None and signature_only(fi),
-        written=writes)
+        written=writes,
+        decl=decl,
+        class_ctor=binds_class_ctor(fi))
 
 
 def pack_element_contract(pack_retention: Retention | None) -> ParamContract:

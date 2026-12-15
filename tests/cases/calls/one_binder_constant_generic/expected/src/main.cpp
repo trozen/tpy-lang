@@ -34,31 +34,46 @@ std::string take__int64(int64_t x) {
     return "int64";
 }
 
+// def inherited_static() -> None:
+//     xs = Array[int32, 3]([4, 5, 6])
+//     # A static inherited through `Base[K]` binds the base's `N` to the
+//     # argument's extent.
+//     print("inherited static", Child.first(xs))  # tpyc: ok
+void inherited_static() {
+    std::array<int32_t, 3> xs = std::array<int32_t, 3>({4, 5, 6});
+    std::cout << "inherited static" << " " << Child<3>::first(xs) << "\n" << ::tpy::check_signals;
+}
+
 // def main() -> None:
 //     Box[3]().run()
 //     Box[3]().nested()
 //     Box[16777217]().run()
 //     Small[200]().run()
+//     inherited_static()
 //     part_ctor.main()
 //     part_resumable.main()
 //     part_headers.main()
 //     part_covariant.main()
 //     part_shadow.main()
+//     part_operator.main()
 void main() {
     Box<3>().run();
     Box<3>().nested();
     Box<16777217>().run();
     Small<200>().run();
+    ::tpyapp::main::inherited_static();
     ::tpyapp::part_ctor::main();
     ::tpyapp::part_resumable::main();
     ::tpyapp::part_headers::main();
     ::tpyapp::part_covariant::main();
     ::tpyapp::part_shadow::main();
+    ::tpyapp::part_operator::main();
 }
 
 // import part_ctor
 // import part_covariant
 // import part_headers
+// import part_operator
 // import part_resumable
 // import part_shadow
 //

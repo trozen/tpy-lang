@@ -7,6 +7,7 @@ import pytest
 
 from ..parse import SourceLocation
 from ..thir import nodes as th
+from ..thir.testutil import passed_param
 from ..type_def_registry import ParamPassing
 from ..typesys import BIGINT, BOOL, BYTEARRAY, INT32, STR, IntLiteralType, TpyType, TupleType
 from .testutil import lower_function
@@ -18,7 +19,7 @@ ONE = th.THIRLiteral(INT32, 1, loc=LOC)
 
 
 def function(body: Iterable[th.THIRStmt], return_type: TpyType = INT32) -> th.THIRFunction:
-    return th.THIRFunction("f", (th.THIRParam("x", INT32, passing=ParamPassing.VALUE),), return_type,
+    return th.THIRFunction("f", (passed_param("x", INT32, passing=ParamPassing.VALUE),), return_type,
                            tuple(body), th.THIRFunctionLayout())
 
 
@@ -118,7 +119,7 @@ def test_function_metadata_and_fallthrough() -> None:
     reject(replace(fn, error_return_cpp="Error"), "error-return")
     reject(replace(fn, layout=th.THIRFunctionLayout(hoisted_locals=frozenset({"y"}))), "hoisted")
     reject(replace(fn, return_type=BYTEARRAY), "return type")
-    reject(replace(fn, params=(th.THIRParam("x", BYTEARRAY, passing=ParamPassing.CONST_REF),)), "parameter type")
+    reject(replace(fn, params=(passed_param("x", BYTEARRAY, passing=ParamPassing.CONST_REF),)), "parameter type")
     unpublished = reject(replace(fn, params=(th.THIRParam("x", INT32),)), "unpublished parameter passing")
     assert unpublished.node_kind == "THIRParam"
     fallthrough = reject(replace(fn, body=()), "non-void fallthrough")

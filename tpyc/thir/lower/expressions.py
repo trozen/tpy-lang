@@ -820,7 +820,6 @@ from .checks import (
     _container_lit_slot_family,
     _container_literal_shape_ok,
     _ctor_instantiation_ok,
-    _ctor_effective_params,
     _ctor_shape_ok,
     _covariant_temp_arg,
     _field_over_call_ok,
@@ -837,7 +836,6 @@ from .checks import (
     _fstring_arg_wrap,
     _fstring_container_call_arg,
     _generic_plain_arg_ok,
-    _raw_record_ctor_fi,
     _is_len_call,
     _is_len_native,
     _iter_proto_call_ret,
@@ -850,7 +848,7 @@ from .checks import (
     _wrapper_ref_tuple_elem_arg,
     _method_recv_family,
     _none_unit_arg,
-    _raw_record_method_fi, MethodCallFacts,
+    MethodCallFacts,
     _async_factory_wrap_cpp_facts, _r_async_factory_wrap,
     _method_nonname_receiver_ok,
     _record_getitem_call_ok,
@@ -1831,8 +1829,9 @@ def _record_ctor_arg_supported(
     same statement. The restricted family serves only flush-less nested
     slots.
     """
-    # fi is None for a TypedDict ctor (no synthetic constructor fi; params
-    # come from the registry's init_params, which carry no mutation facts).
+    # fi is None for a `**kwargs: Unpack[TD]` construction (no constructor
+    # fi; params come from the registry's init_params, which carry no
+    # mutation facts).
     mutation_unknown = fi is not None and fi.mutated_params is None
     mutated = (fi.mutated_params if fi is not None else None) or frozenset()
     direct = (use.record_ctor is not _RecordCtorUse.NESTED_ARG
@@ -1958,11 +1957,8 @@ def _lower_method_arg(call: MethodCallFacts, a: TpyExpr,
                           is not None)))
     # The deep-const verdict rides into the union const-wrap arm
     # (`z.names(other)` -> `union_convert<..., pass_all>(other)`), like
-    # the free-call loop. Read it off the RAW method fi: the
-    # call-site substituted copy drops const_borrow_params
-    # (substitute_method_type_params does not carry it), so a
-    # generic receiver's inferred verdict lives only on the raw fi
-    # -- the same source the arg gate checks. The `fi` fallback is
+    # the free-call loop. Read it off the declaration the call binds
+    # (`fi.root`) -- the same source the arg gate checks. The `fi` fallback is
     # LIVE, not defensive: the property-setter path has no registry
     # overload, so gate and arm both read the resolved setter fi.
     dcbp_fi = raw_method_fi if raw_method_fi is not None else fi
@@ -5301,9 +5297,8 @@ def _narrow_subject_const(var: str, lc: '_LowerCtx',
                           rec: 'BindingRepr | None' = None) -> bool:
     """Whether a pointer-variant narrowing SUBJECT spells const pointees: a
     const local (the U2 field-lift chain), or a param the function's
-    deep-const verdict (`const_borrow_params` -- the inferred
-    discriminant-only-use fact that also deep-consts the signature's variant
-    spelling) applies to. Shared by the isinstance condition and every
+    declared const (`ParamDecl.const`, which also deep-consts the
+    signature's variant spelling) applies to. Shared by the isinstance condition and every
     narrowed-member `std::get` template arg, so the renders cannot drift.
     `rec` is the record a declaring arm hands over."""
     rec = rec if rec is not None else lc.binding(var)
@@ -9963,32 +9958,19 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 i for i, p in enumerate(fi.params)
                 if not param_contract(fi, i, p.type,
                                       analyzer=lc.analyzer).const)
-            eff_params = fi.params
-            if not eff_params and e.args:
-                # Inherited `__init__` (param-less synthetic fi): read the
-                # registry triples directly; the gate pinned
-                # the arity against the same source.
-                eff_params = _ctor_effective_params(
-                    e, lc.analyzer.registry.get_record_for_type(rtype))
             args = []
-            raw_ctor_fi = _raw_record_ctor_fi(rtype, lc.analyzer)
-            # The retention facts `arg_retention` reads are indexed against
-            # THIS fi's own params. When the arity came from the registry
-            # triples instead (an inherited `__init__`), the index names a
-            # base ctor's param that this fi never described, so the
-            # argument passes no index: the verdict fails closed, while the
-            # literal pin still reads the resolved callee.
-            own_params = eff_params is fi.params
-            for i, (a, p) in enumerate(zip(e.args, eff_params)):
-                keep = arg_retention(fi, i if own_params else -1, e,
+            # The declaration the construction binds (no constructor: none).
+            raw_ctor_fi = fi.root if fi.root is not fi else None
+            for i, (a, p) in enumerate(zip(e.args, fi.params)):
+                keep = arg_retention(fi, i, e,
                                      analyzer, a)
                 routed = converted_arg(
                     a, p.type, lc, declared, callee_fi=fi,
-                    arg_index=i if own_params else -1, call=e,
+                    arg_index=i, call=e,
                     boundary=param_boundary(e, i),
                     temps=temp_args,
                     declared_ptype=(raw_ctor_fi.params[i].type
-                                    if own_params and raw_ctor_fi is not None
+                                    if raw_ctor_fi is not None
                                     and i < len(raw_ctor_fi.params)
                                     else None),
                     family_note=("call.ctor_arg."
@@ -10080,7 +10062,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                         nested_temps=temp_args,
                         protocol_slots=True,
                         readonly_target=param_const(fi, i),
-                        callee_fi=fi, arg_index=i if own_params else -1,
+                        callee_fi=fi, arg_index=i,
                         retention=keep, boundary=arg_boundary(e, i)))
             return THIRCtorCall(
                 result_type=rtype, type_cpp=type_cpp,
@@ -10725,7 +10707,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
         # Args lower against their param slots: a str literal in a char slot
         # renders as a char literal, a bytes literal into a bytes/BytesView
         # slot takes the static-span pin, a union-slot arg reads the
-        # callee's deep-const verdict (`const_borrow_params`) for the
+        # callee's declared const (`param_const`) for the
         # const-pointee spelling. A `len` call bypasses the arity gate, so
         # it lowers slot-less there. Provided args pair the LEADING params
         # (the zip truncates): the arity gate admits omitted trailing
@@ -11766,7 +11748,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             _witness("method.protocol")
 
         call_facts = MethodCallFacts.of(e)
-        raw_method_fi = _raw_record_method_fi(call_facts, declared, analyzer)
+        raw_method_fi = call_facts.fi.root if call_facts.fi is not None else None
 
         if isinstance(e.obj, TpyName) and e.obj.name == lc.self_receiver:
             _witness("call.self_method")
@@ -14875,7 +14857,8 @@ def _static_repr_subst_cpp(e, lc: '_LowerCtx') -> dict[str, str]:
             or not e.inferred_type_args:
         return {}
     canonical = fi.root
-    subst = dict(zip(fi.type_params, e.inferred_type_args))
+    binding = fi.call_binding
+    subst = binding.subst() if binding is not None else {}
     out: dict[str, str] = {}
     for tp_name in marked:
         bound = canonical.type_param_bounds.get(tp_name)
@@ -16864,7 +16847,7 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
     ptype = _arg_slot_type(
         ptype, declared_ptype, instantiated,
         contract.instantiation_storage if contract is not None
-        else instantiation_storage(callee_fi, arg_index), lc)
+        else instantiation_storage(callee_fi, arg_index, lc.analyzer.registry), lc)
     owning = _owning_slot_arg(a, ptype, lc, declared, temps=temps,
                               callee_fi=callee_fi, reason=reason)
     if owning is not None:
@@ -19943,7 +19926,7 @@ def _plain_method_call_arg(call: MethodCallFacts, a: TpyExpr, index: int,
         call, a, fi.params[index].type if index < len(fi.params) else None,
         index, lc, declared, temp_args=temp_args, fi=fi,
         proto_recv=proto_recv, stub_recv=fam is not None and fam.stub_recv,
-        raw_method_fi=_raw_record_method_fi(call, declared, lc.analyzer),
+        raw_method_fi=call.fi.root if call.fi is not None else None,
         keep=keep, signature=signature, targs=targs)
 
 

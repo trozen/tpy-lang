@@ -3,12 +3,14 @@
 # straight from `N`. Positions: method, nested def, lambda (module level does
 # not apply: `N` is class-scoped); constructor in part_ctor, generator / async
 # / genexpr bodies in part_resumable, template headers in part_headers and
-# part_covariant, a shadowed module global in part_shadow.
-from tpy import Fn, dispatch, int32, int64, uint8
+# part_covariant, a shadowed module global in part_shadow, an operator of a
+# class with an integer parameter in part_operator.
+from tpy import Array, Fn, dispatch, int32, int64, uint8
 
 import part_ctor
 import part_covariant
 import part_headers
+import part_operator
 import part_resumable
 import part_shadow
 
@@ -78,16 +80,35 @@ class Small[M: int]:
         print("small", uint8(M))  # tpyc: ok
 
 
+class Base[N: int]:
+    @staticmethod
+    def first(xs: Array[int32, N]) -> int32:
+        return xs[0]
+
+
+class Child[K: int](Base[K]):
+    pass
+
+
+def inherited_static() -> None:
+    xs = Array[int32, 3]([4, 5, 6])
+    # A static inherited through `Base[K]` binds the base's `N` to the
+    # argument's extent.
+    print("inherited static", Child.first(xs))  # tpyc: ok
+
+
 def main() -> None:
     Box[3]().run()
     Box[3]().nested()
     Box[16777217]().run()
     Small[200]().run()
+    inherited_static()
     part_ctor.main()
     part_resumable.main()
     part_headers.main()
     part_covariant.main()
     part_shadow.main()
+    part_operator.main()
 
 
 main()

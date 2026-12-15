@@ -6,6 +6,8 @@ may raise. A result is fresh unless the declaration names where it comes
 from (`THIRStubCallee.result_origins`)."""
 
 import re
+from ..thir.testutil import forged_consts, forged_declared_passings, forged_passing, forged_passings
+from tpyc.thir.testutil import passed_decls
 from dataclasses import dataclass, replace
 
 import pytest
@@ -503,7 +505,8 @@ def test_pure_constructor_result_is_fresh(active) -> None:
     fn = active.bodies["construct"]
     stmt, = _call_statements(fn)
     summary = stmt.value.summary
-    assert summary.callee.identity == th.THIRStubIdentity("builtins.int.__init__", (summary.parameters[0].type,))
+    assert (summary.callee.identity.qualified_name, summary.callee.identity.param_types) == (
+        "builtins.int.__init__", (summary.parameters[0].type,))
     assert summary.returns == frozenset() and summary.borrowed_result is None
     result = fn.slots[stmt.target.root.index]
     assert result.shape.is_storage and result.type == BIGINT
@@ -537,7 +540,7 @@ def test_a_constructed_owned_result_borrows_no_lent_argument(active) -> None:
 
 def test_an_identity_template_initializer_constructs_nothing(active) -> None:
     callee = _thir_calls(active.thir["same_int"])[0].stub_callee
-    assert callee.identity == th.THIRStubIdentity("builtins.int.__init__", (BIGINT,))
+    assert (callee.identity.qualified_name, callee.identity.param_types) == ("builtins.int.__init__", (BIGINT,))
     assert not callee.constructs_result
     summary = stub_summary(callee)
     assert isinstance(summary, MIRCallSummary) and summary.returns == frozenset({MIRReturnOrigin(0)})
@@ -618,11 +621,10 @@ def test_stub_summary_admission_gates(active) -> None:
         (replace(length, contract=None), "stub declares no contract"),
         # A transient stub may reach a record argument's dunder through the protocol.
         (replace(length, contract=th.THIRStubContract.TRANSIENT), "stub protocol parameter needs a pure contract"),
-        (replace(length, signature=replace(signature, passings=None)), "stub signature unpublished"),
+        (replace(length, signature=forged_passings(signature, None)), "stub signature unpublished"),
         (replace(length, signature=replace(signature, return_representation=None)), "stub signature unpublished"),
-        (replace(length, signature=replace(signature, passings=(ParamPassing.MUT_REF,))),
+        (replace(length, signature=forged_passings(signature, (ParamPassing.MUT_REF,))),
          "stub parameter is not a readonly leaf"),
-        (replace(length, readonly=(False,)), "stub parameter is not a readonly leaf"),
         (replace(length, identity=replace(length.identity, param_types=())), "invalid stub callee"),
         # A stored aggregate result is neither a leaf nor an owned leaf.
         (replace(length, signature=replace(signature, return_type=pair,
@@ -633,7 +635,7 @@ def test_stub_summary_admission_gates(active) -> None:
     minimum = _thir_calls(active.thir["smaller"])[0].stub_callee
     # An owned leaf passed any way but a readonly borrow could be mutated or kept.
     for passing in (ParamPassing.VALUE, ParamPassing.MUT_REF, ParamPassing.OWN):
-        damaged = replace(minimum, signature=replace(minimum.signature, passings=(passing, ParamPassing.CONST_REF)))
+        damaged = replace(minimum, signature=forged_passings(minimum.signature, (passing, ParamPassing.CONST_REF)))
         assert stub_summary(damaged) == "stub parameter is not a readonly leaf"
 
 
@@ -670,7 +672,7 @@ def test_validator_rejects_a_protocol_argument_that_is_not_a_builtin_leaf(active
 def test_calls_of_one_identity_must_publish_one_declaration(active) -> None:
     fn = active.thir["twice"]
     first, second = _thir_calls(fn)
-    changed = replace(second, stub_callee=replace(second.stub_callee, readonly=(False,)))
+    changed = replace(second, stub_callee=forged_consts(second.stub_callee, (False,)))
     decl, ret = fn.body
     assert decl.init is first and ret.value is second
     body = replace(fn, body=(decl, replace(ret, value=changed)))
@@ -853,28 +855,27 @@ def test_method_stub_summary_gates(methods) -> None:
                  signature=replace(signature, param_types=(nested, value))), "unsupported native container element"),
         (replace(append, bound_arguments=(signature.param_types[0],)), "stub protocol argument is not a builtin leaf"),
         # A container is readonly exactly at CONST_REF, and passes by reference.
-        (replace(append, readonly=(True, False)), "call parameter passing differs from its type"),
-        (replace(append, signature=replace(signature, passings=(ParamPassing.CONST_REF, ParamPassing.VALUE))),
+        (forged_consts(append, (True, False)), "call parameter passing differs from its type"),
+        (replace(append, signature=forged_declared_passings(signature, (ParamPassing.CONST_REF,
+                                                                         ParamPassing.VALUE))),
          "call parameter passing differs from its type"),
-        (replace(append, signature=replace(signature, passings=(ParamPassing.VALUE, ParamPassing.VALUE))),
+        (replace(append, signature=forged_passings(signature, (ParamPassing.VALUE, ParamPassing.VALUE))),
          "call parameter passing differs from its type"),
-        (replace(append, signature=replace(signature, passings=None)), "stub signature unpublished"),
+        (replace(append, signature=forged_passings(signature, None)), "stub signature unpublished"),
         (replace(append, contract="pure"), "invalid stub callee"),
         (replace(append, receiver=False, mutates_elements=True), "invalid stub callee"),
         # A declared element write on a method that declares no write.
         (replace(append, mutates_elements=True, contract=th.THIRStubContract.PURE), "invalid stub callee"),
-        (replace(append, mutates_elements=True, readonly=(True, False)), "invalid stub callee"),
+        (replace(forged_consts(append, (True, False)), mutates_elements=True), "invalid stub callee"),
         # An element argument at a borrowing passing could be kept by the container.
-        (replace(append, signature=replace(signature, passings=(ParamPassing.MUT_REF, ParamPassing.CONST_REF))),
+        (replace(append, signature=forged_passings(signature, (ParamPassing.MUT_REF, ParamPassing.CONST_REF))),
          "stub parameter is not a readonly leaf"),
     ):
         assert stub_summary(damaged) == reason, reason
     # A container returned by reference borrows the receiver, as a record does,
     # at the access the stub binds the receiver at.
     for readonly in (False, True):
-        by_reference = replace(append, readonly=(readonly, False), result_origins=frozenset({0}), signature=replace(
-            signature, return_type=RefType(xs), return_representation=Representation.REFERENCE,
-            passings=(ParamPassing.CONST_REF if readonly else ParamPassing.MUT_REF, signature.passings[1])))
+        by_reference = replace(append, result_origins=frozenset({0}), signature=forged_passings(signature, (ParamPassing.CONST_REF if readonly else ParamPassing.MUT_REF, signature.passings[1]), return_type=RefType(xs), return_representation=Representation.REFERENCE))
         borrowed = stub_summary(by_reference)
         assert isinstance(borrowed, MIRCallSummary), borrowed
         assert borrowed.borrowed_result == th.THIRBorrowedRecord(xs, readonly)
@@ -896,7 +897,7 @@ def _user_summary(fn: th.THIRFunction, bindings: tuple[MIRParameterBinding, ...]
                   ret=None, borrowed=None, returns=frozenset()) -> MIRCallSummary:
     types = tuple(p.type for p in fn.params)
     ret = ret if ret is not None else VoidType()
-    signature = th.THIRCallableSignature(types, ret, borrowed, tuple(b.passing for b in bindings),
+    signature = th.THIRCallableSignature(types, ret, borrowed, passed_decls(types, (b.passing for b in bindings)),
                                          return_representation(ret))
     return MIRCallSummary(th.THIRResolvedCallee(th.THIRFunctionIdentity("main", fn.name), signature), bindings,
                           frozenset(range(len(bindings))), frozenset(writes), frozenset(),
@@ -919,7 +920,7 @@ def test_user_summaries_publish_container_writes(methods) -> None:
                 bound(rsp, ParamPassing.VALUE, True),
                 bound(types[5], ParamPassing.MUT_REF, ref=replace(bag, readonly=False)),
                 bound(types[6], ParamPassing.CONST_REF, True))
-    fn = replace(fn, params=tuple(replace(p, passing=b.passing) for p, b in zip(fn.params, bindings)))
+    fn = replace(fn, params=tuple(forged_passing(p, b.passing) for p, b in zip(fn.params, bindings)))
     structure, elements = MIRContainerStructure(), MIRContainerElements()
     for path in ((0, (structure,)), (0, (elements,)), (3, (elements,)),
                  (5, (items,)), (5, (items, structure)), (5, (items, elements))):
@@ -1050,3 +1051,12 @@ def test_a_method_identity_template_is_its_first_declared_parameter() -> None:
         summary = stub_summary(callee)
         assert isinstance(summary, MIRCallSummary), summary
         assert {origin.parameter for origin in summary.returns} == {1}
+
+
+def test_a_stub_signature_missing_a_parameter_record_is_unpublished(active) -> None:
+    # A signature whose records do not cover its parameter types publishes
+    # no passing or const to read: the summary says so rather than failing.
+    for callee in (_thir_calls(active.thir["exists"])[0].stub_callee, _method_stub(active.thir["ref_get"])):
+        sig = callee.signature
+        short = replace(callee, signature=replace(sig, params=sig.params[:-1]))
+        assert stub_summary(short) == "stub signature unpublished", callee.identity.qualified_name

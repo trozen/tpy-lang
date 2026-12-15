@@ -180,7 +180,8 @@ from ...prescan import (
     match_is_none,
     scope_bound_names,
 )
-from ...typesys import (view_family_for_type, NONE, ResultShape, body_param_consts, is_readonly_result_type, frame_result_cpp, result_decl, deduced_borrow_arg, generic_opt_fresh_slot_cpp, generic_opt_trait_cpp, generic_opt_trait_type, union_borrow_form, union_storage_cpp, type_arg_cpp, ArgPos, contains_type_param, open_type_param,
+from ..signature import ResultShape, result_decl
+from ...typesys import (view_family_for_type, NONE, error_cpp, is_readonly_result_type, frame_result_cpp, deduced_borrow_arg, generic_opt_fresh_slot_cpp, generic_opt_trait_cpp, generic_opt_trait_type, union_borrow_form, union_storage_cpp, type_arg_cpp, ArgPos, contains_type_param, open_type_param,
                         protocol_param_alternatives, type_alternatives)
 from ...typesys import (is_polymorphic_subclass_fact, is_readonly_span,
                         polymorphic_source_inner,
@@ -237,7 +238,7 @@ from ..nodes import (HoistDecl, mapped_node, SeatLifetime, declares_temporaries,
     THIRTupleElemTarget, THIRTupleUnpack, TupleElemBind, TupleSourceBind,
     THIRUnaryNot, THIRVarDecl, THIRWhile, THIRWith, THIRWithItem, THIRTempRead,
     WithTargetArm)
-from .predicates import (_owning_fi, for_consuming_shape, resolved_loop_elem_type, call_source_type,
+from .predicates import (for_consuming_shape, resolved_loop_elem_type, call_source_type,
                          _borrow_tuple_return_type, _strview_coerce_name, _own_genrec_return,
     place_hops,
     _own_storage_tuple_return, _own_wrapper_return, _record_storage_return,
@@ -2466,14 +2467,15 @@ def return_slot(lc: '_LowerCtx', *,
         return slot
     # A value built at the slot (a None) is built at the type the printer
     # declares the result with.
-    decl = result_decl(lc.func, lc.analyzer,
-                       member=lc.record_name is not None,
+    decl = result_decl(lc.func, member=lc.record_name is not None,
                        resolve=lc.render_resolve)
     if decl.shape is not ResultShape.SIGNATURE:
-        return replace(slot, decl_cpp=frame_result_cpp(decl, lc.render_type))
+        return replace(slot, decl_cpp=frame_result_cpp(
+            decl.type, lc.render_type,
+            generator=decl.shape is ResultShape.GENERATOR_SLOT))
     return replace(slot, decl_cpp=signature_return_cpp(
-        decl.type, lc.analyzer, const=decl.const, cpp_error=decl.cpp_error,
-        payload=True))
+        decl.type, lc.analyzer, const=decl.const,
+        cpp_error=error_cpp(decl.error, lc.analyzer), payload=True))
 
 
 def param_slot_cpp(name: str, lc: '_LowerCtx') -> 'str | None':
@@ -2481,7 +2483,7 @@ def param_slot_cpp(name: str, lc: '_LowerCtx') -> 'str | None':
     (`frame_capture.param_type_cpp`): in a resumable body its frame
     capture's, by the kind and const the frame published; else its
     signature's, at the const verdict the signature is declared with
-    (`body_param_consts`). None where the frame printer spells the capture
+    (`ParamDecl.const`). None where the frame printer spells the capture
     itself, or for a name that is no parameter of the body."""
     frame = lc.frame
     if frame is not None:
@@ -2491,12 +2493,10 @@ def param_slot_cpp(name: str, lc: '_LowerCtx') -> 'str | None':
                                       const=name in frame.const_params,
                                       kind=kind, render=lc.render_type)
         return None
-    func = lc.func
-    for i, (pname, ptype) in enumerate(func.params):
-        if pname == name:
-            return param_type_cpp(
-                ptype, const=i in body_param_consts(
-                    _owning_fi(func, lc.analyzer, lc.record_name), func))
+    for param in lc.body_params:
+        if param.name == name:
+            assert param.decl is not None, name
+            return param_type_cpp(param.type, const=param.decl.const)
     return None
 
 
@@ -4828,13 +4828,12 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
     params_cpp = [t.to_cpp_param(incoming.get(n, escape_cpp_name(n)))
                   for n, t in resolved_params]
     rt = func.return_type if isinstance(func.return_type, TpyType) else VoidType()
-    decl = (result_decl(func, analyzer, member=False,
-                        resolve=lc.render_resolve)
+    decl = (result_decl(func, member=False, resolve=lc.render_resolve)
             if isinstance(func.return_type, TpyType) else None)
     ret_cpp = (None if decl is None or isinstance(decl.type, VoidType)
                else signature_return_cpp(decl.type, analyzer,
                                          const=decl.const,
-                                         cpp_error=decl.cpp_error))
+                                         cpp_error=error_cpp(decl.error, analyzer)))
     with _nested_def_lowering_scope(
             lc, func, scope.declared,
             self_captured="self" in stmt.captured_names,

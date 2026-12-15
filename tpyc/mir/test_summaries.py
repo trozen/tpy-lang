@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from types import MappingProxyType
+from ..thir.testutil import forged_passing, forged_passings
 
 import pytest
 
@@ -214,13 +215,13 @@ def test_parameter_bindings_carry_passing_and_access(artifacts: Artifacts) -> No
     assert (cell.passing, cell.readonly, cell.lent_record.readonly) == (ParamPassing.MUT_REF, False, False)
     assert (value.type, value.passing, value.readonly, value.lent_record) == (
         INT32, ParamPassing.VALUE, False, None)
-    for damaged in (replace(value, passing=ParamPassing.CONST_REF), reaccess(value, True),
-                    replace(cell, passing=ParamPassing.CONST_REF), replace(cell, declared=BOOL)):
+    for damaged in (forged_passing(value, ParamPassing.CONST_REF), reaccess(value, True),
+                    forged_passing(cell, ParamPassing.CONST_REF), replace(cell, declared=BOOL)):
         broken = replace(summary, parameters=(damaged, value) if damaged.lent_record else (cell, damaged))
         assert summary_problem(broken, no_layouts()) is not None, damaged
     # An unpublished passing fails closed.
     fn = functions["setter"]
-    unpublished = replace(fn, params=(fn.params[0], replace(fn.params[1], passing=None)))
+    unpublished = replace(fn, params=(fn.params[0], forged_passing(fn.params[1], None)))
     result = summarize_function(unpublished, bodies["setter"], prepared(bodies["setter"]), definitions)
     assert result.state is MIRSummaryState.OPAQUE and result.reason == "summary parameter passing unpublished"
 
@@ -241,7 +242,7 @@ def test_a_slot_weaker_than_its_thir_access_is_opaque(artifacts: Artifacts) -> N
     functions, bodies, definitions = artifacts
     fn = functions["setter"]
     cell = fn.params[0]
-    damaged = replace(fn, params=(replace(cell, passing=ParamPassing.CONST_REF), fn.params[1]))
+    damaged = replace(fn, params=(forged_passing(cell, ParamPassing.CONST_REF), fn.params[1]))
     result = summarize_function(damaged, bodies["setter"], prepared(bodies["setter"]), definitions)
     assert result.state is MIRSummaryState.OPAQUE and result.reason == "summary parameter binding mismatch"
 
