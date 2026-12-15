@@ -1,7 +1,7 @@
 """Immutable MIR with body-scoped holders and logical storage projections."""
 
-from collections.abc import Mapping
-from dataclasses import dataclass, field, replace
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from functools import cached_property
 from types import MappingProxyType
 from enum import Enum, auto
@@ -617,3 +617,46 @@ def source_order(loc: SourceLocation | None) -> tuple[int, int, int]:
     pick among several candidates orders by, so no slot or block number
     decides what the user sees."""
     return (0, loc.line, loc.column) if loc is not None else (1, 0, 0)
+
+
+def node_structure(value: object) -> bool:
+    """A MIR node whose fields may name slots or blocks; a call summary and
+    a shape name neither."""
+    return (is_dataclass(value) and not isinstance(value, (type, MIRCallSummary, MIRShape))
+            and type(value).__module__.startswith("tpyc.mir"))
+
+
+def slot_occurrences(value: object, out: list[MIRSlotId]) -> None:
+    """Every slot `value` names, in field order (a statement, a terminator)."""
+    if isinstance(value, MIRSlotId):
+        out.append(value)
+    elif isinstance(value, tuple):
+        for item in value:
+            slot_occurrences(item, out)
+    elif node_structure(value):
+        for f in fields(value):
+            slot_occurrences(getattr(value, f.name), out)
+
+
+def alias_closure(found: 'Iterable[MIRSlotId]', slots: Mapping[MIRSlotId, MIRSlot]) -> frozenset[MIRSlotId]:
+    """`found` with the storage each of its aliases stands for, through
+    every hop (`MIRSlot.alias_source`)."""
+    result = set(found)
+    pending = list(result)
+    while pending:
+        source = slots[pending.pop()].alias_source
+        if source is not None and source.root not in result:
+            result.add(source.root)
+            pending.append(source.root)
+    return frozenset(result)
+
+
+def named_slots(blocks: 'Iterable[MIRBlock]', slots: Mapping[MIRSlotId, MIRSlot],
+                initial: 'Iterable[MIRSlotId]' = ()) -> frozenset[MIRSlotId]:
+    """The slots the statements and terminators of `blocks` name
+    (`slot_occurrences`), with `initial`, closed over their aliases'
+    storage (`alias_closure`): the slots code in those blocks can touch."""
+    named: list[MIRSlotId] = list(initial)
+    for block in blocks:
+        slot_occurrences((*block.statements, block.terminator), named)
+    return alias_closure(named, slots)

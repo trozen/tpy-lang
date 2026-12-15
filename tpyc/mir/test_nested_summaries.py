@@ -22,8 +22,8 @@ from .nodes import (
 )
 from .shapes import MIRContainerElements, MIRDeref, MIRUnionPayload
 from .value import MIRRecords, MIRField, MIRFieldId, MIRValidationError
-from .summaries import _member_chain, _private_records, summarize_function
-from .testutil import no_layouts, borrowed_shape, leaf_shape, Redeclared, prepared
+from .summaries import _member_chain, summarize_function
+from .testutil import no_layouts, borrowed_shape, leaf_shape, Redeclared, prepared, private_records_of
 from ..thir.scalar_leaves import MIRClass
 from .prepare import validate_function
 
@@ -297,8 +297,7 @@ def _spelled(paths) -> set[str]:
 def _private(fn: MIRFunction, facts_of: MIRFunction | None = None) -> frozenset[MIRSlotId]:
     # A hand-built body that would not validate takes the dependency facts of
     # the body it was built from.
-    base = facts_of or fn
-    return _private_records(fn, prepared(base).dependencies)
+    return private_records_of(fn, facts_of)
 
 
 def _operands(value: object) -> tuple[MIRSlotId, ...]:

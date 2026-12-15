@@ -32,6 +32,9 @@ class MIRReplacement:
     storage: frozenset[MIRReferent]
     # The place the statement's sums are stated below (`reach.Replacement`).
     anchor: MIRPlace
+    # The dependencies' summary slots (`MIRDependencies.summary_slots`): a
+    # write into one of their objects never replaces what it held.
+    summary: frozenset[MIRSlotId]
     # What the statement may store in each sum it writes, keyed by the
     # storage the sum is (`_stored_by_referent`); a sum not listed is unknown.
     stored: tuple[tuple[MIRReferent, MIRStoredOutcome | None], ...] = ()
@@ -46,7 +49,7 @@ class MIRReplacement:
     def strong(self) -> bool:
         """The write lands on one object, so what it replaces is certainly
         gone (`dependencies.strong_write`); several may each be spared."""
-        return strong_write(self.storage)
+        return strong_write(self.storage, self.summary)
 
 
 @dataclass(frozen=True)
@@ -115,10 +118,6 @@ def _resolver(dependencies: MIRDependencies, slots: Mapping[MIRSlotId, MIRSlot],
     return resolve
 
 
-def _nothing_selected(place: MIRPlace) -> frozenset[int]:
-    return frozenset()
-
-
 def _stored_by_referent(stored: MIRStored, state: MIRReferents, slots: Mapping[MIRSlotId, MIRSlot],
                         records: MIRRecords) -> tuple[tuple[MIRReferent, MIRStoredOutcome | None], ...]:
     """`stored` keyed by the storage each sum place reaches: the writes of
@@ -166,47 +165,41 @@ def _statement_kills(fn: MIRFunction, presence: MIRPresence,
     payloads: dict[MIRPoint, frozenset[MIRPlace]] = {}
     spared: dict[MIRPoint, frozenset[MIRReferent]] = {}
     missing: MIRStatement | None = None
-    for block in fn.blocks:
-        for index, stmt in enumerate(block.statements):
-            point = MIRPoint(block.id, index)
-            called = presence.calls.get(point)
-            # No feasible path reaches a point without selection facts: no
-            # sum write there ends a payload.
-            facts = presence.points.get(point)
-            selected = dict(facts).get if facts is not None else _nothing_selected
-            found = replacement_events(stmt, called.writes if called is not None else (), selected, slots)
-            if found is None:
-                missing = missing or stmt
-            elif found and facts is not None and not isinstance(dependencies, MIRNotCovered):
-                state = dependencies.referents[point]
-                stored = _stored_by_referent(
-                    statement_stored(stmt, called.writes if called is not None else (),
-                                     called.stored if called is not None else (), slots, fn.record_layouts,
-                                     selected), state, slots, fn.record_layouts)
-                replaced = []
-                for place, owner, anchor in found:
-                    storage = resolve_referents(place, state, slots, fn.record_layouts)
-                    replaced.append(MIRReplacement(place, owner, storage, anchor, stored))
-                replacements[point] = tuple(replaced)
-                certain = {r for replacement in replaced if replacement.strong for r in replacement.storage}
-                if left := frozenset(r for replacement in replaced if not replacement.strong
-                                     for r in replacement.storage if r.external and r not in certain):
-                    spared[point] = left
-            # A whole sum write's scalar payloads (`storage_events`), weighed
-            # by the one rule replacement reads too (`sum_payload_ends`).
-            written = [event for event in storage_events(stmt, (), slots) if event.payloads]
-            if not written:
-                continue
-            assert isinstance(stmt, MIRAssign)
-            # The validator demands the fact on every whole write of an inline sum.
-            if not all(event.known for event in written):
-                raise MIRValidationError("inline sum write without its storage write fact")
-            if facts is None:
-                continue
-            ended = {place for event in written for place, owns in sum_payload_ends(event, stmt.value, selected)
-                     if not owns}
-            if ended:
-                payloads[point] = frozenset(ended)
+    for point, stmt in presence.feasible_statements():
+        facts = presence.points[point]
+        called = presence.calls.get(point)
+        selected = dict(facts).get
+        found = replacement_events(stmt, called.writes if called is not None else (), selected, slots)
+        if found is None:
+            missing = missing or stmt
+        elif found and not isinstance(dependencies, MIRNotCovered):
+            state = dependencies.referents[point]
+            stored = _stored_by_referent(
+                statement_stored(stmt, called.writes if called is not None else (),
+                                 called.stored if called is not None else (), slots, fn.record_layouts,
+                                 selected), state, slots, fn.record_layouts)
+            replaced = []
+            for place, owner, anchor in found:
+                storage = resolve_referents(place, state, slots, fn.record_layouts)
+                replaced.append(MIRReplacement(place, owner, storage, anchor, dependencies.summary_slots, stored))
+            replacements[point] = tuple(replaced)
+            certain = {r for replacement in replaced if replacement.strong for r in replacement.storage}
+            if left := frozenset(r for replacement in replaced if not replacement.strong
+                                 for r in replacement.storage if r.external and r not in certain):
+                spared[point] = left
+        # A whole sum write's scalar payloads (`storage_events`), weighed
+        # by the one rule replacement reads too (`sum_payload_ends`).
+        written = [event for event in storage_events(stmt, (), slots) if event.payloads]
+        if not written:
+            continue
+        assert isinstance(stmt, MIRAssign)
+        # The validator demands the fact on every whole write of an inline sum.
+        if not all(event.known for event in written):
+            raise MIRValidationError("inline sum write without its storage write fact")
+        ended = {place for event in written for place, owns in sum_payload_ends(event, stmt.value, selected)
+                 if not owns}
+        if ended:
+            payloads[point] = frozenset(ended)
     return MIRStatementKills(MappingProxyType(replacements), MappingProxyType(payloads), MappingProxyType(spared),
                              missing)
 
@@ -222,8 +215,10 @@ def prepare(fn: MIRFunction, first: _FirstPhase | None = None) -> MIRPrepared | 
     the first dependency run's referents, and is sound for that: it reads
     holder leaves only, field selections can only remove points and edges
     and add absent call arguments, so a non-empty holder set can only
-    shrink in the final presence -- and an empty one kills. The
-    dependencies every later pass reads run again over the final presence.
+    shrink in the final presence -- and an empty one kills. The first
+    run's summary slots can only be more (its presence admits more edges),
+    which only adds holders. The dependencies every later pass reads run
+    again over the final presence.
     A MIR exception in either dependency run propagates."""
     first = first if first is not None else first_phase(fn)
     if first.function is not fn:
@@ -261,6 +256,15 @@ def validate_function(fn: MIRFunction) -> None:
     outcome = validated(fn)
     if isinstance(outcome, MIRNotCovered):
         raise MIRPresenceError(f"field selections not proven: {outcome.node_kind}: {outcome.reason}")
+
+
+def published_may_raise(fn: MIRFunction, prepared: MIRPrepared | None) -> bool:
+    """Whether the body may exit by exception, as its verdict and its dump
+    publish it: a raise only code no feasible path reaches makes is none
+    (`MIRPresence.may_raise`). A body whose first dependency run refused
+    keeps no presence to tell, so the whole body's answer stands
+    (`MIRFunction.exceptional_exits`, which the validator pins)."""
+    return prepared.presence.may_raise if prepared is not None else fn.exceptional_exits
 
 
 def validated_presence(prepared: MIRPrepared) -> MIRPresence:

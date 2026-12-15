@@ -1,6 +1,5 @@
 """Possible referents and live dependencies, without lifetime-safety verdicts."""
 
-from collections import deque
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from types import MappingProxyType
@@ -19,8 +18,8 @@ from .nodes import (
     MIRAlias, MIRAssign, MIRCallStmt, MIRStatement, MIRBlockId, MIRBorrow, MIRCall, MIRCompare, MIRConstant,
     MIRConstruct, MIRCopy, MIRFunction, MIRIsAlternative, MIRMove, MIRNot, MIRNotCovered, MIRPlace, MIRRead, MIRSlot,
     MIRSlotId, MIRSlotKind, MIRUnionExtract, MIRIteratorInit, MIRIteratorHasNext, MIRIteratorRead,
-    MIRIteratorAdvance, MIRRangeAdvance, MIROp, MIRReturn, MIRSuspend, statement_target, call_place, place_walk, view_member,
-    MIRWrap, place_shape, MIRPresentCall, transfer_member,
+    MIRIteratorAdvance, MIRRangeAdvance, MIROp, MIRReturn, MIRStorageInit, MIRSuspend, statement_target, call_place,
+    place_walk, view_member, MIRWrap, place_shape, MIRPresentCall, transfer_member,
 )
 from .value import (
     MIRField, MIRFieldId, MIRHolding, MIRRecordLayout, MIRRecords, MIRShape, MIRValidationError,
@@ -30,10 +29,10 @@ from .shapes import (
     REGION_STEPS, MIRContainerElements, MIRContainerStructure, MIRDeref, MIRTupleIndex, MIRUnionPayload,
     Projection, construct_members, member_projection, object_prefix, optional_payload, wrapper_members,
 )
-from .validate import successors
+from .validate import BlockWorklist, dataflow_order
 from .presence import MIRPresence
-from .reach import MIRReferent, origin, parameter_objects, referent_walk
-from .region_flow import MIRRegionFlow, outgoing_edges
+from .reach import MIRReferent, initializes_region_storage, never_written, origin, parameter_objects, referent_walk
+from .region_flow import MIRRegionFlow
 
 
 class _DependencyRefusal(Exception):
@@ -48,7 +47,11 @@ class _DependencyRefusal(Exception):
 class MIRUnseededLoan(_DependencyRefusal):
     """A record object's stored loan with no entry in the dependency state
     where one is read, carried over, or must be filled (`key` None for a
-    fill with no source object): never read as an empty set of origins."""
+    fill with no source object): never read as an empty set of origins.
+    Raised on a state of `_flow`'s fixpoint (`_Unsettled`) only for a
+    condition the state's growth can lift (down-closed): the block then
+    publishes nothing and waits; anything else is checked on the settled
+    states alone."""
 
     def __init__(self, key: MIRPlace | None,
                  reason: str = "view member read of an object with no stored loan") -> None:
@@ -111,6 +114,10 @@ class MIRDependencies:
     # What each entry holds at entry (`entry_seed`): a parameter's or a
     # global's own outside object, the caller's loan a parameter's object stores.
     seeds: MIRReferents = MappingProxyType({})
+    # The region slots whose one abstract object stands for several
+    # activations' records (`_flow`): a live holder still reaches an older
+    # one where the slot is initialized again, so its writes join.
+    summary_slots: frozenset[MIRSlotId] = frozenset()
 
     def live(self, state: MIRReferents, live: frozenset[MIRSlotId]) -> dict[MIRPlace, frozenset[MIRReferent]]:
         """`live_entries` of a state of this body."""
@@ -212,7 +219,8 @@ def live_holders(state: MIRReferents, live: frozenset[MIRSlotId],
     """The state entries live at a point: a holder whose slot is live, and
     a record object's stored loan (one of `stored_loans`) whose object a
     live entry reaches (its referent's place is a prefix of the entry),
-    transitively."""
+    transitively -- never through a literal's static storage
+    (`never_written`), whose place names the holder keeping it."""
     reached = {leaf for leaf in state if leaf.root in live}
     objects: dict[MIRSlotId, list[MIRPlace]] = {}
     for leaf in state:
@@ -223,6 +231,8 @@ def live_holders(state: MIRReferents, live: frozenset[MIRSlotId],
     pending = list(reached)
     while pending:
         for ref in state[pending.pop()]:
+            if never_written(ref):
+                continue
             prefix = ref.place.projections
             for leaf in objects.get(ref.place.root, ()):
                 if leaf not in reached and leaf.projections[:len(prefix)] == prefix:
@@ -255,8 +265,11 @@ def caller_keys(fn: MIRFunction, objects: Mapping[MIRSlotId, tuple[MIRPlace, ...
     return frozenset(key for slot in fn.slots if slot.kind is MIRSlotKind.PARAMETER for key in objects[slot.id])
 
 
-def _coverage(fn: MIRFunction) -> tuple[str, MIRSlotId | None] | None:
-    """Why the body is not covered, and the slot the reason names."""
+def _coverage(presence: MIRPresence) -> tuple[str, MIRSlotId | None] | None:
+    """Why the body is not covered, and the slot the reason names. A field
+    path counts where it can be taken: a slot's alias source, or a
+    statement a feasible path reaches."""
+    fn = presence.function
     slots = {s.id: s for s in fn.slots}
     for slot in fn.slots:
         root = (slot if slot.shape.owns_storage else
@@ -264,15 +277,14 @@ def _coverage(fn: MIRFunction) -> tuple[str, MIRSlotId | None] | None:
         if root is not None and root.storage_duration is None:
             return f"missing storage duration for %{root.id.index}", root.id
     places = [s.alias_source for s in fn.slots if s.alias_source is not None]
-    for block in fn.blocks:
-        for stmt in block.statements:
-            if (target := statement_target(stmt)) is not None:
-                places.append(target)
-            if not isinstance(stmt, MIRAssign):
-                continue
-            match stmt.value:
-                case MIRBorrow(source=p) | MIRRead(source=p) | MIRCopy(source=p) | MIRUnionExtract(source=p):
-                    places.append(p)
+    for _, stmt in presence.feasible_statements():
+        if (target := statement_target(stmt)) is not None:
+            places.append(target)
+        if not isinstance(stmt, MIRAssign):
+            continue
+        match stmt.value:
+            case MIRBorrow(source=p) | MIRRead(source=p) | MIRCopy(source=p) | MIRUnionExtract(source=p):
+                places.append(p)
     graph: dict[NominalType, set[NominalType]] = {}
     for place in places:
         for projection in place.projections:
@@ -296,22 +308,52 @@ def _coverage(fn: MIRFunction) -> tuple[str, MIRSlotId | None] | None:
     return ("recursive inline field paths", None) if count != len(graph) else None
 
 
-def member_keys(objects: frozenset[MIRReferent], member: MIRField, state: MIRReferents,
-                reason: str = "view member read of an object with no stored loan") -> list[MIRPlace]:
+class _Unsettled(dict[MIRPlace, frozenset[MIRReferent]]):
+    """A dependency state of `_flow`'s fixpoint, which may still grow: an
+    absent stored-loan entry reads as empty (`stored_entry`). Only the
+    settled states the final pass walks refuse one, so the settled states
+    do not depend on the order the blocks are visited in."""
+
+    def __init__(self, state: MIRReferents, stored_loans: frozenset[MIRPlace]) -> None:
+        super().__init__(state)
+        self.stored_loans = stored_loans
+
+
+def stored_entry(state: MIRReferents, key: MIRPlace, reason: str,
+                 replaced: frozenset[MIRPlace] | None = None) -> frozenset[MIRReferent] | None:
+    """What stored-loan entry `key` holds where it is read, joined or
+    carried over: an absent entry refuses (`reason`). With `replaced` (the
+    entries the layouts track, for a write that replaces the entry
+    unread) only an entry outside it refuses. On a state of `_flow`'s
+    fixpoint (`_Unsettled`) nothing refuses: an absent entry the layouts
+    track reads as empty, and one they do not is None -- empty, and never
+    written, so the final pass still refuses it."""
+    if isinstance(state, _Unsettled):
+        return state.get(key, frozenset() if key in state.stored_loans else None)
+    if key not in (state if replaced is None else replaced):
+        raise MIRUnseededLoan(key, reason)
+    return state.get(key, frozenset())
+
+
+def member_entries(objects: frozenset[MIRReferent], member: MIRField, state: MIRReferents,
+                   reason: str = "view member read of an object with no stored loan"
+                   ) -> dict[MIRPlace, frozenset[MIRReferent]]:
     """The stored-loan entry of view member `member` of each record object
-    in `objects`, every one present: one with no entry refuses (`reason`)."""
-    keys = [MIRPlace(o.place.root, (*o.place.projections, member)) for o in objects]
-    for key in keys:
-        if key not in state:
-            raise MIRUnseededLoan(key, reason)
-    return keys
+    in `objects`, with what it holds (`stored_entry`; an absent one
+    refuses with `reason`); one no layout tracks is left out."""
+    entries: dict[MIRPlace, frozenset[MIRReferent]] = {}
+    for obj in objects:
+        key = MIRPlace(obj.place.root, (*obj.place.projections, member))
+        if (held := stored_entry(state, key, reason)) is not None:
+            entries[key] = held
+    return entries
 
 
 def _stored_loans(refs: frozenset[MIRReferent], member: MIRField, state: MIRReferents) -> frozenset[MIRReferent]:
     """What a view member of each record object in `refs` stores: the
     object's stored-loan entry, set where the object is built (the body's
     own) or seeded at entry (a parameter's)."""
-    return frozenset(loan for key in member_keys(refs, member, state) for loan in state[key])
+    return frozenset().union(*member_entries(refs, member, state).values())
 
 
 def _project(refs: frozenset[MIRReferent],
@@ -363,42 +405,66 @@ def resolve_referents(place: MIRPlace, state: MIRReferents, slots: Mapping[MIRSl
     return refs
 
 
-def strong_write(objects: frozenset[MIRReferent]) -> bool:
+def strong_write(objects: frozenset[MIRReferent], summary: frozenset[MIRSlotId]) -> bool:
     """Whether a write through a place reaching `objects` replaces their
     stored loans: it reaches exactly one object -- the body's own or one
     outside it (a parameter's, `self`'s, an alias's), since the write lands
     on that object whatever other names it has. A write that may land on
-    either of several objects joins."""
-    return len(objects) == 1
+    either of several objects joins, and so does one on a summary slot's
+    object (`summary`), which stands for several records."""
+    return len(objects) == 1 and not any(obj.place.root in summary for obj in objects)
 
 
 def _write_entries(objects: frozenset[MIRReferent], loans: Mapping[tuple[MIRField, ...], frozenset[MIRReferent]],
                    state: dict[MIRPlace, frozenset[MIRReferent]], stored_loans: frozenset[MIRPlace],
-                   reason: str) -> frozenset[MIRPlace]:
+                   reason: str, summary: frozenset[MIRSlotId]) -> frozenset[MIRPlace]:
     """Each object in `objects` stores `loans` at the entries under it
     (keyed by member path): replaced when the write is strong
-    (`strong_write`), else joined, which needs the entry's current loans.
-    An entry no object has refuses (`reason`); one left empty is dropped,
-    so a later read of it refuses. Returns the entries replaced."""
-    strong = strong_write(objects)
+    (`strong_write`), else joined, which needs the entry's current loans
+    (`stored_entry`, which refuses an absent one with `reason`). A summary
+    slot's object (`summary`) takes the strong write joined with what the
+    entry held before (`join_older`), the rule of every write into it. One
+    left empty is dropped, so a later read of it refuses. Returns
+    the entries replaced."""
+    strong = strong_write(objects, summary)
     writes: dict[MIRPlace, frozenset[MIRReferent]] = {}
+    older: dict[MIRPlace, frozenset[MIRReferent]] = {}
     for obj in objects:
+        joins_before = obj.place.root in summary
         for path, stored in loans.items():
             entry = MIRPlace(obj.place.root, (*obj.place.projections, *path))
-            if entry not in stored_loans or not strong and entry not in state:
-                raise MIRUnseededLoan(entry, reason)
-            writes[entry] = stored if strong else state[entry] | stored
+            held = stored_entry(state, entry, reason, stored_loans if strong or joins_before else None)
+            if held is None:
+                continue
+            if joins_before:
+                writes[entry], older[entry] = stored, held
+            else:
+                writes[entry] = stored if strong else held | stored
     for entry, stored in writes.items():
         if stored:
             state[entry] = stored
         else:
             state.pop(entry, None)
+    join_older(state, older)
     return frozenset(writes) if strong else frozenset()
+
+
+def join_older(state: dict[MIRPlace, frozenset[MIRReferent]], older: Mapping[MIRPlace, frozenset[MIRReferent]]) -> None:
+    """After a strong write into a summary slot's object, each touched
+    entry joins what it held before (`older`, an absent entry empty): the
+    slot's record is the new one or an older one a holder still reaches.
+    One left empty is dropped."""
+    for key, refs in older.items():
+        if joined := state.get(key, frozenset()) | refs:
+            state[key] = joined
+        else:
+            state.pop(key, None)
 
 
 def store_loan(record: MIRPlace, member: MIRField, loans: frozenset[MIRReferent],
                state: dict[MIRPlace, frozenset[MIRReferent]], slots: Mapping[MIRSlotId, MIRSlot],
-               records: Mapping[TpyType, MIRRecordLayout], stored_loans: frozenset[MIRPlace]) -> frozenset[MIRPlace]:
+               records: Mapping[TpyType, MIRRecordLayout], stored_loans: frozenset[MIRPlace],
+               summary: frozenset[MIRSlotId]) -> frozenset[MIRPlace]:
     """A view member of every object `record` may reach rebound to `loans`
     (`_write_entries`): the write may land on any of the objects. Returns
     the entries replaced."""
@@ -406,7 +472,7 @@ def store_loan(record: MIRPlace, member: MIRField, loans: frozenset[MIRReferent]
     if not loans or not objects:
         raise MIRUnseededLoan(None, "view member write with no origin")
     return _write_entries(objects, {(member,): loans}, state, stored_loans,
-                          "view member write of an object with no stored loan")
+                          "view member write of an object with no stored loan", summary)
 
 
 def stored_on_fill(target: MIRSlotId, value: object, state: MIRReferents,
@@ -479,11 +545,9 @@ def record_fill(place: MIRPlace, typ: NominalType, value: object, state: MIRRefe
             return {key: resolve_referents(MIRPlace(source.root, (*source.projections, *path)), state, slots, layouts)
                     for key, path in keys.items()}
         case MIRMove(source=source):
-            moved = {key: MIRPlace(source, path) for key, path in keys.items()}
-            for key in moved.values():
-                if key not in state:
-                    raise MIRUnseededLoan(key, "record move of an object with no stored loan")
-            return {key: state[source_key] for key, source_key in moved.items()}
+            reason = "record move of an object with no stored loan"
+            return {key: stored_entry(state, MIRPlace(source, path), reason) or frozenset()
+                    for key, path in keys.items()}
         case MIRPresentCall(call=call, effects=effects) if effects.transfers:
             # An owned record result holds exactly the loans its transfers name.
             filled: dict[MIRPlace, frozenset[MIRReferent]] = {}
@@ -569,7 +633,7 @@ def written_record(place: MIRPlace, slots: Mapping[MIRSlotId, MIRSlot],
 
 def fill_through(target: MIRPlace, typ: NominalType, value: object, state: dict[MIRPlace, frozenset[MIRReferent]],
                  slots: Mapping[MIRSlotId, MIRSlot], layouts: Mapping[NominalType, MIRRecordLayout],
-                 stored_loans: frozenset[MIRPlace]) -> frozenset[MIRPlace]:
+                 stored_loans: frozenset[MIRPlace], summary: frozenset[MIRSlotId]) -> frozenset[MIRPlace]:
     """A record of type `typ` written whole through a place (an in-place
     reseat through its holder, a member replaced in place): each object
     the place may reach stores the written record's loans (`record_fill`),
@@ -584,7 +648,7 @@ def fill_through(target: MIRPlace, typ: NominalType, value: object, state: dict[
     if not objects:
         raise MIRUnseededLoan(None, "record write into no object")
     return _write_entries(objects, {key.projections: loans for key, loans in filled.items()}, state,
-                          stored_loans, "record write into an object with no stored loan")
+                          stored_loans, "record write into an object with no stored loan", summary)
 
 
 def transfer_loans(call: MIRCall, transfer: MIRLoanTransfer, key: MIRPlace, state: MIRReferents,
@@ -598,7 +662,9 @@ def transfer_loans(call: MIRCall, transfer: MIRLoanTransfer, key: MIRPlace, stat
     if isinstance(transfer.source, MIRStaticLoan):
         return frozenset({MIRReferent(key, external=True, static=True)})
     loans = resolve_referents(call_place(call, transfer.source, transfer.source_path, slots), state, slots, records)
-    if not loans:
+    # Upward-closed in the destination (only a tracked entry reaches here):
+    # only the settled states decide it.
+    if not loans and not isinstance(state, _Unsettled):
         raise MIRUnseededLoan(None, "call transfer with no origin")
     return loans
 
@@ -619,9 +685,10 @@ def apply_transfers(present: MIRPresentCall, state: dict[MIRPlace, frozenset[MIR
             objects = resolve_referents(record, state, slots, records)
             if not objects:
                 raise MIRUnseededLoan(None, "call transfer into no object")
-            for key in member_keys(objects, member, state, "call transfer into an object with no stored loan"):
-                joined = state[key] | transfer_loans(call, transfer, key, state, slots, records)
-                if joined != state[key]:
+            for key, held in member_entries(objects, member, state,
+                                            "call transfer into an object with no stored loan").items():
+                joined = held | transfer_loans(call, transfer, key, state, slots, records)
+                if joined != held:
                     state[key] = joined
                     changed = True
 
@@ -677,7 +744,7 @@ def _dependencies(presence: MIRPresence, liveness: MIRLiveness, regions: MIRRegi
     fn = presence.function
     if liveness.function is not fn:
         raise MIRValidationError("liveness belongs to a different MIR function")
-    found = _coverage(fn)
+    found = _coverage(presence)
     if found is not None:
         reason, slot = found
         return MIRNotCovered(fn.id, "dependencies", reason, slot=slot)
@@ -695,11 +762,37 @@ def _dependencies(presence: MIRPresence, liveness: MIRLiveness, regions: MIRRegi
               for s in fn.slots}
     empty: frozenset[MIRReferent] = frozenset()
     present = presence.calls
+    pinned = caller_keys(fn, objects)
+
+    def trigger(point: MIRPoint, stmt: MIRStatement, state: MIRReferents) -> MIRSlotId | None:
+        """The slot a statement makes a summary slot, read off the state
+        before it: one it initializes again (`initializes_region_storage`)
+        while some stored-loan entry of its object is live after it -- a
+        holder still reaches the older activation's record."""
+        # A body with no stored-loan record pays nothing.
+        target = statement_target(stmt)
+        if target is None or target.projections or not objects[target.root]:
+            return None
+        sid = initializes_region_storage(stmt, slots)
+        if sid is None:
+            return None
+        live = live_entries(state, liveness.points[MIRPoint(point.block, point.index + 1)] - {sid}, stored_loans,
+                            pinned)
+        return sid if any(key in live for key in objects[sid]) else None
 
     def transfer(point: MIRPoint, stmt: MIRStatement, state: dict[MIRPlace, frozenset[MIRReferent]],
-                 final: bool) -> frozenset[MIRPlace]:
+                 summary: frozenset[MIRSlotId]) -> frozenset[MIRPlace]:
         """Apply the statement to `state`; the stored-loan entries it
-        replaced, as opposed to joined (`MIRDependencies.overwritten`)."""
+        replaced, as opposed to joined (`MIRDependencies.overwritten`).
+        Only a settled state (not `_Unsettled`) checks what an intermediate
+        one may still lack."""
+        final = not isinstance(state, _Unsettled)
+        if isinstance(stmt, MIRStorageInit):
+            # A new activation's record begins empty; a summary slot's stands for the older ones too.
+            if not stmt.target.projections and stmt.target.root not in summary:
+                for key in objects[stmt.target.root]:
+                    state.pop(key, None)
+            return frozenset()
         if isinstance(stmt, MIRCallStmt):
             apply_transfers(present[point], state, slots, layouts)
         if not isinstance(stmt, MIRAssign):
@@ -781,29 +874,34 @@ def _dependencies(presence: MIRPresence, liveness: MIRLiveness, regions: MIRRegi
                 raise MIRValidationError("unknown dependency operation")
         if (member := view_member(target)) is not None:
             return store_loan(MIRPlace(target.root, target.projections[:-1]), member, result[target], state, slots,
-                              layouts, stored_loans)
+                              layouts, stored_loans, summary)
         if target.projections and (written := written_record(target, slots, layouts)) is not None:
             # A value that names no stored loan refuses in `record_fill`. A
             # base's constructor fills only the base's members: the record's
             # other entries (another base's loans) stay.
             if isinstance(value, MIRPresentCall) and value.initializes:
                 written = value.call.initializes
-            return fill_through(target, written, value, state, slots, layouts, stored_loans)
+            return fill_through(target, written, value, state, slots, layouts, stored_loans, summary)
         if target.projections:
             # A write under a projection (a field, an element of a container) is a
             # weak update: it never kills what the root's leaves hold.
             return frozenset()
         result.update(stored_on_fill(target.root, value, state, slots, layouts, objects))
+        older = ({key: state[key] for key in objects[target.root] if key in state}
+                 if target.root in summary else None)
         for leaf in leaves[target.root]:
             state.pop(leaf, None)
         state.update((leaf, refs) for leaf, refs in result.items() if refs)
+        if older is not None:
+            join_older(state, older)
+            return frozenset()
         # A whole write of record storage replaces every stored loan of the old value.
         return frozenset(leaf for leaf in leaves[target.root] if leaf in stored_loans)
 
     seed = entry_seed(fn, slots, objects)
     try:
-        flow = _flow(fn, liveness, regions, slots, seed, transfer, MappingProxyType(objects), stored_loans,
-                     caller_keys(fn, objects))
+        flow = _flow(presence, liveness, regions, slots, seed, transfer, MappingProxyType(objects), stored_loans,
+                     pinned, trigger)
     except _DependencyRefusal as refused:
         return MIRNotCovered(fn.id, "dependencies", refused.reason, refused.loc)
     return replace(flow, caller_stores=caller_stores(presence, flow), seeds=MappingProxyType(seed))
@@ -841,7 +939,7 @@ def _caller_storage(ref: MIRReferent, pinned: frozenset[MIRPlace]) -> bool:
     """Storage a caller reaches: outside the body (a literal's immortal
     storage is no one's), or inside an object a parameter lends."""
     if ref.external:
-        return not ref.static
+        return not never_written(ref)
     return any(ref.place.lies_under(key) for key in pinned)
 
 
@@ -852,30 +950,26 @@ def suspension_loans(presence: MIRPresence, dependencies: MIRDependencies) -> tu
     stored in a parameter's object, is. Empty for a body that never
     suspends."""
     found: list[MIRSuspensionLoans] = []
-    for block in presence.function.blocks:
-        for index, stmt in enumerate(block.statements):
-            point = MIRPoint(block.id, index)
-            if not isinstance(stmt, MIRSuspend) or point not in presence.points:
-                continue
-            # What lives past the suspension is held across it; the suspension writes nothing.
-            after = dependencies.active.get(MIRPoint(block.id, index + 1), {})
-            loans = {entry: held for entry, refs in after.items()
-                     if (held := frozenset(ref for ref in refs - dependencies.seeds.get(entry, frozenset())
-                                           if _caller_storage(ref, dependencies.pinned)))}
-            if loans:
-                found.append(MIRSuspensionLoans(point, MappingProxyType(loans)))
+    for point, stmt in presence.feasible_statements():
+        if not isinstance(stmt, MIRSuspend):
+            continue
+        # What lives past the suspension is held across it; the suspension writes nothing.
+        after = dependencies.active[MIRPoint(point.block, point.index + 1)]
+        loans = {entry: held for entry, refs in after.items()
+                 if (held := frozenset(ref for ref in refs - dependencies.seeds.get(entry, frozenset())
+                                       if _caller_storage(ref, dependencies.pinned)))}
+        if loans:
+            found.append(MIRSuspensionLoans(point, MappingProxyType(loans)))
     return tuple(found)
 
 
 def feasible_returns(presence: MIRPresence, dependencies: MIRDependencies
                      ) -> Iterator[tuple[MIRPoint, MIRReturn, MIRReferents]]:
-    """Each return on a feasible path with its dependency state; a feasible
-    point without facts is the dependency coverage's gap."""
-    for block in presence.function.blocks:
-        point = MIRPoint(block.id, len(block.statements))
-        state = dependencies.referents.get(point)
-        if isinstance(block.terminator, MIRReturn) and point in presence.points and state is not None:
-            yield point, block.terminator, state
+    """Each return on a feasible path with its dependency state."""
+    for block in presence.feasible_blocks():
+        if isinstance(block.terminator, MIRReturn):
+            point = MIRPoint(block.id, len(block.statements))
+            yield point, block.terminator, dependencies.referents[point]
 
 
 def caller_stores(presence: MIRPresence, dependencies: MIRDependencies) -> tuple[MIRCallerStore, ...]:
@@ -886,9 +980,9 @@ def caller_stores(presence: MIRPresence, dependencies: MIRDependencies) -> tuple
     body's own storage among them as a store escape."""
     keys = sorted(dependencies.pinned, key=_place)
     stores: list[MIRCallerStore] = []
-    for point, state in dependencies.referents.items():
-        if point in presence.points:
-            stores.extend(MIRCallerStore(key, point, state[key]) for key in keys if state.get(key))
+    for point in presence.points:
+        state = dependencies.referents[point]
+        stores.extend(MIRCallerStore(key, point, state[key]) for key in keys if state.get(key))
     if owned_aggregate_result(presence.function.return_type) is not None:
         for point, term, state in feasible_returns(presence, dependencies):
             if term.value is not None:
@@ -897,47 +991,85 @@ def caller_stores(presence: MIRPresence, dependencies: MIRDependencies) -> tuple
     return tuple(stores)
 
 
-def _flow(fn: MIRFunction, liveness: MIRLiveness, regions: MIRRegionFlow, slots: Mapping[MIRSlotId, MIRSlot],
-          seed: dict[MIRPlace, frozenset[MIRReferent]],
-          transfer: 'Callable[[MIRPoint, MIRStatement, dict[MIRPlace, frozenset[MIRReferent]], bool], frozenset[MIRPlace]]',
+Transfer = Callable[[MIRPoint, MIRStatement, dict[MIRPlace, frozenset[MIRReferent]], frozenset[MIRSlotId]],
+                    frozenset[MIRPlace]]
+Trigger = Callable[[MIRPoint, MIRStatement, MIRReferents], MIRSlotId | None]
+
+
+def _carry(state: MIRReferents, reset: frozenset[MIRSlotId], stored_loans: frozenset[MIRPlace]) -> MIRReferents:
+    """What a block's exit state carries over an edge resetting `reset`: a
+    reset slot's holder leaves die with it; a record object's stored loans
+    stay, since a holder that outlives the region may still reach it."""
+    return {leaf: refs for leaf, refs in state.items() if leaf.root not in reset or leaf in stored_loans}
+
+
+def _flow(presence: MIRPresence, liveness: MIRLiveness, regions: MIRRegionFlow, slots: Mapping[MIRSlotId, MIRSlot],
+          seed: dict[MIRPlace, frozenset[MIRReferent]], transfer: Transfer,
           objects: Mapping[MIRSlotId, tuple[MIRPlace, ...]], stored_loans: frozenset[MIRPlace],
-          pinned: frozenset[MIRPlace] = frozenset()) -> MIRDependencies:
+          pinned: frozenset[MIRPlace] = frozenset(), trigger: Trigger | None = None) -> MIRDependencies:
     """The dependency states to a fixpoint, then each point's facts in a
-    final pass that `transfer` checks (`final`)."""
-    empty: frozenset[MIRReferent] = frozenset()
+    final pass on the settled states (a plain state, not `_Unsettled`).
+    Only the edges presence admits carry state (`MIRPresence.feasible_edges`):
+    a block no feasible path reaches has none.
+
+    The summary slots (`trigger`) are frozen during a fixpoint: the slots a
+    completed block visit finds join between fixpoints, and the fixpoint is
+    solved again from the entry while the set grows, so the published facts
+    are the least fixpoint of the least set that reproduces itself, in any
+    visit order. At most |S| + 1 fixpoints run; S is non-empty only in a
+    body with a scope_end conflict on the slot."""
+    fn = presence.function
     blocks = {b.id: b for b in fn.blocks}
-    incoming: dict[MIRBlockId, dict[MIRPlace, frozenset[MIRReferent]]] = {fn.entry: seed.copy()}
-    work = deque([fn.entry])
-    queued = {fn.entry}
-    while work:
-        bid = work.popleft()
-        queued.remove(bid)
-        state = incoming[bid].copy()
-        block = blocks[bid]
-        for index, stmt in enumerate(block.statements):
-            transfer(MIRPoint(bid, index), stmt, state, False)
-        for edge, dest in outgoing_edges(bid, block.terminator):
-            if dest is None:
+    summary: frozenset[MIRSlotId] = frozenset()
+    while True:
+        incoming: dict[MIRBlockId, dict[MIRPlace, frozenset[MIRReferent]]] = {fn.entry: seed.copy()}
+        work = BlockWorklist(dataflow_order(fn), (fn.entry,))
+        # The blocks whose last visit stopped at an unseeded loan, by it.
+        unseeded: dict[MIRBlockId, MIRUnseededLoan] = {}
+        found: set[MIRSlotId] = set()
+        while work:
+            bid = work.pop()
+            state = _Unsettled(incoming[bid], stored_loans)
+            block = blocks[bid]
+            visit: set[MIRSlotId] = set()
+            try:
+                for index, stmt in enumerate(block.statements):
+                    point = MIRPoint(bid, index)
+                    if trigger is not None and (sid := trigger(point, stmt, state)) is not None:
+                        visit.add(sid)
+                    transfer(point, stmt, state, summary)
+            except MIRUnseededLoan as stopped:
+                # The incoming state may still grow (another entry, a later pass
+                # round a loop), and the block is revisited when it does.
+                unseeded[bid] = stopped
                 continue
-            changed = dest not in incoming
-            joined = incoming.setdefault(dest, {})
-            for leaf, refs in state.items():
-                if leaf.root in regions.edges[edge].reset:
-                    continue
-                merged = joined.get(leaf, empty) | refs
-                if merged != joined.get(leaf, empty):
-                    joined[leaf] = merged
-                    changed = True
-            if changed and dest not in queued:
-                work.append(dest)
-                queued.add(dest)
+            unseeded.pop(bid, None)
+            found |= visit
+            for edge, dest in presence.feasible_edges(block):
+                changed = dest not in incoming
+                joined = incoming.setdefault(dest, {})
+                for leaf, refs in _carry(state, regions.edges[edge].reset, stored_loans).items():
+                    merged = joined.get(leaf, frozenset()) | refs
+                    if merged != joined.get(leaf, frozenset()):
+                        joined[leaf] = merged
+                        changed = True
+                if changed:
+                    work.push(dest)
+        if found <= summary:
+            break
+        summary |= found
 
     points: dict[MIRPoint, MIRReferents] = {}
     active: dict[MIRPoint, MIRReferents] = {}
     holders: dict[MIRPoint, Mapping[MIRReferent, frozenset[MIRPlace]]] = {}
     overwritten: dict[MIRPoint, frozenset[MIRPlace]] = {}
-    for block in fn.blocks:
+    late: set[MIRSlotId] = set()
+    for block in presence.feasible_blocks():
         if block.id not in incoming:
+            # Only a block the settled states still stop at leaves a
+            # successor without state; the final pass refuses the body at
+            # the first statement that stays unseeded, in body order.
+            assert unseeded, "feasible block without dependency state"
             continue
         state = incoming[block.id].copy()
         for index in range(len(block.statements) + 1):
@@ -951,11 +1083,37 @@ def _flow(fn: MIRFunction, liveness: MIRLiveness, regions: MIRRegionFlow, slots:
                     inverse.setdefault(ref, set()).add(leaf)
             holders[point] = MappingProxyType({ref: frozenset(owners) for ref, owners in inverse.items()})
             if index < len(block.statements):
-                if replaced := transfer(point, block.statements[index], state, True):
+                stmt = block.statements[index]
+                if trigger is not None and (sid := trigger(point, stmt, state)) is not None and sid not in summary:
+                    late.add(sid)
+                if replaced := transfer(point, stmt, state, summary):
                     overwritten[point] = replaced
+        for edge, dest in presence.feasible_edges(block):
+            settled = incoming.get(dest)
+            if settled is None:
+                if unseeded:
+                    continue
+                raise MIRValidationError("dependency state not settled on an edge")
+            if not _settled_edge(_carry(state, regions.edges[edge].reset, stored_loans), settled):
+                raise MIRValidationError("dependency state not settled on an edge")
+    if unseeded:
+        # The final pass read every stopped block's settled state without
+        # refusing: its refusal at the last visit stands.
+        raise next(unseeded[b.id] for b in fn.blocks if b.id in unseeded)
+    if late:
+        raise MIRValidationError("summary slot found only in the final pass")
     entry = MappingProxyType(live_entries(incoming[fn.entry], liveness.entry_live, stored_loans, pinned))
     return MIRDependencies(fn, MappingProxyType(points), MappingProxyType(active), MappingProxyType(holders), entry,
-                           objects, stored_loans, pinned, overwritten=MappingProxyType(overwritten))
+                           objects, stored_loans, pinned, overwritten=MappingProxyType(overwritten),
+                           summary_slots=summary)
+
+
+def _settled_edge(carried: MIRReferents, settled: MIRReferents) -> bool:
+    """Whether what a block's settled exit carries over an edge is
+    contained in the edge's settled destination: the published states are
+    closed under the transfer (a post-fixpoint; leastness follows from the
+    fixpoint's monotone ascent from the entry)."""
+    return all(refs <= settled.get(leaf, frozenset()) for leaf, refs in carried.items())
 
 
 def dump_dependencies(result: MIRDependencies | MIRNotCovered) -> str:
@@ -968,6 +1126,9 @@ def dump_dependencies(result: MIRDependencies | MIRNotCovered) -> str:
 
     lines = ["dependencies (external origins may alias; no safety verdict)",
              "  entry active: " + format_refs(result.entry_active)]
+    if result.summary_slots:
+        lines.append("  summary slots: " + ", ".join(f"%{sid.index}" for sid in
+                                                      sorted(result.summary_slots, key=lambda sid: sid.index)))
     for point, refs in result.referents.items():
         lines.append(f"  bb{point.block.index} before {point.index}: {format_refs(refs)}")
         lines.append("    active: " + format_refs(result.active[point]))

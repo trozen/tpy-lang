@@ -13,17 +13,21 @@ from ..diagnostics import SourceLocation
 from ..mir_diagnostics import MIRUnspellable, hazard_warnings
 from ..thir.testutil import _compile, _entry
 from . import witness as witness_module
-from .collect import dump_codegen_mir, enumerate_body_sources, lower_and_analyze
+from .collect import analyze_body, dump_codegen_mir, enumerate_body_sources, lower_and_analyze
 from .dependencies import MIRReferent
+from ..typesys import BOOL
 from .nodes import (
-    MIRAssign, MIRBlock, MIRBlockId, MIRBodyId, MIRBranch, MIREdge, MIRPlace, MIRPoint, MIRRead, MIRReturn, MIRSlotId,
+    MIRAssign, MIRBlock, MIRBlockId, MIRBodyId, MIRBorrow, MIRBranch, MIREdge, MIRGoto, MIRIsAlternative, MIRPlace, MIRPoint,
+    MIRConstant, MIRRead, MIRReturn, MIRSlot, MIRSlotId, MIRSlotKind,
 )
 from .place_text import MIRStorageNames, spoken_place
 from .reach import reaches, reaches_definitely
 from .shapes import MIRContainerElements, MIRContainerStructure
 from .test_payload_inspection import ALIAS, EXTRACT, READ, alias_function
 from .test_payload_lifetime import CURRENT, ENTRY, SAVED, payload, write as payload_write
-from .testutil import prepared
+from .prepare import validate_function
+from .storage_evidence import analyze_escapes
+from .testutil import leaf_shape, prepared
 from .value import MIREffect
 from .witness import MIRHazard, MIRHazardKind, MIRMayCause, MIRVerdict, decide
 
@@ -1092,3 +1096,95 @@ def test_a_may_store_escape_of_a_holder_that_refers_says_it_may_still_refer(bodi
     words = mir_diagnostics._Words(fn, MIRStorageNames(fn), _source_text(SOURCE), False)
     assert mir_diagnostics._store_text(may, words)[0] == (
         "'buf' is freed when 'fill' returns, and 't' may still refer to it; store a copy in 't'")
+
+
+DEAD_EXIT_SOURCE = '''\
+from typing import Optional
+from tpy import StrView, int32
+
+
+class Tok:
+    s: StrView
+
+    def __init__(self, s: StrView) -> None:
+        self.s = s
+
+
+def f(a: Tok, x: str, n: int32, opt: Optional[int32]) -> int32:
+    if opt is None:
+        buf = x + "!"
+        a.s = buf
+        i = 0
+        while i < n:
+            i += 1
+        return i
+    return 0
+'''
+
+
+def test_an_infeasible_region_exit_edge_kills_nothing() -> None:
+    # Hand-built from the lowered body: no lowered loop body branches straight out of its enclosing
+    # region. The loop body (bb3) gains a test `opt is not None`, impossible under `opt is None`, whose
+    # true edge leaves `buf`'s region for the `else` block; the escape needs the loop to end, so it
+    # stays MAY -- a kill on that never-taken edge would make the loop "taken to end" (DEFINITE).
+    compiler, modules = _compile(DEAD_EXIT_SOURCE)
+    entry = _entry(modules)
+    _, ctx = compiler.generate_code_and_thir(entry)
+    with compiler.mir_analysis([(entry, ctx)]) as mir:
+        (source,) = [s for s in enumerate_body_sources(entry.ast, entry.analyzer, ctx, entry.name,
+                                                       compiler.thir_reject_by_node) if s.name == "f"]
+        fn, analyses = lower_and_analyze(source, mir.definitions, mir.workspace)
+        assert [(w.hazard.kind, w.verdict) for w in decide(analyses.prepared, analyses.hazards)] == [
+            (MIRHazardKind.STORE_ESCAPE, MIRVerdict.MAY)]
+        test, header, body, outside = fn.blocks[0], fn.blocks[2], fn.blocks[3], fn.blocks[6]
+        assert isinstance(test.terminator, MIRBranch) and test.terminator.otherwise == outside.id
+        assert isinstance(body.terminator, MIRGoto) and body.terminator.target == header.id
+        opt = next(s for s in fn.slots if s.name == "opt")
+        engaged = MIRSlot(MIRSlotId(fn.id, len(fn.slots)), leaf_shape(BOOL), MIRSlotKind.TEMPORARY,
+                          residence=body.region)
+        exiting = replace(body, statements=(*body.statements, MIRAssign(
+            MIRPlace(engaged.id), MIRIsAlternative(MIRPlace(opt.id), (1,)))),
+            terminator=MIRBranch(engaged.id, outside.id, header.id))
+        changed = replace(fn, slots=(*fn.slots, engaged),
+                          blocks=tuple(exiting if b.id == body.id else b for b in fn.blocks))
+        validate_function(changed)
+        ready = prepared(changed)
+        dead = MIREdge(body.id, 0)
+        assert dead in ready.regions.edges and ready.regions.edges[dead].ended
+        assert not ready.presence.feasible(dead)
+        assert [(w.hazard.kind, w.verdict) for w in decide(ready, analyze_escapes(ready).hazards)] == [
+            (MIRHazardKind.STORE_ESCAPE, MIRVerdict.MAY)]
+
+
+def test_a_warning_names_storage_by_the_bindings_a_feasible_path_runs() -> None:
+    # Hand-built: right after `p` binds the storage it names, a constant-false branch leads to a block that
+    # binds `q` to the same storage on an earlier line. Presence, built over this very body, rules the
+    # block out, so `q` must not take the name the warning speaks (line facts: the `renamed` body of
+    # `test_dead_branch_invariance`).
+    compiler, modules = _compile(WORDING_SOURCE)
+    entry = _entry(modules)
+    _, ctx = compiler.generate_code_and_thir(entry)
+    with compiler.mir_analysis([(entry, ctx)]) as mir:
+        (source,) = [s for s in enumerate_body_sources(entry.ast, entry.analyzer, ctx, entry.name,
+                                                       compiler.thir_reject_by_node) if s.name == "block_ref_made"]
+        fn, _ = lower_and_analyze(source, mir.definitions, mir.workspace)
+        named = {s.name: s.id for s in fn.slots if s.name is not None}
+        (block, index), = [(b, i) for b in fn.blocks for i, st in enumerate(b.statements)
+                           if isinstance(st, MIRAssign) and st.target == MIRPlace(named["p"])
+                           and isinstance(st.value, MIRBorrow)]
+        made = block.statements[index].value.source
+        flag = MIRSlot(MIRSlotId(fn.id, len(fn.slots)), leaf_shape(BOOL), MIRSlotKind.TEMPORARY, residence=block.region)
+        top = max(b.id.index for b in fn.blocks)
+        rest, dead = MIRBlockId(fn.id, top + 1), MIRBlockId(fn.id, top + 2)
+        split = (replace(block, statements=(*block.statements[:index + 1], MIRAssign(MIRPlace(flag.id), MIRConstant(False))),
+                         terminator=MIRBranch(flag.id, dead, rest)),
+                 MIRBlock(rest, block.statements[index + 1:], block.terminator, block.region),
+                 MIRBlock(dead, (MIRAssign(MIRPlace(named["q"]), MIRBorrow(made), loc=SourceLocation(1, 0)),),
+                          MIRGoto(rest), block.region))
+        changed = replace(fn, slots=(*fn.slots, flag),
+                          blocks=tuple(b for old in fn.blocks for b in (split if old is block else (old,))))
+        ready = prepared(changed)
+        assert MIRPoint(dead, 0) not in ready.presence.points
+        (warning,) = hazard_warnings(changed, analyze_body(changed, ready),
+                                     SimpleNamespace(source_text=_source_text(WORDING_SOURCE)))
+    assert warning.message.startswith("the object made for 'p' is freed"), warning.message

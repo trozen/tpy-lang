@@ -12,8 +12,8 @@ from typing import NamedTuple, TypeVar
 from ..thir.scalar_leaves import UNEXPANDED, MIRClass, stored_types, stores_record, value_class, walk_stored
 from ..typesys import TpyType
 from .nodes import (
-    MIRAssign, MIRCall, MIRCopy, MIRMove, MIRPlace, MIRSlot, MIRSlotId, MIRSlotKind, MIRStatement,
-    MIRStorageInit, MIRStorageWrite, MIRStorageWriteMode, MIRWrap, builds_base, place_shape,
+    MIRAssign, MIRCall, MIRCopy, MIRMove, MIRPlace, MIRRegionId, MIRSlot, MIRSlotId, MIRSlotKind, MIRStatement,
+    MIRStorageInit, MIRStorageWrite, MIRStorageWriteMode, MIRWrap, builds_base, place_shape, statement_target,
 )
 from .shapes import (
     REGION_STEPS, MIRContainerElements, MIRContainerStructure, MIRDeref, MIRTupleIndex, MIRUnionPayload, MIRWalk,
@@ -111,6 +111,13 @@ def parameter_object(place: MIRPlace, slots: Mapping[MIRSlotId, MIRSlot]) -> tup
 DistinctExternal = Callable[[MIRReferent, MIRReferent], bool]
 
 
+def never_written(ref: MIRReferent) -> bool:
+    """A literal's static storage: never written, never ended, and no
+    object a holder reaches through it -- its place names the holder that
+    keeps it, not storage of that holder's."""
+    return ref.static
+
+
 def reaches(written: MIRReferent, target: MIRReferent, distinct_external: DistinctExternal) -> bool:
     """Whether replacing the storage `written` names reaches `target`: what
     a holder retains, storage that ends, a wrapper whose selection a fact
@@ -127,7 +134,7 @@ def reaches(written: MIRReferent, target: MIRReferent, distinct_external: Distin
     wrapper's selection alone. Referent paths carry no dereference: one
     resolves into the next origin. Across two distinct external origins
     that may be one object, `distinct_external` decides."""
-    if written.static or target.static:
+    if never_written(written) or never_written(target):
         return False
     if written.external != target.external:
         return False
@@ -594,6 +601,25 @@ class Replacement(NamedTuple):
 
 
 _REPLACING = frozenset({MIRStorageEventKind.REPLACE, MIRStorageEventKind.CALL_WRITE, MIRStorageEventKind.MOVE})
+
+
+def initializes_region_storage(stmt: MIRStatement, slots: Mapping[MIRSlotId, MIRSlot]) -> MIRSlotId | None:
+    """The region-duration slot a statement begins a new activation of, or
+    None: a known storage event that begins the root's own storage anew
+    (INITIALIZE, CONSTRUCT) -- the initializations the validator refuses
+    twice within one activation, and the begin scope_lifetime ends at the
+    region's exit. A fact-less whole write is an owning operation the
+    validator refuses inside a cycle, and scope_lifetime refuses the body."""
+    target = statement_target(stmt)
+    if target is None or target.projections or not isinstance(slots[target.root].storage_duration, MIRRegionId):
+        return None
+    if not any(event.kind in _ACTIVATES and event.known and event.place == target
+               for event in storage_events(stmt, (), slots)):
+        return None
+    return target.root
+
+
+_ACTIVATES = frozenset({MIRStorageEventKind.INITIALIZE, MIRStorageEventKind.CONSTRUCT})
 
 
 def replacement_events(stmt: MIRStatement, call_writes: tuple[MIRPlace, ...],

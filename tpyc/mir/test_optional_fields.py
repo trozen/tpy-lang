@@ -21,13 +21,13 @@ from .collect import MIRBodyVerdict, MIRVerdictStatus, enumerate_bodies
 from .dump import dump_function
 from .nodes import (
     MIRAssign, MIRBodyId, MIRConstant, MIRFunction, MIRNotCovered, MIRPlace, MIRRead, MIRSlot, MIRSlotId, MIRSlotKind, place_shape,
-    MIRWrap, MIRIsAlternative, MIRCopy, MIRStorageWrite, MIRStorageWriteMode,
+    MIRWrap, MIRIsAlternative, MIRCopy, MIRStorageWrite, MIRStorageWriteMode, MIRSuspend,
 )
 from .value import MIRField, MIRFieldId
 from .testutil import lower_constructor
 from .dependencies import MIRReferent, resolve_referents
 from .liveness import MIRPoint
-from .presence import Resolve, _State, _kill_field_facts, _transfer
+from .presence import EMPTY, Resolve, _State, _kill_field_facts, _transfer
 from .shapes import MIRDeref, MIRUnionPayload
 from .testutil import (
     bind_parameters, borrowed_shape, cursor_shape, leaf_shape, owned_shape, reslot, tuple_shape, prepared,
@@ -478,6 +478,31 @@ def test_the_kill_decides_reach_on_events_and_referents(program: _Program) -> No
     for unknown in (frozenset(), None):
         assert not _kill_field_facts(state, own_write, MIRPoint(None, 0), slots, layouts,
                                      lambda point, place, unknown=unknown: unknown).present
+
+
+def test_a_suspension_ends_every_field_selection_and_keeps_the_root_ones(program: _Program) -> None:
+    holder = _holder(program, 0)
+    value = MIRSlot(MIRSlotId(BODY, 1), leaf_shape(INT32), MIRSlotKind.LOCAL)
+    flag = MIRSlotId(BODY, 2)
+    slots = {holder.id: holder, value.id: value}
+    layouts = _declared()
+    field = MIRPlace(holder.id, (MIRDeref(), _member(program, "H.p")))
+    # A root place's selection (an Optional local's, a cursor's) is the body's own.
+    root = MIRPlace(MIRSlotId(BODY, 3))
+    facts = frozenset({(field, frozenset({1})), (root, frozenset({0}))})
+    state = _State(facts, {flag: (frozenset({(field, frozenset({0}))}), frozenset({(root, frozenset({1}))}))})
+    # The caller runs at a suspension and may write any field it reaches.
+    after = _kill_field_facts(state, MIRSuspend(value.id), MIRPoint(None, 0), slots, layouts,
+                              _parameter_resolve(slots, layouts))
+    assert after.present == frozenset({(root, frozenset({0}))})
+    assert after.conditions == {flag: (EMPTY, frozenset({(root, frozenset({1}))}))}
+    # A field fact a stored boolean alone holds (`absent = t.m is None` before the yield, `if absent`
+    # after it): no field selection in `present` to find it by.
+    stored = _State(frozenset({(root, frozenset({0}))}), {flag: (EMPTY, frozenset({(field, frozenset({0}))}))})
+    after = _kill_field_facts(stored, MIRSuspend(value.id), MIRPoint(None, 0), slots, layouts,
+                              _parameter_resolve(slots, layouts))
+    assert after.present == stored.present
+    assert after.conditions == {}
 
 
 def test_a_whole_field_write_selects_what_it_writes(program: _Program) -> None:

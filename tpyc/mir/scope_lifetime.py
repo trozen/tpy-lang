@@ -1,6 +1,5 @@
 """Normal emitted-storage ends, without destruction effects or safety authority."""
 
-from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum, auto
@@ -15,7 +14,7 @@ from .shapes import MIRUnionPayload
 from .presence import MIRPresenceIssue
 from .prepare import MIRPrepared, validated_presence
 from .reach import BEGINS, MIRReferent, reaches, storage_events, storage_exclusions
-from .region_flow import outgoing_edges
+from .validate import BlockWorklist, dataflow_order
 from .value import MIRValidationError
 from .witness import MIRHazard, MIRHazardKind
 
@@ -60,40 +59,32 @@ def _scope_ends(prepared: MIRPrepared) -> MIRScopeEnds | MIRNotCovered:
     # Storage a block begins: a root its statements construct, initialize
     # or write by their storage events (`storage_events`; the fact follows
     # the destination's storage, not the operation filling it).
-    initialized: dict[MIRBlockId, set[MIRSlotId]] = {}
-    for block in fn.blocks:
-        initialized[block.id] = set()
-        for stmt in block.statements:
-            tracked = [event for event in storage_events(stmt, (), slots)
-                       if not event.place.projections and event.place.root in roots]
-            if any(not event.known for event in tracked):
-                return MIRNotCovered(fn.id, "scope ends", "missing storage initialization/write fact", stmt.loc)
-            initialized[block.id].update(event.place.root for event in tracked if event.kind in BEGINS)
+    initialized: dict[MIRBlockId, set[MIRSlotId]] = {block.id: set() for block in presence.feasible_blocks()}
+    for point, stmt in presence.feasible_statements():
+        tracked = [event for event in storage_events(stmt, (), slots)
+                   if not event.place.projections and event.place.root in roots]
+        if any(not event.known for event in tracked):
+            return MIRNotCovered(fn.id, "scope ends", "missing storage initialization/write fact", stmt.loc)
+        initialized[point.block].update(event.place.root for event in tracked if event.kind in BEGINS)
     # A by-value parameter's storage is initialized before entry.
     incoming: dict[MIRBlockId, frozenset[MIRSlotId]] = {
         fn.entry: frozenset(sid for sid, slot in roots.items() if slot.kind is MIRSlotKind.PARAMETER)}
     outgoing: dict[MIRBlockId, frozenset[MIRSlotId]] = {}
-    pending = deque([fn.entry])
-    queued = {fn.entry}
+    pending = BlockWorklist(dataflow_order(fn), (fn.entry,))
     while pending:
-        bid = pending.popleft()
-        queued.remove(bid)
+        bid = pending.pop()
         state = incoming[bid] | initialized[bid]
         outgoing[bid] = state
-        for edge, target in outgoing_edges(bid, blocks[bid].terminator):
-            if target is None or edge not in presence.edges:
-                continue
+        for edge, target in presence.feasible_edges(blocks[bid]):
             branch = state - regions.edges[edge].ended
             updated = incoming.get(target, frozenset()) | branch
             if target not in incoming or updated != incoming[target]:
                 incoming[target] = updated
-                if target not in queued:
-                    queued.add(target)
-                    pending.append(target)
+                pending.push(target)
     ends: dict[MIREdge, tuple[MIRScopeEnd, ...]] = {}
     body_region = next(r.id for r in fn.regions if r.parent is None)
     for edge, transition in regions.edges.items():
-        if edge not in presence.edges or edge.source not in outgoing:
+        if not presence.feasible(edge):
             continue
         facts = dict(presence.edges[edge])
         events = []

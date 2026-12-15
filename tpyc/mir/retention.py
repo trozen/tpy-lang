@@ -35,11 +35,6 @@ class MIRRetention:
     hazards: tuple[MIRHazard, ...] = ()
 
 
-def static_referent(ref: MIRReferent) -> bool:
-    """A literal's storage, as the dependency pass marked it."""
-    return ref.static
-
-
 def analyze_retention(prepared: MIRPrepared) -> MIRRetention | MIRNotCovered:
     fn, liveness, dependencies = prepared.function, prepared.liveness, prepared.dependencies
     presence = validated_presence(prepared)
@@ -118,9 +113,9 @@ def _call_obligation_conflicts(fn: MIRFunction, dependencies: MIRDependencies,
     records = fn.record_layouts
     # Point order, so the conflicts keep the order the blocks give them.
     for point, called in sorted(present.items(), key=lambda item: (item[0].block.index, item[0].index)):
-        state = dependencies.referents.get(point)
-        if not called.effects.obligations or state is None:
+        if not called.effects.obligations:
             continue
+        state = dependencies.referents[point]
         call = called.call
         for obligation in sorted(called.effects.obligations, key=_obligation_key):
             write = obligation.written

@@ -9,7 +9,6 @@ from .liveness import MIRPoint
 from .nodes import MIRAssign, MIRFunction, MIRNotCovered, MIRPlace, MIRStorageWrite
 from .prepare import MIRPrepared, validated_presence
 from .reach import MIRStorageEvent, MIRStorageEventKind, storage_events
-from .validate import reachable_blocks
 
 
 @dataclass(frozen=True)
@@ -33,45 +32,41 @@ class MIRStorageEvents:
 
 
 def analyze_storage(prepared: MIRPrepared) -> MIRStorageEvents | MIRNotCovered:
-    """The inventory of every storage event of the body's reachable
-    statements (`storage_events`), each kind kept: the dump's and the
-    storage evidence's."""
+    """The inventory of every storage event of the body's statements
+    a feasible path reaches (`storage_events`), each kind kept: the dump's
+    and the storage evidence's."""
     fn = prepared.function
-    present = validated_presence(prepared).calls
-    reached = reachable_blocks(fn)
+    presence = validated_presence(prepared)
+    present = presence.calls
     slots = {slot.id: slot for slot in fn.slots}
     writes: dict[MIRPoint, MIRAssign] = {}
     calls: dict[MIRPoint, tuple[MIRPlace, ...]] = {}
     moves: dict[MIRPoint, MIRPlace] = {}
     constructions: dict[MIRPoint, MIRStorageEvent] = {}
     payloads: dict[MIRPoint, MIRAssign] = {}
-    for block in fn.blocks:
-        for index, stmt in enumerate(block.statements):
-            point = MIRPoint(block.id, index)
-            called = present.get(point)
-            events = storage_events(stmt, called.writes if called is not None else (), slots,
-                                    called.initializes if called is not None else ())
-            if any(event.unknown_replacement for event in events):
-                return MIRNotCovered(fn.id, "storage", "missing storage write fact", stmt.loc)
-            if block.id not in reached:
-                continue
-            for event in events:
-                match event.kind:
-                    case MIRStorageEventKind.CALL_WRITE:
-                        calls[point] = (*calls.get(point, ()), event.place)
-                    case MIRStorageEventKind.MOVE:
-                        moves[point] = event.place
-                    case MIRStorageEventKind.CONSTRUCT:
-                        constructions[point] = event
-                    case MIRStorageEventKind.PAYLOAD:
-                        # Never without its fact: the validator demands it on
-                        # a whole write of an inline sum (every scalar wrapper
-                        # is one) and refuses a write into a payload.
-                        assert isinstance(stmt, MIRAssign) and event.known
-                        payloads[point] = stmt
-                    case _:
-                        assert isinstance(stmt, MIRAssign)
-                        writes[point] = stmt
+    for point, stmt in presence.feasible_statements():
+        called = present.get(point)
+        events = storage_events(stmt, called.writes if called is not None else (), slots,
+                                called.initializes if called is not None else ())
+        if any(event.unknown_replacement for event in events):
+            return MIRNotCovered(fn.id, "storage", "missing storage write fact", stmt.loc)
+        for event in events:
+            match event.kind:
+                case MIRStorageEventKind.CALL_WRITE:
+                    calls[point] = (*calls.get(point, ()), event.place)
+                case MIRStorageEventKind.MOVE:
+                    moves[point] = event.place
+                case MIRStorageEventKind.CONSTRUCT:
+                    constructions[point] = event
+                case MIRStorageEventKind.PAYLOAD:
+                    # Never without its fact: the validator demands it on
+                    # a whole write of an inline sum (every scalar wrapper
+                    # is one) and refuses a write into a payload.
+                    assert isinstance(stmt, MIRAssign) and event.known
+                    payloads[point] = stmt
+                case _:
+                    assert isinstance(stmt, MIRAssign)
+                    writes[point] = stmt
     return MIRStorageEvents(fn, MappingProxyType(writes), MappingProxyType(calls),
                             MappingProxyType(moves), MappingProxyType(constructions), MappingProxyType(payloads))
 

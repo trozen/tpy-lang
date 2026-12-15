@@ -66,8 +66,7 @@ from .nodes import (
 )
 from .prepare import MIRPrepared, MIRReplacement
 from ..thir.scalar_leaves import MIRClass
-from .reach import MIRReferent, reaches_definitely, referent_walk, replaced_below, storage_events
-from .region_flow import outgoing_edges
+from .reach import MIRReferent, never_written, reaches_definitely, referent_walk, replaced_below, storage_events
 from .shapes import REGION_STEPS, MIRContainerStructure, MIRDeref, MIRUnionPayload, Projection
 from .validate import reaches_element, statement_read_places
 from .value import MIREffect, MIRRecords, MIRValidationError, payload_fate
@@ -233,7 +232,7 @@ def _bases(place: MIRPlace, state: MIRReferents, strict: bool) -> list[tuple[MIR
         refs = state.get(MIRPlace(place.root, place.projections[:n]), ())
         strength = MIRVerdict.DEFINITE if len(refs) == 1 else MIRVerdict.MAY
         for ref in refs:
-            if ref.held or ref.static:
+            if ref.held or never_written(ref):
                 continue
             rest = tuple(p for p in place.projections[n:] if not isinstance(p, MIRDeref))
             out.append((MIRPlace(ref.place.root, (*ref.place.projections, *rest)), strength))
@@ -252,19 +251,20 @@ class _Body:
         self.blocks = {b.id: b for b in fn.blocks}
         self.regions = prepared.regions
         self.preds: dict[MIRBlockId, list[MIRBlockId]] = {}
-        for block in fn.blocks:
+        feasible = {b.id: b for b in self.presence.feasible_blocks()}
+        for block in feasible.values():
             for t in self.successors(block):
                 self.preds.setdefault(t, []).append(block.id)
         # The blocks on a feasible cycle: a kill there recurs each pass.
         self.cyclic = frozenset(
-            bid for component in strongly_connected_components(self.blocks, lambda b: self.successors(self.blocks[b]))
+            bid for component in strongly_connected_components(feasible, lambda b: self.successors(self.blocks[b]))
             for bid in component if len(component) > 1 or bid in self.successors(self.blocks[bid]))
-        # Every kill of storage by site: each region-exit edge ends the
-        # storage of the regions it leaves, each statement the storage it
+        # Every kill of storage by site: each feasible region-exit edge ends
+        # the storage of the regions it leaves, each statement the storage it
         # replaces and the scalar payloads it ends (`MIRStatementKills`).
         self.kills: dict[MIRPoint | MIREdge, frozenset[MIRReferent]] = {
             edge: frozenset(MIRReferent(MIRPlace(slot)) for slot in transition.ended)
-            for edge, transition in self.regions.edges.items() if transition.ended}
+            for edge, transition in self.regions.edges.items() if transition.ended and self.presence.feasible(edge)}
         statement_kills = prepared.kills
         self.spared: Mapping[MIRPoint, frozenset[MIRReferent]] = statement_kills.spared
         for point in {*statement_kills.replacements, *statement_kills.payloads}:
@@ -280,15 +280,14 @@ class _Body:
         return not isinstance(duration, MIRRegionId) or duration in self.regions.chains[self.blocks[block].region]
 
     def state(self, point: MIRPoint) -> MIRReferents:
-        return self.dependencies.referents.get(point, {})
+        return self.dependencies.referents[point]
 
     def successors(self, block) -> list:
         return [t for _, t in self.edges(block)]
 
     def edges(self, block) -> list[tuple[MIREdge, MIRBlockId]]:
         """The block's feasible outgoing edges, each with its target."""
-        return [(e, t) for e, t in outgoing_edges(block.id, block.terminator)
-                if t is not None and e in self.presence.edges]
+        return list(self.presence.feasible_edges(block))
 
     def rewrites(self, point: MIRPoint, *, transfers: bool = True) -> list[MIRPlace]:
         return [p for p, _ in self.rewrite_bases(point, transfers=transfers)]
@@ -507,7 +506,7 @@ def _use_reached(body: _Body, start: MIRPoint, holder: MIRPlace, mode: MIRWalkMo
         only the hazard's own storage."""
         refs = post.get(k, frozenset())
         # Storage outside the body is live too: its statement-level kills (a replacement) free it again.
-        live = [r for r in refs if not (r.static or r.held) and (r.external or body.in_scope(r, bid))]
+        live = [r for r in refs if not (never_written(r) or r.held) and (r.external or body.in_scope(r, bid))]
         if held:
             if may:
                 return {(k, r) for r in live}
@@ -686,7 +685,7 @@ def _escape_reached(body: _Body, key: MIRPlace, origin: MIRReferent,
             return "T" if len(nonheld) == 1 and nonheld[0] == origin else "F"
         return body.successors(body.blocks[bid]) or "F"
 
-    graph = {bid: scan(bid, 0) for bid in body.blocks}
+    graph = {block.id: scan(block.id, 0) for block in body.presence.feasible_blocks()}
     # A pass that ends the origin's storage (its region's exit edge) kills it too.
     killing = {site.source for site, killed in body.kills.items()
                if isinstance(site, MIREdge) and any(k == origin or reaches_definitely(k, origin) for k in killed)}
@@ -757,7 +756,7 @@ def _strict_reach(body: _Body, hazard: MIRHazard) -> _Reach:
         case MIRHazardKind.PAYLOAD_END:
             assert isinstance(hazard.site, MIRPoint)
             payload = hazard.target
-            facts = dict(body.presence.points.get(hazard.site, ()))
+            facts = dict(body.presence.points[hazard.site])
             alternative = payload.projections[-1]
             assert isinstance(alternative, MIRUnionPayload)
             if facts.get(MIRPlace(payload.root, payload.projections[:-1])) != frozenset({alternative.alternative}):
@@ -783,20 +782,19 @@ def _proven(proven: bool) -> MIRVerdict:
 def _own_handed_on(body: _Body, root: MIRSlotId) -> bool:
     """Whether the body hands an `Own[R]` parameter's object on: moves it,
     or passes it (or a holder of it) at an owning or by-value passing."""
-    for block in body.fn.blocks:
-        for i, stmt in enumerate(block.statements):
-            if isinstance(stmt, MIRAssign) and isinstance(stmt.value, MIRMove) and stmt.value.source == root:
-                return True
-            call = statement_call(stmt)
-            if call is None:
+    for point, stmt in body.presence.feasible_statements():
+        if isinstance(stmt, MIRAssign) and isinstance(stmt.value, MIRMove) and stmt.value.source == root:
+            return True
+        call = statement_call(stmt)
+        if call is None:
+            continue
+        state = body.state(point)
+        params = call.summary.parameters
+        for j, argument in enumerate(call.arguments):
+            if j >= len(params) or params[j].passing not in OWNING_PASSINGS:
                 continue
-            state = body.state(MIRPoint(block.id, i))
-            params = call.summary.parameters
-            for j, argument in enumerate(call.arguments):
-                if j >= len(params) or params[j].passing not in OWNING_PASSINGS:
-                    continue
-                if argument == root or any(r.place.root == root for r in state.get(MIRPlace(argument), ())):
-                    return True
+            if argument == root or any(r.place.root == root for r in state.get(MIRPlace(argument), ())):
+                return True
     return False
 
 
@@ -804,12 +802,10 @@ def _fresh_stores(body: _Body, key: MIRPlace, origin: MIRReferent) -> list[MIRPo
     """The statements that store `origin` into `key` afresh: where a
     returned record's store is made."""
     found = []
-    for block in body.fn.blocks:
-        for i in range(len(block.statements)):
-            point = MIRPoint(block.id, i)
-            if (origin not in body.state(point).get(key, frozenset())
-                    and origin in body.state(MIRPoint(block.id, i + 1)).get(key, frozenset())):
-                found.append(point)
+    for point, _ in body.presence.feasible_statements():
+        if (origin not in body.state(point).get(key, frozenset())
+                and origin in body.state(MIRPoint(point.block, point.index + 1)).get(key, frozenset())):
+            found.append(point)
     return found
 
 
@@ -977,7 +973,7 @@ def replacement_effect(hazard: MIRHazard, slots: Mapping[MIRSlotId, MIRSlot], re
     for retained in hazard.retained:
         for r in retained:
             for w in hazard.written:
-                below = (None if r.held or r.static or r.place.root != w.place.root
+                below = (None if r.held or never_written(r) or r.place.root != w.place.root
                          else replaced_below(w.place, r.place))
                 if below is None:
                     continue
@@ -1034,7 +1030,7 @@ def dump_witness_cap(witnesses: Iterable[MIRWitness]) -> str:
 
 def _use_start(body: _Body, hazard: MIRHazard) -> MIRPoint:
     if isinstance(hazard.site, MIREdge):
-        target = next(t for e, t in outgoing_edges(hazard.site.source, body.blocks[hazard.site.source].terminator)
-                      if e == hazard.site)
+        target = body.regions.edges[hazard.site].target
+        assert target is not None, "a hazard on a body exit has no use after it"
         return MIRPoint(target, 0)
     return MIRPoint(hazard.site.block, hazard.site.index + 1)

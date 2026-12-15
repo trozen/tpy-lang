@@ -4116,7 +4116,11 @@ the constructor as `mir(covered)` with `mir_borrowed(self.v)`.
   itself, independent of the record (`detached_view`: `v = t.s` inside a
   branch keeps viewing `a` after `t` is dead). An object with no entry
   refuses ("view member read of an object with no stored loan",
-  `MIRUnseededLoan`); it is never read as an empty set. The member place
+  `MIRUnseededLoan`); it is never read as an empty set. Only the settled
+  states decide that refusal: `_flow`'s fixpoint reads an absent tracked
+  entry as empty (`_Unsettled`), and a region exit keeps a record
+  object's entries (only the reset slots' holder leaves die), since a
+  holder that outlives the region still reads them. The member place
   is read whole: the validator refuses a projection after it ("projection
   through a view member"), and a write of it is only the view member
   write below. Line facts spell a member through its holder:
@@ -4181,11 +4185,37 @@ the constructor as `mir(covered)` with `mir_borrowed(self.v)`.
   is filled by the write that engages it; on a path that leaves it empty
   it has no entries and the join keeps the engaged path's (`deferred`,
   `selected` certified).
+- **Summary slots.** MIR keeps one abstract object per slot, but a
+  region slot initialized again in a loop (a full-expression temporary
+  rebuilt each iteration) is a new record per activation. Where a
+  statement begins the slot's storage anew
+  (`reach.initializes_region_storage`: a known INITIALIZE or CONSTRUCT
+  storage event at the root of a region-duration slot -- exactly the
+  initializations the validator refuses twice in one activation, a
+  consumed region slot included) while a stored-loan entry of its object
+  is live after the statement, a holder still reaches the older record,
+  and the slot becomes a summary slot (`MIRDependencies.summary_slots`).
+  Every write into a summary slot's object -- a whole write, a view
+  member write (`store_loan`), a record written through a place
+  (`fill_through`) -- runs the strong transfer and then joins each entry
+  it touches with what the entry held before, an absent one empty; it
+  replaces nothing (`strong_write` answers False, also for
+  `MIRReplacement`), and its `MIRStorageInit` keeps the entries, where
+  any other slot's drops them. The set is frozen during a fixpoint: the
+  slots a completed block visit finds join between fixpoints, and the
+  fixpoint is solved again from the entry while the set grows (at most
+  one more run per summary slot), so the result does not depend on the
+  visit order. A body with a summary slot keeps a reference to a
+  temporary destroyed on a feasible path, which the scope-end analysis
+  reports (`scope_end`); the newest record is blamed for every older
+  record's loans too (BUGS.md#mir-summary-slot-blames-newest-record).
 - **Liveness.** A stored loan is live while a live holder reaches its
   object: `dependencies.live_holders` is the one closure (a state entry
   whose slot is live, plus each stored-loan entry, one of
   `MIRDependencies.stored_loans`, under a referent of a live entry,
-  transitively). `MIRDependencies.pinned` (`caller_keys`) holds the
+  transitively -- never under a literal's static referent, whose place
+  names the holder keeping it: `reach.never_written`, the rule
+  `reach.reaches` reads). `MIRDependencies.pinned` (`caller_keys`) holds the
   entries of the objects the caller reaches -- every record parameter's,
   the constructor's receiver and an `Own[R]` parameter included -- and
   `live_entries` keeps each of them live to every exit whatever the
@@ -4743,8 +4773,34 @@ The Optional record payload, which every wrapper field above follows:
   is never a parameter's object, and a write strictly inside a payload
   never reaches the wrapper. Fail closed: a missing write fact, a place
   with no known or no resolved referent, a point with no dependency state
-  kill. A read after a killed fact refuses ("payload access without
-  current presence proof").
+  kill. A suspension (`MIRSuspend`, a generator's `yield`) kills every
+  selection on a projected place, in the state and on the stored boolean
+  outcomes alike: the caller runs there and may write any field it
+  reaches. Root selections (an Optional slot's, an iterator's) are the
+  body's own and stay. A read after a killed fact refuses ("payload
+  access without current presence proof").
+- **Feasible code** (`MIRPresence.feasible_blocks` /
+  `feasible_statements` / `feasible_edges` / `feasible_slots` /
+  `may_raise`). A block is feasible when some path presence admits enters
+  it; feasibility is per block. Every pass after presence --
+  dependencies, statement kills, storage events, scope ends, call
+  effects, retention, storage evidence, the witness, the summary (its
+  writes, transfers, global reads, slot checks and `normal_return_only`),
+  the storage names and the line facts (every statement of a body the
+  first dependency run refused, which keeps no presence) -- walks feasible
+  code through these, and indexes point-keyed facts (`referents`,
+  `active`, `holders`, `presence.points`) directly: a missing entry there
+  is a broken preparation, never a gap. The feasible slots are the slots
+  feasible statements and terminators name, the parameters, and the
+  storage their aliases stand for: one walk (`nodes.named_slots`), which
+  the assembly also runs over its reachable blocks (with the globals) and
+  whose alias closure liveness shares. `may_raise` (`body_may_raise` over
+  the feasible blocks) is the raise the summary, the verdict and the dump
+  publish (`prepare.published_may_raise`); `MIRFunction.exceptional_exits`
+  stays the whole body's, which the validator pins. Lowering, the
+  validator, liveness and the region flow run before presence or build
+  it, and stay structural (BUGS.md#mir-liveness-reads-presence-dead-code,
+  BUGS.md#mir-lowering-coverage-from-dead-code).
 - **Pass order** (`prepare.prepare`, built once by `lower._lower` and
   carried by the lowered body; every pass takes the `MIRPrepared` it
   returns). Presence without field selections (no projected fact recorded

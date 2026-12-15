@@ -1,6 +1,7 @@
 """Known-empty call facts require complete local evidence, not a signature."""
 
 from dataclasses import replace
+from types import MappingProxyType
 
 import pytest
 
@@ -286,10 +287,23 @@ def test_malformed_write_contract(artifacts: Artifacts, damage: str) -> None:
     assert summary_problem(replace(summary, writes=frozenset({write})), no_layouts()) is not None
 
 
-@pytest.mark.parametrize("damage", ["field", "origin"])
-def test_write_evidence_needs_definition_and_reachable_origin(artifacts: Artifacts, damage: str) -> None:
+@pytest.mark.parametrize("damage", ["field", "disconnected_block", "origin"])
+def test_write_evidence_needs_a_declared_field_and_a_running_block(artifacts: Artifacts, damage: str) -> None:
     functions, bodies, definitions = artifacts
     body = bodies["write"]
+    if damage == "origin":
+        # A write at a point a feasible path runs whose holder resolves to
+        # no origin there: nothing tells the caller what it writes.
+        ready = prepared(body)
+        (point, stmt), = [(p, s) for p, s in ready.presence.feasible_statements()
+                          if isinstance(s, MIRAssign) and s.target.projections]
+        states = dict(ready.dependencies.referents)
+        states[point] = MappingProxyType({leaf: refs for leaf, refs in states[point].items()
+                                          if leaf.root != stmt.target.root})
+        damaged = replace(ready, dependencies=replace(ready.dependencies, referents=MappingProxyType(states)))
+        result = summarize_function(functions["write"], body, damaged, definitions)
+        assert (result.state, result.reason) == (MIRSummaryState.OPAQUE, "summary missing write origin")
+        return
     if damage == "field":
         def stale(stmt: MIRAssign) -> MIRAssign:
             if not stmt.target.projections:
@@ -303,13 +317,13 @@ def test_write_evidence_needs_definition_and_reachable_origin(artifacts: Artifac
         with pytest.raises(MIRValidationError, match="field missing from declared fields"):
             summarize_function(functions["write"], body, prepared(body), definitions)
         return
-    else:
-        # A disconnected but well-typed block has no dependency state to justify a write.
-        extra = replace(body.blocks[0], id=MIRBlockId(body.id, max(b.id.index for b in body.blocks) + 1))
-        body = replace(body, blocks=(*body.blocks, extra))
-        reason = "summary missing write origin"
+    # A disconnected but well-typed block never runs: its write is no
+    # evidence, and the summary is the connected body's.
+    connected = summarize_function(functions["write"], body, prepared(body), definitions)
+    extra = replace(body.blocks[0], id=MIRBlockId(body.id, max(b.id.index for b in body.blocks) + 1))
+    body = replace(body, blocks=(*body.blocks, extra))
     result = summarize_function(functions["write"], body, prepared(body), definitions)
-    assert result.state is MIRSummaryState.OPAQUE and result.reason == reason
+    assert result.state is MIRSummaryState.KNOWN and result.summary == connected.summary
 
 
 def test_missing_or_mismatched_definition_cannot_supply_empty_effects(artifacts: Artifacts) -> None:
@@ -352,3 +366,30 @@ def test_pending_opaque_and_known_empty_are_distinct(artifacts: Artifacts) -> No
         MIRSummaryResult(MIRSummaryState.KNOWN)
     with pytest.raises(ValueError, match="inconsistent"):
         replace(known, state=MIRSummaryState.PENDING)
+
+
+GLOBAL_RETURN_SOURCE = '''\
+from tpy import StrView, int32
+
+COUNT = 0
+NAME = "global"
+
+
+def pick(s: str) -> StrView:
+    global COUNT
+    COUNT = 1
+    return NAME
+'''
+
+
+def test_the_first_refusal_is_the_first_the_body_runs_into() -> None:
+    # The global write runs before the return in the same block: its
+    # refusal is the one published, not the return of a global view.
+    compiler, modules = _compile(GLOBAL_RETURN_SOURCE)
+    with activate_compiler(compiler):
+        _, ctx = compiler.generate_code_and_thir(_entry(modules))
+        definitions = compiled_definitions(compiler, tuple(ctx.thir_constructors.values()))
+        fn = next(f for node, f in ctx.thir_functions.items() if node.name == "pick")
+        body = lower_function(fn, MIRBodyId("main", "pick"), definitions=definitions)
+        result = summarize_function(fn, body, prepared(body), definitions)
+    assert (result.state, result.reason) == (MIRSummaryState.OPAQUE, "summary global access")

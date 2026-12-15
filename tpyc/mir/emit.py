@@ -7,17 +7,17 @@ numbers the body canonically."""
 
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager, nullcontext
-from dataclasses import dataclass, field, fields, is_dataclass, replace
+from dataclasses import dataclass, field, fields, replace
 
 from ..typesys import BOOL, Representation, TpyType
 from ..identity_map import IdentityMap
-from .call_contract import MIRCallSummary, MIRParameterBinding
+from .call_contract import MIRParameterBinding
 from .nodes import (
     MIRAlias, MIRAssign, MIRBlock, MIRBlockId, MIRBodyId, MIRBorrow, MIRBranch, MIRConstant, MIRCopy, MIRFunction,
     MIRGoto, MIRNot, MIRStorageWrite, MIRStorageWriteMode, MIRPlace, MIRPoint, MIRRead,
     MIRRegion, MIRRegionId, MIRReturn, MIRRvalue, MIRSlot, MIRWrap,
     MIRSlotId, MIRSlotKind, MIRStatement, MIRStorageDuration, MIRTerminator,
-    source_order, statement_target, place_shape,
+    source_order, place_shape, node_structure, slot_occurrences, named_slots,
 )
 from ..thir.scalar_leaves import MIRClass
 from .value import (
@@ -25,7 +25,7 @@ from .value import (
     value_shape,
 )
 from .shapes import MIRUnionPayload, Projection, object_prefix
-from .validate import body_may_raise, reaches_element, statement_reads, successors
+from .validate import body_may_raise, reaches_element, successors
 from .prepare import _FirstPhase, first_phase
 
 
@@ -739,25 +739,6 @@ def assemble(body: Fragment, *, void: bool, return_type: TpyType, kind: object, 
     return fn, first_phase(fn)
 
 
-def _structure(value: object) -> bool:
-    """A MIR node whose fields may name slots or blocks; a call summary and
-    a shape name neither."""
-    return (is_dataclass(value) and not isinstance(value, (type, MIRCallSummary, MIRShape))
-            and type(value).__module__.startswith("tpyc.mir"))
-
-
-def slot_occurrences(value: object, out: list[MIRSlotId]) -> None:
-    """Every slot `value` names, in field order (a statement, a terminator)."""
-    if isinstance(value, MIRSlotId):
-        out.append(value)
-    elif isinstance(value, tuple):
-        for item in value:
-            slot_occurrences(item, out)
-    elif _structure(value):
-        for f in fields(value):
-            slot_occurrences(getattr(value, f.name), out)
-
-
 def _region_depth(region: RegionHandle) -> int:
     depth = 0
     while region.parent is not None:
@@ -859,7 +840,7 @@ class _Assembly:
             return self.block_ids[value]
         if isinstance(value, tuple):
             return tuple(self.remap(item) for item in value)
-        if _structure(value):
+        if node_structure(value):
             changes = {}
             for f in fields(value):
                 item = getattr(value, f.name)
@@ -957,25 +938,7 @@ class _Assembly:
 
 
 def _reachable_slots(slots: Mapping[MIRSlotId, MIRSlot], blocks: list[MIRBlock]) -> tuple[MIRSlot, ...]:
-    retained = {s.id for s in slots.values() if s.kind in (MIRSlotKind.PARAMETER, MIRSlotKind.GLOBAL)}
-    for block in blocks:
-        for stmt in block.statements:
-            if (target := statement_target(stmt)) is not None:
-                retained.add(target.root)
-            retained.update(statement_reads(stmt))
-            if (isinstance(stmt, MIRAssign) and isinstance(stmt.storage_write, MIRStorageWrite)
-                    and stmt.storage_write.rebind_owner is not None):
-                retained.add(stmt.storage_write.rebind_owner)
-        match block.terminator:
-            case MIRBranch(condition=condition):
-                retained.add(condition)
-            case MIRReturn(value=value) if value is not None:
-                retained.add(value)
-    pending = list(retained)
-    while pending:
-        source = slots[pending.pop()].alias_source
-        if source is not None and source.root not in retained:
-            retained.add(source.root)
-            pending.append(source.root)
+    retained = named_slots(blocks, slots, (s.id for s in slots.values()
+                                           if s.kind in (MIRSlotKind.PARAMETER, MIRSlotKind.GLOBAL)))
     # Pruned blocks leave gaps in the numbering; consumers key by identity.
     return tuple(sorted((s for s in slots.values() if s.id in retained), key=lambda s: s.id.index))

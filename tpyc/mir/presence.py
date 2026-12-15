@@ -1,8 +1,8 @@
 """Finite payload-selection facts and boolean implications over mutable holders."""
 
-from collections import deque
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
+from functools import cached_property
 from enum import Enum, auto
 from types import MappingProxyType
 
@@ -10,15 +10,17 @@ from ..thir.scalar_leaves import MIRClass
 from ..typesys import BOOL
 from .coverage import call_write_places
 from .nodes import (
-    MIRStatement, MIRStorageInit, MIRBlockId, MIRBorrow, MIRBranch, MIRConstant, MIRCopy, MIRFunction, MIRGoto,
+    MIRStatement, MIRStorageInit, MIRBlock, MIRBlockId, MIRBorrow, MIRBranch, MIRConstant, MIRCopy, MIRFunction,
+    MIRGoto,
     statement_call, statement_target, MIRSlot, MIRNot, MIRPlace, MIRPoint, MIRRead, MIRSlotId, MIREdge, MIRReturn,
     MIRAssign, MIRIsAlternative, initialized_places,
     MIRUnionExtract, MIRIteratorInit, MIRIteratorHasNext, MIRIteratorRead, MIRIteratorAdvance, place_shape, MIRWrap,
-    MIRCall, MIRPresentCall, call_place, present_effects,
+    MIRCall, MIRPresentCall, MIRSuspend, MIRSlotKind, call_place, present_effects, named_slots,
 )
 from .value import MIRHolding, MIRRecords, SUM_CLASSES
 from .shapes import MIRUnionPayload
-from .region_flow import MIRRegionFlow
+from .region_flow import MIRRegionFlow, outgoing_edges
+from .validate import BlockWorklist, body_may_raise, dataflow_order, resets_root_selection
 from .reach import MIRReferent, declared_containment, reaches, replacement_events, written_selection
 
 # Keyed by the wrapper's place (an iterator's by its slot's place).
@@ -68,8 +70,51 @@ class MIRPresence:
     domains: Mapping[MIRPlace, frozenset[int]]
     issues: tuple[MIRPresenceIssue, ...]
     edges: Mapping[MIREdge, Facts]
-    # Every call as presence sees it (`present_call`), at its point.
+    # Every call as presence sees it (`present_call`), at its feasible point.
     calls: Mapping[MIRPoint, MIRPresentCall] = MappingProxyType({})
+
+    def feasible(self, edge: MIREdge) -> bool:
+        """Whether some path presence admits takes `edge`; a body exit
+        (a return's edge) included."""
+        return edge in self.edges
+
+    def feasible_edges(self, block: MIRBlock) -> tuple[tuple[MIREdge, MIRBlockId], ...]:
+        """The block's feasible outgoing edges into another block, each
+        with its target: the edges every dataflow over the body follows."""
+        return tuple((edge, target) for edge, target in outgoing_edges(block.id, block.terminator)
+                     if target is not None and self.feasible(edge))
+
+    def feasible_blocks(self) -> Iterator[MIRBlock]:
+        """The body's blocks some feasible path enters, in body order:
+        feasibility is per block, so a block's entry point decides it. The
+        code every pass after presence reads; code no feasible path reaches
+        writes, reads and calls nothing."""
+        return (block for block in self.function.blocks if MIRPoint(block.id, 0) in self.points)
+
+    def feasible_statements(self) -> Iterator[tuple[MIRPoint, MIRStatement]]:
+        """Each statement of a feasible block (`feasible_blocks`) at its point."""
+        for block in self.feasible_blocks():
+            for index, stmt in enumerate(block.statements):
+                yield MIRPoint(block.id, index), stmt
+
+    @cached_property
+    def may_raise(self) -> bool:
+        """Whether a statement a feasible path runs may exit the body by
+        exception (`body_may_raise` over `feasible_blocks`): what the
+        summary and the verdict publish. `MIRFunction.exceptional_exits`
+        stays the whole body's, which the validator pins."""
+        fn = self.function
+        return body_may_raise(tuple(self.feasible_blocks()), {s.id: s for s in fn.slots}, fn.record_layouts)
+
+    @cached_property
+    def feasible_slots(self) -> frozenset[MIRSlotId]:
+        """The slots code a feasible path runs names -- a statement or a
+        terminator of a feasible block -- with the parameters, bound before
+        entry, and the storage each such alias stands for: a slot only dead
+        code names holds nothing on any run."""
+        fn = self.function
+        return named_slots(self.feasible_blocks(), {s.id: s for s in fn.slots},
+                           (s.id for s in fn.slots if s.kind is MIRSlotKind.PARAMETER))
 
 
 @dataclass(eq=True)
@@ -144,7 +189,8 @@ def _kill_field_facts(state: _State, stmt: MIRStatement, point: MIRPoint, slots:
     wrapper's storage: `reaches` over the referents of both, across
     distinct external origins by `declared_containment`. Fail closed: a
     statement whose write fact is missing, a written place or the wrapper
-    with no known or no resolved referents kills. A root wrapper's
+    with no known or no resolved referents kills. A suspension kills
+    every one: the caller runs there. A root wrapper's
     selection follows its own writes in `_transfer`."""
     facts = [f for f in state.present if f[0].projections] + [
         f for outcomes in state.conditions.values() for found in outcomes if found is not None
@@ -154,7 +200,10 @@ def _kill_field_facts(state: _State, stmt: MIRStatement, point: MIRPoint, slots:
     target = statement_target(stmt)
     call = statement_call(stmt)
     selection = dict(state.present)
-    events = replacement_events(
+    # Code outside the body runs at a suspension and may write any field it
+    # reaches; only the body's own slots are out of its reach.
+    suspends = isinstance(stmt, MIRSuspend)
+    events = None if suspends else replacement_events(
         stmt, present_call(call, state.present, slots).writes if call is not None else (), selection.get, slots)
     written = None if events is None else [(event.place, resolve(point, event.place)) for event in events]
 
@@ -163,6 +212,8 @@ def _kill_field_facts(state: _State, stmt: MIRStatement, point: MIRPoint, slots:
         # follows its own assignments, never a field write's reach.
         if not fact_place.projections:
             return False
+        if suspends:
+            return True
         if target is not None and fact_place.lies_under(target):
             return True
         if written is None:
@@ -221,9 +272,7 @@ def _transfer(state: _State, stmt: MIRStatement, booleans: set[MIRSlotId],
     written = stmt.target
     present, conditions = state.present, state.conditions.copy()
     valid = state.valid_aliases
-    sum_copy = isinstance(value, MIRCopy) and slots is not None and slots[target].shape.cls in SUM_CLASSES
-    if isinstance(stmt, MIRStorageInit) or sum_copy or isinstance(
-            value, (MIRWrap, MIRIteratorInit, MIRIteratorAdvance)):
+    if resets_root_selection(stmt, None if slots is None else slots[target]):
         # A cursor's availability is decided by its test, not by its write.
         known = (None if isinstance(value, (MIRIteratorInit, MIRIteratorAdvance)) else
                  written_selection(stmt if isinstance(stmt, MIRStorageInit) else value, incoming))
@@ -318,11 +367,9 @@ def _analyze_presence(fn: MIRFunction, resolve: Resolve | None, regions: MIRRegi
     predecessors: dict[MIRBlockId, set[tuple[MIRBlockId, MIRBlockId, bool | None]]] = {
         bid: set() for bid in blocks
     }
-    work = deque([fn.entry])
-    queued = {fn.entry}
+    work = BlockWorklist(dataflow_order(fn), (fn.entry,))
     while work:
-        bid = work.popleft()
-        queued.remove(bid)
+        bid = work.pop()
         sources = [edges[e] for e in predecessors[bid] if e in edges]
         if bid == fn.entry:
             sources.append(_State())
@@ -376,13 +423,13 @@ def _analyze_presence(fn: MIRFunction, resolve: Resolve | None, regions: MIRRegi
                     edges.pop(key, None)
                 else:
                     edges[key] = branch
-                if target not in queued:
-                    queued.add(target)
-                    work.append(target)
+                work.push(target)
     points: dict[MIRPoint, Facts] = {}
     issues: list[MIRPresenceIssue] = []
     calls: dict[MIRPoint, MIRPresentCall] = {}
-    for bid, state in incoming.items():
+    # Block order, not visit order, so the first issue does not depend on scheduling.
+    for bid in (block.id for block in fn.blocks if block.id in incoming):
+        state = incoming[bid]
         for index, stmt in enumerate(blocks[bid].statements):
             point = MIRPoint(bid, index)
             points[point] = state.present
@@ -400,18 +447,6 @@ def _analyze_presence(fn: MIRFunction, resolve: Resolve | None, regions: MIRRegi
                 issues.extend(_missing(place, state, alias_slots, point, fields))
             state = _transfer(state, stmt, booleans, domains, aliases, slots, layouts, kill_at(point), fields)
         points[MIRPoint(bid, len(blocks[bid].statements))] = state.present
-    for block in fn.blocks:
-        if block.id in incoming:
-            continue
-        # A block the fixpoint does not reach: its calls see what the
-        # block's own statements establish from an unknown entry.
-        state = _State()
-        for index, stmt in enumerate(block.statements):
-            if (call := statement_call(stmt)) is not None:
-                calls[MIRPoint(block.id, index)] = present_call(call, state.present, slots,
-                                                                initialized_places(stmt, layouts))
-            state = _transfer(state, stmt, booleans, domains, aliases, slots, layouts,
-                              kill_at(MIRPoint(block.id, index)), fields)
     return MIRPresence(fn, MappingProxyType(points), MappingProxyType(domains), tuple(issues),
                        MappingProxyType(edge_facts),
                        MappingProxyType(calls))

@@ -1,0 +1,21 @@
+part_dead.py:23: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_dead.py:40: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_dead.py:53: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_overlap.py:18: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_overlap.py:31: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_overlap.py:46: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_overlap.py:48: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_overlap.py:60: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_overlap.py:60: warning: the temporary 'Tok(x)' lives only until the end of this statement, but 'h' still refers to it and is used on line 61; keep the value in a variable that outlives the loop
+part_overlap.py:75: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_overlap.py:87: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_overlap.py:87: warning: the temporary 'Tok(h.s)' lives only until the end of this statement, but 'h' still refers to it and is used on line 88; keep the value in a variable that outlives the loop
+part_positions.py:35: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_positions.py:46: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_positions.py:57: warning: Result borrows from temporary argument 'q'; the temporary is destroyed at end-of-statement
+part_positions.py:71: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_positions.py:84: warning: Result borrows from temporary receiver object; the temporary is destroyed at end-of-statement
+part_positions.py:114: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_static.py:95: warning: Result borrows from temporary argument 't'; the temporary is destroyed at end-of-statement
+part_static.py:112: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
+main.py:38: warning: Result borrows from temporary argument 'x'; the temporary is destroyed at end-of-statement

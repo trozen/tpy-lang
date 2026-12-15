@@ -1,0 +1,20 @@
+free: 2 2
+method: 1 k
+ctor: c
+line: 5
+summaries: 12 5 42
+findings: 1 0
+kills: 1 1 1 1
+kills: 1 1
+flow: 0 1 1 6 6
+flow: 1 1 x
+flow: unseeded 3 j
+generators: 1 1
+generators: 2 1
+generators: 3 1
+generators: saved 1 1
+generators: saved 2 1
+generators: saved 3 1
+generators: 1 u
+generators: 3 u
+readers: 1 0 1 1

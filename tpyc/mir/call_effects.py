@@ -34,22 +34,20 @@ class MIRCallEffects:
 
 def analyze_call_effects(prepared: MIRPrepared) -> MIRCallEffects | MIRNotCovered:
     fn, dependencies = prepared.function, prepared.dependencies
-    present = validated_presence(prepared).calls
+    presence = validated_presence(prepared)
     if isinstance(dependencies, MIRNotCovered):
         return MIRNotCovered(fn.id, "call effects", dependencies.reason)
     slots = {s.id: s for s in fn.slots}
     records = fn.record_layouts
     writes: dict[MIRPoint, frozenset[MIRReferent]] = {}
-    for block in fn.blocks:
-        for index, stmt in enumerate(block.statements):
-            point = MIRPoint(block.id, index)
-            call = present.get(point)
-            if call is None or point not in dependencies.referents:
-                continue
-            effects = resolve_call_writes(call, dependencies.referents[point], slots, records)
-            if effects is None:
-                return MIRNotCovered(fn.id, "call effects", "missing call write origin", stmt.loc)
-            writes[point] = effects
+    for point, stmt in presence.feasible_statements():
+        call = presence.calls.get(point)
+        if call is None:
+            continue
+        effects = resolve_call_writes(call, dependencies.referents[point], slots, records)
+        if effects is None:
+            return MIRNotCovered(fn.id, "call effects", "missing call write origin", stmt.loc)
+        writes[point] = effects
     return MIRCallEffects(fn, MappingProxyType(writes))
 
 

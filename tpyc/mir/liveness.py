@@ -1,15 +1,14 @@
 """Conservative holder liveness over validated MIR, without move decisions."""
 
-from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
 from .nodes import (
     MIRStatement, MIRBlockId, MIRBranch, MIRFunction, MIRGoto, MIRReturn,
-    MIRPoint, MIRSlotId, MIRTerminator,
+    MIRPoint, MIRSlotId, MIRTerminator, alias_closure,
 )
-from .validate import reachable_blocks, source_definition, statement_reads, successors
+from .validate import BlockWorklist, dataflow_order, reachable_blocks, source_definition, statement_reads, successors
 from .value import MIRValidationError
 
 
@@ -46,47 +45,32 @@ def _liveness(fn: MIRFunction) -> MIRLiveness:
     for bid in order:
         for dest in successors(blocks[bid].terminator):
             pred[dest].append(bid)
-    alias_sources = {s.id: s.alias_source.root for s in fn.slots if s.alias_source is not None}
-
-    def close(live: frozenset[MIRSlotId]) -> frozenset[MIRSlotId]:
-        result = set(live)
-        pending = list(live.intersection(alias_sources))
-        while pending:
-            root = alias_sources[pending.pop()]
-            if root not in result:
-                result.add(root)
-                if root in alias_sources:
-                    pending.append(root)
-        return frozenset(result)
+    slots = {s.id: s for s in fn.slots}
 
     def before(stmt: MIRStatement, after: frozenset[MIRSlotId]) -> frozenset[MIRSlotId]:
         definition = source_definition(stmt)
-        return close((after - {definition}) | frozenset(statement_reads(stmt)))
+        return alias_closure((after - {definition}) | frozenset(statement_reads(stmt)), slots)
 
     incoming = {bid: frozenset() for bid in order}
     outgoing = incoming.copy()
-    work = deque(reversed(order))
-    queued = set(order)
+    work = BlockWorklist(dataflow_order(fn)[::-1])
     while work:
-        bid = work.popleft()
-        queued.remove(bid)
+        bid = work.pop()
         block = blocks[bid]
         out = frozenset().union(*(incoming[s] for s in successors(block.terminator)))
-        live = close(out | _terminator_uses(block.terminator))
+        live = alias_closure(out | _terminator_uses(block.terminator), slots)
         for stmt in reversed(block.statements):
             live = before(stmt, live)
         outgoing[bid] = out
         if incoming[bid] != live:
             incoming[bid] = live
             for source in pred[bid]:
-                if source not in queued:
-                    queued.add(source)
-                    work.append(source)
+                work.push(source)
 
     points: dict[MIRPoint, frozenset[MIRSlotId]] = {}
     for bid in order:
         block = blocks[bid]
-        live = close(outgoing[bid] | _terminator_uses(block.terminator))
+        live = alias_closure(outgoing[bid] | _terminator_uses(block.terminator), slots)
         points[MIRPoint(bid, len(block.statements))] = live
         for index in range(len(block.statements) - 1, -1, -1):
             live = before(block.statements[index], live)

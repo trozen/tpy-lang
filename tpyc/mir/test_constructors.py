@@ -25,6 +25,7 @@ from .validate import MIRDefiniteAssignmentError, statement_reads, value_may_rai
 from .value import MIRFieldId, MIRValidationError, value_shape
 from .testutil import bind_parameters, compiled_definitions, construct, leaf_shape, no_layouts, prepared, reslot
 from .prepare import validate_function
+from . import validate as validate_module
 
 
 SOURCE = """\
@@ -665,3 +666,37 @@ def test_a_constant_raises_only_where_it_is_materialized() -> None:
     assert value_may_raise(MIRConstant("lit"), value_shape(STR), records)
     assert not value_may_raise(MIRConstant("lit"), value_shape(STRVIEW), records)
     assert not value_may_raise(MIRConstant(1), value_shape(INT32), records)
+
+
+def test_a_field_initialized_twice_is_refused(entry) -> None:
+    fn, _, _ = entry
+    s = field_write(fn, "s")
+    # The second INITIALIZE of `self.s` finds it initialized: a replacement would need its own fact.
+    with pytest.raises(MIRValidationError, match="field write needs its initialization or replacement fact"):
+        validate_function(rewritten(fn, s, s, s))
+
+
+def test_initialization_steps_once_per_statement_on_a_wide_constructor(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A per-statement replay of the block re-steps its prefix: quadratic in the field count.
+    count = 32
+    fields = "".join(f"    f{i}: int32\n" for i in range(count))
+    inits = "".join(f"        self.f{i} = v\n" for i in range(count))
+    source = f"from tpy import int32\nclass Wide:\n{fields}    def __init__(self, v: int32):\n{inits}"
+    compiler, modules = _compile(source)
+    with activate_compiler(compiler):
+        _, ctx = compiler.generate_code_and_thir(_entry(modules))
+        ctor = next(c for c in ctx.thir_constructors.values() if c.record_name == "Wide")
+        fn = lower_constructor(ctor, MIRBodyId("constructors", "wide"))
+        assert isinstance(fn, MIRFunction) and len(fn.blocks) == 1, fn
+        steps = 0
+        original = validate_module._Initialization.step
+
+        def counted(self, *args):
+            nonlocal steps
+            steps += 1
+            return original(self, *args)
+
+        monkeypatch.setattr(validate_module._Initialization, "step", counted)
+        validate_function(fn)
+    total = len(statements(fn))
+    assert total >= 2 * count and steps <= 4 * total, (steps, total)

@@ -187,8 +187,10 @@ def test_transfer_does_not_bypass_activation_rules(move: bool, fault: str, reaso
     with pytest.raises(MIRValidationError, match=reason) as raised:
         validate_function(fn)
     if fault != "body":
-        # The transfer's own target is the place initialized twice, not its source.
-        assert raised.value.loc == init.loc
+        # The transfer's own target is the place initialized twice; with a move, the moved-from
+        # record is a region slot the move leaves begun in its activation, so its second build
+        # refuses first.
+        assert raised.value.loc == (build.loc if move else init.loc)
 
 
 @pytest.mark.parametrize("shape", ["record", "singleton", "mixed", "optional", "union"])

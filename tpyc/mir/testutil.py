@@ -13,8 +13,8 @@ from ..typesys import INT32_MIN, INT32_MAX, FieldInfo, NominalType, RecordInfo
 
 from .nodes import (
     MIRSlot, MIRAlias, MIRAssign, MIRBranch, MIRCall, MIRCallStmt, MIRCompare, MIRConstant, MIRFunction, MIRGoto, MIRNot, MIRPlace, MIRRead,
-    MIRReturn, MIRSlotKind, MIRGlobalId, MIRBorrow, MIRConstruct, MIRCopy, MIRMove, MIRSlotId,
-    MIRStorageWrite, MIRStorageWriteMode, MIRStorageInit,
+    MIRReturn, MIRSlotKind, MIRGlobalId, MIRBorrow, MIRConstruct, MIRCopy, MIRMove, MIRSlotId, MIRPoint,
+    MIRStorageWrite, MIRStorageWriteMode, MIRStorageInit, MIRBlockId,
     MIREdge, MIRIsAlternative, MIRUnionExtract, MIRIteratorInit, MIRIteratorHasNext, MIRIteratorRead,
     MIRIteratorAdvance, MIRRangeAdvance, MIROp, MIRPrint, MIRSuspend, place_shape, MIRWrap, MIRNotCovered, MIRBodyId,
     builds_base, statement_call,
@@ -35,6 +35,7 @@ from .definitions import MIRDefinitions, constructor_identity, declared_fields
 from .shapes import MIRContainerElements, MIRDeref, MIRTupleIndex, MIRUnionPayload
 from .validate import statement_reads
 from .prepare import MIRPrepared, prepare
+from .summaries import _private_records
 from . import lower as _lower
 from .collect import dump_codegen_mir
 from .lower import MIRLoweredStorage
@@ -769,6 +770,31 @@ def prepared(fn: MIRFunction) -> MIRPrepared | MIRNotCovered:
     """The body's one preparation (`prepare.prepare`): the input every pass
     takes, or the first dependency run's refusal."""
     return prepare(fn)
+
+
+def private_records_of(fn: MIRFunction, facts_of: MIRFunction | None = None,
+                       dead: frozenset[MIRBlockId] = frozenset()) -> frozenset[MIRSlotId]:
+    """`_private_records` of `fn`. A hand-built body that would not validate
+    takes the dependency facts of the body `facts_of` it was built from,
+    with every one of its own points feasible but those of the `dead`
+    blocks; a point it adds to a block takes the facts of the point before
+    it."""
+    found = prepared(facts_of or fn)
+    assert isinstance(found, MIRPrepared) and not isinstance(found.dependencies, MIRNotCovered), found
+    presence, dependencies = found.presence, found.dependencies
+    if facts_of is not None:
+        points = [MIRPoint(b.id, i) for b in fn.blocks if b.id not in dead for i in range(len(b.statements) + 1)]
+        presence = replace(presence, function=fn, points=MappingProxyType({p: frozenset() for p in points}))
+
+        def padded(facts: Mapping) -> Mapping:
+            out = dict(facts)
+            for p in points:
+                if p not in out and p.index > 0 and MIRPoint(p.block, p.index - 1) in out:
+                    out[p] = out[MIRPoint(p.block, p.index - 1)]
+            return MappingProxyType(out)
+        dependencies = replace(dependencies, referents=padded(dependencies.referents),
+                               holders=padded(dependencies.holders))
+    return _private_records(fn, presence, dependencies)
 
 
 def workspace_functions(workspace: MIRCallWorkspace) -> dict[MIRBodyId, MIRFunction | MIRNotCovered]:

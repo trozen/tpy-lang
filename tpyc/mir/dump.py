@@ -13,7 +13,7 @@ from .nodes import (
 )
 from .value import MIRHolding, MIRShape
 from .place_text import _location, _place, _write_step, obligation_text
-from .prepare import first_phase
+from .prepare import MIRPrepared, first_phase, published_may_raise
 from .validate import MIRPresenceError
 
 
@@ -125,7 +125,7 @@ def _rvalue(value: object) -> str:
 
 
 
-def dump_function(fn: MIRFunction) -> str:
+def dump_function(fn: MIRFunction, prepared: MIRPrepared | None = None) -> str:
     # A printer prints a body whose dependency facts are refused too: it
     # checks structure and presence, never that every field read is proven,
     # so it runs no dependency analysis.
@@ -136,7 +136,7 @@ def dump_function(fn: MIRFunction) -> str:
              f"entry bb{fn.entry.index}"]
     if fn.borrowed_result is not None:
         lines.append("result borrowed " + ("readonly" if fn.borrowed_result.readonly else "mutable"))
-    if fn.exceptional_exits:
+    if published_may_raise(fn, prepared):
         lines.append("exceptional exits")
     for slot in fn.slots:
         name = f" {slot.name}" if slot.name is not None else ""

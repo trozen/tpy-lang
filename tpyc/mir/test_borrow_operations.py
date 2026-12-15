@@ -230,6 +230,12 @@ def test_missing_operation_facts_never_certify(definitions: MIRDefinitions, dama
         else:
             states[point] = MappingProxyType({p: refs for p, refs in states[point].items() if p != MIRPlace(ALIAS)})
         deps = replace(deps, referents=MappingProxyType(states))
+    if damage == "post_point":
+        # A feasible point without dependency facts is a broken preparation, never a gap.
+        with pytest.raises(KeyError) as missing:
+            _borrow_evidence(replace(ready, dependencies=deps), operations(fn), frozenset(), definitions)
+        assert missing.value.args == (point,)
+        return
     evidence = _borrow_evidence(replace(ready, dependencies=deps), operations(fn), frozenset(), definitions)
     assert evidence.verdict is MIRStorageVerdict.NOT_COVERED
     assert not evidence.conflicts

@@ -421,6 +421,20 @@ def test_reassigned_backing_keeps_prior_alias(artifacts: Artifacts) -> None:
     assert evidence.verdict is MIRStorageVerdict.CERTIFIED, (evidence.conflicts, evidence.gaps)
 
 
+def test_unmaterialized_required_origin_is_not_covered(artifacts: Artifacts) -> None:
+    definitions = artifacts[1]
+    fn = reused(definitions, retain=False)
+    entry = fn.blocks[0]
+    # The Optional backing is built empty on entry and filled only by the loop, which never runs.
+    fn = replace(fn, blocks=(replace(entry, statements=(
+        *entry.statements, MIRAssign(MIRPlace(FLAG), MIRConstant(False)))), *fn.blocks[1:]))
+    ready = prepared(fn)
+    assert BACKING in ready.presence.feasible_slots
+    evidence = certify_storage_origins(ready, frozenset({BACKING}), definitions)
+    assert evidence.verdict is MIRStorageVerdict.NOT_COVERED
+    assert any("never materialized" in g.reason for g in evidence.gaps)
+
+
 def test_infeasible_refill_replaces_nothing(artifacts: Artifacts) -> None:
     definitions = artifacts[1]
     fn = reused(definitions, retain=True)
@@ -573,20 +587,22 @@ def test_a_scope_root_without_placement_is_not_covered() -> None:
         fn.id, "scope ends", f"missing storage placement for %{q.id.index}", slot=q.id)
 
 
-def test_unmaterialized_required_origin_is_not_covered(artifacts: Artifacts) -> None:
+def test_a_required_origin_only_dead_code_names_is_not_demanded(artifacts: Artifacts) -> None:
     definitions = artifacts[1]
     fn = activation(definitions, retain=True)
     entry = fn.blocks[0]
-    # The loop never runs: its backing is never constructed on a feasible path.
+    # The loop never runs: its backing exists on no run, so nothing about it needs proof.
     fn = replace(fn, blocks=(replace(entry, statements=(
         *entry.statements, MIRAssign(MIRPlace(FLAG), MIRConstant(False)))), *fn.blocks[1:]))
-    evidence = certify_storage_origins(prepared(fn), frozenset({BACKING}), definitions)
-    assert evidence.verdict is MIRStorageVerdict.NOT_COVERED
-    assert any("never materialized" in g.reason for g in evidence.gaps)
+    ready = prepared(fn)
+    assert BACKING not in ready.presence.feasible_slots
+    evidence = certify_storage_origins(ready, frozenset({BACKING}), definitions)
+    assert not any("never materialized" in g.reason for g in evidence.gaps)
 
 
 @pytest.mark.parametrize("damage", ["hooked", "layout"])
-def test_storage_records_need_verified_hook_free_definitions(artifacts: Artifacts, damage: str) -> None:
+@pytest.mark.parametrize("dead", [False, True])
+def test_storage_records_need_verified_hook_free_definitions(artifacts: Artifacts, damage: str, dead: bool) -> None:
     definitions = artifacts[1]
     fn = activation(definitions, retain=False)
     if damage == "hooked":
@@ -607,9 +623,15 @@ def test_storage_records_need_verified_hook_free_definitions(artifacts: Artifact
     else:
         fn = replace(fn, records=(replace(fn.records[0], copyable=not fn.records[0].copyable),))
         reason = "layout differs"
+    if dead:
+        # The loop never runs: storage only it names exists on no run, so its definition needs no proof.
+        entry = fn.blocks[0]
+        fn = replace(fn, blocks=(replace(entry, statements=(
+            *entry.statements, MIRAssign(MIRPlace(FLAG), MIRConstant(False)))), *fn.blocks[1:]))
     evidence = certify_storage_origins(prepared(fn), frozenset({BACKING}), definitions)
-    assert evidence.verdict is MIRStorageVerdict.NOT_COVERED
-    assert any(reason in g.reason for g in evidence.gaps)
+    assert any(reason in g.reason for g in evidence.gaps) is not dead
+    if not dead:
+        assert evidence.verdict is MIRStorageVerdict.NOT_COVERED
 
 
 def _region(fn: MIRFunction) -> MIRFunction:

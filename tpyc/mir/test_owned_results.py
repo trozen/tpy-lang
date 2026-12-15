@@ -17,7 +17,7 @@ from .definitions import MIRDefinitions
 from .dump import dump_function
 from .testutil import lower_function
 from .nodes import (
-    MIRAssign, MIRBodyId, MIRBodyKind, MIRBorrow, MIRCall, MIRCallStmt, MIRConstruct, MIRCopy, MIRFunction, MIRMove,
+    MIRAssign, MIRBlock, MIRBlockId, MIRBodyId, MIRBodyKind, MIRBorrow, MIRCall, MIRCallStmt, MIRConstruct, MIRCopy, MIRFunction, MIRMove,
     MIRNotCovered, MIRPlace, MIRRead, MIRStorageInit, MIRStorageWrite, MIRStorageWriteMode, MIRReturn, MIRSlot,
     MIRSlotId, MIRSlotKind, MIRStorageDuration,
 )
@@ -27,8 +27,8 @@ from .scope_lifetime import analyze_scope_ends
 from .storage_adapter import MIRStorageRequest, certify_thir_storage
 from .storage_evidence import MIRStorageConflictKind, MIRStorageVerdict, certify_storage_origins
 from . import summaries
-from .summaries import _private_records, summarize_function
-from .testutil import borrowed_shape, leaf_shape, owned_shape, reslot, prepared
+from .summaries import summarize_function
+from .testutil import borrowed_shape, leaf_shape, owned_shape, reslot, prepared, private_records_of
 from ..thir.scalar_leaves import MIRClass
 from .prepare import validate_function
 
@@ -550,7 +550,7 @@ def test_storage_the_body_keeps_is_private(active, name: str) -> None:
     fn = _lowered(active, name)
     kept = {s.id for s in fn.slots if s.shape.is_storage and s.shape.cls is not MIRClass.CONTAINER
             and s.type.name in ("Point", "Named")}
-    assert kept and kept <= _private_records(fn, prepared(fn).dependencies)
+    assert kept and kept <= private_records_of(fn)
     result = _summary(active, name)
     assert result.state is MIRSummaryState.KNOWN, result.reason
     assert result.summary.returns == frozenset() and result.summary.writes == frozenset()
@@ -572,7 +572,7 @@ def test_a_kept_record_reached_by_the_result_stays_opaque(active) -> None:
     fn = _relowered(active, damaged)
     assert isinstance(fn, MIRFunction), fn
     kept, = (s.id for s in fn.slots if s.shape.is_storage)
-    assert _private_records(fn, prepared(fn).dependencies) == {kept}
+    assert private_records_of(fn) == {kept}
     escaped = summarize_function(damaged, fn, prepared(fn), active.definitions)
     assert escaped.state is MIRSummaryState.OPAQUE and escaped.reason == "summary unsupported return origin"
 
@@ -584,8 +584,7 @@ def _owned_records(fn: MIRFunction) -> list[MIRSlot]:
 def _private(fn: MIRFunction, facts_of: MIRFunction | None = None) -> frozenset[MIRSlotId]:
     # A hand-built body that would not validate takes the dependency facts of
     # the body it was built from; a kept slot has no transfer that reads them.
-    base = facts_of or fn
-    return _private_records(fn, prepared(base).dependencies)
+    return private_records_of(fn, facts_of)
 
 
 def _appended(fn: MIRFunction, *statements) -> MIRFunction:
@@ -618,6 +617,18 @@ def test_a_kept_slot_used_outside_its_fields_is_foreign(active, use: str) -> Non
     stmt = (MIRAssign(MIRPlace(scalar.id), MIRRead(MIRPlace(storage.id))) if use == "whole_read"
             else MIRAssign(MIRPlace(storage.id, (MIRDeref(),)), MIRRead(MIRPlace(scalar.id))))
     assert storage.id not in _private(_appended(fn, stmt), fn)
+
+
+def test_a_use_no_feasible_path_runs_leaves_a_kept_slot_private(active) -> None:
+    # Hand-built: the foreign whole read of the case above (whose `whole_read`
+    # is the same use where it runs), in a block of its own presence rules out.
+    fn = _lowered(active, "use_result")
+    storage, = _owned_records(fn)
+    scalar = next(s for s in fn.slots if s.type == INT32 and s.kind is MIRSlotKind.TEMPORARY)
+    block = MIRBlockId(fn.id, max(b.id.index for b in fn.blocks) + 1)
+    extra = MIRBlock(block, (MIRAssign(MIRPlace(scalar.id), MIRRead(MIRPlace(storage.id))),), MIRReturn(scalar.id),
+                     fn.blocks[0].region)
+    assert storage.id in private_records_of(replace(fn, blocks=(*fn.blocks, extra)), fn, frozenset({block}))
 
 
 @pytest.mark.parametrize(("passing", "private"), [
@@ -697,7 +708,7 @@ def test_a_lazy_backing_init_needs_private_storage(active, monkeypatch) -> None:
     assert _summary(active, "lazy_lend").state is MIRSummaryState.KNOWN
     # The same body with its backing not private: the slot itself refuses
     # before the init is reached (an OWNED record slot is private or opaque).
-    monkeypatch.setattr(summaries, "_private_records", lambda body, dependencies: frozenset())
+    monkeypatch.setattr(summaries, "_private_records", lambda body, presence, dependencies: frozenset())
     result = summarize_function(active.functions["lazy_lend"], fn, prepared(fn), active.definitions)
     assert result.state is MIRSummaryState.OPAQUE and result.reason == "summary storage or value shape"
 
@@ -719,7 +730,7 @@ def test_a_borrow_live_past_the_hand_over_keeps_storage_out(active) -> None:
     ps = next(s.id for s in fn.slots if s.name == "ps")
     storage, = {s.value.source.root for b in fn.blocks for s in b.statements
                 if isinstance(s, MIRAssign) and s.target == MIRPlace(ps) and isinstance(s.value, MIRBorrow)}
-    assert _private_records(fn, prepared(fn).dependencies) == {temporary.id, storage}
+    assert private_records_of(fn) == {temporary.id, storage}
     # A holder borrowing the temporary, read after the append moved from it.
     holder = MIRSlot(MIRSlotId(fn.id, len(fn.slots)), borrowed_shape(temporary.type), MIRSlotKind.TEMPORARY,
                      residence=temporary.residence)
@@ -741,7 +752,7 @@ def test_a_borrow_live_past_the_hand_over_keeps_storage_out(active) -> None:
         blocks.append(replace(block, statements=tuple(statements)))
     held = replace(fn, slots=(*fn.slots, holder, value), blocks=tuple(blocks))
     validate_function(held)
-    assert _private_records(held, prepared(held).dependencies) == {storage}
+    assert private_records_of(held) == {storage}
     result = summarize_function(active.functions["collect"], held, prepared(held), active.definitions)
     assert result.state is MIRSummaryState.OPAQUE and result.reason == "summary storage or value shape"
 

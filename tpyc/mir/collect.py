@@ -25,27 +25,26 @@ from .dependencies import (
 )
 from .dump import dump_function
 from .liveness import MIRLiveness, MIRPoint, dump_liveness
-from .emit import slot_occurrences
 from .lower import MIRLoweredStorage, lower_callable, owner_display_name
 from .nodes import (
     MIRAssign, MIRBlockId, MIRBodyId, MIRBodyKind, MIRCopy, MIRFunction, MIRNotCovered,
     MIRPlace, MIRSlot, MIRSlotId, MIRStorageWriteMode, function_body_kind, source_order, statement_target,
-    place_shape,
+    place_shape, slot_occurrences,
 )
 from .value import MIRRecordLayout, MIRShape
 from .payload_lifetime import (
     MIRPayloadInspection, dump_payload_ends, dump_payload_inspection, inspect_payload_lifetimes,
 )
-from .prepare import MIRPrepared
+from .prepare import MIRPrepared, published_may_raise
 from .retention import (
-    MIRRetention, MIRRetentionClasses, analyze_retention, classify_retention, dump_retention, static_referent,
+    MIRRetention, MIRRetentionClasses, analyze_retention, classify_retention, dump_retention,
 )
 from .scope_lifetime import MIRScopeInspection, dump_scope_ends, dump_scope_inspection, inspect_scope_lifetimes
 from .shapes import (
     MIRUnionPayload, object_prefix,
     optional_payload,
 )
-from .reach import storage_destination
+from .reach import never_written, storage_destination
 from .place_text import AnnotationSpelling, MIRStorageNames
 from .storage import MIRStorageEvents, analyze_storage, dump_storage
 from .storage_adapter import MIRStorageRequest, certify_thir_storage
@@ -523,7 +522,8 @@ def verdict_of(source: MIRBodySource, definitions: MIRDefinitions,
         status, reason = MIRVerdictStatus.CERTIFIED, None
     else:
         status, reason = MIRVerdictStatus.COVERED, None
-    return verdict(status, reason, conflicts=conflicts, exceptional_exits=lowered.exceptional_exits,
+    return verdict(status, reason, conflicts=conflicts,
+                   exceptional_exits=published_may_raise(lowered, analyses.prepared),
                    storage=storage, function=lowered, analyses=analyses)
 
 
@@ -677,14 +677,20 @@ def line_facts(verdict: MIRBodyVerdict) -> MIRLineFacts | None:
     slots = {slot.id: slot for slot in fn.slots}
     records = fn.record_layouts
     _spell = AnnotationSpelling(fn)
-    naming = MIRStorageNames(fn)
+    # A statement no feasible path reaches states no fact of its line and
+    # binds no name. A body whose first dependency run refused keeps no
+    # preparation to tell by: every statement counts.
+    statements = tuple(analyses.prepared.presence.feasible_statements() if analyses.prepared is not None
+                       else ((MIRPoint(block.id, index), stmt) for block in fn.blocks
+                             for index, stmt in enumerate(block.statements)))
+    naming = MIRStorageNames(fn, analyses.prepared.presence if analyses.prepared is not None else None)
     names, named = naming.names, naming.named
     # Every storage's one name, a holder's own or a binding's: a write event
     # and a borrow of the same storage spell it alike.
     holders, storage = naming.holders, naming.storage
 
     def referent(ref: MIRReferent) -> str:
-        if static_referent(ref):
+        if never_written(ref):
             return "static"
         return _spell(ref.place, storage) or f"%{ref.place.root.index}"
 
@@ -696,23 +702,22 @@ def line_facts(verdict: MIRBodyVerdict) -> MIRLineFacts | None:
     last: dict[tuple[int, MIRBlockId], int] = {}
     writes: dict[tuple[int, str], list[MIRLineWrite]] = {}
     replaced: dict[tuple[int, str], list[str]] = {}
-    for block in fn.blocks:
-        for index, stmt in enumerate(block.statements):
-            if stmt.loc is None:
-                continue
-            line = stmt.loc.line
-            lines.add(line)
-            last[(line, block.id)] = index
-            target = statement_target(stmt)
-            if target is None:
-                continue
-            if (spelled := _spell(target, holders)) is not None:
-                writes.setdefault((line, spelled), []).append(_line_write(
-                    block.id, target, stmt.value if isinstance(stmt, MIRAssign) else None, slots, records))
-            mode = modes.get(MIRPoint(block.id, index))
-            if (mode is not None and mode is not MIRStorageWriteMode.INITIALIZE
-                    and (spelled := _spell(target, storage)) is not None):
-                replaced.setdefault((line, spelled), []).append(mode.name.lower())
+    for point, stmt in statements:
+        if stmt.loc is None:
+            continue
+        line = stmt.loc.line
+        lines.add(line)
+        last[(line, point.block)] = point.index
+        target = statement_target(stmt)
+        if target is None:
+            continue
+        if (spelled := _spell(target, holders)) is not None:
+            writes.setdefault((line, spelled), []).append(_line_write(
+                point.block, target, stmt.value if isinstance(stmt, MIRAssign) else None, slots, records))
+        mode = modes.get(point)
+        if (mode is not None and mode is not MIRStorageWriteMode.INITIALIZE
+                and (spelled := _spell(target, storage)) is not None):
+            replaced.setdefault((line, spelled), []).append(mode.name.lower())
 
     if not isinstance(events, MIRNotCovered):
         # A call's writes and a move out of owned storage are write events of
@@ -726,7 +731,7 @@ def line_facts(verdict: MIRBodyVerdict) -> MIRLineFacts | None:
             if loc is None:
                 continue
             spelled = {_spell(place, storage)} - {None}
-            if not spelled and not isinstance(dependencies, MIRNotCovered) and point in dependencies.referents:
+            if not spelled and not isinstance(dependencies, MIRNotCovered):
                 spelled = {_spell(ref.place, storage) for ref in
                            resolve_referents(place, dependencies.referents[point], slots, records)} - {None}
             for text in spelled:
@@ -741,6 +746,7 @@ def line_facts(verdict: MIRBodyVerdict) -> MIRLineFacts | None:
     if not isinstance(dependencies, MIRNotCovered):
         layouts = fn.record_layouts
         for slot in fn.slots:
+            # Only a slot feasible code names is named (`MIRStorageNames`).
             if slot.id not in named:
                 continue
             for leaf in _leaves(slot, slots):
@@ -752,9 +758,7 @@ def line_facts(verdict: MIRBodyVerdict) -> MIRLineFacts | None:
                     place = MIRPlace(slot.id, (*object_prefix(slot.shape), member))
                     members[_spell(place, holders)] = place
         for (line, block_id), index in last.items():
-            state = dependencies.referents.get(MIRPoint(block_id, index + 1))
-            if state is None:
-                continue  # an unreachable block has no dependency state
+            state = dependencies.referents[MIRPoint(block_id, index + 1)]
             for spelled, held in leaves.items():
                 refs = frozenset(referent(ref) for leaf in held for ref in state.get(leaf, ()))
                 borrows.setdefault((line, spelled), []).append(MIRLineReferents(block_id.index, refs))
@@ -789,7 +793,7 @@ def dump_codegen_mir(module: TpyModule, analyzer: SemanticAnalyzer,
             continue
         fn, analyses = verdict.function, verdict.analyses
         assert fn is not None and analyses is not None
-        lines.append(dump_function(fn).rstrip("\n") + "\n")
+        lines.append(dump_function(fn, analyses.prepared).rstrip("\n") + "\n")
         lines.append(dump_liveness(analyses.liveness) if isinstance(analyses.liveness, MIRLiveness)
                      else f"liveness not covered: {analyses.liveness.reason}\n")
         lines.append(dump_scope_ends(analyses.scope.ends))

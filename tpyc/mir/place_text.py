@@ -16,6 +16,7 @@ from .nodes import (
     MIRSlotId, MIRSlotKind,
     source_order,
 )
+from .presence import MIRPresence
 from .shapes import (
     MIRContainerElements, MIRContainerStructure, MIRDeref, MIRTupleIndex, MIRUnionPayload, optional_payload,
     sole_payload,
@@ -88,13 +89,18 @@ class MIRStorageNames:
     The annotation maps (`holders`, `storage`) spell a name whose slots sit
     under two selectors `param(s)` / `local(s)`, and a binding name that
     binds several storages `name@<line>`; the Python map (`spoken`) uses the
-    bare source names only."""
+    bare source names only.
 
-    def __init__(self, fn: MIRFunction) -> None:
+    With a `presence`, only a slot and a binding a feasible path runs name
+    anything (`MIRPresence.feasible_slots`, `feasible_blocks`); without
+    one, every slot and binding of the body does."""
+
+    def __init__(self, fn: MIRFunction, presence: MIRPresence | None = None) -> None:
         self.function = fn
         self.slots = {slot.id: slot for slot in fn.slots}
+        counted = [slot for slot in fn.slots if presence is None or slot.id in presence.feasible_slots]
         by_name: dict[str, dict[str, list[MIRSlotId]]] = {}
-        for slot in fn.slots:
+        for slot in counted:
             selector = _SELECTORS.get(slot.kind)
             if selector is not None and slot.name is not None:
                 by_name.setdefault(slot.name, {}).setdefault(selector, []).append(slot.id)
@@ -106,28 +112,28 @@ class MIRStorageNames:
         # A single definition of a temporary holder, which it is spelled through.
         self.definitions: dict[MIRSlotId, object] = {}
         defined: dict[MIRSlotId, int] = {}
-        for block in fn.blocks:
-            for stmt in block.statements:
-                if not isinstance(stmt, MIRAssign):
-                    continue
-                # A cursor's advance keeps the container it walks.
-                if not stmt.target.projections and not isinstance(stmt.value, MIRIteratorAdvance):
-                    defined[stmt.target.root] = defined.get(stmt.target.root, 0) + 1
-                    self.definitions[stmt.target.root] = stmt.value
-                if not isinstance(stmt.value, (MIRBorrow, MIRCopy)) or stmt.target.projections:
-                    continue
-                source = stmt.value.source
-                owned_sum = self.slots[source.root].shape.owned_sum
-                if isinstance(stmt.value, MIRBorrow):
-                    whole = not source.projections or sole_payload(source.projections) and owned_sum
-                else:
-                    # A copy names the sum only into a holder of its pointer form, never into storage of its own.
-                    whole = (not source.projections and owned_sum
-                             and not self.slots[stmt.target.root].shape.owns_storage)
-                if whole and stmt.target.root in self.named and source.root not in self.named:
-                    candidates.setdefault(source, []).append(
-                        (source_order(stmt.loc), self.named[stmt.target.root], stmt.loc.line if stmt.loc else None,
-                         stmt.target.root.index))
+        for stmt in (stmt for block in (fn.blocks if presence is None else presence.feasible_blocks())
+                     for stmt in block.statements):
+            if not isinstance(stmt, MIRAssign):
+                continue
+            # A cursor's advance keeps the container it walks.
+            if not stmt.target.projections and not isinstance(stmt.value, MIRIteratorAdvance):
+                defined[stmt.target.root] = defined.get(stmt.target.root, 0) + 1
+                self.definitions[stmt.target.root] = stmt.value
+            if not isinstance(stmt.value, (MIRBorrow, MIRCopy)) or stmt.target.projections:
+                continue
+            source = stmt.value.source
+            owned_sum = self.slots[source.root].shape.owned_sum
+            if isinstance(stmt.value, MIRBorrow):
+                whole = not source.projections or sole_payload(source.projections) and owned_sum
+            else:
+                # A copy names the sum only into a holder of its pointer form, never into storage of its own.
+                whole = (not source.projections and owned_sum
+                         and not self.slots[stmt.target.root].shape.owns_storage)
+            if whole and stmt.target.root in self.named and source.root not in self.named:
+                candidates.setdefault(source, []).append(
+                    (source_order(stmt.loc), self.named[stmt.target.root], stmt.loc.line if stmt.loc else None,
+                     stmt.target.root.index))
         for sid, count in defined.items():
             if count != 1:
                 del self.definitions[sid]
@@ -136,7 +142,7 @@ class MIRStorageNames:
         self.holders: dict[MIRPlace, str] = {MIRPlace(sid): name for sid, name in self.named.items()}
         self.storage: dict[MIRPlace, str] = dict(self.holders)
         self.spoken: dict[MIRPlace, str] = {}
-        for slot in fn.slots:
+        for slot in counted:
             if (name := source_name(slot)) is not None:
                 self.spoken[MIRPlace(slot.id)] = name
         # Unnamed storage a binding introduced, apart from a slot's own name.

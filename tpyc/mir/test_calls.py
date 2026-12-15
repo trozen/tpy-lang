@@ -218,6 +218,46 @@ def union_cell(cell: Cell) -> int32:
 def union_passed(u: Cell | Other | None) -> int32:
     union_write(u)
     return 0
+
+def dead_global_read() -> int32:
+    flag: int32 | None = None
+    flag = None
+    n = 0
+    if flag is not None:
+        n = global_value
+    return n
+
+def dead_global_write() -> int32:
+    global global_value
+    flag: int32 | None = None
+    flag = None
+    if flag is not None:
+        global_value = 5
+    return 0
+
+def dead_global_callee() -> int32:
+    flag: int32 | None = None
+    flag = None
+    n = 0
+    if flag is not None:
+        n = global_reader()
+    return n
+
+def live_and_dead_global_read() -> int32:
+    flag: int32 | None = None
+    flag = None
+    n = global_value
+    if flag is not None:
+        n = global_value
+    return n
+
+def live_and_dead_global_callee() -> int32:
+    flag: int32 | None = None
+    flag = None
+    n = global_reader()
+    if flag is not None:
+        n = global_reader()
+    return n
 '''
 
 Artifacts = tuple[dict[str, th.THIRFunction], MIRCallWorkspace, MIRDefinitions, str, str]
@@ -508,19 +548,15 @@ def test_absence_follows_what_presence_proves_before_the_call(artifacts: Artifac
     assert after.effects == after.call.summary and len(after.writes) == 1
 
 
-def test_a_call_presence_never_reaches_keeps_its_own_block_facts(artifacts: Artifacts) -> None:
+def test_a_call_presence_never_reaches_has_no_present_call(artifacts: Artifacts) -> None:
     _, workspace, _, _, _ = artifacts
     for name in ("infeasible_absent", "infeasible_call"):
         body = body_named(workspace, name)
         b, i, _ = _call_statement(body)
-        # `flag` is None, so the branch holding the call is infeasible.
-        assert MIRPoint(body.blocks[b].id, i) not in prepared(body).presence.points
-    # A None argument is absent by the block's own statements: its writes are filtered.
-    called = _present_call(body_named(workspace, "infeasible_absent"))
-    assert called.call.summary.writes and not called.effects.writes and called.writes == ()
-    # From an unknown entry nothing is proven absent: the call keeps its whole summary.
-    called = _present_call(body_named(workspace, "infeasible_call"))
-    assert called.effects == called.call.summary and len(called.writes) == 1
+        point = MIRPoint(body.blocks[b].id, i)
+        presence = prepared(body).presence
+        # `flag` is None, so the branch holding the call is infeasible: the call never runs.
+        assert point not in presence.points and point not in presence.calls
 
 
 def test_a_union_argument_presence_excludes_drops_the_writes_through_that_alternative(artifacts: Artifacts) -> None:
@@ -589,6 +625,17 @@ def test_global_reads_union_through_consumed_summaries(artifacts: Artifacts) -> 
     assert isinstance(body_named(workspace, "global_writer"), MIRFunction)
     caller = next(body for bid, body in workspace_functions(workspace).items() if bid.declaration.startswith("calls_global_writer"))
     assert isinstance(caller, MIRNotCovered) and caller.reason == "call needs finalized known summary"
+
+
+def test_global_reads_come_only_from_feasible_code(artifacts: Artifacts) -> None:
+    _, workspace, _, _, dump = artifacts
+    reads = {MIRGlobalId("main", "global_value")}
+    # A global read or written, or a callee reading one, only where no feasible path reaches.
+    for name, expected in (("dead_global_read", set()), ("dead_global_write", set()), ("dead_global_callee", set()),
+                           ("live_and_dead_global_read", reads), ("live_and_dead_global_callee", reads)):
+        result = workspace.summaries[th.THIRFunctionIdentity("main", name)]
+        assert result.state is MIRSummaryState.KNOWN, (name, result.reason)
+        assert result.summary.global_reads == frozenset(expected), name
 
 
 def test_cli_workspace_resolves_import_aliases(tmp_path: Path, capsys: pytest.CaptureFixture[str],

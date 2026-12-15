@@ -8,14 +8,14 @@ from ..typesys import BOOL, INT32, OptionalType, ReadonlyType
 from .nodes import (
     MIRAssign, MIRBlock, MIRBlockId, MIRBodyId, MIRBranch, MIRConstant, MIRFunction, MIRGoto, MIRNot, MIRPlace, MIRRead,
     MIRReturn, MIRSlot, MIRSlotId, MIRSlotKind, MIRWrap, MIRIsAlternative, MIRCopy, MIRStorageWrite,
-    MIRStorageWriteMode,
+    MIRStorageWriteMode, MIRStorageInit, MIRIteratorInit, MIRIteratorAdvance,
 )
 from .shapes import MIRUnionPayload
 from .value import MIRHolding, MIRValidationError
 from .testutil import (
     hand_record, bind_parameters, optional_value, execute, leaf_shape, optional_shape, owned_shape, reslot,
 )
-from .validate import MIRPresenceError
+from .validate import MIRPresenceError, resets_root_selection
 from .presence import _State, _transfer
 from .prepare import validate_function
 
@@ -198,3 +198,30 @@ def test_members_belong_to_wrappers_and_containers_at_every_depth() -> None:
     fn = function(MIRBlock(ENTRY, (), MIRReturn(VALUE)))
     with pytest.raises(MIRValidationError, match="members on a memberless value"):
         validate_function(replace(fn, slots=(nested, *fn.slots[1:])))
+
+
+@pytest.mark.parametrize("write", [
+    MIRStorageInit(MIRPlace(CURRENT), 0, MIRConstant(0)),
+    MIRAssign(MIRPlace(CURRENT), MIRWrap(0)),
+    MIRAssign(MIRPlace(CURRENT), MIRCopy(MIRPlace(PARAM))),
+    MIRAssign(MIRPlace(CURRENT), MIRIteratorInit(PARAM)),
+    MIRAssign(MIRPlace(CURRENT), MIRIteratorAdvance(PARAM)),
+])
+def test_every_write_presence_resets_on_is_a_reset(write) -> None:
+    assert resets_root_selection(write, SLOTS[CURRENT.index])
+
+
+def test_a_copy_resets_only_a_sum_root() -> None:
+    copy = MIRAssign(MIRPlace(RESULT), MIRCopy(MIRPlace(VALUE)))
+    assert not resets_root_selection(copy, SLOTS[RESULT.index])
+    assert not resets_root_selection(copy, None)
+
+
+@pytest.mark.parametrize("value", [MIRRead(MIRPlace(PARAM)), MIRConstant(None)])
+def test_a_whole_sum_write_presence_does_not_reset_on_is_rejected(value) -> None:
+    # Presence would keep the tested selection across it, so a later read would pass on a stale proof.
+    write = MIRAssign(MIRPlace(CURRENT), value, storage_write=ASSIGN)
+    fn = function(MIRBlock(ENTRY, (CAPTURE, TEST, write), MIRBranch(GUARD, YES, NO)),
+                  MIRBlock(YES, (READ,), MIRReturn(RESULT)), FALLBACK)
+    with pytest.raises(MIRValidationError, match="presence does not reset on"):
+        validate_function(fn)

@@ -17,6 +17,8 @@ from .nodes import (
 from .shapes import MIRDeref, MIRUnionPayload
 from .value import MIRField, MIRFieldId, MIRRecordLayout, MIRValidationError
 from .storage import MIRStorageEvents, analyze_storage, dump_storage
+from .scope_lifetime import analyze_scope_ends
+from .liveness import MIRPoint
 from .testutil import (
     compiled_definitions, construction, hand_record, bind_parameters, borrowed_shape, execute, leaf_shape, optional_shape,
     owned_shape, reslot,
@@ -258,6 +260,58 @@ def test_missing_fact_is_uncovered_even_when_acyclic() -> None:
     assert isinstance(result, MIRNotCovered)
     assert result.reason == "missing storage write fact"
     assert "storage not covered" in dump_storage(result)
+
+
+# The same copy without its fact in an arm no feasible path runs, or in
+# the arm that runs.
+DEAD_COPY_SOURCE = """
+from typing import Optional
+from tpy import copy
+
+def dead_copied(k: int32) -> int32:
+    flag: Optional[int32] = None
+    flag = None
+    a = Cell(k)
+    b = Cell(0)
+    if flag is not None:
+        b = copy(a)
+    return b.value
+
+def live_copied(k: int32) -> int32:
+    flag: Optional[int32] = None
+    flag = None
+    a = Cell(k)
+    b = Cell(0)
+    if flag is None:
+        b = copy(a)
+    return b.value
+"""
+
+
+@pytest.mark.parametrize("name", ["dead_copied", "live_copied"])
+def test_a_missing_fact_at_a_dead_statement_refuses_nothing(name: str) -> None:
+    fn = source_function(CELL_SOURCE + DEAD_COPY_SOURCE, name)
+    copies = [(block, s) for block in fn.blocks for s in block.statements
+              if isinstance(s, MIRAssign) and isinstance(s.value, MIRCopy) and s.storage_write is not None]
+    (block, copy), = copies
+    fn = replace(fn, blocks=tuple(replace(b, statements=tuple(
+        replace(s, storage_write=None) if s is copy else s for s in b.statements)) if b is block else b
+        for b in fn.blocks))
+    validate_function(fn)
+    ready = prepared(fn)
+    point = MIRPoint(block.id, block.statements.index(copy))
+    dead = name == "dead_copied"
+    assert (point not in ready.presence.points) is dead
+    # No feasible path runs the copy: what it replaces or begins is no question.
+    assert (ready.kills.missing is None) is dead
+    scope = analyze_scope_ends(ready)
+    storage = analyze_storage(ready)
+    if dead:
+        assert not isinstance(scope, MIRNotCovered) and not isinstance(storage, MIRNotCovered)
+        assert point not in storage.writes
+    else:
+        assert isinstance(scope, MIRNotCovered) and scope.reason == "missing storage initialization/write fact"
+        assert isinstance(storage, MIRNotCovered) and storage.reason == "missing storage write fact"
 
 
 def test_in_place_owner_and_projection_must_match_exactly() -> None:

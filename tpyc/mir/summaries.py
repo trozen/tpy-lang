@@ -1,5 +1,6 @@
 """Local effect/exit evidence from validated MIR, without callee scheduling."""
 
+from collections.abc import Iterator
 from dataclasses import replace
 from types import MappingProxyType
 
@@ -21,17 +22,19 @@ from .shapes import (
 from .coverage import MIRUnsupported
 from .definitions import MIRDefinitions
 from .dependencies import (
-    MIRDependencies, MIRReferent, resolve_referents, seeded_loan,
+    MIRDependencies, MIRReferent, feasible_returns, resolve_referents, seeded_loan,
 )
+from .presence import MIRPresence
 from .prepare import MIRPrepared, validated_presence
 from .retention import alias_obligation, analyze_retention, parameter_indices
-from .reach import MIRStored, parameter_objects, union_covered
+from .reach import MIRStored, never_written, parameter_objects, union_covered
 from .nodes import (
     MIRAlias, MIRAssign, MIRBodyKind, MIRBorrow, MIRCall, MIRCallStmt, MIRCompare, MIRConstant, MIRConstruct, MIRCopy,
     MIRFunction, MIRIteratorAdvance, MIRIteratorHasNext, MIRIteratorInit, MIRIteratorRead, MIRMove, MIRNot,
-    MIRNotCovered, MIROp, MIRPoint, MIRPrint, MIRSuspend, MIRRangeAdvance, MIRRead, MIRStorageInit, MIRReturn, MIRPlace,
-    MIRSlot, MIRSlotKind, MIRSlotId, statement_call, place_walk, under_object, view_member, MIRWrap, MIRIsAlternative,
-    place_shape, MIRUnionExtract,
+    MIRNotCovered, MIROp, MIRPoint, MIRPrint, MIRSuspend, MIRRangeAdvance, MIRRead, MIRStorageInit, MIRPlace, MIRReturn,
+    MIRStatement,
+    MIRSlot, MIRSlotKind, MIRSlotId, statement_call, place_walk, under_object, view_member, MIRWrap,
+    MIRIsAlternative, place_shape, MIRUnionExtract,
 )
 from .value import (
     AGGREGATE_CLASSES, CONTAINER_CLASSES, SUM_CLASSES, MIRField, MIRHolding, MIRRecords, MIRShape,
@@ -44,7 +47,8 @@ from .validate import owned_leaf_place_type, statement_reads
 _LENDING_PASSINGS = BORROWING_PASSINGS | {ParamPassing.MUT_REF, ParamPassing.POINTER}
 
 
-def _private_records(body: MIRFunction, dependencies: MIRDependencies) -> frozenset[MIRSlotId]:
+def _private_records(body: MIRFunction, presence: MIRPresence, dependencies: MIRDependencies
+                     ) -> frozenset[MIRSlotId]:
     """The owned record and container slots whose storage is private to the body.
 
     HANDED OVER: storage that leaves the body by a transfer -- a return
@@ -65,77 +69,74 @@ def _private_records(body: MIRFunction, dependencies: MIRDependencies) -> frozen
     no parameter origin and a write's origin outside the parameters is
     refused. Its destruction is outside the summary -- by the body at
     scope end, or by the caller for a parameter handed over at OWN -- so
-    its definition must still be hook-free."""
+    its definition must still be hook-free. Only what runs counts: a use
+    at a point no feasible path reaches is none."""
     slots = {s.id: s for s in body.slots}
     records = {s.id for s in body.slots if _aggregate_storage(s.shape)}
     excluded: set[MIRSlotId] = set()
     foreign: set[MIRSlotId] = set()
-    transfers: list[tuple[MIRSlotId, MIRPoint]] = []
-    for block in body.blocks:
-        term = block.terminator
-        if isinstance(term, MIRReturn) and term.value in records:
-            transfers.append((term.value, MIRPoint(block.id, len(block.statements))))
-        for index, stmt in enumerate(block.statements):
-            point = MIRPoint(block.id, index)
-            reads = statement_reads(stmt)
-            if isinstance(stmt, MIRAssign) and _lends_private(stmt, slots, body.record_layouts):
-                # The holder's borrow of the whole storage, or of a record a
-                # tuple or a sum stores inline: tracked by the dependency pass.
-                continue
-            # A slot can occur in one statement in several roles, so a use outside
-            # the kept rule is recorded at the role that makes it one.
-            own_uses: set[MIRSlotId] = set()
-            if isinstance(stmt, MIRAssign):
-                if stmt.target.projections:
-                    if isinstance(stmt.target.projections[0], MIRField):
-                        own_uses.add(stmt.target.root)
-                    elif stmt.target.root in records:
-                        foreign.add(stmt.target.root)
-                # A sum's or a tuple's copy is no use of its own (the summary
-                # admits a whole wrapper's, under `_wrapper_place`).
-                wrapper_copy = (isinstance(stmt.value, MIRCopy)
-                                and place_shape(stmt.target, slots, body.record_layouts).cls in WRAPPER_CLASSES)
-                match stmt.value:
-                    case MIRCopy() if wrapper_copy:
-                        pass
-                    case MIRRead(source=source) | MIRCopy(source=source) | MIRBorrow(source=source) if (
-                            source.projections[:1] and isinstance(source.projections[0], MIRField)):
-                        own_uses.add(source.root)
-                    case MIRCopy(source=source) if not source.projections:
-                        own_uses.add(source.root)
-            if isinstance(stmt, MIRAssign) and isinstance(stmt.value, MIRMove) and stmt.value.source in records:
-                transfers.append((stmt.value.source, point))
-                reads = tuple(r for r in reads if r != stmt.value.source)
-            if (isinstance(stmt, MIRAssign) and isinstance(stmt.value, MIRWrap)
-                    and stmt.value.source is not None and stmt.value.source.root in records):
-                # A temporary moved into an Optional field's payload: a transfer.
-                transfers.append((stmt.value.source.root, point))
-                reads = tuple(r for r in reads if r != stmt.value.source.root)
-            if isinstance(stmt, MIRAssign) and isinstance(stmt.value, MIRConstruct):
-                # Owned temporary storage a construct names as an operand is
-                # moved into the built tuple member or container element: a
-                # transfer, which leaves the destination's own slot to classify.
-                moved = {f for f in stmt.value.fields if f in records and slots[f].kind is MIRSlotKind.TEMPORARY}
-                transfers.extend((f, point) for f in moved)
-                reads = tuple(r for r in reads if r not in moved)
-            if (call := statement_call(stmt)) is not None:
-                handed = {arg for arg, binding in zip(call.arguments, call.summary.parameters)
-                          if binding.passing in OWNING_PASSINGS}
-                lent = {arg for arg, binding in zip(call.arguments, call.summary.parameters)
-                        if binding.passing not in OWNING_PASSINGS}
-                for arg in handed & records:
-                    transfers.append((arg, point))
-                excluded.update(lent & records)
-                foreign.update(arg for arg, binding in zip(call.arguments, call.summary.parameters)
-                               if arg in records and binding.passing not in OWNING_PASSINGS
-                               and binding.passing not in _LENDING_PASSINGS)
-                own_uses.update(lent)
-                reads = tuple(r for r in reads if r not in handed)
-            excluded.update(r for r in reads if r in records)
-            foreign.update(r for r in reads if r in records and r not in own_uses)
+    transfers: list[tuple[MIRSlotId, MIRPoint]] = [
+        (term.value, point) for point, term, _ in feasible_returns(presence, dependencies) if term.value in records]
+    for point, stmt in presence.feasible_statements():
+        reads = statement_reads(stmt)
+        if isinstance(stmt, MIRAssign) and _lends_private(stmt, slots, body.record_layouts):
+            # The holder's borrow of the whole storage, or of a record a
+            # tuple or a sum stores inline: tracked by the dependency pass.
+            continue
+        # A slot can occur in one statement in several roles, so a use outside
+        # the kept rule is recorded at the role that makes it one.
+        own_uses: set[MIRSlotId] = set()
+        if isinstance(stmt, MIRAssign):
+            if stmt.target.projections:
+                if isinstance(stmt.target.projections[0], MIRField):
+                    own_uses.add(stmt.target.root)
+                elif stmt.target.root in records:
+                    foreign.add(stmt.target.root)
+            # A sum's or a tuple's copy is no use of its own (the summary
+            # admits a whole wrapper's, under `_wrapper_place`).
+            wrapper_copy = (isinstance(stmt.value, MIRCopy)
+                            and place_shape(stmt.target, slots, body.record_layouts).cls in WRAPPER_CLASSES)
+            match stmt.value:
+                case MIRCopy() if wrapper_copy:
+                    pass
+                case MIRRead(source=source) | MIRCopy(source=source) | MIRBorrow(source=source) if (
+                        source.projections[:1] and isinstance(source.projections[0], MIRField)):
+                    own_uses.add(source.root)
+                case MIRCopy(source=source) if not source.projections:
+                    own_uses.add(source.root)
+        if isinstance(stmt, MIRAssign) and isinstance(stmt.value, MIRMove) and stmt.value.source in records:
+            transfers.append((stmt.value.source, point))
+            reads = tuple(r for r in reads if r != stmt.value.source)
+        if (isinstance(stmt, MIRAssign) and isinstance(stmt.value, MIRWrap)
+                and stmt.value.source is not None and stmt.value.source.root in records):
+            # A temporary moved into an Optional field's payload: a transfer.
+            transfers.append((stmt.value.source.root, point))
+            reads = tuple(r for r in reads if r != stmt.value.source.root)
+        if isinstance(stmt, MIRAssign) and isinstance(stmt.value, MIRConstruct):
+            # Owned temporary storage a construct names as an operand is
+            # moved into the built tuple member or container element: a
+            # transfer, which leaves the destination's own slot to classify.
+            moved = {f for f in stmt.value.fields if f in records and slots[f].kind is MIRSlotKind.TEMPORARY}
+            transfers.extend((f, point) for f in moved)
+            reads = tuple(r for r in reads if r not in moved)
+        if (call := statement_call(stmt)) is not None:
+            handed = {arg for arg, binding in zip(call.arguments, call.summary.parameters)
+                      if binding.passing in OWNING_PASSINGS}
+            lent = {arg for arg, binding in zip(call.arguments, call.summary.parameters)
+                    if binding.passing not in OWNING_PASSINGS}
+            for arg in handed & records:
+                transfers.append((arg, point))
+            excluded.update(lent & records)
+            foreign.update(arg for arg, binding in zip(call.arguments, call.summary.parameters)
+                           if arg in records and binding.passing not in OWNING_PASSINGS
+                           and binding.passing not in _LENDING_PASSINGS)
+            own_uses.update(lent)
+            reads = tuple(r for r in reads if r not in handed)
+        excluded.update(r for r in reads if r in records)
+        foreign.update(r for r in reads if r in records and r not in own_uses)
     handed_over = {slot for slot, _ in transfers}
     for slot, point in transfers:
-        held = dependencies.holders.get(point, {})
+        held = dependencies.holders[point]
         if any(not ref.external and ref.place.root == slot and owners for ref, owners in held.items()):
             excluded.add(slot)
     return frozenset((handed_over - excluded) | (records - handed_over - foreign))
@@ -242,7 +243,7 @@ def _transfers(body: MIRFunction, dependencies: MIRDependencies,
                 # The lent object's own loan, where the body has not replaced it yet (an exit
                 # before the store, a store on some paths): the caller's join keeps it.
                 continue
-            if ref.static:
+            if never_written(ref):
                 found.add(MIRLoanTransfer(holder, path, MIR_STATIC))
                 continue
             index = parameters.get(ref.place.root)
@@ -311,10 +312,12 @@ def summarize_function(declaration: th.THIRFunction, body: MIRFunction, prepared
     if isinstance(prepared, MIRPrepared):
         if prepared.function is not body:
             raise MIRValidationError("preparation belongs to a different MIR function")
-        present = validated_presence(prepared).calls
+        presence: MIRPresence | None = validated_presence(prepared)
+        present = presence.calls
         found = prepared.dependencies
     else:
         # Read only past the dependency facts, which this refusal stops at.
+        presence = None
         present = MappingProxyType({})
         found = prepared
     callee = declaration.resolved_callee
@@ -358,17 +361,16 @@ def summarize_function(declaration: th.THIRFunction, body: MIRFunction, prepared
         if not private:
             # Without dependency facts the body is opaque below, by their reason.
             private.append(frozenset(s.id for s in body.slots) if isinstance(found, MIRNotCovered)
-                           else _private_records(body, found))
+                           else _private_records(body, presence, found))
         return private[0]
 
     global_reads: set[MIRGlobalId] = set()
     # The records whose definitions must verify (checked once, below): each
     # a slot holds, then each a published path reads a field of.
     verified: dict[TpyType, None] = {}
-    for slot in body.slots:
-        if slot.kind is MIRSlotKind.GLOBAL:
-            # A handle the body only reads; a write refuses at its statement.
-            global_reads.add(slot.global_id)
+    # A slot only code no feasible path reaches names holds nothing on any
+    # run; without a preparation every slot counts.
+    for slot in (body.slots if presence is None else (s for s in body.slots if s.id in presence.feasible_slots)):
         shape = slot.shape
         if _aggregate_storage(shape):
             if slot.id not in private_records():
@@ -395,8 +397,6 @@ def summarize_function(declaration: th.THIRFunction, body: MIRFunction, prepared
         if records is None:
             return MIRSummaryResult.opaque("summary storage or value shape")
         verified.update(dict.fromkeys(records))
-    for consumed in body.call_summaries:
-        global_reads.update(consumed.global_reads)
     dependencies = found
     if isinstance(dependencies, MIRNotCovered):
         return MIRSummaryResult.opaque(f"summary dependencies: {dependencies.reason}")
@@ -443,191 +443,210 @@ def summarize_function(declaration: th.THIRFunction, body: MIRFunction, prepared
 
     # The borrowed result the summary publishes, as a caller binds it.
     result = call_result(callee, bool(bindings) and bindings[0].readonly)
-    for block in body.blocks:
-        if body.borrowed_result is not None and isinstance(block.terminator, MIRReturn):
-            state = dependencies.referents.get(MIRPoint(block.id, len(block.statements)))
-            if state is not None:
-                origins = resolve_referents(MIRPlace(block.terminator.value), state, slots, record_layouts)
-                if not origins:
-                    return MIRSummaryResult.opaque("summary missing return origin")
-                view = value_class(body.borrowed_result.type) is MIRClass.VIEW
-                for origin in origins:
-                    path = origin.place.projections
-                    if not origin.external or origin.place.root not in parameters:
-                        # A global, a static literal or the body's own storage has no parameter.
-                        return MIRSummaryResult.opaque("view result origin outside the parameters" if view
-                                                       else "summary unsupported return origin")
-                    index = parameters[origin.place.root]
-                    # The exact place under the parameter, under the one grammar
-                    # and endpoint rule a caller checks the origin by; each field
-                    # must be a member of the layout of the storage its hop reads.
-                    returned = MIRReturnOrigin(index, summary_path(path))
-                    problem = return_origin_problem(returned, result, tuple(bindings), definitions.layouts)
-                    if problem is not None:
-                        return MIRSummaryResult.opaque(f"summary unsupported return origin: {problem}")
-                    returns.add(returned)
-        for index, stmt in enumerate(block.statements):
-            state = dependencies.referents.get(MIRPoint(block.id, index), {})
-            include_stored(MIRPoint(block.id, index))
-            if (call := present.get(MIRPoint(block.id, index))) is not None:
-                problem = include_writes(resolve_call_writes(call, state, slots, record_layouts))
+    assert presence is not None
+    # Only code a feasible path reaches touches a global: a global slot a
+    # statement there uses (a handle the body only reads; a write refuses
+    # at its statement), and what a call there reads.
+    handles = {slot.id: slot.global_id for slot in body.slots if slot.kind is MIRSlotKind.GLOBAL}
+    result_returns = ({point.block: term for point, term, _ in feasible_returns(presence, dependencies)}
+                      if body.borrowed_result is not None else {})
+
+    def body_order() -> Iterator[tuple[MIRPoint, MIRStatement | MIRReturn]]:
+        """Each feasible statement at its point, then its block's return, in
+        body order: the first refusal is the first the body runs into."""
+        for block in presence.feasible_blocks():
+            for index, stmt in enumerate(block.statements):
+                yield MIRPoint(block.id, index), stmt
+            if block.id in result_returns:
+                yield MIRPoint(block.id, len(block.statements)), result_returns[block.id]
+
+    for point, stmt in body_order():
+        state = dependencies.referents[point]
+        if isinstance(stmt, MIRReturn):
+            origins = resolve_referents(MIRPlace(stmt.value), state, slots, record_layouts)
+            if not origins:
+                return MIRSummaryResult.opaque("summary missing return origin")
+            view = value_class(body.borrowed_result.type) is MIRClass.VIEW
+            for origin in origins:
+                path = origin.place.projections
+                if not origin.external or origin.place.root not in parameters:
+                    # A global, a static literal or the body's own storage has no parameter.
+                    return MIRSummaryResult.opaque("view result origin outside the parameters" if view
+                                                   else "summary unsupported return origin")
+                index = parameters[origin.place.root]
+                # The exact place under the parameter, under the one grammar
+                # and endpoint rule a caller checks the origin by; each field
+                # must be a member of the layout of the storage its hop reads.
+                returned = MIRReturnOrigin(index, summary_path(path))
+                problem = return_origin_problem(returned, result, tuple(bindings), definitions.layouts)
                 if problem is not None:
-                    return MIRSummaryResult.opaque(problem)
-            if isinstance(stmt, MIRCallStmt):
-                continue
-            if (isinstance(stmt, MIRStorageInit) and not stmt.target.projections
-                    and stmt.target.root in private_records()):
-                # Private storage built empty: it holds no record yet.
-                continue
-            if isinstance(stmt, MIRPrint):
-                # Its argument reads and its raise are already the summary's, and it
-                # writes no TPy storage; a signal handler run at its check point is
-                # BUGS.md#signal-handler-writes-unchecked-at-check-points.
-                continue
-            if isinstance(stmt, MIRSuspend):
-                # What a suspension hands its caller is the caller's handle's to summarize.
-                return MIRSummaryResult.opaque("summary suspension")
-            if not isinstance(stmt, MIRAssign):
-                return MIRSummaryResult.opaque("summary storage operation")
-            target = slots[stmt.target.root]
-            if target.kind is MIRSlotKind.GLOBAL:
-                return MIRSummaryResult.opaque("summary global access")
-            if view_member(stmt.target) is not None:
-                # A view member rebound replaces no storage; what it stores in
-                # an object the caller reaches is a transfer (`_transfers`).
-                continue
-            leaf_place = owned_leaf_place_type(stmt.target, slots, record_layouts) is not None
-            own_storage = not stmt.target.projections and target.shape.owns_storage
-            elements = stmt.target.projections[-1:] == (MIRContainerElements(),)
-            origins = (resolve_referents(stmt.target, state, slots, record_layouts) if stmt.target.projections
-                       else frozenset())
-            # A whole record replaced through a holder of the body's private storage (a reseat).
-            private_target = (stmt.target.projections == object_prefix(target.shape) and bool(origins)
-                              and all(not o.external and (not o.place.projections or _object_root(o.place, slots))
-                                      and o.place.root in private_records() for o in origins))
-            # An inline record member replaced whole: published as a write of
-            # the member under a parameter, nothing under private storage.
-            member = _aggregate_member(stmt.target, slots, private_records(), record_layouts)
-            # An Optional record field replaced whole: published like a member.
-            wrapper = _wrapper_place(stmt.target, slots, private_records(), record_layouts)
-            # A write event's target is admitted where its origin is: the
-            # body's own storage, or a caller place the write endpoint rule
-            # admits (`include_writes`). A whole caller object replaced
-            # through its holder has no summary path.
-            through_holder = isinstance(stmt.target.projections[-1] if stmt.target.projections else None, MIRDeref)
-            if stmt.storage_write is not None and through_holder and not (private_target or leaf_place):
-                return MIRSummaryResult.opaque("summary storage operation")
-            if stmt.target.projections:
-                problem = include_writes(origins or None)
-                if problem is not None:
-                    return MIRSummaryResult.opaque(problem)
-            match stmt.value:
-                case MIRCall():
-                    pass
-                case MIRConstant() | MIRCompare() | MIRNot() | MIROp() | MIRRangeAdvance():
-                    pass
-                case MIRBorrow(source=source) if ((not source.projections or _object_root(source, slots))
-                                                  and source.root in private_records() and target.shape.is_pointer):
-                    # A record holder of the body's private storage, or of an object it stores inline.
-                    pass
-                case MIRBorrow(source=source) if (target.shape.is_pointer
-                                                  and slots[source.root].shape.cls in WRAPPER_CLASSES
-                                                  and under_object(source, slots) == ()):
-                    # A record holder of what a wrapper's pointer member points at.
-                    pass
-                case MIRUnionExtract(source=source) if (
-                        len(source.projections) == 1 and slots[source.root].shape.cls in SUM_CLASSES
-                        and (target.shape.is_pointer or target.shape.holding is MIRHolding.ALIAS)):
-                    # A holder of a sum's selected record, or an alias of its
-                    # scalar payload: the dependency pass tracks either.
-                    pass
-                case MIRConstruct() if not stmt.target.projections and all(
-                        m.is_holder or m.is_scalar for _, m in construct_members(target.shape, record_layouts)):
-                    # A value built from the body's own slots, holding no
-                    # storage member (a tuple of holders and scalars): what
-                    # it holds the dependency pass tracks.
-                    pass
-                case MIRBorrow(source=source) if (target.shape.is_pointer
-                                                  and _aggregate_member(source, slots, private_records(),
-                                                                     record_layouts)):
-                    # A record holder of an inline member: the dependency pass
-                    # tracks it to the member's place, so a write through it is
-                    # published (or kept private) by its origin, and a returned
-                    # one meets the return rule.
-                    pass
-                case MIRCopy(source=source) if place_shape(stmt.target, slots, record_layouts).cls in WRAPPER_CLASSES:
-                    # Another wrapper's members copied in (`validate_wrapper_copy`),
-                    # or a holder rebound.
-                    if not (wrapper and _wrapper_place(source, slots, private_records(), record_layouts)):
-                        return MIRSummaryResult.opaque("summary unsupported operation")
-                case MIRCopy() if (own_storage and stmt.target.root in private_records()) or private_target:
-                    # A record copied into the body's private storage.
-                    pass
-                case MIRCopy(source=source) if member and (
-                        source.projections in ((), object_prefix(slots[source.root].shape))
-                        or _aggregate_member(source, slots, private_records(), record_layouts)
-                        or _container_access(source, target, slots, private_records(), record_layouts)):
-                    # A record copied into a member: a read of the body's own
-                    # storage, of what a holder points at, of another member or
-                    # of an element.
-                    pass
-                case MIRCopy() | MIRBorrow() if (leaf_place or elements or target.shape.leaf_storage
-                                                 or target.shape.leaf_borrow):
-                    # Reads of an owned leaf into the body's own storage, a
-                    # field's buffer, or holders (view holders included).
-                    pass
-                case MIRCopy(source=source) | MIRBorrow(source=source) | MIRRead(source=source) if (
-                        _container_access(source, target, slots, private_records(), record_layouts)):
-                    # Element reads and borrows, container views, and borrows
-                    # of a container field: reads the dependency pass tracks.
-                    pass
-                case MIRRead(source=source):
-                    # Scalar field reads, through inline record members too, are
-                    # safe on a live borrowed record and on the body's private
-                    # record storage; wrapper extraction and other projections
-                    # need more proof.
-                    path = source.projections
-                    if len(path) == 1 and isinstance(path[0], SELECTORS) and place_shape(
-                            source, slots, record_layouts).scalar_by_value:
-                        # A wrapper's scalar member (a sum's under its presence proof).
-                        pass
-                    elif path:
-                        end = _member_chain(source, slots, private_records(), record_layouts)
-                        if end is None or end.cls is not MIRClass.LEAF:
-                            return MIRSummaryResult.opaque("summary unsupported read projection")
-                case MIRAlias():
-                    if not target.shape.borrow_holder:
-                        return MIRSummaryResult.opaque("summary unsupported alias")
-                case MIRMove() if leaf_place:
-                    # A by-value owned leaf moved into a field's buffer, as a copy is.
-                    pass
-                case MIRConstruct() | MIRMove() if own_storage or elements or private_target or member:
-                    # Building the body's own storage, or handing it to an
-                    # element or a member (which takes the moved value; the
-                    # moved storage is a transfer of `_private_records`).
-                    pass
-                case MIRConstruct() if wrapper and stmt.target.projections:
-                    # A tuple field rebuilt in place from its members (`construct_ok`).
-                    pass
-                case MIRIteratorInit() | MIRIteratorHasNext() | MIRIteratorRead() | MIRIteratorAdvance():
-                    pass
-                case MIRWrap(source=source) if wrapper and (
-                        not stmt.target.projections
-                        or source is None or slots[source.root].kind is MIRSlotKind.TEMPORARY):
-                    # A holder rebound, or a field emptied or engaged with a
-                    # temporary moved into the payload.
-                    pass
-                case MIRIsAlternative(source=source) if _wrapper_place(source, slots, private_records(),
-                                                                   record_layouts, SUM_CLASSES):
-                    pass
-                case _:
+                    return MIRSummaryResult.opaque(f"summary unsupported return origin: {problem}")
+                returns.add(returned)
+            continue
+        # A projected target's root is among the statement's reads.
+        global_reads.update(handles[sid] for sid in statement_reads(stmt) if sid in handles)
+        include_stored(point)
+        if (call := present.get(point)) is not None:
+            global_reads.update(call.call.summary.global_reads)
+            problem = include_writes(resolve_call_writes(call, state, slots, record_layouts))
+            if problem is not None:
+                return MIRSummaryResult.opaque(problem)
+        if isinstance(stmt, MIRCallStmt):
+            continue
+        if (isinstance(stmt, MIRStorageInit) and not stmt.target.projections
+                and stmt.target.root in private_records()):
+            # Private storage built empty: it holds no record yet.
+            continue
+        if isinstance(stmt, MIRPrint):
+            # Its argument reads and its raise are already the summary's, and it
+            # writes no TPy storage; a signal handler run at its check point is
+            # BUGS.md#signal-handler-writes-unchecked-at-check-points.
+            continue
+        if isinstance(stmt, MIRSuspend):
+            # What a suspension hands its caller is the caller's handle's to summarize.
+            return MIRSummaryResult.opaque("summary suspension")
+        if not isinstance(stmt, MIRAssign):
+            return MIRSummaryResult.opaque("summary storage operation")
+        target = slots[stmt.target.root]
+        if target.kind is MIRSlotKind.GLOBAL:
+            return MIRSummaryResult.opaque("summary global access")
+        if view_member(stmt.target) is not None:
+            # A view member rebound replaces no storage; what it stores in
+            # an object the caller reaches is a transfer (`_transfers`).
+            continue
+        leaf_place = owned_leaf_place_type(stmt.target, slots, record_layouts) is not None
+        own_storage = not stmt.target.projections and target.shape.owns_storage
+        elements = stmt.target.projections[-1:] == (MIRContainerElements(),)
+        origins = (resolve_referents(stmt.target, state, slots, record_layouts) if stmt.target.projections
+                   else frozenset())
+        # A whole record replaced through a holder of the body's private storage (a reseat).
+        private_target = (stmt.target.projections == object_prefix(target.shape) and bool(origins)
+                          and all(not o.external and (not o.place.projections or _object_root(o.place, slots))
+                                  and o.place.root in private_records() for o in origins))
+        # An inline record member replaced whole: published as a write of
+        # the member under a parameter, nothing under private storage.
+        member = _aggregate_member(stmt.target, slots, private_records(), record_layouts)
+        # An Optional record field replaced whole: published like a member.
+        wrapper = _wrapper_place(stmt.target, slots, private_records(), record_layouts)
+        # A write event's target is admitted where its origin is: the
+        # body's own storage, or a caller place the write endpoint rule
+        # admits (`include_writes`). A whole caller object replaced
+        # through its holder has no summary path.
+        through_holder = isinstance(stmt.target.projections[-1] if stmt.target.projections else None, MIRDeref)
+        if stmt.storage_write is not None and through_holder and not (private_target or leaf_place):
+            return MIRSummaryResult.opaque("summary storage operation")
+        if stmt.target.projections:
+            problem = include_writes(origins or None)
+            if problem is not None:
+                return MIRSummaryResult.opaque(problem)
+        match stmt.value:
+            case MIRCall():
+                pass
+            case MIRConstant() | MIRCompare() | MIRNot() | MIROp() | MIRRangeAdvance():
+                pass
+            case MIRBorrow(source=source) if ((not source.projections or _object_root(source, slots))
+                                              and source.root in private_records() and target.shape.is_pointer):
+                # A record holder of the body's private storage, or of an object it stores inline.
+                pass
+            case MIRBorrow(source=source) if (target.shape.is_pointer
+                                              and slots[source.root].shape.cls in WRAPPER_CLASSES
+                                              and under_object(source, slots) == ()):
+                # A record holder of what a wrapper's pointer member points at.
+                pass
+            case MIRUnionExtract(source=source) if (
+                    len(source.projections) == 1 and slots[source.root].shape.cls in SUM_CLASSES
+                    and (target.shape.is_pointer or target.shape.holding is MIRHolding.ALIAS)):
+                # A holder of a sum's selected record, or an alias of its
+                # scalar payload: the dependency pass tracks either.
+                pass
+            case MIRConstruct() if not stmt.target.projections and all(
+                    m.is_holder or m.is_scalar for _, m in construct_members(target.shape, record_layouts)):
+                # A value built from the body's own slots, holding no
+                # storage member (a tuple of holders and scalars): what
+                # it holds the dependency pass tracks.
+                pass
+            case MIRBorrow(source=source) if (target.shape.is_pointer
+                                              and _aggregate_member(source, slots, private_records(),
+                                                                 record_layouts)):
+                # A record holder of an inline member: the dependency pass
+                # tracks it to the member's place, so a write through it is
+                # published (or kept private) by its origin, and a returned
+                # one meets the return rule.
+                pass
+            case MIRCopy(source=source) if place_shape(stmt.target, slots, record_layouts).cls in WRAPPER_CLASSES:
+                # Another wrapper's members copied in (`validate_wrapper_copy`),
+                # or a holder rebound.
+                if not (wrapper and _wrapper_place(source, slots, private_records(), record_layouts)):
                     return MIRSummaryResult.opaque("summary unsupported operation")
+            case MIRCopy() if (own_storage and stmt.target.root in private_records()) or private_target:
+                # A record copied into the body's private storage.
+                pass
+            case MIRCopy(source=source) if member and (
+                    source.projections in ((), object_prefix(slots[source.root].shape))
+                    or _aggregate_member(source, slots, private_records(), record_layouts)
+                    or _container_access(source, target, slots, private_records(), record_layouts)):
+                # A record copied into a member: a read of the body's own
+                # storage, of what a holder points at, of another member or
+                # of an element.
+                pass
+            case MIRCopy() | MIRBorrow() if (leaf_place or elements or target.shape.leaf_storage
+                                             or target.shape.leaf_borrow):
+                # Reads of an owned leaf into the body's own storage, a
+                # field's buffer, or holders (view holders included).
+                pass
+            case MIRCopy(source=source) | MIRBorrow(source=source) | MIRRead(source=source) if (
+                    _container_access(source, target, slots, private_records(), record_layouts)):
+                # Element reads and borrows, container views, and borrows
+                # of a container field: reads the dependency pass tracks.
+                pass
+            case MIRRead(source=source):
+                # Scalar field reads, through inline record members too, are
+                # safe on a live borrowed record and on the body's private
+                # record storage; wrapper extraction and other projections
+                # need more proof.
+                path = source.projections
+                if len(path) == 1 and isinstance(path[0], SELECTORS) and place_shape(
+                        source, slots, record_layouts).scalar_by_value:
+                    # A wrapper's scalar member (a sum's under its presence proof).
+                    pass
+                elif path:
+                    end = _member_chain(source, slots, private_records(), record_layouts)
+                    if end is None or end.cls is not MIRClass.LEAF:
+                        return MIRSummaryResult.opaque("summary unsupported read projection")
+            case MIRAlias():
+                if not target.shape.borrow_holder:
+                    return MIRSummaryResult.opaque("summary unsupported alias")
+            case MIRMove() if leaf_place:
+                # A by-value owned leaf moved into a field's buffer, as a copy is.
+                pass
+            case MIRConstruct() | MIRMove() if own_storage or elements or private_target or member:
+                # Building the body's own storage, or handing it to an
+                # element or a member (which takes the moved value; the
+                # moved storage is a transfer of `_private_records`).
+                pass
+            case MIRConstruct() if wrapper and stmt.target.projections:
+                # A tuple field rebuilt in place from its members (`construct_ok`).
+                pass
+            case MIRIteratorInit() | MIRIteratorHasNext() | MIRIteratorRead() | MIRIteratorAdvance():
+                pass
+            case MIRWrap(source=source) if wrapper and (
+                    not stmt.target.projections
+                    or source is None or slots[source.root].kind is MIRSlotKind.TEMPORARY):
+                # A holder rebound, or a field emptied or engaged with a
+                # temporary moved into the payload.
+                pass
+            case MIRIsAlternative(source=source) if _wrapper_place(source, slots, private_records(),
+                                                               record_layouts, SUM_CLASSES):
+                pass
+            case _:
+                return MIRSummaryResult.opaque("summary unsupported operation")
     transfers = _transfers(body, dependencies, parameters)
     if isinstance(transfers, str):
         return MIRSummaryResult.opaque(transfers)
+    normal_return_only = not presence.may_raise
     summary = MIRCallSummary(callee, tuple(bindings),
                              frozenset(range(len(bindings))), frozenset(writes), frozenset(),
-                             frozenset(returns), transfers, not body.exceptional_exits,
+                             frozenset(returns), transfers, normal_return_only,
                              frozenset(global_reads))
     assert isinstance(prepared, MIRPrepared)
     obligations = _obligations(prepared)

@@ -1,0 +1,13 @@
+part_flow.py:67: warning: 'h' will not keep the object it was given -- 'tok' is rebound here and both names share its storage; bind 'h' with copy(tok), or bind the new value to a name of its own
+part_flow.py:122: warning: 'buf' is freed when 'escape_beside' returns, but 'a.s' keeps a view of it; make 'Tok.s' an owned 'str'
+part_findings.py:15: warning: 'buf' is freed when 'masked' returns, but 'a.s' keeps a view of it; make 'Tok.s' an owned 'str'
+part_findings.py:22: warning: Own[Tok] param 't' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_findings.py:28: warning: Own[Tok] param 'p' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_findings.py:48: warning: Mutation of 'xs' while borrowed ('append' may invalidate references)
+part_findings.py:59: warning: 'buf' is freed when 'refusal_hid' returns, but 'a.s' keeps a view of it; make 'Tok.s' an owned 'str'
+part_findings.py:75: warning: Mutation of 'xs' while borrowed ('append' may invalidate references)
+part_findings.py:75: warning: this call may move the elements of 'xs', but 'r' still refers to them and is used on line 76; look it up again after this call, or copy what 'r' refers to first
+part_generators.py:15: warning: 'x' is freed when 'across' returns, but 't.s' keeps a view of it; make 'Tok.s' an owned 'str'
+part_generators.py:36: warning: 'x' is freed when 'saved' returns, but 't.s' keeps a view of it; make 'Tok.s' an owned 'str'
+part_generators.py:47: warning: Mutation of 't' while iterating over it (field assignment invalidates the iterator)
+part_generators.py:53: warning: Mutation of 'w' while iterating over it (field assignment invalidates the iterator)

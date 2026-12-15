@@ -1,0 +1,66 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::setter@26:0: covered (storage: no_proof_required), summary: known
+fixtures::ident@30:0: certified, summary: known
+fixtures::id_r@34:0: certified, summary: known
+fixtures::set_v@38:0: covered (storage: no_proof_required), summary: known
+fixtures::pick@42:0: certified, summary: known
+fixtures::Tok.__init__@8:4: covered (storage: no_proof_required), summary: known
+fixtures::R.__init__@15:4: covered (storage: no_proof_required), summary: known
+fixtures::Outer.__init__@22:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::seeded_round_loop@18:0: covered (storage: conflict), conflicts: scope_end, summary: known
+main::write_round_loop@34:0: covered (storage: conflict), conflicts: scope_end, summary: known
+main::no_dead_record@49:0: certified, summary: known
+main::never_reseeded@64:0: covered (storage: conflict), conflicts: scope_end, summary: known
+main::escape_through_ended_record@78:0: covered (storage: conflict), conflicts: scope_end, store_escape, summary: opaque (summary stores a loan of the body's storage)
+main::main@94:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_calls::__tpy_init: uncovered (module initialization)
+part_calls::through_transfer@7:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_calls::through_fill@25:0: covered (storage: conflict), conflicts: scope_end, replacement, summary: opaque (summary retention: a stored loan the caller chooses)
+part_calls::through_return@43:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_calls::main@61:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_dead::__tpy_init: uncovered (module initialization)
+part_dead::sv2@9:0: certified, summary: known
+part_dead::dead_alias@17:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_dead::dead_alias_call@34:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_dead::no_dead_alias_call@47:0: certified, summary: known
+part_dead::inline_field@66:0: incomplete (dependencies: view member read of an object with no stored loan), summary: opaque (summary dependencies: view member read of an object with no stored loan)
+part_dead::main@81:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_dead::Box.__init__@60:4: covered (storage: no_proof_required), summary: known
+part_overlap::__tpy_init: uncovered (module initialization)
+part_overlap::overlap_while@12:0: covered (storage: conflict), conflicts: scope_end, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_overlap::overlap_for@25:0: covered (storage: conflict), conflicts: scope_end, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_overlap::overlap_nested@38:0: covered (storage: conflict), conflicts: scope_end, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_overlap::overlap_direct_write@54:0: covered (storage: conflict), conflicts: scope_end, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_overlap::overlap_blames_newest@69:0: covered (storage: conflict), conflicts: scope_end, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_overlap::last_use_at_rebuild@83:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_overlap::use@92:0: covered (storage: no_proof_required), summary: known
+part_overlap::temp_loop_clean@97:0: certified, summary: known
+part_overlap::main@105:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::set_rec@20:0: covered (storage: no_proof_required), summary: known
+part_positions::accumulate@53:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_positions::branch_alias@63:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_positions::temp_receiver@78:0: covered (storage: conflict), conflicts: scope_end, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_positions::check@90:0: covered (storage: no_proof_required), summary: known
+part_positions::while_condition@95:0: covered (storage: no_proof_required), summary: known
+part_positions::while_short_circuit@103:0: covered (storage: no_proof_required), summary: known
+part_positions::statement_temp@111:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_positions::main@119:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::Rec.me@16:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_positions::Runner.overlap@40:4: covered (storage: conflict), conflicts: scope_end, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_positions::Rec.__init__@13:4: covered (storage: no_proof_required), summary: known
+part_positions::Runner.__init__@27:4: covered (storage: conflict), conflicts: scope_end, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_static::__tpy_init: uncovered (module initialization)
+part_static::make_lit@16:0: covered (storage: no_proof_required), summary: known
+part_static::set_lit@20:0: covered (storage: no_proof_required), summary: known
+part_static::static_loop@25:0: covered (storage: no_proof_required), summary: known
+part_static::static_caller@44:0: covered (storage: no_proof_required), summary: known
+part_static::static_through_call@51:0: covered (storage: no_proof_required), summary: known
+part_static::static_ctor@76:0: covered (storage: no_proof_required), summary: known
+part_static::read_only_before@90:0: covered (storage: conflict), conflicts: scope_end, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_static::ident_o@101:0: certified, summary: known
+part_static::fill_newest@106:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_static::main@118:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_static::Lit.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_static::Hello.__init__@71:4: covered (storage: no_proof_required), summary: known

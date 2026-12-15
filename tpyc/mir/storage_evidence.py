@@ -46,7 +46,7 @@ from .retention import analyze_retention
 from .scope_lifetime import _scope_conflicts, _scope_ends
 from .storage import analyze_storage
 from .prepare import MIRPrepared
-from .reach import BEGINS, MIRStorageEventKind, fields_past_origin, storage_events
+from .reach import BEGINS, MIRStorageEventKind, fields_past_origin, never_written, storage_events
 from .witness import MIRHazard, MIRHazardKind
 
 
@@ -187,11 +187,8 @@ def _borrow_evidence(prepared: MIRPrepared, operations: frozenset[MIRPoint], exp
             continue
         if isinstance(dependencies, MIRNotCovered):
             continue
-        state = dependencies.referents.get(state_point)
-        if state is None:
-            gap("demanded borrow operation has no dependency facts", operation.loc)
-            continue
-        refs = resolve_referents(holder, state, slots, records)
+        # The point is feasible, so the state just past it in its block is too.
+        refs = resolve_referents(holder, dependencies.referents[state_point], slots, records)
         if not refs:
             gap("demanded borrow operation has unknown origins", operation.loc)
             continue
@@ -251,6 +248,9 @@ def _check_storage(prepared: MIRPrepared, required: frozenset[MIRSlotId], defini
         return block.statements[point.index].loc if point.index < len(block.statements) else block.terminator.loc
 
     for slot in fn.slots:
+        if slot.id not in presence.feasible_slots:
+            # Storage only code no feasible path reaches names never exists.
+            continue
         # An owned tuple's or sum's storage members are checked directly: a
         # whole copy of one has no temporary of its own to be checked through.
         members = ((slot.shape,) if slot.shape.is_storage else
@@ -271,14 +271,13 @@ def _check_storage(prepared: MIRPrepared, required: frozenset[MIRSlotId], defini
     # A root's storage materialized on a feasible path (`BEGINS`).
     # A construction materializes the place its event names: none for an
     # owned sum built empty.
-    materialized = {event.place.root for block in fn.blocks for index, stmt in enumerate(block.statements)
-                    if MIRPoint(block.id, index) in presence.points
+    materialized = {event.place.root for _, stmt in presence.feasible_statements()
                     for event in storage_events(stmt, (), slots)
                     if event.kind in BEGINS and event.known and not event.place.projections
                     and (event.kind is not MIRStorageEventKind.CONSTRUCT or event.materialized is not None)}
     # A by-value parameter's storage is materialized by the caller, before entry.
     materialized.update(s.id for s in fn.slots if s.kind is MIRSlotKind.PARAMETER and s.lifetime_root)
-    for root in sorted(required - materialized, key=lambda s: s.index):
+    for root in sorted((required & presence.feasible_slots) - materialized, key=lambda s: s.index):
         gap(f"required origin %{root.index} is never materialized on a feasible path", slot=root)
 
     for issue in presence.issues:
@@ -290,42 +289,34 @@ def _check_storage(prepared: MIRPrepared, required: frozenset[MIRSlotId], defini
 
     # Dependency states omit empty origin sets, so absence is only evidence for
     # a payload that presence proves unselected at that point.
-    for block in fn.blocks:
-        for index in range(len(block.statements) + 1):
-            point = MIRPoint(block.id, index)
-            facts = presence.points.get(point)
-            if facts is None:
-                continue
-            state = dependencies.referents.get(point)
-            if state is None:
-                gap("missing dependency facts at a feasible point", point_loc(point))
-                continue
-            selected = dict(facts)
-            # A record object a live holder reaches -- an inline member
-            # object too -- has an entry for each loan it stores
-            # (`MIRDependencies.objects`).
-            for holder in sorted(live_holders(state, liveness.points[point], dependencies.stored_loans),
-                                 key=_place_key):
-                for ref in state[holder]:
-                    prefix = ref.place.projections
-                    # Fields inside the object the referent's origin names (a wrapper member's included).
-                    if ref.place.root not in slots or fields_past_origin(ref.place) is None:
-                        continue
-                    for key in dependencies.objects[ref.place.root]:
-                        if (key.projections[:len(prefix)] == prefix and not state.get(key)
-                                and _may_be_selected(key, selected, presence.domains)):
-                            gap(f"live record %{ref.place.root.index} has unknown stored loans", point_loc(point),
-                                ref.place.root)
-            for sid in sorted(liveness.points[point], key=lambda s: s.index):
-                for leaf in _leaves(slots[sid], slots):
-                    wrapper = MIRPlace(leaf.root, leaf.projections[:-1])
-                    match leaf.projections:
-                        case (*_, MIRUnionPayload(alternative=alternative)):
-                            engaged = alternative in selected.get(wrapper, presence.domains[wrapper])
-                        case _:
-                            engaged = True
-                    if engaged and not state.get(leaf):
-                        gap(f"live borrowed holder %{sid.index} has unknown origins", point_loc(point), sid)
+    for point, facts in presence.points.items():
+        state = dependencies.referents[point]
+        selected = dict(facts)
+        # A record object a live holder reaches -- an inline member
+        # object too -- has an entry for each loan it stores
+        # (`MIRDependencies.objects`).
+        for holder in sorted(live_holders(state, liveness.points[point], dependencies.stored_loans),
+                             key=_place_key):
+            for ref in state[holder]:
+                prefix = ref.place.projections
+                # Fields inside the object the referent's origin names (a wrapper member's included).
+                if never_written(ref) or ref.place.root not in slots or fields_past_origin(ref.place) is None:
+                    continue
+                for key in dependencies.objects[ref.place.root]:
+                    if (key.projections[:len(prefix)] == prefix and not state.get(key)
+                            and _may_be_selected(key, selected, presence.domains)):
+                        gap(f"live record %{ref.place.root.index} has unknown stored loans", point_loc(point),
+                            ref.place.root)
+        for sid in sorted(liveness.points[point], key=lambda s: s.index):
+            for leaf in _leaves(slots[sid], slots):
+                wrapper = MIRPlace(leaf.root, leaf.projections[:-1])
+                match leaf.projections:
+                    case (*_, MIRUnionPayload(alternative=alternative)):
+                        engaged = alternative in selected.get(wrapper, presence.domains[wrapper])
+                    case _:
+                        engaged = True
+                if engaged and not state.get(leaf):
+                    gap(f"live borrowed holder %{sid.index} has unknown origins", point_loc(point), sid)
 
     ends = _scope_ends(prepared)
     if isinstance(ends, MIRNotCovered):

@@ -275,8 +275,9 @@ def test_retention_skips_writes_on_contradictory_paths() -> None:
         MIRBlock(NO, WRITE, MIRGoto(JOIN), ROOT),
         MIRBlock(JOIN, (), MIRReturn(VALUE), ROOT))
     writes = analyze_storage(prepared(fn))
-    assert MIRPoint(NO, 1) in writes.writes
     assert MIRPoint(NO, 1) not in prepared(fn).presence.points
+    # A write no feasible path reaches is no storage event.
+    assert MIRPoint(NO, 1) not in writes.writes
     assert not analyze_retention(prepared(fn)).conflicts
 
 

@@ -702,7 +702,7 @@ def hazard_warnings(fn: MIRFunction, analyses: MIRAnalyses, sites: 'CallSites', 
     witnesses = warned_hazards(analyses)
     if not witnesses:
         return []
-    words = _Words(fn, MIRStorageNames(fn), sites.source_text, strict)
+    words = _Words(fn, MIRStorageNames(fn, analyses.prepared.presence), sites.source_text, strict)
     warnings = []
     for witness in witnesses:
         text, loc = _TEXTS[witness.hazard.kind](witness, words)

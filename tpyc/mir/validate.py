@@ -1,11 +1,12 @@
 """Structural, typing and definite-assignment checks for MIR holders and places."""
 
-from collections import deque
-from collections.abc import Mapping
+import heapq
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse import SourceLocation
+from ..scc import strongly_connected_components
 from ..thir.nodes import COMPARISON_OPS, THIRStubCallee, THIRStubContract
 from ..type_def_registry import is_array
 from ..thir.scalar_leaves import (
@@ -192,15 +193,103 @@ def successors(term: MIRGoto | MIRBranch | MIRReturn) -> tuple[MIRBlockId, ...]:
 
 def reachable_blocks(fn: MIRFunction) -> frozenset[MIRBlockId]:
     """The blocks a path from the entry reaches, by terminator alone."""
+    return frozenset(reverse_postorder(fn))
+
+
+def reverse_postorder(fn: MIRFunction) -> list[MIRBlockId]:
+    """The reachable blocks in reverse postorder from the entry: every block
+    before its successors except along back edges. A forward dataflow
+    worklist seeded in this order visits each block of an acyclic body
+    once; in hash or emission order a join can come before one of its arms
+    and every later block is revisited."""
     blocks = {block.id: block for block in fn.blocks}
-    reached: set[MIRBlockId] = set()
-    pending = [fn.entry]
+    visited: set[MIRBlockId] = set()
+    order: list[MIRBlockId] = []
+    pending: list[tuple[MIRBlockId, bool]] = [(fn.entry, False)]
     while pending:
-        bid = pending.pop()
-        if bid not in reached:
-            reached.add(bid)
-            pending.extend(successors(blocks[bid].terminator))
-    return frozenset(reached)
+        bid, finished = pending.pop()
+        if finished:
+            order.append(bid)
+        elif bid not in visited:
+            visited.add(bid)
+            pending.append((bid, True))
+            pending.extend((s, False) for s in reversed(successors(blocks[bid].terminator)) if s not in visited)
+    order.reverse()
+    return order
+
+
+def dataflow_order(fn: MIRFunction) -> list[MIRBlockId]:
+    """The order a forward dataflow worklist hands out blocks in: a weak
+    topological order. Strongly connected components come topologically;
+    a component is its header (the block earliest in reverse postorder)
+    followed by its other blocks ordered the same way, recursively. A loop,
+    nested ones included, then settles before the blocks after it, which
+    reverse postorder alone does not promise (it may rank a loop's exit
+    path ahead of its body, and the exit path is then revisited on every
+    pass round the loop)."""
+    blocks = {block.id: block for block in fn.blocks}
+    rank = {bid: index for index, bid in enumerate(reverse_postorder(fn))}
+    order: list[MIRBlockId] = []
+    # A task places one block, or orders a set of blocks as a graph of its own.
+    tasks: list[MIRBlockId | list[MIRBlockId]] = [sorted(rank, key=rank.__getitem__)]
+    while tasks:
+        task = tasks.pop()
+        if not isinstance(task, list):
+            order.append(task)
+            continue
+        inside = set(task)
+        components = strongly_connected_components(
+            task, lambda bid: [t for t in successors(blocks[bid].terminator) if t in inside])
+        # `components` lists each after every component it reaches; the stack
+        # pops the first-pushed last, so pushing in that order yields topological order.
+        for component in components:
+            component.sort(key=rank.__getitem__)
+            if len(component) > 1:
+                tasks.append(component[1:])
+            tasks.append(component[0])
+    return order
+
+
+class BlockWorklist:
+    """The blocks a dataflow analysis still has to visit, handed out
+    earliest in `order` first: with `dataflow_order` (forward) or its
+    reverse (backward), a block waits for every predecessor queued before
+    it, so an acyclic body settles in one visit per block and a loop
+    settles before the blocks after it."""
+
+    def __init__(self, order: list[MIRBlockId], seeds: 'Iterable[MIRBlockId] | None' = None) -> None:
+        self._order = order
+        self._rank = {bid: index for index, bid in enumerate(order)}
+        self._queued: set[MIRBlockId] = set()
+        self._heap: list[int] = []
+        for bid in order if seeds is None else seeds:
+            self.push(bid)
+
+    def __bool__(self) -> bool:
+        return bool(self._heap)
+
+    def push(self, bid: MIRBlockId) -> None:
+        if bid not in self._queued:
+            self._queued.add(bid)
+            heapq.heappush(self._heap, self._rank[bid])
+
+    def pop(self) -> MIRBlockId:
+        bid = self._order[heapq.heappop(self._heap)]
+        self._queued.remove(bid)
+        return bid
+
+
+def resets_root_selection(stmt: MIRStatement, root: MIRSlot | None) -> bool:
+    """Whether `stmt`, a whole write of its root slot `root`, is one
+    presence resets the root's selections on (`presence._transfer`): a
+    storage initialization, a wrapper write, an iterator's start or step,
+    or a copy into a sum. With `root` unknown a copy does not count."""
+    if isinstance(stmt, MIRStorageInit):
+        return True
+    if not isinstance(stmt, MIRAssign):
+        return False
+    return (isinstance(stmt.value, (MIRWrap, MIRIteratorInit, MIRIteratorAdvance))
+            or isinstance(stmt.value, MIRCopy) and root is not None and root.shape.cls in SUM_CLASSES)
 
 
 def statement_reads(stmt: MIRStatement) -> tuple[MIRSlotId, ...]:
@@ -307,35 +396,11 @@ def source_definition(stmt: MIRStatement) -> MIRSlotId | None:
 
 def _cyclic_blocks(blocks: dict[MIRBlockId, MIRBlock],
                    pred: dict[MIRBlockId, set[MIRBlockId]]) -> set[MIRBlockId]:
-    """Two iterative DFS passes keep storage-site checks linear in CFG size."""
-    visited: set[MIRBlockId] = set()
-    order: list[MIRBlockId] = []
-    for root in blocks:
-        pending = [(root, False)]
-        while pending:
-            bid, finished = pending.pop()
-            if finished:
-                order.append(bid)
-            elif bid not in visited:
-                visited.add(bid)
-                pending.append((bid, True))
-                pending.extend((s, False) for s in successors(blocks[bid].terminator))
-    visited.clear()
-    cyclic: set[MIRBlockId] = set()
-    for root in reversed(order):
-        if root in visited:
-            continue
-        component: set[MIRBlockId] = set()
-        pending_ids = [root]
-        while pending_ids:
-            bid = pending_ids.pop()
-            if bid not in visited:
-                visited.add(bid)
-                component.add(bid)
-                pending_ids.extend(pred[bid])
-        if len(component) > 1 or root in pred[root]:
-            cyclic.update(component)
-    return cyclic
+    """The blocks on a cycle: in a component of several blocks, or with an
+    edge to themselves."""
+    components = strongly_connected_components(blocks, lambda bid: successors(blocks[bid].terminator))
+    return {bid for component in components for bid in component
+            if len(component) > 1 or bid in pred[bid]}
 
 
 _UNINITIALIZED, _INITIALIZED, _MAYBE = "uninitialized", "initialized", "maybe"
@@ -363,6 +428,7 @@ class _Initialization:
                        for s in fn.slots if s.destination and s.type in records}
         entry = frozenset(MIRPlace(s.id) for s in fn.slots if s.kind in (MIRSlotKind.PARAMETER, MIRSlotKind.GLOBAL))
         universe = frozenset({MIRPlace(s.id) for s in fn.slots} | {p for fs in self.fields.values() for p in fs})
+        self.places_of = {s.id: (MIRPlace(s.id), *self.fields.get(s.id, ())) for s in fn.slots}
         incoming: dict[MIRBlockId, list[tuple[MIRBlockId, frozenset[MIRSlotId]]]] = {bid: [] for bid in reachable}
         for edge, transition in regions.edges.items():
             if edge.source in reachable and transition.target is not None:
@@ -371,11 +437,9 @@ class _Initialization:
         may_out: dict[MIRBlockId, frozenset[MIRPlace]] = {bid: frozenset() for bid in reachable}
         self.must_in: dict[MIRBlockId, frozenset[MIRPlace]] = {}
         self.may_in: dict[MIRBlockId, frozenset[MIRPlace]] = {}
-        work = deque(reachable)
-        queued = set(reachable)
+        work = BlockWorklist(dataflow_order(fn))
         while work:
-            bid = work.popleft()
-            queued.remove(bid)
+            bid = work.pop()
             musts = [self.ended(must_out[source], ended) for source, ended in incoming[bid]]
             mays = [self.ended(may_out[source], ended) for source, ended in incoming[bid]]
             if bid == fn.entry:
@@ -389,14 +453,12 @@ class _Initialization:
             if must != must_out[bid] or may != may_out[bid]:
                 must_out[bid], may_out[bid] = must, may
                 for target in successors(blocks[bid].terminator):
-                    if target not in queued:
-                        work.append(target)
-                        queued.add(target)
-        self._states: dict[MIRBlockId, list[tuple[frozenset[MIRPlace], frozenset[MIRPlace]]]] = {}
+                    work.push(target)
 
-    @staticmethod
-    def ended(places: frozenset[MIRPlace], ended: frozenset[MIRSlotId]) -> frozenset[MIRPlace]:
-        return frozenset(p for p in places if p.root not in ended) if ended else places
+    def ended(self, places: frozenset[MIRPlace], ended: frozenset[MIRSlotId]) -> frozenset[MIRPlace]:
+        if not ended:
+            return places
+        return places.difference(*(self.places_of[root] for root in ended if root in self.places_of))
 
     def tracked(self, place: MIRPlace) -> tuple[MIRPlace, bool] | None:
         """The analysis's place `place` lies in -- a slot's storage, or a
@@ -417,7 +479,10 @@ class _Initialization:
         found = self.tracked(target) if target is not None else None
         cleared = frozenset(self.consumed(stmt))
         if cleared:
-            must, may = must - cleared, may - cleared
+            # A consumed region slot stays begun in its activation: initializing it again there is a
+            # second activation's record in one, so it is refused as a repeated initialization.
+            must, may = must - cleared, may - frozenset(
+                p for p in cleared if not isinstance(self.slots[p.root].storage_duration, MIRRegionId))
         if found is not None and found[1]:
             initialized = self.initialized(stmt) if builds_base(stmt) else {found[0]}
             must, may = must | initialized, may | initialized
@@ -450,28 +515,28 @@ class _Initialization:
         return frozenset(f[0] for f in found if f is not None and f[1] and f[0].projections)
 
     def states(self, bid: MIRBlockId) -> list[tuple[frozenset[MIRPlace], frozenset[MIRPlace]]]:
-        """The state before each statement of a block, and before its terminator."""
-        if bid not in self._states:
-            must, may = self.must_in[bid], self.may_in[bid]
-            found = [(must, may)]
-            for stmt in self.blocks[bid].statements:
-                must, may = self.step(stmt, must, may)
-                found.append((must, may))
-            self._states[bid] = found
-        return self._states[bid]
+        """The state before each statement of a block, and before its
+        terminator. Recomputed per call rather than kept: every statement's
+        state of a long body held at once costs memory quadratic in its length."""
+        must, may = self.must_in[bid], self.may_in[bid]
+        found = [(must, may)]
+        for stmt in self.blocks[bid].statements:
+            must, may = self.step(stmt, must, may)
+            found.append((must, may))
+        return found
 
     @staticmethod
     def state(place: MIRPlace, must: frozenset[MIRPlace], may: frozenset[MIRPlace]) -> str:
         return _INITIALIZED if place in must else _MAYBE if place in may else _UNINITIALIZED
 
-    def field_write(self, bid: MIRBlockId, index: int, place: MIRPlace) -> str:
-        """The state of the field a write of `place` writes, before it: a
-        destination's field it writes exactly; any other place a write
-        reaches is initialized storage the write replaces."""
+    def field_write(self, place: MIRPlace, must: frozenset[MIRPlace], may: frozenset[MIRPlace]) -> str:
+        """The state of the field a write of `place` writes, in the state
+        before the write: a destination's field it writes exactly; any other
+        place a write reaches is initialized storage the write replaces."""
         found = self.tracked(place)
         if found is None or not found[1] or not found[0].projections:
             return _INITIALIZED
-        return self.state(found[0], *self.states(bid)[index])
+        return self.state(found[0], must, may)
 
     def check(self, reachable: frozenset[MIRBlockId]) -> None:
         """The rules: a read needs its place initialized -- a field it reads,
@@ -1297,9 +1362,17 @@ def _validate_structure(fn: MIRFunction) -> MIRRegionFlow:
     for block in fn.blocks:
         _require(block.id.body == fn.id and block.id.index >= 0,
                  "foreign or invalid block ID")
-        for index, stmt in enumerate(block.statements):
+        live = block.id in reachable
+        # Stepped along the loop: a per-statement replay of the block would be cubic on a long constructor.
+        # Without a destination's fields every write replaces initialized storage: no state to step.
+        after = ((initialization.must_in[block.id], initialization.may_in[block.id])
+                 if live and initialization.fields else None)
+        for stmt in block.statements:
             _require(isinstance(stmt, (MIRAssign, MIRStorageInit, MIRCallStmt, MIRPrint, MIRSuspend)),
                      "unknown instruction")
+            before = after
+            if before is not None:
+                after = initialization.step(stmt, *before)
             target_place = statement_target(stmt)
             if isinstance(stmt, MIRPrint):
                 # A container is read whole by the runtime's printer, through a holder lent for the print.
@@ -1336,14 +1409,19 @@ def _validate_structure(fn: MIRFunction) -> MIRRegionFlow:
             if target_place is None:
                 continue
             # A write of a field not yet initialized is its initialization.
-            initializing = (block.id in reachable
-                            and initialization.field_write(block.id, index, target_place) == _UNINITIALIZED)
-            _require(block.id not in reachable
-                     or initialization.field_write(block.id, index, target_place) != _MAYBE,
-                     "write of a field initialized on some path only")
+            written = initialization.field_write(target_place, *before) if before is not None else None
+            initializing = written == _UNINITIALIZED
+            _require(written != _MAYBE, "write of a field initialized on some path only")
             target_shape = place_info(target_place, write=True, initialization=initializing)
             target_type = target_shape.type
             target = slots[target_place.root]
+            # Presence keeps a selection on a sum or cursor root until a write
+            # it resets on; any other whole write would leave a stale
+            # selection standing.
+            _require(target_place.projections
+                     or not (target.shape.cls in SUM_CLASSES or target.shape.holding is MIRHolding.CURSOR)
+                     or resets_root_selection(stmt, target),
+                     "whole sum or cursor write presence does not reset on")
             if isinstance(stmt, MIRStorageInit) and stmt.value is None:
                 # Record storage begun at entry, its fields initialized by the body.
                 _require(not stmt.target.projections and target.destination and stmt.alternative is None
@@ -1721,36 +1799,33 @@ def _validate_structure(fn: MIRFunction) -> MIRRegionFlow:
     _require(not owning_blocks.intersection(cyclic), "owning operation in cycle")
     _require(not payload_init_blocks.intersection(cyclic), "payload initialization in cycle")
 
-    parameters = {s.id for s in fn.slots if s.kind in (MIRSlotKind.PARAMETER, MIRSlotKind.GLOBAL)}
-    writes = {bid: {sid for s in blocks[bid].statements if (sid := source_definition(s)) is not None}
+    parameters = frozenset(s.id for s in fn.slots if s.kind in (MIRSlotKind.PARAMETER, MIRSlotKind.GLOBAL))
+    writes = {bid: frozenset(sid for s in blocks[bid].statements if (sid := source_definition(s)) is not None)
               for bid in reachable}
     # Intersection is a must analysis; initialize at top, with a synthetic
     # parameter-only incoming edge at entry even if the entry has a back edge.
-    incoming = {bid: set(slots) for bid in reachable}
-    outgoing = {bid: set(slots) for bid in reachable}
-    work = deque(reachable)
-    queued = set(reachable)
+    top = frozenset(slots)
+    incoming = dict.fromkeys(reachable, top)
+    outgoing = dict.fromkeys(reachable, top)
+    work = BlockWorklist(dataflow_order(fn))
     incoming_edges = {bid: [] for bid in reachable}
     for edge, transition in regions.edges.items():
         if edge.source in reachable and transition.target is not None:
             incoming_edges[transition.target].append((edge.source, transition.reset))
     while work:
-        bid = work.popleft()
-        queued.remove(bid)
+        bid = work.pop()
         sources = [outgoing[source] - reset for source, reset in incoming_edges[bid]]
         if bid == fn.entry:
             sources.append(parameters)
-        new_in = set.intersection(*sources)
+        new_in = frozenset.intersection(*sources)
         new_out = new_in | writes[bid]
         incoming[bid] = new_in
         if new_out != outgoing[bid]:
             outgoing[bid] = new_out
             for target in successors(blocks[bid].terminator):
-                if target not in queued:
-                    work.append(target)
-                    queued.add(target)
-    for bid in reachable:
-        assigned = incoming[bid].copy()
+                work.push(target)
+    for bid in reverse_postorder(fn):
+        assigned = set(incoming[bid])
         block = blocks[bid]
         for stmt in block.statements:
             reads = set(statement_reads(stmt))

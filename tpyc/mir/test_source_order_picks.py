@@ -136,7 +136,11 @@ def test_unnamed_storage_takes_the_name_of_its_first_holder_in_the_source(naming
         return stmt
 
     blocks = tuple(replace(b, statements=tuple(map(rebound, b.statements))) for b in fn.blocks)
-    found = line_facts(replace(naming, function=replace(fn, blocks=blocks[::-1] if flip else blocks)))
+    changed = replace(fn, blocks=blocks[::-1] if flip else blocks)
+    # The feasible statements line facts name by are the changed body's, its points the lowered one's.
+    ready = naming.analyses.prepared
+    analyses = replace(naming.analyses, prepared=replace(ready, presence=replace(ready.presence, function=changed)))
+    found = line_facts(replace(naming, function=changed, analyses=analyses))
     # `r`'s referent on the return line is the storage, now spelled `q`.
     assert {ref for state in found.borrows[(12, "r")] for ref in state.referents} == {"q"}
 

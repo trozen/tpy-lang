@@ -1,0 +1,65 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::set_v@29:0: covered (storage: no_proof_required), summary: known
+fixtures::bump@33:0: covered (storage: no_proof_required), summary: known
+fixtures::mark@37:0: covered (storage: no_proof_required), summary: known
+fixtures::ident@41:0: certified, summary: known
+fixtures::Tok.__init__@10:4: covered (storage: no_proof_required), summary: known
+fixtures::Box.__init__@18:4: covered (storage: no_proof_required), summary: known
+fixtures::Item.__init__@25:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::g@16:0: covered (storage: no_proof_required), summary: known
+main::caller@27:0: covered (storage: no_proof_required), summary: known
+main::line_facts@61:0: covered (storage: no_proof_required), summary: known
+main::main@71:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Keeper.keep@40:4: covered (storage: no_proof_required), summary: known
+main::Keeper.__init__@37:4: covered (storage: no_proof_required), summary: known
+main::Built.__init__@52:4: covered (storage: no_proof_required), summary: known
+part_findings::__tpy_init: uncovered (module initialization)
+part_findings::masked@13:0: covered (storage: no_proof_required), conflicts: store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_findings::consume@22:0: covered (storage: no_proof_required), summary: known
+part_findings::own_dead@28:0: covered (storage: no_proof_required), conflicts: store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_findings::rebind_dead_read@41:0: covered (storage: conflict), conflicts: replacement, summary: known
+part_findings::refusal_hid@57:0: covered (storage: not_covered: storage evidence: lifetime conflict outside the required origins), conflicts: store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_findings::rebind_dead@69:0: covered (storage: conflict), conflicts: replacement, summary: known
+part_findings::main@79:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_flow::__tpy_init: uncovered (module initialization)
+part_flow::early_return@10:0: covered (storage: no_proof_required), summary: known
+part_flow::stored_bool@20:0: covered (storage: no_proof_required), summary: known
+part_flow::for_continue@30:0: covered (storage: no_proof_required), summary: known
+part_flow::for_break@43:0: covered (storage: no_proof_required), summary: known
+part_flow::while_continue@57:0: covered (storage: not_covered: borrow evidence: demanded borrow operation has no feasible presence facts), summary: known
+part_flow::copy_s@90:0: covered (storage: no_proof_required), summary: known
+part_flow::field_test@96:0: incomplete (dependencies: view member read of an object with no stored loan), summary: opaque (summary dependencies: view member read of an object with no stored loan)
+part_flow::unseeded_join@107:0: incomplete (dependencies: view member read of an object with no stored loan), summary: opaque (summary dependencies: view member read of an object with no stored loan)
+part_flow::escape_beside@120:0: covered (storage: no_proof_required), conflicts: store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_flow::main@125:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_flow::Holder.__init__@85:4: covered (storage: no_proof_required), summary: known
+part_generators::__tpy_init: uncovered (module initialization)
+part_generators::across@11:0: covered (storage: no_facts: storage facts have not been published), conflicts: store_escape
+part_generators::within@21:0: covered (storage: no_facts: storage facts have not been published)
+part_generators::saved@31:0: covered (storage: no_facts: storage facts have not been published), conflicts: store_escape
+part_generators::main@41:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_kills::__tpy_init: uncovered (module initialization)
+part_kills::from_copy@10:0: covered (storage: no_proof_required), conflicts: store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_kills::in_loop@20:0: covered (storage: no_proof_required), conflicts: store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_kills::callee_write@33:0: covered (storage: no_proof_required), conflicts: replacement, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_kills::alias_write@43:0: covered (storage: not_covered: storage evidence: replacement of external storage retained by a live holder), conflicts: replacement, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_kills::two@54:0: covered (storage: no_proof_required), conflicts: replacement, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_kills::stored_bool@65:0: covered (storage: no_proof_required), conflicts: replacement, store_escape, summary: opaque (summary stores a loan of the body's storage)
+part_kills::main@76:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_readers::__tpy_init: uncovered (module initialization)
+part_readers::sink@16:0: covered (storage: no_proof_required), summary: known
+part_readers::scalar_sum@24:0: covered (storage: no_proof_required), summary: known
+part_readers::scoped@36:0: covered (storage: no_proof_required), summary: known
+part_readers::handed@46:0: covered (storage: no_proof_required), summary: known
+part_readers::handed_borrowed@57:0: certified, summary: known
+part_readers::main@66:0: covered (storage: no_proof_required), summary: known
+part_readers::Shelf.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_summaries::__tpy_init: uncovered (module initialization)
+part_summaries::field_write@12:0: covered (storage: no_proof_required), summary: known
+part_summaries::call_write@20:0: covered (storage: no_proof_required), summary: known
+part_summaries::read_g@27:0: covered (storage: no_proof_required), summary: known
+part_summaries::global_write@32:0: covered (storage: no_proof_required), summary: known
+part_summaries::global_read@41:0: covered (storage: no_proof_required), summary: known
+part_summaries::callers@49:0: covered (storage: no_proof_required), summary: known
+part_summaries::main@53:0: covered (storage: no_proof_required), summary: known
