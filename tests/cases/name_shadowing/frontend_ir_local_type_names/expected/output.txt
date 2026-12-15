@@ -1,0 +1,4 @@
+constructor: 3
+field: 4
+builtin list: 1
+variable int32: 5

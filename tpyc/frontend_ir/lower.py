@@ -373,6 +373,7 @@ def lower_module(
     # follows the same rule for the entry module, so this keeps
     # parser-side and sema-side qnames in lockstep.
     qname_prefix = "__main__" if is_entry_point else fm.qname
+    resolver._parser._local_defs = _module_local_defs(fm)
     tpy_records: list[TpyRecord] = []
     record_class_names: set[str] = set()
     for rec in fm.records:
@@ -455,6 +456,16 @@ def lower_module(
         macro_data=fm.macro_data,
     )
     return LoweredFrontend(module=module, diagnostics=diags)
+
+
+def _module_local_defs(fm: FrontendModule) -> frozenset[str]:
+    """The type names the module declares: a record or enum named like a
+    builtin or an import names the module's own type. Functions and
+    variables stay out: a frontend spells the types it synthesizes by name
+    (Pascal `integer` -> `int32`), and a source variable of that name must
+    not capture them."""
+    return frozenset(
+        [rec.name for rec in fm.records] + [en.name for en in fm.enums])
 
 
 def _lower_stmt(

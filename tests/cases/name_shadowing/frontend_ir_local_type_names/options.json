@@ -1,0 +1,3 @@
+{
+    "plugin": "tests/cases/name_shadowing/frontend_ir_local_type_names/lrn_plugin.py"
+}

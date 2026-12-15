@@ -82,12 +82,12 @@ class _PluginParserAdapter:
     def _resolve_type_name(self, local_name: str) -> tuple[str, str] | None:
         """Mirror `Parser._resolve_type_name` for plugin-lowered modules.
 
-        Plugin modules have no `_local_defs` (no Python ast to scan) and
-        no locally-registered builtins, so the parser version's first
-        branch and last branch are no-ops here. The remaining logic --
-        consult the import name index, fall back to ambient builtins --
-        applies unchanged.
+        Plugin modules have no locally-registered builtins, so the parser
+        version's last branch is a no-op here. `_local_defs` is filled by
+        lowering from the module's own definitions.
         """
+        if local_name in self._local_defs:
+            return None
         source = self._imports.get_import_source(local_name)
         if source:
             return source
