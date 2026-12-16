@@ -39,6 +39,13 @@ own.
   to the run's summary page and fails the run if any row is red -- GitHub
   emails the failure. Each row's junit, full suite log and exit code are
   uploaded as the `nightly-<row>` artifact (14 days).
+- **Runner-less jobs are retried once.** Hosted macOS arm64 capacity runs
+  short: a job GitHub never gives a runner fails after ~15 minutes ("not
+  acquired by Runner of type hosted"). `nightly-retry.yml` runs when the
+  nightly completes and re-runs such jobs once, as attempt 2 of the same
+  run (`gha.py retry-plan` decides): all of them when nothing else failed,
+  else the first one -- the API re-runs one job at a time, and a job that
+  ran keeps its result.
 
 ## Files
 
@@ -48,7 +55,12 @@ own.
   a `script` row (`"script": "<path>"`, runs one command and takes the verdict
   from its exit code, writing no junit). A `script` row is for a check that is
   not a pytest suite; keep the command self-reporting, since a red row shows
-  only its exit status and captured output.
+  only its exit status and captured output. `"gha_shards": n` splits a
+  pytest row into n GitHub jobs (`<name>-<i>of<n>`, each `--shard=i/n` of
+  the tests, a row of its own in the report) to stay under the job time cap;
+  the local backends and smoke runs ignore it. `macos-native` uses 2: it
+  took 305-337 of the 350 minutes in one job, and forked compiles do not
+  apply on macOS.
 - `Dockerfile` -- one parameterized image for every config
   (`BASE_IMAGE` / `TOOLCHAIN_PKGS` / `EXTRA_PKGS` build args). The zig config
   installs no compiler packages; zig comes from the `ziglang` wheel

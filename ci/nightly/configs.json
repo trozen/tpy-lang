@@ -82,6 +82,7 @@
     {
       "name": "macos-native",
       "platform": "macos",
+      "gha_shards": 2,
       "ssh": { "host": "tpy-nightly-mac", "workdir": "tpy-nightly-work" },
       "timeout": 21600
     }

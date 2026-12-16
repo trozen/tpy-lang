@@ -11,6 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 _REPO = Path(__file__).resolve().parent.parent
 _NIGHTLY_PATH = _REPO / "ci" / "nightly" / "nightly.py"
 _spec = importlib.util.spec_from_file_location("tpy_nightly", _NIGHTLY_PATH)
@@ -328,11 +330,15 @@ def test_gha_matrix_maps_every_runnable_row() -> None:
     hosted = {c["name"] for c in configs
               if not (c.get("platform") or c.get("requires") or c.get("mounts"))}
     assert set(linux) == hosted
-    [mac] = m["macos"]
-    assert mac["runner"] == "macos-15"
-    # the ssh backend's native run, with the hosted image's clang pinned
-    assert mac["command"] == "uv run pytest " + " ".join(
-        nightly.native_pytest_args(False, "junit-macos-native.xml", cxx="clang"))
+    # the ssh backend's native run, with the hosted image's clang pinned,
+    # split in two jobs to stay under the job cap
+    assert [r["name"] for r in m["macos"]] == ["macos-native-1of2", "macos-native-2of2"]
+    for i, mac in enumerate(m["macos"], 1):
+        assert mac["runner"] == "macos-15"
+        assert mac["config"] == "macos-native"
+        assert mac["command"] == "uv run pytest " + " ".join(
+            nightly.native_pytest_args(False, f"junit-macos-native-{i}of2.xml",
+                                       cxx="clang") + [f"--shard={i}/2"])
     for c in configs:
         row = linux.get(c["name"])
         if row is None:
@@ -425,3 +431,59 @@ def test_gha_verdicts_match_the_local_runner(tmp_path: Path) -> None:
     for name, (script, want) in cases.items():
         assert gha.row_result(tmp_path, name, script).status == want, name
     assert "junit parse failed" in gha.row_result(tmp_path, "truncated", False).detail
+
+
+def test_smoke_run_does_not_shard() -> None:
+    """A smoke slice is minutes long: one job per row, whatever gha_shards says."""
+    m = gha.matrix(_configs(), {"macos-native"}, smoke=True)
+    assert [r["name"] for r in m["macos"]] == ["macos-native"]
+    assert "--shard" not in m["macos"][0]["command"]
+
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+def _collect(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-n", "0",
+         "-p", "no:cacheprovider", *args],
+        cwd=REPO, capture_output=True, text=True)
+
+
+def _ids(out: str) -> set[str]:
+    return {line for line in out.splitlines() if "::" in line}
+
+
+def test_shards_partition_the_tests() -> None:
+    """The slices are disjoint and cover every test -- also for a run of
+    tpyc/ alone, which never loads tests/conftest.py."""
+    target = "tpyc/mir/test_arguments.py"
+    every = _ids(_collect(target).stdout)
+    parts = [_ids(_collect(target, f"--shard={i}/2").stdout) for i in (1, 2)]
+    assert len(every) >= 2 and all(parts)
+    assert parts[0] | parts[1] == every and not parts[0] & parts[1]
+    for bad in ("3/2", "x", ""):
+        assert _collect(target, f"--shard={bad}").returncode == 4, bad
+
+
+def test_retry_plan() -> None:
+    """A job that never got a runner is re-run; one that ran keeps its
+    result; the report, red only because rows are missing, does not count."""
+    def job(i, name, concl="failure", runner=""):
+        return {"id": i, "name": name, "conclusion": concl, "runner_name": runner}
+    ran = job(3, "2404-gcc13", runner="GitHub Actions 7")
+    both_mac = [job(1, "macos-native-1of2"), job(2, "macos-native-2of2"),
+                job(9, gha.REPORT_JOB, runner="GitHub Actions 8")]
+    assert gha.retry_plan(both_mac) == "failed"
+    assert gha.retry_plan(both_mac + [ran]) == "1"
+    assert gha.retry_plan([ran, job(9, gha.REPORT_JOB, runner="x")]) == ""
+    assert gha.retry_plan([job(4, "zig", "success", "x")]) == ""
+    # the name it leaves out is the report job's
+    wf = (REPO / ".github/workflows/nightly.yml").read_text()
+    assert f"\n  {gha.REPORT_JOB}:\n" in wf
+
+
+def test_gha_shards_must_be_positive() -> None:
+    cfg = {"name": "r", "gha_shards": 0}
+    with pytest.raises(ValueError):
+        gha.shards(cfg, smoke=False)

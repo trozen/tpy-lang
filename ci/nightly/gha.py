@@ -28,6 +28,18 @@ LINUX_BASE_PKGS = "ca-certificates git curl python3 python3-venv"
 MACOS_RUNNER = "macos-15"
 
 
+def shards(cfg: dict, smoke: bool) -> list[tuple[str, list[str]]]:
+    """A row's jobs: `(job name, extra pytest args)`. `"gha_shards": n`
+    splits a row that nears the job time cap into n jobs; a smoke run keeps
+    one."""
+    n = 1 if smoke else cfg.get("gha_shards", 1)
+    if not isinstance(n, int) or n < 1:
+        raise ValueError(f"{cfg['name']}: gha_shards must be a positive integer, got {n!r}")
+    if n == 1:
+        return [(cfg["name"], [])]
+    return [(f"{cfg['name']}-{i}of{n}", [f"--shard={i}/{n}"]) for i in range(1, n + 1)]
+
+
 def matrix(configs: list[dict], rows: set[str], smoke: bool) -> dict:
     linux, macos = [], []
     for cfg in configs:
@@ -38,19 +50,16 @@ def matrix(configs: list[dict], rows: set[str], smoke: bool) -> dict:
         # runner; the native macOS job covers that platform instead.
         if cfg.get("requires") or cfg.get("mounts"):
             continue
-        junit = f"junit-{name}.xml"
         if cfg.get("platform") == "macos":
             # GitHub's macOS image also ships Homebrew GCC, which toolchain
             # auto-detection would pick over the Apple clang macOS builds target.
-            args = nightly.native_pytest_args(smoke, junit, cxx="clang")
-            macos.append({"name": name, "runner": MACOS_RUNNER, "script": False,
-                          "command": f"uv run pytest {shlex.join(args)}"})
+            for job, extra in shards(cfg, smoke):
+                args = nightly.native_pytest_args(smoke, f"junit-{job}.xml",
+                                                  cxx="clang") + extra
+                macos.append({"name": job, "config": name, "runner": MACOS_RUNNER,
+                              "script": False,
+                              "command": f"uv run pytest {shlex.join(args)}"})
             continue
-        if cfg.get("script"):
-            command = cfg["script"]
-        else:
-            command = ("uv run pytest "
-                       + shlex.join(nightly.suite_pytest_args(cfg, smoke, junit)))
         pkgs = [LINUX_BASE_PKGS]
         if not cfg.get("cpython"):
             pkgs.append("lld")  # the harness links with lld when it works
@@ -60,16 +69,23 @@ def matrix(configs: list[dict], rows: set[str], smoke: bool) -> dict:
         else:
             # The distro Python is the base image's axis -- never a managed one.
             env = {"UV_PYTHON": "/usr/bin/python3", "UV_PYTHON_DOWNLOADS": "never"}
-        linux.append({
-            "name": name,
-            "container": cfg["base_image"],
-            "apt": " ".join(p for p in pkgs if p),
-            "uv_sync": " ".join(f"--extra {e}" for e in cfg.get("uv_extras", [])),
-            "env": "\n".join([f"{k}={v}" for k, v in env.items()]
-                             + cfg.get("env", [])),
-            "script": bool(cfg.get("script")),
-            "command": command,
-        })
+        for job, extra in ([(name, [])] if cfg.get("script") else shards(cfg, smoke)):
+            if cfg.get("script"):
+                command = cfg["script"]
+            else:
+                command = "uv run pytest " + shlex.join(
+                    nightly.suite_pytest_args(cfg, smoke, f"junit-{job}.xml") + extra)
+            linux.append({
+                "name": job,
+                "config": name,
+                "container": cfg["base_image"],
+                "apt": " ".join(p for p in pkgs if p),
+                "uv_sync": " ".join(f"--extra {e}" for e in cfg.get("uv_extras", [])),
+                "env": "\n".join([f"{k}={v}" for k, v in env.items()]
+                                 + cfg.get("env", [])),
+                "script": bool(cfg.get("script")),
+                "command": command,
+            })
     return {"linux": linux, "macos": macos}
 
 
@@ -92,6 +108,25 @@ def row_result(results_dir: Path, name: str, script: bool) -> nightly.ConfigResu
     return res
 
 
+REPORT_JOB = "report"
+
+
+def retry_plan(jobs: list[dict]) -> str:
+    """What nightly-retry.yml re-runs, from the first attempt's jobs: "" for
+    nothing, "failed" when every failed job never got a runner (the report,
+    which fails with them, is not counted), else the first such job's id --
+    one job at a time is all the API takes while a real failure must not
+    re-run. A job that ran keeps its result."""
+    failed = [j for j in jobs if j.get("conclusion") in ("failure", "cancelled")
+              and j.get("name") != REPORT_JOB]
+    stuck = [j for j in failed if not j.get("runner_name")]
+    if not stuck:
+        return ""
+    if len(stuck) == len(failed):
+        return "failed"
+    return str(stuck[0]["id"])
+
+
 def report(results_dir: Path, rows: dict, smoke: bool, rev: str) -> tuple[str, bool]:
     results = [row_result(results_dir, r["name"], r["script"])
                for r in rows["linux"] + rows["macos"]]
@@ -111,7 +146,13 @@ def main() -> int:
     r.add_argument("--matrix", required=True, help="the matrix command's output")
     r.add_argument("--smoke", action="store_true")
     r.add_argument("--rev", default="")
+    p = sub.add_parser("retry-plan")
+    p.add_argument("jobs", type=Path, help="one JSON job per line (gh api --jq)")
     args = ap.parse_args()
+    if args.cmd == "retry-plan":
+        lines = args.jobs.read_text().splitlines()
+        print(retry_plan([json.loads(line) for line in lines if line.strip()]))
+        return 0
     if args.cmd == "matrix":
         configs = json.loads(CONFIGS.read_text())["configs"]
         rows = {n.strip() for n in args.rows.split(",") if n.strip()}
@@ -120,7 +161,7 @@ def main() -> int:
             print(f"unknown config(s): {', '.join(sorted(unknown))}", file=sys.stderr)
             return 2
         out = matrix(configs, rows, args.smoke)
-        skipped = rows - {r["name"] for r in out["linux"] + out["macos"]}
+        skipped = rows - {r["config"] for r in out["linux"] + out["macos"]}
         if skipped:
             print(f"not runnable on GitHub Actions (host-installed toolchain): "
                   f"{', '.join(sorted(skipped))}", file=sys.stderr)
