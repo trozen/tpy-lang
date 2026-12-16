@@ -10,7 +10,7 @@ The next session starts from the repo and one memory pointer, not from this conv
 ## Steps
 
 1. **Collect followups** from this session: review "file and defer" items, `/tpy-ready` followups and retrospective, items the user said to "file", open decisions, and the next steps of the current workstream. Drop anything already done.
-2. **Track them in the repo.** Every durable followup must exist in `TODO.md` (gap / feature / cleanup) or `BUGS.md` (defect, with a slug). Add the missing ones in each file's existing structure; a memory note is a pointer, never the only record. Commit on the branch that will be merged (the squash branch if `/prep-merge` already ran; branch-aware policy). If everything is merged, make the edits on a fresh short branch `followups-<topic>` off master, never on master, and list that branch under branches in flight as needing the user's merge.
+2. **Track them in the repo.** Every durable followup must exist in `TODO.md` (gap / feature / cleanup) or `BUGS.md` (defect, with a slug). Add the missing ones in each file's existing structure; a memory note is a pointer, never the only record. Commit on the branch that will be merged (the squash branch if `/tpy-prep-merge` already ran; branch-aware policy). If everything is merged, make the edits on a fresh short branch `followups-<topic>` off master, never on master, and list that branch under branches in flight as needing the user's merge.
 3. **Memory pointer.** Write or update ONE project memory for this workstream (`project_followups_<topic>.md`): the ordered followup list (one line each, with its `TODO.md` anchor phrase or a `BUGS.md` slug), branches in flight (name, sha, state: unmerged / squashed awaiting merge / merged), and pending user decisions. Replace the workstream's previous followups memory rather than adding another; update its single line in `MEMORY.md` with a targeted edit, leaving other sessions' lines alone.
 4. **Session queue.** Update this worktree's `SESSION.md` per `SESSION_RULES.md`: each unit's state and `<branch> @ <sha>`, the next items in order (with their record links), merged units under "Done". It is the authoritative queue: the memory pointer of step 3 is a snapshot taken from it, so update `SESSION.md` first when they would differ.
 5. **Here or fresh?** Recommend one in a line: continue here when the next item is in the same area and context is not heavy; a fresh session when the unit is done and the next item is a different area, or the context is heavy (then `/compact` is the alternative only if the next item depends on this conversation).
@@ -25,7 +25,7 @@ Recommendation: <here | fresh session> -- <reason>
 Bootstrap: <one sentence>
 ```
 
-The bootstrap is one sentence the user pastes into a new session: which memory to read, the precondition to check (e.g. "if master contains '<commit subject>'"), and the item to start with and how (`/tpy-fix-bug <slug>` / `/tpy-add-feature <item>`, fresh branch off master, which worktree).
+The bootstrap is one sentence the user pastes into a new session: which memory to read, the precondition to check (e.g. "if master contains '<commit subject>'"), and the item to start with and how (`/tpy-start <slug or item>`, fresh branch off master, which worktree).
 
 ## Rules
 

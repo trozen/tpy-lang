@@ -83,8 +83,8 @@ autonomously inside approved work (CLAUDE.md "Decide what the user
 would decide"), a reviewer, critic or xcheck finding that was rejected
 or where they disagreed, a plan deviation, a restriction or refusal
 added as a stopgap, a special case kept. Find them in the
-conversation, the branch's commit messages, the unit's `design.md` "Critics"
-bullet and the review / decision reports under `/tmp/agents/<unit>/`.
+conversation, the branch's commit messages, the unit's `critics.md` and
+`agreed.md` and the review / decision reports under `/tmp/agents/<unit>/`.
 A flag that changes what the user sees (behavior, acceptance, a
 diagnostic, the C++) is shown in its item with what the other option
 would have given -- its own item when no other item carries it. A flag

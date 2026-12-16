@@ -1,6 +1,6 @@
 ---
 name: cpython-parity
-description: Reviews changes for behavioral divergences between TPy and CPython -- reference-vs-value / mutation visibility and other semantic deviations. Silent divergences are top-priority; warned or declared ones are acceptable. One of several specialist reviewers dispatched by /tpy-review, and a design critic (DESIGN MODE) in /tpy-fix-bug and /tpy-add-feature.
+description: Reviews changes for behavioral divergences between TPy and CPython -- reference-vs-value / mutation visibility and other semantic deviations. Silent divergences are top-priority; warned or declared ones are acceptable. One of several specialist reviewers dispatched by /tpy-review, and a design critic (DESIGN MODE) in /tpy-start.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
@@ -59,6 +59,7 @@ You may NOT run any test suite or `tests/update_snapshots.py`. Probing individua
 ## Design mode
 
 When the prompt says `DESIGN MODE` (the prompt carries the protocol), ask these of what the design promises:
+- **Premise first**: is each agreed point (`agreed.md`, where the prompt asks) and each design decision leading to the one under review still right? An option that exists only because an earlier decision was wrong is reported as that, above any choice between options.
 - State CPython's observable behavior, probed with `PYTHONPATH=lib/cpy uv run python`, and the verdict per divergence class of the checklist below: match, acknowledged divergence, or silent divergence (Critical). A design must carry all three of diagnostic, escape hatch and `LANGUAGE_FEATURES.md` note for an acknowledged divergence -- stricter than the dial, which grades shipped code: a missing one is a Warning that names it.
 - Flag any shape the design leaves REJECTED that CPython runs, and any diagnostic text that names C++ or compiler internals (`docs/PITFALLS.md`).
 - Check the test plan forces value-vs-reference where a boundary could copy (Process step 5): a planned read-only test is a finding now, not after the code exists.

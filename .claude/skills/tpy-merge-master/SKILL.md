@@ -69,7 +69,7 @@ A textually-merged tree can be semantically broken. Work the interference + adja
   - A constant / enum value / default argument changed on one side, relied on by the other.
   - A file/symbol *deleted* on one side and *modified* on the other.
   - Import or module-path changes on one side, referenced by the other.
-  - A sema fact / AST field / codegen helper added on one side that the other side's new code should be using but isn't (this repo's tight coupling makes this common -- see CLAUDE.md "Bug-fix / Feature discipline").
+  - A sema fact / AST field / codegen helper added on one side that the other side's new code should be using but isn't (this repo's tight coupling makes this common -- see CLAUDE.md "Starting work").
 - **Compile/test check.** This is a compiler; "nothing broke" means it still builds and tests pass.
   - Run a *targeted* subset over the affected areas first: `uv run pytest -k <pattern>` for the touched cases/categories, or rebuild a representative example if codegen was touched.
   - Recommend a final full `uv run pytest` before merge is considered done. Run it yourself only if the user asks, or auto-run on a temporary working branch if that matches how the session has been operating -- otherwise list it as an open item.

@@ -1,5 +1,5 @@
 ---
-name: prep-merge
+name: tpy-prep-merge
 description: Squash current branch changes into a fresh branch ready to merge to master.
 ---
 
@@ -38,7 +38,7 @@ Full diff vs master: !`git diff master --stat 2>/dev/null || echo "(none)"`
    ```
    Write the message to a file under `/tmp/agents/` first -- a long `-m` string does not wrap the body.
    IMPORTANT: Always use `git merge --squash`. Never use `git checkout <branch> -- .` (it does not handle file deletions).
-7. Record the unit as `ready` in this worktree's `SESSION.md` (`SESSION_RULES.md`): the squash branch @ its sha.
+7. Record the unit in this worktree's `SESSION.md` (`SESSION_RULES.md`): the squash branch @ its sha, as `ready` when `/tpy-ready` returned READY for this branch; otherwise keep its state and note `squashed, /tpy-ready not run`.
 8. Show the final state: branch name, commit hash, diff stat.
 
 ## Important

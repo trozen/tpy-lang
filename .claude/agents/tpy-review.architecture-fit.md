@@ -1,6 +1,6 @@
 ---
 name: architecture-fit
-description: Reviews tpyc/ Python compiler source for pipeline fit, duplication, generalize-vs-parallelize, module placement, sema/codegen mirroring, and perf cliffs. One of several specialist reviewers dispatched by /tpy-review, and a design critic (DESIGN MODE) in /tpy-fix-bug and /tpy-add-feature.
+description: Reviews tpyc/ Python compiler source for pipeline fit, duplication, generalize-vs-parallelize, module placement, sema/codegen mirroring, and perf cliffs. One of several specialist reviewers dispatched by /tpy-review, and a design critic (DESIGN MODE) in /tpy-start.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
@@ -33,6 +33,7 @@ You may NOT run any test suite or `tests/update_snapshots.py`.
 ## Design mode
 
 When the prompt says `DESIGN MODE` (the prompt carries the protocol), ask these of what the design promises:
+- **Premise first**: is each agreed point (`agreed.md`, where the prompt asks) and each design decision leading to the one under review still right? An option that exists only because an earlier decision was wrong is reported as that, above any choice between options.
 - Does it go through an existing generic path, or add a special case? Name the existing helper / predicate / `TypeDef` field it should extend (Process steps 2-3) -- a design that mints a parallel implementation of an existing decision is Critical.
 - Is the new fact decided once, where it is decided, and read from there (a THIR node or the lowering context), or re-derived at the consumer?
 - Is it keyed on a method name or a callee kind (the THIR RULE in CLAUDE.md), order-dependent, or size-proportional in overload resolution, protocol conformance or mutation propagation?
@@ -101,7 +102,7 @@ When the prompt says `DESIGN MODE` (the prompt carries the protocol), ask these 
 - An added function that re-derives a fact decided elsewhere, duplicates an existing helper, or patches one instance of a class is a finding.
 - Check: for a re-derivation name the site that decides the fact; for a duplicate name the existing helper.
 
-**Per-name verdicts are order-free facts** (`/tpy-add-feature` Phase 3 stop rule)
+**Per-name verdicts are order-free facts** (`docs/DESIGN_CHECKLIST.md` section 3)
 - A verdict about a name that must hold for the whole function (a view of it owns, the name lends, its storage dies with a block) is read from an order-free whole-function fact -- the pre-scan, or MIR -- at the one site that takes the verdict. A list of the statement kinds that can affect the name (rebind spellings, block exits, write sites) or a read of tracker state at the event site ("borrowers registered so far", "no loan recorded") has a hole per spelling it did not name.
 - Check: for each added or changed per-name verdict in `tpyc/sema/`, name the fact it reads and where that fact is computed; a verdict computed from an enumerated set of statement kinds, from the order statements were analysed, or from "nothing recorded" is a finding, with one spelling outside the list as its probe.
 
@@ -120,7 +121,7 @@ When the prompt says `DESIGN MODE` (the prompt carries the protocol), ask these 
 Before surfacing a finding, rule out these false positives -- do NOT flag:
 - **Pre-existing** -- not introduced by this diff. Confirm with `git blame -- <file>` or `git show <BASE>:<file>`; if the problematic line predates the diff, omit it, unless the diff materially worsens it (then note it once, plainly).
 - **Intentional** -- a behavior shift that is clearly part of this change's purpose.
-- **Toolchain-caught** -- anything the C++ build or `uv run pytest` would surface as a hard failure (compile error, type error, mismatched snapshot). Assume the suite runs; the developer runs it before review. UB, miscompiles, and semantic drift are NOT toolchain-caught and stay in scope.
+- **Toolchain-caught** -- anything the C++ build or `uv run pytest` would surface as a hard failure (compile error, type error, mismatched snapshot). Assume the suite runs; the developer runs it before review. UB, miscompiles, and semantic drift are NOT toolchain-caught and stay in scope. In DESIGN MODE nothing is built: promised C++ that would not compile is a finding.
 - **Nitpicks** -- pedantic style a senior compiler engineer would not raise.
 - **Out of scope** -- lines another specialist owns (see Scope).
 

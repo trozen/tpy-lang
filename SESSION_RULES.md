@@ -53,15 +53,19 @@ that was not in the plan, each with a one-line reason.
 | State | Meaning |
 |---|---|
 | queued | listed; not approved yet (its analysis may be underway) |
-| designed | analysis / design APPROVED by the user and a go given |
+| designed | `/tpy-align` agreed and the user's go given (on the go message, or the agenda sign-off of a localized unit, `/tpy-start` "One sign-off") |
 | implemented | code on the branch, its own tests green |
 | reviewed | `/tpy-review` converged, fixes applied, full suite green |
-| ready | `/tpy-merge-master` (if master moved) + `/tpy-ready` READY, squashed by `/prep-merge`; awaiting the user's merge |
+| ready | `/tpy-merge-master` (if master moved) + `/tpy-ready` READY, squashed by `/tpy-prep-merge`; awaiting the user's merge |
 | merged | on master (sha) |
 
-- A presented but unapproved design stays `queued` with "decision pending".
+- Every item from `/tpy-start` on names its directory
+  `/tmp/agents/<unit>/` (`facts.md`, `agreed.md`, the design).
 - Annotations beside a state, not states: `blocked on <x>`,
-  `decision pending: <what>`.
+  `decision pending: <what>`. The latter is set whenever the session
+  waits on the user (the agenda, a `/tpy-align` point, a decision, a go,
+  a re-plan) and cleared when answered; `/tpy-status` reads it after a
+  compaction. An unapproved design stays `queued`.
 - From `implemented` on, the item names its branch and worktree
   (`<branch> @ <sha>`).
 - A code change after `reviewed` or `ready` moves the item back to
@@ -75,9 +79,9 @@ that was not in the plan, each with a one-line reason.
   other branch's real state before acting on one.
 
 ## When to update
-Unit start, each state change, a user decision that changes the order, an
-added item -- not continuously. In particular: the user's go on an approved
-analysis or design (`designed`), `/tpy-ready` (its verdict), `/prep-merge`
+Unit start, each state change, setting or clearing `decision pending`, a
+user decision that changes the order, an added item -- not continuously. In particular: the user's go on the go
+message (`designed`), `/tpy-ready` (its verdict), `/tpy-prep-merge`
 (`ready`, the squash branch @ sha), the user reporting a merge (check that
 master contains it, then `merged` with the sha under "Done").
 

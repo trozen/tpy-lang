@@ -1,6 +1,6 @@
 ---
 name: codegen-correctness
-description: Reviews generated C++ code (in expected/ snapshots) and codegen logic changes for safety, semantic fidelity, and quality. One of several specialist reviewers dispatched by /tpy-review, and a design critic (DESIGN MODE) in /tpy-fix-bug and /tpy-add-feature.
+description: Reviews generated C++ code (in expected/ snapshots) and codegen logic changes for safety, semantic fidelity, and quality. One of several specialist reviewers dispatched by /tpy-review, and a design critic (DESIGN MODE) in /tpy-start.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
@@ -32,6 +32,7 @@ You may NOT run any test suite or `tests/update_snapshots.py`. Surface concerns;
 ## Design mode
 
 When the prompt says `DESIGN MODE` (the prompt carries the protocol), ask these of what the design promises:
+- **Premise first**: is each agreed point (`agreed.md`, where the prompt asks) and each design decision leading to the one under review still right? An option that exists only because an earlier decision was wrong is reported as that, above any choice between options.
 - Is the promised C++ what the described mechanism would emit at each position of the scope matrix (free function, method, generator, comprehension, ...)? Probe the base sha with `uv run tpy --dump-code` to see today's render and the path the design changes.
 - Does it hide a copy, an allocation or a runtime check the design does not name, or put a borrow form where storage is needed (or the reverse)?
 - Would it compile as C++23 on gcc and clang >= 19, and is the before/after the design shows the real current render?
@@ -90,7 +91,7 @@ When the prompt says `DESIGN MODE` (the prompt carries the protocol), ask these 
 Before surfacing a finding, rule out these false positives -- do NOT flag:
 - **Pre-existing** -- not introduced by this diff. Confirm with `git blame -- <file>` or `git show <BASE>:<file>`; if the problematic line predates the diff, omit it, unless the diff materially worsens it (then note it once, plainly).
 - **Intentional** -- a behavior shift that is clearly part of this change's purpose.
-- **Toolchain-caught** -- anything the C++ build or `uv run pytest` would surface as a hard failure (compile error, type error, mismatched snapshot). Assume the suite runs; the developer runs it before review. UB, miscompiles, and semantic drift are NOT toolchain-caught and stay in scope, and so is a clang-only failure: the suite builds with gcc (`clang-accepts-what-gcc-accepts`).
+- **Toolchain-caught** -- anything the C++ build or `uv run pytest` would surface as a hard failure (compile error, type error, mismatched snapshot). Assume the suite runs; the developer runs it before review. UB, miscompiles, and semantic drift are NOT toolchain-caught and stay in scope, and so is a clang-only failure: the suite builds with gcc (`clang-accepts-what-gcc-accepts`). In DESIGN MODE nothing is built: promised C++ that would not compile is a finding.
 - **Nitpicks** -- pedantic style a senior compiler engineer would not raise.
 - **Out of scope** -- lines another specialist owns (see Scope).
 

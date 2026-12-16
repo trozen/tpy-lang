@@ -7,7 +7,7 @@ right one, self-contained so it stays true after the fix -- and how to check it.
 slug trails an example only while that bug is open; the fix removes the pointer and leaves the
 example.
 
-`/tpy-fix-bug`, `/tpy-add-feature` and the review agents walk this list; the "Check" line is
+The design (`docs/DESIGN_CHECKLIST.md`) and the review agents walk this list; the "Check" line is
 what they do, not what they read.
 
 ---
