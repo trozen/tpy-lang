@@ -9,6 +9,9 @@
 
 namespace tpyapp::a {
 
+using ::tpyapp::b::GenSeq;
+using ::tpyapp::b::PlainSeq;
+
 struct Res;
 struct Reordered;
 struct Manager;
@@ -26,6 +29,9 @@ int32_t peer_total();
 int32_t builder_record();
 // def written_record() -> int32:
 int32_t written_record();
+// @peek_iter_returns
+// def seq_total() -> int32:  # tpyc: warning(/peer GenSeq.__iter__ returns Iterator/) warning(/peer PlainSeq.__iter__ returns Iterator/)
+int32_t seq_total();
 
 // class Res:
 struct Res {

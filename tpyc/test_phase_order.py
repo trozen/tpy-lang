@@ -654,11 +654,10 @@ def test_a_native_modules_union_field_default_needs_no_initializer(
     assert all(m.sources is not None for m in emission.modules)
 
 
-def test_a_macro_static_methods_defaults_follow_its_declaration(
-        tmp_path: Path) -> None:
-    # A class macro may build a static method that is no method
-    # (`is_method=False`): its declaration prints no C++ default, so none
-    # lowers -- a tuple default lowering would refuse.
+def _macro_static_calc(tmp_path: Path, first: str, call: str) -> Path:
+    """A program whose class macro builds a static method `calc` with
+    `ast.function` (`is_method` left False), its first default `first`;
+    the program calls `call`."""
     (tmp_path / "builder.py").write_text(
         '__tpy__ = {"mod": "macro"}\n'
         "from tpyc.macro_api import ClassInfo, class_macro, ast, types\n"
@@ -666,11 +665,12 @@ def test_a_macro_static_methods_defaults_follow_its_declaration(
         "def builder(cls: ClassInfo) -> None:\n"
         "    cls.add_method(ast.function(\n"
         '        "calc",\n'
-        '        [("names", types.tuple([types.str, types.int32])),\n'
+        '        [("names", types.tuple([types.str, types.int32])\n'
+        f'          if {first!r} == "NAMES" else types.int32),\n'
         '         ("item", types.own(types.optional(types.named("Item"))))],\n'
         '        types.int32, [ast.return_(ast.quote_expr("1"))],\n'
         "        is_staticmethod=True,\n"
-        '        defaults=[ast.name("NAMES"), ast.quote_expr("None")]))\n')
+        f'        defaults=[ast.quote_expr({first!r}), ast.quote_expr("None")]))\n')
     entry = tmp_path / "main.py"
     entry.write_text(
         "from typing import Final\n"
@@ -682,12 +682,32 @@ def test_a_macro_static_methods_defaults_follow_its_declaration(
         "@builder\n"
         "class Box:\n"
         "    v: int32\n"
-        "print(1)\n")
-    compiler, modules = _program(tmp_path, entry)
+        f"print({call})\n")
+    return entry
+
+
+def test_a_macro_static_methods_defaults_follow_its_declaration(
+        tmp_path: Path) -> None:
+    # A static method a class macro builds is a method whatever `is_method`
+    # the macro left (`admit_macro_methods`): its declaration prints its C++
+    # defaults as a written static method's does. A tuple default refuses
+    # there, as the written twin's does
+    # (BUGS.md#str-tuple-final-param-default-rejects); an int32 default is
+    # printed and the call with no argument compiles.
+    tuple_dir = tmp_path / "tuple"
+    tuple_dir.mkdir()
+    compiler, modules = _program(
+        tuple_dir, _macro_static_calc(tuple_dir, "NAMES", "1"))
+    with pytest.raises(CodeGenError, match=r"default:call\.arg_shape\.tuple"):
+        compiler.emit_program(modules)
+    int_dir = tmp_path / "int"
+    int_dir.mkdir()
+    compiler, modules = _program(
+        int_dir, _macro_static_calc(int_dir, "7", "Box.calc()"))
     emission = compiler.emit_program(modules)
     main = next(m for m in emission.modules if m.compiled.is_entry_point)
     calc = next(line for line in main.sources.hpp.splitlines() if " calc(" in line)
-    assert "=" not in calc, calc
+    assert "= 7" in calc, calc
 
 
 def test_a_macro_constructors_defaults_follow_a_members(

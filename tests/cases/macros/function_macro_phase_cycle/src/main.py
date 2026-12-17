@@ -67,6 +67,8 @@ def main() -> None:
     print("builder_emit", b.emit())
     print("builder_record", a.builder_record())
     print("written_record", a.written_record())
+    print("seq_total", a.seq_total())
+    print("macro_generator", list(b.pair()))
 
 
 main()

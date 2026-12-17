@@ -1,0 +1,118 @@
+chain::__tpy_init: uncovered (module initialization)
+chain::a0@7:0: covered (storage: no_proof_required), summary: known
+chain::a1@11:0: covered (storage: no_proof_required), summary: known
+chain::a2@15:0: covered (storage: no_proof_required), summary: known
+chain::base@20:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+chain::make_v@34:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+chain::V.__init__@29:4: uncovered (missing record layout)
+main::__tpy_init: uncovered (module initialization)
+main::gen@18:0: covered (storage: no_facts: storage facts have not been published)
+main::plain@24:0: covered (storage: no_proof_required), summary: known
+main::outer@48:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@70:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+main::__tpy_builder_emitted_gen_1@78:8: covered (storage: no_facts: storage facts have not been published)
+main::__tpy_builder_observed_1@82:8: covered (storage: no_proof_required)
+main::Holder.three@35:4: covered (storage: no_facts: storage facts have not been published)
+main::Holder.seven@41:4: covered (storage: no_proof_required)
+main::Pair.items: covered (storage: no_facts: storage facts have not been published)
+main::Pair.tens@1:0: covered (storage: no_facts: storage facts have not been published)
+main::Range3.__iter__: uncovered (unsupported return type)
+main::Holder.__init__@30:4: covered (storage: no_proof_required), summary: known
+main::Pair.__init__@58:4: covered (storage: no_proof_required), summary: known
+main::Range3.__init__@66:4: covered (storage: no_proof_required), summary: known
+part_call::__tpy_init: uncovered (module initialization)
+part_call::take@27:0: uncovered (no body to lower)
+part_call::take@32:0: uncovered (no body to lower)
+part_call::take_twin@37:0: uncovered (no body to lower)
+part_call::take_twin@42:0: uncovered (no body to lower)
+part_call::main@51:0: covered (storage: no_proof_required), summary: known
+part_call::Task.__call__@1:0: covered (storage: no_proof_required), summary: known
+part_call::TaskTwin.__call__@18:4: covered (storage: no_proof_required), summary: known
+part_call::Task.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_call::TaskTwin.__init__@15:4: covered (storage: no_proof_required), summary: known
+part_declared::__tpy_init: uncovered (module initialization)
+part_declared::built@41:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_declared::main@47:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_declared::__tpy_builder_declared_1@43:8: uncovered (unsupported expression)
+part_declared::Declared.pick@2:0: uncovered (no body to lower)
+part_declared::Declared.pick@2:0#2: uncovered (no body to lower)
+part_declared::Declared.both@2:0: covered (storage: no_proof_required), summary: known
+part_declared::Declared.both@2:0#2: covered (storage: no_proof_required), summary: known
+part_declared::Declared.twice@2:0: uncovered (no body to lower)
+part_declared::Declared.twice@2:0#2: uncovered (no body to lower)
+part_declared::DeclaredTwin.pick@22:4: uncovered (no body to lower)
+part_declared::DeclaredTwin.pick@24:4: uncovered (no body to lower)
+part_declared::DeclaredTwin.both@29:4: covered (storage: no_proof_required), summary: known
+part_declared::DeclaredTwin.both@29:4#2: covered (storage: no_proof_required), summary: known
+part_declared::DeclaredTwin.twice@33:4: uncovered (no body to lower)
+part_declared::DeclaredTwin.twice@37:4: uncovered (no body to lower)
+part_declared::__tpy_builder_Declared_1.pick@2:0: uncovered (no body to lower)
+part_declared::__tpy_builder_Declared_1.pick@2:0#2: uncovered (no body to lower)
+part_declared::__tpy_builder_Declared_1.both@2:0: covered (storage: no_proof_required), summary: known
+part_declared::__tpy_builder_Declared_1.both@2:0#2: covered (storage: no_proof_required), summary: known
+part_declared::__tpy_builder_Declared_1.twice@2:0: uncovered (no body to lower)
+part_declared::__tpy_builder_Declared_1.twice@2:0#2: uncovered (no body to lower)
+part_declared::Declared.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_declared::DeclaredTwin.__init__@18:4: covered (storage: no_proof_required), summary: known
+part_declared::__tpy_builder_Declared_1.__init__@43:8: covered (storage: no_proof_required), summary: known
+part_defaults::__tpy_init: uncovered (module initialization)
+part_defaults::free_pick@24:0: uncovered (unsupported parameter type)
+part_defaults::free_unpick@31:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_defaults::main@84:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
+part_defaults::Source.pick@14:4: uncovered (unsupported parameter type)
+part_defaults::Source.pick_twin@18:4: uncovered (unsupported parameter type)
+part_defaults::Unpick.unpick@38:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_defaults::Twice.m@46:4: covered (storage: no_proof_required)
+part_defaults::Twice.m@51:4: covered (storage: no_proof_required)
+part_defaults::Built.scaled: covered (storage: no_proof_required)
+part_defaults::Built.plus: covered (storage: no_proof_required), summary: known
+part_defaults::BuiltTwin.scaled@68:4: covered (storage: no_proof_required)
+part_defaults::BuiltTwin.plus@71:4: covered (storage: no_proof_required), summary: known
+part_defaults::Point.moved@80:4: uncovered (unsupported return type)
+part_defaults::Source.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_defaults::Built.__init__@59:4: covered (storage: no_proof_required), summary: known
+part_defaults::BuiltTwin.__init__@64:4: covered (storage: no_proof_required), summary: known
+part_defaults::Point.__init__@76:4: uncovered (missing record layout)
+part_iter::__tpy_init: uncovered (module initialization)
+part_iter::main@23:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_iter::Counter.__iter__: covered (storage: no_facts: storage facts have not been published)
+part_iter::CounterTwin.__iter__@18:4: covered (storage: no_facts: storage facts have not been published)
+part_iter::Counter.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_iter::CounterTwin.__init__@15:4: covered (storage: no_proof_required), summary: known
+part_kept_chain::__tpy_init: uncovered (module initialization)
+part_kept_chain::placed@11:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_kept_chain::placed_twin@17:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_kept_chain::main@39:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_kept_chain::__tpy_builder_kept_1@13:8: uncovered (unsupported statement)
+part_kept_chain::Box.read@29:4: uncovered (no body to lower)
+part_kept_chain::BoxTwin.read@34:4: uncovered (no body to lower)
+part_reuse::__tpy_init: uncovered (module initialization)
+part_reuse::main@13:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_reuse::MorePairs.pair_sum@1:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+part_reuse::MorePairs.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_shared::__tpy_init: uncovered (module initialization)
+part_shared::check_int_twin@61:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_shared::check_str_twin@67:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_shared::main@80:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_shared::__tpy_builder_make_box_1@87:9: covered (storage: no_proof_required)
+part_shared::__tpy_builder_make_box_2@89:9: covered (storage: no_proof_required)
+part_shared::__tpy_builder_check_1@93:9: uncovered (unsupported statement)
+part_shared::__tpy_builder_check_2@95:9: uncovered (unsupported statement)
+part_shared::IntBox.holds_i32: covered (storage: no_proof_required), summary: known
+part_shared::StrBox.holds_i32: covered (storage: no_proof_required), summary: known
+part_shared::IntBoxTwin.holds_i32@30:4: covered (storage: no_proof_required), summary: known
+part_shared::StrBoxTwin.holds_i32@40:4: covered (storage: no_proof_required), summary: known
+part_shared::IntLate.holds_i32: covered (storage: no_proof_required), summary: known
+part_shared::StrLate.holds_i32: covered (storage: no_proof_required), summary: known
+part_shared::Pairs.pair_sum@1:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+part_shared::__tpy_builder_SharedBox_1.holds_i32: covered (storage: no_proof_required), summary: known
+part_shared::__tpy_builder_SharedBox_2.holds_i32: covered (storage: no_proof_required), summary: known
+part_shared::IntBox.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_shared::StrBox.__init__@20:4: covered (storage: no_proof_required), summary: known
+part_shared::IntBoxTwin.__init__@27:4: covered (storage: no_proof_required), summary: known
+part_shared::StrBoxTwin.__init__@37:4: covered (storage: no_proof_required), summary: known
+part_shared::IntLate.__init__@49:4: covered (storage: no_proof_required), summary: known
+part_shared::StrLate.__init__@57:4: covered (storage: no_proof_required), summary: known
+part_shared::Pairs.__init__@76:4: covered (storage: no_proof_required), summary: known
+part_shared::__tpy_builder_SharedBox_1.__init__@87:9: covered (storage: no_proof_required), summary: known
+part_shared::__tpy_builder_SharedBox_2.__init__@89:9: covered (storage: no_proof_required), summary: known

@@ -13,7 +13,7 @@ from .call_binding import ASSERT_CALL_BINDINGS, check_module_call_bindings
 from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals
 from ..typesys import (
     declared_params, param_as_declared,
-    TpyType, TypeRegistry, NominalType, AliasRef, UnionType, FinalType, ClassVarType, STR, VoidType, VOID,
+    TpyType, TypeRegistry, NominalType, AliasRef, UnionType, FinalType, ClassVarType, STR, VoidType,
     NoneType, INT32, unwrap_readonly, unwrap_optional_own, unwrap_send_sync, OwnType, OptionalType, RecordInfo, FieldInfo,
     RecursiveUnionInfo, RecursiveAliasInstanceType,
     FunctionInfo, ParamInfo, MethodSignature, is_any_str_type, BIGINT, FLOAT,
@@ -160,10 +160,12 @@ from ..typesys import (RefType, ProtocolInfo, is_binding, ReadonlyCause, protoco
 from .macros import check_regular_class_method, promote_macro_types
 from .registration import returns_borrow_rooted_at_self
 from ..parse.parser import reorder_fields_by_init
+from ..parse.resolve_refs import resolve_body_refs
 from .desugar_suspensions import desugar_suspension_positions
+from .desugar_tuple_unpack import desugar_tuple_literal_unpacks
 from .builder_trace import BuilderTraceExpander
 from .call_expander import CallExpander
-from .function_macros import run_function_macros, run_deferred_sema_macros
+from .function_macros import run_function_macros
 from ..symbol_binding import (
     SymbolKind, install_binding, protocol_kind_for,
     is_macro_kind, is_kind, walk_attribute_chain, resolve_definer,
@@ -351,7 +353,7 @@ def _genexpr_local_slot(func: TpyFunction, name: str) -> _GenexprTypeSlot:
     return _GenexprTypeSlot(lambda: dict(func.generator_locals)[name], put)
 
 
-def _defs_in(stmts: list[TpyStmt]) -> list[TpyFunction]:
+def defs_in(stmts: list[TpyStmt]) -> list[TpyFunction]:
     """The functions defined inside `stmts` and their blocks (`if c: def
     f(): ...`), not those nested in such a function: bodies of their own,
     analyzed where the walk meets them."""
@@ -361,7 +363,7 @@ def _defs_in(stmts: list[TpyStmt]) -> list[TpyFunction]:
             out.append(s.func)
             continue
         for body in s.sub_bodies():
-            out.extend(_defs_in(body))
+            out.extend(defs_in(body))
     return out
 
 
@@ -373,26 +375,37 @@ def module_defs(module: TpyModule, *, blocks: bool = False,
     overload copies included: a macro can edit one copy), then every free
     function; with `blocks`, then the functions its statements define in
     blocks; with `nested`, also every function nested in any of those."""
-    out: list[tuple[TpyRecord | None, TpyFunction]] = []
+    return [(record, func) for record, func, _ in
+            module_def_sites(module, blocks=blocks, nested=nested)]
+
+
+def module_def_sites(module: TpyModule, *, blocks: bool = False,
+                     nested: bool = False
+                     ) -> list[tuple[TpyRecord | None, TpyFunction, str]]:
+    """`module_defs`, each def with its lexical owner as a diagnostic spells
+    it: its class (an enum by the enum's name), the defs it is nested in,
+    dot-separated; "" for a def of the module."""
+    out: list[tuple[TpyRecord | None, TpyFunction, str]] = []
     seen: IdentitySet[TpyFunction] = IdentitySet()
 
-    def add(record: TpyRecord | None, func: TpyFunction) -> None:
+    def add(record: TpyRecord | None, func: TpyFunction, owner: str) -> None:
         if func in seen:
             return
         seen.add(func)
-        out.append((record, func))
+        out.append((record, func, owner))
         if nested:
-            for inner in _defs_in(func.body or []):
-                add(None, inner)
+            path = f"{owner}.{func.name}" if owner else func.name
+            for inner in defs_in(func.body or []):
+                add(None, inner, path)
 
     for record in module.all_records():
         for method in record.methods:
-            add(record, method)
+            add(record, method, record.display_name)
     for func in module.functions:
-        add(None, func)
+        add(None, func, "")
     if blocks or nested:
-        for func in _defs_in(module.top_level_stmts or []):
-            add(None, func)
+        for func in defs_in(module.top_level_stmts or []):
+            add(None, func, "")
     return out
 
 
@@ -430,7 +443,7 @@ def _frame_has_header_genexpr(func: TpyFunction) -> bool:
     if (func.is_generator or func.is_async) and _has_genexpr(func.body):
         return True
     return any(_frame_has_header_genexpr(n)
-               for n in _defs_in(func.body))
+               for n in defs_in(func.body))
 
 
 def module_has_header_genexpr(module: TpyModule) -> bool:
@@ -451,20 +464,27 @@ def module_has_header_genexpr(module: TpyModule) -> bool:
 def _check_no_return_value_in_generator(
     stmts: list[TpyStmt], func_name: str,
     func_loc: SourceLocation | None = None,
+    anchor_loc: SourceLocation | None = None,
 ) -> None:
     """Reject 'return value' inside a generator function body. A `None`
     operand is the canonical bare return (the parser synthesizes it), which
-    Python allows in a generator."""
+    Python allows in a generator. A def with no line of its own (an
+    `ast.function` a macro built) is reported at `anchor_loc`, its class or
+    enclosing def: its statements' lines are its quote's, not the file's;
+    with no anchor either, at the statement's own line."""
     for stmt in stmts:
         if (isinstance(stmt, TpyReturn)
                 and not isinstance(stmt.value, TpyNoneLiteral)):
             raise SemanticError(
                 f"Generator function '{func_name}' cannot use 'return' with "
-                f"a value", stmt.loc or func_loc)
+                f"a value",
+                (stmt.loc or func_loc) if func_loc is not None
+                else anchor_loc or stmt.loc)
         if isinstance(stmt, TpyNestedDef):
             continue
         for body in stmt.sub_bodies():
-            _check_no_return_value_in_generator(body, func_name, func_loc)
+            _check_no_return_value_in_generator(body, func_name, func_loc,
+                                                anchor_loc)
 
 
 # Rounds of `expand_bodies` before a definition that keeps emitting
@@ -535,6 +555,8 @@ class SemanticAnalyzer:
         self.ctx.macro_ns = Namespace(parent=self.ctx.builtins_ns)
         self.ctx.name_allocator = NameAllocator()
         self.ctx.global_ns = Namespace(parent=self.ctx.macro_ns)
+        # `_reaches_generic_recursive_alias`'s answer, for its module.
+        self._alias_reach: 'tuple[TpyModule, bool] | None' = None
 
         # Guards the workspace-wide owning-slot discharge against a second
         # run (the Compiler drives it; `finalize_borrow_checks` covers
@@ -931,10 +953,10 @@ class SemanticAnalyzer:
             alias = module.module_aliases.get(mod_name)
             self.ctx.global_ns.bind_module(mod_name, alias)
 
-        # TypeRefNodes were already resolved before `analyze()` was
-        # called (by `Compiler._resolve_module_refs` between
-        # canonicalization and sema).  Everything downstream can read
-        # TpyType uniformly.
+        # Declaration TypeRefNodes were resolved before `analyze()` was
+        # called (`Compiler._resolve_module_refs`); body references resolve
+        # once more, strictly, on the expanded bodies when the import
+        # component closes (`resolve_body_refs`).
         self._advance_phase(PHASE_NONE, PHASE_BIND_IMPORTS)
 
     def _compute_record_shadow_facts(self, module: TpyModule) -> None:
@@ -1248,7 +1270,7 @@ class SemanticAnalyzer:
         # A def inside a module-level block is no module-scope name: it is
         # bound by its statement when that runs.
         stmts = module.top_level_stmts or []
-        block_defs = frozenset(f.name for f in _defs_in(stmts))
+        block_defs = frozenset(f.name for f in defs_in(stmts))
         self.ctx.module_bound_names = frozenset(local_names_of(stmts)) - block_defs
         # Second pass: register all functions (with @overload grouping)
         self._register_functions_with_overloads(module.functions, block_defs)
@@ -1381,7 +1403,15 @@ class SemanticAnalyzer:
                     self._expand_builder_traces([(record, func)])
                     self._expand_call_macros_in(record, func)
             self.call_expander.emitting = False
-            for _, func in module_defs(module, nested=True):
+            defs = module_defs(module, nested=True)
+            desugar_tuple_literal_unpacks(module, [f for _, f in defs])
+            # Body type references are decided once, on what the macros
+            # left: a line a macro discarded is not checked, one it wrote
+            # resolves in its definition's scope.
+            if self.ctx.parser_resolver is not None:
+                resolve_body_refs(module, self.ctx.parser_resolver,
+                                  finalize=self._body_ref_finalizer(module))
+            for _, func in defs:
                 desugar_suspension_positions(func)
             # Every body-producing pass has run: what macros left is checked
             # and the emitted helpers register.
@@ -1390,6 +1420,11 @@ class SemanticAnalyzer:
     def publish_body_facts(self, module: TpyModule) -> None:
         """Step 3: the body facts, decided over the expanded bodies; ends at
         the module's `expanded` seal."""
+        sites = module_def_sites(module, nested=True)
+        defs = [(record, func) for record, func, _ in sites]
+        anchors = self._stamp_nesting(module, sites)
+        self.publish_generator_kind(sites)
+        self.registrar.decide_generator_dependents(sites, anchors)
         records = module.all_records()
         for record in records:
             self.registrar.check_cleanup_methods(record)
@@ -1401,11 +1436,13 @@ class SemanticAnalyzer:
                 self._publish_enter_self_borrow(record)
                 self._publish_member_order(record)
         self.ctx.publish_header_genexpr(module_has_header_genexpr(module))
-        scanned = [func for _, func in module_defs(module, nested=True)]
-        for func in scanned:
+        scanned = [func for _, func in defs]
+        for record, func in defs:
             if func.is_generator:
+                anchor = (anchors[func] if func in anchors
+                          else record.loc if record is not None else None)
                 _check_no_return_value_in_generator(
-                    func.body or [], func.name, func.loc)
+                    func.body or [], func.name, func.loc, anchor)
         self._warn_unmodeled_raise_causes(
             [module.top_level_stmts or [],
              *(func.body or [] for func in scanned)])
@@ -1418,6 +1455,44 @@ class SemanticAnalyzer:
         self.ctx.publish_rebound_globals(rebound)
         self.ctx.check_constant_heads_not_rebound()
         self._advance_phase(PHASE_REGISTER_SIGNATURES, PHASE_EXPANDED)
+
+    @staticmethod
+    def _stamp_nesting(module: TpyModule,
+                       sites: list[tuple[TpyRecord | None, TpyFunction, str]],
+                       ) -> 'IdentityMap[TpyFunction, SourceLocation | None]':
+        """Decide `is_nested_def` from where the expanded tree holds each
+        def: one inside a function body or a module-level block statement
+        is nested, a module-level or class-level one is not, however a
+        macro built it. Returns, for each nested def, where one with no
+        line of its own is reported: its nearest enclosing def with a line,
+        else that def's class (None at module level)."""
+        anchors: IdentityMap[TpyFunction, SourceLocation | None] = IdentityMap()
+
+        def walk(stmts: list[TpyStmt], anchor: SourceLocation | None) -> None:
+            for inner in defs_in(stmts):
+                anchors[inner] = anchor
+                walk(inner.body or [], inner.loc or anchor)
+
+        for record, func in module_defs(module):
+            walk(func.body or [],
+                 func.loc or (record.loc if record is not None else None))
+        walk(module.top_level_stmts or [], None)
+        for _, func, _ in sites:
+            func.is_nested_def = func in anchors
+        return anchors
+
+    def publish_generator_kind(
+            self,
+            sites: list[tuple[TpyRecord | None, TpyFunction, str]]) -> None:
+        """Whether each def of `sites` (`module_def_sites`) is a generator,
+        published on the def (`TpyFunction.body_yields`): every FunctionInfo
+        registered from it -- a copy included -- reads it there
+        (`FunctionInfo.is_generator`)."""
+        module = self.ctx.module_name
+        with at_seal(self._seal_name(Seal.EXPANDED)):
+            for _, func, owner in sites:
+                self.registrar.decide_generator(
+                    func, module, f"{owner}.{func.name}" if owner else func.name)
 
     def _warn_unmodeled_raise_causes(
             self, bodies: list[list[TpyStmt]]) -> None:
@@ -1508,9 +1583,9 @@ class SemanticAnalyzer:
         # the exports an importer's declarations read.
         if module.top_level_stmts is None:
             module.top_level_stmts = []
-        self.ctx.module_init_function = TpyFunction(
-            name="__tpy_init", params=[], return_type=VOID,
-            body=module.top_level_stmts)
+        # Module statements cannot yield.
+        self.ctx.module_init_function = self.registrar.synthetic_def(
+            "__tpy_init", module.top_level_stmts, module=self.ctx.module_name)
         if not module.top_level_stmts:
             # Lowered all the same, with nothing to place.
             self.function_placements[self.ctx.module_init_function] = (
@@ -1527,8 +1602,7 @@ class SemanticAnalyzer:
         self._decide_const_withheld(module)
 
     def analyze_body_passes(self, module: TpyModule) -> None:
-        """Body phase 2: record method bodies, free function bodies, then
-        the post-sema deferred function macros."""
+        """Body phase 2: record method bodies, then free function bodies."""
         for record in module.all_records():
             self._analyze_record_methods(record)
         ex = self.call_expander
@@ -1554,10 +1628,6 @@ class SemanticAnalyzer:
         except SemanticError as e:
             self._note_overload_copy(e)
             raise
-        # Drain post-sema deferred function macros now, while this module's
-        # expr_types are populated -- they read inferred types Pass 7 just set.
-        with self.allocating():
-            self._drain_deferred_sema_macros(module)
 
     def settle_body_facts(self) -> None:
         """Body phase 3, once every body of the import component is
@@ -2341,6 +2411,8 @@ class SemanticAnalyzer:
             # initializer does.
             self.ctx.func.constant_reads = (
                 self._genexpr_enclosing[-1].constant_reads)
+            self.ctx.func.default_call_refusal = (
+                self._genexpr_enclosing[-1].default_call_refusal)
         # Async def bodies are analyzed normally. The await-expression
         # analyzer (sema/expressions.py:_analyze_await) handles the supported
         # v1 forms (direct call to async def, Task[T], Future[T], structural
@@ -2510,6 +2582,20 @@ class SemanticAnalyzer:
         other generator; pass 7 skips it, since this is its analysis."""
         if replaces is not None:
             self._discard_genexpr_function(replaces)
+        # Final now: no macro reaches a body sema builds; its FunctionInfo,
+        # registered at the end of its analysis, reads it off the def.
+        # Spelled under the def it is written in, as a nested def is (its
+        # own name holds only that def's last name); a module statement's
+        # under the module.
+        compiler = get_current_compiler()
+        outer = self.ctx.func.current_function
+        owner = (compiler.def_names.get(outer)
+                 if compiler is not None and isinstance(outer, TpyFunction)
+                 and outer is not self.ctx.module_init_function else None)
+        with at_seal(self._seal_name(Seal.EXPANDED) + ", late-born"):
+            self.registrar.decide_generator(
+                func, self.ctx.module_name,
+                func.name if owner is None else f"{owner[1]}.{func.name}")
         live = self.ctx.func
         self._genexpr_enclosing.append(live)
         in_comprehension = self.ctx.in_comprehension
@@ -3443,6 +3529,26 @@ class SemanticAnalyzer:
             if (c := compiler.modules.get(m)) is not None:
                 yield from c.exports.type_aliases.values()
 
+    def _reaches_generic_recursive_alias(self, module: TpyModule) -> bool:
+        """Whether a use site in `module` can name a generic recursive alias
+        this module or a module it imports declares or binds (a re-export
+        reaches past the modules it imports). Decided once per module:
+        every constant's walk, the bodies' and the use-site finalization
+        ask it."""
+        if self._alias_reach is None or self._alias_reach[0] is not module:
+            compiler = get_current_compiler()
+            self._alias_reach = (module, compiler is not None and any(
+                d.is_recursive and d.type_params
+                for d in self._reachable_alias_decls(module, compiler)))
+        return self._alias_reach[1]
+
+    def _body_ref_finalizer(self, module: TpyModule
+                            ) -> 'Callable[[TpyType], TpyType] | None':
+        """What the strict body-ref walk applies to each annotation it
+        meets: alias finalization, where an alias needs it."""
+        return (self._finalize_alias_refs
+                if self._reaches_generic_recursive_alias(module) else None)
+
     def _finalize_generic_recursive_aliases(self, module: TpyModule) -> None:
         """Convert the parser's generic-recursive `AliasRef` placeholders into
         `RecursiveAliasInstanceType` across alias bodies and all annotation
@@ -3460,12 +3566,7 @@ class SemanticAnalyzer:
                and (d := compiler.own_alias_decl(self.ctx.module_name, n)) is not None}
         generic_rec = {n for n in module.recursive_union_names
                        if (d := own.get(n)) is not None and d.type_params}
-        # A use site can name any generic recursive alias this module or a
-        # module it imports declares or binds (a re-export reaches past
-        # the modules it imports).
-        if compiler is None or not any(
-                d.is_recursive and d.type_params
-                for d in self._reachable_alias_decls(module, compiler)):
+        if not self._reaches_generic_recursive_alias(module):
             return
         # Alias bodies: the registered TypeAliasInfo (read by alternatives
         # expansion) and the cross-phase tuple (read by codegen + export).
@@ -3540,27 +3641,32 @@ class SemanticAnalyzer:
                 msig.return_type = self._finalize_alias_refs(msig.return_type)
 
     def _finalize_func_aliases(self, func: TpyFunction) -> None:
+        # A nested def's slot still unresolved is finalized where the strict
+        # walk at close resolves it (`resolve_body_refs`).
+        def fin(t: Any, loc: 'SourceLocation | None' = None) -> Any:
+            return self._finalize_alias_refs(t, loc) if isinstance(t, TpyType) else t
+
         if func.return_type is not None:
-            func.return_type = self._finalize_alias_refs(func.return_type,
-                                                         func.loc)
+            func.return_type = fin(func.return_type, func.loc)
         for i, (name, typ) in enumerate(func.params):
-            new = self._finalize_alias_refs(typ, func.loc)
+            new = fin(typ, func.loc)
             if new is not typ:
                 func.params[i] = (name, new)
         if func.vararg_type is not None:
-            func.vararg_type = self._finalize_alias_refs(func.vararg_type)
+            func.vararg_type = fin(func.vararg_type)
         if func.kwarg_type is not None:
-            func.kwarg_type = self._finalize_alias_refs(func.kwarg_type)
+            func.kwarg_type = fin(func.kwarg_type)
         if func.body:
             self._finalize_stmts_aliases(func.body)
 
     def _finalize_stmts_aliases(self, stmts: 'list') -> None:
         """Convert generic-recursive AliasRef placeholders in local variable
-        annotations. Local annotations are resolved at parse-resolution (via
-        resolve_refs `_walk_body`), so they carry the same placeholders as
-        signatures and must be finalized too."""
+        annotations. Local annotations that resolve at parse-resolution (via
+        resolve_refs `_walk_body`) carry the same placeholders as signatures
+        and must be finalized too; the rest are finalized by the strict walk
+        at close that resolves them (`resolve_body_refs`)."""
         for stmt in stmts:
-            if isinstance(stmt, TpyVarDecl) and stmt.type is not None:
+            if isinstance(stmt, TpyVarDecl) and isinstance(stmt.type, TpyType):
                 stmt.type = self._finalize_alias_refs(stmt.type)
             if isinstance(stmt, TpyNestedDef):
                 self._finalize_func_aliases(stmt.func)
@@ -3584,6 +3690,12 @@ class SemanticAnalyzer:
             self._enter_constant_context()
             try:
                 for stmt in finals:
+                    # Analyzed before the component closes: its type
+                    # references are decided now (no macro edits it later).
+                    if self.ctx.parser_resolver is not None:
+                        resolve_body_refs(module, self.ctx.parser_resolver,
+                                          finalize=self._body_ref_finalizer(module),
+                                          stmts=[stmt])
                     self.stmts.analyze_module_constant(stmt)
             finally:
                 self._exit_constant_context()
@@ -4775,28 +4887,6 @@ class SemanticAnalyzer:
         bodyless stubs and generator expressions (analyzed where
         written)."""
         return not analyzes_body(func)
-
-    def _drain_deferred_sema_macros(self, module: TpyModule) -> None:
-        """Post-pass-7: run callbacks a macro deferred via
-        ctx.defer_until_sema_complete. They run here -- after every body in
-        the module is type-checked -- so they can read inferred expression
-        types (absent at expansion, when the macro itself ran). Skip bodies
-        passes 6/7 never analyzed (bodyless stubs), so a callback
-        never reads empty expr_types.
-        """
-        for record in module.all_records():
-            for method in record.methods:
-                if self._skip_body_analysis(method):
-                    continue
-                run_deferred_sema_macros(method, self.ctx,
-                                         self.ctx.module_name,
-                                         module_data=module.macro_data,
-                                         record=record)
-        for func in list(module.functions):
-            if self._skip_body_analysis(func):
-                continue
-            run_deferred_sema_macros(func, self.ctx, self.ctx.module_name,
-                                     module_data=module.macro_data)
 
     def _expand_builder_traces(
         self, defs: Sequence[tuple[TpyRecord | None, TpyFunction]],

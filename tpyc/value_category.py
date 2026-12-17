@@ -2097,26 +2097,21 @@ def is_iterator_protocol(t: 'TpyType | None') -> bool:
 
 
 def frame_factory_callee(fi: 'FunctionInfo | None') -> bool:
-    """Is this callee a generator factory -- a call that builds a frame
-    holding its reference-typed arguments past the statement?
+    """Is this callee a call whose result may hold its reference-typed
+    arguments past the statement?
 
-    The fact is the CALLEE's, so it must not depend on how the call was
-    resolved. `is_generator` answers for a plain or generic callee; an
-    @overload-ed one carries False on every per-signature fi while the IMPL is
-    the generator, and there the DECLARED `typing.Iterator` return answers --
-    sema forbids that return on a non-generator plain-TPy function, so nothing
-    else can wear it. `@native` / `@cpp_template` callees are excluded: their
-    `Iterator[T]` returns are C++ combinator objects (map / zip / filter /
-    iter), not frames. Same rule and the same exclusions as
-    `_genfac_like_call`, one level down (an fi, not a call), so the two cannot
-    drift."""
-    if fi is None:
+    A TPy callee returning `typing.Iterator` may: a generator's frame holds
+    them, and a non-generator's iterator (`iter(xs)` handed out by a nested
+    def or an `__iter__`) iterates over them. The fact is the CALLEE's, so
+    it must not depend on how the call was resolved: `is_generator` answers
+    through the root, from the expanded body -- a `typing.overload` copy's
+    own body is the implementation's. `@native` / `@cpp_template` callees
+    are excluded: their `Iterator[T]` returns are C++ combinator objects
+    (map / zip / filter / iter). The lowering's `_genfac_like_call`
+    delegates to this, so the two cannot drift."""
+    if fi is None or is_binding(fi):
         return False
-    if getattr(fi, "is_generator", False):
-        return True
-    if is_binding(fi):
-        return False
-    return is_iterator_protocol(getattr(fi, "return_type", None))
+    return fi.is_generator or is_iterator_protocol(fi.return_type)
 
 
 def iterator_source_callee(fi: 'FunctionInfo | None') -> bool:

@@ -14,7 +14,7 @@ from typing import (Any, Callable, Iterable, Iterator, NamedTuple, NoReturn,
                     Sequence, TYPE_CHECKING)
 
 from ..holders import Holder, IterHolder
-from ..identity_map import IdentityMap, IdentitySet
+from ..identity_map import SHARE, SKIP, IdentityMap, IdentitySet, seed_identity
 from ..macro_loader import MacroRegistry
 from .call_sites import ResolverSite
 from ..parse.nodes import (DefaultReferent, SourceLocation, TpyIfExpr, TryTier,
@@ -47,7 +47,7 @@ if TYPE_CHECKING:
     from .protocols import ProtocolChecker
 
 from ..typesys import (
-    DefaultLandings,
+    admits_generator_return, DefaultLandings,
     FieldInfo, ModuleVarInfo,
     unwrap_send_sync, FinalType, TypeAliasInfo, cell_alias_decl,
     CallArgWrites, body_open_type_params, is_value_type_bound, LiteralValue, contains_type_kind_param,
@@ -2577,6 +2577,11 @@ class FunctionTrackingState:
     # where they resolve (`SemanticContext.constant_reads`); a function state
     # made inside it (a generator expression's) inherits it.
     constant_reads: 'ConstantReads | None' = None
+    # The default under analysis (`DefaultJudge.analyze`): its refusal of a
+    # call to an Iterator-declared user function
+    # (`SemanticContext.refuse_constant_call`). Inherited like
+    # `constant_reads`.
+    default_call_refusal: SemanticError | None = None
     # Mutation marks attempted while analyzing a nested-def body (recorded on
     # the NESTED tracking state, which is otherwise discarded on restore).
     # _analyze_nested_def replays the captured, nonlocal and receiver subset
@@ -2898,25 +2903,15 @@ class FunctionTrackingState:
         return bp.borrow_source_roots if bp is not None else frozenset()
 
 
-_ATOMIC_VALUES = (str, bytes, bytearray, int, float, complex, bool,
-                  type(None), type, Enum, StorageKey)
+def _snapshot_verdict(value: object) -> 'str | None':
+    if is_parse_node(value) or isinstance(value, FunctionInfo):
+        return SHARE
+    if isinstance(value, (TpyType, StorageKey)):
+        return SKIP
+    return None
 
 
-def _object_members(obj: object) -> Iterator[object]:
-    """The values an ordinary object holds, `__slots__` classes included."""
-    holder = getattr(obj, '__dict__', None)
-    if holder is not None:
-        yield from holder.values()
-    for cls in type(obj).__mro__:
-        for name in getattr(cls, '__slots__', ()):
-            try:
-                yield getattr(obj, name)
-            except AttributeError:
-                pass
-
-
-def seed_identity_objects(value: object, memo: dict,
-                          seen: 'set[int] | None' = None) -> None:
+def seed_identity_objects(value: object, memo: dict) -> None:
     """Map every object under `value` that must NOT be cloned to ITSELF, so a
     `deepcopy` through `memo` hands the original back.
 
@@ -2926,35 +2921,7 @@ def seed_identity_objects(value: object, memo: dict,
     through a call edge. `TpyType`s are skipped -- shared, possibly cyclic,
     and nothing keys on their identity.
     """
-    if seen is None:
-        seen = set()
-    if isinstance(value, _ATOMIC_VALUES):
-        return
-    key = id(value)
-    if key in seen:
-        return
-    seen.add(key)
-    if is_parse_node(value) or isinstance(value, FunctionInfo):
-        memo[key] = value
-    elif isinstance(value, TpyType):
-        pass
-    elif isinstance(value, (list, tuple, set, frozenset)):
-        for item in value:
-            seed_identity_objects(item, memo, seen)
-    elif isinstance(value, dict):
-        for dict_key, item in value.items():
-            seed_identity_objects(dict_key, memo, seen)
-            seed_identity_objects(item, memo, seen)
-    elif isinstance(value, IdentityMap):
-        # Its KEYS survive its own `__deepcopy__`; its values do not.
-        for item in value.values():
-            seed_identity_objects(item, memo, seen)
-    elif isinstance(value, IdentitySet):
-        # Its members ARE its keys, so they survive its own `__deepcopy__`.
-        pass
-    else:
-        for member in _object_members(value):
-            seed_identity_objects(member, memo, seen)
+    seed_identity(value, memo, _snapshot_verdict)
 
 
 # FunctionTrackingState fields holding the LIVE handles of the enclosing
@@ -6561,6 +6528,24 @@ class SemanticContext:
         # A re-export of one definition is the same binding.
         return (resolve_definer(self.registry, target.module, target.name)
                 == resolve_definer(self.registry, *found.import_source))
+
+    def refuse_constant_call(self, callee: 'FunctionInfo') -> None:
+        """A constant initializer or a default may not call a user function
+        declared to return an Iterator: whether the callee builds a
+        generator frame is a fact of its expanded body, which the
+        `expanded` seal decides only after the constants and defaults are
+        typed. Refused with the initializer's own refusal by the
+        declaration alone, so a local and an imported callee are refused
+        alike."""
+        if not (callee.runs_user_body
+                and admits_generator_return(callee.root.return_type)):
+            return
+        reads = self.func.constant_reads
+        if reads is not None:
+            self._refuse_head(reads, nonconstant_message(
+                reads.label, None, whole=True, imported_from=None))
+        if self.func.default_call_refusal is not None:
+            raise self.func.default_call_refusal
 
     def _refuse_head(self, reads: ConstantReads, message: str) -> NoReturn:
         err = self.error_at(message, reads.where)

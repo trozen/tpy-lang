@@ -1,0 +1,1 @@
+main.py:14: error: Protocol type 'Iterator' cannot be used as a return type. Only @dynamic protocols can be used as return types

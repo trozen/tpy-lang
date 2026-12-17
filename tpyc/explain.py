@@ -18,6 +18,8 @@ from typing import TYPE_CHECKING
 from .compilation_context import activate_compiler
 from .facts import (Fact, FactError, FactNotFinal, Publish, is_published,
                     recording_fallback_reads)
+from .identity_map import IdentityMap
+from .parse.nodes import TpyFunction
 from .sema.send_chain import (why_not_send, why_not_sync, render_chain,
                               send_chain_funcs)
 from .sema.trait_chain import (ChainNode, Part, build_chain,
@@ -76,10 +78,76 @@ def _display_qname(qname: str, entry: str) -> str:
     return qname
 
 
-def fact_subject(obj: object, entry: str) -> str:
+class DefNames:
+    """How a def (`TpyFunction`, a fact subject of its own) is spelled: by
+    its module, lexical owner (class, enclosing def) and name, as sema
+    recorded it where the def's `body_yields` was published
+    (`Compiler.def_names`). Defs sharing that spelling (a redefinition, an
+    expansion's clones, overload copies, synthetic carriers) add
+    `@<line>`, and `#<n>` in publication order when they share the line
+    too. A def sema never decided is `?.<name>`."""
+
+    def __init__(self, compiler: 'Compiler', entry: str) -> None:
+        by_path: dict[str, list[TpyFunction]] = {}
+        for func, (module, name) in compiler.def_names.items():
+            by_path.setdefault(_display_qname(f"{module}.{name}", entry),
+                               []).append(func)
+        # def -> (module, spelling shared by its variants, its own spelling)
+        self.names: IdentityMap[TpyFunction, tuple[str, str, str]] = IdentityMap()
+        for func, (module, name) in compiler.def_names.items():
+            path = _display_qname(f"{module}.{name}", entry)
+            variants = by_path[path]
+            own = path
+            if len(variants) > 1:
+                line = func.loc.line if func.loc is not None else "?"
+                own = f"{path}@{line}"
+                same_line = [v for v in variants
+                             if (v.loc.line if v.loc is not None else "?") == line]
+                if len(same_line) > 1:
+                    own += f"#{next(i for i, v in enumerate(same_line, 1) if v is func)}"
+            self.names[func] = (module, path, own)
+        self.nested_def_of = compiler.nested_def_of
+
+    def module_of(self, func: TpyFunction) -> str | None:
+        entry = self.names.get(func)
+        return entry[0] if entry is not None else None
+
+    def spelling(self, func: TpyFunction) -> str:
+        entry = self.names.get(func)
+        return entry[2] if entry is not None else f"?.{func.name}"
+
+    def matches(self, func: TpyFunction, subject: str) -> bool:
+        """`subject` names `func`: its own spelling, or the spelling all its
+        variants share."""
+        entry = self.names.get(func)
+        return entry is not None and subject in (entry[1], entry[2])
+
+
+def _def_of(obj: object, defs: 'DefNames | None') -> TpyFunction | None:
+    """The def a fact subject is spelled by: a def itself, or the def
+    behind a function whose def sema named -- one spelling for both owners
+    of a def's facts."""
+    if isinstance(obj, TpyFunction):
+        return obj
+    if not isinstance(obj, FunctionInfo) or defs is None:
+        return None
+    nested = defs.nested_def_of.get(obj)
+    if nested is not None:
+        return nested
+    if obj.body is not None and defs.module_of(obj.body) is not None:
+        return obj.body
+    return None
+
+
+def fact_subject(obj: object, entry: str,
+                 defs: 'DefNames | None' = None) -> str:
     """How `--explain-fact` / `--dump-facts` spell a fact's subject: a record
     or a module by its qualified name, a function by its owner's and its own
-    (the entry module by its file, `main.A`)."""
+    (the entry module by its file, `main.A`), a def -- or a function sema
+    named its def -- as `DefNames` does."""
+    func = _def_of(obj, defs)
+    if func is not None:
+        return defs.spelling(func) if defs is not None else f"?.{func.name}"
     if isinstance(obj, RecordInfo):
         return _display_qname(obj.qualified_name(), entry)
     if isinstance(obj, FunctionInfo):
@@ -95,12 +163,11 @@ def fact_subject(obj: object, entry: str) -> str:
     return repr(obj)
 
 
-def _subject_module(obj: object, user: set[str]) -> str | None:
-    """The module a fact's subject belongs to; a nested def (no
-    originating module) by its qualified name's user-module prefix."""
-    if isinstance(obj, FunctionInfo) and obj.originating_module is None:
-        return next((u for u in sorted(user, key=len, reverse=True)
-                     if obj.qualified_name.startswith(u + ".")), None)
+def _subject_module(obj: object, defs: DefNames) -> str | None:
+    """The module a fact's subject belongs to."""
+    func = _def_of(obj, defs)
+    if func is not None:
+        return defs.module_of(func)
     return (getattr(obj, "defining_module", None)
             or getattr(obj, "originating_module", None) or getattr(obj, "name", None))
 
@@ -115,14 +182,14 @@ def _short_fact(name: str) -> str:
     return name.split(".", 1)[1]
 
 
-def _publish_line(p: Publish, entry: str) -> str:
+def _publish_line(p: Publish, entry: str, defs: DefNames) -> str:
     value = p.value
     if isinstance(value, bool):
         value = "true" if value else "false"
     elif isinstance(value, str):
         value = f"'{value}'"
     provider = p.fact.provider.removeprefix("tpyc.")
-    return (f"{p.fact.name} {fact_subject(p.subject, entry)} = {value}   "
+    return (f"{p.fact.name} {fact_subject(p.subject, entry, defs)} = {value}   "
             f"(published at {p.where} by {provider})")
 
 
@@ -294,31 +361,34 @@ def explain_facts(compiler: 'Compiler', explain: str | None,
         for seal in log.seals:
             print(seal)
         return 0
+    defs = DefNames(compiler, entry)
     if dump is not None:
         user = {name for name, m in compiler.modules.items()
                 if compiler.is_user_module(m)} | {"__main__"}
         for p in log.publishes:
-            key = f"{fact_subject(p.subject, entry)}.{_short_fact(p.fact.name)}"
+            key = f"{fact_subject(p.subject, entry, defs)}.{_short_fact(p.fact.name)}"
             if dump == "":
-                if _subject_module(p.subject, user) not in user:
+                if _subject_module(p.subject, defs) not in user:
                     continue
             elif not (fnmatch.fnmatchcase(key, dump)
                       or fnmatch.fnmatchcase(p.fact.name, dump)):
                 continue
-            print(_publish_line(p, entry))
+            print(_publish_line(p, entry, defs))
         return 0
     assert explain is not None
     subject, _, short = explain.rpartition(".")
     found = [p for p in log.publishes
              if _short_fact(p.fact.name) == short
-             and fact_subject(p.subject, entry) == subject]
+             and (defs.matches(_def_of(p.subject, defs), subject)
+                  if _def_of(p.subject, defs) is not None
+                  else fact_subject(p.subject, entry) == subject)]
     if not found:
         print(f"--explain-fact: no fact '{short}' was published for "
               f"'{subject}'", file=sys.stderr)
         return 1
     with activate_compiler(compiler):
         for p in found:
-            print(_publish_line(p, entry))
+            print(_publish_line(p, entry, defs))
             if p.fact.owner is RecordInfo:
                 for line in _record_chain(compiler, p):
                     print(line)

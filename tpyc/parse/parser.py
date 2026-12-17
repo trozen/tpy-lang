@@ -7,7 +7,6 @@ Validates that only allowed constructs are used.
 
 from __future__ import annotations
 import ast
-import copy
 import dataclasses
 import re
 import textwrap
@@ -35,7 +34,7 @@ if TYPE_CHECKING:
 from .nodes import (
     SynthName,
     ParseError, SourceLocation, ParseWarning, RecordLinkage, FunctionLinkage, OverloadForm,
-    binding_linkage, bound_names_in,
+    binding_linkage, bound_names_in, fresh_copy,
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef, TpyInferFromDefaultRef,
     ResolverInputNode, TypeRefNode, quoted_ref,
     TpyExpr, TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral, TpyBytesLiteral,
@@ -364,43 +363,6 @@ _DECORATOR_ARG_SCHEMAS: dict[str, _DecoratorArgSchema] = {
 }
 
 
-def _stmt_child_bodies(stmt: TpyStmt) -> list[list[TpyStmt]]:
-    """Return the child statement bodies of a compound statement (no nested defs)."""
-    if isinstance(stmt, TpyIf):
-        return [stmt.then_body, stmt.else_body]
-    elif isinstance(stmt, TpyWhile):
-        bodies = [stmt.body]
-        if stmt.orelse:
-            bodies.append(stmt.orelse)
-        return bodies
-    elif isinstance(stmt, TpyForEach):
-        bodies = [stmt.body]
-        if stmt.orelse:
-            bodies.append(stmt.orelse)
-        return bodies
-    elif isinstance(stmt, TpyWith):
-        return [stmt.body]
-    elif isinstance(stmt, TpyTry):
-        bodies = [stmt.try_body, stmt.else_body, stmt.finally_body]
-        for h in stmt.handlers:
-            bodies.append(h.body)
-        return bodies
-    elif isinstance(stmt, TpyMatch):
-        return [case.body for case in stmt.cases]
-    return []
-
-
-def _body_contains_yield(stmts: list[TpyStmt]) -> bool:
-    """Check if a function body contains any yield statements (non-recursive into nested defs)."""
-    for stmt in stmts:
-        if isinstance(stmt, TpyYield):
-            return True
-        for child_body in _stmt_child_bodies(stmt):
-            if _body_contains_yield(child_body):
-                return True
-    return False
-
-
 ENUM_COMPANION_PREFIX = "__enum_"
 
 
@@ -531,6 +493,9 @@ def order_fields_by_init(
 
 class Parser:
     """Parser for TurboPython source code."""
+
+    # Whether a tuple-literal unpack gets `TpyTupleUnpack.parse_seq`.
+    _stamps_unpack_order = True
 
     FORBIDDEN_CONSTRUCTS = {
         "with", "async", "await",
@@ -2558,10 +2523,13 @@ class Parser:
             raise ParseError(
                 f"'{name}' on enum '{enum_name}': 'self' is the enum member "
                 f"and cannot be annotated", fn)
-        if parsed.is_generator or parsed.is_async:
+        # No macro reaches an enum method (refused above), so the written
+        # body is the expanded one.
+        yields = parsed.written_body_yields
+        if yields or parsed.is_async:
             raise ParseError(
                 f"'{name}' on enum '{enum_name}': "
-                f"{'generator' if parsed.is_generator else 'async'} methods "
+                f"{'generator' if yields else 'async'} methods "
                 f"on enums are not supported yet -- use a module-level "
                 f"function taking the enum", fn)
         for dflt in parsed.defaults:
@@ -3028,15 +2996,6 @@ class Parser:
         finally:
             self._type_param_scope = class_scope
 
-        # Detect generator methods (yield in body)
-        is_generator = _body_contains_yield(body)
-        if is_generator:
-            if node.name in ("__init__", "__del__"):
-                raise ParseError(f"'{node.name}' cannot be a generator method", node)
-            if is_staticmethod or is_classmethod:
-                label = "@classmethod" if is_classmethod else "@staticmethod"
-                raise ParseError(f"{label} method '{node.name}' cannot be a generator", node)
-
         # Registration applies the same rule to every method; it is applied
         # here too so class macros, which read the node before registration,
         # see it.
@@ -3046,11 +3005,8 @@ class Parser:
 
         is_async = isinstance(node, ast.AsyncFunctionDef)
         if is_async:
-            # Mirror the free async def exclusion rules from _parse_def
-            if is_generator:
-                raise ParseError(
-                    f"async generators (async def + yield) are not yet supported "
-                    f"on async method '{node.name}' of '{class_name}'", node)
+            # Mirror the free async def exclusion rules from _parse_def; an
+            # async generator is refused at the `expanded` seal.
             if error_return is not None:
                 raise ParseError(async_error_return_refusal(
                     node.name, class_name, error_return,
@@ -3116,7 +3072,6 @@ class Parser:
             kwarg_name=kwarg_name,
             kwarg_type=kwarg_type,
             error_return=error_return,
-            is_generator=is_generator,
             self_annotation=self_annotation,
             send_override=send_override,
             sync_override=sync_override,
@@ -3425,19 +3380,14 @@ class Parser:
         # Restore the scope
         self._type_param_scope = old_scope
 
-        is_generator = _body_contains_yield(body)
-
         is_async = isinstance(node, ast.AsyncFunctionDef)
         if is_async:
             # v1 exclusion rules: each is "not yet supported", not "forbidden
             # forever". The async-generator case (yield in async def) and
             # @error_return / @noalloc combinations are deferred to v3+ per
             # docs/ASYNC_DESIGN.md ("Mutually exclusive with @error_return /
-            # @noalloc / yield in v1").
-            if is_generator:
-                raise ParseError(
-                    f"async generators (async def + yield) are not yet supported "
-                    f"on async function '{node.name}'", node)
+            # @noalloc / yield in v1"); an async generator is refused at
+            # the `expanded` seal, where a macro has had its say.
             if error_return is not None:
                 raise ParseError(
                     f"async def + @error_return is not yet supported on '{node.name}'",
@@ -3488,7 +3438,6 @@ class Parser:
             error_return=error_return,
             builtin_decorator_key=builtin_decorator_key,
             builtin_function_key=builtin_function_key,
-            is_generator=is_generator,
             is_async=is_async,
             send_override=send_override,
             sync_override=sync_override,
@@ -3964,89 +3913,6 @@ class Parser:
         except ParseError as e:
             return (), e.message
 
-    def _maybe_desugar_tuple_literal_unpack(
-            self, targets: list[str | None], value: ast.expr,
-            loc: 'SourceLocation | None') -> 'list[TpyStmt] | None':
-        """Desugar a flat tuple-literal unpack `a, b = (e0, e1)` into per-element
-        single-assigns, or return None to keep the TpyTupleUnpack path.
-
-        A reference element of a value-tuple unpack is COPIED, not aliased --
-        a silent divergence from CPython (which aliases). Single-assigns reuse
-        the borrow/const/move machinery that aliases reference elements
-        correctly.
-
-        Two lowerings. When the RHS is all simple, non-self-referential
-        elements (bare names / literals), bind directly (`a = e0; b = e1`):
-        such elements cannot raise/suspend and no target is read by the RHS,
-        so left-to-right bind matches Python -- and a single-assign of a
-        reference name still aliases. Otherwise (a target is read by the RHS
-        as in a swap `a, b = (b, a)`, or an element can raise/await/yield
-        mid-unpack -- a subscript raises a catchable IndexError, a call can
-        raise) evaluate every element into a hidden temp FIRST, then bind the
-        targets, preserving "evaluate the whole RHS before binding any target"
-        (a later raise leaves earlier visible targets unbound) and making
-        swaps correct without a special case. `_` targets are evaluated for
-        side effects and dropped.
-
-        Applies at both function-body and module top level: a module-level
-        single-assign already aliases reference names and subscripts, so the
-        same per-element lowering fixes the global-unpack reference-copy at
-        top level too. Class-body tuple targets never reach here (rejected as
-        "Invalid field declaration" before _parse_stmt). An arity-mismatched
-        RHS keeps TpyTupleUnpack so sema emits the arity error; nested-target
-        and starred forms are already rejected earlier (parse errors), so they
-        never reach the desugar. The sema copy warning still guards the
-        macro-built TpyTupleUnpack path (macro_api.tuple_unpack bypasses this).
-        """
-        if not isinstance(value, ast.Tuple):
-            return None
-        elts = value.elts
-        if len(elts) != len(targets):
-            return None
-        if any(isinstance(e, ast.Starred) for e in elts):
-            return None
-
-        # Direct bind is sound only when no element can raise/suspend after an
-        # earlier target binds (bare name / literal) and no target is read by
-        # the RHS (a swap/self-reference needs the all-then-bind temp form).
-        target_names = {t for t in targets if t is not None}
-        simple = all(isinstance(e, (ast.Name, ast.Constant)) for e in elts)
-        reads_target = any(
-            isinstance(node, ast.Name) and node.id in target_names
-            for e in elts for node in ast.walk(e))
-        result: list[TpyStmt] = []
-        if simple and not reads_target:
-            for target, elt in zip(targets, elts):
-                elt_expr = self._parse_expr(elt)
-                if target is None:
-                    result.append(TpyExprStmt(elt_expr, loc=loc))
-                else:
-                    result.append(TpyVarDecl(target, None, elt_expr, loc=loc))
-        else:
-            n = self._tuple_unpack_counter
-            self._tuple_unpack_counter += 1
-            evals: list[TpyStmt] = []
-            binds: list[TpyStmt] = []
-            for i, (target, elt) in enumerate(zip(targets, elts)):
-                elt_expr = self._parse_expr(elt)
-                if target is None:
-                    evals.append(TpyExprStmt(elt_expr, loc=loc))
-                    continue
-                temp = SynthName(f"__unpack_{n}_{i}")
-                # The temp is live only between eval and bind; keep it a local
-                # of the enclosing body (incl. module __tpy_init), never a global.
-                evals.append(TpyVarDecl(temp, None, elt_expr, loc=loc,
-                                        module_init_local=True))
-                binds.append(TpyVarDecl(target, None, TpyName(temp, loc=loc),
-                                        loc=loc, unpack_target=True))
-            for bind in binds:
-                assert isinstance(bind, TpyVarDecl)
-                stamp_stands_for(evals, bind.name, bind.init)
-            result = evals + binds
-        # Every statement keeps the unpack's loc so sema records each target's
-        # declared type and diagnostics point at the source line.
-        return result
-
     def _parse_body(self, nodes: list[ast.stmt]) -> list[TpyStmt]:
         """Parse a list of statements, flattening any multi-statement expansions."""
         result: list[TpyStmt] = []
@@ -4088,11 +3954,16 @@ class Parser:
                         raise ParseError(
                             "Tuple unpacking targets must be simple variable names", node)
                     targets.append(None if elt.id == "_" else elt.id)
-                desugared = self._maybe_desugar_tuple_literal_unpack(targets, node.value, loc)
-                if desugared is not None:
-                    return desugared
                 value = self._parse_expr(node.value)
-                return TpyTupleUnpack(targets=targets, value=value, loc=loc)
+                # A tuple-literal RHS is lowered after macro expansion
+                # (`sema/desugar_tuple_unpack.py`); the stamp orders its temps.
+                seq = None
+                if (isinstance(value, TpyTupleLiteral)
+                        and self._stamps_unpack_order):
+                    seq = self._tuple_unpack_counter
+                    self._tuple_unpack_counter += 1
+                return TpyTupleUnpack(targets=targets, value=value, loc=loc,
+                                      parse_seq=seq)
             target = self._parse_expr(node.targets[0])
             value = self._parse_expr(node.value)
             # Check if this is a variable declaration (unannotated)
@@ -4282,12 +4153,12 @@ class Parser:
             types = self._except_clause_types(h)
             for i, exception_type in enumerate(types):
                 # C++ has no multi-type catch, so `except (A, B):` becomes one
-                # ordinary single-type handler per element. The body is deep-copied
-                # per clone because sema records per-node facts (the binding's type
+                # ordinary single-type handler per element. The body is copied
+                # (`fresh_copy`) per clone because sema records per-node facts (the binding's type
                 # differs per arm), so the arms must not share nodes.
                 handlers.append(TpyExceptHandler(
                     exception_type=exception_type, binding=h.name,
-                    body=body if i == 0 else copy.deepcopy(body), loc=h_loc,
+                    body=body if i == 0 else fresh_copy(body), loc=h_loc,
                     from_tuple_clause=isinstance(h.type, ast.Tuple),
                     exception_path=tuple(exception_type.split("."))))
         try_body = self._parse_body(node.body)
@@ -4330,14 +4201,6 @@ class Parser:
             raise ParseError(
                 f"Type parameters are not supported on nested functions", node)
         func = self._parse_function(node)
-        # A closure that is itself a generator has no frame/registration
-        # support (the reverse -- a generator containing a nested def --
-        # works).
-        if func.is_generator:
-            raise ParseError(
-                f"nested generator functions are not supported (function "
-                f"'{node.name}' contains 'yield'); define the generator at "
-                f"module or class level", node)
         # The signature resolves with the enclosing body in `resolve_refs`,
         # after the import table is canonicalized.
         func.is_nested_def = True
@@ -5090,10 +4953,14 @@ def check_fragment_walrus(source: str, in_class: str | None = None) -> ast.Modul
 class FragmentParser(Parser):
     """Parser for macro-generated source fragments (quote / add_method_from_source).
 
-    Differs from Parser in two ways:
+    Differs from Parser in three ways:
     - Resolves tpy/typing exports without explicit imports
     - Returns NominalType for unresolved type names instead of raising
+    - Leaves its tuple-literal unpacks unordered: a fragment's are numbered
+      after the module's written ones, wherever it is installed
     """
+
+    _stamps_unpack_order = False
 
     def _resolve_type_name(self, local_name: str) -> tuple[str, str] | None:
         result = super()._resolve_type_name(local_name)

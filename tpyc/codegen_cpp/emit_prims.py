@@ -797,9 +797,7 @@ def reject_undeducible_local_type(name: str,
     """A binding whose initializer sema recorded no type for.
 
     There is no semantic type left to spell the C++ slot with, so the emit
-    cannot proceed. Reached when a node arrives at codegen un-analyzed -- a
-    body spliced in after the inference pass, or a post-sema rewrite that
-    replaced an expression without typing the replacement."""
+    cannot proceed. Reached when a node arrives at codegen un-analyzed."""
     raise CodeGenError(f"Could not infer type for variable '{name}'", loc=loc)
 
 

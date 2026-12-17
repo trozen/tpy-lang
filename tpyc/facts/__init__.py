@@ -549,6 +549,13 @@ def is_published(obj: Any, fact: Fact[Any]) -> bool:
     return fact.attr in obj.__dict__
 
 
+def forget_facts(obj: Any) -> None:
+    """`obj` is a fresh copy of a subject: none of its original's published
+    facts hold for it, so each is left to its provider to decide anew."""
+    for f in facts_of(type(obj)).values():
+        obj.__dict__.pop(f.attr, None)
+
+
 def _check_provider(fact: Fact[Any]) -> None:
     """The publish comes from the registered provider function: the first
     caller outside this module is in the provider's module, and the provider

@@ -1,0 +1,11 @@
+main::__tpy_init: uncovered (module initialization)
+main::mk@42:0: covered (storage: no_proof_required), summary: known
+main::main@46:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::<genexpr>@57:29: uncovered (unsupported parameter type)
+main::Pure.__iter__@14:4: uncovered (unsupported return type)
+main::PureGen.__iter__@26:4: incomplete (suspension: loan of caller storage held across a suspension)
+main::Auto.__iter__@38:4: uncovered (unsupported return type)
+main::Auto.__iter__@38:4#2: uncovered (unsupported return type)
+main::Pure.__init__@10:4: covered (storage: no_proof_required), summary: known
+main::PureGen.__init__@21:4: covered (storage: no_proof_required), summary: known
+main::Auto.__init__@34:4: covered (storage: no_proof_required), summary: known

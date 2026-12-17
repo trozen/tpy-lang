@@ -83,14 +83,26 @@ def check_regular_class_method(record: 'TpyRecord',
         )
 
 
+def admit_macro_methods(record: 'TpyRecord',
+                        methods: 'Iterable[TpyFunction]') -> None:
+    """Admit the defs a macro added to `record` (`methods`, already in
+    `record.methods`). Each is the installation's own copy (`fresh_def`,
+    taken where the macro handed it over: `ClassInfo.add_method`,
+    `emit_record`). Each is a method, whatever the macro built it as (a
+    quoted nested def, `ast.function` without `is_method`), and on a
+    regular class one that follows the rule a written method does."""
+    for method in methods:
+        method.is_method = True
+        method.is_nested_def = False
+        if record.linkage == RecordLinkage.DEFAULT:
+            check_regular_class_method(record, method)
+
+
 def _admit_added_methods(record: 'TpyRecord', cls_info: ClassInfo) -> None:
-    """Write a class macro's output back; a method it adds to a regular
-    class follows the rule a written one does."""
+    """Write a class macro's output back and admit the methods it added."""
     cls_info.apply_to_record()
     install_handles(cls_info._ctx.name_allocator, record, record.loc)
-    if record.linkage == RecordLinkage.DEFAULT:
-        for method in cls_info.added_methods:
-            check_regular_class_method(record, method)
+    admit_macro_methods(record, cls_info._added_methods)
 
 
 def _inherited_member_names(record: 'TpyRecord',
@@ -293,4 +305,5 @@ def promote_macro_types(ctx: 'SemanticContext', records: 'Iterable[TpyRecord]',
                     p.type = promote_bare_nominals(p.type, registry)
                 if finfo.return_type is not None:
                     finfo.return_type = promote_bare_nominals(finfo.return_type, registry)
-        _walk_body(func.body, None, resolver, promote_registry=registry)
+        _walk_body(func.body, visible_type_params(func), resolver,
+                   promote_registry=registry)

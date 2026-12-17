@@ -1,0 +1,1 @@
+main.py:1: error: Protocol type 'Iterator' cannot be used as a return type in 'Task.__call__'. Only @dynamic protocols can be used as return types

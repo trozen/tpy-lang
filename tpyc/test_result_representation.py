@@ -5,6 +5,7 @@ from typing import Callable, cast
 
 import pytest
 
+from .facts.testing import publish_for_test
 from .parse import TpyCall, TpyExpr, TpyFunction
 from .parse.nodes import walk_body_stmts, walk_expr_tree
 from .thir.testutil import _compile, _entry, _strict_reject
@@ -236,8 +237,13 @@ def _own_element_instance() -> FunctionInfo:
                  True, id="readonly-dynamic"),
     pytest.param(FunctionInfo(name="coro", params=[], return_type=DYNAMIC,
                               is_async=True), False, id="async-frame"),
-    pytest.param(FunctionInfo(name="gen", params=[], return_type=DYNAMIC,
-                              is_generator=True),
+    # A generator declares `Iterator[T]` (the seal refuses any other
+    # return).
+    pytest.param(FunctionInfo(name="gen", params=[], return_type=ITERATOR,
+                              body=publish_for_test(
+                                  TpyFunction(name="gen", params=[],
+                                              return_type=ITERATOR, body=[]),
+                                  body_yields=True)),
                  False, id="generator-frame"),
     pytest.param(FunctionInfo(name="make", params=[],
                               return_type=OwnType(DYNAMIC)),

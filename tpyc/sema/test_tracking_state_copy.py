@@ -237,6 +237,7 @@ _LEAF_VALUE_NAMES = {
     'InPlaceWrites',    # name -> name sets only
     'NonOwningBind',    # a line and element indices
     'Diagnostic',       # a message, a level and a SourceLocation
+    'SemanticError',    # a message and a SourceLocation
 }
 _CONTAINER_NAMES = {'list', 'dict', 'set', 'frozenset', 'tuple'}
 

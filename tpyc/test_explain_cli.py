@@ -297,9 +297,206 @@ def test_dump_facts_names_nested_defs(tmp_path: Path, monkeypatch, capsys):
     rc, out, _ = _cli(monkeypatch, capsys, main_tpyc, ["tpyc", "--dump-facts", str(prog)])
     assert rc == 0
     nested = [line.split(" = ")[0] for line in out.splitlines() if ".plus " in line]
-    assert nested == ["function.may_interrupt prog.C.m.plus",
+    assert nested == ["tpyfunction.body_yields prog.C.m.plus",
+                      "tpyfunction.body_yields prog.outer.plus",
+                      "tpyfunction.body_yields prog.other.plus",
+                      "function.may_interrupt prog.C.m.plus",
                       "function.may_interrupt prog.outer.plus",
                       "function.may_interrupt prog.other.plus"], out
+
+
+_DEF_FACTS = """\
+from typing import Iterator
+from tpy import int32, auto_readonly
+
+
+class Box:
+    items: list[int32]
+
+    def __init__(self, n: int32) -> None:
+        self.items = [n]
+
+    def __iter__(self) -> Iterator[int32]:
+        return iter(self.items)
+
+    @auto_readonly
+    def get(self) -> list[int32]:
+        return self.items
+
+    def gen(self) -> Iterator[int32]:
+        def inner() -> int32:
+            return 1
+        yield inner()
+
+
+def f() -> int32:
+    return 1
+
+
+def f() -> int32:
+    return 2
+
+
+print(f())
+"""
+
+
+def test_explain_fact_names_a_def(tmp_path: Path, monkeypatch, capsys):
+    """A def's own fact (`body_yields`) names it by module, lexical owner
+    and name; defs sharing that name (a redefinition, an expansion's
+    clones) add their line, and an index when they share it too, and the
+    shared name explains them all."""
+    (tmp_path / "main.py").write_text(_DEF_FACTS)
+    monkeypatch.chdir(tmp_path)
+    rc, out, err = _cli(monkeypatch, capsys, main_tpyc,
+                        ["tpyc", "--dump-facts", "main.py"])
+    assert rc == 0, err
+    subjects = [line.split(" = ")[0].split(" ", 1)[1]
+                for line in out.splitlines() if "body_yields" in line]
+    assert subjects == ["main.Box.__init__", "main.Box.__iter__",
+                        "main.Box.get@15#1", "main.Box.get@15#2",
+                        "main.Box.gen", "main.Box.gen.inner",
+                        "main.f@24", "main.f@28", "main.__tpy_init"], out
+    for subject, values in (("main.Box.__iter__", ["false"]),
+                            ("main.Box.gen", ["true"]),
+                            ("main.Box.gen.inner", ["false"]),
+                            ("main.f", ["false", "false"]),
+                            ("main.f@28", ["false"])):
+        rc, out, err = _cli(monkeypatch, capsys, main_tpyc,
+                            ["tpyc", "--explain-fact",
+                             f"{subject}.body_yields", "main.py"])
+        assert rc == 0, (subject, err)
+        assert [line.split(" = ")[1].split()[0]
+                for line in out.splitlines()] == values, (subject, out)
+
+
+_SEAL_NAMES = """\
+from enum import Enum
+from tpy import int32
+
+
+class E(Enum):
+    A = 1
+
+    def code(self) -> int32:
+        return 3
+
+
+def outer() -> int32:
+    if False:
+        def inner() -> int32:
+            return 7
+        return inner()
+    return 3
+
+
+print(E.A.code(), outer())
+"""
+
+
+def test_explain_fact_names_defs_as_the_seal_met_them(
+        tmp_path: Path, monkeypatch, capsys):
+    """A def is named as the `expanded` seal's walk met it: a def nested
+    under a branch pruned later, the synthetic module-statement carrier
+    (queryable by that name) and an enum's method by the enum's name."""
+    (tmp_path / "main.py").write_text(_SEAL_NAMES)
+    monkeypatch.chdir(tmp_path)
+    rc, out, err = _cli(monkeypatch, capsys, main_tpyc,
+                        ["tpyc", "--dump-facts", "main.py"])
+    assert rc == 0, err
+    subjects = [line.split(" = ")[0].split(" ", 1)[1]
+                for line in out.splitlines() if "body_yields" in line]
+    assert subjects == ["main.E.code", "main.outer", "main.outer.inner",
+                        "main.__tpy_init"], out
+    for subject in ("main.E.code", "main.outer.inner", "main.__tpy_init"):
+        rc, out, err = _cli(monkeypatch, capsys, main_tpyc,
+                            ["tpyc", "--explain-fact",
+                             f"{subject}.body_yields", "main.py"])
+        assert rc == 0, (subject, err)
+        assert out.split(" = ")[0].endswith(f" {subject}"), (subject, out)
+
+
+_CARRIERS = """\
+from typing import Final
+from dataclasses import dataclass
+from tpy import int32
+
+PAIR: Final[tuple[int32, int32]] = (1, 2)
+
+
+@dataclass
+class C:
+    x: int32 = 4
+
+    def m(self) -> int32:
+        return sum(v for v in [self.x])
+
+
+def outer() -> int32:
+    def inner() -> int32:
+        return sum(w for w in [1, 2])
+    return inner() + sum(u for u in [3])
+
+
+print(PAIR[0], C().m(), outer(), sum(t for t in [6]))
+"""
+
+
+def test_explain_fact_names_carriers_and_generator_expressions(
+        tmp_path: Path, monkeypatch, capsys):
+    """A field default's carrier is named by its class and field; a
+    generator expression's function under the def it is written in, and
+    its function facts by that same name -- each queryable by it."""
+    (tmp_path / "main.py").write_text(_CARRIERS)
+    monkeypatch.chdir(tmp_path)
+    rc, out, err = _cli(monkeypatch, capsys, main_tpyc,
+                        ["tpyc", "--dump-facts", "main.py"])
+    assert rc == 0, err
+    subjects = [line.split(" = ")[0].split(" ", 1)[1]
+                for line in out.splitlines() if "body_yields" in line]
+    assert subjects == ["main.C.x", "main.C.__init__", "main.C.m",
+                        "main.C.__eq__", "main.C.__repr__", "main.outer",
+                        "main.outer.inner", "main.__tpy_init",
+                        "main.__genexpr_module_1",
+                        "main.C.m.__genexpr_m_2",
+                        "main.outer.inner.__genexpr_inner_3",
+                        "main.outer.__genexpr_outer_4"], out
+    genexprs = ("main.__genexpr_module_1", "main.C.m.__genexpr_m_2",
+                "main.outer.inner.__genexpr_inner_3",
+                "main.outer.__genexpr_outer_4")
+    for subject in genexprs:
+        spelled = {line.split(" = ")[0].split(" ", 1)[0]
+                   for line in out.splitlines()
+                   if line.split(" = ")[0].endswith(f" {subject}")}
+        assert spelled == {"tpyfunction.body_yields", "function.may_interrupt",
+                           "function.frame_close_runs_user_code"}, (subject, out)
+    assert "__genexpr" not in "".join(
+        line for line in out.splitlines()
+        if not any(line.split(" = ")[0].endswith(f" {g}") for g in genexprs)), out
+    for subject, value in (("main.C.x", "false"),
+                           ("main.__genexpr_module_1", "true"),
+                           ("main.C.m.__genexpr_m_2", "true"),
+                           ("main.outer.inner.__genexpr_inner_3", "true"),
+                           ("main.outer.__genexpr_outer_4", "true")):
+        rc, out, err = _cli(monkeypatch, capsys, main_tpyc,
+                            ["tpyc", "--explain-fact",
+                             f"{subject}.body_yields", "main.py"])
+        assert rc == 0, (subject, err)
+        assert out.split(" = ")[0].endswith(f" {subject}"), (subject, out)
+        assert out.split(" = ")[1].split()[0] == value, (subject, out)
+
+
+def test_lowering_carriers_are_named_by_what_they_carry(tmp_path: Path):
+    """The carriers lowering builds are named as sema's are: a `Final`'s
+    by the module (`__tpy_const`), a field default's by class and field."""
+    (tmp_path / "main.py").write_text(_CARRIERS)
+    compiler = Compiler(tmp_path / "main.py", lib_dirs=_STDLIB_DIRS)
+    modules = compiler.compile()
+    seen = len(compiler.def_names)
+    compiler.emit_program([m for m in modules if compiler.is_user_module(m)])
+    lowered = [name for module, name in list(compiler.def_names.values())[seen:]
+               if module == "__main__"]
+    assert sorted(set(lowered)) == ["C.x", "__tpy_const"], lowered
 
 
 def test_dump_facts_leaves_program_arguments(tmp_path: Path, monkeypatch, capsys):
@@ -829,6 +1026,64 @@ def test_nested_def_may_interrupt_reads_its_own_scope(
         "function.may_interrupt main.b.f = false   (published at bodies[main] by sema.may_interrupt)",
     ], out
 
+
+_SAME_NAMED_NESTED = """\
+from tpy import int32, auto_readonly
+
+
+class Box:
+    items: list[int32]
+
+    def __init__(self, n: int32) -> None:
+        self.items = [n]
+
+    @auto_readonly
+    def get(self) -> list[int32]:
+        def inner() -> int32:
+            return 1
+        inner()
+        return self.items
+
+
+def multi(flag: bool) -> int32:
+    if flag:
+        def h() -> int32:
+            return 1
+        return h()
+    else:
+        def h() -> int32:
+            return 2
+        return h()
+
+
+print(multi(True), Box(1).get()[0])
+"""
+
+
+def test_nested_def_function_facts_spelled_as_its_def(
+        tmp_path: Path, monkeypatch, capsys):
+    """A nested def's function facts are spelled as its def's own facts:
+    two same-named nested defs by their lines, and the nested defs of an
+    `@auto_readonly` pair (one line) by their index too."""
+    (tmp_path / "main.py").write_text(_SAME_NAMED_NESTED)
+    monkeypatch.chdir(tmp_path)
+    rc, out, err = _cli(monkeypatch, capsys, main_tpyc,
+                        ["tpyc", "--dump-facts", "main.py"])
+    assert rc == 0, err
+    spelled = {fact: [line.split(" = ")[0].split(" ", 1)[1]
+                      for line in out.splitlines()
+                      if line.startswith(fact) and (".h" in line or "inner" in line)]
+               for fact in ("tpyfunction.body_yields", "function.may_interrupt")}
+    want = ["main.Box.get.inner@12#1", "main.Box.get.inner@12#2",
+            "main.multi.h@20", "main.multi.h@24"]
+    assert spelled["tpyfunction.body_yields"] == want, out
+    assert spelled["function.may_interrupt"] == want, out
+    rc, out, err = _cli(monkeypatch, capsys, main_tpyc,
+                        ["tpyc", "--explain-fact",
+                         "main.multi.h@20.may_interrupt", "main.py"])
+    assert rc == 0, err
+    assert out.splitlines()[0].startswith(
+        "function.may_interrupt main.multi.h@20 = false"), out
 
 def test_seal_listed_after_inheritance_error(tmp_path: Path, monkeypatch, capsys):
     """The `types` seal is the solve itself: an error of the inheritance

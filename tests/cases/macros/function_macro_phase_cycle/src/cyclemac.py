@@ -25,3 +25,18 @@ class MakeExported:
         name = ctx.emit_function("exported_fn", [], types.int32,
                                  [ast.return_(ast.int_lit(7))])
         ctx.replace_call(name, MacroArgs())
+
+
+@function_macro
+def yield_pair(ctx):
+    ctx.body[:] = ast.quote("yield 1\nyield 2")
+
+
+@function_macro
+def peek_iter_returns(ctx):
+    # Reads the cycle peer's `__iter__` returns while expanding: a
+    # generator's and a plain one's answer alike, at any phase.
+    for rec in ("GenSeq", "PlainSeq"):
+        ti = ctx.lookup_imported_name(rec)
+        rt = ctx.get_method_return_type(ti, "__iter__")
+        ctx.warning(f"peer {rec}.__iter__ returns {rt.name}")

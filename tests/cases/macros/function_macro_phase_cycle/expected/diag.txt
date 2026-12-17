@@ -1,0 +1,2 @@
+a.py:82: warning: peer GenSeq.__iter__ returns Iterator[int32]
+a.py:82: warning: peer PlainSeq.__iter__ returns Iterator[int32]

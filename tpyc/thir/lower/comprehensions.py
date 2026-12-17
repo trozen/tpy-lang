@@ -388,9 +388,9 @@ def _source_route(gen, declared: dict[str, TpyType],
                 # itertools.count(), 4)]`): the owning `auto __obj_N`
                 # capture of the frame rvalue, begin/end iteration --
                 # the comp loop is unconditionally begin/end,
-                # callee-kind-blind, so the overload-seam-aware verdict
-                # serves (a stub fi carries is_generator=False).
-                if not _genfac_like_call(it, analyzer):
+                # callee-kind-blind, so the shared generator verdict
+                # (`_genfac_like_call`) serves.
+                if not _genfac_like_call(it):
                     return None
                 it_type = unwrap_readonly(unwrap_ref_type(
                     unwrap_send_sync(ret)))
@@ -472,7 +472,7 @@ def _source_route(gen, declared: dict[str, TpyType],
             # keeps the free spelling in lockstep with the qualified twin.
             # An UNPACK head over this source rides the shared element
             # rungs below (`auto& __tup_N = *__beg;` + per-element binds).
-            if not _genfac_like_call(it, analyzer):
+            if not _genfac_like_call(it):
                 return None
             it_type = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ret)))
             if (it_type is None

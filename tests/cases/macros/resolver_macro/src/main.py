@@ -7,6 +7,7 @@ import part_positions
 import part_statements
 import part_review
 import part_pending
+import part_typed
 
 
 class Counter:
@@ -105,6 +106,7 @@ def main() -> None:
     part_statements.main()
     part_review.main()
     part_pending.main()
+    part_typed.main()
 
 
 main()

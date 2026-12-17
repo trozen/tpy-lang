@@ -25,19 +25,19 @@ from ..codegen_cpp.context import CondRegion
 from ..namespace import BindingKind
 from ..parse.nodes import (
     TpyAssign, TpyBytesLiteral, TpyCall, TpyExpr, TpyFieldAccess,
-    TpyFunction, TpyMethodCall, TpyName, TpyStrLiteral, TpyTupleLiteral, TpyVarDecl,
+    TpyMethodCall, TpyName, TpyStrLiteral, TpyTupleLiteral, TpyVarDecl,
     walk_expr_tree,
 )
 from ..placement import EMPTY_PLACEMENT
 from ..sema.call_lends import Retention
 from ..sema.landings import default_boundary, peek_member
-from ..sema.registration import receiver_self_type
+from ..sema.registration import TypeRegistrar, receiver_self_type
 from ..type_def_registry import (enum_info_of, is_bytes_view_type,
                                  is_str_view_type)
 from ..typesys import (DefaultLanding, OptionalType, OwnType, SlotKind,
                        is_any_bytes_type, is_any_str_type, per_call_judged,
                        qualify_shadowed_nominals,
-                       TpyType, TupleType, VoidType, unwrap_own,
+                       TpyType, TupleType, unwrap_own,
                        unwrap_qualifiers, unwrap_readonly,
                        wrapper_default_temporary)
 from ..value_category import peel_coerce
@@ -191,8 +191,8 @@ def lower_constant_node(expr, target_type: 'TpyType | None', analyzer, *,
     constant a class constant reads (its module and name) by its qualified
     name.
     """
-    carrier = TpyFunction(name="__tpy_const", params=[],
-                          return_type=VoidType(), body=[])
+    carrier = TypeRegistrar.synthetic_def(
+        "__tpy_const", [], module=analyzer.ctx.module_name)
     lc = _LowerCtx(carrier, analyzer, render_type,
                    render_resolve=render_resolve,
                    placement=EMPTY_PLACEMENT)
@@ -360,17 +360,16 @@ def _lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
     if landing.kind is SlotKind.FIELD and isinstance(node, TpyAssign):
         info = analyzer.registry.get_record(landing.record)
         declared["self"] = receiver_self_type(info, analyzer.registry)
-        carrier = TpyFunction(name="__init__", params=[],
-                              return_type=VoidType(),
-                              body=[node], is_method=True)
+        carrier = TypeRegistrar.synthetic_def(
+            "__init__", [node], module=analyzer.ctx.module_name,
+            is_method=True, spelled=f"{landing.record}.{node.target.field}")
         lc = _LowerCtx(carrier, analyzer, render_type, self_receiver="self",
                        record_name=landing.record,
                        placement=EMPTY_PLACEMENT)
     else:
-        carrier = TpyFunction(name="__tpy_const", params=[],
-                              return_type=VoidType(),
-                              body=[node] if isinstance(node, TpyVarDecl)
-                              else [])
+        carrier = TypeRegistrar.synthetic_def(
+            "__tpy_const", [node] if isinstance(node, TpyVarDecl) else [],
+            module=analyzer.ctx.module_name)
         lc = _LowerCtx(carrier, analyzer, render_type,
                        placement=EMPTY_PLACEMENT)
     lc.prescan.global_readonly = frozenset(const_scope)

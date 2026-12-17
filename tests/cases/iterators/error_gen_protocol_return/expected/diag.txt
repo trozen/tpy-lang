@@ -1,0 +1,1 @@
+main.py:8: error: Generator method must have return type 'Iterator[T]', got 'Iterable[int32]'

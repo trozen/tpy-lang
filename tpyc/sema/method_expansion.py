@@ -31,12 +31,11 @@ Parser state consumed here:
 
 from __future__ import annotations
 
-import copy
 import dataclasses
 from typing import Iterator
 
 from ..parse import TpyExpr, TpyFunction, TpyRecord
-from ..parse.nodes import OverloadForm
+from ..parse.nodes import OverloadForm, copy_referring, fresh_def
 from ..typesys import (
     LiteralType,
     UnionType,
@@ -62,6 +61,7 @@ from ..diagnostics import SemanticError
 from ..modules.defs import COMPARISON_DUNDERS
 from .literal_utils import literal_member
 from ..identity_map import IdentityMap
+from ..value_category import is_iterator_protocol
 
 
 _SELF_BARRED_METHODS = ("__init__", "__del__")
@@ -418,9 +418,13 @@ def _mark_whole_result_follows_receiver(method: TpyFunction) -> None:
     declares it readonly."""
     if not (method.is_property_getter or method.has_auto_readonly_decorator):
         return
-    if not method.auto_readonly or method.is_generator or method.is_async:
+    if not method.auto_readonly or method.is_async:
         return
     rtype = method.return_type
+    # An iterator is a value the receiver lends nothing to readonly
+    # through, a generator's frame or not.
+    if is_iterator_protocol(rtype):
+        return
     if rtype is None or has_auto_readonly(rtype) or not _whole_borrow(rtype):
         return
     method.return_type = AutoReadonlyType(rtype)
@@ -454,7 +458,7 @@ def _clone_auto_readonly(method: TpyFunction) -> list[TpyFunction]:
     marked_return = method.return_type
     following = (auto_readonly_components(marked_return)
                  if marked_return is not None else frozenset())
-    mutable = dataclasses.replace(
+    mutable = fresh_def(
         method,
         params=mutable_params,
         return_type=mutable_return,
@@ -471,18 +475,16 @@ def _clone_auto_readonly(method: TpyFunction) -> list[TpyFunction]:
         # run after macros) doesn't re-derive auto_readonly and re-clone.
         self_annotation=None,
     )
-    const = dataclasses.replace(
+    const = fresh_def(
         method,
         params=const_params,
         return_type=const_return,
-        body=copy.deepcopy(method.body),
         declared_readonly=True,
         emits_const=True,
         auto_readonly=False,
         has_auto_readonly_decorator=False,
         auto_readonly_params_resolved=True,
         auto_readonly_polarity="apply",
-        defaults=copy.deepcopy(method.defaults),
         marked_return_type=marked_return,
         following_components=following,
         self_annotation=None,
@@ -499,7 +501,7 @@ def _clone_auto_own(method: TpyFunction) -> list[TpyFunction]:
     """
     borrowing_return = strip_auto_own(method.return_type)
     consuming_return = apply_auto_own(method.return_type)
-    borrowing = dataclasses.replace(
+    borrowing = fresh_def(
         method,
         return_type=borrowing_return,
         is_consuming=False,
@@ -507,14 +509,12 @@ def _clone_auto_own(method: TpyFunction) -> list[TpyFunction]:
         is_auto_own_borrowing_clone=True,
         self_annotation=None,
     )
-    consuming = dataclasses.replace(
+    consuming = fresh_def(
         method,
         return_type=consuming_return,
-        body=copy.deepcopy(method.body),
         is_consuming=True,
         auto_own=False,
         is_auto_own_consuming_clone=True,
-        defaults=copy.deepcopy(method.defaults),
         self_annotation=None,
     )
     return [borrowing, consuming]
@@ -557,16 +557,15 @@ def copy_overload_implementation(impl: TpyFunction,
                 f"implementation is", loc=stub.loc)
         n = len(stub.params)
         params = [(impl.params[i][0], types[i]) for i in range(n)]
-        defaults = [copy.deepcopy(impl_default(i)) if i in omittable
+        defaults = [copy_referring(impl_default(i)) if i in omittable
                     else None for i in range(n)]
         omitted = tuple((impl.params[i][0], impl.params[i][1],
                          impl_default(i))
                         for i in range(n, len(impl.params)))
-        copies.append(dataclasses.replace(
+        copies.append(fresh_def(
             impl,
             params=params,
             return_type=stub.return_type,
-            body=copy.deepcopy(impl.body),
             defaults=defaults if any(d is not None for d in defaults) else [],
             overload_form=OverloadForm.DISPATCH,
             overload_stub=stub,
@@ -583,7 +582,6 @@ def copy_overload_implementation(impl: TpyFunction,
             kwarg_type=stub.kwarg_type,
             **_stub_receiver_access(stub, impl),
             pending_macros=list(impl.pending_macros),
-            pending_deferred_sema_macros=[],
             loc=stub.loc,
         ))
     return copies

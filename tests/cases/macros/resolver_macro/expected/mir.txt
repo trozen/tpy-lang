@@ -1,21 +1,21 @@
 helpers::__tpy_init: uncovered (module initialization)
 helpers::make_empty@5:0: uncovered (generic body)
 main::__tpy_init: uncovered (module initialization)
-main::inc_int@21:0: covered (storage: no_proof_required), summary: known
-main::nested@25:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
-main::view_case@49:0: uncovered (unsupported view source), summary: opaque (unsupported view source)
-main::fill@56:0: covered (storage: no_proof_required), summary: known
-main::target@61:0: covered (storage: no_proof_required), summary: known
-main::run@65:0: covered (storage: no_proof_required), summary: known
-main::tag_a@70:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
-main::main@89:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::Counter.inc@16:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-main::Bag.add@45:4: covered (storage: no_proof_required), summary: known
-main::Holder.get@85:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-main::Counter.__init__@13:4: covered (storage: no_proof_required), summary: known
-main::Bag.__init__@42:4: covered (storage: no_proof_required), summary: known
-main::P.__init__@75:4: covered (storage: no_proof_required), summary: known
-main::Holder.__init__@82:4: covered (storage: no_proof_required), summary: known
+main::inc_int@22:0: covered (storage: no_proof_required), summary: known
+main::nested@26:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+main::view_case@50:0: uncovered (unsupported view source), summary: opaque (unsupported view source)
+main::fill@57:0: covered (storage: no_proof_required), summary: known
+main::target@62:0: covered (storage: no_proof_required), summary: known
+main::run@66:0: covered (storage: no_proof_required), summary: known
+main::tag_a@71:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::main@90:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Counter.inc@17:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Bag.add@46:4: covered (storage: no_proof_required), summary: known
+main::Holder.get@86:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Counter.__init__@14:4: covered (storage: no_proof_required), summary: known
+main::Bag.__init__@43:4: covered (storage: no_proof_required), summary: known
+main::P.__init__@76:4: covered (storage: no_proof_required), summary: known
+main::Holder.__init__@83:4: covered (storage: no_proof_required), summary: known
 part_contextual::__tpy_init: uncovered (module initialization)
 part_contextual::affine_i@10:0: covered (storage: no_proof_required), summary: known
 part_contextual::affine_f@14:0: covered (storage: no_proof_required), summary: known
@@ -69,3 +69,10 @@ part_statements::arm@30:0: uncovered (unsupported statement), summary: opaque (u
 part_statements::main@39:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
 part_statements::Acc.bump@16:4: covered (storage: no_proof_required), summary: known
 part_statements::Acc.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_typed::__tpy_init: uncovered (module initialization)
+part_typed::add@8:0: covered (storage: no_proof_required), summary: known
+part_typed::combine@24:0: covered (storage: no_proof_required), summary: known
+part_typed::poke@30:0: covered (storage: no_proof_required), summary: known
+part_typed::main@34:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
+part_typed::Counter.bump@18:4: covered (storage: no_proof_required), summary: known
+part_typed::Counter.__init__@15:4: covered (storage: no_proof_required), summary: known

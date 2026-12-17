@@ -12,6 +12,7 @@ import itertools
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Callable, Iterator, NamedTuple
 
+from ..compilation_context import get_current_compiler
 from ..holders import Holder, IterHolder
 from ..typesys import pending_view_of, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
 from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, contains_reference_type, holds_reference_object, unwrap_value_own, drop_own_marker, pointer_repr_optional, union_borrow_form,
@@ -5256,20 +5257,6 @@ class StatementAnalyzer:
                               slot=mark.slot, writes=mark.writes,
                               forwarded=forwarded)
 
-    def _nested_def_qualified_name(self, func: TpyFunction) -> str:
-        """`module.outer.inner` (`module.Owner.method.inner` in a method):
-        the nested def's identity in the fact audit, where two enclosing
-        functions may each define an `inner`."""
-        parts = [self.ctx.module_name]
-        outer = self.ctx.func.current_function
-        if isinstance(outer, TpyFunction) and not self.ctx.is_module_init(outer):
-            record = self.ctx.record_ctx.record
-            if outer.is_method and record is not None:
-                parts.append(record.name)
-            parts.append(outer.name)
-        parts.append(func.name)
-        return ".".join(parts)
-
     def _analyze_nested_def(self, stmt: TpyNestedDef) -> None:
         """Analyze a nested function definition."""
         func = stmt.func
@@ -5442,14 +5429,21 @@ class StatementAnalyzer:
 
         # Create FunctionInfo and register as local function
         param_infos = [ParamInfo(name=pname, type=ptype) for pname, ptype in params]
+        # Spelled as its def (`Compiler.def_names`): two enclosing defs may
+        # each hold an `inner`, one def two.
+        compiler = get_current_compiler()
+        spelled = compiler.def_names.get(func) if compiler is not None else None
         fi = FunctionInfo(
             name=func.name,
             params=param_infos,
             return_type=return_type,
             send_override=func.send_override,
             sync_override=func.sync_override,
-            qualified_name=self._nested_def_qualified_name(func),
+            qualified_name=(func.name if spelled is None
+                            else f"{spelled[0]}.{spelled[1]}"),
         )
+        if compiler is not None:
+            compiler.nested_def_of[fi] = func
         # Send/Sync frame fact: capture list with declared types. Nonlocal
         # names are by-ref captures (non-Send); plain captures copy by value
         # when the def escapes to Callable.
@@ -8542,31 +8536,6 @@ class StatementAnalyzer:
                         self.ctx.declared_var_types[key] = decided(
                             self.ctx.declared_var_types[key])
             self.pend.defer(stmt, (rhs_type,), follow)
-
-        # Warn when a tuple-LITERAL unpack copies a reference-type lvalue
-        # element: CPython aliases the element, but the value-tuple
-        # materialization here copies it -- a silent value-vs-reference
-        # divergence. The parser desugars flat tuple-literal unpacks to
-        # aliasing single-assigns (function-body and module top level), so
-        # they never reach this handler; this remains a guardrail for the
-        # macro-built path (macro_api.tuple_unpack constructs TpyTupleUnpack
-        # directly, bypassing the desugar). Fresh rvalue elements (calls,
-        # constructors) are correctly copied, so only lvalue elements
-        # (name / subscript / field) warn.
-        if isinstance(stmt.value, TpyTupleLiteral):
-            for i, name in enumerate(stmt.targets):
-                if name is None or not stmt.is_ref[i] or i >= len(stmt.value.elements):
-                    continue
-                elem = stmt.value.elements[i]
-                if isinstance(elem, TpyCoerce):
-                    elem = elem.expr
-                if isinstance(elem, (TpyName, TpySubscript, TpyFieldAccess)):
-                    # Declares no copy (`copy_warning`): the target is a
-                    # local binding, no owning sink with a source record.
-                    self.ctx.warning(
-                        f"tuple-literal unpack copies reference-type element "
-                        f"'{name}' instead of aliasing it (CPython aliases); "
-                        f"bind it on its own line to alias", stmt)
 
         # A statement's target binds its element of the value as its element
         # read `x = t[i]` does, through the one binder (a literal's element

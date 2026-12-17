@@ -37,3 +37,5 @@ two pending 3
 two settled True
 pending nested 17
 pending nested after {1: [1, 2, 3]}
+typed_add 7
+typed_mutate 1 2 2

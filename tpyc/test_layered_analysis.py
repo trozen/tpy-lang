@@ -83,19 +83,21 @@ _LATE_IMPLICIT = {
         "main()\n"),
 }
 
-# A dependency's post-sema macro callback writes macro-module state that an
-# importer's eager function macro reads: the dependency is fully analyzed,
-# callbacks included, before the importer's macros run, in one layer or two.
+# A resolver macro the dependency's BODY calls writes macro-module state that
+# an importer's function macro reads: the dependency's bodies are analyzed
+# before the importer's macros run, in one layer or two.
 _OBSERVER = {
     "state_mac.py": (
         "__tpy__ = {'mod': 'macro'}\n"
-        "from tpyc.macro_api import ast, function_macro\n"
+        "from tpyc.macro_api import ast, function_macro, resolver_macro\n"
         "values = []\n"
         "\n"
         "\n"
-        "@function_macro\n"
-        "def publish(ctx):\n"
-        "    ctx.defer_until_sema_complete(lambda post: values.append(17))\n"
+        "@resolver_macro\n"
+        "def publish(ctx, x):\n"
+        "    # A resolver may run again: the write is idempotent.\n"
+        "    values[:] = [17]\n"
+        "    return ctx.function('ident')\n"
         "\n"
         "\n"
         "@function_macro\n"
@@ -106,9 +108,12 @@ _OBSERVER = {
         "from state_mac import publish\n"
         "\n"
         "\n"
-        "@publish\n"
+        "def ident(x: int32) -> int32:\n"
+        "    return x\n"
+        "\n"
+        "\n"
         "def value() -> int32:\n"
-        "    return 17\n"),
+        "    return publish(17)\n"),
     "main.py": (
         "from tpy import int32\n"
         "from support import value\n"
@@ -249,8 +254,8 @@ _STATE_MAC = (
     "\n"
     "\n"
     "@function_macro\n"
-    "def publish_later(ctx):\n"
-    "    ctx.defer_until_sema_complete(lambda post: values.append(17))\n"
+    "def publish_fn(ctx):\n"
+    "    values.append(17)\n"
     "\n"
     "\n"
     "@function_macro\n"
@@ -282,14 +287,14 @@ _PACKAGE_STATE_FROM = {
     "main.py": ("from tpy import int32\nfrom zzpack.sub import value\n" + _OBSERVED
                 + "\n\nprint(value(), observed())\n"),
 }
-# The state written by a post-sema callback of the package initializer.
-_PACKAGE_STATE_CALLBACK = {
+# The state written by a function macro of the package initializer.
+_PACKAGE_STATE_FUNCTION_MACRO = {
     **_PACKAGE_STATE,
     "zzpack/__init__.py": (
-        "from state_mac import publish_later\n"
+        "from state_mac import publish_fn\n"
         "\n"
         "\n"
-        "@publish_later\n"
+        "@publish_fn\n"
         "def marker() -> None:\n"
         "    pass\n"),
 }
@@ -344,14 +349,14 @@ def _outputs(compiler: Compiler, modules: list[CompiledModule]
     (_CYCLE_REEXPORT, "a"), (_FRONT_INFERRED_GLOBAL, "zproduce"),
     (_PACKAGE_INIT_IMPORTS_HELPER, "helper"),
     (_PACKAGE_STATE, "zzpack.sub"), (_PACKAGE_STATE_FROM, "zzpack.sub"),
-    (_PACKAGE_STATE_CALLBACK, "zzpack.sub"), (_PACKAGE_STATE_SUBMODULE, "zzpack.sub"),
+    (_PACKAGE_STATE_FUNCTION_MACRO, "zzpack.sub"), (_PACKAGE_STATE_SUBMODULE, "zzpack.sub"),
     (_PACKAGE_STATE_INIT_IMPORTS_SUB, "zzpack.sub"), (_PACKAGE_STATE_HELPER_FIRST, "helper"),
     ({**_MUTUAL_PACKAGES, "main.py": "import pkgA\nprint(pkgA.fa())\n"}, "pkgB"),
     ({**_MUTUAL_PACKAGES, "main.py": "import pkgB\nprint(pkgB.fb())\n"}, "pkgA"),
 ], ids=["local_modules", "late_implicit", "macro_state_observer",
         "macro_state_class_observer", "cycle_reexports_builder_names",
         "front_imports_inferred_global", "package_init_imports_helper",
-        "package_state", "package_state_from_import", "package_state_callback",
+        "package_state", "package_state_from_import", "package_state_function_macro",
         "package_state_submodule_reads", "package_state_init_imports_sub",
         "package_state_helper_first", "mutual_packages_a", "mutual_packages_b"])
 def test_layer_split_does_not_change_output(files, layer, tmp_path):
@@ -377,11 +382,26 @@ def _observed(compiler: Compiler, module: str) -> int:
     return fn.body[0].value.expr.value
 
 
+@pytest.mark.parametrize("layered", [False, True], ids=["one_layer", "two_layers"])
+def test_dependency_bodies_run_before_importer_macros(layered, tmp_path):
+    # The state is written while the dependency's body is analyzed (a
+    # resolver call in it), so the importer's eager macro sees it only if
+    # that body analysis comes first.
+    entry = _write(tmp_path, _OBSERVER)
+    compiler = Compiler(entry, lib_dirs=list(_LIB_DIRS))
+    if layered:
+        compiler.prepare([["support"]])
+        compiler.finish()
+    else:
+        compiler.compile()
+    assert _observed(compiler, "main") == 1
+
+
 @pytest.mark.parametrize("files,reader", [
     (_PACKAGE_STATE, "main"), (_PACKAGE_STATE_FROM, "main"),
-    (_PACKAGE_STATE_CALLBACK, "main"), (_PACKAGE_STATE_SUBMODULE, "zzpack.sub"),
+    (_PACKAGE_STATE_FUNCTION_MACRO, "main"), (_PACKAGE_STATE_SUBMODULE, "zzpack.sub"),
     (_PACKAGE_STATE_INIT_IMPORTS_SUB, "main"), (_PACKAGE_STATE_HELPER_FIRST, "main"),
-], ids=["import", "from_import", "callback", "submodule_reads",
+], ids=["import", "from_import", "function_macro", "submodule_reads",
         "init_imports_sub", "helper_first"])
 def test_package_initializer_runs_before_its_submodule_loads(files, reader, tmp_path):
     entry = _write(tmp_path, files)
@@ -575,14 +595,14 @@ _LOAD_ORDER_CASES = {
     }, "tpy.extra_probe", 1, "early"),
     # A package initializer finished before a front module's package joins
     # the front only where the order already puts it first: `pkg.mid`
-    # follows the front, so `zzz`'s callback runs before its eager macro.
+    # follows the front, so `zzz`'s function macro runs before its reader.
     "front_package_after_the_front": ({
         "state_mac.py": _STATE_MAC,
         "tpy/__init__.py": "",
         "tpy/extra_probe.py": "import pkg.mid.leaf\n",
         "helper.py": "import pkg.mid.leaf\n",
-        "zzz.py": ("from state_mac import publish_later\n\n\n"
-                   "@publish_later\ndef go() -> int:\n    return 1\n"),
+        "zzz.py": ("from state_mac import publish_fn\n\n\n"
+                   "@publish_fn\ndef go() -> int:\n    return 1\n"),
         "pkg/__init__.py": "import helper\n",
         "pkg/mid/__init__.py": "import pkg\nimport zzz\nfrom tpy import int32\n" + _OBSERVED,
         "pkg/mid/leaf.py": "import tpy.extra_probe\n",
@@ -794,18 +814,18 @@ def test_macro_state_follows_cpython_load_order(case, tmp_path):
     assert actual == expected
 
 
-def test_front_package_callback_runs_after_the_front_closes(tmp_path):
-    # Front exception: a package initializer a front module loads joins the
-    # front, which closes every module before any body runs, so its
-    # post-sema callback runs after the front module's eager macro (CPython: 1).
+def test_front_package_function_macro_runs_as_the_front_closes(tmp_path):
+    # A package initializer a front module loads joins the front, whose
+    # modules close in order, so its function macro runs before the front
+    # module's (CPython: 1).
     files, reader, _value, _layer = _LOAD_ORDER_CASES["front_loads_package"]
     entry = _write(tmp_path, {
         **files, "state_mac.py": _STATE_MAC,
-        "zzpack/__init__.py": "from state_mac import publish_later\n\n\n"
-                              "@publish_later\ndef marker() -> None:\n    pass\n"})
+        "zzpack/__init__.py": "from state_mac import publish_fn\n\n\n"
+                              "@publish_fn\ndef marker() -> None:\n    pass\n"})
     compiler = Compiler(entry, lib_dirs=list(_LIB_DIRS))
     compiler.compile()
-    assert _observed(compiler, reader) == 0
+    assert _observed(compiler, reader) == 1
 
 
 def test_load_order_holds_within_one_layer(tmp_path):

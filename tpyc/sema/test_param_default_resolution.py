@@ -5,6 +5,7 @@ import dataclasses
 from pathlib import Path
 
 from tpyc.compilation_context import activate_compiler
+from tpyc.facts.testing import publish_for_test
 from tpyc.parse import TpyFieldAccess, TpyName
 from tpyc.parse.nodes import DefaultReferent
 from tpyc.sema.calls import filled_default
@@ -22,7 +23,10 @@ def test_default_registered_after_the_drain_is_resolved() -> None:
     f = next(fn for fn in entry.ast.functions if fn.name == "f")
     registrar = entry.analyzer.registrar
     late_default = own_default(TpyName("K", loc=f.defaults[0].loc))
-    late = dataclasses.replace(f, name="late", defaults=[late_default])
+    # A copy made after the seal: its generator status is the original's.
+    late = publish_for_test(
+        dataclasses.replace(f, name="late", defaults=[late_default]),
+        body_yields=f.body_yields)
     with activate_compiler(compiler):
         registrar.register_function(late)
     assert late_default.default_referent == DefaultReferent(
@@ -65,7 +69,10 @@ def test_late_default_keeps_the_drained_cycle_peers(tmp_path: Path) -> None:
     late_default = own_default(
         TpyFieldAccess(obj=TpyName("E", loc=drained.loc), field="B",
                        loc=drained.loc))
-    late = dataclasses.replace(f, name="late", defaults=[late_default])
+    # A copy made after the seal: its generator status is the original's.
+    late = publish_for_test(
+        dataclasses.replace(f, name="late", defaults=[late_default]),
+        body_yields=f.body_yields)
     with activate_compiler(compiler):
         a_user.analyzer.registrar.register_function(late)
         assert late_default in compiler.cycle_peer_defaults

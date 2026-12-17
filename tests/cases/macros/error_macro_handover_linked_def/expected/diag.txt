@@ -1,0 +1,1 @@
+main.py:8: error: macro 'add_linked' sets an overload link on 'get'; write @overload on the def in the quoted source instead

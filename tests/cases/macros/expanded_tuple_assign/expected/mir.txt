@@ -1,0 +1,47 @@
+main::__tpy_init: uncovered (module initialization)
+main::free@13:0: covered (storage: no_proof_required), summary: known
+main::gen@39:0: covered (storage: no_facts: storage facts have not been published)
+main::coro@48:0: uncovered (async body)
+main::annotated@63:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+main::discarded@85:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::discarded_twin@93:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::main@103:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::__tpy_builder_made_1@70:9: covered (storage: no_proof_required)
+main::__tpy_builder_made_2@76:5: covered (storage: no_proof_required)
+main::__tpy_builder_made_3@89:8: covered (storage: no_proof_required)
+main::__tpy_builder_made_4@99:8: covered (storage: no_proof_required)
+main::__tpy_builder_made_5@113:11: covered (storage: no_proof_required)
+main::__tpy_builder_reads_1@121:8: covered (storage: no_proof_required)
+main::Holder.method@31:4: covered (storage: no_proof_required), summary: known
+main::Reader.read@1:0: covered (storage: no_proof_required), summary: known
+main::Holder.__init__@24:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+main::Reader.__init__@57:4: covered (storage: no_proof_required), summary: known
+part_edits::__tpy_init: uncovered (module initialization)
+part_edits::repeated@14:0: uncovered (unsupported metadata: is_arrow), summary: opaque (unsupported metadata: is_arrow)
+part_edits::pair@24:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_edits::annotated_call@32:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
+part_edits::str_int@37:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_edits::moved_call@45:0: uncovered (owned-leaf declaration needs an initializer), summary: opaque (owned-leaf declaration needs an initializer)
+part_edits::moved_literal@54:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_edits::one@59:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_edits::removed@66:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
+part_edits::twice@74:0: covered (storage: no_proof_required), summary: known
+part_edits::fresh_target@81:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_edits::main@85:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_edits::__tpy_m_swap_helper_fn@88:25: covered (storage: no_proof_required), summary: known
+part_unpack::__tpy_init: uncovered (module initialization)
+part_unpack::scalars@23:0: covered (storage: no_proof_required), summary: known
+part_unpack::lists@32:0: uncovered (unsupported metadata: is_arrow), summary: opaque (unsupported metadata: is_arrow)
+part_unpack::records@44:0: certified, summary: known
+part_unpack::gen@87:0: covered (storage: no_facts: storage facts have not been published)
+part_unpack::coro@95:0: uncovered (async body)
+part_unpack::numbering@104:0: covered (storage: no_proof_required), summary: known
+part_unpack::main@112:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_unpack::__tpy_builder_swapped_1@124:8: certified
+part_unpack::Swapper.swap: certified, summary: known
+part_unpack::Box.swap@78:4: certified, summary: known
+part_unpack::P.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_unpack::Rec.__init__@17:4: covered (storage: no_proof_required), summary: known
+part_unpack::Ctor.__init__@57:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_unpack::Swapper.__init__@68:4: covered (storage: no_proof_required), summary: known
+part_unpack::Box.__init__@74:4: covered (storage: no_proof_required), summary: known

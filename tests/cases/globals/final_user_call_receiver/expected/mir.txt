@@ -1,0 +1,15 @@
+main::__tpy_init: uncovered (module initialization)
+main::make@17:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::take@35:0: uncovered (no body to lower)
+main::take@40:0: uncovered (no body to lower)
+main::take_remote@45:0: uncovered (no body to lower)
+main::take_remote@50:0: uncovered (no body to lower)
+main::main@68:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::Box.__add__@13:4: uncovered (unsupported return type)
+main::Task.__call__@30:4: covered (storage: no_facts: storage facts have not been published)
+main::Box.__init__@10:4: uncovered (missing record layout)
+main::Task.__init__@27:4: covered (storage: no_proof_required), summary: known
+main::Holder.__init__@64:4: covered (storage: no_proof_required), summary: known
+taskmod::__tpy_init: uncovered (module initialization)
+taskmod::RemoteTask.__call__@10:4: covered (storage: no_facts: storage facts have not been published)
+taskmod::RemoteTask.__init__@7:4: covered (storage: no_proof_required), summary: known

@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 
 from ..compilation_context import activate_compiler
+from ..facts.testing import publish_for_test
 from ..thir import nodes as th
 from ..thir.testutil import passed_param
 from ..thir.lower.functions import lower_function as lower_thir
@@ -209,11 +210,12 @@ class Cell:
     entry = _entry(modules)
     _, ctx = compiler.generate_code_and_thir(entry)
     node, fn = next((node, fn) for node, fn in ctx.thir_functions.items() if node.name == "constant")
-    twin = replace(node, **flags)
-    # The twin is the analyzed body, with its placement.
-    entry.analyzer.function_placements[twin] = (
+    # A copy made after the seal: its generator status is the original's,
+    # and it is the analyzed body, with its placement.
+    copy = publish_for_test(replace(node, **flags), body_yields=node.body_yields)
+    entry.analyzer.function_placements[copy] = (
         entry.analyzer.function_placements[node])
-    specialized = lower_thir(twin, entry.analyzer, self_type=fn.receiver.type)
+    specialized = lower_thir(copy, entry.analyzer, self_type=fn.receiver.type)
     assert specialized is None or specialized.receiver is None
 
 

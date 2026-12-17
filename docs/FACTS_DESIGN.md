@@ -46,7 +46,10 @@ defined later read that class's default answer.
   BUGS.md#import-cycle-peer-record-traits).
 - **Providers live in sema or the driver.** THIR, MIR and codegen only
   read facts. `@provides` enforces it against the layer classifier
-  (`tpyc/layers.py`).
+  (`tpyc/layers.py`). A synthetic carrier def that lowering builds (a
+  constant initializer's, a field default's) gets its `body_yields` from
+  the sema factory `TypeRegistrar.synthetic_def`, a sema provider called
+  as the def is constructed.
 - **Facts are declared on their owner classes**, not in a central
   catalog: `@fact` on a bodyless method, so the declaration sits next to
   the fields it is derived from and a reader finds the fact on the type.

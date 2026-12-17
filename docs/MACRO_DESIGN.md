@@ -109,17 +109,22 @@ every member of the component before the next step starts:
    macros of every definition of a round (written or emitted by an earlier
    expansion) run first, then per definition its call macros, its builder
    traces and the call macros of their output, exactly once. A definition that keeps emitting
-   definitions is refused after a fixed number of rounds. Last, the
-   `await`s in conditional positions are desugared over every expanded
-   async body.
-3. **Facts on the expanded tree** (`publish_body_facts`): each class's C++
+   definitions is refused after a fixed number of rounds. Last, the body
+   type references (local annotations, a call's type arguments, nested-def
+   signatures) are resolved on the expanded bodies, each in its
+   definition's scope, and the `await`s in conditional positions are
+   desugared over every expanded async body.
+3. **Facts on the expanded tree** (`publish_body_facts`): first whether
+   each def is a generator (a macro may add or remove a `yield`) and what
+   follows from it -- the generator refusals, the `Iterator[T]` return and
+   its yield type, a frame's argument retention, a generator's default
+   arguments; then each class's C++
    member order (the order its final constructor initializes its fields
    in), the `__enter__` self-borrow verdict, the `__del__` / `__move__`
    checks, the `raise ... from` warnings, the generator `return value`
    check, the module's header-genexpr verdict and the globals some
    function rebinds. This is the module's `expanded` fact seal.
-4. **Module-level statements**, then (after the close) the bodies and the
-   post-sema callbacks (`defer_until_sema_complete`).
+4. **Module-level statements**, then (after the close) the bodies.
 
 So every macro sees the declarations of its whole import component, and a
 body is analyzed only once every macro of its component has run: what a
@@ -127,14 +132,20 @@ macro writes into a body is checked like written code. What a builder
 emits is an ordinary module declaration -- bound in the module, visible to
 the module's bodies and statements and importable by other modules. Two
 limits: a signature or annotation of the same module naming an emitted
-declaration is resolved before expansion, and so is a same-module
-`lookup_function_signatures` of a name a *body* builder emits (a
+declaration is an unknown type (a local annotation too, although it is
+resolved after expansion), and a same-module
+`lookup_function_signatures` misses a name a *body* builder emits (a
 module-level builder runs first, so its output is seen). Body type
-references in macro input keep resolving as before: written bodies before
-expansion, macro and builder output when the macro returns.
+references are checked on the expanded body: a written one that resolves
+is resolved before expansion, so a function macro reads a local
+annotation as its type; one that does not stays as written, and a line a
+macro discards is never checked; what is left is resolved, or refused at
+its line, once expansion is done, macro and builder output included. A
+module `Final` constant's initializer is the exception: it is typed
+before the close, so its references are resolved then.
 
 **Macro-module state.** A macro module may keep Python state between
-invocations (a registry a class macro fills, a list a post-sema callback
+invocations (a registry a class macro fills, a list a function macro
 appends to). Its contract is the execution order: modules are compiled in
 CPython's load order, the order module discovery finishes them. Discovery
 walks the imports depth first as CPython runs them, from the implicit
@@ -150,7 +161,7 @@ once its package initializers and all its imports have. The import
 components are compiled in that finish order as far as imports allow:
 imports are the only hard constraint (a `macro_deps` module is an import of
 every module importing the macro module), and the import cycles come from
-them. So the macros and post-sema callbacks of a module CPython finishes
+them. So the macros of a module CPython finishes
 first -- an imported module outside the importer's cycle, an earlier
 sibling import, the package initializer of a loaded submodule, a
 `macro_deps` module -- finish before the next one's eager macros run.
@@ -182,9 +193,7 @@ module at the first statement loading it. Limits:
   `macro_deps` of a macro-only package -- but only where the component
   order already places that module before the front module (a package
   initializer before its compiled submodule; one the imports force later
-  stays behind, BUGS.md#front-leaves-package-of-front-import); such a
-  module's post-sema callbacks
-  run after the front's eager macros. A front module the program imports
+  stays behind, BUGS.md#front-leaves-package-of-front-import). A front module the program imports
   late is analyzed with its import closure ahead of the program's earlier
   imports: with `import zzz` then `import tpy.extra`, where `tpy.extra`
   imports `aaa`, `aaa`'s class macros run before `zzz`'s (CPython: `zzz`
@@ -349,7 +358,10 @@ restriction, the stand-ins are not TPy's types.
    builder emitted included, so synthesized records / functions are
    first-class participants in body analysis
 3. The expander scans body statements for assignments whose RHS is a constructor
-   call to a class registered as `@builder_macro` in the macro registry
+   call to a class registered as `@builder_macro` in the macro registry. The
+   callee is the import the parser stamped on the written call
+   (`resolved_import`): a call a macro rewrote or built is matched by that
+   stamp, or not at all (BUGS.md#builder-trace-stale-callee-stamp)
 4. Each match instantiates the macro state class and binds the LHS name as a
    tracked symbol. `__init__(self, ctx: BuilderContext, args: list[MacroArg])`
    stores macro-evaluated kwargs in plain Python attributes
@@ -470,7 +482,78 @@ reading `ctx.expected_type` or `ctx.expected_slot` is a located error. A
 selection by type belongs in a `@resolver_macro` (TODO.md "`@resolver_macro`
 receives the expected slot type").
 
-`add_method` injects a `TpyFunction` AST node (power user API). For common patterns,
+`add_method` injects a `TpyFunction` AST node (power user API); the def is a
+method of the class whatever the macro built it as (a quoted nested def, an
+`ast.function` left at `is_method=False`), as is every method a builder's
+`emit_record` takes. It is the one way a class macro adds a method: the list
+of added methods is not part of the API.
+
+Each installation gets its own copy. A macro may keep one def (a module-level
+`ast.quote_fun`, an `ast.function` built once) and hand it to several classes
+or records. The compiler copies it where the macro hands it over --
+`add_method`, `emit_record`, `emit_function`, a call macro's installed helper
+-- before it edits anything (the `__init__` / origin stamps, the generated
+names, the locations), so the macro's own def is never changed and `self.v` is
+each class's own field. The copy carries none of the original's analysis
+facts (`fresh_def`, `tpyc/parse/nodes.py`) and refers to the functions and
+records an analyzed original's calls resolved to rather than copying them.
+
+A diagnostic that reads the installing macro (the warning for a synthesized
+`__init__` that does not call its base's) names the macro that first
+installed the def: a def an earlier macro installed, taken from an analyzed
+class and installed again, keeps the earlier macro's name
+(BUGS.md#macro-reinstalled-def-names-first-macro). An error in an installed
+body names no macro. In a quoted statement a class or function macro installs,
+its line is the statement's line within the quote, read against the host file
+(BUGS.md#quoted-readonly-method-error-line); a body built with `ast.function`
+or `ast.*` nodes reports at the declaration it was installed into, and in a
+call macro's emitted helper a statement or expression the installer stamps
+reports at the call -- a def nested in the helper reports its own line within
+the quote, read against the host file.
+
+**Links come only from declarations.** An overload set's members and an
+`@auto_readonly` method's twin are linked to each other by the compiler, when
+it expands the record's final method set after the macros ran -- from the
+declarations: quote `@overload` stubs and their implementation, or an
+`@auto_readonly` method, and hand each over (`add_method`, `emit_record`). A
+def handed over that already carries such a link -- one a macro set by hand,
+or a method taken from an analyzed class -- is refused where it is handed
+over (*macro 'add' sets an overload link on 'get'; write @overload on the
+def in the quoted source instead*, or *... sets a readonly link on 'get';
+write @auto_readonly ...*; a def the compiler named is "a generated
+function"), at the class (class macros, eager and
+deferred), the def (function macros; its class for a method a class macro
+built with `ast.function`, which has no line) or the call that runs the builder
+step or call macro (TODO.md "Macro diagnostics at the decorator line"). It is
+located exactly where any other error raised at that site is, and has no line
+only when the site has none after its fallback: a function macro on an
+`ast.function` method falls back to its class, but a call macro or builder
+step on a macro-built call has no location at all
+(BUGS.md#macro-built-call-diag-no-line). Raised while
+the macro runs (`add_method`, a builder's `emit_record` / `emit_function`, a
+call macro's `emit_function`), it is a `MacroError` the macro may catch. It
+covers a method a class macro adds, a record or function body a builder
+emits, a call macro's helper or expansion, and the body a function macro
+leaves -- every def in it, nested defs and generator-expression frames
+included. Not yet reached: a
+field default (`set_default`), `replace_call` arguments, and a link the macro
+adds to a call macro's result after handing it over (a result already linked
+at the return is refused; BUGS.md#macro-hands-over-held-nodes).
+Migration: a macro
+that set `overload_stub` / `clone_of` itself writes the decorators in its
+quoted source instead.
+
+Not yet: a nested def a macro keeps and places in several functions answers
+its `isinstance` as the first placement did
+(BUGS.md#macro-nested-def-placed-twice-analyzed-once); a cached quote holding
+an unpacking loop stops when a builder emits it
+(BUGS.md#builder-cached-unpack-loop-internal-error) or a function macro
+places it in a second module
+(BUGS.md#function-macro-cached-nested-def-two-modules); an overload set a
+builder's `emit_record` installs renders unlike its class-macro twin
+(BUGS.md#builder-record-overload-render); a parameter default
+reads the first installing module's constant
+(BUGS.md#macro-def-default-shared-across-modules). For common patterns,
 use the shared builder functions from `_macro_helpers` (`build_init`, `build_eq`,
 `build_repr`, `build_hash`, `build_order`) to generate complete method bodies.
 
@@ -928,9 +1011,22 @@ Context surface:
   as an unassigned read, BUGS.md#assign-node-unbound-name-wording); it is
   never made a new local. `ast.assign` on a field or an element target
   returns an `Assign`.
+- *Tuple assignments:* a written `a, b = 1, 2` is one `TupleUnpack` whose
+  `value` is a `TupleLiteral` -- the node `ast.tuple_unpack(targets,
+  ast.tuple_lit(...))` builds. It is lowered into one binding per target
+  after the last eager macro (`tpyc/sema/desugar_tuple_unpack.py`), so its
+  form follows the body as the macros left it: when every element is a name
+  or a literal and none reads a target, the targets bind directly; otherwise
+  (a swap, an element that reads a target or may raise) every element is
+  evaluated first, as Python does. `annotate_local` on a target declares that
+  target's lowered binding; a builder terminal may be an element and runs in
+  element order, and a builder method whose element a `_` target discards
+  runs in its place (the element is dropped); a `@builder_returns` result
+  a `_` target discards is refused as a bare call's is (*must be assigned
+  to a name*).
 - *Diagnostics:* `warning` / `error`.
-- Statement/expression node aliases (`Assign`, `VarDecl`, `Name`,
-  `StrLiteral`, `BoolLiteral`) are re-exported from `tpyc.macro_api` so a
+- Statement/expression node aliases (`Assign`, `VarDecl`, `TupleUnpack`,
+  `TupleLiteral`, `Name`, `StrLiteral`, `BoolLiteral`) are re-exported from `tpyc.macro_api` so a
   body-walking macro can recognize node kinds without importing
   `tpyc.parse.nodes` (the macro import sandbox only allows `tpyc.macro_api`).
 
@@ -946,8 +1042,7 @@ body not yet type-checked. The context adds two method-aware properties
 (mirroring `CallMacroContext`): `is_method` (True for any record method,
 including staticmethods) and `self_type` (the enclosing record's `TypeInfo`
 for non-static methods; `None` for staticmethods and free functions).
-`ctx.params` excludes `self`, as everywhere else in sema. Deferred post-sema
-callbacks (below) drain for methods too.
+`ctx.params` excludes `self`, as everywhere else in sema.
 
 Plugin-emitted functions get the same treatment: a frontend plugin sets
 `Function.decorators` to typed `Decorator` IR nodes, and lowering
@@ -968,53 +1063,14 @@ method-body function macros (above). Not yet built: `is_subtype_of`.
 Motivating use case driving the remaining work is local-variable type
 deduction.
 
-#### Deferred post-sema phase
+#### Choosing by inferred type
 
-The expansion step runs *before* the body is type-checked, so `ctx` cannot read inferred
-expression types -- `expr_types` is empty there. A macro whose decision needs
-those types (e.g. dispatch on an argument's inferred type) calls
-`ctx.defer_until_sema_complete(callback)` to schedule a second callback that
-runs *after* pass 7 (every body in the module type-checked). This is the
-function-macro analog of `ClassInfo.defer_until_macros_complete`, drained one
-inference pass later by `SemanticAnalyzer._drain_deferred_sema_macros` via
-`run_deferred_sema_macros`.
-
-The callback receives a `PostSemaFunctionMacroContext` bound to the same
-function:
-
-- `type_of(expr)` -- the inferred `TypeInfo` of an already-analyzed body
-  expression, or `None` if sema never typed it (e.g. a node the callback just
-  created).
-- `set_expr_type(node, type)` -- record the type of a node the callback emits.
-  **Required for every emitted node:** sema will not re-type post-sema
-  insertions, and codegen reads `expr_types` per node, so an untyped node
-  produces wrong code or crashes. A forgotten `set_expr_type` does NOT surface
-  as a macro-site diagnostic -- it fails later in codegen with no pointer back
-  to the callback (unlike a pre-sema macro, whose bad node errors at its own
-  span). Type every node you emit.
-- `replace_expr` carries over from the pre-inference context, but with the
-  added `set_expr_type` obligation (see above). `annotate_local` is disabled --
-  inference has already run, so there is nothing left to influence.
-- A callback cannot add a name binding, nested defs' bodies included: a new
-  statement that binds a name (an `ast.assign` to a name, a `VarDecl`, a tuple
-  unpack, a `for` head, `with ... as`, `except ... as`, a nested def), any
-  `Assign(Name, v)`, a new walrus, an analyzed binding statement placed a
-  second time, or one edited to bind other names. Sema decides each binding's
-  storage and aliasing as it analyzes the body, so one added after that has
-  none. It is refused ("a deferred sema
-  macro cannot bind 'x': the body is already analyzed"); write the binding in
-  the eager macro itself. Removing a binding (replacing `(x := 7)` by
-  its value) is accepted.
-- `note_param_mutated(param_index)` -- record that an emitted *mutating* call
-  mutates the host's param `param_index`. Pass 7 collected mutation edges
-  before this callback ran, so a mutating call emitted here is unseen; without
-  this the param is inferred non-mutating and emitted `const&`, and the emitted
-  call fails to compile. Call it only for a param-rooted mutating receiver/arg;
-  under-reporting self-signals via a C++ compile error, over-reporting only
-  pessimizes `const&` to `&`.
-
-A callback may not itself defer again (the drain runs once); doing so is an
-error.
+A function macro runs before the body is analyzed, so `ctx` has no inferred
+expression types. A choice that needs an operand's analyzed type (dispatch on
+an argument's inferred type) belongs in a `@resolver_macro` (see "Resolver
+macros"): its operands are analyzed before it chooses, and the site becomes
+the plain call it answers, analyzed as written -- a mutating method it picks
+makes the parameter mutable as the written call does.
 
 ## Execution Model
 

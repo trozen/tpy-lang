@@ -612,6 +612,9 @@ class MethodAnalyzer:
                         [self.compat.call_type_text(t)
                          for t in arg_types.positional])
                 resolved = cand.matched
+                # Before `materializes_defaults`, which a generator's
+                # frame decides: a constant must not read it early.
+                self.ctx.refuse_constant_call(resolved)
                 expr.const_receiver = const_receiver
                 if type_subst:
                     # Its generic defaults are checked at the declaration.
@@ -1901,7 +1904,6 @@ class MethodAnalyzer:
             # it would classify a borrow-returning coro as owned and skip
             # the erasure-boundary reject.
             is_async=method.is_async,
-            is_generator=method.is_generator,
             async_inner_return=method.async_inner_return,
             # Method-kind bits ride along too: call-site consumers classify
             # the callee off this fi, and losing them here misfiles a plain

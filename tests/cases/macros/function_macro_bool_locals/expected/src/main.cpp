@@ -15,18 +15,33 @@ bool pick(bool use_first) {
     return ((use_first) ? (yes) : (no));
 }
 
+// # The targets of a tuple assignment are retyped the same way.
+// @bool_locals
+// def pick_pair(use_first: bool) -> bool:
+//     yes, no = "true", "false"  # tpyc: ok
+//     return yes if use_first else no
+bool pick_pair(bool use_first) {
+    bool yes = true;
+    bool no = false;
+    return ((use_first) ? (yes) : (no));
+}
+
 // def main() -> None:
 //     print(1 if pick(True) else 0)
 //     print(1 if pick(False) else 0)
+//     print(1 if pick_pair(True) else 0)
+//     print(1 if pick_pair(False) else 0)
 void main() {
     std::cout << ((::tpyapp::main::pick(true)) ? (1) : (0)) << "\n" << ::tpy::check_signals;
     std::cout << ((::tpyapp::main::pick(false)) ? (1) : (0)) << "\n" << ::tpy::check_signals;
+    std::cout << ((::tpyapp::main::pick_pair(true)) ? (1) : (0)) << "\n" << ::tpy::check_signals;
+    std::cout << ((::tpyapp::main::pick_pair(false)) ? (1) : (0)) << "\n" << ::tpy::check_signals;
 }
 
 // # A @function_macro deduces the type of string-literal bool locals: it retypes
 // # each `x = "true"/"false"` local as bool and rewrites the RHS to a bool
 // # literal, so the mutated body type-checks and runs. Proves annotate_local +
-// # replace_expr end-to-end.
+// # replace_expr end-to-end, for a single local and a tuple assignment's targets.
 // from boolmod import bool_locals
 //
 // main()

@@ -44,7 +44,7 @@ from ..typesys import (ElementEffect, is_any_int_type, is_numeric_type, unwrap_o
     mark_overload_group, name_overload_variants,
     unique_cpp_name,
     TpyType, NominalType, TypeParamRef, SelfType, RecordInfo, InitInheritBlock, InitInheritBlocker, FieldInfo, FunctionInfo, FunctionLinkage, PropertyInfo, is_fn_type, contains_fn_type,
-    TypeParamKind, OwnType, VoidType, ParamInfo, MethodSignature, ProtocolInfo, is_protocol_type, AnyType, PtrType, RefType,
+    TypeParamKind, OwnType, VoidType, admits_generator_return, iterator_return_needs_no_yield, ParamInfo, MethodSignature, ProtocolInfo, is_protocol_type, AnyType, PtrType, RefType,
     InteriorMutableType, IntLiteralType,
     BaseInitDuty, CppDefaultInit, cpp_default_init, cpp_default_init_blocker,
     init_is_default_ctor,
@@ -110,8 +110,9 @@ from .method_expansion import (copy_overload_implementation,
                                expand_methods_for_record)
 from .type_ops import (VALUE_TYPE_PROTOCOL, BoundScope,
                        int_type_param_as_type_error)
-from ..value_category import (frame_param_lends, iterator_source_callee,
-                              param_type_can_lend, peel_coerce)
+from ..value_category import (frame_param_lends, is_iterator_protocol,
+                              iterator_source_callee, param_type_can_lend,
+                              peel_coerce)
 from .macros import promote_macro_types, run_macro_phase_for_record
 from .operators import DUNDER_CPP_TEMPLATES, OPERATOR_DUNDERS
 from ..macro_api import ClassConstantView
@@ -123,12 +124,12 @@ from .default_judge import (generic_slot, non_constant_default_message,
                             prefilter)
 from ..typesys import (DefaultDecl, JudgedDefault, default_read,
                       delegating_default_ctor, judged_of, own_default)
-from ..typesys import make_ref, RefType
+from ..typesys import make_ref, RefType, body_function_info, body_method_info
 from ..symbol_binding import (
     SymbolBinding, SymbolKind, install_binding, lookup_imported,
     protocol_kind_for, resolve_type_path,
 )
-from ..parse.nodes import name_path
+from ..parse.nodes import body_contains_yield, fresh_def, name_path
 
 from .context import ConstantReads, type_param_here, type_param_kind
 
@@ -516,6 +517,34 @@ class DefaultStage(Enum):
     FIELD = auto()
     PARAM = auto()
     COPY = auto()
+
+
+_DYN_ATTR_DUNDERS = ("__getattr__", "__setattr__", "__delattr__")
+
+
+@dataclass
+class _GeneratorPending:
+    """What a module's registration leaves for its generator-ness
+    (`TypeRegistrar.decide_generator_dependents`)."""
+    # A def with a body declaring a protocol return, as registration
+    # resolved it, with the refusal it gets unless its body yields (None
+    # for an `__iter__`'s `Iterator`).
+    protocol_returns: list[tuple[TpyFunction, TpyType, 'str | None',
+                                 'SourceLocation | None']] = field(
+        default_factory=list)
+    # Free functions whose result keeps their arguments if they build a
+    # frame.
+    frame_retention: list[TpyFunction] = field(default_factory=list)
+    # Each `typing.overload` implementation as its set is checked, with its
+    # written stubs and its kind ("function" / "method"): a copy that yields
+    # needs the implementation's own return to be a generator's.
+    overload_impls: list[tuple[TpyFunction, list[TpyFunction], str]] = field(
+        default_factory=list)
+    # Default landings a declaration renders unless its call builds a
+    # frame: (declaration, owner record name, the held landings per default).
+    landings: list[tuple['FunctionInfo', 'str | None',
+                         list[tuple[TpyExpr, list[IdentityMap]]]]] = field(
+        default_factory=list)
 
 
 @dataclass
@@ -1381,8 +1410,6 @@ def _validate_dyn_dunder_kind(record: 'TpyRecord', dunder_name: str) -> object:
         form = ("overload" if method.overload_stub is not None
                 else method.overload_form.value)
         raise SemanticError(f"{dunder_name} cannot be @{form}", loc)
-    if method.is_generator:
-        raise SemanticError(f"{dunder_name} cannot be a generator (no `yield` in body)", loc)
     if method.error_return:
         raise SemanticError(f"{dunder_name} cannot use @error_return", loc)
     return loc
@@ -1623,6 +1650,8 @@ class TypeRegistrar:
         self._drained_peers: frozenset[str] | None = None
         # The analyzer's judge of a default (`DefaultJudge`), set by it.
         self.judge: 'DefaultJudge | None' = None
+        # Decided at the `expanded` seal; None after (a later registration decides at once).
+        self._generator_pending: '_GeneratorPending | None' = _GeneratorPending()
 
     def _resolve_type_param_bounds(
         self, raw_bounds: dict[str, TpyType], loc,
@@ -2088,34 +2117,29 @@ class TypeRegistrar:
             record.fields[:] = remaining
         return class_constants, finality, in_class_var
 
-    def _set_generator_yield_type(self, func: TpyFunction,
-                                  resolved_return: TpyType | None = None) -> None:
-        """Set generator `func`'s yield type from its `Iterator[T]` return,
-        rejecting any other return. Body analysis of its `yield`s reads it."""
-        func.generator_yield_type = self._generator_yield_type(
-            func, resolved_return)
-
-    def _generator_yield_type(self, func: TpyFunction,
+    def _generator_yield_type(self, func: TpyFunction, kind: str,
+                              loc: 'SourceLocation | None' = None,
                               resolved_return: TpyType | None = None
                               ) -> TpyType:
-        """The yield type generator `func`'s `Iterator[T]` return declares;
-        any other return is rejected."""
+        """The yield type generator `func`'s `Iterator[T]` return declares
+        (a `kind` of "method" or "function"); any other return is
+        rejected. Body analysis of its `yield`s reads it."""
+        loc = loc or func.loc
         if resolved_return is None:
             resolved_return = self.type_ops.resolve_type(func.return_type)
-        if not (is_protocol_type(resolved_return)
-                and resolved_return.qualified_name() == "typing.Iterator"):
+        if not admits_generator_return(resolved_return):
             raise SemanticError(
-                f"Generator function must have return type 'Iterator[T]', "
+                f"Generator {kind} must have return type 'Iterator[T]', "
                 f"got '{resolved_return}'",
-                func.loc,
+                loc,
             )
         if not resolved_return.type_args:
             raise SemanticError(
                 f"Iterator must have a type argument, e.g. Iterator[int32]",
-                func.loc,
+                loc,
             )
         yield_type = resolved_return.type_args[0]
-        self._check_yield_copyable_after_types(yield_type, func.loc)
+        self._check_yield_copyable_after_types(yield_type, loc)
         return yield_type
 
     def _check_yield_copyable_after_types(self, yield_type: TpyType, loc) -> None:
@@ -2559,6 +2583,9 @@ class TypeRegistrar:
                     move_method.loc or record.loc,
                 )
 
+        # A macro-installed method is admitted as one (`admit_macro_methods`).
+        assert not any(m.is_nested_def for m in record.methods), (
+            f"a method of '{record.name}' is still a nested def")
         self._refuse_constructor_set(record)
         # Each `typing.overload` set becomes its copies, before expansion,
         # so a copy expands as a written `@dispatch` variant does.
@@ -2756,30 +2783,25 @@ class TypeRegistrar:
                 is_native_stub = is_binding(method)
                 # __iter__ returns Iterator[T] which is a protocol -- allow it since
                 # C++ codegen uses auto return type (deduced from body).
-                is_iter_method = method.name == "__iter__" and isinstance(method_return, NominalType) and method_return.qualified_name() in (qnames.ITERATOR, qnames.ITERABLE)
-                if not (pi and pi.is_dynamic) and not is_native_stub and not is_iter_method and not method.is_generator:
-                    raise SemanticError(
+                is_iter_method = iterator_return_needs_no_yield(
+                    method, in_record=True) and (
+                    is_iterator_protocol(method_return)
+                    or (isinstance(method_return, NominalType)
+                        and method_return.qualified_name() == qnames.ITERABLE))
+                message = None
+                if not (pi and pi.is_dynamic) and not is_native_stub and not is_iter_method:
+                    message = (
                         f"Protocol type '{method_return.name}' cannot be used as a return type in '{record.display_name}.{method.name}'. "
-                        f"Only @dynamic protocols can be used as return types",
-                        method.loc or record.loc,
-                    )
-            # Generator method: extract yield type from Iterator[T] return type
-            if method.is_generator:
-                if not (is_protocol_type(method_return) and isinstance(method_return, NominalType)
-                        and method_return.qualified_name() == "typing.Iterator"):
-                    raise SemanticError(
-                        f"Generator method must have return type 'Iterator[T]', "
-                        f"got '{method_return}'",
-                        method.loc or record.loc,
-                    )
-                if not method_return.type_args:
-                    raise SemanticError(
-                        f"Iterator must have a type argument, e.g. Iterator[int32]",
-                        method.loc or record.loc,
-                    )
-                method.generator_yield_type = method_return.type_args[0]
-                self._check_yield_copyable_after_types(
-                    method.generator_yield_type, method.loc or record.loc)
+                        f"Only @dynamic protocols can be used as return types")
+                    if not has_body(method):
+                        raise SemanticError(message, method.loc or record.loc)
+                if has_body(method) and (message is not None
+                                         or is_iterator_protocol(method_return)):
+                    # Refused unless a generator's (its own refusal then):
+                    # whether the body yields is decided on the expanded
+                    # body.
+                    self._hold_protocol_return(method, method_return, message,
+                                               method.loc or record.loc)
             # For the mutable clone of a auto_readonly pair, skip implicit_readonly so
             # that the mutable clone keeps declared_readonly=False. This allows tie-breaking in
             # method resolution to correctly distinguish the two clones based on receiver
@@ -2818,7 +2840,10 @@ class TypeRegistrar:
             # reader of the result takes its access from. An explicit
             # `@readonly` leaves the return type as written.
             implicit_result: ReadonlyCause | None = None
-            if (resolved_readonly and not method.declared_readonly and not method.is_generator
+            # An iterator is a value the receiver lends nothing to readonly
+            # through, a generator's frame or not.
+            if (resolved_readonly and not method.declared_readonly
+                    and not is_iterator_protocol(method_return)
                     and not method.is_staticmethod and not method.is_classmethod
                     # `copy()` hands out what `__copy__` returns: a fresh
                     # object however its type is spelled.
@@ -2967,7 +2992,6 @@ class TypeRegistrar:
                 is_consuming=method.is_consuming,
                 is_method=True,
                 is_async=method.is_async,
-                is_generator=method.is_generator,
                 send_override=method.send_override,
                 sync_override=method.sync_override,
                 is_staticmethod=method.is_staticmethod,
@@ -3006,11 +3030,7 @@ class TypeRegistrar:
                 compiler.method_bodies.setdefault(
                     (owning_type_qname, method.name), []).append(method)
             contract = self._resolve_result_contract(method, func_info)
-            if method.is_generator:
-                # The frame also stores the receiver by reference, but -1 is
-                # not stamped yet; the receiver borrow is tracked in BUGS.md.
-                self._stamp_iterator_retention(method, func_info)
-            elif contract is not None and contract.declares_borrow:
+            if contract is not None and contract.declares_borrow:
                 # What the stub declares replaces the signature inference.
                 self._stamp_declared_borrow(func_info, contract)
             elif lends_by_signature(func_info):
@@ -3060,11 +3080,10 @@ class TypeRegistrar:
         # Dynamic-attr dunders are excluded so their own
         # `_validate_dyn_dunder_kind` can produce a more specific
         # diagnostic ("__getattr__ cannot be @overload" / "@dispatch").
-        _DYN_DUNDER_NAMES = ("__getattr__", "__setattr__", "__delattr__")
         for method_name, method_infos in methods.items():
             if len(method_infos) <= 1:
                 continue
-            if method_name in _DYN_DUNDER_NAMES:
+            if method_name in _DYN_ATTR_DUNDERS:
                 continue
             if any(fi.is_property_getter or fi.is_property_setter for fi in method_infos):
                 continue
@@ -5393,8 +5412,12 @@ class TypeRegistrar:
             # As for a method stub (`stub_result_lenders`).
             info.return_borrows_from = stub_result_lenders(
                 info, self.ctx.registry)
-        else:
+        elif func.is_stub:
             self._stamp_iterator_retention(func, info)
+        else:
+            # A frame's retention: whether the body yields is decided on
+            # the expanded body.
+            self._hold_frame_retention(func, info)
         if contract is not None and contract.adopts:
             info.adopted_params = contract.adopts
 
@@ -5553,9 +5576,11 @@ class TypeRegistrar:
                 f"declaration yet", func.loc)
 
     def _stamp_iterator_retention(self, func: TpyFunction, info: FunctionInfo) -> None:
-        """Set `return_borrows_from` at registration for a callee whose result
-        keeps its reference arguments: a generator or coroutine (its frame),
-        or a body-less lazy combinator (`zip`, `enumerate`, `filter`, ...).
+        """Set `return_borrows_from` for a callee whose result keeps its
+        reference arguments: a generator or coroutine (its frame), stamped
+        at the `expanded` seal (`decide_generator_dependents`), or a
+        body-less lazy combinator (`zip`, `enumerate`, `filter`, ...),
+        stamped at registration.
 
         Exact and signature-derived, so a caller whose body is analyzed
         before the generator's still sees the frame's reference captures
@@ -5571,8 +5596,8 @@ class TypeRegistrar:
         params and would both be missed and shift any keyword-only param
         behind it.
         """
-        if (func.is_generator or func.is_async
-                or (func.is_stub and iterator_source_callee(info))):
+        if (iterator_source_callee(info) if func.is_stub
+                else func.is_generator or func.is_async):
             info.return_borrows_from = self.generator_borrow_param_indices(
                 [p.type for p in info.params])
 
@@ -5590,6 +5615,196 @@ class TypeRegistrar:
         facts."""
         return frozenset(
             i for i, ptype in enumerate(param_types) if frame_param_lends(ptype))
+
+    @staticmethod
+    @provides(TpyFunction.body_yields)
+    def decide_generator(func: TpyFunction, module: str, name: str) -> None:
+        """Whether def `func` is a generator, decided once by its one decider
+        (`body_contains_yield`) on the body as the last macro left it -- at
+        the module's `expanded` seal, or where a def sema builds later is
+        made (`synthetic_def`, a generator expression's function). A def
+        decided already (a generator expression's function built before
+        the seal, which the seal's walk meets again) keeps its answer.
+        `module` and `name` (its owners and its own, dot-separated) are
+        recorded with the answer (`Compiler.def_names`): the def's owners
+        are known only where it is met, and this publish is the one point
+        every def passes once."""
+        if not is_published(func, TpyFunction.body_yields):
+            TpyFunction.body_yields.publish(
+                func, body_contains_yield(func.body or []))
+            compiler = get_current_compiler()
+            if compiler is not None:
+                compiler.def_names[func] = (module, name)
+
+    @staticmethod
+    def synthetic_def(name: str, body: 'list[TpyStmt]', *, module: str,
+                      is_method: bool = False,
+                      loc: SourceLocation | None = None,
+                      spelled: str | None = None) -> TpyFunction:
+        """A def sema or lowering builds to carry statements no written def
+        holds (a module's statements, a constant initializer, a field
+        default), spelled `<module>.<spelled>` in the fact log (`spelled`
+        defaults to `name`; a field default's carrier is named `__init__`
+        for the write rules but spelled by its class and field). This sema
+        factory is the def's provider: it decides `body_yields` as it
+        builds the def, so a carrier lowering builds is decided by sema
+        too -- THIR only reads facts."""
+        func = TpyFunction(name=name, params=[], return_type=VOID, body=body,
+                           is_method=is_method, loc=loc)
+        with at_seal(f"{Seal.EXPANDED.label}, synthetic"):
+            TypeRegistrar.decide_generator(func, module, spelled or name)
+        return func
+
+    def _hold_protocol_return(self, func: TpyFunction,
+                              resolved_return: TpyType, message: str | None,
+                              loc: SourceLocation | None) -> None:
+        """Def `func`, which has a body, declares the protocol return
+        `resolved_return`: a generator's (`Iterator[T]`, else refused as a
+        generator's return), or refused with `message` (None where any def
+        may return it, an `__iter__`'s `Iterator`)."""
+        pending = self._generator_pending
+        if pending is None or func.is_genexpr:
+            # A generator expression's function is decided when sema builds
+            # it; every other def registers before the `expanded` seal.
+            assert func.is_genexpr, (
+                f"'{func.name}' registered after the 'expanded' seal")
+            if func.is_generator:
+                self._check_generator_def(None, func, resolved_return)
+            elif message is not None:
+                raise SemanticError(message, loc)
+            return
+        pending.protocol_returns.append((func, resolved_return, message, loc))
+
+    def _hold_frame_retention(self, func: TpyFunction,
+                              info: FunctionInfo) -> None:
+        if self._generator_pending is not None:
+            self._generator_pending.frame_retention.append(func)
+        else:
+            self._stamp_iterator_retention(func, info)
+
+    def _hold_overload_impl(self, impl: TpyFunction,
+                            stubs: list[TpyFunction], kind: str) -> None:
+        assert self._generator_pending is not None, (
+            f"overload set '{impl.name}' checked after the 'expanded' seal")
+        self._generator_pending.overload_impls.append((impl, stubs, kind))
+
+    def decide_generator_dependents(
+            self, sites: 'list[tuple[TpyRecord | None, TpyFunction, str]]',
+            anchors: 'IdentityMap[TpyFunction, SourceLocation | None]',
+    ) -> None:
+        """At the `expanded` seal, once every def of `sites` (the module's,
+        nested ones included, each with its record; `anchors`: where a
+        nested def with no line of its own is reported) knows whether its expanded body yields: the
+        refusals and the facts that follow from it -- a generator's
+        position and return (its yield type), the protocol return only a
+        generator may declare, a frame's retention, a generator
+        `typing.overload` implementation's own return, and the default
+        landings a declaration renders unless it builds a frame."""
+        pending = self._generator_pending
+        assert pending is not None, "generator dependents decided twice"
+        self._generator_pending = None
+        protocol_returns = IdentityMap(
+            (func, (resolved, message, loc))
+            for func, resolved, message, loc in pending.protocol_returns)
+        for record, func, _owner in sites:
+            held = protocol_returns.get(func)
+            if func.is_generator:
+                self._check_generator_def(
+                    record, func, held[0] if held is not None else None,
+                    anchors.get(func))
+            elif held is not None and held[1] is not None:
+                raise SemanticError(held[1], held[2])
+        for func in pending.frame_retention:
+            if func.is_generator or func.is_async:
+                info = body_function_info(self.ctx.registry, func)
+                if info is not None:
+                    self._stamp_iterator_retention(func, info)
+        # A stub's copies: one per stub, or an `@auto_readonly` pair.
+        yielding_stubs = IdentitySet(func.overload_stub for _, func, _ in sites
+                                     if func.overload_stub is not None
+                                     and func.is_generator)
+        for impl, stubs, kind in pending.overload_impls:
+            if any(stub in yielding_stubs for stub in stubs):
+                self._generator_yield_type(impl, kind)
+        for declaration, scope_record, held in pending.landings:
+            self._publish_rendered_landings(
+                self._registered_declaration(declaration, scope_record),
+                held)
+
+    def _check_generator_def(self, record: TpyRecord | None,
+                             func: TpyFunction,
+                             resolved_return: TpyType | None,
+                             enclosing: SourceLocation | None = None) -> None:
+        """Generator `func` (a method of `record`, else a function): where
+        a generator may stand, and its yield type, read off its return as
+        registration resolved it. Every refusal points at the def, else
+        (a def a macro built with `ast.function`) at its class `record`,
+        or at `enclosing` for a nested def (`_stamp_nesting`)."""
+        name = func.name
+        loc = func.loc or (record.loc if record is not None else enclosing)
+        if record is not None:
+            if name in ("__init__", "__del__"):
+                raise SemanticError(
+                    f"'{name}' cannot be a generator method", loc)
+            if func.is_staticmethod or func.is_classmethod:
+                label = ("@classmethod" if func.is_classmethod
+                         else "@staticmethod")
+                raise SemanticError(
+                    f"{label} method '{name}' cannot be a generator", loc)
+        if func.is_async:
+            where = (f"async method '{name}' of '{record.name}'"
+                     if record is not None else f"async function '{name}'")
+            raise SemanticError(
+                f"async generators (async def + yield) are not yet "
+                f"supported on {where}", loc)
+        if func.is_nested_def:
+            # A closure that is itself a generator has no frame /
+            # registration support (a generator containing a nested def
+            # works).
+            raise SemanticError(
+                f"nested generator functions are not supported (function "
+                f"'{name}' contains 'yield'); define the generator at "
+                f"module or class level", loc)
+        if record is None:
+            func.generator_yield_type = self._generator_yield_type(
+                func, "function", loc, resolved_return)
+            return
+        if name in _DYN_ATTR_DUNDERS:
+            raise SemanticError(
+                f"{name} cannot be a generator (no `yield` in body)", loc)
+        func.generator_yield_type = self._generator_yield_type(
+            func, "method", loc, resolved_return)
+        info = body_method_info(self.ctx.registry.get_record(record.name),
+                                func)
+        if info is not None:
+            # The frame also stores the receiver by reference, but -1 is
+            # not stamped yet; the receiver borrow is tracked in BUGS.md.
+            # (The receiver write fact reads `return_lends_self_storage`,
+            # so a -1 here would keep the receiver from being recorded
+            # unwritten.)
+            self._stamp_iterator_retention(func, info)
+
+    def _registered_declaration(self, declaration: FunctionInfo,
+                                scope_record: str | None) -> FunctionInfo:
+        """The registry's FunctionInfo of `declaration`'s body: a method's
+        signatures are rebuilt after their defaults are queued (bounds
+        attached, macro types promoted), so the queued one may be a stale
+        copy."""
+        body = declaration.body
+        if body is None:
+            return declaration
+        registry = self.ctx.registry
+        found = (body_method_info(registry.get_record(scope_record), body)
+                 if scope_record is not None
+                 else body_function_info(registry, body))
+        return found if found is not None else declaration
+
+    def _publish_rendered_landings(
+            self, declaration: FunctionInfo,
+            held: list[tuple[TpyExpr, list[IdentityMap]]]) -> None:
+        for default, landings in held:
+            if declaration.renders_default(default):
+                self.ctx.publish_held_landings(landings)
 
     def _defer_param_defaults(self, info: FunctionInfo,
                               record: TpyRecord | None = None) -> None:
@@ -5732,9 +5947,17 @@ class TypeRegistrar:
             delegates = (declaration.body is not None
                          and declaration.body.is_initializer
                          and delegating_default_ctor(owner))
-            for default, landings in held:
-                if declaration.renders_default(default) or delegates:
+            if delegates:
+                for _default, landings in held:
                     self.ctx.publish_held_landings(landings)
+            elif (self._generator_pending is not None
+                  and declaration.runs_user_body):
+                # Whether a call builds a frame (which renders no C++
+                # default) is decided on the expanded body.
+                self._generator_pending.landings.append(
+                    (declaration, site.scope_record, held))
+            else:
+                self._publish_rendered_landings(declaration, held)
         self.type_ops.check_pending_default_forms()
 
     def _refuse_unfilled_per_call(self, site: _DefaultSite, pname: str,
@@ -6052,9 +6275,14 @@ class TypeRegistrar:
         if concrete is not None:
             self._check_ctor_range(default, concrete, noun, name)
         try:
-            judged = self.judge.analyze(default, concrete, noun=noun,
-                                        name=name, loc=default.loc,
-                                        scope_record=scope_record)
+            judged = self.judge.analyze(
+                default, concrete, noun=noun, name=name, loc=default.loc,
+                scope_record=scope_record,
+                call_refusal=(non_constant_field_default_error(
+                    record, default.loc)
+                    if noun == "field" and record is not None
+                    else SemanticError(non_constant_default_message(noun),
+                                       default.loc)))
         except SemanticError:
             member_of = (default.enum_member_of
                          if isinstance(default, TpyFieldAccess) else None)
@@ -6107,7 +6335,7 @@ class TypeRegistrar:
         `Cancellable` return), so its body is analyzed and emitted alike.
         A `typing.overload` stub only declares a signature of its
         implementation, whose body is checked as a generator, if it is one,
-        by `_set_generator_yield_type`."""
+        at the `expanded` seal (`decide_generator_dependents`)."""
         # Allow TypeParamRef in params/return for generic functions
         is_generic = bool(func.type_params)
 
@@ -6179,17 +6407,21 @@ class TypeRegistrar:
         # Exception: @dynamic protocols can be returned (lifetime-checked in sema).
         # Exception: generator functions return Iterator[T] (codegen emits concrete struct).
         # Exception: @native/@cpp_template stubs (C++ handles the actual return type).
-        if func.is_generator:
-            self._set_generator_yield_type(func, resolved_return)
-        elif is_protocol_type(resolved_return):
+        if is_protocol_type(resolved_return):
             pi = protocol_info_of(resolved_return)
             is_native_stub = is_binding(func)
             if not (pi and pi.is_dynamic) and not is_native_stub:
-                raise SemanticError(
+                message = (
                     f"Protocol type '{resolved_return.name}' cannot be used as a return type. "
-                    f"Only @dynamic protocols can be used as return types",
-                    func.loc
-                )
+                    f"Only @dynamic protocols can be used as return types")
+                if not has_body(func):
+                    raise SemanticError(message, func.loc)
+                self._hold_protocol_return(
+                    func, resolved_return,
+                    None if iterator_return_needs_no_yield(
+                        func, in_record=False)
+                    and is_iterator_protocol(resolved_return) else message,
+                    func.loc)
 
         # *args on async def: the await-call lowering for a variadic coroutine
         # factory is not wired -- the vararg pack reaches gen_async's coro
@@ -6297,7 +6529,6 @@ class TypeRegistrar:
             is_transient=func.is_transient,
             checks_signals=func.checks_signals,
             is_async=func.is_async,
-            is_generator=func.is_generator,
             send_override=func.send_override,
             sync_override=func.sync_override,
             _linkage=fi_linkage,
@@ -6557,7 +6788,7 @@ class TypeRegistrar:
             def as_declared(fn: TpyFunction) -> TpyFunction:
                 # The pair is checked as the copies declare it: `Self` as
                 # the class, an `auto_readonly[T]` marker as its `T`.
-                return dc_replace(fn, params=[
+                return fresh_def(fn, params=[
                     (n, strip_auto_readonly(
                         self.type_ops.substitute_self(t, self_type)))
                     for n, t in fn.params],
@@ -6568,15 +6799,19 @@ class TypeRegistrar:
                 self.validate_overload_signatures(
                     as_declared(impl), [as_declared(s) for s in stubs],
                     f"{record.name}.{impl.name}",
-                    enclosing_bounds=record.type_param_bounds)
+                    enclosing_bounds=record.type_param_bounds,
+                    source_stubs=stubs, kind="method")
         finally:
             self.ctx.record_ctx.type_params = saved_type_params
 
     def validate_overload_signatures(
         self, impl: TpyFunction, stubs: list[TpyFunction], display_name: str,
         enclosing_bounds: dict[str, TpyType] | None = None,
+        source_stubs: list[TpyFunction] | None = None, kind: str = "function",
     ) -> None:
-        """Shared @overload stub validation (functions + methods).
+        """Shared @overload stub validation (functions + methods). `stubs`
+        may be copies of the written stubs `source_stubs` (a method's, with
+        `Self` substituted).
 
         Rules:
         - Stub arity must be <= impl arity. When shorter, every missing trailing
@@ -6591,10 +6826,11 @@ class TypeRegistrar:
           reference members of the union; when every stub includes the param,
           all members must be covered.
         """
-        if impl.is_generator:
-            # The copies declare the stubs' returns; the implementation's
-            # own must still be a generator's.
-            self._generator_yield_type(impl)
+        # The copies declare the stubs' returns; a generator
+        # implementation's own must still be a generator's, checked once
+        # the copies' bodies are expanded.
+        self._hold_overload_impl(
+            impl, source_stubs if source_stubs is not None else stubs, kind)
         impl_defaults = impl.defaults if impl.defaults else []
         has_short_arity = any(len(s.params) < len(impl.params) for s in stubs)
         if has_short_arity:

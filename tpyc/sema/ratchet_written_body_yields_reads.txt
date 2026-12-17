@@ -1,0 +1,6 @@
+# `.written_body_yields` reads (file, function): the syntax answer, read
+# before the `expanded` seal. Reviewed: no macro can change the body after
+# the read (an enum method takes none), or the reader wants the body as the
+# macro wrote it (a builder's emitted function, before its own macros run).
+parse/parser.py	Parser._parse_enum_method
+sema/builder_trace.py	BuilderTraceExpander.emit_function

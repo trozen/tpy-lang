@@ -1,0 +1,9 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@43:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::Bag.__iter__@15:4: uncovered (unsupported return type)
+main::Bag.__iter__@15:4#2: uncovered (unsupported return type)
+main::Twice.__iter__@25:4: uncovered (unsupported return type)
+main::Twice.m@30:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Counter.__iter__@38:4: covered (storage: no_facts: storage facts have not been published)
+main::Bag.__init__@10:4: covered (storage: no_proof_required), summary: known
+main::Counter.__init__@35:4: covered (storage: no_proof_required), summary: known

@@ -359,3 +359,15 @@ class TypedExpr:
     def __init__(self, expr: TpyExpr, typ: TpyType):
         self.expr = expr
         self.type = typ
+
+
+def linked_def_refusal(macro: str, def_name: str | None, link: str) -> str:
+    """The message for macro output carrying a def with a link the compiler
+    derives only from declarations (`check_handover`): `macro` is the macro
+    as its other errors name it, `def_name` the def's written name (None for
+    a name the compiler made), `link` `"overload"` or `"readonly"`."""
+    what = f"'{def_name}'" if def_name is not None else "a generated function"
+    article, decorator = (("an", "@overload") if link == "overload"
+                          else ("a", "@auto_readonly"))
+    return (f"macro '{macro}' sets {article} {link} link on {what}; write "
+            f"{decorator} on the def in the quoted source instead")

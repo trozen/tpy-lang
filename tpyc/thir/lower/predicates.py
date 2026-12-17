@@ -176,7 +176,7 @@ from ...value_category import (storage_ref_getter, storage_ref_getter_read,
     frame_temp_arg_source,
     is_rvalue_source,
     materializing_temp_source,
-    peel_coerce, CONTAINER_LITERAL_NODES,
+    peel_coerce, CONTAINER_LITERAL_NODES, frame_factory_callee,
 )
 from ...sema.decl_types import declared_bound_type
 from ...codegen_cpp.forms import reads_storage_form_optional
@@ -5617,31 +5617,16 @@ def _container_record_elem_style_tuple_read(recv: 'TpySubscript',
             and all(_elem_ok(et) for et in eb.element_types))
 
 
-def _genfac_like_call(a: TpyExpr, analyzer) -> bool:
-    """A call producing a generator frame: the resolved fi is a generator,
-    or -- the overload seam, whose per-signature fis carry
-    is_generator=False while the impl is the generator -- a PLAIN-TPy
-    callee returning the `typing.Iterator` protocol (sema forbids that
-    return on non-generator plain functions, so only overload-seam fis
-    reach the leg; `is_stub` below is the DECLARATION-stub flag, a
-    different notion). @native / @cpp_template callees (map/zip/filter/
-    reversed/iter -- Iterator[T] returns over non-frame C++ objects) are
-    EXCLUDED: their renders ride their own combinator rows. Shared by the comp genfac routes, the
-    marker gate's iterable admission, and the gen-factory arg-temp leg,
-    so the consumers stay in lockstep."""
+def _genfac_like_call(a: TpyExpr) -> bool:
+    """A call to a plain TPy callee returning an iterator object the route
+    holds (`frame_factory_callee`, which this delegates to: a generator,
+    or a callee declaring the `typing.Iterator` protocol return, frame or
+    not; @native / @cpp_template callees excluded -- their renders ride
+    their own combinator rows). Shared by the comp genfac routes, the
+    marker gate's iterable admission, and the gen-factory arg-temp leg."""
     if not isinstance(a, (TpyCall, TpyMethodCall)):
         return False
-    fi = a.resolved_function_info
-    if fi is None:
-        return False
-    if fi.is_generator:
-        return True
-    if is_binding(fi):
-        return False
-    rt = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
-        analyzer.get_expr_type(a))))
-    return (isinstance(rt, NominalType) and rt.is_protocol
-            and rt.qualified_name() == "typing.Iterator")
+    return frame_factory_callee(a.resolved_function_info)
 
 
 def _tuple_subscript_container_elem_read(

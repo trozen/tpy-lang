@@ -149,6 +149,7 @@ from .send_chain import why_not_send, why_not_sync, render_chain
 from .bound_check import type_param_bound_error, validate_type_param_bounds
 from ..macro_api import (TypeInfo, ResolverArg, ResolverContext, MethodTarget,
                          FunctionTarget)
+from .call_expander import module_scope
 from .call_sites import FailedSite, HelperUse, ResolverSite
 
 if TYPE_CHECKING:
@@ -1328,6 +1329,7 @@ class CallAnalyzer:
         it. With `fill` off -- a call that renders no C++ call -- the list
         holds the written arguments alone; with `filling` off it leaves out
         the defaults it would fill, and names them in `filled` still."""
+        self.ctx.refuse_constant_call(callee)
         args = binding.layout(src)
         owners = binding.layout_owners()
         for i, e in (exprs or {}).items():
@@ -7946,6 +7948,11 @@ class CallAnalyzer:
         own call effects (`credit_implicit_receiver_call`) for a site that
         does not credit them itself; and the `@error_return` duty of its
         callee `func`."""
+        if func is not None:
+            # An operator, subscript or comparison dunder reaches no
+            # argument layout; the constant rule meets it here, before any
+            # of its facts are read.
+            self.ctx.refuse_constant_call(func)
         if self.ctx.slot_step_commits():
             if ops is None:
                 ops = self.committed_operands(site)
@@ -9002,7 +9009,7 @@ class CallAnalyzer:
         if self.ctx.macro_registry is None:
             return None
         ex = self.analyzer.call_expander
-        found = ex.lookup(expr, [ex._module_scope()])
+        found = ex.lookup(expr, [module_scope()])
         if found is None:
             return None
         if not isinstance(found, (tuple, ResolverSite)):

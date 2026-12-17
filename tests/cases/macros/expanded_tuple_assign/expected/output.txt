@@ -1,0 +1,31 @@
+free 1 9
+ctor 19
+method 19
+generator [1, 9]
+async 19
+class_macro 19
+annotated 2
+builder_fn 42 2
+builder_module 42 1
+discard_fn 103 103
+discard_module 43 1
+module 1 9
+emitted_def 19
+swap_scalar 2 1
+swap_list [2, 10] [1] [1] [2, 10]
+swap_record 12 1 1
+swap_method 143
+swap_generator [21]
+swap_async 21
+numbering 1 2 5 6
+swap_ctor 1655
+swap_class_macro 1433
+swap_emitted_def 1211
+repeated 2122
+fresh_names 21
+annotated_call 34
+moved_call yes
+moved_literal 3000000001
+removed 5
+twice 2
+fresh_target 3000000001

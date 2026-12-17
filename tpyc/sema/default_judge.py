@@ -22,7 +22,7 @@ from ..namespace import ConstantKind, Namespace
 from ..parse import (
     TpyArrayLiteral, TpyAssign, TpyBinOp, TpyBoolLiteral, TpyBytesLiteral,
     TpyCall, TpyCoerce, TpyDictLiteral, TpyExpr, TpyFieldAccess,
-    TpyFloatLiteral, TpyFunction, TpyIntLiteral, TpyMethodCall, TpyName,
+    TpyFloatLiteral, TpyIntLiteral, TpyMethodCall, TpyName,
     TpyNoneLiteral, TpyRecord, TpySetLiteral, TpyStrLiteral, TpyTupleLiteral,
     TpyUnaryOp, TpyVarDecl,
 )
@@ -30,7 +30,7 @@ from ..parse.nodes import (NON_CONSTANT_DEFAULT_MSG, DefaultCallee, name_path,
                            walk_expr_tree)
 from ..typesys import (DefaultDecl, DefaultLanding, FunctionInfo,
                        IntLiteralType, JudgedDefault,
-                       SlotKind, TpyType, VoidType, contains_type_param,
+                       SlotKind, TpyType, contains_type_param,
                        delegating_default_ctor, judged_of, per_call_default,
                        Loan, loan_class,
                        INT64, resolve_int_literals,
@@ -159,8 +159,8 @@ class DefaultJudge:
             DefaultDecl.judged.publish(decl, judged)
 
     def analyze(self, default: TpyExpr, slot: TpyType | None, *, noun: str,
-                name: str, loc: object,
-                scope_record: str | None) -> JudgedDefault:
+                name: str, loc: object, scope_record: str | None,
+                call_refusal: SemanticError) -> JudgedDefault:
         """Analyze resolved default `default` as its filled copy, every leaf
         the referent it names where written (`filled_default`), at `slot`
         (None: a generic slot, the value alone) in a constant context of its
@@ -170,7 +170,10 @@ class DefaultJudge:
         construction of constants, evaluated at each call omitting it as
         its explicit twin is -- or refused. A
         parameter's default meets `_not_per_call_shape` as written, before
-        its analysis, and again over the analyzed copy (`pairs`)."""
+        its analysis, and again over the analyzed copy (`pairs`).
+        `call_refusal` is the default's refusal of a call to an
+        Iterator-declared user function, raised as soon as one resolves
+        (`SemanticContext.refuse_constant_call`)."""
         ctx = self.ctx
         stmts = self.analyzer.stmts
         decl = default.default_decl
@@ -191,6 +194,7 @@ class DefaultJudge:
         # and kept: it is not part of that probe.
         ctx.probe_slot = ProbeSlot.COMMITTED
         self.analyzer._enter_constant_context()
+        ctx.func.default_call_refusal = call_refusal
         pairs: IdentityMap[TpyExpr, TpyExpr] = IdentityMap()
         try:
             # A leaf keeps its spelling where the module scope binds it to
@@ -531,9 +535,9 @@ class DefaultJudge:
                 record=record.name))
             return
         loc = default.loc
-        carrier = TpyFunction(name="__init__", params=[],
-                              return_type=VoidType(), body=[],
-                              is_method=True, loc=loc)
+        carrier = self.analyzer.registrar.synthetic_def(
+            "__init__", [], module=ctx.module_name, is_method=True, loc=loc,
+            spelled=f"{record.name}.{name}")
         # The class's own `__init__`, for the write rules: a frozen
         # dataclass, a value type, a readonly field take a write there.
         with self._slot_analysis(), ctx.record_scope(record):

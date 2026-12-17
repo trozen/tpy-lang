@@ -387,7 +387,7 @@ call expands where the constant step types it), the facts decided on the expande
 (`publish_body_facts`, ending at the `expanded` seal: C++ member order,
 `__enter__` self-borrow, cleanup-method checks, the rebound globals) and the
 module-level statements. A component closes only once every component it
-imports is fully analyzed, post-sema callbacks included (the
+imports is fully analyzed (the
 implicit-stdlib front declares and closes its components in order, then
 analyzes their bodies). `analyze_component_bodies` then drives the body
 phases over the component: every member's bodies are
@@ -1282,7 +1282,8 @@ slots), are TODO.md "Storage placement driven by MIR" step (2)'s next items.
 
 ### Fact model
 
-A **managed fact** is an attribute of an info object that one provider
+A **managed fact** is an attribute of an info object (or of a def,
+`TpyFunction.body_yields`) that one provider
 computes and publishes once, at a named seal (`tpyc/facts/`; the list is
 docs/FACTS.md, generated from the registry by `python -m tpyc.facts.doc`; the
 invariants and standing decisions are in docs/FACTS_DESIGN.md). It
@@ -1507,6 +1508,31 @@ is refused outright);
 programs with their classes permuted and compares the published traits and
 the diagnostics.
 
+**Copying a def.** A def is a fact subject of its own, so a copy of one is
+a new subject: `fresh_copy` (`fresh_def` for a whole def,
+`tpyc/parse/nodes.py`) is the one way a def -- or a statement holding one --
+is copied. It deep-copies, keeps the defs the copied defs link to
+(`clone_of`, `overload_stub`) shared unless the copy holds them too, refers
+to the registry records and types the original refers to (a resolved
+callee, a member's owner), and runs `forget_facts` on every fact owner it
+copied, so each provider decides the copy. `copy_referring`, the copy of an
+expression a macro duplicates (`ast.clone`, a quote fill), refers to the
+same records and types but keeps the facts it copies and copies a linked
+def outside the expression too (BUGS.md#macro-expr-copy-follows-def-link).
+Macro output is handed over through `check_handover` (`handover_copy` for
+methods): it reads the output once and refuses a def in it -- nested defs
+and generator-expression frames included -- that carries a link, before
+anything follows one; the links between defs come only from declarations,
+derived when the compiler expands a record's final method set (`@overload`
+sets, `@auto_readonly` twins). Every installation then copies what the
+macro handed over before the compiler edits it (`add_method`, the one way a
+class macro adds a method; `emit_record`; `emit_function`; a call macro's
+helper and expansion, node by node); a function macro's body is checked,
+not copied. The `@auto_readonly` / `auto_own` / overload clones, `unshare`
+and the parser's per-type `except` handler copy through `fresh_copy` too.
+Every other `copy` / `deepcopy` call in tpyc/ is on a reviewed list
+(`tpyc/sema/ratchet_node_copies.txt`, checked by `test_close_component.py`).
+
 **Auditing.** `tpyc --explain-fact main.A.nocopy main.py` prints where a fact
 was published, by which provider, and its cause chain (the existing cause
 walks: `SemanticContext.nocopy_parts`, whose first nocopy part is what the
@@ -1515,7 +1541,18 @@ leaf without recursion, a shared subtree printed once; and `send_chain`);
 `--dump-facts` prints every publish of the user's modules,
 `--dump-facts-filter GLOB` those matching GLOB, and `--dump-facts-filter
 seals` the seal events in order; `--explain-fact` with a dump, or either with
-`--build` / `--exec`, is refused. Both record a fact log on the `Compiler`
+`--build` / `--exec`, is refused. A def's fact names the def by module,
+lexical owner and name (`main.Box.__iter__.body_yields`, a nested def under
+its enclosing def), as sema recorded it where the def's `body_yields` was
+published (`Compiler.def_names`): the `expanded` seal's walk names each
+def it meets, a generator expression's function is named under the def it
+is written in (`main.C.m.__genexpr_m_1`; a module statement's under the
+module), a function's facts by its def's name, and a synthetic
+carrier by what it carries -- a module's statements `main.__tpy_init`, a
+constant initializer `main.__tpy_const`, a field default by its class and
+field (`main.C.x`). Defs sharing that name add `@<line>`, and `#<n>` when
+they share the line too (an expansion's clones), and the shared name
+explains them all. Both record a fact log on the `Compiler`
 only when asked, and work on a compile that fails: a cause whose fact was
 never published (a failed import cycle's peer) is named as such, and the
 compile still reports its own error. A peer still a skeleton (no TypeDef

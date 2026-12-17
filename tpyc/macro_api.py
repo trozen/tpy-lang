@@ -10,7 +10,6 @@ They are executed via CPython during compilation (not compiled to C++).
 
 from __future__ import annotations
 
-import copy
 import functools
 import importlib
 import sys
@@ -31,7 +30,6 @@ from .typesys import (
     own_default,
     is_float_type,
     unwrap_final,
-    body_function_info,
     ReadonlyType, SELF,
 )
 from .type_def_registry import is_str_type, is_str_view_type
@@ -58,9 +56,10 @@ from .parse import (
     TpyFString, TpyFStringValue,
     TpyPattern, TpyNamedExpr, TpyLambda,
 )
+from .diagnostics import linked_def_refusal as _linked_def_refusal
 from .macro_state import (BUILDER_TMP as _BUILDER_TMP,
                           CURRENT as _ALLOC_CURRENT, NOW as _ALLOC_NOW)
-from .parse.nodes import lexical_fields as _lexical_fields, SynthName as _SynthName
+from .parse.nodes import lexical_fields as _lexical_fields, SynthName as _SynthName, fresh_def as _fresh_def, handover_copy as _handover_copy, LinkedDefHandedOver as _LinkedDefHandedOver, copy_referring as _copy_referring
 
 # Public type aliases for macro module type annotations
 Expr = TpyExpr
@@ -76,6 +75,8 @@ ComprehensionGenerator = TpyComprehensionGenerator
 # need to recognize while walking a function body are surfaced here).
 Assign = TpyAssign
 VarDecl = TpyVarDecl
+TupleUnpack = TpyTupleUnpack
+TupleLiteral = TpyTupleLiteral
 Name = TpyName
 StrLiteral = TpyStrLiteral
 BoolLiteral = TpyBoolLiteral
@@ -206,11 +207,21 @@ class MacroError(Exception):
 
     The macro infrastructure catches this and converts it to a SemanticError
     with the appropriate source location. If ``loc`` is provided, it overrides
-    the default location (the decorator/call site).
+    the default location (the class a class macro decorates, the def a
+    function macro decorates -- or its class when the def has no line --, the
+    call a builder step or call macro runs at).
     """
     def __init__(self, msg: str, loc: Any = None) -> None:
         super().__init__(msg)
         self.loc = loc
+
+
+def _handover_refusal(macro: str, loc: Any,
+                      e: '_LinkedDefHandedOver') -> MacroError:
+    """The error refusing macro output that carries a def with a derived
+    link (`check_handover`), at `loc`: a macro error, which a macro still
+    running may catch and recover from."""
+    return MacroError(_linked_def_refusal(macro, e.written_name, e.link), loc)
 
 
 # ---------------------------------------------------------------------------
@@ -1155,6 +1166,17 @@ class FunctionMacroContext(_MacroContextBase):
                 stmts[i] = TpyVarDecl(
                     name=name, type=tpy_type, init=stmt.value, loc=stmt.loc)
                 return True
+            if (isinstance(stmt, TpyTupleUnpack)
+                    and stmt.literal_elements() is not None
+                    and name in stmt.targets):
+                # Lowered after the macros run: the type lands on the
+                # target's own binding then.
+                if name in stmt.declared_types:
+                    self.error(
+                        f"annotate_local: local {name!r} already has a "
+                        f"declared type")
+                stmt.declared_types[name] = tpy_type
+                return True
             for body in stmt.sub_bodies():
                 if self._annotate_in(body, name, tpy_type):
                     return True
@@ -1165,101 +1187,6 @@ class FunctionMacroContext(_MacroContextBase):
         anywhere in the function body. Errors if `old` is not present."""
         if not _replace_in_body(self._func.body or [], old, new):
             self.error("replace_expr: node not found in function body")
-
-    def defer_until_sema_complete(
-        self, callback: Callable[['PostSemaFunctionMacroContext'], None],
-    ) -> None:
-        """Register a callback to run AFTER this function's body is
-        type-checked (post pass 7), not at macro-expansion time (`expand_bodies`).
-
-        The function-macro analog of ClassInfo.defer_until_macros_complete,
-        but drained a full inference pass later: use it when a macro's
-        decision needs inferred expression types -- which don't exist yet
-        when the macro itself runs. The callback receives a
-        PostSemaFunctionMacroContext bound to the same function, with
-        type_of()/set_expr_type() over the now-populated expr_types.
-        """
-        self._func.pending_deferred_sema_macros.append(callback)
-
-
-class PostSemaFunctionMacroContext(FunctionMacroContext):
-    """Context for a deferred function-macro callback (see
-    FunctionMacroContext.defer_until_sema_complete), running AFTER the
-    function body is type-checked.
-
-    Adds inferred-type access (type_of) and the obligation to type any node
-    it emits (set_expr_type). annotate_local is gone -- inference has already
-    run, so there is nothing left to influence. replace_expr still works, but
-    its contract differs from the pre-inference stage: sema will NOT re-type
-    the replacement, so the caller must set_expr_type every node it emits or
-    codegen (which reads expr_types per node) breaks.
-    """
-
-    def type_of(self, expr: TpyExpr) -> TypeInfo | None:
-        """Inferred type of an already-analyzed body expression, or None if
-        sema never typed it (e.g. a node the macro just created)."""
-        typ = self._ctx.get_expr_type(expr)
-        return TypeInfo.from_tpy_type(typ) if typ is not None else None
-
-    def set_expr_type(self, node: TpyExpr, type_info: TypeInfo | None) -> None:
-        """Record the type of a node this pass emitted. REQUIRED for every
-        emitted node: codegen reads expr_types per node and produces wrong
-        code (or crashes) for an untyped one."""
-        tpy_type = type_info._tpy_type if type_info is not None else None
-        if tpy_type is None:
-            self.error("set_expr_type: type has no underlying type")
-        self._ctx.set_expr_type(node, tpy_type)
-
-    def annotate_local(self, name: str, type_info: TypeInfo) -> None:
-        self.error(
-            "annotate_local is not available post-sema (inference has already "
-            "run); set_expr_type the emitted node instead")
-
-    def note_param_mutated(self, param_index: int) -> None:
-        """Record that the host function mutates its parameter `param_index`,
-        for a *mutating* call this pass emitted.
-
-        Pass 7 collects each call's mutation edge during body analysis; a call
-        EMITTED here (post pass 7) was never seen, so its mutation of a host
-        param goes unrecorded -- the param is then inferred non-mutating and
-        emitted `const&`, and the emitted mutating call fails to compile.
-        Unioning the index into the host's direct_mutated_params now -- while
-        Phase 2 mutation propagation is still pending -- makes that pass
-        account for the mutation (it seeds mutated_params from this set).
-
-        Call this only for an emitted call that mutates a *param-rooted*
-        receiver/argument, and only for the host param that the emitted call
-        actually mutates. A call that mutates nothing (pure value-returning)
-        needs no marking; a mutating call on a *local* receiver needs nothing
-        either (locals are already mutable).
-
-        Under-reporting (emitting a mutating param call without marking it) is
-        self-signalling: the param stays `const&` and the emitted call fails to
-        compile. Over-reporting only pessimizes a `const&` to `&`.
-        """
-        n = len(self.params)
-        if not 0 <= param_index < n:
-            self.error(
-                f"note_param_mutated: param index {param_index} out of range "
-                f"(host function {self.function_name!r} has {n} params)")
-        # get_function resolves module-level functions by bare name only; for a
-        # method host it would miss (or match an unrelated same-named free
-        # function and corrupt its mutation facts). Method-aware resolution is
-        # the parked follow-up (see TODO.md "note_param_mutated"); until then
-        # reject rather than silently target the wrong FunctionInfo.
-        if self.is_method:
-            self.error(
-                "note_param_mutated: not supported on method hosts yet "
-                f"(function {self.function_name!r} is a method)")
-        fi = body_function_info(self._ctx.registry, self._func)
-        if fi is None:
-            self.error(
-                f"note_param_mutated: no FunctionInfo for "
-                f"{self.function_name!r}")
-        fi.direct_mutated_params = (
-            (fi.direct_mutated_params or frozenset()) | {param_index})
-        fi.direct_protocol_only_mutated_params = (
-            fi.direct_protocol_only_mutated_params - {param_index})
 
 
 # ---------------------------------------------------------------------------
@@ -2054,7 +1981,15 @@ class ClassInfo:
         is inherited from the currently-expanding macro (set by the
         dispatcher when invoking the macro function), so individual
         synthesis sites don't need to repeat the macro name.
+
+        The class gets a copy of its own (`fresh_def`), taken before
+        anything edits it: a macro may hand one def to several classes.
         """
+        try:
+            func = _handover_copy([func])[0]
+        except _LinkedDefHandedOver as e:
+            raise _handover_refusal(self._macro_origin or "",
+                                    self._record.loc, e) from None
         func.is_macro_generated = True
         if self._macro_origin is not None and func.macro_origin is None:
             func.macro_origin = self._macro_origin
@@ -2149,11 +2084,6 @@ class ClassInfo:
                 self._record.methods.insert(0, func)
             else:
                 self._record.methods.append(func)
-
-    @property
-    def added_methods(self) -> list[TpyFunction]:
-        """The methods this macro added (`add_method`)."""
-        return self._added_methods
 
     def get_match_args(self) -> tuple[str, ...] | None:
         """Return the match args set by the macro, or None."""
@@ -2394,7 +2324,7 @@ class AstBuilder:
         """Deep-copy an expression tree. Use when the same logical expression
         must appear in multiple places (e.g. condition and body of a ternary)
         to avoid sema overwriting resolved types on shared nodes."""
-        return copy.deepcopy(expr)
+        return _copy_referring(expr)
 
     # -- Introspection --
 
@@ -2464,7 +2394,15 @@ class AstBuilder:
     def quote_fun(self, source: str, *, names: dict[str, Any] | None = None) -> Function:
         """Parse a complete function definition from a source string.
 
-        Decorators are not supported. To mark as staticmethod, set
+        Its declaration decorators are read as on a written def:
+        `@overload` / `@dispatch` (an overload set, the links between
+        whose members the compiler derives when the record's methods are
+        expanded), `@auto_readonly`, `@readonly` and `@property`.
+        `@staticmethod` is applied only when the first parameter is named
+        `self` (with its type annotated); over any other first parameter it
+        is left as a decorator the compiler reports as an unknown function
+        macro ('builtins.staticmethod') when the def is installed. For such
+        a method, quote it without the decorator and set
         func.is_staticmethod = True on the returned function.
         """
         return self._quote(source, "function", names)
@@ -2549,7 +2487,7 @@ def _fill_names(tree: Any, names: dict[str, Any]) -> Any:
             return v
         if isinstance(v, TpyName) and v.name in names:
             f = names[v.name]
-            return copy.deepcopy(f) if isinstance(f, TpyExpr) else TpyName(f, loc=v.loc)
+            return _copy_referring(f) if isinstance(f, TpyExpr) else TpyName(f, loc=v.loc)
         lex = _lexical_fields(v)
         # A label names a parameter: only a helper's (the callee filled
         # with its Helper handle) takes a Binder for it. Decided before the
@@ -2573,7 +2511,7 @@ def _fill_names(tree: Any, names: dict[str, Any]) -> Any:
                         and dotted[0] in names \
                         and isinstance(names[dotted[0]], TpyExpr):
                     # `except d.E` with `d` a filled module root.
-                    chain = copy.deepcopy(names[dotted[0]])
+                    chain = _copy_referring(names[dotted[0]])
                     for seg in dotted[1:]:
                         chain = TpyFieldAccess(obj=chain, field=seg)
                     setattr(v, f.name, chain)

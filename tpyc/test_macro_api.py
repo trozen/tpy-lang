@@ -5,9 +5,7 @@ the method-context properties (is_method / self_type).
 """
 import pytest
 
-from tpyc.diagnostics import SemanticError
-from tpyc.macro_api import (FunctionMacroContext, PostSemaFunctionMacroContext,
-                            ast)
+from tpyc.macro_api import FunctionMacroContext, ast
 from tpyc.parse.nodes import TpyFunction, TpyName, TpyRaise, TpyRecord
 
 
@@ -47,18 +45,6 @@ def test_staticmethod_has_no_self_type():
     ctx = _method_ctx(is_staticmethod=True)
     assert ctx.is_method is True
     assert ctx.self_type is None
-
-
-def test_note_param_mutated_rejects_method_host():
-    # note_param_mutated resolves the host via get_function (module-level
-    # functions only), so it must reject a method host rather than mis-target
-    # a same-named free function; method-aware support is a parked follow-up.
-    fn = TpyFunction(name="m", params=[("c", None)], return_type=None, body=[],
-                     is_method=True, is_staticmethod=False)
-    rec = TpyRecord(name="R", fields=[])
-    ctx = PostSemaFunctionMacroContext(None, fn, "testmod", record=rec)
-    with pytest.raises(SemanticError, match="not supported on method hosts"):
-        ctx.note_param_mutated(0)
 
 
 @pytest.mark.parametrize("name", [

@@ -1,0 +1,28 @@
+# `copy.copy` / `copy.deepcopy` / `deepcopy` calls in tpyc/ (file, function).
+# A def installed from macro output is copied by `fresh_copy` (`fresh_def` for
+# a whole def), which drops every managed fact of the copy and keeps linked
+# defs and registry records shared; a nested def placed twice is still
+# analyzed once (BUGS.md#macro-nested-def-placed-twice-analyzed-once). Each
+# other site is reviewed:
+# it copies an expression, a statement shallowly (its defs stay the same
+# objects), a per-function state snapshot that keeps parse nodes as
+# themselves, or no parse node at all (a list or a dict whose elements it then
+# copies). An expression can hold a def -- a generator expression's
+# `frame_func`, any node `AstBuilder.clone` is handed -- and such a copy keeps
+# that def's facts (BUGS.md#macro-clone-keeps-generator-verdict).
+identity_map.py	IdentityMap.__deepcopy__
+parse/genexpr_walrus.py	_Run.__init__
+parse/nodes.py	_relaid_deepcopy
+parse/nodes.py	copy_referring
+parse/nodes.py	fresh_copy
+parse/nodes.py	unshare.own
+sema/arg_binding.py	relaid_copy
+sema/call_expander.py	_Install._subscript
+sema/call_expander.py	_Install.gen
+sema/call_expander.py	_Install.node
+sema/calls.py	CallAnalyzer.commit_resolver_macro
+sema/context.py	FunctionTrackingState.__deepcopy__
+sema/context.py	SemanticContext.save_function_state
+sema/expressions.py	ExpressionAnalyzer._class_factory_lambda
+thir/lower/context.py	prescan_without
+thir/lower/frame.py	FrameBuilder._map_compound_subbodies

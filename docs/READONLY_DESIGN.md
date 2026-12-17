@@ -246,7 +246,9 @@ returns its own storage must declare it `-> readonly[T]`; returning what a
 `Ptr` field points at, `-> T` hands out a mutable `T&` from a `const` method.
 A readonly the user did not spell -- an implicitly-readonly dunder, a `@pure`
 method, a frozen record -- declares its borrowed return readonly along with
-it. A free `@pure` function's return stays as written, as a free `@readonly`
+it; an `Iterator[T]` result is a value, not a borrow, so it stays as
+written, a generator's frame or an `iter(...)` alike (`@pure def
+__iter__(self) -> Iterator[int32]: return iter(self.ns)` iterates). A free `@pure` function's return stays as written, as a free `@readonly`
 one's does: returning a parameter needs `-> readonly[P]`, and a fresh
 `Own[...]` value returns as any function's does.
 

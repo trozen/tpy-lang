@@ -6703,7 +6703,7 @@ class ExpressionAnalyzer:
         func = TpyFunction(
             name=f"{GENEXPR_FUNC_PREFIX}{owner}_{self.ctx.genexpr_counter}",
             params=source_params, return_type=None, body=[loop],
-            is_generator=True, is_genexpr=True, loc=loc)
+            is_genexpr=True, loc=loc)
         func.genexpr_container_by_protocol = by_protocol
         func.genexpr_owner = owner if outer is not None else None
         sources = range_args if range_args else [gen.iterable]

@@ -2093,8 +2093,7 @@ def _lower_marker_method_arg(
     # reference param can bind it -- the readonly-ref-generator
     # flavor of the temporary-arg hoist. The factory call
     # lowers at ITERABLE use (the same admission a for-head source gets).
-    if _genfac_like_call(a, lc.analyzer) and _genfac_like_call(e,
-                                                               lc.analyzer):
+    if _genfac_like_call(a) and _genfac_like_call(e):
         if not temp_args:
             raise ThirUnsupported(
                 "protocol arg-temp outside a flush position")
@@ -3889,11 +3888,11 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                     and _resolved_scalar(
                         _declared_type(e.right, declared, analyzer),
                         analyzer)):
-                # A resolver-less SCALAR binop (a post-sema function macro
-                # synthesizes `a + b` after sema's binop resolution): the
-                # record-dunder fallback renders the raw C++ operator
-                # (`(a + b)` -- builtin scalars are NominalType records).
-                # Bare NAME operands only, the witnessed slice.
+                # A resolver-less SCALAR binop, reached only by a macro
+                # editing an already-analyzed body
+                # (BUGS.md#macro-retained-body-edited-later): the raw C++
+                # operator renders it, and `//` renders as C++ `/` here
+                # (BUGS.md#late-edit-floordiv-renders-truncating).
                 _witness("binop.scalar_raw")
                 return THIRBinOp(
                     result_type=(rtype if rtype is not None
@@ -11401,11 +11400,10 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             if copy_src is not None:
                 return _lower_copy_special(copy_src, e.method, rtype, lc,
                                            declared, loc)
-            # The overload-seam-aware verdict: a stub fi carries
-            # is_generator=False while the impl is the generator.
+            # The generator verdict shared with the comp routes.
             iterable_gen = ((result_use is _ExprResultUse.ITERABLE
                              or use.admits(SinkForm.FRAME_FACTORY))
-                            and _genfac_like_call(e, analyzer))
+                            and _genfac_like_call(e))
             mk = _marker_call_kind(
                 e, analyzer, generator_ok=iterable_gen,
                 coro_factory_ok=use.admits(SinkForm.FRAME_FACTORY),
@@ -11562,11 +11560,12 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                     and isinstance(e.obj, (TpyCall, TpyMethodCall))
                     and is_rvalue_source(analyzer, e.obj)))
             if fi is None:
-                # A post-sema function-macro-synthesized member call carries
-                # no FunctionInfo -- it renders the generic member tail
-                # (`c.bump()`: a plain `.` member read, no fi facts).
-                # Slice: a declared plain F1-record NAME
-                # receiver, arg-free, marker-free, scalar result.
+                # A member call with no FunctionInfo, reached only by a
+                # macro editing an already-analyzed body
+                # (BUGS.md#macro-retained-body-edited-later): the generic
+                # member tail (`c.bump()`). Slice: a declared plain
+                # F1-record NAME receiver, arg-free, marker-free, scalar
+                # result.
                 if (isinstance(e.obj, TpyName) and e.obj.name in declared
                         and not lc.binding(e.obj.name).pointer
                         and e.obj.name not in lc.narrow.narrowed

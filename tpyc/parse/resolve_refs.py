@@ -11,7 +11,9 @@ Covers every module-level annotation site: type aliases, top-level
 bounds, record fields / bases / methods / self, protocol fields and
 method signatures, and expression-level type uses inside bodies.
 Nested-def signatures resolve with their enclosing body, under its
-type-param scope. Macro-fragment functions are resolved eagerly at parse
+type-param scope. A body ref that does not resolve here stays as written
+until `resolve_body_refs`, the strict walk over the expanded bodies when
+the import component closes. Macro-fragment functions are resolved eagerly at parse
 time (`parser._finalize_function_refs` / `_parse_method`).
 
 The walker uses `module.resolver` (a `TypeResolver` constructed by the
@@ -32,14 +34,15 @@ from .nodes import (
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef,
     TpyInferFromDefaultRef, ParseError, ResolutionFailure,
     TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral, TpyName,
-    TpyLambda, name_path, visible_type_params,
+    TpyLambda, SourceLocation, name_path, visible_type_params,
 )
 from .imports import EvalKind
 from ..diagnostics import SemanticError
 from ..compilation_context import get_current_compiler
 
 if TYPE_CHECKING:
-    from .nodes import TpyExpr, TpyFunction
+    from collections.abc import Callable
+    from .nodes import TpyExpr, TpyFunction, TpyRecord, TpyStmt
     from .type_resolver import TypeResolver
 
 _REF_TYPES = (TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef)
@@ -180,26 +183,43 @@ def resolve_method_body_refs(method, record, resolver, *, promote_registry=None)
 
 
 def _resolve_signature(func: TpyFunction, resolver: TypeResolver,
-                       scope: dict[str, TypeParamKind] | None) -> None:
+                       scope: dict[str, TypeParamKind] | None, *,
+                       strict: bool = True) -> None:
     """Resolve a function's parameter / return / *args / **kwargs refs in
-    place under `scope`; already-resolved slots pass through."""
+    place under `scope`; already-resolved slots pass through. Not
+    `strict`, a slot that does not resolve stays as written."""
+    def slot(resolve: 'Callable[..., TpyType]', t: object) -> object:
+        if strict:
+            return resolve(resolver, t, scope)
+        try:
+            return resolve(resolver, t, scope)
+        except (ParseError, SemanticError):
+            return t
+
     with resolver.hole_position(_PARAMETER):
-        func.params = [(n, _resolve_value_position(resolver, t, scope))
+        func.params = [(n, slot(_resolve_value_position, t))
                        for (n, t) in func.params]
         if func.vararg_type is not None:
-            func.vararg_type = _resolve_value_position(
-                resolver, func.vararg_type, scope)
+            func.vararg_type = slot(_resolve_value_position, func.vararg_type)
         if func.kwarg_type is not None:
-            func.kwarg_type = _resolve_value_position(
-                resolver, func.kwarg_type, scope)
+            func.kwarg_type = slot(_resolve_value_position, func.kwarg_type)
     with resolver.hole_position(_RETURN):
-        func.return_type = _resolve_return_slot(
-            resolver, func.return_type, scope)
+        func.return_type = slot(_resolve_return_slot, func.return_type)
 
 
-def _walk_body(stmts, call_scope, resolver, *, promote_registry=None):
+def _walk_body(stmts, call_scope, resolver, *, promote_registry=None,
+               strict=False, finalize=None):
     """Body walker extracted so both `resolve_refs` and
     `resolve_method_body_refs` share the same traversal.
+
+    Not `strict` (every walk before the import component closes), a ref
+    that does not resolve stays as written: a function macro may still
+    discard the line, or the ref may name what only the expanded module
+    or the body's own scope binds. The one `strict` walk
+    (`resolve_body_refs`) runs on the expanded bodies and reports it;
+    `finalize` then applies to each annotation that walk meets, a lenient
+    walk's resolved one included (an emitted body walked after the module's
+    alias pass).
 
     `promote_registry`, when provided, is used to upgrade bare
     `NominalType("Foo")` placeholders (left behind by macro-emitted
@@ -209,30 +229,47 @@ def _walk_body(stmts, call_scope, resolver, *, promote_registry=None):
     for stmt in stmts:
         if isinstance(stmt, TpyVarDecl) and stmt.type is not None:
             if isinstance(stmt.type, _REF_TYPES):
-                # A local `Final` is refused where its finality is checked.
-                stmt.type, stmt.written_annotation = resolver.resolve_declared(
-                    stmt.type, call_scope, class_body=False,
-                    position=_decl_hole_position(stmt.init is not None))
+                try:
+                    # A local `Final` is refused where its finality is checked.
+                    typ, written = resolver.resolve_declared(
+                        stmt.type, call_scope, class_body=False,
+                        position=_decl_hole_position(stmt.init is not None))
+                except (ParseError, SemanticError):
+                    if strict:
+                        raise
+                else:
+                    stmt.type = finalize(typ) if finalize is not None else typ
+                    stmt.written_annotation = written
             elif promote_registry is not None:
                 # Only promote bare NominalTypes when sema explicitly
                 # asks (post-macro-deps pass).  Parse-time walks use
                 # `promote_registry=None` so we don't traverse every
                 # already-resolved type on every module-level walk.
                 stmt.type = promote_bare_nominals(stmt.type, promote_registry)
+            elif finalize is not None:
+                stmt.type = finalize(stmt.type)
         for expr in stmt.exprs():
-            _walk_expr_calls(expr, call_scope, resolver)
+            _walk_expr_calls(expr, call_scope, resolver, strict=strict)
         for body in stmt.sub_bodies():
-            _walk_body(body, call_scope, resolver, promote_registry=promote_registry)
+            _walk_body(body, call_scope, resolver, promote_registry=promote_registry,
+                       strict=strict, finalize=finalize)
         # TpyNestedDef inherits `sub_bodies() -> []` from TpyStmt, so the
         # loop above is a no-op for nested defs -- the body must be
         # walked here explicitly, under the nested function's own scope.
         if isinstance(stmt, TpyNestedDef):
-            _resolve_signature(stmt.func, resolver, call_scope)
-            nested_scope = visible_type_params(call_scope, stmt.func)
-            _walk_body(stmt.func.body, nested_scope, resolver, promote_registry=promote_registry)
+            func = stmt.func
+            _resolve_signature(func, resolver, call_scope, strict=strict)
+            if finalize is not None:
+                func.params = [(n, finalize(t)) for n, t in func.params]
+                for attr in ("vararg_type", "kwarg_type", "return_type"):
+                    if getattr(func, attr) is not None:
+                        setattr(func, attr, finalize(getattr(func, attr)))
+            nested_scope = visible_type_params(call_scope, func)
+            _walk_body(func.body, nested_scope, resolver, promote_registry=promote_registry,
+                       strict=strict, finalize=finalize)
 
 
-def _walk_expr_calls(expr, call_scope, resolver):
+def _walk_expr_calls(expr, call_scope, resolver, *, strict=False):
     if isinstance(expr, TpyCall):
         if isinstance(expr.call_type, _REF_TYPES):
             # Parser catches structural errors at parse time; here we
@@ -242,23 +279,27 @@ def _walk_expr_calls(expr, call_scope, resolver):
             try:
                 expr.call_type = resolver.resolve(expr.call_type, call_scope)
             except ParseError:
-                expr.call_type = None
-        _walk_type_args(expr, call_scope, resolver)
+                if strict:
+                    expr.call_type = None
+            except SemanticError:
+                if strict:
+                    raise
+        _walk_type_args(expr, call_scope, resolver, strict=strict)
     elif isinstance(expr, TpyMethodCall):
-        _walk_type_args(expr, call_scope, resolver)
+        _walk_type_args(expr, call_scope, resolver, strict=strict)
     elif isinstance(expr, TpyLambda):
         # children() hides a lambda body from scope-sensitive walks, but the
         # types written in it resolve in the enclosing scope like any other.
-        _walk_expr_calls(expr.body, call_scope, resolver)
+        _walk_expr_calls(expr.body, call_scope, resolver, strict=strict)
     for child in expr.children():
-        _walk_expr_calls(child, call_scope, resolver)
+        _walk_expr_calls(child, call_scope, resolver, strict=strict)
 
 
-def _walk_type_args(expr, call_scope, resolver):
+def _walk_type_args(expr, call_scope, resolver, *, strict=False):
     """Resolve TypeRefNode elements in expr.type_args.  On any element
-    failure, drop the whole tuple and propagate the error message
-    through `type_args_parse_error` so sema's generic-call validator
-    reports it."""
+    failure, `strict` drops the whole tuple and propagates the error
+    message through `type_args_parse_error` so sema's generic-call
+    validator reports it; otherwise the tuple stays as written."""
     if not expr.type_args:
         return
     new_args = []
@@ -272,13 +313,54 @@ def _walk_type_args(expr, call_scope, resolver):
                     new_args.append(
                         _resolve_value_position(resolver, ta, call_scope))
             except ParseError as e:
-                expr.type_args = ()
-                if expr.type_args_parse_error is None:
-                    expr.type_args_parse_error = e.message
+                if strict:
+                    expr.type_args = ()
+                    if expr.type_args_parse_error is None:
+                        expr.type_args_parse_error = e.message
+                return
+            except SemanticError:
+                if strict:
+                    raise
                 return
         else:
             new_args.append(ta)
     expr.type_args = tuple(new_args)
+
+
+def _walk_module_bodies(module: TpyModule, resolver: 'TypeResolver', *,
+                        strict: bool,
+                        finalize: 'Callable[[TpyType], TpyType] | None' = None
+                        ) -> None:
+    for func in module.functions:
+        _walk_body(func.body, visible_type_params(func), resolver,
+                   strict=strict, finalize=finalize)
+    for record in module.all_records():
+        for method in record.methods:
+            _walk_body(method.body, visible_type_params(record, method),
+                       resolver, strict=strict, finalize=finalize)
+    _walk_body(module.top_level_stmts, None, resolver,
+               strict=strict, finalize=finalize)
+
+
+def resolve_body_refs(module: TpyModule, resolver: 'TypeResolver', *,
+                      finalize: 'Callable[[TpyType], TpyType] | None',
+                      stmts: 'list[TpyStmt] | None' = None) -> None:
+    """The strict walk of body type references, over the bodies as the
+    last eager macro left them (every definition, written or emitted,
+    with its nested defs, and the module's statements) -- or over `stmts`
+    alone, under the module scope. A ref that does not resolve is an
+    error at its line; `finalize` applies to each type resolved here."""
+    try:
+        if stmts is not None:
+            _walk_body(stmts, None, resolver, strict=True, finalize=finalize)
+        else:
+            _walk_module_bodies(module, resolver, strict=True,
+                                finalize=finalize)
+    except ParseError as e:
+        loc = e.loc if e.loc is not None else (
+            SourceLocation(e.lineno, 0) if e.lineno else None)
+        raise SemanticError(e.message, loc=loc) from None
+
 
 def resolve_refs(module: TpyModule) -> None:
     """Resolve every TypeRefNode in `module` to TpyType in place.
@@ -380,18 +462,18 @@ def resolve_refs(module: TpyModule) -> None:
                 if written is not None:
                     record.written_annotations[fld.name] = written
         for method in record.methods:
-            method_scope = visible_type_params(record, method)
+            mscope = visible_type_params(record, method)
             with resolver.hole_position(_PARAMETER):
-                method.params = [(n, _annotation(t, method_scope)) for (n, t) in method.params]
+                method.params = [(n, _annotation(t, mscope)) for (n, t) in method.params]
                 if method.vararg_type is not None:
-                    method.vararg_type = _annotation(method.vararg_type, method_scope)
+                    method.vararg_type = _annotation(method.vararg_type, mscope)
                 if method.self_annotation is not None:
-                    method.self_annotation = _annotation(method.self_annotation, method_scope)
+                    method.self_annotation = _annotation(method.self_annotation, mscope)
                 if method.kwarg_type is not None:
-                    method.kwarg_type = _annotation(method.kwarg_type, method_scope)
+                    method.kwarg_type = _annotation(method.kwarg_type, mscope)
             with resolver.hole_position(_RETURN):
-                method.return_type = _resolve_return_type(method.return_type, method_scope)
-            method.type_param_bounds = _resolve_bounds(method.type_param_bounds, method_scope)
+                method.return_type = _resolve_return_type(method.return_type, mscope)
+            method.type_param_bounds = _resolve_bounds(method.type_param_bounds, mscope)
 
     # Protocol MethodSignatures + field types: resolve under the
     # protocol's own type-param scope.
@@ -430,16 +512,11 @@ def resolve_refs(module: TpyModule) -> None:
                     stmt.type, None, class_body=False,
                     position=_decl_hole_position(stmt.init is not None))
 
-    # Resolve body-level type refs: in-body `TpyVarDecl.type`
-    # annotations, `TpyCall.call_type`, `TpyCall.type_args`,
-    # `TpyMethodCall.type_args`.  Shared walker with
-    # `resolve_method_body_refs` (used for macro-added methods).
-    for func in module.functions:
-        _walk_body(func.body, visible_type_params(func), resolver)
-    for record in module.all_records():
-        for method in record.methods:
-            _walk_body(method.body, visible_type_params(record, method), resolver)
-    _walk_body(module.top_level_stmts, None, resolver)
+    # Body-level type refs (in-body `TpyVarDecl.type` annotations,
+    # `TpyCall.call_type`, `TpyCall.type_args`, `TpyMethodCall.type_args`)
+    # resolve here where they can, so macros read resolved local types; the
+    # rest wait for the strict walk on the expanded bodies.
+    _walk_module_bodies(module, resolver, strict=False)
 
 
 def _alias_ref_names(ref: object) -> set[str]:

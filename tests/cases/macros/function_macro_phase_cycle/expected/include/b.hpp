@@ -9,10 +9,15 @@
 
 namespace tpyapp::b {
 
+struct GenSeq;
+struct PlainSeq;
 struct Written;
 struct Exported;
 
 inline constexpr std::string_view __name__ = "b";
+
+struct __gen_pair;
+struct __gen_GenSeq___iter__;
 
 // def scale(n: int32) -> Num:
 int32_t scale(int32_t n);
@@ -22,8 +27,47 @@ int32_t peer_values();
 int32_t make();
 // def emit() -> int32:
 int32_t emit();
+// @yield_pair
+// def pair() -> Iterator[int32]:  # tpyc: ok
+__gen_pair pair();
 // r = m.finish()
 int32_t exported_fn();
+
+// class GenSeq:
+struct GenSeq {
+    // ns: list[int32]
+    std::vector<int32_t> ns;
+
+    // def __init__(self) -> None:
+    GenSeq();
+
+    __gen_GenSeq___iter__ __iter__() const;
+    static constexpr std::string_view __tpy_class_name__ = "b.GenSeq";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const GenSeq& obj) {
+    ::tpy::print_object_default(os, GenSeq::__tpy_class_name__, obj);
+    return os;
+}
+
+// class PlainSeq:
+struct PlainSeq {
+    // ns: list[int32]
+    std::vector<int32_t> ns;
+
+    // def __init__(self) -> None:
+    PlainSeq();
+
+    // @pure
+    // def __iter__(self) -> Iterator[int32]:
+    auto __iter__() const;
+    static constexpr std::string_view __tpy_class_name__ = "b.PlainSeq";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const PlainSeq& obj) {
+    ::tpy::print_object_default(os, PlainSeq::__tpy_class_name__, obj);
+    return os;
+}
 
 // class Written:
 struct Written {
@@ -54,6 +98,61 @@ struct Exported {
 inline std::ostream& operator<<(std::ostream& os, const Exported& obj) {
     ::tpy::print_object_default(os, Exported::__tpy_class_name__, obj);
     return os;
+}
+
+// @yield_pair
+// def pair() -> Iterator[int32]:  # tpyc: ok
+struct __gen_pair : public ::tpy::next_iter_mixin<__gen_pair, int32_t> {
+    ::tpy::frame_state __state;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_DONE = 3,
+    };
+
+    __gen_pair() : __state(S_INITIAL) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_pair& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_pair&) {
+        return os << "<generator pair>";
+    }
+};
+
+// @pure
+// def __iter__(self) -> Iterator[int32]:
+struct __gen_GenSeq___iter__ : public ::tpy::next_iter_mixin<__gen_GenSeq___iter__, int32_t> {
+    ::tpy::frame_state __state;
+    const GenSeq& __self;
+    int32_t n;
+    using __for_src_0_t = decltype((__self.ns));
+    ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
+    ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_JOIN_0 = 2,
+        S_DONE = 3,
+    };
+
+    __gen_GenSeq___iter__(const GenSeq& __self)
+        : __state(S_INITIAL),
+          __self(__self) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_GenSeq___iter__& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_GenSeq___iter__&) {
+        return os << "<generator GenSeq.__iter__>";
+    }
+};
+
+inline __gen_GenSeq___iter__ GenSeq::__iter__() const {
+    return __gen_GenSeq___iter__(*this);
 }
 
 void __tpy_init();

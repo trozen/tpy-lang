@@ -18,14 +18,15 @@ from __future__ import annotations
 import itertools
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any, Callable, Iterable
 
 from ..parse.nodes import (
     TpyCall, TpyMethodCall, TpyExprStmt, TpyVarDecl,
     TpyName, TpyStmt, TpyExpr, TpyFunction, TpyRecord, TpyLambda,
-    TpyNestedDef,
+    TpyNestedDef, TpyTupleUnpack,
     TpyStrLiteral, TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
-    TpyNoneLiteral, TpyUnaryOp, RecordLinkage, unshare,
+    TpyNoneLiteral, TpyUnaryOp, LinkedDefHandedOver,
+    check_handover, fresh_def, handover_copy, unshare,
 )
 from ..typesys import (
     FieldInfo, NominalType, OwnType, TpyType, VOID, STR, STRVIEW, BOOL, BIGINT,
@@ -34,10 +35,11 @@ from ..typesys import (
     make_list,
 )
 from ..diagnostics import SemanticError
-from .macros import check_regular_class_method
+from .macros import admit_macro_methods
 from ..symbol_binding import SymbolKind, is_kind, walk_attribute_chain
 from ..macro_api import (
     Binder, MacroArg, MacroArgs, BuilderContext, TypeInfo, MacroError, types,
+    _handover_refusal,
 )
 
 if TYPE_CHECKING:
@@ -199,6 +201,10 @@ class BuilderTraceExpander:
         self._open_traces: dict[str, Any] = {}  # name -> ctor loc
         # The open run's group (`expand`), which emitted functions join.
         self._group: Any = None
+        # The handler running (its name and call), whichever context it
+        # emits through: a context kept from an earlier step still
+        # reports the step that uses it.
+        self._step: tuple[str, Any] | None = None
 
     # ------------------------------------------------------------------
     # Body walk
@@ -317,9 +323,9 @@ class BuilderTraceExpander:
         target_name, rhs = _extract_binding(stmt)
         if target_name is not None and rhs is not None:
             if isinstance(rhs, (TpyCall, TpyMethodCall)):
-                builder_cls = self._lookup_builder_macro(rhs)
-                if builder_cls is not None:
-                    self._handle_ctor(target_name, rhs, builder_cls)
+                found = self._lookup_builder_macro(rhs)
+                if found is not None:
+                    self._handle_ctor(target_name, rhs, *found)
                     return _DROP
             if isinstance(rhs, TpyMethodCall):
                 rep = self._handle_method_call(stmt, rhs, lhs=target_name)
@@ -331,6 +337,9 @@ class BuilderTraceExpander:
             # the trace has been closed by a terminal, the name is fair
             # game for any rebinding.
             self._reject_active_reassignment(target_name, getattr(stmt, "loc", None))
+        if (isinstance(stmt, TpyTupleUnpack)
+                and stmt.literal_elements() is not None):
+            return self._process_tuple_unpack(stmt)
         # bare method call: parser.method(...)
         if isinstance(stmt, TpyExprStmt) and isinstance(stmt.expr, TpyMethodCall):
             rep = self._handle_method_call(stmt, stmt.expr, lhs=None)
@@ -338,45 +347,78 @@ class BuilderTraceExpander:
                 return rep
         return None
 
+    def _process_tuple_unpack(self, stmt: TpyTupleUnpack) -> Any:
+        # `x, y = m.build(), 1` is lowered into one binding per element after
+        # the trace, so a terminal runs here in element order; a target that
+        # rebinds an active symbol is refused as a single binding is.
+        elements = stmt.literal_elements()
+        assert elements is not None
+        dropped: set[int] = set()
+        for i, elt in enumerate(elements):
+            if not isinstance(elt, TpyMethodCall):
+                continue
+            rep = self._handle_method_call(stmt, elt, lhs=stmt.targets[i],
+                                           element=i)
+            if rep is _DROP:
+                # A builder method an `_` target discards ran in its place.
+                dropped.add(i)
+            elif rep is not _NOT_HANDLED:
+                elements[i] = rep
+        if dropped:
+            elements[:] = [e for i, e in enumerate(elements) if i not in dropped]
+            stmt.targets[:] = [t for i, t in enumerate(stmt.targets)
+                               if i not in dropped]
+            if not elements:
+                return _DROP
+        for target in stmt.targets:
+            if target is not None:
+                self._reject_active_reassignment(target, stmt.loc)
+        return None
+
     # ------------------------------------------------------------------
     # Constructor handling
     # ------------------------------------------------------------------
 
-    def _lookup_builder_macro(self, call: TpyCall | TpyMethodCall) -> type | None:
-        """Return the @builder_macro state class targeted by this call,
-        or None. Works for both ``Builder()`` (TpyCall after
-        ``from mod import Builder``) and ``mod.Builder()`` (TpyMethodCall
-        after ``import mod``); both carry ``resolved_import`` (immediate
-        import source). The chain walk recovers the registry's canonical
-        (ultimate_module, name) key for re-exports through plain modules.
+    def _lookup_builder_macro(
+        self, call: TpyCall | TpyMethodCall,
+    ) -> tuple[type, str] | None:
+        """The @builder_macro state class this call constructs and the
+        qname its import names, or None. Works for both ``Builder()``
+        (TpyCall after ``from mod import Builder``) and ``mod.Builder()``
+        (TpyMethodCall after ``import mod``); both carry ``resolved_import``
+        (immediate import source). The chain walk recovers the registry's
+        canonical (ultimate_module, name) key for re-exports through plain
+        modules.
         """
         macro_reg = self.ctx.macro_registry
         if macro_reg is None or call.resolved_import is None:
             return None
         mod_name, obj_name = call.resolved_import
+        qname = f"{mod_name}.{obj_name}"
         macro_cls = macro_reg.get_builder_macro(mod_name, obj_name)
         if macro_cls is not None:
-            return macro_cls
+            return macro_cls, qname
         result = walk_attribute_chain(
             self.ctx.registry, mod_name, obj_name,
             is_kind(SymbolKind.BUILDER_MACRO))
         if result is None:
             return None
         ult_mod, ult_name, _bd = result
-        return macro_reg.get_builder_macro(ult_mod, ult_name)
+        macro_cls = macro_reg.get_builder_macro(ult_mod, ult_name)
+        return (macro_cls, qname) if macro_cls is not None else None
 
     def _handle_ctor(
-        self, var_name: str, call: TpyCall, macro_cls: type,
+        self, var_name: str, call: TpyCall, macro_cls: type, qname: str,
     ) -> None:
         from ..macro_loader import validate_builder_macro
 
         self._reject_active_reassignment(var_name, call.loc)
-        qname = f"{call.resolved_import[0]}.{call.resolved_import[1]}"
         args = _build_macro_args(call.args, call.kwargs)
         ctx_obj = BuilderContext(
             expander=self, ctx=self.ctx,
             call_loc=call.loc, function_being_traced=self.function_being_traced,
         )
+        self._step = (qname, call.loc)
         state = validate_builder_macro(macro_cls, ctx_obj, args, qname, call.loc)
         handlers = _scan_handlers(macro_cls)
         self._tracked[var_name] = _TrackedSymbol(
@@ -392,7 +434,11 @@ class BuilderTraceExpander:
 
     def _handle_method_call(
         self, stmt: TpyStmt, mcall: TpyMethodCall, lhs: str | None,
+        *, element: int | None = None,
     ) -> Any:
+        """Run the handler of a call on a tracked symbol; `element` is the
+        index of the tuple-literal element the call is, whose replacement
+        call is returned."""
         if not isinstance(mcall.obj, TpyName):
             return _NOT_HANDLED
         sym = self._tracked.get(mcall.obj.name)
@@ -408,12 +454,21 @@ class BuilderTraceExpander:
         from ..macro_loader import expand_builder_method
 
         args = _build_macro_args(mcall.args, mcall.kwargs)
+        qname = f"{sym.macro_qname}.{mcall.method}"
         ctx_obj = BuilderContext(
             expander=self, ctx=self.ctx,
             call_loc=mcall.loc, function_being_traced=self.function_being_traced,
         )
+        self._step = (qname, mcall.loc)
         bound = spec.fn.__get__(sym.state, type(sym.state))
-        qname = f"{sym.macro_qname}.{mcall.method}"
+
+        if (element is not None and spec.kind != _KIND_TERMINAL
+                and lhs is not None):
+            # Only a terminal yields a value an element can bind; a method's
+            # element only a `_` target discards (a sub-builder's discarded
+            # one is refused below). The symbol left in the element is the
+            # leak check's.
+            return _NOT_HANDLED
 
         if spec.kind == _KIND_METHOD:
             expand_builder_method(bound, qname, ctx_obj, args, mcall.loc)
@@ -486,6 +541,8 @@ class BuilderTraceExpander:
             self._tracked.pop(name, None)
             self._open_traces.pop(name, None)
         rewritten = self._build_replacement_call(replacement, mcall.loc)
+        if element is not None:
+            return rewritten
         if isinstance(stmt, TpyVarDecl):
             stmt.init = rewritten
             return stmt
@@ -523,9 +580,20 @@ class BuilderTraceExpander:
         return self.ctx.name_allocator.take(
             hint, (f"{stem}{n}" for n in itertools.count(1)))
 
+    def _handed_over(self, loc: Any,
+                     take: 'Callable[[], list[Any]]') -> list[Any]:
+        """`take` the macro output a builder hands over (`check_handover`),
+        refusing a def that carries a derived link at the running handler's
+        call."""
+        try:
+            return take()
+        except LinkedDefHandedOver as e:
+            macro, at = self._step if self._step is not None else ("", loc)
+            raise _handover_refusal(macro, at, e) from None
+
     def emit_record(
         self, name: str, fields: list[tuple[str, TpyType]],
-        methods: list[TpyFunction], loc: Any,
+        methods: 'Iterable[TpyFunction]', loc: Any,
     ) -> TypeInfo:
         """Caveats: ``validate_record_inheritance`` and
         ``validate_value_type_fields`` run before any builder-trace
@@ -540,17 +608,15 @@ class BuilderTraceExpander:
         property forwarders / helper methods alongside the default init
         without having to re-implement the init shape themselves.
         """
-        methods = list(methods)
+        # Each installation is a copy of its own before anything edits it:
+        # the macro's defs stay its own.
+        methods = self._handed_over(loc, lambda: handover_copy(methods))
         name = self._declared_name(name)
         if not any(m.name == "__init__" for m in methods):
             methods.insert(0, _build_default_init(fields, loc))
         unshare(methods)
         record = _build_record(name, fields, methods, loc)
-        # An emitted record is a regular class: its methods follow the rule
-        # a written regular class's do.
-        if record.linkage == RecordLinkage.DEFAULT:
-            for method in record.methods:
-                check_regular_class_method(record, method)
+        admit_macro_methods(record, record.methods)
         # Append to module so codegen sees it; register with the registrar
         # so subsequent sema lookups find it.
         self.module.records.append(record)
@@ -565,7 +631,7 @@ class BuilderTraceExpander:
 
     def emit_function(
         self, name: str, params: list[tuple[str, TpyType]],
-        return_type: TpyType, body: list[TpyStmt], loc: Any,
+        return_type: TpyType, body: 'Iterable[TpyStmt]', loc: Any,
     ) -> str:
         """Caveat: ``_normalize_function_info_refs`` runs with the
         declarations; synthesized functions are added when the import
@@ -576,30 +642,27 @@ class BuilderTraceExpander:
         sides; any future check that distinguishes ``ListType`` from
         ``RefType(ListType)`` on registered params would expose this.
         """
-        # Returning a freshly constructed reference type requires Own[T] --
-        # synthesized parse functions always move ownership to the caller.
-        if not return_type.is_value_type() and not isinstance(return_type, OwnType):
-            return_type = OwnType(return_type)
-        body = list(body)
-        unshare(body)
+        body = self._handed_over(loc, lambda: check_handover(body))
+        name = self._declared_name(name)
+        # The macro's statements stay its own: each emitted function is a
+        # copy, analyzed on its own, before anything below edits it.
+        func = fresh_def(TpyFunction(
+            name=name, params=list(params), return_type=return_type,
+            body=list(body),
+        ))
+        unshare(func.body)
         # Stmts coming from ast.quote() carry locs anchored to the
         # fragment source, not the user module. Clear them so codegen
         # doesn't try to look up the fragment's line numbers in main.py.
-        _strip_fragment_locs(body)
-        # Quoted-statement fragments leave TypeRefNodes on annotated
-        # decls / generic call_type / etc.; sema's pre-pass already ran
-        # by the time we're here, so resolve them now using the module's
-        # parser resolver. Mirrors what _finalize_function_refs does for
-        # quote_fun-produced functions.
-        resolver = getattr(self.ctx, "parser_resolver", None)
-        if resolver is not None:
-            from ..parse.resolve_refs import _walk_body
-            _walk_body(body, None, resolver)
-        name = self._declared_name(name)
-        func = TpyFunction(
-            name=name, params=list(params), return_type=return_type,
-            body=body,
-        )
+        _strip_fragment_locs(func.body)
+        # Returning a freshly constructed reference type requires Own[T] --
+        # synthesized parse functions always move ownership to the caller. A
+        # generator hands back its frame, an iterator by value; its body is
+        # still the one the macro wrote, so the syntax answer decides.
+        if (not return_type.is_value_type()
+                and not isinstance(return_type, OwnType)
+                and not func.written_body_yields):
+            func.return_type = OwnType(return_type)
         func.loc = loc
         self.module.functions.append(func)
         self.registrar.register_function(func)
@@ -624,6 +687,8 @@ class BuilderTraceExpander:
             )
         self._pending_replacement = _PendingReplacement(
             fn_name=self._declared_name(fn_name), args=args)
+
+
 
 
 def _build_record(

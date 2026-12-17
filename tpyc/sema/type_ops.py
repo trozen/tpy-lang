@@ -3780,9 +3780,9 @@ class TypeOperations:
             is_method=method.is_method,
             is_staticmethod=method.is_staticmethod,
             is_classmethod=method.is_classmethod,
-            # is_async / is_generator are invariant under type-arg substitution.
+            # is_async is invariant under type-arg substitution; generator-ness
+            # is the root's.
             is_async=method.is_async,
-            is_generator=method.is_generator,
             # Kept UNSUBSTITUTED by design: consumers classify the declared
             # return SHAPE (Own vs bare vs type-param) and read the
             # instantiated inner from the substituted return_type.

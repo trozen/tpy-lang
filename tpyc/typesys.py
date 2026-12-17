@@ -17,6 +17,7 @@ from enum import Enum, auto
 from types import MappingProxyType
 from typing import Any, Callable, ClassVar, Collection, Iterable, Iterator, Mapping, NamedTuple, NoReturn, Optional, Sequence, TYPE_CHECKING, TypeVar
 
+from . import qnames
 from .cpp_names import escape_cpp_name, type_param_cpp_name
 from .module_names import public_module_name
 from .compilation_context import compiled_module, get_current_compiler, require_current_compiler
@@ -9324,6 +9325,26 @@ def is_protocol_type(typ: TpyType) -> bool:
     return isinstance(typ, NominalType) and typ.is_protocol
 
 
+def admits_generator_return(declared: 'TpyType | None') -> bool:
+    """Whether a def declaring return `declared` may be a generator: only
+    the `typing.Iterator` protocol is (the `expanded` seal refuses a def
+    that yields under any other return)."""
+    return (is_protocol_type(declared)
+            and declared.qualified_name() == qnames.ITERATOR)
+
+
+def iterator_return_needs_no_yield(func: 'TpyFunction',
+                                   in_record: bool) -> bool:
+    """Whether def `func` may declare an `Iterator` return without
+    yielding: a record's method named `__iter__` (handing out another
+    object's iterator; `in_record` -- its membership, not how a macro
+    spelled the def) or a nested def (registered without the
+    protocol-return refusal). Any other def declaring one -- a
+    module-level function named `__iter__` included -- is a generator:
+    the `expanded` seal refuses it when its body does not yield."""
+    return func.is_nested_def or (in_record and func.name == "__iter__")
+
+
 def bare_protocol_param(declared: 'TpyType | None') -> 'NominalType | None':
     """The protocol a parameter declared `declared` takes, when it names
     one without type arguments (`Stringable`, `Sized`; not
@@ -11149,7 +11170,6 @@ class FunctionInfo:
     # and the inherited-receiver check, which `cls`'s static binding requires).
     is_classmethod: bool = False
     is_async: bool = False  # `async def` -- factory returns a coroutine struct
-    is_generator: bool = False  # `yield` body -- factory returns an iterator/frame that borrows the receiver + args
     # async def only: the raw declared return (`C`, `Own[C]`, `T`, ...)
     # BEFORE the Cancellable[T] wrap. `return_type` carries the wrapped,
     # Own-normalized call-site type, which cannot distinguish a borrow
@@ -11456,6 +11476,36 @@ class FunctionInfo:
         target aliasing it does not force the manager to stay alive.
         Decided over the expanded body when its component closes; a
         bodyless `__enter__` publishes True."""
+
+    @property
+    def is_generator(self) -> bool:
+        """A call builds a generator frame (an iterator borrowing the
+        receiver and arguments). A callee with no TPy body (a synthesized
+        member, a binding) or a type's initializer is none; any other answers
+        from its def (`TpyFunction.body_yields`, published at the `expanded`
+        seal, which every copy of this FunctionInfo shares) -- when its
+        declared return admits a generator at all, which the seal checks
+        through the same predicate. Only an `__iter__` method or a nested
+        def may declare an `Iterator` without yielding; any other such def
+        is one, so the declaration answers before the seal too."""
+        root = self.root
+        if not (self.runs_user_body
+                and admits_generator_return(root.return_type)):
+            return False
+        if iterator_return_needs_no_yield(root.body, root.is_method):
+            return root.body.is_generator
+        return True
+
+    @property
+    def runs_user_body(self) -> bool:
+        """The callee is a user function: a TPy body stands behind it, and
+        it is neither a binding nor a type's initializer. A declaration
+        fact, final at registration; what the body decides
+        (`is_generator`) is asked of this kind only."""
+        root = self.root
+        decl = root.body
+        return not (decl is None or not has_body(decl) or root.initializes_type
+                    or is_binding(root))
 
     @fact(Seal.BODIES, Kind.BODY, forward_to_root=True)
     def may_interrupt(self) -> bool:  # type: ignore[empty-body]

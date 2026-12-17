@@ -92,6 +92,7 @@ std::string tag_a(const ::tpy::BigInt& x) {
 //     part_statements.main()
 //     part_review.main()
 //     part_pending.main()
+//     part_typed.main()
 void main() {
     ::tpyapp::main::nested();
     std::cout << "view" << " " << ::tpyapp::main::view_case("  banana  ") << "\n" << ::tpy::check_signals;
@@ -110,6 +111,7 @@ void main() {
     ::tpyapp::part_statements::main();
     ::tpyapp::part_review::main();
     ::tpyapp::part_pending::main();
+    ::tpyapp::part_typed::main();
 }
 
 // # A @resolver_macro site becomes the plain call its resolver answers over the
@@ -121,6 +123,7 @@ void main() {
 // import part_statements
 // import part_review
 // import part_pending
+// import part_typed
 //
 // main()
 void __tpy_init() {

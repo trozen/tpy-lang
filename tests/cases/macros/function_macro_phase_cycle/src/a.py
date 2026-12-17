@@ -3,8 +3,9 @@
 # annotated global its peer imports.
 from enum import Enum
 import b
+from b import GenSeq, PlainSeq
 from tpy import int32
-from cyclemac import enter_self, swap
+from cyclemac import enter_self, peek_iter_returns, swap
 
 type Num = int32
 limit: int32
@@ -74,3 +75,15 @@ def builder_record() -> int32:
 def written_record() -> int32:
     # Its hand-written twin.
     return b.Written(2).x + 7  # tpyc: ok
+
+
+# Reads the peer's generator and plain `__iter__` returns at expansion.
+@peek_iter_returns
+def seq_total() -> int32:  # tpyc: warning(/peer GenSeq.__iter__ returns Iterator/) warning(/peer PlainSeq.__iter__ returns Iterator/)
+    total = 0
+    for n in GenSeq():
+        total += n
+    # Not iterated: the peer's deduced `__iter__` is not visible across the
+    # cycle (BUGS.md#cycle-peer-deduced-iter-invisible).
+    p = PlainSeq()
+    return total + len(p.ns)

@@ -89,8 +89,8 @@ class NameAllocator:
     def __init__(self) -> None:
         self._reserved: set[str] = set()
         # A handle's name in this module: one per handle, so a macro that
-        # keeps a handle across runs (a deferred callback) names the same
-        # binding.
+        # keeps a handle across runs (a class macro's deferred callback)
+        # names the same binding.
         self._handles: dict[Binder, Tok] = {}
         # Whether a macro output reached this module (a token minted or a
         # handle installed): else nothing of it is left to check.

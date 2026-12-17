@@ -10,6 +10,7 @@
 #include "part_positions.hpp"
 #include "part_review.hpp"
 #include "part_statements.hpp"
+#include "part_typed.hpp"
 
 namespace tpyapp::main {
 

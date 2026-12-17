@@ -136,3 +136,20 @@ def q_rows(ctx, x):
 def q_timer(ctx, n):
     """`timer(n)`, a function with a per-call default."""
     return ctx.function("timer")
+
+
+@resolver_macro
+def q_typed_add(ctx, a, b):
+    """`add(a, b)` chosen by the operands' analyzed type (`int` under the
+    CPython run); else a located error."""
+    if a.type is not None and a.type.name in ("int32", "int"):
+        return ctx.function("add")
+    ctx.error(f"q_typed_add: unsupported operand type {_tname(a)}")
+
+
+@resolver_macro
+def q_typed_bump(ctx, c):
+    """`c.bump()` chosen by the receiver's analyzed type."""
+    if _tname(c) == "Counter":
+        return ctx.method("bump", receiver=0)
+    ctx.error(f"q_typed_bump: unsupported operand type {_tname(c)}")

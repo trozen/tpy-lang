@@ -1,0 +1,12 @@
+free 7
+ctor 7
+method 8
+generator [7]
+async 7
+generic call 7 7
+local type param 7 7
+typed local 7 7
+recursive alias local 2 2
+alias_shadow 7 7 8
+alias_static 9 10 alias
+emitted_alias_local 2

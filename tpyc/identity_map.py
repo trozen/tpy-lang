@@ -16,7 +16,8 @@ the only reference to the key.
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any, Generic, Iterable, Iterator, TypeVar
+from enum import Enum
+from typing import Any, Callable, Generic, Iterable, Iterator, TypeVar
 
 K = TypeVar("K")
 V = TypeVar("V")
@@ -179,3 +180,63 @@ class IdentitySet(Generic[T]):
 
     def __repr__(self) -> str:
         return f"IdentitySet({list(self._d.values())!r})"
+
+
+# How `seed_identity` treats one object: SHARE maps it to itself (a deep copy
+# through the memo hands the original back), SKIP leaves it to the copy
+# without walking into it, None walks into it.
+SHARE, SKIP = "share", "skip"
+
+_ATOMIC_VALUES = (str, bytes, bytearray, int, float, complex, bool,
+                  type(None), type, Enum)
+
+
+def _object_members(obj: object) -> Iterator[object]:
+    """The values an ordinary object holds, `__slots__` classes included."""
+    holder = getattr(obj, '__dict__', None)
+    if holder is not None:
+        yield from holder.values()
+    for cls in type(obj).__mro__:
+        for name in getattr(cls, '__slots__', ()):
+            try:
+                yield getattr(obj, name)
+            except AttributeError:
+                pass
+
+
+def seed_identity(value: object, memo: dict,
+                  verdict: Callable[[object], "str | None"],
+                  seen: "set[int] | None" = None) -> None:
+    """Map every object under `value` that `verdict` SHAREs to ITSELF in
+    `memo`, so a `deepcopy` through `memo` keeps it by identity while
+    everything around it still copies deeply."""
+    if seen is None:
+        seen = set()
+    if isinstance(value, _ATOMIC_VALUES):
+        return
+    key = id(value)
+    if key in seen:
+        return
+    seen.add(key)
+    kind = verdict(value)
+    if kind == SHARE:
+        memo[key] = value
+    elif kind == SKIP:
+        pass
+    elif isinstance(value, (list, tuple, set, frozenset)):
+        for item in value:
+            seed_identity(item, memo, verdict, seen)
+    elif isinstance(value, dict):
+        for dict_key, item in value.items():
+            seed_identity(dict_key, memo, verdict, seen)
+            seed_identity(item, memo, verdict, seen)
+    elif isinstance(value, IdentityMap):
+        # Its KEYS survive its own `__deepcopy__`; its values do not.
+        for item in value.values():
+            seed_identity(item, memo, verdict, seen)
+    elif isinstance(value, IdentitySet):
+        # Its members ARE its keys, so they survive its own `__deepcopy__`.
+        pass
+    else:
+        for member in _object_members(value):
+            seed_identity(member, memo, verdict, seen)

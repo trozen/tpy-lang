@@ -78,7 +78,6 @@ FunctionInfo.is_builtin_function
 FunctionInfo.is_classmethod
 FunctionInfo.is_constructor
 FunctionInfo.is_consuming
-FunctionInfo.is_generator
 FunctionInfo.is_method
 FunctionInfo.is_noalloc
 FunctionInfo.is_property_getter

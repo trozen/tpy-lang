@@ -12,6 +12,9 @@ inline constexpr std::string_view __name__ = "__main__";
 // @bool_locals
 // def pick(use_first: bool) -> bool:
 bool pick(bool use_first);
+// @bool_locals
+// def pick_pair(use_first: bool) -> bool:
+bool pick_pair(bool use_first);
 // def main() -> None:
 void main();
 

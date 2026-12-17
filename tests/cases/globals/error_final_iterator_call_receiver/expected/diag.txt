@@ -1,0 +1,1 @@
+main.py:20: error: Final variable 'H' requires a compile-time constant initializer

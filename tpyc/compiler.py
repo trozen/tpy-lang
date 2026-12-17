@@ -1057,6 +1057,16 @@ class Compiler:
         # `typesys.cpp_default_init` per record, keyed by the instantiation's
         # type args (`()` for a record's own definition).
         self.default_ctor_facts: IdentityMap = IdentityMap()
+        # Each def's module and its name there (owners dot-separated). A
+        # def's own name does not tell it from a namesake under another
+        # owner, and its owners are known only where a walk meets it, so the
+        # spelling is recorded there: at its `body_yields` publish, which
+        # every def passes exactly once.
+        self.def_names: IdentityMap = IdentityMap()
+        # Each nested def's FunctionInfo -> its def: the function is built
+        # where the def is analyzed, and leaves its `body` unset, so this is
+        # how its facts are spelled as the def's.
+        self.nested_def_of: IdentityMap = IdentityMap()
         self.dynamic_type_defs: dict[str, _TypeDef] = {}
         self.dynamic_created_qnames: set[str] = set()
 
@@ -1366,9 +1376,8 @@ class Compiler:
         front = [c for c in self.compile_components
                  if c[0] in layer and c[0] in self._front_modules]
         # A component closes -- its eager macros run -- only once every
-        # component it imports is fully analyzed, bodies and post-sema
-        # callbacks included, so its bodies are analyzed right after it
-        # closes. The implicit-stdlib front is the exception: each front
+        # component it imports is fully analyzed, bodies included, so its
+        # bodies are analyzed right after it closes. The implicit-stdlib front is the exception: each front
         # component declares and closes in order (a later one binds an
         # earlier one's inferred and emitted exports), then the builtins are
         # re-indexed over every front module, then the front's bodies run.
@@ -3635,12 +3644,12 @@ class Compiler:
         # values for cross-module references on the first pass.
         self._canonicalize_import_sources(compiled)
 
-        # Resolve every TypeRefNode the parser emitted at annotation
+        # Resolve the TypeRefNodes the parser emitted at annotation
         # sites.  Runs after canonicalization (cross-module refs need
-        # the canonical tuple) and before sema (sema reads TpyType
-        # everywhere).  Macro-added method bodies are resolved later,
-        # inside `register_record` post-macro-application, because the
-        # methods don't exist yet at this point.
+        # the canonical tuple) and before sema.  A body reference that
+        # does not resolve yet stays as written: the strict walk over the
+        # expanded bodies, when the import component closes, decides it
+        # (`resolve_body_refs`), macro-added bodies included.
         self._resolve_module_refs(compiled)
 
     def _import_cycles(self) -> dict[str, list[str]]:

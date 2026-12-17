@@ -1,0 +1,37 @@
+free_gen [3]
+free_plain 5
+method_gen [3]
+static_plain 7
+outer_plain 9
+builder_gen [1, 2]
+observer 10
+class_macro_gen [5, 6]
+quoted_gen [50]
+added_plain_iter [0, 1, 2]
+defaults_macro_gen [4, 4] ['a', 'a']
+defaults_twin_gen [4, 4] ['a', 'a']
+defaults_free_gen ['s', 's'] [7, 7]
+defaults_value_type 1 2 11 2
+defaults_yield_removed 6 a u 3
+defaults_redefined_class 2
+defaults_macro_methods 6 15
+defaults_twin_methods 6 15
+iter_macro_yield [4, 5]
+iter_macro_yield_alias [8, 9]
+iter_twin_yield [4, 5]
+iter_twin_yield_alias [8, 9]
+shared_macro_def True False
+shared_twin_def True False
+shared_deferred_def True False
+shared_builder_record True False
+shared_builder_nested True False
+shared_twin_nested True False
+shared_cached_quote 5
+reused_cached_quote 9
+call_macro_final True 40
+call_twin_final True 40
+kept_chain 17 17 17
+overload_default 17 17 17
+class_declared 17 ok 12 8 abab
+twin_declared 17 ok 12 8 abab
+builder_declared 17 ok 12 8 abab

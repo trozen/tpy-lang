@@ -11,10 +11,13 @@ import copy
 from dataclasses import dataclass, field, is_dataclass, replace
 from enum import Enum, IntEnum
 from typing import (Any, Callable, ClassVar, Iterable, Iterator, Literal,
-                    NamedTuple, Optional, Sequence, TYPE_CHECKING)
+                    NamedTuple, Optional, Sequence, TYPE_CHECKING, TypeVar)
 
+from ..facts import Kind, Seal, fact, facts_of, forget_facts
+from ..identity_map import SHARE, SKIP, seed_identity
 from ..typesys import (is_bound_spelling,
-    TpyType, NominalType, FieldInfo, FunctionInfo,
+    TpyType, NominalType, FieldInfo, FunctionInfo, RecordInfo, PropertyInfo,
+    ProtocolInfo, ModuleInfo, ModuleVarInfo, TypeAliasInfo, RecursiveUnionInfo,
     MethodSignature, TypeParamKind, LiteralValue, FunctionLinkage,
     LiteralType, TypeHole, param_takes_ownership, whole_readonly_declared,
 )
@@ -329,7 +332,6 @@ class TruthTest:
 
 
 if TYPE_CHECKING:
-    from ..typesys import RecordInfo
     from ..coercions import Coercion
     from ..typesys import DefaultDecl
     from ..sema.arg_binding import ArgBinding
@@ -1782,9 +1784,29 @@ class TpyTupleUnpack(TpyStmt):
     is_rebound: list[bool] = field(default_factory=list)
     # Stamped by liveness -- see TpyVarDecl.live_names_after.
     live_names_after: frozenset[Holder] | None = field(default=None, repr=False)
+    # The parser's position of a written unpack among its module's: what
+    # orders the hidden temps' numbers (`desugar_tuple_unpack`). None for a
+    # quoted fragment's or a macro-built one.
+    parse_seq: int | None = field(default=None, repr=False, compare=False,
+                                  kw_only=True)
+    # By target name: the type a macro gave the target (`annotate_local`),
+    # declared on the target's lowered binding wherever a later macro
+    # moved it.
+    declared_types: dict[str, TpyType] = field(
+        default_factory=dict, repr=False, compare=False, kw_only=True)
 
     def exprs(self) -> list[TpyExpr]:
         return [self.value]
+
+    def literal_elements(self) -> 'list[TpyExpr] | None':
+        """The elements of a tuple-literal RHS of matching arity -- an
+        unpack `sema/desugar_tuple_unpack.py` lowers into one binding per
+        target -- else None."""
+        value = self.value
+        if (self.is_loop_head or not isinstance(value, TpyTupleLiteral)
+                or len(value.elements) != len(self.targets)):
+            return None
+        return value.elements
 
     def owns_target(self, i: int) -> bool:
         """Whether target `i` takes its element over (`is_owned`; a head
@@ -2660,6 +2682,157 @@ INIT_METHOD = "__init__"
 ContractMap = tuple[tuple[str, str], ...]
 
 
+def body_contains_yield(stmts: list[TpyStmt]) -> bool:
+    """THE generator decider: whether a function body holds a `yield` (not
+    counting nested defs). Sema runs it once per def, on the expanded body
+    (`SemanticAnalyzer.publish_generator_kind`)."""
+    for stmt in stmts:
+        if isinstance(stmt, TpyYield):
+            return True
+        # A nested def has no sub-bodies: its yields are its own.
+        for child_body in stmt.sub_bodies():
+            if child_body and body_contains_yield(child_body):
+                return True
+    return False
+
+
+_N = TypeVar("_N")
+_DEF_LINKS = frozenset(("clone_of", "overload_stub"))
+# What a copied tree refers to rather than holds: the registry records an
+# analyzed node points at (a call's resolved callee, a member's owner) --
+# copying one would copy the callee's body and on down its call chain -- and
+# types, which are frozen values that can reach a registry record
+# (`ConcreteGenType.frame_fi`).
+_REGISTRY_RECORDS = (FunctionInfo, RecordInfo, PropertyInfo, ProtocolInfo,
+                     ModuleInfo, ModuleVarInfo, TypeAliasInfo,
+                     RecursiveUnionInfo, TpyType)
+
+
+def _shared_with_copy(value: object) -> str | None:
+    if is_parse_node(value):
+        return SKIP
+    return SHARE if isinstance(value, _REGISTRY_RECORDS) else None
+
+
+def _record_memo(node: object, visit_def: 'Callable[[TpyFunction], None] | None' = None,
+                 ) -> dict[int, Any]:
+    """A deepcopy memo that keeps every registry record and type under
+    `node` by identity (`_REGISTRY_RECORDS`); `visit_def` sees each def
+    `node` holds."""
+    memo: dict[int, Any] = {}
+    seen: set[int] = set()
+
+    def visit(v: object) -> object:
+        if isinstance(v, TpyFunction):
+            if visit_def is not None:
+                visit_def(v)
+        elif not is_parse_node(v):
+            seed_identity(v, memo, _shared_with_copy, seen)
+        return v
+
+    rewrite_tree(node, visit, skip=_DEF_LINKS)
+    return memo
+
+
+def copy_referring(node: _N) -> _N:
+    """A deep copy of `node` that refers to the registry records and types
+    its original refers to, as `fresh_copy` does, and keeps every fact it
+    copies (an expression a macro duplicates, `ast.clone`)."""
+    return copy.deepcopy(node, _record_memo(node))
+
+
+def fresh_copy(node: _N) -> _N:
+    """A deep copy of `node` (a parse node or a list of them) that shares
+    nothing with it but the defs its defs link to and the registry records
+    it refers to (`copy_referring`): each copy of a def is analyzed on its
+    own. No object of the copy carries a fact its original had -- each
+    provider decides the copy. The one way a def is copied (`fresh_def` is
+    it for a whole def)."""
+    held: list[TpyFunction] = []
+    linked: list[TpyFunction] = []
+
+    def visit_def(f: TpyFunction) -> None:
+        held.append(f)
+        linked.extend(d for d in (f.clone_of, f.overload_stub) if d is not None)
+
+    memo = _record_memo(node, visit_def)
+    inside = {id(f) for f in held}
+    # A linked def (the original of a clone, an overload's stub) is a
+    # sibling, not part of the copy, unless the copy holds it too.
+    memo.update((id(d), d) for d in linked if id(d) not in inside)
+    copied = copy.deepcopy(node, memo)
+    owners: dict[type, bool] = {}
+    for key, obj in memo.items():
+        if id(obj) == key:
+            continue
+        kind = type(obj)
+        if kind not in owners:
+            owners[kind] = bool(facts_of(kind))
+        if owners[kind]:
+            forget_facts(obj)
+    return copied
+
+
+def fresh_def(func: 'TpyFunction', **changes: Any) -> 'TpyFunction':
+    """A copy of def `func` (with `changes`) that shares nothing with it
+    but the defs it links to (`fresh_copy`): each installation, clone or
+    overload copy is analyzed on its own."""
+    copied = fresh_copy(func)
+    return replace(copied, **changes) if changes else copied
+
+
+class LinkedDefHandedOver(Exception):
+    """A def in macro output carries a link (`overload_stub`, `clone_of`)
+    the compiler derives only from declarations, when it expands a record's
+    final method set; `func` is the def, `link` which link it carries
+    (`"overload"` for `overload_stub`, else `"readonly"` for `clone_of`).
+    The macro side words the error."""
+
+    def __init__(self, func: 'TpyFunction') -> None:
+        super().__init__(func.name)
+        self.func = func
+        self.link = "overload" if func.overload_stub is not None else "readonly"
+
+    @property
+    def written_name(self) -> str | None:
+        """The def's name as the macro wrote it, None when the compiler
+        made it."""
+        return None if self.generated else self.func.name
+
+    @property
+    def generated(self) -> bool:
+        """The def's name is the compiler's -- a generator expression's
+        frame, a handle's token or binder, a builder's spelled temporary
+        under the `__tpy_` prefix the compiler reserves -- not one the
+        macro wrote."""
+        name = self.func.name
+        return (self.func.is_genexpr or type(name) is not str
+                or name.startswith("__tpy_"))
+
+
+def check_handover(output: Iterable[Any]) -> list[Any]:
+    """Macro output handed over (defs, or a body's statements), read once:
+    raises `LinkedDefHandedOver` when any def in it -- nested defs and
+    generator-expression frames included -- carries a derived link. Runs
+    before anything follows a link of the output."""
+    items = list(output)
+
+    def visit(v: object) -> object:
+        if (isinstance(v, TpyFunction)
+                and (v.overload_stub is not None or v.clone_of is not None)):
+            raise LinkedDefHandedOver(v)
+        return v
+
+    rewrite_tree(items, visit, skip=_DEF_LINKS)
+    return items
+
+
+def handover_copy(defs: Iterable['TpyFunction']) -> list['TpyFunction']:
+    """The installation's own copies of the defs a macro hands over
+    (`check_handover`, then `fresh_def` each)."""
+    return [fresh_def(d) for d in check_handover(defs)]
+
+
 @dataclass
 class TpyFunction:
     """Function definition.
@@ -2811,7 +2984,6 @@ class TpyFunction:
     error_return: str | None = None  # @error_return(E) exception type name
     builtin_decorator_key: str | None = None  # @builtin_decorator("tpy.readonly")
     builtin_function_key: str | None = None  # @builtin_function("tpy.extern.native_global")
-    is_generator: bool = False  # Set by parser: body contains yield
     # A generator expression's function: built by sema at the expression, its
     # yield type inferred from the element, analyzed at its creation site.
     is_genexpr: bool = False
@@ -2886,15 +3058,33 @@ class TpyFunction:
     # Unrecognized decorators on a free function, resolved as @function_macro
     # at sema time (mirrors TpyRecord.pending_macros). (qname, kwargs) pairs.
     pending_macros: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
-    # Closures registered via ctx.defer_until_sema_complete during expansion;
-    # drained after this function's body is type-checked so they can read
-    # inferred expression types (which don't exist yet at macro-expansion time).
-    pending_deferred_sema_macros: list[Any] = field(default_factory=list)
     loc: SourceLocation | None = None
 
     def __post_init__(self) -> None:
         if self.declared_readonly:
             self.emits_const = True
+
+    @fact(Seal.EXPANDED, Kind.EXPANDED)
+    def body_yields(self) -> bool:  # type: ignore[empty-body]
+        """The def's body holds a `yield`, decided by `body_contains_yield`
+        on the body as the last macro left it: at the module's `expanded`
+        seal, or where sema builds a def later (a generator expression's
+        function, a synthetic carrier). A def copy (`fresh_def`) does not
+        carry it: its provider decides the copy. A pre-seal reader asks
+        `written_body_yields`."""
+
+    @property
+    def is_generator(self) -> bool:
+        """The body yields (`body_yields`)."""
+        return self.body_yields
+
+    @property
+    def written_body_yields(self) -> bool:
+        """Whether the body as it stands now yields: the syntax answer, for
+        the readers before the `expanded` seal listed in
+        tpyc/sema/ratchet_written_body_yields_reads.txt. Not the semantic
+        answer -- a macro may still add or remove a `yield`."""
+        return body_contains_yield(self.body or [])
 
     @property
     def has_c_linkage(self) -> bool:
@@ -4025,7 +4215,7 @@ def unshare(roots: object) -> None:
                 # A copied container's elements are met already, so the
                 # walk then copies each of them.
                 v = (copy.copy(v) if isinstance(v, (list, dict))
-                     else copy.deepcopy(v))
+                     else fresh_copy(v))
             else:
                 met.add(id(v))
         # A macro may build `Assign(Name, v)` itself.
@@ -4083,7 +4273,7 @@ TpyComprehensionGenerator.LEXICAL = {"var": LEX_BIND, "unpack_vars": LEX_BIND}
 TpyLambda.LEXICAL = {"param_names": LEX_BIND}
 TpyVarDecl.LEXICAL = {"name": LEX_BIND}
 TpyForEach.LEXICAL = {"var": LEX_BIND}
-TpyTupleUnpack.LEXICAL = {"targets": LEX_BIND}
+TpyTupleUnpack.LEXICAL = {"targets": LEX_BIND, "declared_types": LEX_BIND}
 TpyDelVar.LEXICAL = {"names": LEX_BIND}
 TpyWithItem.LEXICAL = {"target": LEX_BIND}
 TpyExceptHandler.LEXICAL = {"binding": LEX_BIND, "exception_type": LEX_READ,

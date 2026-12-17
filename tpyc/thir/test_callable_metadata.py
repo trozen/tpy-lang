@@ -15,7 +15,7 @@ from ..sema.context import FunctionTrackingState
 from ..sema.reach_analysis import _iter_typed_children
 from ..type_def_registry import ParamPassing
 from ..typesys import (
-    BOOL, INT32, VOID, CallableType, MutationCallEdge, NominalType, OwnType, ReadonlyType, Representation, TupleType, unwrap_ref_type,
+    BOOL, INT32, VOID, CallableType, FunctionInfo, MutationCallEdge, NominalType, OwnType, ReadonlyType, Representation, TupleType, unwrap_ref_type,
 )
 from . import nodes as th
 from .lower.callables import resolved_callee
@@ -190,7 +190,13 @@ def test_nonordinary_callees_have_no_descriptor(
     _, _, analyzer, _ = artifacts
     fi = analyzer.registry.get_function("choose")[0]
     assert resolved_callee(fi, analyzer, arity=2) is not None
-    monkeypatch.setattr(fi, flag, value)
+    if flag == "is_generator":
+        # A property over the published body fact: answered for `fi` alone.
+        answer = FunctionInfo.is_generator.fget
+        monkeypatch.setattr(FunctionInfo, "is_generator", property(
+            lambda self: value if self is fi else answer(self)))
+    else:
+        monkeypatch.setattr(fi, flag, value)
     assert resolved_callee(fi, analyzer, arity=2) is None
 
 

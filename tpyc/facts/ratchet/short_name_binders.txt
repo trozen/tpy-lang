@@ -167,11 +167,13 @@ sema/methods.py:MethodAnalyzer._analyze_super_method_call: .get_record x2
 sema/methods.py:MethodAnalyzer._analyze_unbound_self_method_call: .get_record x1
 sema/methods.py:MethodAnalyzer._renders_call: .get_record x1
 sema/methods.py:MethodAnalyzer._resolve_super_parent_type: .get_record x1
+sema/registration.py:TypeRegistrar._check_generator_def: .get_record x1
 sema/registration.py:TypeRegistrar._glue_local: .get_record x1
 sema/registration.py:TypeRegistrar._refuse_unfilled_per_call: .get_record x1
 sema/registration.py:TypeRegistrar._register_record: registry.records x2
 sema/registration.py:TypeRegistrar._registered: .get_function x1
 sema/registration.py:TypeRegistrar._registered: .get_record x1
+sema/registration.py:TypeRegistrar._registered_declaration: .get_record x1
 sema/registration.py:TypeRegistrar.check_circular_inheritance: .get_record x1
 sema/registration.py:TypeRegistrar.classify_record_bases: .get_record x1
 sema/registration.py:TypeRegistrar.classify_throwable: .get_record x1

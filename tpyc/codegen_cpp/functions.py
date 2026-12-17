@@ -102,8 +102,8 @@ def default_emittable(defaults: list, i: int, n_params: int,
 
 def declared_as_member(func: 'TpyFunction | None', ctor: bool = False) -> bool:
     """Whether `func`'s declaration takes its defaults as a record member's
-    (`default_emittable`): a constructor's (`ctor`) or a method's. A static
-    method a class macro builds with `is_method=False` is not one."""
+    (`default_emittable`): a constructor's (`ctor`) or a method's -- a
+    static method included, a macro's as a written one."""
     return ctor or bool(func and func.is_method)
 
 

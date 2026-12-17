@@ -16,3 +16,5 @@ dynamic_grand 17
 builder_emit 7
 builder_record 9
 written_record 9
+seq_total 5
+macro_generator [1, 2]

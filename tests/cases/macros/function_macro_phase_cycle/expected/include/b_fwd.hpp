@@ -3,6 +3,8 @@
 
 namespace tpyapp::b {
 
+struct GenSeq;
+struct PlainSeq;
 struct Written;
 struct Exported;
 
