@@ -1,0 +1,16 @@
+unpack 3 4
+unpack 5 6
+store_after 9
+single 3
+both_provable 5
+second_provable 5
+body_first 5
+three 8
+assigned_before 3
+body_provable 5
+nested_read 5
+nested_second 8
+method 5
+generator 5
+both_arms_assigned a
+both_arms_assigned b

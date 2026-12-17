@@ -251,14 +251,9 @@ from tpy.extern import native
 def external(x: int32) -> int32: ...
 def before() -> int32:
     return 1
-def rejects(c: bool) -> None:
-    if c:
-        for s in ["a"]:
-            pass
-    else:
-        for s in ["b"]:
-            pass
-    print(s)
+def rejects() -> None:
+    kw: dict[str, str] = {"sep": ","}
+    print(1, 2, **kw)
 def after() -> int32:
     return 2
 """)

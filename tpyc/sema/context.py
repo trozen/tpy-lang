@@ -1999,17 +1999,39 @@ class PendingLocal:
     name is live after that head's loop, a head-first one only once a read or
     binding placed its declaration; either is bound once so declared. A
     promoted body-first entry stays in the table, so its origin outlives
-    the promotion.
+    the promotion. `credit_under`: where the name's loop credit
+    (`loop_bound_assigned`) counts at a promoting read -- anywhere (`()`),
+    only at a read nested in these statements (the entry replaced an
+    earlier head's, whose loop-scoped variable earned the credit on the
+    paths that skip this binding), or nowhere (None)
+    (BUGS.md#head-first-loop-var-then-head-uninitialized).
     """
 
     var_type: TpyType
     first_stack: tuple[TpyStmt, ...]
     head_stmt: TpyStmt | None
     head_first: bool
+    credit_under: tuple[TpyStmt, ...] | None = ()
 
     @property
     def is_body_first(self) -> bool:
         return self.head_stmt is None and not self.head_first
+
+    @staticmethod
+    def credit_prefix(loop_stack: tuple[TpyStmt, ...],
+                      earned: bool) -> tuple[TpyStmt, ...] | None:
+        """The `credit_under` of a binding that replaces an earlier head's
+        entry, at the loop whose stack (the loop itself last) is
+        `loop_stack`: the credit holds only after this loop, nested in what
+        encloses it, and only if this loop earned it."""
+        return loop_stack[:-1] if earned else None
+
+    def credit_counts_at(self, stack: Sequence[TpyStmt]) -> bool:
+        """Whether the loop credit counts at a read whose enclosing-statement
+        stack is `stack`."""
+        under = self.credit_under
+        return (under is not None and len(stack) >= len(under)
+                and all(a is b for a, b in zip(under, stack)))
 
 
 def binding_loop_line(pending: 'PendingLocal') -> int | None:

@@ -431,21 +431,15 @@ def test_bodyless_binding_says_it_has_no_body():
 
 # One body lowers, the next rejects, a later one lowers and the module init
 # never gets its turn -- the no-THIR states the dump must keep apart. The rejecting shape is a
-# `for` head in both arms of an `if` read after it (`foreach.var_shadow`); if
-# lowering ever admits it this test goes vacuous, which the first assertion
-# catches.
+# `print` with `**kw` (`print.kwargs`); if lowering ever admits it this test
+# goes vacuous, which the first assertion catches.
 _REJECTING_MODULE = (
     "from tpy import int32\n\n\n"
     "def lowers(n: int32) -> int32:\n"
     "    return n + 1\n\n\n"
-    "def rejects(c: bool) -> None:\n"
-    "    if c:\n"
-    "        for s in ['a']:\n"
-    "            pass\n"
-    "    else:\n"
-    "        for s in ['b']:\n"
-    "            pass\n"
-    "    print(s)\n\n\n"
+    "def rejects() -> None:\n"
+    "    kw: dict[str, str] = {'sep': ','}\n"
+    "    print(1, 2, **kw)\n\n\n"
     "def after() -> int32:\n"
     "    return 2\n\n\n"
     "def main() -> None:\n    print(lowers(1))\nmain()\n")

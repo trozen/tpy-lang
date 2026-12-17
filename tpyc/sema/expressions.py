@@ -2793,7 +2793,11 @@ class ExpressionAnalyzer:
                              if s is decl_stmt))
         # Bound by a loop body that provably ran: the name is assigned here,
         # in the spelling the rest of sema reads.
-        if name in self.ctx.func.loop_bound_assigned:
+        if not pending.credit_counts_at(self.ctx.func.compound_stack):
+            # The credit was an earlier head's loop-scoped variable's; the
+            # name's later reads are of a different C++ variable.
+            self.ctx.func.loop_bound_assigned.discard(name)
+        elif name in self.ctx.func.loop_bound_assigned:
             self.ctx.func.definitely_assigned.add(name)
         # Register for codegen pre-declaration at the binding's anchor
         self.ctx.record_branch_decls(decl_stmt, {name: var_type})

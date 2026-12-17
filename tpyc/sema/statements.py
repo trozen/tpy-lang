@@ -5904,8 +5904,15 @@ class StatementAnalyzer:
                 entry = PendingLocal(resolved, stack, None,
                                      head_first=name in head_targets)
             else:
+                # Replacing a head's entry leaves that head's variable
+                # loop-scoped: its credit is not this binding's.
+                under = existing.credit_under
+                if existing.head_stmt is not None or under != ():
+                    under = PendingLocal.credit_prefix(
+                        stack, runs_once and name in body_end_assigned)
                 entry = PendingLocal(resolved, existing.first_stack, None,
-                                     head_first=existing.head_first)
+                                     head_first=existing.head_first,
+                                     credit_under=under)
             self.ctx.func.pending_loop_vars[name] = entry
             if runs_once and name in body_end_assigned:
                 # Assigned past the loop, recorded on the flow state so the
@@ -5938,9 +5945,14 @@ class StatementAnalyzer:
                 # declared local the head writes is declared already.
                 if (not self.ctx.func.placement.assigns(stmt)
                         and self.declared_local_type(var_name) is None):
+                    # A read after the loop reads THIS head's variable, so
+                    # an earlier head's credit is not its own.
+                    stack = tuple(self.ctx.func.compound_stack)
+                    under = (() if var_name not in self.ctx.func.pending_loop_vars
+                             else PendingLocal.credit_prefix(stack, runs_once))
                     self.ctx.func.pending_loop_vars[var_name] = PendingLocal(
-                        resolved, tuple(self.ctx.func.compound_stack), stmt,
-                        head_first=True)
+                        resolved, stack, stmt, head_first=True,
+                        credit_under=under)
                 if runs_once:
                     # A provable loop binds its variable on every iteration,
                     # so it is assigned past the loop; an unprovable one
