@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Cell;
+template<typename __tpy_tp_T> struct Cell;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -24,31 +24,31 @@ void decl(Cell<std::string>& c);
 void main();
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_ref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // @property
     // def payload(self) -> T:
-    ::tpy::val_or_ref_t<T> payload();
+    ::tpy::val_or_ref_t<__tpy_tp_T> payload();
 
     // @property
     // def payload(self) -> T:
-    ::tpy::val_or_cref_t<T> payload() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> payload() const;
 
     // def payload_m(self) -> T:
-    ::tpy::val_or_ref_t<T> payload_m();
+    ::tpy::val_or_ref_t<__tpy_tp_T> payload_m();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -117,30 +117,30 @@ struct __gen_chars_m : public ::tpy::next_iter_mixin<__gen_chars_m, int32_t> {
 //     # unavoidable on a generic field store: T may be a reference type, so
 //     # the store is a copy the compiler cannot prove away
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // @property
 // def payload(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::payload() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::payload() {
     return this->v;
 }
 
 // @property
 // def payload(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Cell<T>::payload() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Cell<__tpy_tp_T>::payload() const {
     return this->v;
 }
 
 // # the spelled twin at the same instantiation
 // def payload_m(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::payload_m() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::payload_m() {
     return this->v;
 }
 

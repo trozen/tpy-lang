@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Pair;
+template<::tpy::Default __tpy_tp_T> struct Pair;
 struct Wrapper;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -15,29 +15,29 @@ inline constexpr std::string_view __name__ = "__main__";
 // def main() -> None:
 void main();
 
-// class Pair[T]:
-template<typename T>
+// class Pair[T: Default]:
+template<::tpy::Default __tpy_tp_T>
 struct Pair {
     // first: T
-    ::tpy::storage_t<T> first;
+    ::tpy::storage_t<__tpy_tp_T> first;
     // second: T
-    ::tpy::storage_t<T> second;
+    ::tpy::storage_t<__tpy_tp_T> second;
 
-    // def __init__(self, first: T = T(), second: T = T()) -> None:
-    explicit Pair(::tpy::param_val_or_ref_t<T> first = ::tpy::param_pass<T>(T{}), ::tpy::param_val_or_ref_t<T> second = ::tpy::param_pass<T>(T{}));
+    // def __init__(self, first: T | None = None, second: T | None = None) -> None:
+    explicit Pair(::tpy::opt_val_or_ptr_t<__tpy_tp_T> first = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(), ::tpy::opt_val_or_ptr_t<__tpy_tp_T> second = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 
     // def __eq__(self, other: Pair[T]) -> bool:
-    bool __eq__(const Pair<T>& other) const;
+    bool __eq__(const Pair<__tpy_tp_T>& other) const;
 
-    friend decltype(auto) operator==(const Pair& lhs, const Pair<T>& other) {
+    friend decltype(auto) operator==(const Pair& lhs, const Pair<__tpy_tp_T>& other) {
         return lhs.__eq__(other);
     }
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T>& obj) {
-    ::tpy::print_object_default(os, Pair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -80,19 +80,34 @@ inline std::string Wrapper::__repr__() const {
     return std::format("Wrapper(name={}, pair={})", std::string(::tpy::repr_of(this->name)), std::string(::tpy::repr_of(this->pair)));
 }
 
-// def __init__(self, first: T = T(), second: T = T()) -> None:
-//     self.first = first
-//     self.second = second
-template<typename T>
-inline Pair<T>::Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<T> second)
-    : first(::tpy::param_consume<T>(first)),
-      second(::tpy::param_consume<T>(second)) {}
+// def __init__(self, first: T | None = None, second: T | None = None) -> None:
+//     if first is None:
+//         self.first = make_default()
+//     else:
+//         self.first = first
+//     if second is None:
+//         self.second = make_default()
+//     else:
+//         self.second = second
+template<::tpy::Default __tpy_tp_T>
+inline Pair<__tpy_tp_T>::Pair(::tpy::opt_val_or_ptr_t<__tpy_tp_T> first, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> second) {
+    if ((!::tpy::opt_has_value(first))) {
+        this->first = ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{};
+    } else {
+        this->first = ::tpy::param_to_storage<__tpy_tp_T>((*first));
+    }
+    if ((!::tpy::opt_has_value(second))) {
+        this->second = ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{};
+    } else {
+        this->second = ::tpy::param_to_storage<__tpy_tp_T>((*second));
+    }
+}
 
 // def __eq__(self, other: Pair[T]) -> bool:
 //     return self.first == other.first and self.second == other.second
-template<typename T>
-inline bool Pair<T>::__eq__(const Pair<T>& other) const {
-    return (::tpy::value_eq<T, T>(this->first, other.first) && ::tpy::value_eq<T, T>(this->second, other.second));
+template<::tpy::Default __tpy_tp_T>
+inline bool Pair<__tpy_tp_T>::__eq__(const Pair<__tpy_tp_T>& other) const {
+    return (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(this->first, other.first) && ::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(this->second, other.second));
 }
 
 void __tpy_init();

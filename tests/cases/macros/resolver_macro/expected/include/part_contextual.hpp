@@ -17,11 +17,11 @@ inline constexpr std::string_view __name__ = "part_contextual";
 // def affine_f(a: float, scale: float, bias: float) -> float:
 double affine_f(double a, double scale, double bias);
 // def make_empty[T]() -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> make_empty();
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make_empty();
 // def first[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def apply_i(f: Callable[[int], int], x: int) -> int:
 ::tpy::BigInt apply_i(const std::function<::tpy::BigInt(const ::tpy::BigInt&)>& f, const ::tpy::BigInt& x);
 // def apply_s(f: Callable[[str], str], x: str) -> str:
@@ -94,14 +94,14 @@ inline ::tpy::BigInt FBox::put(const std::function<::tpy::BigInt(const ::tpy::Bi
 }
 // def make_empty[T]() -> Own[list[T]]:
 //     return []
-template<typename T>
-std::vector<::tpy::storage_t<T>> make_empty() {
-    return std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make_empty() {
+    return std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 // def first[T](xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 

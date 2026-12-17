@@ -7,11 +7,11 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Tree;
-template<::tpy::Copyable T> struct Parcel;
+template<typename __tpy_tp_T> struct Tree;
+template<::tpy::Copyable __tpy_tp_T> struct Parcel;
 struct Recipe;
 struct Plain;
-template<typename T> struct SendParcel;
+template<typename __tpy_tp_T> struct SendParcel;
 struct SendRecipe;
 struct Marked;
 struct Treed;
@@ -35,8 +35,8 @@ extern __tpy_builder_config_2* marked_cfg;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def need_send[T: Send](tag: str, v: T) -> None:
-template<typename T>
-void need_send(std::string_view tag, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+void need_send(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def stage_early() -> None:
 void stage_early();
 // def stage_late() -> None:
@@ -60,15 +60,15 @@ __tpy_builder_bare_1 make_bare();
 // cfg2 = named.build()
 __tpy_builder_config_6 __tpy_builder_build_config_6();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -85,20 +85,20 @@ struct Tree {
 };
 
 // class Parcel[T: Copyable]:
-template<::tpy::Copyable T>
+template<::tpy::Copyable __tpy_tp_T>
 struct Parcel {
     // self.v = v  # tpyc: warning(/may copy T into field if not a value type/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Parcel() = default;
-    explicit Parcel(::tpy::param_val_or_ref_t<T> v);
+    explicit Parcel(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Parcel";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Parcel<T>& obj) {
-    ::tpy::print_object_default(os, Parcel<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Parcel<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Parcel<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -134,20 +134,20 @@ inline std::ostream& operator<<(std::ostream& os, const Plain& obj) {
 }
 
 // class SendParcel[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct SendParcel {
     // self.v = v  # tpyc: warning(/may copy T into field if not a value type/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     SendParcel() = default;
-    explicit SendParcel(::tpy::param_val_or_ref_t<T> v);
+    explicit SendParcel(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SendParcel";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const SendParcel<T>& obj) {
-    ::tpy::print_object_default(os, SendParcel<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const SendParcel<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, SendParcel<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -502,20 +502,20 @@ inline __tpy_builder_config_6::__tpy_builder_config_6(std::string_view port) : p
 //     # The field stores its own copy of a reference-type T (CPython
 //     # would share it): the warning names that copy.
 //     self.v = v  # tpyc: warning(/may copy T into field if not a value type/)
-template<::tpy::Copyable T>
-inline Parcel<T>::Parcel(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::Copyable __tpy_tp_T>
+inline Parcel<__tpy_tp_T>::Parcel(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def __init__(self, v: T) -> None:
 //     # The field stores its own copy of a reference-type T (CPython
 //     # would share it): the warning names that copy.
 //     self.v = v  # tpyc: warning(/may copy T into field if not a value type/)
-template<typename T>
-inline SendParcel<T>::SendParcel(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline SendParcel<__tpy_tp_T>::SendParcel(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def need_send[T: Send](tag: str, v: T) -> None:
 //     print(tag, "ok")
-template<typename T>
-void need_send(std::string_view tag, ::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+void need_send(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     std::cout << tag << " " << "ok" << "\n" << ::tpy::check_signals;
 }
 

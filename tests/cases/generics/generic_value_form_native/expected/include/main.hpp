@@ -12,16 +12,16 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def lt[T](a: T, b: T) -> bool:
-template<typename T>
-bool lt(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool lt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def main() -> None:
 void main();
 
 // def lt[T](a: T, b: T) -> bool:
 //     return a < b  # tpyc: ok
-template<typename T>
-bool lt(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_lt<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool lt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 
 void __tpy_init();

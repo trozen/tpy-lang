@@ -8,13 +8,13 @@
 namespace tpyapp::main {
 
 // class Getter[R](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_R>
 concept Getter = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_R>;
 };
 
 struct IntGet;
-template<typename R, Getter<R> T> struct Pair;
+template<typename __tpy_tp_R, Getter<__tpy_tp_R> __tpy_tp_T> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -37,22 +37,22 @@ inline std::ostream& operator<<(std::ostream& os, const IntGet& obj) {
 }
 
 // class Pair[R, T: Getter[R]]:
-template<typename R, Getter<R> T>
+template<typename __tpy_tp_R, Getter<__tpy_tp_R> __tpy_tp_T>
 struct Pair {
     // r: R
-    ::tpy::storage_t<R> r;
+    ::tpy::storage_t<__tpy_tp_R> r;
     // t: T
-    ::tpy::storage_t<T> t;
+    ::tpy::storage_t<__tpy_tp_T> t;
 
     // def __init__(self, r: R, t: T) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<R> r, ::tpy::param_val_or_ref_t<T> t);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_R> r, ::tpy::param_val_or_ref_t<__tpy_tp_T> t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename R, typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pair<R, T>& obj) {
-    ::tpy::print_object_default(os, Pair<R, T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_R, typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_R, __tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_R, __tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -66,10 +66,10 @@ inline ::tpy::BigInt IntGet::get() {
 // def __init__(self, r: R, t: T) -> None:
 //     self.r = r
 //     self.t = t
-template<typename R, Getter<R> T>
-inline Pair<R, T>::Pair(::tpy::param_val_or_ref_t<R> r, ::tpy::param_val_or_ref_t<T> t)
-    : r(::tpy::param_consume<R>(r)),
-      t(::tpy::param_consume<T>(t)) {}
+template<typename __tpy_tp_R, Getter<__tpy_tp_R> __tpy_tp_T>
+inline Pair<__tpy_tp_R, __tpy_tp_T>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_R> r, ::tpy::param_val_or_ref_t<__tpy_tp_T> t)
+    : r(::tpy::param_consume<__tpy_tp_R>(r)),
+      t(::tpy::param_consume<__tpy_tp_T>(t)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

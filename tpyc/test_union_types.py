@@ -151,8 +151,8 @@ class TestOptionalOpenTypeParamResult:
     def test_open_result_is_trait(self):
         t = OptionalType(TypeParamRef("T"))
         assert t.return_passing() is ReturnPassing.TRAIT
-        assert t.to_cpp_return() == "::tpy::opt_val_or_ptr_t<T>"
-        assert t.to_cpp_return_const() == "::tpy::opt_val_or_cptr_t<T>"
+        assert t.to_cpp_return() == "::tpy::opt_val_or_ptr_t<__tpy_tp_T>"
+        assert t.to_cpp_return_const() == "::tpy::opt_val_or_cptr_t<__tpy_tp_T>"
 
     def test_substituted_inner_takes_its_own_form(self):
         out = OptionalType(TypeParamRef("T")).with_inner(INT32)

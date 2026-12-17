@@ -28,8 +28,8 @@ void test_iadd_range_no_warn();
 // def test_iadd_span_warns() -> None:
 void test_iadd_span_warns();
 // def test_iadd_generic_warns[T](a: list[T], b: list[T]) -> None:
-template<typename T>
-void test_iadd_generic_warns(std::vector<::tpy::storage_t<T>>& a, std::vector<::tpy::storage_t<T>>& b);
+template<typename __tpy_tp_T>
+void test_iadd_generic_warns(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, std::vector<::tpy::storage_t<__tpy_tp_T>>& b);
 
 // class Node:
 struct Node {
@@ -55,8 +55,8 @@ inline Node::Node(int32_t val) : val(val) {}
 //     """Generic T: warn 'may copy' since T might not be a value type."""
 //     a += b  # tpyc: warning(/may copy T elements/)
 //     print(len(b))
-template<typename T>
-void test_iadd_generic_warns(std::vector<::tpy::storage_t<T>>& a, std::vector<::tpy::storage_t<T>>& b) {
+template<typename __tpy_tp_T>
+void test_iadd_generic_warns(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, std::vector<::tpy::storage_t<__tpy_tp_T>>& b) {
     ::tpy::list_extend(a, b);
     std::cout << ::tpy::__len__(b) << "\n" << ::tpy::check_signals;
 }

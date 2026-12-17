@@ -159,7 +159,7 @@ codegen_cpp/functions -> emitted_members [top] EmittedMember,RefQualifier,dynami
 codegen_cpp/functions -> parse [pkg] <package>
 codegen_cpp/functions -> parse [top] TpyFunction,TpyVarDecl,VarLinkage
 codegen_cpp/functions -> parse/nodes [func] FunctionLinkage
-codegen_cpp/functions -> parse/nodes [top] TpyCall,TpyExpr,TpyName,TpyStmt,TpyTypeParamConstruct
+codegen_cpp/functions -> parse/nodes [top] TpyCall,TpyExpr,TpyName,TpyStmt
 codegen_cpp/gen_async -> emitted_members [top] frame_struct_is_template
 codegen_cpp/gen_async -> parse [pkg] <package>
 codegen_cpp/gen_async -> parse/nodes [tc] TpyMatchCase

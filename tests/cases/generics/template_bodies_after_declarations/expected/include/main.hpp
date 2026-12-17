@@ -13,7 +13,7 @@ namespace tpyapp::main {
 
 struct Tree;
 
-template<typename T> struct Seed;
+template<typename __tpy_tp_T> struct Seed;
 
 // class Eats(Protocol):
 template<typename T>
@@ -22,23 +22,23 @@ concept Eats = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Seed[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Seed {
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[T]) -> None:
     Seed() = default;
-    explicit Seed(::tpy::own_param_t<T> x);
+    explicit Seed(::tpy::own_param_t<__tpy_tp_T> x);
 
     // def grow(self, k: int32) -> int32:
     int32_t grow(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Seed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Seed<T>& obj) {
-    ::tpy::print_object_default(os, Seed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Seed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Seed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -57,7 +57,7 @@ inline std::ostream& operator<<(std::ostream& os, const Eater& obj) {
     return os;
 }
 
-template<Eats K> struct Keeper;
+template<Eats __tpy_tp_K> struct Keeper;
 
 // class HasN(Protocol):
 template<typename T>
@@ -95,22 +95,22 @@ inline std::ostream& operator<<(std::ostream& __os, Hue __e) {
     return ::tpy::detail::write_enum_str(__os, __e);
 }
 
-template<typename T> struct Gen;
-template<typename T> struct Maker;
+template<typename __tpy_tp_T> struct Gen;
+template<typename __tpy_tp_T> struct Maker;
 struct Plain;
 struct Ov;
-template<typename T> struct Res;
-template<typename T> struct Pair;
-template<typename T> struct Shelf;
-template<typename T> struct Walker;
-template<typename T> struct Bag;
-template<::tpystd::typing::Iterable<int32_t> T> struct Holder;
+template<typename __tpy_tp_T> struct Res;
+template<typename __tpy_tp_T> struct Pair;
+template<typename __tpy_tp_T> struct Shelf;
+template<typename __tpy_tp_T> struct Walker;
+template<typename __tpy_tp_T> struct Bag;
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T> struct Holder;
 struct UsesHolder;
 struct Summer;
 struct Counts;
-template<typename T> struct Mixed;
+template<typename __tpy_tp_T> struct Mixed;
 struct Slot;
-template<typename T> struct Ops;
+template<typename __tpy_tp_T> struct Ops;
 struct Applier;
 struct EqA;
 struct EqB;
@@ -148,28 +148,28 @@ void section_e();
 void main();
 
 // class Gen[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Gen {
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[T]) -> None:
     Gen() = default;
-    explicit Gen(::tpy::own_param_t<T> x);
+    explicit Gen(::tpy::own_param_t<__tpy_tp_T> x);
 
     // def m(self) -> int32:
     int32_t m();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gen";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Gen<T>& obj) {
-    ::tpy::print_object_default(os, Gen<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Gen<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Gen<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Maker[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Maker {
     // self.step = step
     int32_t step;
@@ -186,9 +186,9 @@ struct Maker {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Maker<T>& obj) {
-    ::tpy::print_object_default(os, Maker<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Maker<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Maker<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -201,8 +201,8 @@ struct Plain {
     Plain();
 
     // def m[U](self, x: U) -> Own[Later]:
-    template<typename U>
-    Later m(::tpy::param_val_or_ref_t<U> x);
+    template<typename __tpy_tp_U>
+    Later m(::tpy::param_val_or_ref_t<__tpy_tp_U> x);
 
     // def p(self, h: HasN) -> Own[Later]:
     template<HasN T_h>
@@ -238,10 +238,10 @@ inline std::ostream& operator<<(std::ostream& os, const Ov& obj) {
 }
 
 // class Res[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Res {
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
     // self.tag = tag
     std::string tag;
     // n: int32
@@ -249,7 +249,7 @@ struct Res {
     bool __tpy_owned_ = true;
 
     // def __init__(self, x: Own[T], tag: str) -> None:
-    explicit Res(::tpy::own_param_t<T> x, std::string_view tag);
+    explicit Res(::tpy::own_param_t<__tpy_tp_T> x, std::string_view tag);
     // copyable via __copy__
     Res(const Res& other);
     Res& operator=(const Res& other);
@@ -260,47 +260,47 @@ struct Res {
     ~Res();
 
     // def __copy__(self) -> Own[Res[T]]:
-    Res<T> __copy__() const;
+    Res<__tpy_tp_T> __copy__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Res";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Res<T>& obj) {
-    ::tpy::print_object_default(os, Res<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Res<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Res<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Pair[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Pair {
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[T]) -> None:
     Pair() = default;
-    explicit Pair(::tpy::own_param_t<T> x);
+    explicit Pair(::tpy::own_param_t<__tpy_tp_T> x);
 
     // def with_[U](self, u: U) -> Own[Later]:
-    template<typename U>
-    Later with_(::tpy::param_val_or_ref_t<U> u);
+    template<typename __tpy_tp_U>
+    Later with_(::tpy::param_val_or_ref_t<__tpy_tp_U> u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T>& obj) {
-    ::tpy::print_object_default(os, Pair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Shelf[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Shelf {
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[T]) -> None:
     Shelf() = default;
-    explicit Shelf(::tpy::own_param_t<T> x);
+    explicit Shelf(::tpy::own_param_t<__tpy_tp_T> x);
 
     // def __getitem__(self, i: int32) -> Own[Later]:
     Later __getitem__(int32_t i) const;
@@ -309,21 +309,21 @@ struct Shelf {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelf";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Shelf<T>& obj) {
-    ::tpy::print_object_default(os, Shelf<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Shelf<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Shelf<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Walker[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Walker {
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[T]) -> None:
     Walker() = default;
-    explicit Walker(::tpy::own_param_t<T> x);
+    explicit Walker(::tpy::own_param_t<__tpy_tp_T> x);
 
     // def total(self) -> int32:
     int32_t total();
@@ -333,21 +333,21 @@ struct Walker {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Walker<T>& obj) {
-    ::tpy::print_object_default(os, Walker<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Walker<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Walker<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, x: Own[T], y: Own[T]) -> None:
     Bag() = default;
-    explicit Bag(::tpy::own_param_t<T> x, ::tpy::own_param_t<T> y);
+    explicit Bag(::tpy::own_param_t<__tpy_tp_T> x, ::tpy::own_param_t<__tpy_tp_T> y);
 
     // def __iter__(self) -> Iterator[T]:
     //     return iter(self.items)
@@ -357,27 +357,27 @@ struct Bag {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Holder[T: Iterable[int32]]:
-template<::tpystd::typing::Iterable<int32_t> T>
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
 struct Holder {
     // self.t = t
-    ::tpy::storage_t<T> t;
+    ::tpy::storage_t<__tpy_tp_T> t;
 
     // def __init__(self, t: Own[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<T> t);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_T> t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -444,16 +444,16 @@ inline std::ostream& operator<<(std::ostream& os, const Counts& obj) {
 }
 
 // class Mixed[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Mixed {
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
     // items: list[int32]
     std::vector<int32_t> items;
 
     // def __init__(self, x: Own[T]) -> None:
     Mixed() = default;
-    explicit Mixed(::tpy::own_param_t<T> x);
+    explicit Mixed(::tpy::own_param_t<__tpy_tp_T> x);
 
     // @overload
     // def __iter__(self, mode: Literal[True]) -> Iterator[int32]: ...
@@ -469,9 +469,9 @@ struct Mixed {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mixed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Mixed<T>& obj) {
-    ::tpy::print_object_default(os, Mixed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Mixed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Mixed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -492,16 +492,16 @@ inline std::ostream& operator<<(std::ostream& os, const Slot& obj) {
 }
 
 // class Ops[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Ops {
     // self.x = x
     Slot x;
     // self.tag = tag
-    ::tpy::storage_t<T> tag;
+    ::tpy::storage_t<__tpy_tp_T> tag;
 
     // def __init__(self, x: Own[Slot], tag: Own[T]) -> None:
     Ops() = default;
-    explicit Ops(Slot&& x, ::tpy::own_param_t<T> tag);
+    explicit Ops(Slot&& x, ::tpy::own_param_t<__tpy_tp_T> tag);
 
     // def __add__(self, n: int32) -> readonly[Slot]:
     const Slot& __add__(int32_t n) const;
@@ -526,9 +526,9 @@ struct Ops {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ops";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Ops<T>& obj) {
-    ::tpy::print_object_default(os, Ops<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Ops<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Ops<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -552,23 +552,23 @@ inline std::ostream& operator<<(std::ostream& os, const Applier& obj) {
 }
 
 // class Keeper[K: Eats]:
-template<Eats K>
+template<Eats __tpy_tp_K>
 struct Keeper {
     // self.k = k
-    ::tpy::storage_t<K> k;
+    ::tpy::storage_t<__tpy_tp_K> k;
 
     // def __init__(self, k: Own[K]) -> None:
     Keeper() = default;
-    explicit Keeper(::tpy::own_param_t<K> k);
+    explicit Keeper(::tpy::own_param_t<__tpy_tp_K> k);
 
     // def feed(self, s: Seed[int32]) -> int32:
     int32_t feed(Seed<int32_t>& s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keeper";
 };
 
-template<typename K>
-inline std::ostream& operator<<(std::ostream& os, const Keeper<K>& obj) {
-    ::tpy::print_object_default(os, Keeper<K>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K>
+inline std::ostream& operator<<(std::ostream& os, const Keeper<__tpy_tp_K>& obj) {
+    ::tpy::print_object_default(os, Keeper<__tpy_tp_K>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -819,9 +819,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -996,16 +996,16 @@ inline int32_t Five::n() {
 
 // def __init__(self, x: Own[T]) -> None:
 //     self.x = x
-template<typename T>
-inline Gen<T>::Gen(::tpy::own_param_t<T> x) : x(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline Gen<__tpy_tp_T>::Gen(::tpy::own_param_t<__tpy_tp_T> x) : x(std::move(x)) {}
 
 // def m(self) -> int32:
 //     i = Outer.In(3)
 //     first = takes(i)  # tpyc: ok
 //     i.k = 10
 //     return first + takes(i)
-template<typename T>
-inline int32_t Gen<T>::m() {
+template<typename __tpy_tp_T>
+inline int32_t Gen<__tpy_tp_T>::m() {
     Outer::In i = Outer::In(3);
     int32_t first = ::tpyapp::main::takes(i);
     i.k = 10;
@@ -1014,27 +1014,27 @@ inline int32_t Gen<T>::m() {
 
 // def __init__(self, step: int32) -> None:
 //     self.step = step
-template<typename T>
-inline Maker<T>::Maker(int32_t step) : step(step) {}
+template<typename __tpy_tp_T>
+inline Maker<__tpy_tp_T>::Maker(int32_t step) : step(step) {}
 
 // def make(self, v: int32) -> Own[Later]:
 //     return Later(v)  # tpyc: ok
-template<typename T>
-inline Later Maker<T>::make(int32_t v) {
+template<typename __tpy_tp_T>
+inline Later Maker<__tpy_tp_T>::make(int32_t v) {
     return Later(v);
 }
 
 // def bump(self, l: Later) -> None:
 //     l.v += self.step
-template<typename T>
-inline void Maker<T>::bump(Later& l) {
+template<typename __tpy_tp_T>
+inline void Maker<__tpy_tp_T>::bump(Later& l) {
     l.v = ::tpy::add_check<int32_t>(l.v, this->step);
 }
 
 // def m[U](self, x: U) -> Own[Later]:
 //     return Later(self.base)  # tpyc: ok
-template<typename U>
-inline Later Plain::m(::tpy::param_val_or_ref_t<U> x) {
+template<typename __tpy_tp_U>
+inline Later Plain::m(::tpy::param_val_or_ref_t<__tpy_tp_U> x) {
     return Later(this->base);
 }
 
@@ -1049,29 +1049,29 @@ inline Later Plain::p(T_h&& h) {
 //     self.x = x
 //     self.tag = tag
 //     self.n = Later(1).v  # tpyc: ok
-template<typename T>
-inline Res<T>::Res(::tpy::own_param_t<T> x, std::string_view tag)
+template<typename __tpy_tp_T>
+inline Res<__tpy_tp_T>::Res(::tpy::own_param_t<__tpy_tp_T> x, std::string_view tag)
     : x(std::move(x)),
       tag(tag),
       n(Later(1).v) {}
 
-template<typename T>
-inline Res<T>::Res(const Res& other) : Res(other.__copy__()) {}
-template<typename T>
-inline Res<T>& Res<T>::operator=(const Res& other) {
+template<typename __tpy_tp_T>
+inline Res<__tpy_tp_T>::Res(const Res& other) : Res(other.__copy__()) {}
+template<typename __tpy_tp_T>
+inline Res<__tpy_tp_T>& Res<__tpy_tp_T>::operator=(const Res& other) {
     if (this != &other) { *this = other.__copy__(); }
     return *this;
 }
 
-template<typename T>
-inline Res<T>::Res(Res&& other) noexcept
+template<typename __tpy_tp_T>
+inline Res<__tpy_tp_T>::Res(Res&& other) noexcept
     : x(std::move(other.x)),
       tag(std::move(other.tag)),
       n(std::move(other.n)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline Res<T>& Res<T>::operator=(Res&& other) noexcept {
+template<typename __tpy_tp_T>
+inline Res<__tpy_tp_T>& Res<__tpy_tp_T>::operator=(Res&& other) noexcept {
     if (this != &other) {
         this->~Res();
         new (this) Res(std::move(other));
@@ -1081,8 +1081,8 @@ inline Res<T>& Res<T>::operator=(Res&& other) noexcept {
 
 // def __del__(self) -> None:
 //     note("e del " + self.tag)  # tpyc: ok
-template<typename T>
-inline Res<T>::~Res() {
+template<typename __tpy_tp_T>
+inline Res<__tpy_tp_T>::~Res() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     ::tpyapp::main::note((::tpy::str_concat("e del ", this->tag)));
@@ -1091,54 +1091,54 @@ inline Res<T>::~Res() {
 // def __copy__(self) -> Own[Res[T]]:
 //     x = copy(self.x)
 //     return Res(x, self.tag + "+copy")
-template<typename T>
-inline Res<T> Res<T>::__copy__() const {
-    ::tpy::storage_t<T> x = ::tpy::storage_t<T>(this->x);
-    return Res<T>(std::move(x), (::tpy::str_concat(this->tag, "+copy")));
+template<typename __tpy_tp_T>
+inline Res<__tpy_tp_T> Res<__tpy_tp_T>::__copy__() const {
+    ::tpy::storage_t<__tpy_tp_T> x = ::tpy::storage_t<__tpy_tp_T>(this->x);
+    return Res<__tpy_tp_T>(std::move(x), (::tpy::str_concat(this->tag, "+copy")));
 }
 
 // def __init__(self, x: Own[T]) -> None:
 //     self.x = x
-template<typename T>
-inline Pair<T>::Pair(::tpy::own_param_t<T> x) : x(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline Pair<__tpy_tp_T>::Pair(::tpy::own_param_t<__tpy_tp_T> x) : x(std::move(x)) {}
 
 // def with_[U](self, u: U) -> Own[Later]:
 //     return Later(7)  # tpyc: ok
-template<typename T>
-template<typename U>
-inline Later Pair<T>::with_(::tpy::param_val_or_ref_t<U> u) {
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline Later Pair<__tpy_tp_T>::with_(::tpy::param_val_or_ref_t<__tpy_tp_U> u) {
     return Later(7);
 }
 
 // def __init__(self, x: Own[T]) -> None:
 //     self.x = x
-template<typename T>
-inline Shelf<T>::Shelf(::tpy::own_param_t<T> x) : x(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline Shelf<__tpy_tp_T>::Shelf(::tpy::own_param_t<__tpy_tp_T> x) : x(std::move(x)) {}
 
 // def __getitem__(self, i: int32) -> Own[Later]:
 //     return Later(i)  # tpyc: ok
-template<typename T>
-inline Later Shelf<T>::__getitem__(int32_t i) const {
+template<typename __tpy_tp_T>
+inline Later Shelf<__tpy_tp_T>::__getitem__(int32_t i) const {
     return Later(i);
 }
 
-template<typename T>
-inline Later Shelf<T>::operator[](int32_t i) const {
+template<typename __tpy_tp_T>
+inline Later Shelf<__tpy_tp_T>::operator[](int32_t i) const {
     return __getitem__(i);
 }
 
 // def __init__(self, x: Own[T]) -> None:
 //     self.x = x
-template<typename T>
-inline Walker<T>::Walker(::tpy::own_param_t<T> x) : x(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline Walker<__tpy_tp_T>::Walker(::tpy::own_param_t<__tpy_tp_T> x) : x(std::move(x)) {}
 
 // def total(self) -> int32:
 //     t = 0
 //     for v in count_to(4):  # tpyc: ok
 //         t += v
 //     return t
-template<typename T>
-inline int32_t Walker<T>::total() {
+template<typename __tpy_tp_T>
+inline int32_t Walker<__tpy_tp_T>::total() {
     int32_t t = 0;
     {
         auto __src_0 = ::tpyapp::main::count_to(4);
@@ -1159,8 +1159,8 @@ inline int32_t Walker<T>::total() {
 //     if isinstance(tree, list):
 //         tree.append(4)
 //     return f"{before} {count_leaves(tree)}"
-template<typename T>
-inline std::string Walker<T>::leaves() {
+template<typename __tpy_tp_T>
+inline std::string Walker<__tpy_tp_T>::leaves() {
     Tree tree = std::vector<Tree>{1, std::vector<Tree>{2, 3}};
     int32_t before = ::tpyapp::main::count_leaves(tree);
     if (std::holds_alternative<std::vector<Tree>>(tree.value)) {
@@ -1172,26 +1172,26 @@ inline std::string Walker<T>::leaves() {
 
 // def __init__(self, x: Own[T], y: Own[T]) -> None:
 //     self.items = [x, y]
-template<typename T>
-inline Bag<T>::Bag(::tpy::own_param_t<T> x, ::tpy::own_param_t<T> y) : items(::tpy::make_vector<::tpy::storage_t<T>>(std::move(x), std::move(y))) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag(::tpy::own_param_t<__tpy_tp_T> x, ::tpy::own_param_t<__tpy_tp_T> y) : items(::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(std::move(x), std::move(y))) {}
 
 // def __init__(self, t: Own[T]) -> None:
 //     self.t = t
-template<::tpystd::typing::Iterable<int32_t> T>
-inline Holder<T>::Holder(::tpy::own_param_t<T> t) : t(std::move(t)) {}
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::own_param_t<__tpy_tp_T> t) : t(std::move(t)) {}
 
 // def __init__(self, x: Own[T]) -> None:
 //     self.x = x
 //     self.items = [3, 4]
-template<typename T>
-inline Mixed<T>::Mixed(::tpy::own_param_t<T> x)
+template<typename __tpy_tp_T>
+inline Mixed<__tpy_tp_T>::Mixed(::tpy::own_param_t<__tpy_tp_T> x)
     : x(std::move(x)),
       items(std::vector<int32_t>{3, 4}) {}
 
 // @overload
 // def __iter__(self, mode: Literal[False]) -> int32: ...
-template<typename T>
-inline int32_t Mixed<T>::__iter____lit_False(bool mode) {
+template<typename __tpy_tp_T>
+inline int32_t Mixed<__tpy_tp_T>::__iter____lit_False(bool mode) {
     if (false) {
     }
     return Later(7).v;
@@ -1200,29 +1200,29 @@ inline int32_t Mixed<T>::__iter____lit_False(bool mode) {
 // def __init__(self, x: Own[Slot], tag: Own[T]) -> None:
 //     self.x = x
 //     self.tag = tag
-template<typename T>
-inline Ops<T>::Ops(Slot&& x, ::tpy::own_param_t<T> tag)
+template<typename __tpy_tp_T>
+inline Ops<__tpy_tp_T>::Ops(Slot&& x, ::tpy::own_param_t<__tpy_tp_T> tag)
     : x(std::move(x)),
       tag(std::move(tag)) {}
 
 // def __add__(self, n: int32) -> readonly[Slot]:
 //     return self.x
-template<typename T>
-inline const Slot& Ops<T>::__add__(int32_t n) const {
+template<typename __tpy_tp_T>
+inline const Slot& Ops<__tpy_tp_T>::__add__(int32_t n) const {
     return this->x;
 }
 
 // def __radd__(self, n: int32) -> readonly[Slot]:
 //     return self.x
-template<typename T>
-inline const Slot& Ops<T>::__radd__(int32_t n) const {
+template<typename __tpy_tp_T>
+inline const Slot& Ops<__tpy_tp_T>::__radd__(int32_t n) const {
     return this->x;
 }
 
 // def __neg__(self) -> readonly[Slot]:
 //     return self.x
-template<typename T>
-inline const Slot& Ops<T>::__neg__() const {
+template<typename __tpy_tp_T>
+inline const Slot& Ops<__tpy_tp_T>::__neg__() const {
     return this->x;
 }
 
@@ -1238,15 +1238,15 @@ inline Later Applier::apply(__F0&& f, int32_t x) {
 
 // def __init__(self, x: Own[T]) -> None:
 //     self.x = x
-template<typename T>
-inline Seed<T>::Seed(::tpy::own_param_t<T> x) : x(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline Seed<__tpy_tp_T>::Seed(::tpy::own_param_t<__tpy_tp_T> x) : x(std::move(x)) {}
 
 // def grow(self, k: int32) -> int32:
 //     l = Later(tenfold(k))  # tpyc: ok
 //     l.v += 1
 //     return l.v
-template<typename T>
-inline int32_t Seed<T>::grow(int32_t k) {
+template<typename __tpy_tp_T>
+inline int32_t Seed<__tpy_tp_T>::grow(int32_t k) {
     Later l = Later(::tpyapp::main::tenfold(k));
     l.v = ::tpy::add_check<int32_t>(l.v, 1);
     return l.v;
@@ -1254,13 +1254,13 @@ inline int32_t Seed<T>::grow(int32_t k) {
 
 // def __init__(self, k: Own[K]) -> None:
 //     self.k = k
-template<Eats K>
-inline Keeper<K>::Keeper(::tpy::own_param_t<K> k) : k(std::move(k)) {}
+template<Eats __tpy_tp_K>
+inline Keeper<__tpy_tp_K>::Keeper(::tpy::own_param_t<__tpy_tp_K> k) : k(std::move(k)) {}
 
 // def feed(self, s: Seed[int32]) -> int32:
 //     return self.k.eat(s)
-template<Eats K>
-inline int32_t Keeper<K>::feed(Seed<int32_t>& s) {
+template<Eats __tpy_tp_K>
+inline int32_t Keeper<__tpy_tp_K>::feed(Seed<int32_t>& s) {
     return this->k.eat(s);
 }
 

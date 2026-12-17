@@ -16,15 +16,15 @@ inline constexpr std::string_view __name__ = "part_frame_lib";
 
 template <::tpystd::typing::Iterator<int32_t> T_it>
 struct __coro_total;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_lib;
 
 // async def total(it: Iterator[int32]) -> int32:
 template <::tpystd::typing::Iterator<int32_t> T_it>
 __coro_total<T_it> total(T_it&& it);
 // def gen_lib[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_lib<T> gen_lib(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_gen_lib<__tpy_tp_T> gen_lib(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def consume_rec(g: Iterator[Rec]) -> int32:
 template<::tpystd::typing::Iterator<Rec> T_g>
 int32_t consume_rec(T_g&& g);
@@ -125,10 +125,10 @@ __coro_total<T_it> total(T_it&& it) {
 }
 
 // def gen_lib[T](x: T) -> Iterator[T]:
-template <typename T>
-struct __gen_gen_lib : public ::tpy::next_iter_mixin<__gen_gen_lib<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_lib : public ::tpy::next_iter_mixin<__gen_gen_lib<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -136,26 +136,26 @@ struct __gen_gen_lib : public ::tpy::next_iter_mixin<__gen_gen_lib<T>, ::tpy::yi
         S_DONE = 2,
     };
 
-    __gen_gen_lib(::tpy::param_val_or_ref_t<T> x_)
+    __gen_gen_lib(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_lib& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_lib<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_lib<__tpy_tp_T>&) {
         return os << "<generator gen_lib>";
     }
 };
 // def gen_lib[T](x: T) -> Iterator[T]:
 //     yield x                           # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_lib<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_lib<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(x);
+        return ::tpy::yield_from_local<__tpy_tp_T>(x);
     }
     case S_RESUME_0: {  // after: yield x
         __state = S_DONE;
@@ -168,9 +168,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_lib<T>::__
 
 
 // def gen_lib[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_lib<T> gen_lib(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_gen_lib<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_gen_lib<__tpy_tp_T> gen_lib(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_gen_lib<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 

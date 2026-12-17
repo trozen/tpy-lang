@@ -10,14 +10,14 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def identity[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def pair[T, U](a: T, b: U) -> tuple[T, U]:
-template<typename T, typename U>
-std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<U>> pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_U>> pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b);
 // def max_val[T: Comparable](a: T, b: T) -> T:
-template<::tpystd::tpy::Comparable T>
-::tpy::val_or_ref_t<T> max_val(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> max_val(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def apply_fn(f: Fn[[int32], int32], x: int32) -> int32:
 template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
@@ -53,26 +53,26 @@ void main();
 
 // def identity[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def pair[T, U](a: T, b: U) -> tuple[T, U]:
 //     return (a, b)
-template<typename T, typename U>
-std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<U>> pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b) {
-    return std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<U>>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(a)), ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<U>>(::tpy::param_pass_last<U>(b))};
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_U>> pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b) {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_U>>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(a)), ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_U>>(::tpy::param_pass_last<__tpy_tp_U>(b))};
 }
 // def max_val[T: Comparable](a: T, b: T) -> T:
 //     if a > b:
 //         return a
 //     return b
-template<::tpystd::tpy::Comparable T>
-::tpy::val_or_ref_t<T> max_val(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    if (::tpy::value_gt<T, T>(a, b)) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> max_val(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    if (::tpy::value_gt<__tpy_tp_T, __tpy_tp_T>(a, b)) {
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(a));
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(b));
 }
 // # Fn param (zero-cost template)
 // def apply_fn(f: Fn[[int32], int32], x: int32) -> int32:

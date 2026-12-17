@@ -55,7 +55,7 @@ def test_resumable_method_frame_declarations_match_references(
     frame = "__coro_2_5_Outer_5_Inner_7_compute" if nested else "__coro_Inner_compute"
     assert f"struct {frame};" in hpp
     assert f"struct {frame} {{" in hpp
-    factory_type = frame + ("<T>" if generic != "none" else "")
+    factory_type = frame + ("<__tpy_tp_T>" if generic != "none" else "")
     assert f"{factory_type} compute(" in hpp
     assert f"{factory_type}::__poll__" in hpp + cpp
     concrete_type = frame + ("<::tpy::BigInt>" if generic != "none" else "")

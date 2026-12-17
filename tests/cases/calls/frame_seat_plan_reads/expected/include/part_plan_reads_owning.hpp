@@ -19,7 +19,7 @@ struct Row;
 
 inline constexpr std::string_view __name__ = "part_plan_reads_owning";
 
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 struct __gen_each_t;
 template <::tpystd::typing::Iterable<char> T_xs>
 struct __gen_each;
@@ -57,8 +57,8 @@ template <::tpystd::typing::Iterable<uint8_t> T_xs>
 struct __coro_G_octets;
 
 // def each_t[T](xs: Iterable[T]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-__gen_each_t<T, T_xs> each_t(T_xs&& xs);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+__gen_each_t<__tpy_tp_T, T_xs> each_t(T_xs&& xs);
 // def each(xs: Iterable[char]) -> Iterator[char]:
 template <::tpystd::typing::Iterable<char> T_xs>
 __gen_each<T_xs> each(T_xs&& xs);
@@ -830,15 +830,15 @@ struct __coro_store_record {
 };
 
 // def each_t[T](xs: Iterable[T]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-struct __gen_each_t : public ::tpy::next_iter_mixin<__gen_each_t<T, T_xs>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+struct __gen_each_t : public ::tpy::next_iter_mixin<__gen_each_t<__tpy_tp_T, T_xs>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     T_xs xs;
     using __for_src_0_t = decltype((xs));
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> c;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> c;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -851,18 +851,18 @@ struct __gen_each_t : public ::tpy::next_iter_mixin<__gen_each_t<T, T_xs>, ::tpy
         : __state(S_INITIAL),
           xs(std::forward<T_xs>(xs_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_each_t& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_each_t<T, T_xs>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_each_t<__tpy_tp_T, T_xs>&) {
         return os << "<generator each_t>";
     }
 };
 // def each_t[T](xs: Iterable[T]) -> Iterator[T]:
 //     for c in xs:
 //         yield c                                 # -> S_RESUME_0
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_each_t<T, T_xs>::__next__() {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_each_t<__tpy_tp_T, T_xs>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -888,9 +888,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_each_t<T, T_xs
 
 
 // def each_t[T](xs: Iterable[T]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-__gen_each_t<T, T_xs> each_t(T_xs&& xs) {
-    return __gen_each_t<T, T_xs>(std::forward<T_xs>(xs));
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+__gen_each_t<__tpy_tp_T, T_xs> each_t(T_xs&& xs) {
+    return __gen_each_t<__tpy_tp_T, T_xs>(std::forward<T_xs>(xs));
 }
 
 // def each(xs: Iterable[char]) -> Iterator[char]:

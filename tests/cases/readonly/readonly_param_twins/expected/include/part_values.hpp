@@ -43,15 +43,15 @@ int32_t send_ex(const std::function<int32_t(int32_t)>& f);
 // def send_ro(f: Send[Callable[[int32], int32]]) -> int32:
 int32_t send_ro(const std::function<int32_t(int32_t)>& f);
 // def count_ex[T](pred: Fn[[readonly[T]], bool], xs: readonly[Iterable[T]]) -> int32:  # tpyc: ok
-template<typename T, ::tpystd::typing::Iterable<T> T_xs, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<T> __a0) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<bool>;
   }
 int32_t count_ex(__F0&& pred, const T_xs& xs);
 // @readonly
 // def count_ro[T](pred: Fn[[readonly[T]], bool], xs: Iterable[T]) -> int32:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<T> __a0) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<bool>;
   }
 int32_t count_ro(__F0&& pred, const T_xs& xs);
@@ -61,32 +61,32 @@ bool positive(const Cell& c);
 // def inc(x: int32) -> int32:
 int32_t inc(int32_t x);
 // def rank[U](x: readonly[U]) -> int32:
-template<typename U>
-int32_t rank(::tpy::param_val_or_cref_t<U> x);
+template<typename __tpy_tp_U>
+int32_t rank(::tpy::param_val_or_cref_t<__tpy_tp_U> x);
 // def plain[U](x: U) -> int32:
-template<typename U>
-int32_t plain(::tpy::param_val_or_ref_t<U> x);
+template<typename __tpy_tp_U>
+int32_t plain(::tpy::param_val_or_ref_t<__tpy_tp_U> x);
 // @readonly
 // def rank_ro[U](x: U) -> int32:
-template<typename U>
-int32_t rank_ro(::tpy::param_val_or_cref_t<U> x);
+template<typename __tpy_tp_U>
+int32_t rank_ro(::tpy::param_val_or_cref_t<__tpy_tp_U> x);
 // def show[U](x: readonly[U]) -> int32:
-template<typename U>
-int32_t show(::tpy::param_val_or_cref_t<U> x);
+template<typename __tpy_tp_U>
+int32_t show(::tpy::param_val_or_cref_t<__tpy_tp_U> x);
 // def rank_sum[T](f: Fn[[readonly[T]], int32], xs: Iterable[T]) -> int32:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<T> __a0) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
 int32_t rank_sum(__F0&& f, T_xs&& xs);
 // def rank_sum_pack[T](f: Callable[[readonly[T]], int32], xs: readonly[Iterable[T]],
 //                      *extra: int32) -> int32:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-int32_t rank_sum_pack(const std::function<int32_t(const ::tpy::storage_t<T>&)>& f, const T_xs& xs, ::tpy::varargs<int32_t> extra);
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+int32_t rank_sum_pack(const std::function<int32_t(const ::tpy::storage_t<__tpy_tp_T>&)>& f, const T_xs& xs, ::tpy::varargs<int32_t> extra);
 // def count_pack[T](pred: Fn[[readonly[T]], bool], xs: readonly[Iterable[T]],
 //                   *extra: int32) -> int32:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<T> __a0) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<bool>;
   }
 int32_t count_pack(__F0&& pred, const T_xs& xs, ::tpy::varargs<int32_t> extra);
@@ -291,8 +291,8 @@ int32_t apply_ro(__F0&& f, int32_t x) {
 //         if pred(x):
 //             n += 1
 //     return n
-template<typename T, ::tpystd::typing::Iterable<T> T_xs, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<T> __a0) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<bool>;
   }
 int32_t count_ex(__F0&& pred, const T_xs& xs) {
@@ -302,8 +302,8 @@ int32_t count_ex(__F0&& pred, const T_xs& xs) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        if (pred(::tpy::param_pass<T>(x))) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        if (pred(::tpy::param_pass<__tpy_tp_T>(x))) {
             n = ::tpy::add_check<int32_t>(n, 1);
         }
     }
@@ -316,8 +316,8 @@ int32_t count_ex(__F0&& pred, const T_xs& xs) {
 //         if pred(x):
 //             n += 1
 //     return n
-template<typename T, ::tpystd::typing::Iterable<T> T_xs, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<T> __a0) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<bool>;
   }
 int32_t count_ro(__F0&& pred, const T_xs& xs) {
@@ -327,8 +327,8 @@ int32_t count_ro(__F0&& pred, const T_xs& xs) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        if (pred(::tpy::param_pass<T>(x))) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        if (pred(::tpy::param_pass<__tpy_tp_T>(x))) {
             n = ::tpy::add_check<int32_t>(n, 1);
         }
     }
@@ -339,29 +339,29 @@ int32_t count_ro(__F0&& pred, const T_xs& xs) {
 // # and union elements too, in each spelling of its parameter.
 // def rank[U](x: readonly[U]) -> int32:
 //     return 7
-template<typename U>
-int32_t rank(::tpy::param_val_or_cref_t<U> x) {
+template<typename __tpy_tp_U>
+int32_t rank(::tpy::param_val_or_cref_t<__tpy_tp_U> x) {
     return 7;
 }
 // def plain[U](x: U) -> int32:
 //     return 5
-template<typename U>
-int32_t plain(::tpy::param_val_or_ref_t<U> x) {
+template<typename __tpy_tp_U>
+int32_t plain(::tpy::param_val_or_ref_t<__tpy_tp_U> x) {
     return 5;
 }
 // @readonly
 // def rank_ro[U](x: U) -> int32:
 //     return 3
-template<typename U>
-int32_t rank_ro(::tpy::param_val_or_cref_t<U> x) {
+template<typename __tpy_tp_U>
+int32_t rank_ro(::tpy::param_val_or_cref_t<__tpy_tp_U> x) {
     return 3;
 }
 // # A generic callback reading the caller's element at the readonly slot.
 // def show[U](x: readonly[U]) -> int32:
 //     print("show", x)
 //     return 1
-template<typename U>
-int32_t show(::tpy::param_val_or_cref_t<U> x) {
+template<typename __tpy_tp_U>
+int32_t show(::tpy::param_val_or_cref_t<__tpy_tp_U> x) {
     std::cout << "show" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     return 1;
 }
@@ -370,8 +370,8 @@ int32_t show(::tpy::param_val_or_cref_t<U> x) {
 //     for x in xs:
 //         n += f(x)
 //     return n
-template<typename T, ::tpystd::typing::Iterable<T> T_xs, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<T> __a0) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
 int32_t rank_sum(__F0&& f, T_xs&& xs) {
@@ -381,8 +381,8 @@ int32_t rank_sum(__F0&& f, T_xs&& xs) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        n = ::tpy::add_check<int32_t>(n, f(::tpy::param_pass<T>(x)));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        n = ::tpy::add_check<int32_t>(n, f(::tpy::param_pass<__tpy_tp_T>(x)));
     }
     return n;
 }
@@ -394,16 +394,16 @@ int32_t rank_sum(__F0&& f, T_xs&& xs) {
 //     for e in extra:
 //         n += e
 //     return n
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-int32_t rank_sum_pack(const std::function<int32_t(const ::tpy::storage_t<T>&)>& f, const T_xs& xs, ::tpy::varargs<int32_t> extra) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+int32_t rank_sum_pack(const std::function<int32_t(const ::tpy::storage_t<__tpy_tp_T>&)>& f, const T_xs& xs, ::tpy::varargs<int32_t> extra) {
     int32_t n = 0;
     auto& __src_0 = xs;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        n = ::tpy::add_check<int32_t>(n, f(::tpy::param_pass<T>(x)));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        n = ::tpy::add_check<int32_t>(n, f(::tpy::param_pass<__tpy_tp_T>(x)));
     }
     auto& __obj_2 = extra;
     auto __beg_2 = __obj_2.begin();
@@ -425,8 +425,8 @@ int32_t rank_sum_pack(const std::function<int32_t(const ::tpy::storage_t<T>&)>& 
 //     for e in extra:
 //         n += e
 //     return n
-template<typename T, ::tpystd::typing::Iterable<T> T_xs, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<T> __a0) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_cref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<bool>;
   }
 int32_t count_pack(__F0&& pred, const T_xs& xs, ::tpy::varargs<int32_t> extra) {
@@ -436,8 +436,8 @@ int32_t count_pack(__F0&& pred, const T_xs& xs, ::tpy::varargs<int32_t> extra) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        if (pred(::tpy::param_pass<T>(x))) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        if (pred(::tpy::param_pass<__tpy_tp_T>(x))) {
             n = ::tpy::add_check<int32_t>(n, 1);
         }
     }

@@ -26,8 +26,8 @@ struct Bag {
     explicit Bag(int32_t n);
 
     // def conv[T](self, x: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> conv(::tpy::param_val_or_ref_t<T> x);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> conv(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -43,9 +43,9 @@ inline Bag::Bag(int32_t n) : n(n) {}
 
 // def conv[T](self, x: T) -> T:
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Bag::conv(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Bag::conv(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

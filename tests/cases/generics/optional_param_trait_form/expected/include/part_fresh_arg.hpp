@@ -16,36 +16,36 @@ struct Shower;
 inline constexpr std::string_view __name__ = "part_fresh_arg";
 
 // def show[T](x: T | None) -> str:
-template<typename T>
-std::string show(::tpy::opt_val_or_ptr_t<T> x);
+template<typename __tpy_tp_T>
+std::string show(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // def show_ro[T](x: readonly[T] | None) -> str:
-template<typename T>
-std::string show_ro(::tpy::opt_val_or_cptr_t<T> x);
+template<typename __tpy_tp_T>
+std::string show_ro(::tpy::opt_val_or_cptr_t<__tpy_tp_T> x);
 // def show_c(x: C | None) -> str:
 std::string show_c(::tpyapp::fixtures::C* x);
 // def mk_c(x: C, keep: bool) -> Own[C | None]:
 std::optional<::tpyapp::fixtures::C> mk_c(::tpyapp::fixtures::C& x, bool keep);
 // def mk[T](x: T, keep: bool) -> Own[T | None]:
-template<typename T>
-std::optional<::tpy::storage_t<T>> mk(::tpy::param_val_or_ref_t<T> x, bool keep);
+template<typename __tpy_tp_T>
+std::optional<::tpy::storage_t<__tpy_tp_T>> mk(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool keep);
 // def mk_b(x: bool, keep: bool) -> Own[bool | None]:
 std::optional<bool> mk_b(bool x, bool keep);
 // def mk_n(keep: bool) -> Own[N | None]:
 std::optional<N> mk_n(bool keep);
 // def mk_ro[T](x: T) -> Own[readonly[T] | None]:
-template<typename T>
-std::optional<::tpy::storage_t<T>> mk_ro(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::optional<::tpy::storage_t<__tpy_tp_T>> mk_ro(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mk_ro_c(x: C) -> Own[readonly[C] | None]:
 std::optional<::tpyapp::fixtures::C> mk_ro_c(::tpyapp::fixtures::C& x);
 // def from_generic[T](x: T) -> str:
-template<typename T>
-std::string from_generic(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string from_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def from_generic_method[T](x: T) -> str:
-template<typename T>
-std::string from_generic_method(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string from_generic_method(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def from_generic_ro[T](x: T) -> str:
-template<typename T>
-std::string from_generic_ro(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string from_generic_ro(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -80,8 +80,8 @@ struct Shower {
     Shower() = default;
 
     // def show[T](self, x: T | None) -> str:
-    template<typename T>
-    std::string show(::tpy::opt_val_or_ptr_t<T> x);
+    template<typename __tpy_tp_T>
+    std::string show(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_fresh_arg.Shower";
 };
 
@@ -105,8 +105,8 @@ inline std::string N::__str__() const {
 //     if x is None:
 //         return "None"
 //     return str(x)
-template<typename T>
-inline std::string Shower::show(::tpy::opt_val_or_ptr_t<T> x) {
+template<typename __tpy_tp_T>
+inline std::string Shower::show(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     if ((!::tpy::opt_has_value(x))) {
         return "None";
     }
@@ -117,8 +117,8 @@ inline std::string Shower::show(::tpy::opt_val_or_ptr_t<T> x) {
 //     if x is None:
 //         return "None"
 //     return str(x)
-template<typename T>
-std::string show(::tpy::opt_val_or_ptr_t<T> x) {
+template<typename __tpy_tp_T>
+std::string show(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     if ((!::tpy::opt_has_value(x))) {
         return "None";
     }
@@ -128,8 +128,8 @@ std::string show(::tpy::opt_val_or_ptr_t<T> x) {
 //     if x is None:
 //         return "None"
 //     return str(x)
-template<typename T>
-std::string show_ro(::tpy::opt_val_or_cptr_t<T> x) {
+template<typename __tpy_tp_T>
+std::string show_ro(::tpy::opt_val_or_cptr_t<__tpy_tp_T> x) {
     if ((!::tpy::opt_has_value(x))) {
         return "None";
     }
@@ -139,40 +139,40 @@ std::string show_ro(::tpy::opt_val_or_cptr_t<T> x) {
 //     if keep:
 //         return copy(x)
 //     return None
-template<typename T>
-std::optional<::tpy::storage_t<T>> mk(::tpy::param_val_or_ref_t<T> x, bool keep) {
+template<typename __tpy_tp_T>
+std::optional<::tpy::storage_t<__tpy_tp_T>> mk(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool keep) {
     if (keep) {
-        return ::tpy::storage_t<T>(x);
+        return ::tpy::storage_t<__tpy_tp_T>(x);
     }
-    return ::tpy::none_of<std::optional<::tpy::storage_t<T>>>();
+    return ::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>();
 }
 // def mk_ro[T](x: T) -> Own[readonly[T] | None]:
 //     return copy(x)
-template<typename T>
-std::optional<::tpy::storage_t<T>> mk_ro(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::storage_t<T>(x);
+template<typename __tpy_tp_T>
+std::optional<::tpy::storage_t<__tpy_tp_T>> mk_ro(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::storage_t<__tpy_tp_T>(x);
 }
 // # A generic source in a generic body: the parameter's form is the
 // # instantiation's.
 // def from_generic[T](x: T) -> str:
 //     return show(mk(x, True)) + " " + show(mk(x, False))  # tpyc: ok
-template<typename T>
-std::string from_generic(::tpy::param_val_or_ref_t<T> x) {
-    return (::tpy::str_concat((::tpy::str_concat(::tpyapp::part_fresh_arg::show<::tpy::unowned_t<T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<T>>(x, true)))), " ")), ::tpyapp::part_fresh_arg::show<::tpy::unowned_t<T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<T>>(x, false))))));
+template<typename __tpy_tp_T>
+std::string from_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return (::tpy::str_concat((::tpy::str_concat(::tpyapp::part_fresh_arg::show<::tpy::unowned_t<__tpy_tp_T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<__tpy_tp_T>>(x, true)))), " ")), ::tpyapp::part_fresh_arg::show<::tpy::unowned_t<__tpy_tp_T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<__tpy_tp_T>>(x, false))))));
 }
 // # The method twin.
 // def from_generic_method[T](x: T) -> str:
 //     return Shower().show(mk(x, True))  # tpyc: ok
-template<typename T>
-std::string from_generic_method(::tpy::param_val_or_ref_t<T> x) {
-    return Shower().show<::tpy::unowned_t<T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<T>>(x, true))));
+template<typename __tpy_tp_T>
+std::string from_generic_method(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return Shower().show<::tpy::unowned_t<__tpy_tp_T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<__tpy_tp_T>>(x, true))));
 }
 // # The readonly payload.
 // def from_generic_ro[T](x: T) -> str:
 //     return show_ro(mk_ro(x))  # tpyc: ok
-template<typename T>
-std::string from_generic_ro(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::part_fresh_arg::show_ro<::tpy::unowned_t<T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk_ro<::tpy::unowned_t<T>>(x))));
+template<typename __tpy_tp_T>
+std::string from_generic_ro(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpyapp::part_fresh_arg::show_ro<::tpy::unowned_t<__tpy_tp_T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_cptr_t<::tpy::unowned_t<__tpy_tp_T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk_ro<::tpy::unowned_t<__tpy_tp_T>>(x))));
 }
 
 void __tpy_init();

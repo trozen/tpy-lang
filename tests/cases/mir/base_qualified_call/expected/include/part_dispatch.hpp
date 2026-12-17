@@ -33,7 +33,7 @@ struct V;
 struct W;
 struct Outer;
 struct Leaf;
-template<typename T> struct Twin;
+template<typename __tpy_tp_T> struct Twin;
 
 inline constexpr std::string_view __name__ = "part_dispatch";
 
@@ -107,17 +107,17 @@ struct Outer {
     };
 
     // class Pair[T]:
-    template<typename T>
+    template<typename __tpy_tp_T>
     struct Pair {
         // self.v = v  # tpyc: warning(/may copy T into field/)
-        ::tpy::storage_t<T> v;
+        ::tpy::storage_t<__tpy_tp_T> v;
 
         // def __init__(self, v: T) -> None:
         Pair() = default;
-        explicit Pair(::tpy::param_val_or_ref_t<T> v);
+        explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
         // def m(self) -> T:
-        ::tpy::val_or_ref_t<T> m();
+        ::tpy::val_or_ref_t<__tpy_tp_T> m();
         static constexpr std::string_view __tpy_class_name__ = "part_dispatch.Outer.Pair";
     };
 
@@ -136,9 +136,9 @@ inline std::ostream& operator<<(std::ostream& os, const Outer::Inner& obj) {
     return os;
 }
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Outer::Pair<T>& obj) {
-    ::tpy::print_object_default(os, Outer::Pair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Outer::Pair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Outer::Pair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -158,22 +158,22 @@ inline std::ostream& operator<<(std::ostream& os, const Leaf& obj) {
 }
 
 // class Twin[T](Outer.Pair[T]):
-template<typename T>
-struct Twin : Outer::Pair<T> {
+template<typename __tpy_tp_T>
+struct Twin : Outer::Pair<__tpy_tp_T> {
 
-    using Outer::Pair<T>::Pair;
+    using Outer::Pair<__tpy_tp_T>::Pair;
 
     // def via_super(self) -> T:  # tpyc: mir(uncovered /generic body/)
-    ::tpy::val_or_ref_t<T> via_super();
+    ::tpy::val_or_ref_t<__tpy_tp_T> via_super();
 
     // def via_base(self) -> T:  # tpyc: mir(uncovered /generic body/)
-    ::tpy::val_or_ref_t<T> via_base();
+    ::tpy::val_or_ref_t<__tpy_tp_T> via_base();
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.Twin";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Twin<T>& obj) {
-    ::tpy::print_object_default(os, Twin<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Twin<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Twin<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -345,28 +345,28 @@ inline ::tpy::BigInt W::bumped() {
 // def __init__(self, v: T) -> None:
 //     # storing a type parameter may copy, which TPy shows
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Outer::Pair<T>::Pair(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Outer::Pair<__tpy_tp_T>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def m(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Outer::Pair<T>::m() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Outer::Pair<__tpy_tp_T>::m() {
     return this->v;
 }
 
 // def via_super(self) -> T:  # tpyc: mir(uncovered /generic body/)
 //     return super().m()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Twin<T>::via_super() {
-    return this->Outer::Pair<T>::m();
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Twin<__tpy_tp_T>::via_super() {
+    return this->Outer::Pair<__tpy_tp_T>::m();
 }
 
 // def via_base(self) -> T:  # tpyc: mir(uncovered /generic body/)
 //     return Outer.Pair.m(self)
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Twin<T>::via_base() {
-    return this->Outer::Pair<T>::m();
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Twin<__tpy_tp_T>::via_base() {
+    return this->Outer::Pair<__tpy_tp_T>::m();
 }
 
 void __tpy_init();

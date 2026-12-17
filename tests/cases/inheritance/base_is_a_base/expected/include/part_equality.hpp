@@ -13,8 +13,8 @@ using ::tpyapp::part_init::GL;
 struct EqL;
 struct EqD;
 struct EqD2;
-template<typename T> struct GLT;
-template<typename T> struct EqGL;
+template<typename __tpy_tp_T> struct GLT;
+template<typename __tpy_tp_T> struct EqGL;
 struct Pt;
 struct NoPt;
 struct FL;
@@ -39,8 +39,8 @@ void eq_override();
 // def plain_equatable() -> None:
 void plain_equatable();
 // def ne_generic[U: Equatable](a: list[U], b: list[U]) -> bool:
-template<::tpystd::tpy::Equatable U>
-bool ne_generic(std::vector<::tpy::storage_t<U>>& a, std::vector<::tpy::storage_t<U>>& b);
+template<::tpystd::tpy::Equatable __tpy_tp_U>
+bool ne_generic(std::vector<::tpy::storage_t<__tpy_tp_U>>& a, std::vector<::tpy::storage_t<__tpy_tp_U>>& b);
 // def generic_eq() -> None:
 void generic_eq();
 // def native_callees(xs: list[Pt], s: set[Pt], m: dict[Pt, int32],
@@ -115,14 +115,14 @@ inline std::ostream& operator<<(std::ostream& os, const EqD& obj) {
 }
 
 // class GLT[T](list[T]):
-template<typename T>
-struct GLT : std::vector<::tpy::storage_t<T>> {
+template<typename __tpy_tp_T>
+struct GLT : std::vector<::tpy::storage_t<__tpy_tp_T>> {
 
-    using std::vector<::tpy::storage_t<T>>::vector;
-    explicit GLT(std::vector<::tpy::storage_t<T>> __base) : std::vector<::tpy::storage_t<T>>(std::move(__base)) {}
+    using std::vector<::tpy::storage_t<__tpy_tp_T>>::vector;
+    explicit GLT(std::vector<::tpy::storage_t<__tpy_tp_T>> __base) : std::vector<::tpy::storage_t<__tpy_tp_T>>(std::move(__base)) {}
 
     void __repr_into__(std::ostream& os) const {
-        ::tpy::print_base_of<std::vector<::tpy::storage_t<T>>>(os, "GLT", *this);
+        ::tpy::print_base_of<std::vector<::tpy::storage_t<__tpy_tp_T>>>(os, "GLT", *this);
     }
 
     std::string __repr__() const {
@@ -133,28 +133,28 @@ struct GLT : std::vector<::tpy::storage_t<T>> {
     static constexpr std::string_view __tpy_class_name__ = "part_equality.GLT";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GLT<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GLT<__tpy_tp_T>& obj) {
     obj.__repr_into__(os);
     return os;
 }
 
 // class EqGL[T](list[T]):  # tpyc: warning(/'EqGL.__eq__' hides 'list.__eq__'/)
-template<typename T>
-struct EqGL : std::vector<::tpy::storage_t<T>> {
+template<typename __tpy_tp_T>
+struct EqGL : std::vector<::tpy::storage_t<__tpy_tp_T>> {
 
-    using std::vector<::tpy::storage_t<T>>::vector;
-    explicit EqGL(std::vector<::tpy::storage_t<T>> __base) : std::vector<::tpy::storage_t<T>>(std::move(__base)) {}
+    using std::vector<::tpy::storage_t<__tpy_tp_T>>::vector;
+    explicit EqGL(std::vector<::tpy::storage_t<__tpy_tp_T>> __base) : std::vector<::tpy::storage_t<__tpy_tp_T>>(std::move(__base)) {}
 
     // def __eq__(self, other: "EqGL[T]") -> bool:
-    bool __eq__(const EqGL<T>& other) const;
+    bool __eq__(const EqGL<__tpy_tp_T>& other) const;
 
-    friend decltype(auto) operator==(const EqGL& lhs, const EqGL<T>& other) {
+    friend decltype(auto) operator==(const EqGL& lhs, const EqGL<__tpy_tp_T>& other) {
         return lhs.__eq__(other);
     }
 
     void __repr_into__(std::ostream& os) const {
-        ::tpy::print_base_of<std::vector<::tpy::storage_t<T>>>(os, "EqGL", *this);
+        ::tpy::print_base_of<std::vector<::tpy::storage_t<__tpy_tp_T>>>(os, "EqGL", *this);
     }
 
     std::string __repr__() const {
@@ -165,8 +165,8 @@ struct EqGL : std::vector<::tpy::storage_t<T>> {
     static constexpr std::string_view __tpy_class_name__ = "part_equality.EqGL";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const EqGL<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const EqGL<__tpy_tp_T>& obj) {
     obj.__repr_into__(os);
     return os;
 }
@@ -381,16 +381,16 @@ inline ::tpy::BigInt NoPt::__hash__() const {
 
 // def __eq__(self, other: "EqGL[T]") -> bool:
 //     return False
-template<typename T>
-inline bool EqGL<T>::__eq__(const EqGL<T>& other) const {
+template<typename __tpy_tp_T>
+inline bool EqGL<__tpy_tp_T>::__eq__(const EqGL<__tpy_tp_T>& other) const {
     return false;
 }
 
 // def ne_generic[U: Equatable](a: list[U], b: list[U]) -> bool:
 //     # an open element type resolves `list.__ne__` as a concrete one does
 //     return a != b  # tpyc: ok
-template<::tpystd::tpy::Equatable U>
-bool ne_generic(std::vector<::tpy::storage_t<U>>& a, std::vector<::tpy::storage_t<U>>& b) {
+template<::tpystd::tpy::Equatable __tpy_tp_U>
+bool ne_generic(std::vector<::tpy::storage_t<__tpy_tp_U>>& a, std::vector<::tpy::storage_t<__tpy_tp_U>>& b) {
     return (::tpy::container_ne(a, b));
 }
 

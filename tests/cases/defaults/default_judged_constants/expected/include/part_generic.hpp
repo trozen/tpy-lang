@@ -14,13 +14,13 @@ concept Steps = requires(::tpy::storage_t<T>& t) {
 };
 
 struct Stepper;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "part_generic";
 
 // def gen[T](a: T, x: T = 5) -> T:  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> gen(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> x = 5);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x = 5);
 // def through(s: Steps) -> int64:
 template<::tpyapp::part_generic::Steps T_s>
 int64_t through(T_s&& s);
@@ -43,19 +43,19 @@ inline std::ostream& operator<<(std::ostream& os, const Stepper& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // x: T = 200
-    ::tpy::storage_t<T> x = 200;
+    ::tpy::storage_t<__tpy_tp_T> x = 200;
 
     // def __init__(self) -> None:
     Box();
     static constexpr std::string_view __tpy_class_name__ = "part_generic.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -68,15 +68,15 @@ inline int64_t Stepper::step(int64_t by) {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Box<T>::Box() {
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box() {
 }
 
 // def gen[T](a: T, x: T = 5) -> T:  # tpyc: ok
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> gen(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def through(s: Steps) -> int64:
 //     return s.step()

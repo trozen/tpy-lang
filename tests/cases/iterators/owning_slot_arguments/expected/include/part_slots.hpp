@@ -10,7 +10,7 @@ namespace tpyapp::part_slots {
 struct R;
 
 // class OwnIt[T](Iterable[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept OwnIt = requires(::tpy::storage_t<T>& t) {
     ::tpy::handover_iter<T>(t);
 };
@@ -21,24 +21,24 @@ concept Rows = requires(::tpy::storage_t<T>& t) {
     ::tpy::handover_iter<T>(t);
 };
 
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 // @dynamic
 // class Bag[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Bag_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
     { t.size() } -> std::convertible_to<int32_t>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
-    virtual ::tpy::storage_t<T> get() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> get() = 0;
     virtual int32_t size() = 0;
     virtual ~Bag() = default;
 };
 
 // class Counted[T](Iterable[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Counted = requires(::tpy::storage_t<T>& t) {
     { ::tpy::__len__(t) } -> std::convertible_to<int32_t>;
     ::tpy::handover_iter<T>(t);
@@ -46,8 +46,8 @@ concept Counted = requires(::tpy::storage_t<T>& t) {
 
 } // namespace tpyapp::part_slots
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::part_slots::Bag<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::part_slots::Bag<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::part_slots {
 
@@ -73,7 +73,7 @@ int32_t take_rows(T_xs&& xs);
 template<::tpystd::typing::Iterable<std::tuple<R, int32_t>> T_xs>
 int32_t take_pairs(T_xs&& xs);
 // def count[T](xs: Iterable[Own[T]]) -> int32:
-template<typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
 int32_t count(T_xs&& xs);
 // def take_iter(xs: Iterator[Own[R]]) -> int32:
 template<::tpystd::typing::Iterator<R> T_xs>
@@ -156,20 +156,20 @@ inline std::ostream& operator<<(std::ostream& os, const OneBag& obj) {
 
 } // namespace tpyapp::part_slots
 
-template<typename T, tpyapp::part_slots::__Bag_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::part_slots::Bag<T>, __tpy_Impl> : tpyapp::part_slots::Bag<T> {
+template<typename __tpy_tp_T, tpyapp::part_slots::__Bag_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::part_slots::Bag<__tpy_tp_T>, __tpy_Impl> : tpyapp::part_slots::Bag<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> get() override { return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { return inner.get(); }
     int32_t size() override { return inner.size(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::part_slots::__Bag_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::part_slots::Bag<T>, __tpy_Impl> : tpyapp::part_slots::Bag<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::part_slots::__Bag_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::part_slots::Bag<__tpy_tp_T>, __tpy_Impl> : tpyapp::part_slots::Bag<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
     int32_t size() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.size(); }
 };
 
@@ -309,7 +309,7 @@ int32_t take_pairs(T_xs&& xs) {
 //     for _ in xs:
 //         n += 1
 //     return n
-template<typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
 int32_t count(T_xs&& xs) {
     int32_t n = 0;
     auto& __src_0 = xs;

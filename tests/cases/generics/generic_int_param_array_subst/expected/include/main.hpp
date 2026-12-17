@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct Buffer;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Buffer;
 
 extern std::array<int32_t, 3>* arr_global;
 inline constexpr std::string_view __name__ = "__main__";
@@ -20,46 +20,46 @@ std::array<int32_t, 3>& get_global_array();
 void main();
 
 // class Buffer[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Buffer {
     // data: Array[T, N]
-    std::array<::tpy::storage_t<T>, N> data;
+    std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> data;
 
     // def __init__(self) -> None:
     Buffer();
 
     // def get_data(self) -> Array[T, N]:
-    std::array<::tpy::storage_t<T>, N>& get_data();
+    std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>& get_data();
 
     // def set_data(self, arr: Array[T, N]) -> None:
-    void set_data(std::array<::tpy::storage_t<T>, N>& arr);
+    void set_data(std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>& arr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Buffer";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Buffer<T, N>& obj) {
-    ::tpy::print_object_default(os, Buffer<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Buffer<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Buffer<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename T, std::size_t N>
-inline Buffer<T, N>::Buffer() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Buffer<__tpy_tp_T, __tpy_tp_N>::Buffer() {
 }
 
 // def get_data(self) -> Array[T, N]:
 //     return self.data
-template<typename T, std::size_t N>
-inline std::array<::tpy::storage_t<T>, N>& Buffer<T, N>::get_data() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>& Buffer<__tpy_tp_T, __tpy_tp_N>::get_data() {
     return this->data;
 }
 
 // def set_data(self, arr: Array[T, N]) -> None:
 //     self.data = arr
-template<typename T, std::size_t N>
-inline void Buffer<T, N>::set_data(std::array<::tpy::storage_t<T>, N>& arr) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void Buffer<__tpy_tp_T, __tpy_tp_N>::set_data(std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>& arr) {
     this->data = arr;
 }
 

@@ -11,7 +11,7 @@ namespace tpyapp::main {
 
 using ::tpystd::tplib::array_list::ArrayList;
 
-template<::tpystd::tpy::Equatable T, std::size_t N> struct Labels;
+template<::tpystd::tpy::Equatable __tpy_tp_T, std::size_t __tpy_tp_N> struct Labels;
 struct StrLabels;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -33,39 +33,39 @@ void drop_bytes(::tpystd::tplib::array_list::ArrayList<::tpy::Bytes, 4>& al, ::t
 // def has_str(box: Labels[str, 4], k: str) -> bool:
 bool has_str(Labels<std::string, 4>& box, std::string_view k);
 // def has_item[T: Equatable](xs: list[T], v: T) -> bool:
-template<::tpystd::tpy::Equatable T>
-bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+template<::tpystd::tpy::Equatable __tpy_tp_T>
+bool has_item(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def has_item_str(xs: list[str], v: str) -> bool:
 bool has_item_str(std::vector<std::string>& xs, std::string_view v);
 // def main() -> None:
 void main();
 
 // class Labels[T: Equatable, N: int]:
-template<::tpystd::tpy::Equatable T, std::size_t N>
+template<::tpystd::tpy::Equatable __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Labels {
     // items: ArrayList[T, N]
-    ::tpystd::tplib::array_list::ArrayList<T, N> items;
+    ::tpystd::tplib::array_list::ArrayList<__tpy_tp_T, __tpy_tp_N> items;
 
     // def __init__(self) -> None:
     Labels();
 
     // def add(self, value: T) -> None:
-    void add(::tpy::param_val_or_ref_t<T> value);
+    void add(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def drop(self, value: T) -> None:
-    void drop(::tpy::param_val_or_ref_t<T> value);
+    void drop(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def has(self, value: T) -> bool:
-    bool has(::tpy::param_val_or_ref_t<T> value);
+    bool has(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def tag_len(self, tag: str) -> int32:
     int32_t tag_len(std::string_view tag);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Labels";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Labels<T, N>& obj) {
-    ::tpy::print_object_default(os, Labels<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Labels<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Labels<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -131,22 +131,22 @@ inline bool StrLabels::has(std::string_view value) {
 
 // def __init__(self) -> None:
 //     self.items = ArrayList[T, N]()
-template<::tpystd::tpy::Equatable T, std::size_t N>
-inline Labels<T, N>::Labels() : items(::tpystd::tplib::array_list::ArrayList<T, N>()) {}
+template<::tpystd::tpy::Equatable __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Labels<__tpy_tp_T, __tpy_tp_N>::Labels() : items(::tpystd::tplib::array_list::ArrayList<__tpy_tp_T, __tpy_tp_N>()) {}
 
 // def add(self, value: T) -> None:
 //     self.items.append(value)  # tpyc: warning(/may copy T into owned storage/)
-template<::tpystd::tpy::Equatable T, std::size_t N>
-inline void Labels<T, N>::add(::tpy::param_val_or_ref_t<T> value) {
-    this->items.append(::tpy::param_consume<T>(value));
+template<::tpystd::tpy::Equatable __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void Labels<__tpy_tp_T, __tpy_tp_N>::add(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->items.append(::tpy::param_consume<__tpy_tp_T>(value));
 }
 
 // def drop(self, value: T) -> None:
 //     # The element slot: `value` is the record's own T.
 //     self.items.remove(value)
-template<::tpystd::tpy::Equatable T, std::size_t N>
-inline void Labels<T, N>::drop(::tpy::param_val_or_ref_t<T> value) {
-    this->items.remove(::tpy::param_pass_last<T>(value));
+template<::tpystd::tpy::Equatable __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void Labels<__tpy_tp_T, __tpy_tp_N>::drop(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->items.remove(::tpy::param_pass_last<__tpy_tp_T>(value));
 }
 
 // def has(self, value: T) -> bool:
@@ -156,15 +156,15 @@ inline void Labels<T, N>::drop(::tpy::param_val_or_ref_t<T> value) {
 //         if it == value:
 //             return True
 //     return False
-template<::tpystd::tpy::Equatable T, std::size_t N>
-inline bool Labels<T, N>::has(::tpy::param_val_or_ref_t<T> value) {
+template<::tpystd::tpy::Equatable __tpy_tp_T, std::size_t __tpy_tp_N>
+inline bool Labels<__tpy_tp_T, __tpy_tp_N>::has(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
     auto& __src_0 = this->items;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> it = ::tpy::unwrap_ref(*__r_1);
-        if (::tpy::value_eq<T, T>(it, value)) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> it = ::tpy::unwrap_ref(*__r_1);
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(it, value)) {
             return true;
         }
     }
@@ -174,8 +174,8 @@ inline bool Labels<T, N>::has(::tpy::param_val_or_ref_t<T> value) {
 // def tag_len(self, tag: str) -> int32:
 //     # INVERSE: a non-element str param -- still a std::string_view.
 //     return len(tag)
-template<::tpystd::tpy::Equatable T, std::size_t N>
-inline int32_t Labels<T, N>::tag_len(std::string_view tag) {
+template<::tpystd::tpy::Equatable __tpy_tp_T, std::size_t __tpy_tp_N>
+inline int32_t Labels<__tpy_tp_T, __tpy_tp_N>::tag_len(std::string_view tag) {
     return ::tpy::__len__(tag);
 }
 
@@ -184,14 +184,14 @@ inline int32_t Labels<T, N>::tag_len(std::string_view tag) {
 //         if x == v:
 //             return True
 //     return False
-template<::tpystd::tpy::Equatable T>
-bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+template<::tpystd::tpy::Equatable __tpy_tp_T>
+bool has_item(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        if (::tpy::value_eq<T, T>(x, v)) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(x, v)) {
             return true;
         }
     }

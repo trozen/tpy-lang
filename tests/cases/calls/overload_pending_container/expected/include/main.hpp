@@ -10,7 +10,7 @@
 namespace tpyapp::main {
 
 struct Acc;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 extern std::vector<int32_t>* MS;
 inline constexpr std::string_view __name__ = "__main__";
@@ -166,8 +166,8 @@ std::string two__list_int64__list_int64(std::vector<int64_t>& xs, std::vector<in
 std::string two__list_int32__list_int32(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // @dispatch
 // def gen_or_str[T](xs: list[T], v: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> gen_or_str__list_T__T(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gen_or_str__list_T__T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // @dispatch
 // def gen_or_str(xs: str, v: str) -> str:
 std::string gen_or_str__str__str(std::string_view xs, std::string_view v);
@@ -200,8 +200,8 @@ std::string joint_wide__list_int64__list_int64(std::vector<int64_t>& a, std::vec
 std::string joint_wide__list_int32__list_int64(std::vector<int32_t>& a, std::vector<int64_t>& b);
 // @dispatch
 // def gen_kw[T](xs: list[T], v: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> gen_kw__list_T__T(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gen_kw__list_T__T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // @dispatch
 // def gen_kw(xs: str) -> str:
 std::string gen_kw__str(std::string_view xs);
@@ -251,12 +251,12 @@ template<::tpystd::typing::Iterable<int64_t> T_xs>
 std::string twin_declared_first__Iterable_int64__int64(T_xs&& xs, int64_t v);
 // @dispatch
 // def twin_declared_first[T](xs: Iterable[T], v: T) -> str:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::string twin_declared_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+std::string twin_declared_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // @dispatch
 // def gv[T](xs: Iterable[int64], t: T) -> str:
-template<typename T, ::tpystd::typing::Iterable<int64_t> T_xs>
-std::string gv__Iterable_int64__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> t);
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<int64_t> T_xs>
+std::string gv__Iterable_int64__T(T_xs&& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> t);
 // @dispatch
 // def gv(xs: list[int64], t: int32) -> str:
 std::string gv__list_int64__int32(std::vector<int64_t>& xs, int32_t t);
@@ -356,8 +356,8 @@ struct Acc {
     int32_t fill_map(std::string_view d);
 
     // def push[T](self, xs: list[T], v: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> push(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> push(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // @dispatch
     // def __add__(self, o: list[int64]) -> int32:
@@ -388,20 +388,20 @@ inline std::ostream& operator<<(std::ostream& os, const Acc& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // first: T
-    ::tpy::storage_t<T> first;
+    ::tpy::storage_t<__tpy_tp_T> first;
 
     // def __init__(self, xs: list[T], v: T) -> None:
     Holder() = default;
-    explicit Holder(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+    explicit Holder(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -564,10 +564,10 @@ inline void Acc::in_method() {
 //     # Honest for any T: at a reference type the list holds a copy of `v`.
 //     xs.append(v)  # tpyc: warning(/may copy T into owned storage/)
 //     return v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Acc::push(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
-    xs.push_back(::tpy::param_to_storage<T>(v));
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Acc::push(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    xs.push_back(::tpy::param_to_storage<__tpy_tp_T>(v));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 
 // def __init__(self, xs: list[T], v: T) -> None:
@@ -575,9 +575,9 @@ inline ::tpy::val_or_ref_t<T> Acc::push(std::vector<::tpy::storage_t<T>>& xs, ::
 //     # `v`, and the field a copy of the list's first element.
 //     xs.append(v)  # tpyc: warning(/may copy T into owned storage/)
 //     self.first = xs[0]  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Holder<T>::Holder(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
-    xs.push_back(::tpy::param_consume<T>(v));
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    xs.push_back(::tpy::param_consume<__tpy_tp_T>(v));
     this->first = ::tpy::__getitem__(xs, 0);
 }
 
@@ -586,10 +586,10 @@ inline Holder<T>::Holder(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_
 //     # Honest for any T: at a reference type the list holds a copy of `v`.
 //     xs.append(v)  # tpyc: warning(/may copy T into owned storage/)
 //     return v
-template<typename T>
-::tpy::val_or_ref_t<T> gen_or_str__list_T__T(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
-    xs.push_back(::tpy::param_to_storage<T>(v));
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gen_or_str__list_T__T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    xs.push_back(::tpy::param_to_storage<__tpy_tp_T>(v));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 // # A declared view decides nothing; the list candidate would widen the
 // # list, so the view wins (declared first, as CPython's dispatch tries it).
@@ -620,10 +620,10 @@ std::string joint_views__Iterable_int32__Iterable_int32(T_a&& a, T_b&& b) {
 //     # Honest for any T: at a reference type the list holds a copy of `v`.
 //     xs.append(v)  # tpyc: warning(/may copy T into owned storage/)
 //     return v
-template<typename T>
-::tpy::val_or_ref_t<T> gen_kw__list_T__T(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
-    xs.push_back(::tpy::param_to_storage<T>(v));
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gen_kw__list_T__T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    xs.push_back(::tpy::param_to_storage<__tpy_tp_T>(v));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 // @dispatch
 // def two_names(a: list[int64], b: Iterable[int64]) -> str:
@@ -672,8 +672,8 @@ std::string twin_declared_first__Iterable_int64__int64(T_xs&& xs, int64_t v) {
 // @dispatch
 // def twin_declared_first[T](xs: Iterable[T], v: T) -> str:
 //     return "generic"
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::string twin_declared_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+std::string twin_declared_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return "generic";
 }
 // # A declared view is a declared slot in a generic candidate as in a plain
@@ -684,8 +684,8 @@ std::string twin_declared_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_re
 // @dispatch
 // def gv[T](xs: Iterable[int64], t: T) -> str:
 //     return "gen-view"
-template<typename T, ::tpystd::typing::Iterable<int64_t> T_xs>
-std::string gv__Iterable_int64__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> t) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<int64_t> T_xs>
+std::string gv__Iterable_int64__T(T_xs&& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> t) {
     return "gen-view";
 }
 // @dispatch

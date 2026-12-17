@@ -279,8 +279,8 @@ _RAW = re.compile(r"std::nullopt|nullptr|\.has_value\(\)|= \{\}"
 
 _RUNTIME = Path(__file__).resolve().parents[2] / "runtime" / "cpp" / "include"
 
-_TRAIT = "::tpy::opt_val_or_ptr_t<T>"
-_STORE = "std::optional<::tpy::storage_t<T>>"
+_TRAIT = "::tpy::opt_val_or_ptr_t<__tpy_tp_T>"
+_STORE = "std::optional<::tpy::storage_t<__tpy_tp_T>>"
 
 # Each fixture function's None and None-test renders, pinned inside the
 # definitions whose head names it (a frame body's by its frame struct).
@@ -293,7 +293,7 @@ _PINS: dict[str, tuple[str, ...]] = {
                "return (::tpy::opt_has_value(y));"),
     "value_local": (f"y = ::tpy::none_of<{_TRAIT}>();",
                     "return (!::tpy::opt_has_value(y));"),
-    "pass_none": (f"take<T>(::tpy::none_of<{_TRAIT}>())",),
+    "pass_none": (f"take<__tpy_tp_T>(::tpy::none_of<{_TRAIT}>())",),
     "pick": (f": (::tpy::none_of<{_TRAIT}>())",),
     # An element is storage: the literal.
     "elems": ("xs.push_back(std::nullopt);",
@@ -322,7 +322,7 @@ _PINS: dict[str, tuple[str, ...]] = {
                    "return (!::tpy::opt_has_value(x));"),
     "own_match": ("if (!::tpy::opt_has_value(__match_subject_1)) {",),
     # An owned argument's slot is storage at every `T`: the literal.
-    "own_pass": ("own_rebind<T>(std::nullopt)",),
+    "own_pass": ("own_rebind<__tpy_tp_T>(std::nullopt)",),
     "Holder": ("v(std::nullopt) {}",),
     "clear": ("this->v = std::nullopt;",),
     "empty": ("return ((!::tpy::opt_has_value(this->w)) && "
@@ -339,7 +339,7 @@ _PINS: dict[str, tuple[str, ...]] = {
 # owned parameter's, storage at every `T`.
 _DECL_DEFAULTS = (f"{_STORE} v = std::nullopt;", f"{_STORE} x = std::nullopt)")
 
-_CTRAIT = "::tpy::opt_val_or_cptr_t<T>"
+_CTRAIT = "::tpy::opt_val_or_cptr_t<__tpy_tp_T>"
 
 
 def _form(f: str) -> str:
@@ -357,43 +357,43 @@ def _form(f: str) -> str:
 _STORE_F = "std::optional<::tpy::storage_t<{}>>"
 _DECLARED: tuple[tuple[str, str, str, str, str, str], ...] = (
     ("ret_none", "{} ret_none(", "return ::tpy::none_of<{}>();",
-     _form("opt_val_or_ptr_t"), "T", "T"),
+     _form("opt_val_or_ptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
     ("rebind", "{} y = ", "y = ::tpy::none_of<{}>();",
-     _form("opt_val_or_ptr_t"), "T", "T"),
+     _form("opt_val_or_ptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
     ("value_local", "{} y = ::tpy::to_val_or_ptr", "y = ::tpy::none_of<{}>();",
-     _form("opt_val_or_ptr_t"), "T", "T"),
+     _form("opt_val_or_ptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
     ("pick", "{} pick(", ": (::tpy::none_of<{}>())",
-     _form("opt_val_or_ptr_t"), "T", "T"),
-    ("__coro_anone", "Poll<{}> __coro_anone<T>::__poll__(",
+     _form("opt_val_or_ptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
+    ("__coro_anone", "Poll<{}> __coro_anone<__tpy_tp_T>::__poll__(",
      "{0} __tpy_async_ret = ::tpy::none_of<{0}>();",
-     _form("opt_val_or_ptr_t"), "T", "T"),
+     _form("opt_val_or_ptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
     ("vt_ret", "{} vt_ret(", "return ::tpy::none_of<{}>();",
-     _form("opt_val_or_ptr_t"), "T", "T"),
-    ("vt_rebind", "vt_rebind(::tpy::param_val_or_ref_t<T> y, {} x",
-     "x = ::tpy::none_of<{}>();", _form("opt_val_or_ptr_t"), "T", "T"),
-    ("__coro_vt_pick", "Poll<{}> __coro_vt_pick<T>::__poll__(",
-     ": (::tpy::none_of<{}>())", _STORE_F, "T", "T"),
+     _form("opt_val_or_ptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
+    ("vt_rebind", "vt_rebind(::tpy::param_val_or_ref_t<__tpy_tp_T> y, {} x",
+     "x = ::tpy::none_of<{}>();", _form("opt_val_or_ptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
+    ("__coro_vt_pick", "Poll<{}> __coro_vt_pick<__tpy_tp_T>::__poll__(",
+     ": (::tpy::none_of<{}>())", _STORE_F, "__tpy_tp_T", "__tpy_tp_T"),
     # A `@readonly` free function's result is the const trait form.
     ("ro_ret", "{} ro_ret(", "return ::tpy::none_of<{}>();",
-     _form("opt_val_or_cptr_t"), "T", "T"),
+     _form("opt_val_or_cptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
     ("ro_ret_try", "{} ro_ret_try(",
      "{0} __tpy_ret_0 = ::tpy::none_of<{0}>();",
-     _form("opt_val_or_cptr_t"), "T", "T"),
+     _form("opt_val_or_cptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
     # An `@error_return` result is built at its success payload.
     ("err_ret", "std::expected<{}, Err> err_ret(",
-     "return ::tpy::none_of<{}>();", _STORE_F, "T", "T"),
+     "return ::tpy::none_of<{}>();", _STORE_F, "__tpy_tp_T", "__tpy_tp_T"),
     ("nested_ret", "-> {} {{", "return ::tpy::none_of<{}>();",
-     _form("opt_val_or_ptr_t"), "T", "T"),
+     _form("opt_val_or_ptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
     # A select arm yielded is built at the element slot.
     ("__gen_vt_yield_pick",
-     "std::expected<{}, ::tpy::StopIteration> __gen_vt_yield_pick<T>::__next__()",
-     ": (::tpy::none_of<{}>())", _STORE_F, "T", "T"),
+     "std::expected<{}, ::tpy::StopIteration> __gen_vt_yield_pick<__tpy_tp_T>::__next__()",
+     ": (::tpy::none_of<{}>())", _STORE_F, "__tpy_tp_T", "__tpy_tp_T"),
     # The mutable and the const twin of an `@auto_readonly` getter, each
     # checked in its own definition (`_OVERLOADS`).
     ("auto_get", "{} auto_get();", "return ::tpy::none_of<{}>();",
-     _form("opt_val_or_ptr_t"), "T", "T"),
+     _form("opt_val_or_ptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
     ("auto_get", "{} auto_get() const;", "return ::tpy::none_of<{}>();",
-     _form("opt_val_or_cptr_t"), "T", "T"),
+     _form("opt_val_or_cptr_t"), "__tpy_tp_T", "__tpy_tp_T"),
 )
 
 # A definition of an overloaded name each `_DECLARED` site of it must sit
@@ -413,25 +413,25 @@ _OVERLOADS: dict[str, str] = {
 _PTR = "opt_val_or_ptr_t"
 _CPTR = "opt_val_or_cptr_t"
 _ARGS: tuple[tuple[str, str, str, str, str], ...] = (
-    ("pass_none", "take<{}>(", "take<{}>(::tpy::none_of<{}>())", "T", _PTR),
+    ("pass_none", "take<{}>(", "take<{}>(::tpy::none_of<{}>())", "__tpy_tp_T", _PTR),
     ("pass_pure_gen", "pure_gen<{}>(", "u, ::tpy::none_of<{}>()",
-     "::tpy::unowned_t<U>", _PTR),
+     "::tpy::unowned_t<__tpy_tp_U>", _PTR),
     ("__coro_pass_ro_coro", "std::optional<__coro_ro_coro<{}>> __sub_0;",
-     "__sub_0.emplace(u, ::tpy::none_of<{}>());", "::tpy::unowned_t<U>",
+     "__sub_0.emplace(u, ::tpy::none_of<{}>());", "::tpy::unowned_t<__tpy_tp_U>",
      _PTR),
     ("pass_vgen", "pass_vgen(VBox<{}>& b)", "b.vgen(::tpy::none_of<{}>())",
-     "U", _PTR),
+     "__tpy_tp_U", _PTR),
     ("__coro_pass_vasync", "__coro_pass_vasync(VBox<{}>& b)",
-     "__sub_0.emplace(b, ::tpy::none_of<{}>());", "U", _PTR),
+     "__sub_0.emplace(b, ::tpy::none_of<{}>());", "__tpy_tp_U", _PTR),
     ("pass_ro_take", "pass_ro_take(Holder<{}>& h)",
-     "h.ro_take(::tpy::none_of<{}>())", "U", _PTR),
+     "h.ro_take(::tpy::none_of<{}>())", "__tpy_tp_U", _PTR),
     ("pass_ro_arg", "pass_ro_arg(Holder<::tpy::readonly_arg_t<{}>>& h)",
-     "h.empty(::tpy::none_of<{}>())", "U", _PTR),
+     "h.empty(::tpy::none_of<{}>())", "__tpy_tp_U", _PTR),
     # A readonly parameter's trait is the const one.
     ("pass_ro_fn", "ro_fn<{}>(", "ro_fn<{}>(u, ::tpy::none_of<{}>())",
-     "::tpy::unowned_t<U>", _CPTR),
+     "::tpy::unowned_t<__tpy_tp_U>", _CPTR),
     ("pass_ro_empty", "pass_ro_empty(Holder<{}>& h)",
-     "h.ro_empty(::tpy::none_of<{}>())", "U", _CPTR),
+     "h.ro_empty(::tpy::none_of<{}>())", "__tpy_tp_U", _CPTR),
 )
 
 
@@ -638,8 +638,8 @@ def test_a_default_none_is_built_at_its_declared_type(emitted):
     decls = {decl for decl, _slot, _at in slots}
     # The const form and a value bound's frame storage each take their own
     # declared type.
-    assert "::tpy::opt_val_or_cptr_t<T>" in decls
-    assert "std::optional<::tpy::storage_t<T>>" in decls
+    assert "::tpy::opt_val_or_cptr_t<__tpy_tp_T>" in decls
+    assert "std::optional<::tpy::storage_t<__tpy_tp_T>>" in decls
 
 
 @pytest.mark.parametrize("entry", _DECLARED,

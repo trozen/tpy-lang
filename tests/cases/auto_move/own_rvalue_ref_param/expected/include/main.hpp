@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Box;
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -36,22 +36,22 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 }
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Container();
 
     // def push(self, item: Own[T]) -> None:
-    void push(::tpy::own_param_t<T> item);
+    void push(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -62,13 +62,13 @@ inline Box::Box(int32_t value) : value(value) {}
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Container<T>::Container() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def push(self, item: Own[T]) -> None:
 //     self.items.append(item)
-template<typename T>
-inline void Container<T>::push(::tpy::own_param_t<T> item) {
+template<typename __tpy_tp_T>
+inline void Container<__tpy_tp_T>::push(::tpy::own_param_t<__tpy_tp_T> item) {
     this->items.push_back(std::move(item));
 }
 

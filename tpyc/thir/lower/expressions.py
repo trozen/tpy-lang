@@ -3736,7 +3736,7 @@ def _same_type_param(lt: 'TpyType | None',
     rn = unwrap_qualifiers(_unwrap_own(rt))
     if (isinstance(ln, TypeParamRef) and isinstance(rn, TypeParamRef)
             and ln.name == rn.name):
-        return ln.name
+        return ln.cpp_name
     return None
 
 

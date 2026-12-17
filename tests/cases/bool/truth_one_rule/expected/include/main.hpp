@@ -35,8 +35,8 @@ struct Sub;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def check[T](x: T) -> bool:
-template<typename T>
-bool check(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool check(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def classes() -> None:
 void classes();
 // def strs() -> None:
@@ -232,8 +232,8 @@ inline bool Sub::__bool__() const {
 // def check[T](x: T) -> bool:
 //     # an unbounded T: the one truth test
 //     return bool(x)  # tpyc: ok
-template<typename T>
-bool check(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+bool check(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::truthy(x);
 }
 

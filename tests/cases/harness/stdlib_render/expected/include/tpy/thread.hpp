@@ -9,31 +9,31 @@
 namespace tpystd::tpy::thread {
 
 // class ThreadTask[R](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_R>
 concept ThreadTask = requires(::tpy::storage_t<T>& t) {
-    { t.run() } -> ::tpy::proto_result<_T0>;
+    { t.run() } -> ::tpy::proto_result<__tpy_tp_R>;
 };
 
-template<typename R> struct JoinHandle;
+template<typename __tpy_tp_R> struct JoinHandle;
 
 inline constexpr std::string_view __name__ = "tpy.thread";
 
 // def spawn[R: Send, T: ThreadTask[R]](task: Send[Own[T]]) -> Own[JoinHandle[R]]:
-template<typename R, ::tpystd::tpy::thread::ThreadTask<R> T>
-JoinHandle<R> spawn(::tpy::own_param_t<T> task);
+template<typename __tpy_tp_R, ::tpystd::tpy::thread::ThreadTask<__tpy_tp_R> __tpy_tp_T>
+JoinHandle<__tpy_tp_R> spawn(::tpy::own_param_t<__tpy_tp_T> task);
 
 // @nocopy
 // class JoinHandle[R]:
-template<typename R>
+template<typename __tpy_tp_R>
 struct JoinHandle {
     // _raw: _RawJoin[R]
-    ::tpy::JoinHandle<::tpy::storage_t<R>> _raw;
+    ::tpy::JoinHandle<::tpy::storage_t<__tpy_tp_R>> _raw;
     // _consumed: bool
     bool _consumed;
     bool __tpy_owned_ = true;
 
     // def __init__(self, raw: Own[_RawJoin[R]]) -> None:
-    explicit JoinHandle(::tpy::JoinHandle<::tpy::storage_t<R>>&& raw);
+    explicit JoinHandle(::tpy::JoinHandle<::tpy::storage_t<__tpy_tp_R>>&& raw);
     // non-copyable (@nocopy)
     JoinHandle(const JoinHandle&) = delete;
     JoinHandle& operator=(const JoinHandle&) = delete;
@@ -44,16 +44,16 @@ struct JoinHandle {
     ~JoinHandle();
 
     // def join(self) -> Own[R]:
-    ::tpy::own_return_t<R> join();
+    ::tpy::own_return_t<__tpy_tp_R> join();
 
     // def detach(self) -> None:
     void detach();
     static constexpr std::string_view __tpy_class_name__ = "tpy.thread.JoinHandle";
 };
 
-template<typename R>
-inline std::ostream& operator<<(std::ostream& os, const JoinHandle<R>& obj) {
-    ::tpy::print_object_default(os, JoinHandle<R>::__tpy_class_name__, obj);
+template<typename __tpy_tp_R>
+inline std::ostream& operator<<(std::ostream& os, const JoinHandle<__tpy_tp_R>& obj) {
+    ::tpy::print_object_default(os, JoinHandle<__tpy_tp_R>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -61,19 +61,19 @@ inline std::ostream& operator<<(std::ostream& os, const JoinHandle<R>& obj) {
 // def __init__(self, raw: Own[_RawJoin[R]]) -> None:
 //     self._raw = raw
 //     self._consumed = False
-template<typename R>
-inline JoinHandle<R>::JoinHandle(::tpy::JoinHandle<::tpy::storage_t<R>>&& raw)
+template<typename __tpy_tp_R>
+inline JoinHandle<__tpy_tp_R>::JoinHandle(::tpy::JoinHandle<::tpy::storage_t<__tpy_tp_R>>&& raw)
     : _raw(std::move(raw)),
       _consumed(false) {}
 
-template<typename R>
-inline JoinHandle<R>::JoinHandle(JoinHandle&& other) noexcept
+template<typename __tpy_tp_R>
+inline JoinHandle<__tpy_tp_R>::JoinHandle(JoinHandle&& other) noexcept
     : _raw(std::move(other._raw)),
       _consumed(std::move(other._consumed)) {
     other.__tpy_owned_ = false;
 }
-template<typename R>
-inline JoinHandle<R>& JoinHandle<R>::operator=(JoinHandle&& other) noexcept {
+template<typename __tpy_tp_R>
+inline JoinHandle<__tpy_tp_R>& JoinHandle<__tpy_tp_R>::operator=(JoinHandle&& other) noexcept {
     if (this != &other) {
         this->~JoinHandle();
         new (this) JoinHandle(std::move(other));
@@ -84,8 +84,8 @@ inline JoinHandle<R>& JoinHandle<R>::operator=(JoinHandle&& other) noexcept {
 // def __del__(self) -> None:
 //     if not self._consumed:
 //         self._raw.detach()
-template<typename R>
-inline JoinHandle<R>::~JoinHandle() {
+template<typename __tpy_tp_R>
+inline JoinHandle<__tpy_tp_R>::~JoinHandle() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     if ((!(this->_consumed))) {
@@ -109,8 +109,8 @@ inline JoinHandle<R>::~JoinHandle() {
 //         posix_signal.check_signals()
 //     self._consumed = True
 //     return self._raw.join()
-template<typename R>
-inline ::tpy::own_return_t<R> JoinHandle<R>::join() {
+template<typename __tpy_tp_R>
+inline ::tpy::own_return_t<__tpy_tp_R> JoinHandle<__tpy_tp_R>::join() {
     if (this->_consumed) {
         throw ::tpy::RuntimeError("JoinHandle.join(): handle already consumed");
     }
@@ -129,8 +129,8 @@ inline ::tpy::own_return_t<R> JoinHandle<R>::join() {
 //         raise RuntimeError("JoinHandle.detach(): handle already consumed")
 //     self._consumed = True
 //     self._raw.detach()
-template<typename R>
-inline void JoinHandle<R>::detach() {
+template<typename __tpy_tp_R>
+inline void JoinHandle<__tpy_tp_R>::detach() {
     if (this->_consumed) {
         throw ::tpy::RuntimeError("JoinHandle.detach(): handle already consumed");
     }
@@ -140,9 +140,9 @@ inline void JoinHandle<R>::detach() {
 
 // def spawn[R: Send, T: ThreadTask[R]](task: Send[Own[T]]) -> Own[JoinHandle[R]]:
 //     return JoinHandle[R](_spawn_native[R, T](task))
-template<typename R, ::tpystd::tpy::thread::ThreadTask<R> T>
-JoinHandle<R> spawn(::tpy::own_param_t<T> task) {
-    return JoinHandle<R>(::tpy::spawn_thread(std::move(task)));
+template<typename __tpy_tp_R, ::tpystd::tpy::thread::ThreadTask<__tpy_tp_R> __tpy_tp_T>
+JoinHandle<__tpy_tp_R> spawn(::tpy::own_param_t<__tpy_tp_T> task) {
+    return JoinHandle<__tpy_tp_R>(::tpy::spawn_thread(std::move(task)));
 }
 
 void __tpy_init();

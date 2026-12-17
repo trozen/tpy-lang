@@ -16,8 +16,8 @@ struct Meter;
 inline constexpr std::string_view __name__ = "part_callback";
 
 // def read[T: Reader](x: T) -> int32:
-template<::tpyapp::fixtures::Reader T>
-int32_t read(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::fixtures::Reader __tpy_tp_T>
+int32_t read(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def callback(f: Fn[[Meter], int32], v: float) -> int32:
 template<typename __F0>
@@ -42,18 +42,18 @@ template<::tpyapp::fixtures::Reader T_x>
 int32_t choose__Reader__int32(T_x&& x, int32_t n);
 // @dispatch
 // def outer[T](f: Fn[[int32], T], v: int32) -> T:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer__Fn_int32_T__int32(__F0&& f, int32_t v);
+::tpy::val_or_ref_t<__tpy_tp_T> outer__Fn_int32_T__int32(__F0&& f, int32_t v);
 // @dispatch
 // def outer[T](f: Fn[[float], T], v: float) -> T:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, double __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer__Fn_float_T__float(__F0&& f, double v);
+::tpy::val_or_ref_t<__tpy_tp_T> outer__Fn_float_T__float(__F0&& f, double v);
 // def main() -> None:
 void main();
 
@@ -82,8 +82,8 @@ inline int32_t Meter::read() const {
 }
 // def read[T: Reader](x: T) -> int32:
 //     return x.read()
-template<::tpyapp::fixtures::Reader T>
-int32_t read(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::fixtures::Reader __tpy_tp_T>
+int32_t read(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.read();
 }
 // @dispatch
@@ -123,21 +123,21 @@ int32_t choose__Reader__int32(T_x&& x, int32_t n) {
 // @dispatch
 // def outer[T](f: Fn[[int32], T], v: int32) -> T:
 //     return f(v)
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer__Fn_int32_T__int32(__F0&& f, int32_t v) {
+::tpy::val_or_ref_t<__tpy_tp_T> outer__Fn_int32_T__int32(__F0&& f, int32_t v) {
     return f(v);
 }
 // @dispatch
 // def outer[T](f: Fn[[float], T], v: float) -> T:
 //     return f(v)
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, double __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer__Fn_float_T__float(__F0&& f, double v) {
+::tpy::val_or_ref_t<__tpy_tp_T> outer__Fn_float_T__float(__F0&& f, double v) {
     return f(v);
 }
 

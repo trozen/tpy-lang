@@ -12,8 +12,8 @@ struct P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first[T](xs: list[T]) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def via_ternary(xs: list[P], c: bool) -> int32:
 int32_t via_ternary(std::vector<P>& xs, bool c);
 // def via_ternary_int(xs: list[int32], c: bool) -> int32:
@@ -47,16 +47,16 @@ inline P::P(int32_t n) : n(n) {}
 //     for x in xs:
 //         return x
 //     return None
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(x);
     }
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
 }
 
 void __tpy_init();

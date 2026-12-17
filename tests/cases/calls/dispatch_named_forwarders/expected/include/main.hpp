@@ -18,7 +18,7 @@ struct St;
 struct m__str;
 struct Named;
 struct P;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Mammal;
 struct Pet;
 struct Keeper;
@@ -375,7 +375,7 @@ namespace tpyapp::main {
 
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // log: list[str]
     std::vector<std::string> log;
@@ -385,8 +385,8 @@ struct Box {
 
     // @dispatch
     // def put(self, x: T) -> str:
-    std::string put__T(::tpy::param_val_or_ref_t<T> x);
-    std::string put(::tpy::param_val_or_ref_t<T> x);
+    std::string put__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
+    std::string put(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // @dispatch
     // def put(self, x: int32) -> str:
@@ -395,9 +395,9 @@ struct Box {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1173,37 +1173,37 @@ inline int32_t Store::apply(__F0&& f) {
 
 // def __init__(self) -> None:
 //     self.log = []
-template<typename T>
-inline Box<T>::Box() : log(std::vector<std::string>{}) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box() : log(std::vector<std::string>{}) {}
 
 // # A variant over the class's own type parameter beside a concrete one.
 // @dispatch
 // def put(self, x: T) -> str:
 //     self.log.append("T")
 //     return "T"
-template<typename T>
-inline std::string Box<T>::put__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+inline std::string Box<__tpy_tp_T>::put__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     this->log.push_back("T");
     return "T";
 }
 
-template<typename T>
-inline std::string Box<T>::put(::tpy::param_val_or_ref_t<T> x) {
-    return this->put__T(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline std::string Box<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return this->put__T(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // @dispatch
 // def put(self, x: int32) -> str:
 //     self.log.append("int32")
 //     return "int32"
-template<typename T>
-inline std::string Box<T>::put__int32(int32_t x) {
+template<typename __tpy_tp_T>
+inline std::string Box<__tpy_tp_T>::put__int32(int32_t x) {
     this->log.push_back("int32");
     return "int32";
 }
 
-template<typename T>
-inline std::string Box<T>::put(int32_t x) {
+template<typename __tpy_tp_T>
+inline std::string Box<__tpy_tp_T>::put(int32_t x) {
     return this->put__int32(x);
 }
 

@@ -11,18 +11,18 @@ struct N;
 
 inline constexpr std::string_view __name__ = "part_sinks";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_step;
 
 // def gen_step[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_step<T> gen_step(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_gen_step<__tpy_tp_T> gen_step(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def lend_pair[T](x: T) -> tuple[T, int32]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> lend_pair(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> lend_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def via_lend[T](x: T) -> int32:
-template<typename T>
-int32_t via_lend(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t via_lend(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -49,10 +49,10 @@ inline std::ostream& operator<<(std::ostream& os, const N& obj) {
 }
 
 // def gen_step[T](x: T) -> Iterator[T]:
-template <typename T>
-struct __gen_gen_step : public ::tpy::next_iter_mixin<__gen_gen_step<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_step : public ::tpy::next_iter_mixin<__gen_gen_step<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -60,27 +60,27 @@ struct __gen_gen_step : public ::tpy::next_iter_mixin<__gen_gen_step<T>, ::tpy::
         S_DONE = 2,
     };
 
-    __gen_gen_step(::tpy::param_val_or_ref_t<T> x_)
+    __gen_gen_step(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_step& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_step<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_step<__tpy_tp_T>&) {
         return os << "<generator gen_step>";
     }
 };
 // # a frame step
 // def gen_step[T](x: T) -> Iterator[T]:
 //     yield x  # tpyc: ok                # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_step<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_step<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(x);
+        return ::tpy::yield_from_local<__tpy_tp_T>(x);
     }
     case S_RESUME_0: {  // after: yield x  # tpyc: ok
         __state = S_DONE;
@@ -93,9 +93,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_step<T>::_
 
 
 // def gen_step[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_step<T> gen_step(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_gen_step<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_gen_step<__tpy_tp_T> gen_step(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_gen_step<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 
@@ -104,18 +104,18 @@ __gen_gen_step<T> gen_step(::tpy::param_val_or_ref_t<T> x) {
 inline N::N(int32_t n) : xs(std::vector<int32_t>{n}) {}
 // def lend_pair[T](x: T) -> tuple[T, int32]:
 //     return (x, 1)
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> lend_pair(::tpy::param_val_or_ref_t<T> x) {
-    return std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x)), 1};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> lend_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x)), 1};
 }
 // def via_lend[T](x: T) -> int32:
 //     # inferred inside the generic: the call lends at the storage form, so
 //     # `T = Own[N]` refuses nothing and copies nothing
 //     t = lend_pair(x)  # tpyc: ok
 //     return t[1]
-template<typename T>
-int32_t via_lend(::tpy::param_val_or_ref_t<T> x) {
-    auto t = ::tpyapp::part_sinks::lend_pair<::tpy::unowned_t<T>>(x);
+template<typename __tpy_tp_T>
+int32_t via_lend(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto t = ::tpyapp::part_sinks::lend_pair<::tpy::unowned_t<__tpy_tp_T>>(x);
     return std::get<1>(t);
 }
 

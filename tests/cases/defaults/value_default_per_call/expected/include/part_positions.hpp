@@ -13,7 +13,7 @@ namespace tpyapp::part_positions {
 
 using ::tpyapp::durs::Dur;
 
-template<::tpy::ValueType T> struct Cell;
+template<::tpy::ValueType __tpy_tp_T> struct Cell;
 
 inline constexpr std::string_view __name__ = "part_positions";
 
@@ -33,8 +33,8 @@ __gen_stepped stepped(::tpyapp::durs::Dur d, int64_t k = 2);
 // async def stepped_later(d: Dur = Dur(1), k: int64 = 3) -> int64:  # tpyc: ok
 __coro_stepped_later stepped_later(::tpyapp::durs::Dur d, int64_t k = 3);
 // def first[T](x: T, d: T = Dur(3)) -> T:  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> first(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> d);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> d);
 // @overload
 // def span(n: int64, d: Dur = Dur(5)) -> int64: ...
 int64_t span__int64__Dur(int64_t n, ::tpyapp::durs::Dur d);
@@ -57,20 +57,20 @@ __gen_omit_gen__int64__int64 omit_gen__int64__int64(int64_t n, int64_t k);
 void main();
 
 // class Cell[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Cell {
     // self.v = v
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T = Dur(4)) -> None:  # tpyc: ok
     Cell();
-    explicit Cell(::tpy::param_val_or_ref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -239,19 +239,19 @@ struct __gen_omit_gen__int64__int64 : public ::tpy::next_iter_mixin<__gen_omit_g
 };
 
 
-template<::tpy::ValueType T>
-inline Cell<T>::Cell() : Cell(::tpyapp::durs::Dur(4)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell() : Cell(::tpyapp::durs::Dur(4)) {}
 
 // def __init__(self, v: T = Dur(4)) -> None:  # tpyc: ok
 //     self.v = v
-template<::tpy::ValueType T>
-inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def first[T](x: T, d: T = Dur(3)) -> T:  # tpyc: ok
 //     return d
-template<typename T>
-::tpy::val_or_ref_t<T> first(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> d) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(d));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> d) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(d));
 }
 
 void __tpy_init();

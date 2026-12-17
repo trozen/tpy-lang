@@ -10,7 +10,7 @@ namespace tpyapp::part_resolved {
 
 struct Shadow;
 struct IntVecChild;
-template<typename U> struct CellChild;
+template<typename __tpy_tp_U> struct CellChild;
 struct LenOver;
 struct Counted;
 
@@ -52,16 +52,16 @@ inline std::ostream& operator<<(std::ostream& os, const IntVecChild& obj) {
 }
 
 // class CellChild[U](Cell[U]):
-template<typename U>
-struct CellChild : ::Cell<::tpy::storage_t<U>> {
+template<typename __tpy_tp_U>
+struct CellChild : ::Cell<::tpy::storage_t<__tpy_tp_U>> {
 
     CellChild() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_resolved.CellChild";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const CellChild<U>& obj) {
-    ::tpy::print_object_default(os, CellChild<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const CellChild<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, CellChild<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 

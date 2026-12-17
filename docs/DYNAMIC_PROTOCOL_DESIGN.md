@@ -568,28 +568,27 @@ own type params. tpyc emits the template once; the C++ compiler does
 per-instantiation monomorphization.
 
 ```cpp
-// Concept: protocol-T maps to _T0 (the checked type is T, then the protocol's args)
-template<typename T, typename _T0>
+// Concept: the checked type is T, then the protocol's own type params
+// (every type parameter is spelled `__tpy_tp_<name>` in C++)
+template<typename T, typename __tpy_tp_T>
 concept __Awaitable_Concept__ = requires(T& t) {
-    { t.__poll__(std::declval<Waker>()) } -> std::convertible_to<Poll<_T0>>;
+    { t.__poll__(std::declval<Waker>()) } -> std::convertible_to<Poll<__tpy_tp_T>>;
 };
 
-// Base class: bare names of protocol type params become C++ template params
-template<typename T>
+// Base class: the protocol's type params become C++ template params
+template<typename __tpy_tp_T>
 struct Awaitable {
-    virtual Poll<T> __poll__(Waker waker) = 0;
+    virtual Poll<__tpy_tp_T> __poll__(Waker waker) = 0;
     virtual ~Awaitable() = default;
 };
 
 // Owning + ref adapters: extra template params for the protocol's args; the
-// concept abbreviated form `__Awaitable_Concept__<T> __tpy_Impl` desugars to
-// `requires __Awaitable_Concept__<__tpy_Impl, T>`. The impl-param uses the
-// reserved `__tpy_` prefix so it cannot collide with a user-chosen
-// protocol type param.
-template<typename T, __Awaitable_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<Awaitable<T>, __tpy_Impl> : Awaitable<T> { /* ... */ };
-template<typename T, __Awaitable_Concept__<T> __tpy_Impl>
-struct tpy::RefAdapter<Awaitable<T>, __tpy_Impl> : Awaitable<T> { /* ... */ };
+// concept abbreviated form `__Awaitable_Concept__<__tpy_tp_T> __tpy_Impl`
+// desugars to `requires __Awaitable_Concept__<__tpy_Impl, __tpy_tp_T>`.
+template<typename __tpy_tp_T, __Awaitable_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<Awaitable<__tpy_tp_T>, __tpy_Impl> : Awaitable<__tpy_tp_T> { /* ... */ };
+template<typename __tpy_tp_T, __Awaitable_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::RefAdapter<Awaitable<__tpy_tp_T>, __tpy_Impl> : Awaitable<__tpy_tp_T> { /* ... */ };
 ```
 
 Each used `Awaitable[int32]` resolves to `Awaitable<int32_t>`, and the adapter
@@ -635,8 +634,6 @@ Not all protocols can be `@dynamic`. The compiler validates at definition site:
 - No `Self` type (deferred -- `Self` support may be added later with restrictions)
 - No static methods (no receiver to dispatch on)
 - Markerless `@dynamic` protocols **are allowed** -- they act as phylum tags for the polymorphism predicate (`is_polymorphic_class_type`) without committing to a virtual method contract. The emitted C++ shape is an empty abstract base struct (`struct X { virtual ~X() = default; };`) and a trivially-satisfied concept (`concept __X_Concept__ = true;`). No method dispatch goes through the vtable in this case; the marker is purely a sema-level tag consumed by `Optional[ConcreteRoot]` class dispatch. (Note: the stdlib `Throwable` was markerless pre-Phase 20 and is no longer -- Phase 20 gives it virtual `clone` and `__raise__` so it can participate in `Box[Throwable]` storage and the `raise <expr>` desugar. The general "markerless allowed" rule still applies to other protocols that want phylum-only behavior.)
-- The type-parameter name `__tpy_Impl` is reserved for the adapter codegen and
-  cannot be used by user protocols (rejected at codegen time)
 
 A non-object-safe protocol with `@dynamic` is a compile error.
 

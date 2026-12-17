@@ -28,8 +28,8 @@ struct ReceiverOnly;
 inline constexpr std::string_view __name__ = "part_shallow";
 
 // def run[T: Toucher](tag: str, r: T) -> None:
-template<::tpyapp::part_shallow::Toucher T>
-void run(std::string_view tag, ::tpy::param_val_or_ref_t<T> r);
+template<::tpyapp::part_shallow::Toucher __tpy_tp_T>
+void run(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> r);
 // def main() -> None:
 void main();
 
@@ -301,8 +301,8 @@ inline int32_t ReceiverOnly::pair(const std::tuple<Cell*, int32_t>& t) const {
 //     xs = [1, 2]
 //     r.fill(xs)  # tpyc: ok
 //     print("shallow", tag, "span", xs[0], r.maybe(xs), r.maybe(None))
-template<::tpyapp::part_shallow::Toucher T>
-void run(std::string_view tag, ::tpy::param_val_or_ref_t<T> r) {
+template<::tpyapp::part_shallow::Toucher __tpy_tp_T>
+void run(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> r) {
     Cell c = Cell(1);
     int32_t a = r.touch(Handle(&c));
     int32_t b = r.take(Handle(&c));

@@ -7,65 +7,65 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct MyIter;
-template<typename T> struct MyList;
+template<typename __tpy_tp_T> struct MyIter;
+template<typename __tpy_tp_T> struct MyList;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def length[T](xs: Iterable[T]) -> int32:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 int32_t length(T_xs&& xs);
 // def total_of[T](xs: MyList[T]) -> int32:
-template<typename T>
-int32_t total_of(MyList<T>& xs);
+template<typename __tpy_tp_T>
+int32_t total_of(MyList<__tpy_tp_T>& xs);
 // def main() -> None:
 void main();
 
 // class MyIter[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct MyIter {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
     // pos: int32
     int32_t pos;
 
     // def __init__(self, items: list[T]) -> None:
     MyIter() = default;
-    explicit MyIter(std::vector<::tpy::storage_t<T>>& items);
+    explicit MyIter(std::vector<::tpy::storage_t<__tpy_tp_T>>& items);
 
     auto& __iter__() { return *this; }
 
     // def __next__(self) -> T:
-    std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_T>>, ::tpy::StopIteration> __next__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyIter";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const MyIter<T>& obj) {
-    ::tpy::print_object_default(os, MyIter<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const MyIter<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, MyIter<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class MyList[T](Iterable[T]):
-template<typename T>
+template<typename __tpy_tp_T>
 struct MyList {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     MyList();
 
     // def add(self, x: T) -> None:
-    void add(::tpy::param_val_or_ref_t<T> x);
+    void add(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def __iter__(self) -> Own[MyIter[T]]:
-    MyIter<T> __iter__();
+    MyIter<__tpy_tp_T> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyList";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const MyList<T>& obj) {
-    ::tpy::print_object_default(os, MyList<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const MyList<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, MyList<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -73,8 +73,8 @@ inline std::ostream& operator<<(std::ostream& os, const MyList<T>& obj) {
 // def __init__(self, items: list[T]) -> None:
 //     self.items = items
 //     self.pos = 0
-template<typename T>
-inline MyIter<T>::MyIter(std::vector<::tpy::storage_t<T>>& items)
+template<typename __tpy_tp_T>
+inline MyIter<__tpy_tp_T>::MyIter(std::vector<::tpy::storage_t<__tpy_tp_T>>& items)
     : items(items),
       pos(0) {}
 
@@ -84,34 +84,34 @@ inline MyIter<T>::MyIter(std::vector<::tpy::storage_t<T>>& items)
 //     v = self.items[self.pos]
 //     self.pos += 1
 //     return v
-template<typename T>
-inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, ::tpy::StopIteration> MyIter<T>::__next__() {
+template<typename __tpy_tp_T>
+inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_T>>, ::tpy::StopIteration> MyIter<__tpy_tp_T>::__next__() {
     if ((this->pos >= ::tpy::__len__(this->items))) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* v = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(this->items, this->pos));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* v = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(this->items, this->pos));
     this->pos = ::tpy::add_check<int32_t>(this->pos, 1);
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*v)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*v)));
 }
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline MyList<T>::MyList() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline MyList<__tpy_tp_T>::MyList() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def add(self, x: T) -> None:
 //     self.items.append(x)
-template<typename T>
-inline void MyList<T>::add(::tpy::param_val_or_ref_t<T> x) {
-    this->items.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+inline void MyList<__tpy_tp_T>::add(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(x));
 }
 
 // def __iter__(self) -> Own[MyIter[T]]:
 //     return MyIter[T](self.items)
-template<typename T>
-inline MyIter<T> MyList<T>::__iter__() {
-    return MyIter<T>(this->items);
+template<typename __tpy_tp_T>
+inline MyIter<__tpy_tp_T> MyList<__tpy_tp_T>::__iter__() {
+    return MyIter<__tpy_tp_T>(this->items);
 }
 
 // def length[T](xs: Iterable[T]) -> int32:
@@ -119,7 +119,7 @@ inline MyIter<T> MyList<T>::__iter__() {
 //     for _ in xs:
 //         n += 1
 //     return n
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 int32_t length(T_xs&& xs) {
     int32_t n = 0;
     auto& __src_0 = xs;
@@ -127,7 +127,7 @@ int32_t length(T_xs&& xs) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> _ = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> _ = ::tpy::unwrap_ref(*__r_1);
         n = ::tpy::add_check<int32_t>(n, 1);
     }
     return n;
@@ -138,9 +138,9 @@ int32_t length(T_xs&& xs) {
 //     # extends declaration on MyList, so the path goes through
 //     # `get_extends_protocol_type_arg` with a Ref-wrapped arg.
 //     return length(xs)
-template<typename T>
-int32_t total_of(MyList<T>& xs) {
-    return ::tpyapp::main::length<::tpy::unowned_t<T>>(xs);
+template<typename __tpy_tp_T>
+int32_t total_of(MyList<__tpy_tp_T>& xs) {
+    return ::tpyapp::main::length<::tpy::unowned_t<__tpy_tp_T>>(xs);
 }
 
 void __tpy_init();

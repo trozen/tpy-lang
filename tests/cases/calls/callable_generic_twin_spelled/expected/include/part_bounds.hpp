@@ -8,43 +8,43 @@
 namespace tpyapp::part_bounds {
 
 struct P;
-template<typename T> struct C;
+template<typename __tpy_tp_T> struct C;
 struct Q;
-template<typename T> struct D;
+template<typename __tpy_tp_T> struct D;
 
 inline constexpr std::string_view __name__ = "part_bounds";
 
 // def make(k: int32) -> Own[P]:
 P make(int32_t k);
 // def dep[T, U: T](x: U) -> int32:
-template<typename T, typename U>
-int32_t dep(::tpy::param_val_or_ref_t<U> x);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+int32_t dep(::tpy::param_val_or_ref_t<__tpy_tp_U> x);
 // def pick[A, T: ReferenceType](f: Fn[[A], T], k: A, d: T) -> T:
-template<typename A, ::tpy::ReferenceType T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<A> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_A, ::tpy::ReferenceType __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_A> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> pick(__F0&& f, ::tpy::param_val_or_ref_t<A> k, ::tpy::param_val_or_ref_t<T> d);
+::tpy::val_or_ref_t<__tpy_tp_T> pick(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_A> k, ::tpy::param_val_or_ref_t<__tpy_tp_T> d);
 // @dispatch
 // def fold[T: ReferenceType](func: Fn[[T, T], T], a: list[T]) -> T:
-template<::tpy::ReferenceType T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<::tpy::ReferenceType __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> fold__Fn_T_T_T__list_T(__F0&& func, std::vector<::tpy::storage_t<T>>& a);
+::tpy::val_or_ref_t<__tpy_tp_T> fold__Fn_T_T_T__list_T(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a);
 // @dispatch
 // def fold[T](func: Fn[[T, T], Own[T]], a: list[T]) -> Own[T]:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<T>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_T>>;
   }
-::tpy::own_return_t<T> fold__Fn_T_T_Own_T__list_T(__F0&& func, std::vector<::tpy::storage_t<T>>& a);
+::tpy::own_return_t<__tpy_tp_T> fold__Fn_T_T_Own_T__list_T(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a);
 // def keep[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> keep(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> keep(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def collect[T](x: T) -> int32:
-template<typename T>
-int32_t collect(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t collect(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def own_add2(a: Own[P], b: Own[P]) -> Own[P]:
 P own_add2(P&& a, P&& b);
 // def bigger(a: P, b: P) -> P:
@@ -69,7 +69,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class C[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct C {
 
     // def __init__(self) -> None:
@@ -77,13 +77,13 @@ struct C {
 
     // def test[T: ReferenceType](self) -> int32:
     int32_t test()
-      requires ::tpy::ReferenceType<T>;
+      requires ::tpy::ReferenceType<__tpy_tp_T>;
     static constexpr std::string_view __tpy_class_name__ = "part_bounds.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -111,7 +111,7 @@ inline std::ostream& operator<<(std::ostream& os, const Q& obj) {
 }
 
 // class D[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct D {
 
     // def __init__(self) -> None:
@@ -119,13 +119,13 @@ struct D {
 
     // @staticmethod
     // def first(xs: list[T]) -> T:
-    static ::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
+    static ::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_bounds.D";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const D<T>& obj) {
-    ::tpy::print_object_default(os, D<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const D<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, D<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -146,46 +146,46 @@ inline bool Q::__eq__(const Q& o) const {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline C<T>::C() {
+template<typename __tpy_tp_T>
+inline C<__tpy_tp_T>::C() {
 }
 
 // def test[T: ReferenceType](self) -> int32:
 //     return 1
-template<typename T>
-inline int32_t C<T>::test()
-  requires ::tpy::ReferenceType<T> {
+template<typename __tpy_tp_T>
+inline int32_t C<__tpy_tp_T>::test()
+  requires ::tpy::ReferenceType<__tpy_tp_T> {
     return 1;
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline D<T>::D() {
+template<typename __tpy_tp_T>
+inline D<__tpy_tp_T>::D() {
 }
 
 // @staticmethod
 // def first(xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> D<T>::first(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> D<__tpy_tp_T>::first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 
 // def dep[T, U: T](x: U) -> int32:
 //     return 1
-template<typename T, typename U>
-int32_t dep(::tpy::param_val_or_ref_t<U> x) {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+int32_t dep(::tpy::param_val_or_ref_t<__tpy_tp_U> x) {
     return 1;
 }
 // def pick[A, T: ReferenceType](f: Fn[[A], T], k: A, d: T) -> T:
 //     return d
-template<typename A, ::tpy::ReferenceType T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<A> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_A, ::tpy::ReferenceType __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_A> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> pick(__F0&& f, ::tpy::param_val_or_ref_t<A> k, ::tpy::param_val_or_ref_t<T> d) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(d));
+::tpy::val_or_ref_t<__tpy_tp_T> pick(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_A> k, ::tpy::param_val_or_ref_t<__tpy_tp_T> d) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(d));
 }
 // @dispatch
 // def fold[T: ReferenceType](func: Fn[[T, T], T], a: list[T]) -> T:
@@ -194,20 +194,20 @@ template<typename A, ::tpy::ReferenceType T, typename __F0>
 //     for i in range(1, len(a)):
 //         acc = func(acc, a[i])
 //     return acc
-template<::tpy::ReferenceType T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<::tpy::ReferenceType __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> fold__Fn_T_T_T__list_T(__F0&& func, std::vector<::tpy::storage_t<T>>& a) {
+::tpy::val_or_ref_t<__tpy_tp_T> fold__Fn_T_T_T__list_T(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a) {
     std::cout << "fold-lend" << "\n" << ::tpy::check_signals;
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(a, 0));
-    std::optional<::tpy::storage_t<T>> __slot_2;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(a, 0));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        ::tpy::reseat_result<T>(acc, __slot_2, func(::tpy::param_pass<T>((*acc)), ::tpy::param_pass<T>(::tpy::__getitem__(a, i))));
+        ::tpy::reseat_result<__tpy_tp_T>(acc, __slot_2, func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, i))));
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*acc)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*acc)));
 }
 // @dispatch
 // def fold[T](func: Fn[[T, T], Own[T]], a: list[T]) -> Own[T]:
@@ -216,35 +216,35 @@ template<::tpy::ReferenceType T, typename __F0>
 //     for i in range(2, len(a)):
 //         acc = func(acc, a[i])
 //     return acc
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<T>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_T>>;
   }
-::tpy::own_return_t<T> fold__Fn_T_T_Own_T__list_T(__F0&& func, std::vector<::tpy::storage_t<T>>& a) {
+::tpy::own_return_t<__tpy_tp_T> fold__Fn_T_T_Own_T__list_T(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a) {
     std::cout << "fold-build" << "\n" << ::tpy::check_signals;
-    ::tpy::storage_t<T> __slot_1 = func(::tpy::param_pass<T>(::tpy::__getitem__(a, 0)), ::tpy::param_pass<T>(::tpy::__getitem__(a, 1)));
-    ::tpy::storage_t<T>* acc = &__slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
+    ::tpy::storage_t<__tpy_tp_T> __slot_1 = func(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, 0)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, 1)));
+    ::tpy::storage_t<__tpy_tp_T>* acc = &__slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 2; i < __stop_0; ++i) {
-        acc = &*(__slot_2 = func(::tpy::param_pass<T>((*acc)), ::tpy::param_pass<T>(::tpy::__getitem__(a, i))));
+        acc = &*(__slot_2 = func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, i))));
     }
     return std::move((*acc));
 }
 // def keep[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> keep(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> keep(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def collect[T](x: T) -> int32:
 //     xs = list[T]()
 //     xs.append(x)
 //     return len(xs)
-template<typename T>
-int32_t collect(::tpy::param_val_or_ref_t<T> x) {
-    std::vector<::tpy::storage_t<T>> xs = std::vector<::tpy::storage_t<T>>();
-    xs.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+int32_t collect(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs = std::vector<::tpy::storage_t<__tpy_tp_T>>();
+    xs.push_back(::tpy::param_consume<__tpy_tp_T>(x));
     return ::tpy::__len__(xs);
 }
 

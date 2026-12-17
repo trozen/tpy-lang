@@ -16,10 +16,10 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Child;
-template<std::size_t A> struct NBox;
-template<std::size_t M> struct NHelper;
+template<std::size_t __tpy_tp_A> struct NBox;
+template<std::size_t __tpy_tp_M> struct NHelper;
 struct Selfish;
 struct ModSelf;
 
@@ -28,18 +28,18 @@ inline constexpr std::string_view __name__ = "__main__";
 inline constexpr int32_t self = 17;
 
 // def helper[U](b: Box[U]) -> int32:
-template<typename U>
-int32_t helper(Box<U>& b);
+template<typename __tpy_tp_U>
+int32_t helper(Box<__tpy_tp_U>& b);
 // def main() -> None:
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // v: int32 = K  # tpyc: ok
-    int32_t v{::tpyapp::main::Box<T>::K};
+    int32_t v{::tpyapp::main::Box<__tpy_tp_T>::K};
     // w: int64 = int64(K)  # tpyc: ok
-    int64_t w{::tpy::int_cast_check<int64_t>(::tpyapp::main::Box<T>::K)};
+    int64_t w{::tpy::int_cast_check<int64_t>(::tpyapp::main::Box<__tpy_tp_T>::K)};
     // K: Final[int32] = 4
     static constexpr int32_t K = 4;
 
@@ -47,20 +47,20 @@ struct Box {
     Box();
 
     // def get(self, x: int32 = K, y: int32 = 0) -> int32:  # tpyc: ok
-    int32_t get(int32_t x = ::tpyapp::main::Box<T>::K, int32_t y = 0);
+    int32_t get(int32_t x = ::tpyapp::main::Box<__tpy_tp_T>::K, int32_t y = 0);
 
     // def wide(self, x: int64 = int64(K), y: int32 = 0) -> int64:  # tpyc: ok
-    int64_t wide(int64_t x = ::tpy::int_cast_check<int64_t>(::tpyapp::main::Box<T>::K), int32_t y = 0);
+    int64_t wide(int64_t x = ::tpy::int_cast_check<int64_t>(::tpyapp::main::Box<__tpy_tp_T>::K), int32_t y = 0);
 
     // def same(self, K: int32 = K) -> int32:  # tpyc: ok
-    int32_t same(int32_t K = ::tpyapp::main::Box<T>::K);
+    int32_t same(int32_t K = ::tpyapp::main::Box<__tpy_tp_T>::K);
 
     // def named(self, Box: int32 = 1, x: int32 = K) -> int32:  # tpyc: ok
-    int32_t named(int32_t Box = 1, int32_t x = ::tpyapp::main::Box<T>::K);
+    int32_t named(int32_t Box = 1, int32_t x = ::tpyapp::main::Box<__tpy_tp_T>::K);
 
     // @staticmethod
     // def make(x: int32 = K, y: int32 = 0) -> int32:  # tpyc: ok
-    static int32_t make(int32_t x = ::tpyapp::main::Box<T>::K, int32_t y = 0);
+    static int32_t make(int32_t x = ::tpyapp::main::Box<__tpy_tp_T>::K, int32_t y = 0);
 
     // @overload
     // def ov(self, a: int32) -> int32: ...
@@ -74,14 +74,14 @@ struct Box {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class NBox[A: int]:
-template<std::size_t A>
+template<std::size_t __tpy_tp_A>
 struct NBox {
     // K: Final[int32] = 9
     static constexpr int32_t K = 9;
@@ -89,33 +89,33 @@ struct NBox {
     NBox() = default;
 
     // def f(self, x: int32 = K, y: int32 = 0) -> int32:
-    int32_t f(int32_t x = ::tpyapp::main::NBox<A>::K, int32_t y = 0);
+    int32_t f(int32_t x = ::tpyapp::main::NBox<__tpy_tp_A>::K, int32_t y = 0);
     static constexpr std::string_view __tpy_class_name__ = "__main__.NBox";
 };
 
-template<std::size_t A>
-inline std::ostream& operator<<(std::ostream& os, const NBox<A>& obj) {
-    ::tpy::print_object_default(os, NBox<A>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_A>
+inline std::ostream& operator<<(std::ostream& os, const NBox<__tpy_tp_A>& obj) {
+    ::tpy::print_object_default(os, NBox<__tpy_tp_A>::__tpy_class_name__, obj);
     return os;
 }
 
 // class NHelper[M: int]:
-template<std::size_t M>
+template<std::size_t __tpy_tp_M>
 struct NHelper {
 
     NHelper() = default;
 
     // def run(self, b: NBox[M]) -> int32:
-    int32_t run(NBox<M>& b);
+    int32_t run(NBox<__tpy_tp_M>& b);
 
     // def run_twin(self, b: NBox[M]) -> int32:
-    int32_t run_twin(NBox<M>& b);
+    int32_t run_twin(NBox<__tpy_tp_M>& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.NHelper";
 };
 
-template<std::size_t M>
-inline std::ostream& operator<<(std::ostream& os, const NHelper<M>& obj) {
-    ::tpy::print_object_default(os, NHelper<M>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_M>
+inline std::ostream& operator<<(std::ostream& os, const NHelper<__tpy_tp_M>& obj) {
+    ::tpy::print_object_default(os, NHelper<__tpy_tp_M>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -185,29 +185,29 @@ inline ModSelf::ModSelf() {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Box<T>::Box() {
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box() {
 }
 
 // def get(self, x: int32 = K, y: int32 = 0) -> int32:  # tpyc: ok
 //     return x + y
-template<typename T>
-inline int32_t Box<T>::get(int32_t x, int32_t y) {
+template<typename __tpy_tp_T>
+inline int32_t Box<__tpy_tp_T>::get(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>(x, y));
 }
 
 // def wide(self, x: int64 = int64(K), y: int32 = 0) -> int64:  # tpyc: ok
 //     return x + y
-template<typename T>
-inline int64_t Box<T>::wide(int64_t x, int32_t y) {
+template<typename __tpy_tp_T>
+inline int64_t Box<__tpy_tp_T>::wide(int64_t x, int32_t y) {
     return (::tpy::add_check<int64_t>(x, static_cast<int64_t>(y)));
 }
 
 // # A parameter named like the constant: the default is the class's K.
 // def same(self, K: int32 = K) -> int32:  # tpyc: ok
 //     return K
-template<typename T>
-inline int32_t Box<T>::same(int32_t K) {
+template<typename __tpy_tp_T>
+inline int32_t Box<__tpy_tp_T>::same(int32_t K) {
     return K;
 }
 
@@ -215,49 +215,49 @@ inline int32_t Box<T>::same(int32_t K) {
 // # class's constant: the default is spelled from the root namespace.
 // def named(self, Box: int32 = 1, x: int32 = K) -> int32:  # tpyc: ok
 //     return Box + x
-template<typename T>
-inline int32_t Box<T>::named(int32_t Box, int32_t x) {
+template<typename __tpy_tp_T>
+inline int32_t Box<__tpy_tp_T>::named(int32_t Box, int32_t x) {
     return (::tpy::add_check<int32_t>(Box, x));
 }
 
 // @staticmethod
 // def make(x: int32 = K, y: int32 = 0) -> int32:  # tpyc: ok
 //     return x + y
-template<typename T>
-inline int32_t Box<T>::make(int32_t x, int32_t y) {
+template<typename __tpy_tp_T>
+inline int32_t Box<__tpy_tp_T>::make(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>(x, y));
 }
 
 // # A short @overload stub omits `b`: its copy binds the class's K.
 // @overload
 // def ov(self, a: int32) -> int32: ...
-template<typename T>
-inline int32_t Box<T>::ov__int32(int32_t a) {
-    int32_t b = ::tpyapp::main::Box<T>::K;
+template<typename __tpy_tp_T>
+inline int32_t Box<__tpy_tp_T>::ov__int32(int32_t a) {
+    int32_t b = ::tpyapp::main::Box<__tpy_tp_T>::K;
     return (::tpy::add_check<int32_t>(a, b));
 }
 
-template<typename T>
-inline int32_t Box<T>::ov(int32_t a) {
+template<typename __tpy_tp_T>
+inline int32_t Box<__tpy_tp_T>::ov(int32_t a) {
     return this->ov__int32(a);
 }
 
 // @overload
 // def ov(self, a: int32, b: int32) -> int32: ...
-template<typename T>
-inline int32_t Box<T>::ov__int32__int32(int32_t a, int32_t b) {
+template<typename __tpy_tp_T>
+inline int32_t Box<__tpy_tp_T>::ov__int32__int32(int32_t a, int32_t b) {
     return (::tpy::add_check<int32_t>(a, b));
 }
 
-template<typename T>
-inline int32_t Box<T>::ov(int32_t a, int32_t b) {
+template<typename __tpy_tp_T>
+inline int32_t Box<__tpy_tp_T>::ov(int32_t a, int32_t b) {
     return this->ov__int32__int32(a, b);
 }
 
 // def f(self, x: int32 = K, y: int32 = 0) -> int32:
 //     return x + y
-template<std::size_t A>
-inline int32_t NBox<A>::f(int32_t x, int32_t y) {
+template<std::size_t __tpy_tp_A>
+inline int32_t NBox<__tpy_tp_A>::f(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>(x, y));
 }
 
@@ -265,24 +265,24 @@ inline int32_t NBox<A>::f(int32_t x, int32_t y) {
 // # constant of `NBox[M]`, as the explicit `b.f(b.K, 1)` reads it.
 // def run(self, b: NBox[M]) -> int32:
 //     return b.f(y=1)  # tpyc: ok
-template<std::size_t M>
-inline int32_t NHelper<M>::run(NBox<M>& b) {
-    return b.f(::tpyapp::main::NBox<M>::K, 1);
+template<std::size_t __tpy_tp_M>
+inline int32_t NHelper<__tpy_tp_M>::run(NBox<__tpy_tp_M>& b) {
+    return b.f(::tpyapp::main::NBox<__tpy_tp_M>::K, 1);
 }
 
 // def run_twin(self, b: NBox[M]) -> int32:
 //     return b.f(b.K, 1)
-template<std::size_t M>
-inline int32_t NHelper<M>::run_twin(NBox<M>& b) {
-    return b.f(NBox<M>::K, 1);
+template<std::size_t __tpy_tp_M>
+inline int32_t NHelper<__tpy_tp_M>::run_twin(NBox<__tpy_tp_M>& b) {
+    return b.f(NBox<__tpy_tp_M>::K, 1);
 }
 
 // # A keyword fill in another generic body: the constant of `Box[U]`.
 // def helper[U](b: Box[U]) -> int32:
 //     return b.get(y=1)  # tpyc: ok
-template<typename U>
-int32_t helper(Box<U>& b) {
-    return b.get(::tpyapp::main::Box<U>::K, 1);
+template<typename __tpy_tp_U>
+int32_t helper(Box<__tpy_tp_U>& b) {
+    return b.get(::tpyapp::main::Box<__tpy_tp_U>::K, 1);
 }
 
 void __tpy_init();

@@ -68,7 +68,7 @@ extern bool at_module;
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __gen_union_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_tparam_gen;
 struct __gen_gen;
 struct __coro_fetch;
@@ -83,11 +83,11 @@ A make_a(std::string_view tag);
 // def anything(v: int) -> Any:
 ::tpy::Any anything(const ::tpy::BigInt& v);
 // def same[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> same(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def is_square[T: Shape](x: T) -> bool:
-template<typename T>
-bool is_square(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool is_square(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def howls(rc: Rc[Animal], s: str) -> bool:
 bool howls(::tpystd::tplib::rc::Rc<Animal>& rc, std::string_view s);
 // def chosen(xs: list[A | B], i: int) -> A | B:
@@ -117,8 +117,8 @@ void call_in_subject();
 // def union_gen(u: A | B, v: A | B) -> Iterator[int]:
 __gen_union_gen union_gen(::tpy::Union<A*, B*> u, ::tpy::Union<A*, B*> v);
 // def tparam_gen[T: Shape](x: T) -> Iterator[bool]:
-template <typename T>
-__gen_tparam_gen<T> tparam_gen(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_tparam_gen<__tpy_tp_T> tparam_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def method_and_ctor() -> None:
 void method_and_ctor();
 // def gen(rc: Rc[Pet]) -> Iterator[bool]:
@@ -501,15 +501,15 @@ struct __gen_union_gen : public ::tpy::next_iter_mixin<__gen_union_gen, ::tpy::B
 };
 
 // def tparam_gen[T: Shape](x: T) -> Iterator[bool]:
-template <typename T>
-struct __gen_tparam_gen : public ::tpy::next_iter_mixin<__gen_tparam_gen<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_tparam_gen : public ::tpy::next_iter_mixin<__gen_tparam_gen<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
-    ::tpy::unowned_t<T>* y = nullptr;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
-    ::tpy::unowned_t<T>* z = nullptr;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
-    ::tpy::frame_slot<::tpy::val_or_ref_t<::tpy::unowned_t<T>>> w;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
+    ::tpy::unowned_t<__tpy_tp_T>* y = nullptr;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f0;
+    ::tpy::unowned_t<__tpy_tp_T>* z = nullptr;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f1;
+    ::tpy::frame_slot<::tpy::val_or_ref_t<::tpy::unowned_t<__tpy_tp_T>>> w;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -521,14 +521,14 @@ struct __gen_tparam_gen : public ::tpy::next_iter_mixin<__gen_tparam_gen<T>, boo
         S_DONE = 6,
     };
 
-    __gen_tparam_gen(::tpy::param_val_or_ref_t<T> x_)
+    __gen_tparam_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_tparam_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_tparam_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_tparam_gen<__tpy_tp_T>&) {
         return os << "<generator tparam_gen>";
     }
 };
@@ -541,12 +541,12 @@ struct __gen_tparam_gen : public ::tpy::next_iter_mixin<__gen_tparam_gen<T>, boo
 //     yield isinstance(z := same(x), Square)  # tpyc: ok                  # -> S_RESUME_2
 //     w = same(x)
 //     yield isinstance(w, Square)  # tpyc: ok                             # -> S_RESUME_3
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_tparam_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_tparam_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (({ (void)((::tpy::reseat_result<::tpy::unowned_t<T>>(y, __ptr_slot_f0, ::tpyapp::main::same<::tpy::unowned_t<T>>(x)), *y)); ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>(); })) {
+        if (({ (void)((::tpy::reseat_result<::tpy::unowned_t<__tpy_tp_T>>(y, __ptr_slot_f0, ::tpyapp::main::same<::tpy::unowned_t<__tpy_tp_T>>(x)), *y)); ::tpy::isinstance_static<Square, ::tpy::storage_t<__tpy_tp_T>>(); })) {
             __state = S_RESUME_0;
             return true;
         } else {
@@ -555,9 +555,9 @@ std::expected<bool, ::tpy::StopIteration> __gen_tparam_gen<T>::__next__() {
         }
     }
     case S_RESUME_2: {  // after: yield isinstance(z := same(x), Square)  # tpyc: ok
-        w.emplace(::tpyapp::main::same<::tpy::unowned_t<T>>(x));
+        w.emplace(::tpyapp::main::same<::tpy::unowned_t<__tpy_tp_T>>(x));
         __state = S_RESUME_3;
-        return ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>();
+        return ::tpy::isinstance_static<Square, ::tpy::storage_t<__tpy_tp_T>>();
     }
     case S_RESUME_3: {  // after: yield isinstance(w, Square)  # tpyc: ok
         __state = S_DONE;
@@ -567,7 +567,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_tparam_gen<T>::__next__() {
     case S_RESUME_1:  // after: yield False
     case S_JOIN_0: {
         __state = S_RESUME_2;
-        return ({ (void)((::tpy::reseat_result<::tpy::unowned_t<T>>(z, __ptr_slot_f1, ::tpyapp::main::same<::tpy::unowned_t<T>>(x)), *z)); ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>(); });
+        return ({ (void)((::tpy::reseat_result<::tpy::unowned_t<__tpy_tp_T>>(z, __ptr_slot_f1, ::tpyapp::main::same<::tpy::unowned_t<__tpy_tp_T>>(x)), *z)); ::tpy::isinstance_static<Square, ::tpy::storage_t<__tpy_tp_T>>(); });
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -576,9 +576,9 @@ std::expected<bool, ::tpy::StopIteration> __gen_tparam_gen<T>::__next__() {
 
 
 // def tparam_gen[T: Shape](x: T) -> Iterator[bool]:
-template <typename T>
-__gen_tparam_gen<T> tparam_gen(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_tparam_gen<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_tparam_gen<__tpy_tp_T> tparam_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_tparam_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // def gen(rc: Rc[Pet]) -> Iterator[bool]:
@@ -611,9 +611,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -759,16 +759,16 @@ inline Wolf::Wolf() : Animal() {}
 inline Square::Square() : Shape() {}
 // def same[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> same(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def is_square[T: Shape](x: T) -> bool:
 //     # a type-parameter subject with no name
 //     return isinstance(same(x), Square)  # tpyc: ok
-template<typename T>
-bool is_square(::tpy::param_val_or_ref_t<T> x) {
-    return ({ (void)(::tpyapp::main::same<::tpy::unowned_t<T>>(x)); ::tpy::isinstance_static<Square, ::tpy::storage_t<T>>(); });
+template<typename __tpy_tp_T>
+bool is_square(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ({ (void)(::tpyapp::main::same<::tpy::unowned_t<__tpy_tp_T>>(x)); ::tpy::isinstance_static<Square, ::tpy::storage_t<__tpy_tp_T>>(); });
 }
 
 void __tpy_init();

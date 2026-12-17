@@ -9,8 +9,8 @@ namespace tpyapp::main {
 
 struct Point;
 struct Ref;
-template<typename T> struct Holder;
-template<typename U> struct Sub;
+template<typename __tpy_tp_T> struct Holder;
+template<typename __tpy_tp_U> struct Sub;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -69,20 +69,20 @@ inline std::ostream& operator<<(std::ostream& os, const Ref& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<T> v);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def __deref__(self) -> T:
-    ::tpy::val_or_ref_t<T> __deref__();
+    ::tpy::val_or_ref_t<__tpy_tp_T> __deref__();
 
     // def __deref__(self) -> T:
-    ::tpy::val_or_cref_t<T> __deref__() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __deref__() const;
 
     auto operator*() -> decltype(__deref__());
 
@@ -90,23 +90,23 @@ struct Holder {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Sub[U](Holder[U]):
-template<typename U>
-struct Sub : Holder<U> {
+template<typename __tpy_tp_U>
+struct Sub : Holder<__tpy_tp_U> {
 
-    using Holder<U>::Holder;
+    using Holder<__tpy_tp_U>::Holder;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sub";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const Sub<U>& obj) {
-    ::tpy::print_object_default(os, Sub<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Sub<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Sub<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -152,30 +152,30 @@ inline auto Ref::operator*() const -> decltype(__deref__()) {
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Holder<T>::Holder(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def __deref__(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::__deref__() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Holder<__tpy_tp_T>::__deref__() {
     return this->v;
 }
 
 // def __deref__(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Holder<T>::__deref__() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Holder<__tpy_tp_T>::__deref__() const {
     return this->v;
 }
 
-template<typename T>
-inline auto Holder<T>::operator*() -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto Holder<__tpy_tp_T>::operator*() -> decltype(__deref__()) {
     return __deref__();
 }
 
-template<typename T>
-inline auto Holder<T>::operator*() const -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto Holder<__tpy_tp_T>::operator*() const -> decltype(__deref__()) {
     return __deref__();
 }
 

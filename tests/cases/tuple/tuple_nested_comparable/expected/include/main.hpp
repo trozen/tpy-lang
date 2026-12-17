@@ -10,16 +10,16 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def less[T: Comparable](a: T, b: T) -> bool:
-template<::tpystd::tpy::Comparable T>
-bool less(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool less(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def main() -> None:
 void main();
 
 // def less[T: Comparable](a: T, b: T) -> bool:
 //     return a < b
-template<::tpystd::tpy::Comparable T>
-bool less(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_lt<T, T>(a, b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool less(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 
 void __tpy_init();

@@ -1,0 +1,1 @@
+main.py:8: error: A parameter default cannot construct the call's type argument `A`; CPython evaluates `A()` when it defines the function. Pass the value explicitly.

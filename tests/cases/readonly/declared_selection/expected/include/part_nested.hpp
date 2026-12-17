@@ -26,7 +26,7 @@ concept Checked = requires(::tpy::storage_t<T>& t) {
 
 struct Holder;
 struct SealedHolder;
-template<typename T> struct Service;
+template<typename __tpy_tp_T> struct Service;
 
 inline constexpr std::string_view __name__ = "part_nested";
 
@@ -97,7 +97,7 @@ inline std::ostream& operator<<(std::ostream& os, const SealedHolder& obj) {
 }
 
 // class Service[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Service {
 
     // def __init__(self) -> None:
@@ -105,16 +105,16 @@ struct Service {
 
     // def check[T: Reader](self) -> int32:
     int32_t check()
-      requires ::tpyapp::fixtures::Reader<T>;
+      requires ::tpyapp::fixtures::Reader<__tpy_tp_T>;
 
     // def tag(self) -> int32:
     int32_t tag();
     static constexpr std::string_view __tpy_class_name__ = "part_nested.Service";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Service<T>& obj) {
-    ::tpy::print_object_default(os, Service<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Service<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Service<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -147,22 +147,22 @@ inline ::tpyapp::provider::Sealed& SealedHolder::get() {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Service<T>::Service() {
+template<typename __tpy_tp_T>
+inline Service<__tpy_tp_T>::Service() {
 }
 
 // def check[T: Reader](self) -> int32:
 //     return 1
-template<typename T>
-inline int32_t Service<T>::check()
-  requires ::tpyapp::fixtures::Reader<T> {
+template<typename __tpy_tp_T>
+inline int32_t Service<__tpy_tp_T>::check()
+  requires ::tpyapp::fixtures::Reader<__tpy_tp_T> {
     return 1;
 }
 
 // def tag(self) -> int32:
 //     return 2
-template<typename T>
-inline int32_t Service<T>::tag() {
+template<typename __tpy_tp_T>
+inline int32_t Service<__tpy_tp_T>::tag() {
     return 2;
 }
 

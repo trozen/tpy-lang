@@ -46,7 +46,7 @@ struct Num;
 struct NumBox;
 struct Meter;
 struct Grower;
-template<typename T> struct Tagged;
+template<typename __tpy_tp_T> struct Tagged;
 struct OvMeter;
 struct Wide;
 struct OvReader;
@@ -100,8 +100,8 @@ void bump_span(T_xs&& xs);
 template<::tpystd::tpy::Spannable<Cell> T_xs>
 int32_t read_span(T_xs&& xs);
 // def first[T: AnyFixedInt](xs: Spannable[T]) -> T:
-template<::tpy::AnyFixedInt T, ::tpystd::tpy::Spannable<T> T_xs>
-::tpy::val_or_ref_t<T> first(T_xs&& xs);
+template<::tpy::AnyFixedInt __tpy_tp_T, ::tpystd::tpy::Spannable<__tpy_tp_T> T_xs>
+::tpy::val_or_ref_t<__tpy_tp_T> first(T_xs&& xs);
 // @overload
 // @readonly
 // def ro_area(x: HasArea) -> int32: ...
@@ -313,10 +313,10 @@ inline std::ostream& operator<<(std::ostream& os, const Grower& obj) {
 }
 
 // class Tagged[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tagged {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Tagged();
@@ -327,9 +327,9 @@ struct Tagged {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tagged";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Tagged<T>& obj) {
-    ::tpy::print_object_default(os, Tagged<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Tagged<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Tagged<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -738,15 +738,15 @@ inline Grower::Grower(T_x&& x) {
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Tagged<T>::Tagged() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Tagged<__tpy_tp_T>::Tagged() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def grow_with(self, x: Growable) -> int32:
 //     x.grow()
 //     return len(self.items)
-template<typename T>
+template<typename __tpy_tp_T>
 template<Growable T_x>
-inline int32_t Tagged<T>::grow_with(T_x&& x) {
+inline int32_t Tagged<__tpy_tp_T>::grow_with(T_x&& x) {
     x.grow();
     return ::tpy::__len__(this->items);
 }
@@ -915,13 +915,13 @@ int32_t read_span(T_xs&& xs) {
 //     for q in xs:
 //         return q
 //     raise ValueError("empty")
-template<::tpy::AnyFixedInt T, ::tpystd::tpy::Spannable<T> T_xs>
-::tpy::val_or_ref_t<T> first(T_xs&& xs) {
+template<::tpy::AnyFixedInt __tpy_tp_T, ::tpystd::tpy::Spannable<__tpy_tp_T> T_xs>
+::tpy::val_or_ref_t<__tpy_tp_T> first(T_xs&& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> q = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> q = *__beg_0;
         return q;
     }
     throw ::tpy::ValueError("empty");

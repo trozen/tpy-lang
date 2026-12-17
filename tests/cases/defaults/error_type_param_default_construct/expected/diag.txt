@@ -1,0 +1,1 @@
+main.py:6: error: A parameter default cannot construct the call's type argument `T`; CPython evaluates `T()` when it defines the function. Pass the value explicitly.

@@ -50,10 +50,10 @@ struct Made;
 struct W;
 struct LateField;
 struct MadeLater;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Derived;
 struct Rec;
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 struct Stepper;
 
 inline constexpr std::string_view __name__ = "defs";
@@ -375,20 +375,20 @@ inline std::ostream& operator<<(std::ostream& os, const MadeLater& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // F: Final[str] = "box F"
     static constexpr std::string_view F = "box F";
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "defs.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -416,20 +416,20 @@ inline std::ostream& operator<<(std::ostream& os, const Rec& obj) {
 }
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
 
     // def __init__(self) -> None:
     G();
 
     // def g(self, v: T, x: int32 = K, y: int32 = 0) -> int32:
-    int32_t g(::tpy::param_val_or_ref_t<T> v, int32_t x = ::tpyapp::defs::K, int32_t y = 0);
+    int32_t g(::tpy::param_val_or_ref_t<__tpy_tp_T> v, int32_t x = ::tpyapp::defs::K, int32_t y = 0);
     static constexpr std::string_view __tpy_class_name__ = "defs.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -689,20 +689,20 @@ inline int32_t Derived::m2(int32_t x, int32_t y) {
 
 // def __init__(self, v: T) -> None:
 //     pass
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline G<T>::G() {
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T>::G() {
 }
 
 // def g(self, v: T, x: int32 = K, y: int32 = 0) -> int32:
 //     return x * 10 + y
-template<typename T>
-inline int32_t G<T>::g(::tpy::param_val_or_ref_t<T> v, int32_t x, int32_t y) {
+template<typename __tpy_tp_T>
+inline int32_t G<__tpy_tp_T>::g(::tpy::param_val_or_ref_t<__tpy_tp_T> v, int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), y));
 }
 

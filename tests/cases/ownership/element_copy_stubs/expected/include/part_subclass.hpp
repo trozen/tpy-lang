@@ -10,8 +10,8 @@ namespace tpyapp::part_subclass {
 struct A;
 struct LA;
 struct SA;
-template<typename T> struct TL;
-template<typename T> struct TG;
+template<typename __tpy_tp_T> struct TL;
+template<typename __tpy_tp_T> struct TG;
 
 } // namespace tpyapp::part_subclass
 
@@ -113,7 +113,7 @@ inline std::ostream& operator<<(std::ostream& os, const SA& obj) {
 }
 
 // class TL[T](list[A]):
-template<typename T>
+template<typename __tpy_tp_T>
 struct TL : std::vector<A> {
 
     using std::vector<A>::vector;
@@ -131,21 +131,21 @@ struct TL : std::vector<A> {
     static constexpr std::string_view __tpy_class_name__ = "part_subclass.TL";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const TL<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const TL<__tpy_tp_T>& obj) {
     obj.__repr_into__(os);
     return os;
 }
 
 // class TG[T](list[T]):
-template<typename T>
-struct TG : std::vector<::tpy::storage_t<T>> {
+template<typename __tpy_tp_T>
+struct TG : std::vector<::tpy::storage_t<__tpy_tp_T>> {
 
-    using std::vector<::tpy::storage_t<T>>::vector;
-    explicit TG(std::vector<::tpy::storage_t<T>> __base) : std::vector<::tpy::storage_t<T>>(std::move(__base)) {}
+    using std::vector<::tpy::storage_t<__tpy_tp_T>>::vector;
+    explicit TG(std::vector<::tpy::storage_t<__tpy_tp_T>> __base) : std::vector<::tpy::storage_t<__tpy_tp_T>>(std::move(__base)) {}
 
     void __repr_into__(std::ostream& os) const {
-        ::tpy::print_base_of<std::vector<::tpy::storage_t<T>>>(os, "TG", *this);
+        ::tpy::print_base_of<std::vector<::tpy::storage_t<__tpy_tp_T>>>(os, "TG", *this);
     }
 
     std::string __repr__() const {
@@ -156,8 +156,8 @@ struct TG : std::vector<::tpy::storage_t<T>> {
     static constexpr std::string_view __tpy_class_name__ = "part_subclass.TG";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const TG<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const TG<__tpy_tp_T>& obj) {
     obj.__repr_into__(os);
     return os;
 }

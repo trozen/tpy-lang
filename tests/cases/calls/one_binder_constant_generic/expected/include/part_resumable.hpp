@@ -10,32 +10,32 @@
 
 namespace tpyapp::part_resumable {
 
-template<std::size_t N> struct Ring;
+template<std::size_t __tpy_tp_N> struct Ring;
 
 inline constexpr std::string_view __name__ = "part_resumable";
 
 struct __coro_run_async;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __genexpr_gsum_1_frame;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __genexpr_plain_2_frame;
-template <std::size_t N, ::tpystd::typing::Iterable<int32_t> T___src>
+template <std::size_t __tpy_tp_N, ::tpystd::typing::Iterable<int32_t> T___src>
 struct __genexpr_rvalue_3_frame;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __genexpr___genexpr_nested_4_5_frame;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __genexpr_nested_4_frame;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __genexpr_gen_genexpr_6_frame;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __genexpr_async_genexpr_7_frame;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __gen_Ring_gen;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __coro_Ring_get;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __gen_Ring_gen_genexpr;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __coro_Ring_async_genexpr;
 
 // async def run_async(r: Ring[5]) -> None:
@@ -43,38 +43,38 @@ __coro_run_async run_async(Ring<5>& r);
 // def main() -> None:
 void main();
 // return sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-__genexpr_gsum_1_frame<N> __genexpr_gsum_1(int32_t __r0);
+template <std::size_t __tpy_tp_N>
+__genexpr_gsum_1_frame<__tpy_tp_N> __genexpr_gsum_1(int32_t __r0);
 // return sum(x for x in xs)  # tpyc: ok
-template <std::size_t N>
-__genexpr_plain_2_frame<N> __genexpr_plain_2(std::vector<int32_t>& __src);
+template <std::size_t __tpy_tp_N>
+__genexpr_plain_2_frame<__tpy_tp_N> __genexpr_plain_2(std::vector<int32_t>& __src);
 // return sum(x + N for x in [1, 2])  # tpyc: ok
-template <std::size_t N, ::tpystd::typing::Iterable<int32_t> T___src>
-__genexpr_rvalue_3_frame<N, T___src> __genexpr_rvalue_3(T___src&& __src);
-template <std::size_t N, typename F_make>
-__genexpr_rvalue_3_frame<N, std::invoke_result_t<F_make>> __genexpr_rvalue_3(std::in_place_t, F_make&& make);
+template <std::size_t __tpy_tp_N, ::tpystd::typing::Iterable<int32_t> T___src>
+__genexpr_rvalue_3_frame<__tpy_tp_N, T___src> __genexpr_rvalue_3(T___src&& __src);
+template <std::size_t __tpy_tp_N, typename F_make>
+__genexpr_rvalue_3_frame<__tpy_tp_N, std::invoke_result_t<F_make>> __genexpr_rvalue_3(std::in_place_t, F_make&& make);
 // return sum(sum(N for _ in range(i)) for i in range(3))  # tpyc: ok
-template <std::size_t N>
-__genexpr___genexpr_nested_4_5_frame<N> __genexpr___genexpr_nested_4_5(int32_t __r0);
+template <std::size_t __tpy_tp_N>
+__genexpr___genexpr_nested_4_5_frame<__tpy_tp_N> __genexpr___genexpr_nested_4_5(int32_t __r0);
 // return sum(sum(N for _ in range(i)) for i in range(3))  # tpyc: ok
-template <std::size_t N>
-__genexpr_nested_4_frame<N> __genexpr_nested_4(int32_t __r0);
+template <std::size_t __tpy_tp_N>
+__genexpr_nested_4_frame<__tpy_tp_N> __genexpr_nested_4(int32_t __r0);
 // yield sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-__genexpr_gen_genexpr_6_frame<N> __genexpr_gen_genexpr_6(int32_t __r0);
+template <std::size_t __tpy_tp_N>
+__genexpr_gen_genexpr_6_frame<__tpy_tp_N> __genexpr_gen_genexpr_6(int32_t __r0);
 // return sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-__genexpr_async_genexpr_7_frame<N> __genexpr_async_genexpr_7(int32_t __r0);
+template <std::size_t __tpy_tp_N>
+__genexpr_async_genexpr_7_frame<__tpy_tp_N> __genexpr_async_genexpr_7(int32_t __r0);
 
 // class Ring[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Ring {
 
     Ring() = default;
 
-    __gen_Ring_gen<N> gen();
+    __gen_Ring_gen<__tpy_tp_N> gen();
 
-    __coro_Ring_get<N> get();
+    __coro_Ring_get<__tpy_tp_N> get();
 
     // def gsum(self) -> int32:
     int32_t gsum();
@@ -88,24 +88,24 @@ struct Ring {
     // def nested(self) -> int32:
     int32_t nested();
 
-    __gen_Ring_gen_genexpr<N> gen_genexpr();
+    __gen_Ring_gen_genexpr<__tpy_tp_N> gen_genexpr();
 
-    __coro_Ring_async_genexpr<N> async_genexpr();
+    __coro_Ring_async_genexpr<__tpy_tp_N> async_genexpr();
     static constexpr std::string_view __tpy_class_name__ = "part_resumable.Ring";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Ring<N>& obj) {
-    ::tpy::print_object_default(os, Ring<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Ring<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Ring<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def get(self) -> int32:
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __coro_Ring_get {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Ring<N>& __self;
+    Ring<__tpy_tp_N>& __self;
     int32_t a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -115,7 +115,7 @@ struct __coro_Ring_get {
         S_DONE = 2,
     };
 
-    __coro_Ring_get(Ring<N>& __self)
+    __coro_Ring_get(Ring<__tpy_tp_N>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -123,7 +123,7 @@ struct __coro_Ring_get {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Ring_get<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Ring_get<__tpy_tp_N>&) {
         return os << "<coroutine Ring.get>";
     }
 };
@@ -133,12 +133,12 @@ struct __coro_Ring_get {
 //     await asyncio.sleep(0)              # -> S_RESUME_0
 //     # Read again after the suspension.
 //     return a + N  # tpyc: ok
-template <std::size_t N>
-::tpystd::tpy::Poll<int32_t> __coro_Ring_get<N>::__poll__(::tpystd::coro::Waker waker) {
+template <std::size_t __tpy_tp_N>
+::tpystd::tpy::Poll<int32_t> __coro_Ring_get<__tpy_tp_N>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = ::tpy::int_cast_check<int32_t>(N);
+        a = ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -149,7 +149,7 @@ template <std::size_t N>
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(a, ::tpy::int_cast_check<int32_t>(N)));
+        int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(a, ::tpy::int_cast_check<int32_t>(__tpy_tp_N)));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -158,17 +158,17 @@ template <std::size_t N>
 }
 
 
-template <std::size_t N>
-inline __coro_Ring_get<N> Ring<N>::get() {
-    return __coro_Ring_get<N>(*this);
+template <std::size_t __tpy_tp_N>
+inline __coro_Ring_get<__tpy_tp_N> Ring<__tpy_tp_N>::get() {
+    return __coro_Ring_get<__tpy_tp_N>(*this);
 }
 
 // async def async_genexpr(self) -> int32:
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __coro_Ring_async_genexpr {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Ring<N>& __self;
+    Ring<__tpy_tp_N>& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -177,7 +177,7 @@ struct __coro_Ring_async_genexpr {
         S_DONE = 2,
     };
 
-    __coro_Ring_async_genexpr(Ring<N>& __self)
+    __coro_Ring_async_genexpr(Ring<__tpy_tp_N>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -185,7 +185,7 @@ struct __coro_Ring_async_genexpr {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Ring_async_genexpr<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Ring_async_genexpr<__tpy_tp_N>&) {
         return os << "<coroutine Ring.async_genexpr>";
     }
 };
@@ -193,8 +193,8 @@ struct __coro_Ring_async_genexpr {
 // async def async_genexpr(self) -> int32:
 //     await asyncio.sleep(0)                       # -> S_RESUME_0
 //     return sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-::tpystd::tpy::Poll<int32_t> __coro_Ring_async_genexpr<N>::__poll__(::tpystd::coro::Waker waker) {
+template <std::size_t __tpy_tp_N>
+::tpystd::tpy::Poll<int32_t> __coro_Ring_async_genexpr<__tpy_tp_N>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -208,7 +208,7 @@ template <std::size_t N>
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        int32_t __tpy_async_ret = ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_async_genexpr_7<N>(2));
+        int32_t __tpy_async_ret = ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_async_genexpr_7<__tpy_tp_N>(2));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -217,9 +217,9 @@ template <std::size_t N>
 }
 
 
-template <std::size_t N>
-inline __coro_Ring_async_genexpr<N> Ring<N>::async_genexpr() {
-    return __coro_Ring_async_genexpr<N>(*this);
+template <std::size_t __tpy_tp_N>
+inline __coro_Ring_async_genexpr<__tpy_tp_N> Ring<__tpy_tp_N>::async_genexpr() {
+    return __coro_Ring_async_genexpr<__tpy_tp_N>(*this);
 }
 
 // async def run_async(r: Ring[5]) -> None:
@@ -253,8 +253,8 @@ struct __coro_run_async {
 };
 
 // return sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-struct __genexpr_gsum_1_frame : public ::tpy::next_iter_mixin<__genexpr_gsum_1_frame<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __genexpr_gsum_1_frame : public ::tpy::next_iter_mixin<__genexpr_gsum_1_frame<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
     int32_t __r0;
     int32_t _;
@@ -275,13 +275,13 @@ struct __genexpr_gsum_1_frame : public ::tpy::next_iter_mixin<__genexpr_gsum_1_f
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_gsum_1_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_gsum_1_frame<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_gsum_1_frame<__tpy_tp_N>&) {
         return os << "<generator __genexpr_gsum_1>";
     }
 };
 // return sum(N for _ in range(2))  # tpyc: ok  # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_gsum_1_frame<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_gsum_1_frame<__tpy_tp_N>::__next__() {
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
         __state = S_DONE;  // until the seed completes
@@ -291,21 +291,21 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_gsum_1_frame<N>::__next__
     }
     while ((*__for_i_0) < (*__for_stop_0)) {
         _ = ((*__for_i_0))++;
-        return ::tpy::int_cast_check<int32_t>(N);
+        return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
 
 // return sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-__genexpr_gsum_1_frame<N> __genexpr_gsum_1(int32_t __r0) {
-    return __genexpr_gsum_1_frame<N>(__r0);
+template <std::size_t __tpy_tp_N>
+__genexpr_gsum_1_frame<__tpy_tp_N> __genexpr_gsum_1(int32_t __r0) {
+    return __genexpr_gsum_1_frame<__tpy_tp_N>(__r0);
 }
 
 // return sum(x for x in xs)  # tpyc: ok
-template <std::size_t N>
-struct __genexpr_plain_2_frame : public ::tpy::next_iter_mixin<__genexpr_plain_2_frame<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __genexpr_plain_2_frame : public ::tpy::next_iter_mixin<__genexpr_plain_2_frame<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
     std::vector<int32_t>& __src;
     int32_t x;
@@ -327,14 +327,14 @@ struct __genexpr_plain_2_frame : public ::tpy::next_iter_mixin<__genexpr_plain_2
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_plain_2_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_plain_2_frame<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_plain_2_frame<__tpy_tp_N>&) {
         return os << "<generator __genexpr_plain_2>";
     }
 };
 // # A genexpr in an `N: int` class that does not read `N`.
 // return sum(x for x in xs)  # tpyc: ok  # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_plain_2_frame<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_plain_2_frame<__tpy_tp_N>::__next__() {
     while (!((*__for_it_0) == (*__for_end_0))) {
         x = *((*__for_it_0))++;
         return x;
@@ -344,14 +344,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_plain_2_frame<N>::__next_
 
 
 // return sum(x for x in xs)  # tpyc: ok
-template <std::size_t N>
-__genexpr_plain_2_frame<N> __genexpr_plain_2(std::vector<int32_t>& __src) {
-    return __genexpr_plain_2_frame<N>(__src);
+template <std::size_t __tpy_tp_N>
+__genexpr_plain_2_frame<__tpy_tp_N> __genexpr_plain_2(std::vector<int32_t>& __src) {
+    return __genexpr_plain_2_frame<__tpy_tp_N>(__src);
 }
 
 // return sum(x + N for x in [1, 2])  # tpyc: ok
-template <std::size_t N, ::tpystd::typing::Iterable<int32_t> T___src>
-struct __genexpr_rvalue_3_frame : public ::tpy::next_iter_mixin<__genexpr_rvalue_3_frame<N, T___src>, int32_t> {
+template <std::size_t __tpy_tp_N, ::tpystd::typing::Iterable<int32_t> T___src>
+struct __genexpr_rvalue_3_frame : public ::tpy::next_iter_mixin<__genexpr_rvalue_3_frame<__tpy_tp_N, T___src>, int32_t> {
     ::tpy::frame_state __state;
     T___src __src;
     int32_t x;
@@ -379,14 +379,14 @@ struct __genexpr_rvalue_3_frame : public ::tpy::next_iter_mixin<__genexpr_rvalue
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_rvalue_3_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_rvalue_3_frame<N, T___src>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_rvalue_3_frame<__tpy_tp_N, T___src>&) {
         return os << "<generator __genexpr_rvalue_3>";
     }
 };
 // # A genexpr over a temporary source.
 // return sum(x + N for x in [1, 2])  # tpyc: ok  # -> S_RESUME_0
-template <std::size_t N, ::tpystd::typing::Iterable<int32_t> T___src>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_rvalue_3_frame<N, T___src>::__next__() {
+template <std::size_t __tpy_tp_N, ::tpystd::typing::Iterable<int32_t> T___src>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_rvalue_3_frame<__tpy_tp_N, T___src>::__next__() {
     if (__state == S_DONE) return ::tpy::make_unexpected(::tpy::StopIteration{});
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
@@ -401,25 +401,25 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_rvalue_3_frame<N, T___src
             return ::tpy::make_unexpected(::tpy::StopIteration{});
         }
         x = ::tpy::unwrap_ref(*(*__for_r_0));
-        return (::tpy::add_check<int32_t>(x, ::tpy::int_cast_check<int32_t>(N)));
+        return (::tpy::add_check<int32_t>(x, ::tpy::int_cast_check<int32_t>(__tpy_tp_N)));
     }
     __builtin_unreachable();
 }
 
 
 // return sum(x + N for x in [1, 2])  # tpyc: ok
-template <std::size_t N, ::tpystd::typing::Iterable<int32_t> T___src>
-__genexpr_rvalue_3_frame<N, T___src> __genexpr_rvalue_3(T___src&& __src) {
-    return __genexpr_rvalue_3_frame<N, T___src>(std::forward<T___src>(__src));
+template <std::size_t __tpy_tp_N, ::tpystd::typing::Iterable<int32_t> T___src>
+__genexpr_rvalue_3_frame<__tpy_tp_N, T___src> __genexpr_rvalue_3(T___src&& __src) {
+    return __genexpr_rvalue_3_frame<__tpy_tp_N, T___src>(std::forward<T___src>(__src));
 }
-template <std::size_t N, typename F_make>
-__genexpr_rvalue_3_frame<N, std::invoke_result_t<F_make>> __genexpr_rvalue_3(std::in_place_t, F_make&& make) {
-    return __genexpr_rvalue_3_frame<N, std::invoke_result_t<F_make>>(std::in_place, std::forward<F_make>(make));
+template <std::size_t __tpy_tp_N, typename F_make>
+__genexpr_rvalue_3_frame<__tpy_tp_N, std::invoke_result_t<F_make>> __genexpr_rvalue_3(std::in_place_t, F_make&& make) {
+    return __genexpr_rvalue_3_frame<__tpy_tp_N, std::invoke_result_t<F_make>>(std::in_place, std::forward<F_make>(make));
 }
 
 // return sum(sum(N for _ in range(i)) for i in range(3))  # tpyc: ok
-template <std::size_t N>
-struct __genexpr___genexpr_nested_4_5_frame : public ::tpy::next_iter_mixin<__genexpr___genexpr_nested_4_5_frame<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __genexpr___genexpr_nested_4_5_frame : public ::tpy::next_iter_mixin<__genexpr___genexpr_nested_4_5_frame<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
     int32_t __r0;
     int32_t _;
@@ -440,13 +440,13 @@ struct __genexpr___genexpr_nested_4_5_frame : public ::tpy::next_iter_mixin<__ge
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr___genexpr_nested_4_5_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr___genexpr_nested_4_5_frame<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr___genexpr_nested_4_5_frame<__tpy_tp_N>&) {
         return os << "<generator __genexpr___genexpr_nested_4_5>";
     }
 };
 // return sum(sum(N for _ in range(i)) for i in range(3))  # tpyc: ok  # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr___genexpr_nested_4_5_frame<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr___genexpr_nested_4_5_frame<__tpy_tp_N>::__next__() {
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
         __state = S_DONE;  // until the seed completes
@@ -456,21 +456,21 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr___genexpr_nested_4_5_fram
     }
     while ((*__for_i_0) < (*__for_stop_0)) {
         _ = ((*__for_i_0))++;
-        return ::tpy::int_cast_check<int32_t>(N);
+        return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
 
 // return sum(sum(N for _ in range(i)) for i in range(3))  # tpyc: ok
-template <std::size_t N>
-__genexpr___genexpr_nested_4_5_frame<N> __genexpr___genexpr_nested_4_5(int32_t __r0) {
-    return __genexpr___genexpr_nested_4_5_frame<N>(__r0);
+template <std::size_t __tpy_tp_N>
+__genexpr___genexpr_nested_4_5_frame<__tpy_tp_N> __genexpr___genexpr_nested_4_5(int32_t __r0) {
+    return __genexpr___genexpr_nested_4_5_frame<__tpy_tp_N>(__r0);
 }
 
 // return sum(sum(N for _ in range(i)) for i in range(3))  # tpyc: ok
-template <std::size_t N>
-struct __genexpr_nested_4_frame : public ::tpy::next_iter_mixin<__genexpr_nested_4_frame<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __genexpr_nested_4_frame : public ::tpy::next_iter_mixin<__genexpr_nested_4_frame<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
     int32_t __r0;
     int32_t i;
@@ -491,13 +491,13 @@ struct __genexpr_nested_4_frame : public ::tpy::next_iter_mixin<__genexpr_nested
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_nested_4_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_nested_4_frame<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_nested_4_frame<__tpy_tp_N>&) {
         return os << "<generator __genexpr_nested_4>";
     }
 };
 // return sum(sum(N for _ in range(i)) for i in range(3))  # tpyc: ok  # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_nested_4_frame<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_nested_4_frame<__tpy_tp_N>::__next__() {
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
         __state = S_DONE;  // until the seed completes
@@ -507,21 +507,21 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_nested_4_frame<N>::__next
     }
     while ((*__for_i_0) < (*__for_stop_0)) {
         i = ((*__for_i_0))++;
-        return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr___genexpr_nested_4_5<N>(i));
+        return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr___genexpr_nested_4_5<__tpy_tp_N>(i));
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
 
 // return sum(sum(N for _ in range(i)) for i in range(3))  # tpyc: ok
-template <std::size_t N>
-__genexpr_nested_4_frame<N> __genexpr_nested_4(int32_t __r0) {
-    return __genexpr_nested_4_frame<N>(__r0);
+template <std::size_t __tpy_tp_N>
+__genexpr_nested_4_frame<__tpy_tp_N> __genexpr_nested_4(int32_t __r0) {
+    return __genexpr_nested_4_frame<__tpy_tp_N>(__r0);
 }
 
 // yield sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-struct __genexpr_gen_genexpr_6_frame : public ::tpy::next_iter_mixin<__genexpr_gen_genexpr_6_frame<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __genexpr_gen_genexpr_6_frame : public ::tpy::next_iter_mixin<__genexpr_gen_genexpr_6_frame<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
     int32_t __r0;
     int32_t _;
@@ -542,13 +542,13 @@ struct __genexpr_gen_genexpr_6_frame : public ::tpy::next_iter_mixin<__genexpr_g
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_gen_genexpr_6_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_gen_genexpr_6_frame<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_gen_genexpr_6_frame<__tpy_tp_N>&) {
         return os << "<generator __genexpr_gen_genexpr_6>";
     }
 };
 // yield sum(N for _ in range(2))  # tpyc: ok  # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_gen_genexpr_6_frame<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_gen_genexpr_6_frame<__tpy_tp_N>::__next__() {
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
         __state = S_DONE;  // until the seed completes
@@ -558,21 +558,21 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_gen_genexpr_6_frame<N>::_
     }
     while ((*__for_i_0) < (*__for_stop_0)) {
         _ = ((*__for_i_0))++;
-        return ::tpy::int_cast_check<int32_t>(N);
+        return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
 
 // yield sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-__genexpr_gen_genexpr_6_frame<N> __genexpr_gen_genexpr_6(int32_t __r0) {
-    return __genexpr_gen_genexpr_6_frame<N>(__r0);
+template <std::size_t __tpy_tp_N>
+__genexpr_gen_genexpr_6_frame<__tpy_tp_N> __genexpr_gen_genexpr_6(int32_t __r0) {
+    return __genexpr_gen_genexpr_6_frame<__tpy_tp_N>(__r0);
 }
 
 // return sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-struct __genexpr_async_genexpr_7_frame : public ::tpy::next_iter_mixin<__genexpr_async_genexpr_7_frame<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __genexpr_async_genexpr_7_frame : public ::tpy::next_iter_mixin<__genexpr_async_genexpr_7_frame<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
     int32_t __r0;
     int32_t _;
@@ -593,13 +593,13 @@ struct __genexpr_async_genexpr_7_frame : public ::tpy::next_iter_mixin<__genexpr
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_async_genexpr_7_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_async_genexpr_7_frame<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_async_genexpr_7_frame<__tpy_tp_N>&) {
         return os << "<generator __genexpr_async_genexpr_7>";
     }
 };
 // return sum(N for _ in range(2))  # tpyc: ok  # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_async_genexpr_7_frame<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_async_genexpr_7_frame<__tpy_tp_N>::__next__() {
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
         __state = S_DONE;  // until the seed completes
@@ -609,23 +609,23 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_async_genexpr_7_frame<N>:
     }
     while ((*__for_i_0) < (*__for_stop_0)) {
         _ = ((*__for_i_0))++;
-        return ::tpy::int_cast_check<int32_t>(N);
+        return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
 
 // return sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-__genexpr_async_genexpr_7_frame<N> __genexpr_async_genexpr_7(int32_t __r0) {
-    return __genexpr_async_genexpr_7_frame<N>(__r0);
+template <std::size_t __tpy_tp_N>
+__genexpr_async_genexpr_7_frame<__tpy_tp_N> __genexpr_async_genexpr_7(int32_t __r0) {
+    return __genexpr_async_genexpr_7_frame<__tpy_tp_N>(__r0);
 }
 
 // def gen(self) -> Iterator[int32]:
-template <std::size_t N>
-struct __gen_Ring_gen : public ::tpy::next_iter_mixin<__gen_Ring_gen<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __gen_Ring_gen : public ::tpy::next_iter_mixin<__gen_Ring_gen<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
-    Ring<N>& __self;
+    Ring<__tpy_tp_N>& __self;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -637,14 +637,14 @@ struct __gen_Ring_gen : public ::tpy::next_iter_mixin<__gen_Ring_gen<N>, int32_t
         S_DONE = 3,
     };
 
-    __gen_Ring_gen(Ring<N>& __self)
+    __gen_Ring_gen(Ring<__tpy_tp_N>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_Ring_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Ring_gen<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Ring_gen<__tpy_tp_N>&) {
         return os << "<generator Ring.gen>";
     }
 };
@@ -652,8 +652,8 @@ struct __gen_Ring_gen : public ::tpy::next_iter_mixin<__gen_Ring_gen<N>, int32_t
 // def gen(self) -> Iterator[int32]:
 //     for i in range(2):
 //         yield N + i  # tpyc: ok    # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __gen_Ring_gen<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __gen_Ring_gen<__tpy_tp_N>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -670,7 +670,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Ring_gen<N>::__next__() {
         }
         i = ((*__for_i_0))++;
         __state = S_RESUME_0;
-        return (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(N), i));
+        return (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), i));
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -678,16 +678,16 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Ring_gen<N>::__next__() {
 }
 
 
-template <std::size_t N>
-inline __gen_Ring_gen<N> Ring<N>::gen() {
-    return __gen_Ring_gen<N>(*this);
+template <std::size_t __tpy_tp_N>
+inline __gen_Ring_gen<__tpy_tp_N> Ring<__tpy_tp_N>::gen() {
+    return __gen_Ring_gen<__tpy_tp_N>(*this);
 }
 
 // def gen_genexpr(self) -> Iterator[int32]:
-template <std::size_t N>
-struct __gen_Ring_gen_genexpr : public ::tpy::next_iter_mixin<__gen_Ring_gen_genexpr<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __gen_Ring_gen_genexpr : public ::tpy::next_iter_mixin<__gen_Ring_gen_genexpr<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
-    Ring<N>& __self;
+    Ring<__tpy_tp_N>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -695,27 +695,27 @@ struct __gen_Ring_gen_genexpr : public ::tpy::next_iter_mixin<__gen_Ring_gen_gen
         S_DONE = 2,
     };
 
-    __gen_Ring_gen_genexpr(Ring<N>& __self)
+    __gen_Ring_gen_genexpr(Ring<__tpy_tp_N>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_Ring_gen_genexpr& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Ring_gen_genexpr<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Ring_gen_genexpr<__tpy_tp_N>&) {
         return os << "<generator Ring.gen_genexpr>";
     }
 };
 
 // def gen_genexpr(self) -> Iterator[int32]:
 //     yield sum(N for _ in range(2))  # tpyc: ok  # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __gen_Ring_gen_genexpr<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __gen_Ring_gen_genexpr<__tpy_tp_N>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_gen_genexpr_6<N>(2));
+        return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_gen_genexpr_6<__tpy_tp_N>(2));
     }
     case S_RESUME_0: {  // after: yield sum(N for _ in range(2))  # tpyc: ok
         __state = S_DONE;
@@ -727,40 +727,40 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Ring_gen_genexpr<N>::__next__
 }
 
 
-template <std::size_t N>
-inline __gen_Ring_gen_genexpr<N> Ring<N>::gen_genexpr() {
-    return __gen_Ring_gen_genexpr<N>(*this);
+template <std::size_t __tpy_tp_N>
+inline __gen_Ring_gen_genexpr<__tpy_tp_N> Ring<__tpy_tp_N>::gen_genexpr() {
+    return __gen_Ring_gen_genexpr<__tpy_tp_N>(*this);
 }
 
 
 // def gsum(self) -> int32:
 //     return sum(N for _ in range(2))  # tpyc: ok
-template<std::size_t N>
-inline int32_t Ring<N>::gsum() {
-    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_gsum_1<N>(2));
+template<std::size_t __tpy_tp_N>
+inline int32_t Ring<__tpy_tp_N>::gsum() {
+    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_gsum_1<__tpy_tp_N>(2));
 }
 
 // def plain(self, xs: list[int32]) -> int32:
 //     # A genexpr in an `N: int` class that does not read `N`.
 //     return sum(x for x in xs)  # tpyc: ok
-template<std::size_t N>
-inline int32_t Ring<N>::plain(std::vector<int32_t>& xs) {
-    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_plain_2<N>(xs));
+template<std::size_t __tpy_tp_N>
+inline int32_t Ring<__tpy_tp_N>::plain(std::vector<int32_t>& xs) {
+    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_plain_2<__tpy_tp_N>(xs));
 }
 
 // def rvalue(self) -> int32:
 //     # A genexpr over a temporary source.
 //     return sum(x + N for x in [1, 2])  # tpyc: ok
-template<std::size_t N>
-inline int32_t Ring<N>::rvalue() {
-    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_rvalue_3<N>(std::in_place, [&]() { return std::array<int32_t, 2>{1, 2}; }));
+template<std::size_t __tpy_tp_N>
+inline int32_t Ring<__tpy_tp_N>::rvalue() {
+    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_rvalue_3<__tpy_tp_N>(std::in_place, [&]() { return std::array<int32_t, 2>{1, 2}; }));
 }
 
 // def nested(self) -> int32:
 //     return sum(sum(N for _ in range(i)) for i in range(3))  # tpyc: ok
-template<std::size_t N>
-inline int32_t Ring<N>::nested() {
-    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_nested_4<N>(3));
+template<std::size_t __tpy_tp_N>
+inline int32_t Ring<__tpy_tp_N>::nested() {
+    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_resumable::__genexpr_nested_4<__tpy_tp_N>(3));
 }
 
 void __tpy_init();

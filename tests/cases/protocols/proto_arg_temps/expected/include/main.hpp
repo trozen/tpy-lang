@@ -49,9 +49,9 @@ concept Opt = requires(::tpy::storage_t<T>& t) {
 };
 
 // class GSink[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept GSink = requires(::tpy::storage_t<T>& t) {
-    { t.put(std::declval<::tpy::storage_t<_T0>>()) } -> std::convertible_to<void>;
+    { t.put(std::declval<::tpy::storage_t<__tpy_tp_T>>()) } -> std::convertible_to<void>;
 };
 
 struct Bumper;
@@ -99,7 +99,7 @@ namespace tpyapp::main {
 struct B;
 struct Impl;
 struct OptImpl;
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 struct Counter;
 struct TakerImpl;
 struct Elem;
@@ -116,8 +116,8 @@ void via_proto(std::string_view tag, T_sk&& sk, std::vector<int32_t>& pv, std::v
 void via_dyn(std::string_view tag, DSink& sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt);
 // def via_bound[T: Sink](tag: str, sk: T, pv: list[int32],
 //                        opt: Optional[list[int32]]) -> None:
-template<Sink T>
-void via_bound(std::string_view tag, ::tpy::param_val_or_ref_t<T> sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt);
+template<Sink __tpy_tp_T>
+void via_bound(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt);
 // def via_own(tag: str, sk: Own[DSink], pv: list[int32],
 //             opt: Optional[list[int32]]) -> Own[DSink]:
 std::unique_ptr<DSink> via_own(std::string_view tag, std::unique_ptr<DSink> sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt);
@@ -238,22 +238,22 @@ inline std::ostream& operator<<(std::ostream& os, const OptImpl& obj) {
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Bag();
 
     // def put(self, v: Own[T]) -> None:
-    void put(::tpy::own_param_t<T> v);
+    void put(::tpy::own_param_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -519,13 +519,13 @@ inline ElemReader::ElemReader() {
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Bag<T>::Bag() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def put(self, v: Own[T]) -> None:
 //     self.items.append(v)
-template<typename T>
-inline void Bag<T>::put(::tpy::own_param_t<T> v) {
+template<typename __tpy_tp_T>
+inline void Bag<__tpy_tp_T>::put(::tpy::own_param_t<__tpy_tp_T> v) {
     this->items.push_back(std::move(v));
 }
 
@@ -605,8 +605,8 @@ void via_proto(std::string_view tag, T_sk&& sk, std::vector<int32_t>& pv, std::v
 //     print(tag, "union local", sk.take_union(n))  # tpyc: ok
 //     print(tag, "union subscript", sk.take_union(xs[1]))  # tpyc: ok
 //     print(tag, "union ctor", sk.take_ru(R(6)))  # tpyc: ok
-template<Sink T>
-void via_bound(std::string_view tag, ::tpy::param_val_or_ref_t<T> sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt) {
+template<Sink __tpy_tp_T>
+void via_bound(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt) {
     R r0 = R(1);
     R __tmp_1 = r0;
     std::cout << tag << " " << "rec_own local" << " " << sk.take_rec(std::move(__tmp_1)) << " " << r0.x << "\n" << ::tpy::check_signals;

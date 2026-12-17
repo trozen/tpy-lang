@@ -10,24 +10,24 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first[T](*args: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first(::tpy::varargs<T> args);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(::tpy::varargs<__tpy_tp_T> args);
 // def count[T](*args: T) -> int32:
-template<typename T>
-int32_t count(::tpy::varargs<T> args);
+template<typename __tpy_tp_T>
+int32_t count(::tpy::varargs<__tpy_tp_T> args);
 // def main() -> None:
 void main();
 
 // def first[T](*args: T) -> T:
 //     return args[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first(::tpy::varargs<T> args) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(::tpy::varargs<__tpy_tp_T> args) {
     return ::tpy::__getitem__(args, 0);
 }
 // def count[T](*args: T) -> int32:
 //     return len(args)
-template<typename T>
-int32_t count(::tpy::varargs<T> args) {
+template<typename __tpy_tp_T>
+int32_t count(::tpy::varargs<__tpy_tp_T> args) {
     return ::tpy::__len__(args);
 }
 

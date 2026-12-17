@@ -10,7 +10,7 @@ namespace tpyapp::part_marker_rebuilds {
 
 using ::tpyapp::part_shape::Item;
 
-template<typename T> struct Tree;
+template<typename __tpy_tp_T> struct Tree;
 struct Expr;
 
 struct Later;
@@ -22,15 +22,15 @@ concept HasF = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Sink[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Sink = requires(::tpy::storage_t<T>& t) {
-    { t.put(std::declval<std::vector<::tpy::storage_t<_T0>>&>()) } -> std::convertible_to<int32_t>;
+    { t.put(std::declval<std::vector<::tpy::storage_t<__tpy_tp_T>>&>()) } -> std::convertible_to<int32_t>;
 };
 
 // class Getter[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Getter = requires(::tpy::storage_t<T>& t) {
-    { t.get(std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.get(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_T>>()) } -> std::convertible_to<int32_t>;
 };
 
 struct DynGetter;
@@ -53,8 +53,8 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::part_marker_rebuilds::DynGet
 namespace tpyapp::part_marker_rebuilds {
 
 struct Node;
-template<typename T> struct Base;
-template<::tpyapp::part_marker_rebuilds::HasF T> struct Mid;
+template<typename __tpy_tp_T> struct Base;
+template<::tpyapp::part_marker_rebuilds::HasF __tpy_tp_T> struct Mid;
 struct Leaf;
 struct Forest;
 struct Lit;
@@ -63,8 +63,8 @@ struct Exprs;
 struct ListSink;
 struct LaterGetter;
 struct Tok;
-template<typename T> struct Slot;
-template<::tpy::ValueType U> struct TokSlot;
+template<typename __tpy_tp_T> struct Slot;
+template<::tpy::ValueType __tpy_tp_U> struct TokSlot;
 struct Closed;
 
 inline constexpr std::string_view __name__ = "part_marker_rebuilds";
@@ -78,15 +78,15 @@ Closed clone(Closed& c);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<int32_t, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<int32_t, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -122,20 +122,20 @@ inline std::ostream& operator<<(std::ostream& os, const Node& obj) {
 }
 
 // class Base[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Base {
     // self.x = x  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: T) -> None:
     Base() = default;
-    explicit Base(::tpy::param_val_or_ref_t<T> x);
+    explicit Base(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.Base";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Base<T>& obj) {
-    ::tpy::print_object_default(os, Base<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -276,46 +276,46 @@ inline std::ostream& operator<<(std::ostream& os, const Tok& obj) {
 }
 
 // class Slot[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Slot {
     // field: T
-    ::tpy::storage_t<T> field;
+    ::tpy::storage_t<__tpy_tp_T> field;
 
     Slot() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.Slot";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Slot<T>& obj) {
-    ::tpy::print_object_default(os, Slot<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Slot<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Slot<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Mid[T: HasF](Base[M[list[T]]]):  # tpyc: ok
-template<::tpyapp::part_marker_rebuilds::HasF T>
-struct Mid : Base<std::vector<::tpy::storage_t<T>>> {
+template<::tpyapp::part_marker_rebuilds::HasF __tpy_tp_T>
+struct Mid : Base<std::vector<::tpy::storage_t<__tpy_tp_T>>> {
 
-    using Base<std::vector<::tpy::storage_t<T>>>::Base;
+    using Base<std::vector<::tpy::storage_t<__tpy_tp_T>>>::Base;
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.Mid";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Mid<T>& obj) {
-    ::tpy::print_object_default(os, Mid<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Mid<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Mid<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class TokSlot[U: ValueType](Slot[M[tuple[Tok, U]]]):
-template<::tpy::ValueType U>
-struct TokSlot : Slot<std::tuple<Tok, ::tpy::storage_t<U>>> {
+template<::tpy::ValueType __tpy_tp_U>
+struct TokSlot : Slot<std::tuple<Tok, ::tpy::storage_t<__tpy_tp_U>>> {
 
     TokSlot() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.TokSlot";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const TokSlot<U>& obj) {
-    ::tpy::print_object_default(os, TokSlot<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const TokSlot<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, TokSlot<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -355,9 +355,9 @@ struct Expr {
     variant_type value;
 
     Expr() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Expr(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Expr(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Expr&) const = default;
 
@@ -427,8 +427,8 @@ inline Tok::Tok() : n(1) {}
 //     # The field stores its own copy of a reference-type T (CPython
 //     # would share it): the warning names that copy.
 //     self.x = x  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Base<T>::Base(::tpy::param_val_or_ref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
+template<typename __tpy_tp_T>
+inline Base<__tpy_tp_T>::Base(::tpy::param_val_or_ref_t<__tpy_tp_T> x) : x(::tpy::param_consume<__tpy_tp_T>(x)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_marker_rebuilds

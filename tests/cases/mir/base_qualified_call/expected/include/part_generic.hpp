@@ -7,8 +7,8 @@
 
 namespace tpyapp::part_generic {
 
-template<typename T> struct Box;
-template<typename T> struct Labeled;
+template<typename __tpy_tp_T> struct Box;
+template<typename __tpy_tp_T> struct Labeled;
 
 inline constexpr std::string_view __name__ = "part_generic";
 
@@ -16,57 +16,57 @@ inline constexpr std::string_view __name__ = "part_generic";
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // self.v = v  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def tag[U](self, u: U) -> U:
-    template<typename U>
-    ::tpy::val_or_ref_t<U> tag(::tpy::param_val_or_ref_t<U> u);
+    template<typename __tpy_tp_U>
+    ::tpy::val_or_ref_t<__tpy_tp_U> tag(::tpy::param_val_or_ref_t<__tpy_tp_U> u);
     static constexpr std::string_view __tpy_class_name__ = "part_generic.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Labeled[T](Box[T]):  # tpyc: warning(/Method 'Labeled.get' hides 'Box.get'/)  # expected static-dispatch warning
-template<typename T>
-struct Labeled : Box<T> {
+template<typename __tpy_tp_T>
+struct Labeled : Box<__tpy_tp_T> {
     // self.alt = alt  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> alt;
+    ::tpy::storage_t<__tpy_tp_T> alt;
 
     // def __init__(self, v: T, alt: T) -> None:
     Labeled() = default;
-    explicit Labeled(::tpy::param_val_or_ref_t<T> v, ::tpy::param_val_or_ref_t<T> alt);
+    explicit Labeled(::tpy::param_val_or_ref_t<__tpy_tp_T> v, ::tpy::param_val_or_ref_t<__tpy_tp_T> alt);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def super_get(self) -> T:  # tpyc: mir(uncovered /generic body/)
-    ::tpy::val_or_ref_t<T> super_get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> super_get();
 
     // def base_get(self) -> T:  # tpyc: mir(uncovered /generic body/)
-    ::tpy::val_or_ref_t<T> base_get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> base_get();
 
     // def tagged(self) -> str:  # tpyc: mir(uncovered /generic body/)
     std::string tagged();
     static constexpr std::string_view __tpy_class_name__ = "part_generic.Labeled";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Labeled<T>& obj) {
-    ::tpy::print_object_default(os, Labeled<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Labeled<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Labeled<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -74,62 +74,62 @@ inline std::ostream& operator<<(std::ostream& os, const Labeled<T>& obj) {
 // def __init__(self, v: T) -> None:
 //     # storing a type parameter may copy, which TPy shows
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def get(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::get() {
     return this->v;
 }
 
 // def tag[U](self, u: U) -> U:
 //     return u
-template<typename T>
-template<typename U>
-inline ::tpy::val_or_ref_t<U> Box<T>::tag(::tpy::param_val_or_ref_t<U> u) {
-    return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(u));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> Box<__tpy_tp_T>::tag(::tpy::param_val_or_ref_t<__tpy_tp_U> u) {
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::param_handoff<__tpy_tp_U>(u));
 }
 
 // def __init__(self, v: T, alt: T) -> None:
 //     super().__init__(v)
 //     # storing a type parameter may copy, which TPy shows
 //     self.alt = alt  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Labeled<T>::Labeled(::tpy::param_val_or_ref_t<T> v, ::tpy::param_val_or_ref_t<T> alt)
-    : Box<T>(::tpy::param_pass_last<T>(v)),
-      alt(::tpy::param_consume<T>(alt)) {}
+template<typename __tpy_tp_T>
+inline Labeled<__tpy_tp_T>::Labeled(::tpy::param_val_or_ref_t<__tpy_tp_T> v, ::tpy::param_val_or_ref_t<__tpy_tp_T> alt)
+    : Box<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v)),
+      alt(::tpy::param_consume<__tpy_tp_T>(alt)) {}
 
 // # the override answers its own field, so a base call that reached it would print `alt`
 // def get(self) -> T:
 //     return self.alt
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Labeled<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Labeled<__tpy_tp_T>::get() {
     return this->alt;
 }
 
 // # generic base: a class template argument in the qualifier
 // def super_get(self) -> T:  # tpyc: mir(uncovered /generic body/)
 //     return super().get()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Labeled<T>::super_get() {
-    return this->Box<T>::get();
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Labeled<__tpy_tp_T>::super_get() {
+    return this->Box<__tpy_tp_T>::get();
 }
 
 // def base_get(self) -> T:  # tpyc: mir(uncovered /generic body/)
 //     return Box.get(self)
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Labeled<T>::base_get() {
-    return this->Box<T>::get();
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Labeled<__tpy_tp_T>::base_get() {
+    return this->Box<__tpy_tp_T>::get();
 }
 
 // # generic method: the qualifier names the member template through `template`
 // def tagged(self) -> str:  # tpyc: mir(uncovered /generic body/)
 //     return super().tag("t") + Box.tag(self, "u")
-template<typename T>
-inline std::string Labeled<T>::tagged() {
-    return (::tpy::str_concat(this->Box<T>::template tag<std::string>("t"), this->Box<T>::template tag<std::string>("u")));
+template<typename __tpy_tp_T>
+inline std::string Labeled<__tpy_tp_T>::tagged() {
+    return (::tpy::str_concat(this->Box<__tpy_tp_T>::template tag<std::string>("t"), this->Box<__tpy_tp_T>::template tag<std::string>("u")));
 }
 
 void __tpy_init();

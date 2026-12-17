@@ -7,42 +7,42 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Source;
+template<typename __tpy_tp_T> struct Source;
 // @dynamic
 // class Source[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Source_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Source {
-    virtual ::tpy::storage_t<T> get() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> get() = 0;
     virtual ~Source() = default;
 };
 
-template<typename T> struct Counter;
+template<typename __tpy_tp_T> struct Counter;
 // @dynamic
 // class Counter[T](Source[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Counter_Concept__ = requires(::tpy::storage_t<T>& t) {
     { t.bump() } -> std::convertible_to<void>;
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
-template<typename T>
-struct Counter : Source<T> {
+template<typename __tpy_tp_T>
+struct Counter : Source<__tpy_tp_T> {
     virtual void bump() = 0;
     virtual ~Counter() = default;
 };
 
 } // namespace tpyapp::main
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Source<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Source<__tpy_tp_T>> : std::true_type {};
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Counter<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Counter<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
@@ -78,36 +78,36 @@ inline std::ostream& operator<<(std::ostream& os, const IntCounter& obj) {
 
 } // namespace tpyapp::main
 
-template<typename T, tpyapp::main::__Source_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Source<T>, __tpy_Impl> : tpyapp::main::Source<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Source_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Source<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Source<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> get() override { return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { return inner.get(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Source_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Source<T>, __tpy_Impl> : tpyapp::main::Source<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Source_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Source<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Source<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
 };
 
-template<typename T, tpyapp::main::__Counter_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Counter<T>, __tpy_Impl> : tpyapp::main::Counter<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Counter_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Counter<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Counter<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
     void bump() override { inner.bump(); }
-    ::tpy::storage_t<T> get() override { return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { return inner.get(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Counter_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Counter<T>, __tpy_Impl> : tpyapp::main::Counter<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Counter_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Counter<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Counter<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
     void bump() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else inner.bump(); }
-    ::tpy::storage_t<T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
 };
 
 namespace tpyapp::main {

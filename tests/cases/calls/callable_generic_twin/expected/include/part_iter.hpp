@@ -17,18 +17,18 @@ struct Only;
 
 inline constexpr std::string_view __name__ = "part_iter";
 
-template <typename T, typename U, ::tpystd::typing::Iterable<T> T_xs, typename F_fn>
+template <typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename F_fn>
 struct __gen_my_map;
-template <typename T, typename U, ::tpystd::typing::Iterable<T> T_xs, typename F_fn>
+template <typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename F_fn>
 struct __gen_my_map_local;
 struct __gen_Only___iter__;
 
 // def my_map[T, U](fn: Fn[[T], U], xs: Iterable[T]) -> Iterator[U]:
-template <typename T, typename U, ::tpystd::typing::Iterable<T> T_xs, typename F_fn>
-__gen_my_map<T, U, T_xs, F_fn> my_map(F_fn&& fn, T_xs&& xs);
+template <typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename F_fn>
+__gen_my_map<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn> my_map(F_fn&& fn, T_xs&& xs);
 // def my_map_local[T, U](fn: Fn[[T], U], xs: Iterable[T]) -> Iterator[U]:
-template <typename T, typename U, ::tpystd::typing::Iterable<T> T_xs, typename F_fn>
-__gen_my_map_local<T, U, T_xs, F_fn> my_map_local(F_fn&& fn, T_xs&& xs);
+template <typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename F_fn>
+__gen_my_map_local<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn> my_map_local(F_fn&& fn, T_xs&& xs);
 // def main() -> None:
 void main();
 // def take(p: Own[P]) -> int32:
@@ -54,8 +54,8 @@ inline std::ostream& operator<<(std::ostream& os, const Only& obj) {
 }
 
 // def my_map[T, U](fn: Fn[[T], U], xs: Iterable[T]) -> Iterator[U]:
-template <typename T, typename U, ::tpystd::typing::Iterable<T> T_xs, typename F_fn>
-struct __gen_my_map : public ::tpy::next_iter_mixin<__gen_my_map<T, U, T_xs, F_fn>, ::tpy::yield_slot_t<U>> {
+template <typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename F_fn>
+struct __gen_my_map : public ::tpy::next_iter_mixin<__gen_my_map<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn>, ::tpy::yield_slot_t<__tpy_tp_U>> {
     ::tpy::frame_state __state;
     F_fn fn;
     T_xs xs;
@@ -63,7 +63,7 @@ struct __gen_my_map : public ::tpy::next_iter_mixin<__gen_my_map<T, U, T_xs, F_f
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -77,18 +77,18 @@ struct __gen_my_map : public ::tpy::next_iter_mixin<__gen_my_map<T, U, T_xs, F_f
           fn(std::forward<F_fn>(fn_)),
           xs(std::forward<T_xs>(xs_)) {}
 
-    std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_U>, ::tpy::StopIteration> __next__();
     __gen_my_map& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_my_map<T, U, T_xs, F_fn>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_my_map<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn>&) {
         return os << "<generator my_map>";
     }
 };
 // def my_map[T, U](fn: Fn[[T], U], xs: Iterable[T]) -> Iterator[U]:
 //     for x in xs:
 //         yield fn(x)  # tpyc: ok                                    # -> S_RESUME_0
-template <typename T, typename U, ::tpystd::typing::Iterable<T> T_xs, typename F_fn>
-std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __gen_my_map<T, U, T_xs, F_fn>::__next__() {
+template <typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename F_fn>
+std::expected<::tpy::yield_slot_t<__tpy_tp_U>, ::tpy::StopIteration> __gen_my_map<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -105,7 +105,7 @@ std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __gen_my_map<T, U, T
         }
         x.emplace(::tpy::unwrap_ref_move(*(*__for_r_0)));
         __state = S_RESUME_0;
-        return fn(::tpy::param_pass<T>((*x)));
+        return fn(::tpy::param_pass<__tpy_tp_T>((*x)));
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -114,14 +114,14 @@ std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __gen_my_map<T, U, T
 
 
 // def my_map[T, U](fn: Fn[[T], U], xs: Iterable[T]) -> Iterator[U]:
-template <typename T, typename U, ::tpystd::typing::Iterable<T> T_xs, typename F_fn>
-__gen_my_map<T, U, T_xs, F_fn> my_map(F_fn&& fn, T_xs&& xs) {
-    return __gen_my_map<T, U, T_xs, F_fn>(std::forward<F_fn>(fn), std::forward<T_xs>(xs));
+template <typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename F_fn>
+__gen_my_map<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn> my_map(F_fn&& fn, T_xs&& xs) {
+    return __gen_my_map<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn>(std::forward<F_fn>(fn), std::forward<T_xs>(xs));
 }
 
 // def my_map_local[T, U](fn: Fn[[T], U], xs: Iterable[T]) -> Iterator[U]:
-template <typename T, typename U, ::tpystd::typing::Iterable<T> T_xs, typename F_fn>
-struct __gen_my_map_local : public ::tpy::next_iter_mixin<__gen_my_map_local<T, U, T_xs, F_fn>, ::tpy::yield_slot_t<U>> {
+template <typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename F_fn>
+struct __gen_my_map_local : public ::tpy::next_iter_mixin<__gen_my_map_local<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn>, ::tpy::yield_slot_t<__tpy_tp_U>> {
     ::tpy::frame_state __state;
     F_fn fn;
     T_xs xs;
@@ -129,8 +129,8 @@ struct __gen_my_map_local : public ::tpy::next_iter_mixin<__gen_my_map_local<T, 
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
-    ::tpy::frame_slot<::tpy::val_or_ref_t<U>> y;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
+    ::tpy::frame_slot<::tpy::val_or_ref_t<__tpy_tp_U>> y;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -144,10 +144,10 @@ struct __gen_my_map_local : public ::tpy::next_iter_mixin<__gen_my_map_local<T, 
           fn(std::forward<F_fn>(fn_)),
           xs(std::forward<T_xs>(xs_)) {}
 
-    std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_U>, ::tpy::StopIteration> __next__();
     __gen_my_map_local& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_my_map_local<T, U, T_xs, F_fn>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_my_map_local<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn>&) {
         return os << "<generator my_map_local>";
     }
 };
@@ -155,8 +155,8 @@ struct __gen_my_map_local : public ::tpy::next_iter_mixin<__gen_my_map_local<T, 
 //     for x in xs:
 //         y = fn(x)
 //         yield y  # tpyc: ok                                              # -> S_RESUME_0
-template <typename T, typename U, ::tpystd::typing::Iterable<T> T_xs, typename F_fn>
-std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __gen_my_map_local<T, U, T_xs, F_fn>::__next__() {
+template <typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename F_fn>
+std::expected<::tpy::yield_slot_t<__tpy_tp_U>, ::tpy::StopIteration> __gen_my_map_local<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -172,9 +172,9 @@ std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __gen_my_map_local<T
             return ::tpy::make_unexpected(::tpy::StopIteration{});
         }
         x.emplace(::tpy::unwrap_ref_move(*(*__for_r_0)));
-        y.emplace(fn(::tpy::param_pass<T>((*x))));
+        y.emplace(fn(::tpy::param_pass<__tpy_tp_T>((*x))));
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<U>((*y));
+        return ::tpy::yield_from_local<__tpy_tp_U>((*y));
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -183,9 +183,9 @@ std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __gen_my_map_local<T
 
 
 // def my_map_local[T, U](fn: Fn[[T], U], xs: Iterable[T]) -> Iterator[U]:
-template <typename T, typename U, ::tpystd::typing::Iterable<T> T_xs, typename F_fn>
-__gen_my_map_local<T, U, T_xs, F_fn> my_map_local(F_fn&& fn, T_xs&& xs) {
-    return __gen_my_map_local<T, U, T_xs, F_fn>(std::forward<F_fn>(fn), std::forward<T_xs>(xs));
+template <typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, typename F_fn>
+__gen_my_map_local<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn> my_map_local(F_fn&& fn, T_xs&& xs) {
+    return __gen_my_map_local<__tpy_tp_T, __tpy_tp_U, T_xs, F_fn>(std::forward<F_fn>(fn), std::forward<T_xs>(xs));
 }
 
 // def __iter__(self: Own[Self]) -> Iterator[Own[P]]:

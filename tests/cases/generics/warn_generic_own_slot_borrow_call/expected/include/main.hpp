@@ -8,21 +8,21 @@
 namespace tpyapp::main {
 
 struct Cell;
-template<typename T> struct GHolder;
+template<typename __tpy_tp_T> struct GHolder;
 struct Twin;
-template<typename T> struct GRelay;
-template<typename T> struct GBox;
+template<typename __tpy_tp_T> struct GRelay;
+template<typename __tpy_tp_T> struct GBox;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def collect_generic[T](h: GHolder[T], xs: list[T]) -> None:
-template<typename T>
-void collect_generic(GHolder<T>& h, std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+void collect_generic(GHolder<__tpy_tp_T>& h, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def collect_twin(h: Twin, xs: list[Cell]) -> None:
 void collect_twin(Twin& h, std::vector<Cell>& xs);
 // def dup_return[T](h: GHolder[T]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> dup_return(GHolder<T>& h);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> dup_return(GHolder<__tpy_tp_T>& h);
 // def dup_return_twin(h: Twin) -> Own[Cell]:
 Cell dup_return_twin(Twin& h);
 // def sec_own_param() -> None:
@@ -55,23 +55,23 @@ inline std::ostream& operator<<(std::ostream& os, const Cell& obj) {
 }
 
 // class GHolder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GHolder {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, v: Own[T]) -> None:
     GHolder() = default;
-    explicit GHolder(::tpy::own_param_t<T> v);
+    explicit GHolder(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def borrow(self) -> T:
-    ::tpy::val_or_ref_t<T> borrow();
+    ::tpy::val_or_ref_t<__tpy_tp_T> borrow();
     static constexpr std::string_view __tpy_class_name__ = "__main__.GHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GHolder<T>& obj) {
-    ::tpy::print_object_default(os, GHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -95,52 +95,52 @@ inline std::ostream& operator<<(std::ostream& os, const Twin& obj) {
 }
 
 // class GRelay[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GRelay {
     // kept: list[T]
-    std::vector<::tpy::storage_t<T>> kept;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> kept;
 
     // def __init__(self) -> None:
     GRelay();
 
     // def take(self, h: GHolder[T]) -> None:
-    void take(GHolder<T>& h);
+    void take(GHolder<__tpy_tp_T>& h);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GRelay";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GRelay<T>& obj) {
-    ::tpy::print_object_default(os, GRelay<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GRelay<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GRelay<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class GBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GBox {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, v: Own[T]) -> None:
     GBox() = default;
-    explicit GBox(::tpy::own_param_t<T> v);
+    explicit GBox(::tpy::own_param_t<__tpy_tp_T> v);
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_cref_t<T> get() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> get() const;
 
     // @readonly
     // def dup(self) -> Own[GBox[T]]:
-    GBox<T> dup() const;
+    GBox<__tpy_tp_T> dup() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GBox<T>& obj) {
-    ::tpy::print_object_default(os, GBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -161,46 +161,46 @@ inline Cell& Twin::borrow() {
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.val = v
-template<typename T>
-inline GHolder<T>::GHolder(::tpy::own_param_t<T> v) : val(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline GHolder<__tpy_tp_T>::GHolder(::tpy::own_param_t<__tpy_tp_T> v) : val(std::move(v)) {}
 
 // def borrow(self) -> T:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_ref_t<T> GHolder<T>::borrow() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> GHolder<__tpy_tp_T>::borrow() {
     return this->val;
 }
 
 // def __init__(self) -> None:
 //     self.kept = []
-template<typename T>
-inline GRelay<T>::GRelay() : kept(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline GRelay<__tpy_tp_T>::GRelay() : kept(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def take(self, h: GHolder[T]) -> None:
 //     self.kept.append(h.borrow())  # tpyc: warning(/copy T into owned storage/)
-template<typename T>
-inline void GRelay<T>::take(GHolder<T>& h) {
+template<typename __tpy_tp_T>
+inline void GRelay<__tpy_tp_T>::take(GHolder<__tpy_tp_T>& h) {
     this->kept.push_back(auto(h.borrow()));
 }
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.val = v
-template<typename T>
-inline GBox<T>::GBox(::tpy::own_param_t<T> v) : val(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline GBox<__tpy_tp_T>::GBox(::tpy::own_param_t<__tpy_tp_T> v) : val(std::move(v)) {}
 
 // @auto_readonly
 // def get(self) -> auto_readonly[T]:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_ref_t<T> GBox<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> GBox<__tpy_tp_T>::get() {
     return this->val;
 }
 
 // @auto_readonly
 // def get(self) -> auto_readonly[T]:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_cref_t<T> GBox<T>::get() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> GBox<__tpy_tp_T>::get() const {
     return this->val;
 }
 
@@ -214,16 +214,16 @@ inline ::tpy::val_or_cref_t<T> GBox<T>::get() const {
 // @readonly
 // def dup(self) -> Own[GBox[T]]:
 //     return GBox(self.get())  # tpyc: warning(/may copy readonly\[T\] into owned storage/)
-template<typename T>
-inline GBox<T> GBox<T>::dup() const {
-    return GBox<T>(auto(this->get()));
+template<typename __tpy_tp_T>
+inline GBox<__tpy_tp_T> GBox<__tpy_tp_T>::dup() const {
+    return GBox<__tpy_tp_T>(auto(this->get()));
 }
 
 // # generic free function: the payload is still an open T at this slot.
 // def collect_generic[T](h: GHolder[T], xs: list[T]) -> None:
 //     xs.append(h.borrow())  # tpyc: warning(/copy T into owned storage/)
-template<typename T>
-void collect_generic(GHolder<T>& h, std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+void collect_generic(GHolder<__tpy_tp_T>& h, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     xs.push_back(auto(h.borrow()));
 }
 // # Own[T] return: the same borrow at the return slot, the other owning-slot
@@ -231,8 +231,8 @@ void collect_generic(GHolder<T>& h, std::vector<::tpy::storage_t<T>>& xs) {
 // # body's at both.
 // def dup_return[T](h: GHolder[T]) -> Own[T]:
 //     return h.borrow()  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-::tpy::own_return_t<T> dup_return(GHolder<T>& h) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> dup_return(GHolder<__tpy_tp_T>& h) {
     return h.borrow();
 }
 

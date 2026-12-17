@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Wrapper;
+template<typename __tpy_tp_T> struct Wrapper;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,36 +15,36 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Wrapper[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wrapper {
     // _storage: Ptr[UninitHeapStorage[T]]
-    ::tpy::UninitHeapStorage<::tpy::storage_t<T>>* _storage;
+    ::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>>* _storage;
 
     // def __init__(self, storage: Ptr[UninitHeapStorage[T]]) -> None:
     Wrapper() = default;
-    explicit Wrapper(::tpy::UninitHeapStorage<::tpy::storage_t<T>>* storage);
+    explicit Wrapper(::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>>* storage);
 
     // def load_at(self, index: uint32) -> T:
-    ::tpy::val_or_ref_t<T> load_at(uint32_t index);
+    ::tpy::val_or_ref_t<__tpy_tp_T> load_at(uint32_t index);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrapper<T>& obj) {
-    ::tpy::print_object_default(os, Wrapper<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrapper<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrapper<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, storage: Ptr[UninitHeapStorage[T]]) -> None:
 //     self._storage = storage
-template<typename T>
-inline Wrapper<T>::Wrapper(::tpy::UninitHeapStorage<::tpy::storage_t<T>>* storage) : _storage(storage) {}
+template<typename __tpy_tp_T>
+inline Wrapper<__tpy_tp_T>::Wrapper(::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>>* storage) : _storage(storage) {}
 
 // def load_at(self, index: uint32) -> T:
 //     return self._storage.load(index)
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Wrapper<T>::load_at(uint32_t index) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Wrapper<__tpy_tp_T>::load_at(uint32_t index) {
     return ::tpy::none_attr(this->_storage, "load").load(index);
 }
 

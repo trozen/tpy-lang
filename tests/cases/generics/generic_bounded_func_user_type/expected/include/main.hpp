@@ -12,8 +12,8 @@ struct MyContainer;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def get_length[T: Sized](item: T) -> int32:
-template<::tpystd::typing::Sized T>
-int32_t get_length(::tpy::param_val_or_ref_t<T> item);
+template<::tpystd::typing::Sized __tpy_tp_T>
+int32_t get_length(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 // def main() -> None:
 void main();
 
@@ -58,8 +58,8 @@ inline size_t MyContainer::size() const {
 //     # Note: Can't call len(item) here yet - returning fixed value
 //     # This tests that the bound is validated during inference
 //     return 42
-template<::tpystd::typing::Sized T>
-int32_t get_length(::tpy::param_val_or_ref_t<T> item) {
+template<::tpystd::typing::Sized __tpy_tp_T>
+int32_t get_length(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
     return 42;
 }
 

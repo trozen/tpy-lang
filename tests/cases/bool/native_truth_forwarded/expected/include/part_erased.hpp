@@ -31,20 +31,20 @@ namespace tpyapp::part_erased {
 inline constexpr std::string_view __name__ = "part_erased";
 
 // def truth_of[T](x: T) -> bool:
-template<typename T>
-bool truth_of(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool truth_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def keep[T](xs: list[T]) -> int32:
-template<typename T>
-int32_t keep(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+int32_t keep(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def box[T](x: T) -> Any:
-template<typename T>
-::tpy::Any box(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::Any box(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def any_of[T](xs: list[T]) -> bool:
-template<typename T>
-bool any_of(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+bool any_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def all_of[T](xs: list[T]) -> bool:
-template<typename T>
-bool all_of(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+bool all_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def dyn_truth(x: DynBool) -> bool:
 bool dyn_truth(DynBool& x);
 // def main() -> None:
@@ -71,8 +71,8 @@ namespace tpyapp::part_erased {
 
 // def truth_of[T](x: T) -> bool:
 //     return bool(x)
-template<typename T>
-bool truth_of(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+bool truth_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::truthy(x);
 }
 // def keep[T](xs: list[T]) -> int32:
@@ -80,8 +80,8 @@ bool truth_of(::tpy::param_val_or_ref_t<T> x) {
 //     for _ in filter(None, xs):
 //         k += 1
 //     return k
-template<typename T>
-int32_t keep(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+int32_t keep(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     int32_t k = 0;
     {
         auto __src_0 = (static_cast<void>(std::monostate{}), ::tpy::builtin_filter_truthy(xs));
@@ -89,7 +89,7 @@ int32_t keep(std::vector<::tpy::storage_t<T>>& xs) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> _ = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -97,20 +97,20 @@ int32_t keep(std::vector<::tpy::storage_t<T>>& xs) {
 }
 // def box[T](x: T) -> Any:
 //     return x
-template<typename T>
-::tpy::Any box(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::Any box(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::make_any(x);
 }
 // def any_of[T](xs: list[T]) -> bool:
 //     return any(xs)
-template<typename T>
-bool any_of(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+bool any_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::builtin_any(xs);
 }
 // def all_of[T](xs: list[T]) -> bool:
 //     return all(xs)
-template<typename T>
-bool all_of(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+bool all_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::builtin_all(xs);
 }
 

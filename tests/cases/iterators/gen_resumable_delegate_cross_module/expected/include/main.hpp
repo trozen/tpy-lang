@@ -21,7 +21,7 @@ using ::tpyapp::gensrc::Bag;
 using ::tpyapp::gensrc::Box;
 using ::tpyapp::gensrc::Src;
 
-template<typename T> struct LocalBox;
+template<typename __tpy_tp_T> struct LocalBox;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -36,7 +36,7 @@ struct __gen_mutate_receiver;
 struct __gen_lazy_interleave;
 struct __gen_abandoned;
 struct __coro_async_position;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_LocalBox_two;
 
 // def free_import() -> Iterator[int32]:
@@ -65,22 +65,22 @@ __coro_async_position async_position();
 void main();
 
 // class LocalBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct LocalBox {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, items: Own[list[T]]) -> None:
     LocalBox() = default;
-    explicit LocalBox(std::vector<::tpy::storage_t<T>>&& items);
+    explicit LocalBox(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
 
-    __gen_LocalBox_two<T> two();
+    __gen_LocalBox_two<__tpy_tp_T> two();
     static constexpr std::string_view __tpy_class_name__ = "__main__.LocalBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const LocalBox<T>& obj) {
-    ::tpy::print_object_default(os, LocalBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const LocalBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, LocalBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -358,10 +358,10 @@ struct __gen_abandoned : public ::tpy::next_iter_mixin<__gen_abandoned, int32_t>
 };
 
 // def two(self) -> Iterator[T]:
-template <typename T>
-struct __gen_LocalBox_two : public ::tpy::next_iter_mixin<__gen_LocalBox_two<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_LocalBox_two : public ::tpy::next_iter_mixin<__gen_LocalBox_two<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    LocalBox<T>& __self;
+    LocalBox<__tpy_tp_T>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -370,14 +370,14 @@ struct __gen_LocalBox_two : public ::tpy::next_iter_mixin<__gen_LocalBox_two<T>,
         S_DONE = 3,
     };
 
-    __gen_LocalBox_two(LocalBox<T>& __self)
+    __gen_LocalBox_two(LocalBox<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_LocalBox_two& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_LocalBox_two<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_LocalBox_two<__tpy_tp_T>&) {
         return os << "<generator LocalBox.two>";
     }
 };
@@ -385,8 +385,8 @@ struct __gen_LocalBox_two : public ::tpy::next_iter_mixin<__gen_LocalBox_two<T>,
 // def two(self) -> Iterator[T]:
 //     yield self.items[0]        # -> S_RESUME_0
 //     yield self.items[1]        # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_LocalBox_two<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_LocalBox_two<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -407,9 +407,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_LocalBox_two<T
 }
 
 
-template <typename T>
-inline __gen_LocalBox_two<T> LocalBox<T>::two() {
-    return __gen_LocalBox_two<T>(*this);
+template <typename __tpy_tp_T>
+inline __gen_LocalBox_two<__tpy_tp_T> LocalBox<__tpy_tp_T>::two() {
+    return __gen_LocalBox_two<__tpy_tp_T>(*this);
 }
 
 // def generic_owner_local(b: LocalBox[int32]) -> Iterator[int32]:
@@ -444,8 +444,8 @@ struct __gen_generic_owner_local : public ::tpy::next_iter_mixin<__gen_generic_o
 
 // def __init__(self, items: Own[list[T]]) -> None:
 //     self.items = items
-template<typename T>
-inline LocalBox<T>::LocalBox(std::vector<::tpy::storage_t<T>>&& items) : items(std::move(items)) {}
+template<typename __tpy_tp_T>
+inline LocalBox<__tpy_tp_T>::LocalBox(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) : items(std::move(items)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

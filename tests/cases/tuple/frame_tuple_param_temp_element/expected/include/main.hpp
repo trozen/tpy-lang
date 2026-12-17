@@ -16,7 +16,7 @@ struct G;
 struct H;
 struct E;
 struct K;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 struct Named;
 struct U;
 
@@ -106,8 +106,8 @@ void ro_outer(A& a, B& b);
 // def ptr_elem(ps: list[Ptr[A]]) -> None:
 void ptr_elem(std::vector<A*>& ps);
 // def peek[T](p: tuple[T, int]) -> int:
-template<typename T>
-::tpy::BigInt peek(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt>& p);
+template<typename __tpy_tp_T>
+::tpy::BigInt peek(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::BigInt>& p);
 // def generic_slot(a: A) -> int:
 ::tpy::BigInt generic_slot(A& a);
 // def element_write_grant() -> None:
@@ -127,8 +127,8 @@ void owned_element_views();
 // def nm_opt(t: tuple[Named, int | None]) -> StrView:
 std::string_view nm_opt(const std::tuple<Named*, std::optional<::tpy::BigInt>>& t);
 // def fst[T](t: tuple[T, str]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> fst(const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& t);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fst(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, std::string>& t);
 // def unbacked_return(n: Named) -> StrView:
 std::string_view unbacked_return(Named& n);
 // def unbacked_local(n: Named, s: str) -> None:
@@ -230,23 +230,23 @@ inline std::ostream& operator<<(std::ostream& os, const K& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // self.value = value
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: Own[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<T> value);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_T> value);
 
     // def pair(self) -> tuple[T, int]:
-    std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt> pair();
+    std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::BigInt> pair();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -686,26 +686,26 @@ inline ::tpy::BigInt U::bump(A& a, std::string_view s) {
 
 // def __init__(self, value: Own[T]) -> None:
 //     self.value = value
-template<typename T>
-inline Holder<T>::Holder(::tpy::own_param_t<T> value) : value(std::move(value)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::own_param_t<__tpy_tp_T> value) : value(std::move(value)) {}
 
 // def pair(self) -> tuple[T, int]:
 //     return (self.value, 1)
-template<typename T>
-inline std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt> Holder<T>::pair() {
-    return std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(this->value), ::tpy::BigInt(1)};
+template<typename __tpy_tp_T>
+inline std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::BigInt> Holder<__tpy_tp_T>::pair() {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::BigInt>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(this->value), ::tpy::BigInt(1)};
 }
 
 // def peek[T](p: tuple[T, int]) -> int:
 //     return p[1]
-template<typename T>
-::tpy::BigInt peek(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt>& p) {
+template<typename __tpy_tp_T>
+::tpy::BigInt peek(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::BigInt>& p) {
     return std::get<1>(p);
 }
 // def fst[T](t: tuple[T, str]) -> T:
 //     return t[0]
-template<typename T>
-::tpy::val_or_ref_t<T> fst(const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& t) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fst(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, std::string>& t) {
     return ::tpy::tuple_elem_ref(std::get<0>(t));
 }
 

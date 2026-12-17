@@ -19,7 +19,7 @@ from ..macro_loader import MacroRegistry
 from .call_sites import ResolverSite
 from ..parse.nodes import (DefaultReferent, SourceLocation, TpyIfExpr, TryTier,
                           binds_before, bound_callee, is_bound_callee,
-                          name_path)
+                          name_path, visible_type_params)
 from ..parse.imports import EvalKind
 from .. import qnames
 from . import own_copy
@@ -1687,7 +1687,6 @@ class RecordContext:
     """State for the record currently being analyzed (type params, bounds)."""
     record: TpyRecord | None = None
     type_params: list[str] | None = None
-    type_param_kinds: list[TypeParamKind] | None = None
     type_param_bounds: dict[str, TpyType] | None = None
 
 
@@ -2052,14 +2051,21 @@ class CompCandidate:
     finish: Any = None
 
 
-class NameRead(NamedTuple):
-    """What a read of a name resolves to (`SemanticContext.name_read`): the
-    comprehension clause binding it (`comp`), whether it is an INT type
-    parameter, else the namespace binding (None when nothing binds it,
-    `Blocked` for a local of the function no binding reaches yet)."""
-    comp: CompTarget | None
-    int_type_param: bool
-    binding: 'NameBinding | Blocked | None'
+def type_param_kind(found: object) -> 'TypeParamKind | None':
+    """The kind of the type parameter lookup result `found` binds, None
+    when it binds no type parameter."""
+    if (isinstance(found, NameBinding)
+            and found.kind is BindingKind.TYPE_PARAM):
+        assert isinstance(found.type, TypeParamRef)
+        return found.type.kind
+    return None
+
+
+def type_param_here(name: str, owner: str | None, why: str) -> str:
+    """The refusal text of type parameter `name` (of `owner`, when given)
+    read where it cannot be, `why` saying what the position needs."""
+    of = f" of '{owner}'" if owner else ""
+    return f"'{name}' is a type parameter{of} here{why}"
 
 
 @dataclass
@@ -4467,19 +4473,20 @@ class SemanticContext:
                 and ptype.kind is TypeParamKind.TYPE)
 
     def type_param_bound(self, type_param_name: str) -> 'TpyType | None':
-        """The declared bound for a type parameter in the current context.
-
-        A type parameter the enclosing function declares shadows the
-        enclosing record's, bounded or not.
+        """The declared bound for a type parameter in the current context:
+        the innermost type-parameter level binding it -- a local of the
+        same name hides no bound -- else, outside every namespace (a class
+        being registered), the class's.
         """
-        func = self.func.current_function
-        if (func is not None and isinstance(func, TpyFunction)
-                and (type_param_name in func.type_param_bounds
-                     or type_param_name in func.type_params)):
-            return func.type_param_bounds.get(type_param_name)
-        if (self.record_ctx.type_param_bounds
-                and type_param_name in self.record_ctx.type_param_bounds):
-            return self.record_ctx.type_param_bounds[type_param_name]
+        ns = self.func.current_ns
+        if ns is None:
+            return (self.record_ctx.type_param_bounds or {}).get(
+                type_param_name)
+        for level in ns.type_param_levels():
+            found = level.lookup_local(type_param_name)
+            if found is not None:
+                assert isinstance(found.type, TypeParamRef)
+                return found.type.bound
         return None
 
     def copy_is_unobservable(self, typ: 'TpyType') -> bool:
@@ -5524,7 +5531,6 @@ class SemanticContext:
         saved = self.record_ctx
         self.record_ctx = RecordContext(
             record, record.type_params or None,
-            record.type_param_kinds or None,
             record.type_param_bounds or None)
         try:
             yield
@@ -6129,19 +6135,41 @@ class SemanticContext:
             (lam.marks if lam is not None
              else self.func.nested_mutation_marks).append(mark)
 
-    def name_read(self, name: str) -> 'NameRead':
-        """What a read of `name` here resolves to, in the order
-        `_analyze_name` takes: the comprehension clause binding it, an INT
-        type parameter of the class being analyzed (a compile-time value
-        shadowing every binding), else the innermost namespace binding."""
-        comp = self.comp_binding(name) if self.in_comprehension else None
-        kinds = self.record_ctx.type_param_kinds
-        params = self.record_ctx.type_params
-        if (params and kinds and name in params
-                and kinds[params.index(name)] == TypeParamKind.INT):
-            return NameRead(comp, True, None)
+    def read_binding(self, name: str) -> 'NameBinding | None':
+        """The namespace binding a read of `name` here resolves to, in the
+        order `_analyze_name` takes; None when a comprehension clause binds
+        it, or nothing does."""
+        return (None if self.comp_binding(name) is not None
+                else self.bound_name(name))
+
+    def type_param_levels(self, parent: Namespace, *decls: object
+                          ) -> Namespace:
+        """`parent` under one level per declaration of `decls` (a class,
+        a function; None skipped) binding its type parameters: the levels a
+        body's root namespace hangs under, between the body and the scope
+        enclosing its declaration."""
+        ns = parent
+        for decl in decls:
+            scope = visible_type_params(decl)
+            if not scope:
+                continue
+            bounds = decl.type_param_bounds or {}
+            ns = Namespace(parent=ns, type_params_of=decl)
+            for name, kind in scope.items():
+                ns.bind(NameBinding(
+                    kind=BindingKind.TYPE_PARAM, name=name,
+                    type=TypeParamRef(name, bound=bounds.get(name),
+                                      kind=kind)))
+        return ns
+
+    def refuse_type_param(self, name: str, why: str, node: 'TpyStmt') -> None:
+        """Refuse `node` naming `name` where a lookup of it here reaches a
+        type parameter, `why` saying what the position needs."""
         ns = self.func.current_ns
-        return NameRead(comp, False, ns.lookup(name) if ns else None)
+        found, owner = ns.lookup_owned(name) if ns else (None, None)
+        if type_param_kind(found) is not None and owner is not None:
+            raise self.error(type_param_here(
+                name, owner.type_params_of.name, why), node)
 
     def record_read_binding(self, expr: 'TpyName') -> None:
         """Record the binding `expr`, a name read resolved (and, for a
@@ -6153,6 +6181,8 @@ class SemanticContext:
         """The comprehension clause a read of `name` here resolves to, or
         None when it resolves to anything else (a lambda parameter, a
         binding of the function body)."""
+        if not self.in_comprehension:
+            return None
         scope = self.func.current_scope
         while scope is not None and name not in scope.bindings:
             scope = scope.parent
@@ -6178,14 +6208,17 @@ class SemanticContext:
         when nothing binds it.
 
         A comprehension's, a lambda's or a type parameter's binding answers
-        first (`name_read`). A name local to the function that no binding
-        reaches (`Blocked`) is a loop-bound local read after its loop,
-        which the read promotes, or CPython's UnboundLocalError, diagnosed
-        here; so is a binding the walk reached that is not assigned on
-        every path to the read. `verb` says what the statement does to the
-        name ("modified" for an augmented assignment, "deleted" for
-        `del`)."""
-        return self._resolve(name, node, verb)[0]
+        first; a TYPE type parameter has no value. A name
+        local to the function that no binding reaches (`Blocked`) is a
+        loop-bound local read after its loop, which the read promotes, or
+        CPython's UnboundLocalError, diagnosed here; so is a binding the
+        walk reached that is not assigned on every path to the read.
+        `verb` says what the statement does to the name ("modified" for an
+        augmented assignment, "deleted" for `del`)."""
+        binding = self._resolve(name, node, verb)[0]
+        if type_param_kind(binding) is TypeParamKind.TYPE:
+            raise self.error(type_param_here(name, None, ", not a value"), node)
+        return binding
 
     def callee_binding(self, expr: 'TpyCall', query: bool = False
                        ) -> 'NameBinding | None':
@@ -6210,15 +6243,6 @@ class SemanticContext:
         found, _ = self._lookup_binding(name)
         return found if isinstance(found, NameBinding) else None
 
-    def binds_below_module(self, name: str) -> bool:
-        """Whether what a read of `name` here reaches is bound nearer than
-        the module: a local or parameter of this function or of one it is
-        nested in, a comprehension or generator target -- a local no
-        binding reaches included."""
-        found, owner = self._lookup_binding(name)
-        return isinstance(found, Blocked) or (
-            found is not None and self._level_of(owner) != "module")
-
     def _lookup_binding(self, name: str
                         ) -> 'tuple[NameBinding | Blocked | None, Namespace | None]':
         """The lookup `_resolve` reads `name` by: the innermost namespace
@@ -6236,9 +6260,12 @@ class SemanticContext:
         """`resolve_name`, with the namespace level holding the binding."""
         fs = self.func
         found, owner = self._lookup_binding(name)
-        read = self.name_read(name)
-        if read.comp is not None or read.int_type_param:
+        if self.comp_binding(name) is not None:
             return (found if isinstance(found, NameBinding) else None), owner
+        kind = type_param_kind(found)
+        if kind is not None:
+            assert isinstance(found, NameBinding) and owner is not None
+            return found, owner
         # The emitted lambda cannot name itself, whatever an enclosing scope
         # binds under the name.
         if (fs.in_nested_def and name == fs.nested_def_name
@@ -6560,11 +6587,14 @@ class SemanticContext:
     def _level_of(self, owner: 'Namespace | None') -> str:
         """Whose binding a namespace level holds: "own" (this function's
         body, its comprehension and lambda levels included), "enclosing"
-        (the function a nested def is written in) or "module" (the module,
-        its macros, the builtins -- or nothing)."""
+        (the function a nested def is written in), "type_param" (a
+        generic's type parameters) or "module" (the module, its macros, the
+        builtins -- or nothing)."""
         if (owner is None or owner is self.global_ns
                 or owner is self.builtins_ns or owner is self.macro_ns):
             return "module"
+        if owner.type_params_of is not None:
+            return "type_param"
         ns = self.func.current_ns
         root = self.func.own_ns
         while ns is not None:
@@ -6642,6 +6672,9 @@ class SemanticContext:
             return None
         if owner is self.builtins_ns:
             return f"the builtin '{name}'"
+        if owner.type_params_of is not None:
+            return (f"the type parameter '{name}' of "
+                    f"'{owner.type_params_of.name}'")
         outer = self.enclosing_function()
         if self._level_of(owner) == "module" or outer is None:
             return f"the module's '{name}'"
@@ -6888,7 +6921,8 @@ class SemanticContext:
         return ""
 
     def resolve_type_head(self, path: 'list[str]',
-                          node: 'TpyExpr | TpyStmt | TpyExceptHandler | None'
+                          node: 'TpyExpr | TpyStmt | TpyExceptHandler | None',
+                          *, type_param: bool = False
                           ) -> 'NameBinding | None':
         """The active read of `path`'s head name in a type position (a class
         pattern, an isinstance / try_parse / cast operand, an except
@@ -6897,12 +6931,23 @@ class SemanticContext:
         variable -- names no type, nor does a module-level variable,
         function or module, defined here or imported; a class binding
         (`cls`) does. A module heading a dotted path (`m.C`) is the path's
-        start, not the type."""
+        start, not the type. A type parameter is a static type only, which
+        a `cast` (`type_param`) takes and a runtime class test does not."""
         name = path[0]
         binding, owner = self._resolve(name, node, "read")
         if binding is None or binding.kind in (BindingKind.RECORD,
                                                BindingKind.ENUM):
             return binding
+        kind = type_param_kind(binding)
+        if kind is TypeParamKind.INT:
+            raise self.error(
+                f"'{name}' is an integer type parameter here, not a type",
+                node)
+        if kind is not None:
+            if type_param and len(path) == 1:
+                return binding
+            raise self.error(type_param_here(
+                name, None, ", not a runtime class"), node)
         if self._level_of(owner) != "module":
             raise self.error(
                 f"'{name}' is a local variable here, not a type", node)
@@ -6914,12 +6959,13 @@ class SemanticContext:
         return binding
 
     def type_ref_of_head(self, path: 'list[str]',
-                         node: 'TpyExpr | TpyStmt | TpyExceptHandler | None'
+                         node: 'TpyExpr | TpyStmt | TpyExceptHandler | None',
+                         *, type_param: bool = False
                          ) -> 'tuple[NameBinding | None, SymbolBinding | None]':
         """A type position's dotted `path`: the binding its head resolved
         to (`resolve_type_head`) and the class or enum the path names
         from it."""
-        head = self.resolve_type_head(path, node)
+        head = self.resolve_type_head(path, node, type_param=type_param)
         return head, self.type_ref_bound_path(head, path)
 
     def bound_alias(self, name: str) -> 'TypeAliasInfo | None':
@@ -7028,35 +7074,11 @@ class SemanticContext:
             (root.type_params or ()) if isinstance(root, TpyFunction) else (),
             info.qualified_name() if info is not None else None)
 
-    def type_params_in_scope(self) -> frozenset[str]:
-        """The type parameters the body under analysis may name: its own
-        function's, every enclosing function's, and its class's."""
-        root = self.func.body_root
-        rooted = root.type_params if isinstance(root, TpyFunction) else None
-        return self._chain_type_params() | frozenset(rooted or ())
-
-    def _chain_type_params(self) -> frozenset[str]:
-        """`type_params_in_scope` but for the function a generator
-        expression's enclosing nested def is written in (`body_root`),
-        which its scope chain does not reach."""
-        names = set(self.record_ctx.type_params or ())
-        func = self.func.current_function
-        if isinstance(func, TpyFunction) and func.type_params:
-            names.update(func.type_params)
-        scope = self.func.current_scope
-        while scope is not None:
-            outer = scope.outer_function if scope.function_root else None
-            if isinstance(outer, TpyFunction) and outer.type_params:
-                names.update(outer.type_params)
-            scope = scope.parent
-        return frozenset(names)
-
     def in_generic_scope(self) -> bool:
         """Whether the body under analysis may name a type parameter as a
-        type argument. A generator expression in a nested def may not: its
-        frame is not emitted generic over them
-        (BUGS.md#genexpr-in-nested-def-type-param-refused)."""
-        return bool(self._chain_type_params())
+        type argument."""
+        ns = self.func.current_ns
+        return ns is not None and next(ns.type_param_levels(), None) is not None
 
     def in_function_body(self) -> bool:
         """Whether the code being analyzed is a `def`'s body, not the

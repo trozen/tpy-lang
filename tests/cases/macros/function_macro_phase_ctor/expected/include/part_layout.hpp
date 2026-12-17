@@ -10,11 +10,11 @@ namespace tpyapp::part_layout {
 struct WithDel;
 struct Base;
 struct Derived;
-template<typename T> struct Pair;
+template<typename __tpy_tp_T> struct Pair;
 struct CustomMove;
 struct CovBase;
 struct CovSub;
-template<typename T> struct Boxed;
+template<typename __tpy_tp_T> struct Boxed;
 struct Clamp;
 struct Point;
 struct Aliased;
@@ -76,23 +76,23 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 }
 
 // class Pair[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Pair {
     // b: T
-    ::tpy::storage_t<T> b;
+    ::tpy::storage_t<__tpy_tp_T> b;
     // a: T
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
 
     // @swap
     // def __init__(self, x: T, y: T) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
     static constexpr std::string_view __tpy_class_name__ = "part_layout.Pair";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T>& obj) {
-    ::tpy::print_object_default(os, Pair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -139,20 +139,20 @@ inline std::ostream& operator<<(std::ostream& os, const CovBase& obj) {
 }
 
 // class Boxed[T](Covariant[T]):
-template<typename T>
+template<typename __tpy_tp_T>
 struct Boxed {
     // b: T
-    ::tpy::storage_t<T> b;
+    ::tpy::storage_t<__tpy_tp_T> b;
     // a: int32
     int32_t a;
 
     // @swap
     // def __init__(self, a: int32, b: Own[T]) -> None:
     Boxed() = default;
-    explicit Boxed(int32_t a, ::tpy::own_param_t<T> b);
+    explicit Boxed(int32_t a, ::tpy::own_param_t<__tpy_tp_T> b);
 
     template<typename __CovU_T>
-        requires (std::is_base_of_v<T, __CovU_T>)
+        requires (std::is_base_of_v<__tpy_tp_T, __CovU_T>)
     Boxed(Boxed<__CovU_T>&& __other) noexcept
         : b(std::move(__other.b)),
           a(std::move(__other.a)) {
@@ -161,9 +161,9 @@ struct Boxed {
     static constexpr std::string_view __tpy_class_name__ = "part_layout.Boxed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Boxed<T>& obj) {
-    ::tpy::print_object_default(os, Boxed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Boxed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Boxed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -398,18 +398,18 @@ inline CovSub::CovSub(int32_t v) : CovBase(v) {}
 //     # Warned rightly: a reference-type T is copied where CPython aliases.
 //     self.a = x  # tpyc: warning(/may copy T into field/)
 //     self.b = y  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Pair<T>::Pair(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y)
-    : b(::tpy::param_consume<T>(y)),
-      a(::tpy::param_consume<T>(x)) {}
+template<typename __tpy_tp_T>
+inline Pair<__tpy_tp_T>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y)
+    : b(::tpy::param_consume<__tpy_tp_T>(y)),
+      a(::tpy::param_consume<__tpy_tp_T>(x)) {}
 
 // # The covariant converting move constructor follows the same order.
 // @swap
 // def __init__(self, a: int32, b: Own[T]) -> None:
 //     self.a = mark("covariant", a)
 //     self.b = b
-template<typename T>
-inline Boxed<T>::Boxed(int32_t a, ::tpy::own_param_t<T> b)
+template<typename __tpy_tp_T>
+inline Boxed<__tpy_tp_T>::Boxed(int32_t a, ::tpy::own_param_t<__tpy_tp_T> b)
     : b(std::move(b)),
       a(::tpyapp::part_layout::mark("covariant", a)) {}
 

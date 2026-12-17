@@ -18,38 +18,38 @@ P own_id(P&& p);
 // def add_o(a: Own[P], b: Own[P]) -> Own[P]:
 P add_o(P&& a, P&& b);
 // def keep[T](f: Fn[[T], T], a: T, b: T, out: list[T]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-void keep(__F0&& f, ::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, std::vector<::tpy::storage_t<T>>& out);
+void keep(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def red[T](func: Fn[[T, T], T], xs: list[T]) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> red(__F0&& func, std::vector<::tpy::storage_t<T>>& xs);
+::tpy::val_or_ref_t<__tpy_tp_T> red(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def store1[T](x: T, out: list[T]) -> None:
-template<typename T>
-void store1(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void store1(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def twice_own[T](x: T, out: list[T]) -> None:
-template<typename T>
-void twice_own(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void twice_own(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def sel[T](f: Fn[[T], T], xs: list[T]) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> sel(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+::tpy::val_or_ref_t<__tpy_tp_T> sel(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def each[T](f: Fn[[T], T], xs: list[T], out: list[T]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-void each(__F0&& f, std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& out);
+void each(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def fin[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> fin(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fin(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -84,76 +84,76 @@ inline P::P(int32_t n)
 //     # the local holds `b` itself at `T = P` (a warned copy), an owned
 //     # result at `T = Own[P]` (its last use moves it)
 //     out.append(y)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-void keep(__F0&& f, ::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, std::vector<::tpy::storage_t<T>>& out) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* y = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(a)));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<T>(y, __slot_2, f(::tpy::param_pass_last<T>(b)));
-    out.push_back(::tpy::param_consume<T>(::tpy::open_local_last<T>((*y))));
+void keep(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* y = ::tpy::init_result<__tpy_tp_T>(__slot_1, f(::tpy::param_pass_last<__tpy_tp_T>(a)));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<__tpy_tp_T>(y, __slot_2, f(::tpy::param_pass_last<__tpy_tp_T>(b)));
+    out.push_back(::tpy::param_consume<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>((*y))));
 }
 // def red[T](func: Fn[[T, T], T], xs: list[T]) -> T:
 //     acc = xs[0]
 //     for i in range(1, len(xs)):
 //         acc = func(acc, xs[i])
 //     return acc
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> red(__F0&& func, std::vector<::tpy::storage_t<T>>& xs) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
-    std::optional<::tpy::storage_t<T>> __slot_2;
+::tpy::val_or_ref_t<__tpy_tp_T> red(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        ::tpy::reseat_result<T>(acc, __slot_2, func(::tpy::param_pass<T>((*acc)), ::tpy::param_pass<T>(::tpy::__getitem__(xs, i))));
+        ::tpy::reseat_result<__tpy_tp_T>(acc, __slot_2, func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, i))));
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*acc)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*acc)));
 }
 // def store1[T](x: T, out: list[T]) -> None:
 //     out.append(x)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-void store1(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out) {
-    out.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+void store1(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    out.push_back(::tpy::param_consume<__tpy_tp_T>(x));
 }
 // def twice_own[T](x: T, out: list[T]) -> None:
 //     # the first hand-off copies at `T = Own[P]`, the last use moves
 //     store1[T](x, out)
 //     store1[T](x, out)
-template<typename T>
-void twice_own(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out) {
-    ::tpyapp::part_open::store1<T>(::tpy::param_pass<T>(x), out);
-    ::tpyapp::part_open::store1<T>(::tpy::param_pass_last<T>(x), out);
+template<typename __tpy_tp_T>
+void twice_own(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    ::tpyapp::part_open::store1<__tpy_tp_T>(::tpy::param_pass<__tpy_tp_T>(x), out);
+    ::tpyapp::part_open::store1<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), out);
 }
 // def sel[T](f: Fn[[T], T], xs: list[T]) -> T:
 //     # an element is never a last use: a copy at `T = Own[P]`
 //     return f(xs[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> sel(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
-    return f(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
+::tpy::val_or_ref_t<__tpy_tp_T> sel(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return f(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, 0)));
 }
 // def each[T](f: Fn[[T], T], xs: list[T], out: list[T]) -> None:
 //     for x in xs:
 //         # a loop variable borrows its element: a copy at `T = Own[P]`
 //         out.append(f(x))  # tpyc: warning(/may copy T into owned storage/)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-void each(__F0&& f, std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& out) {
+void each(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        out.push_back(auto(f(::tpy::param_pass<T>(x))));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        out.push_back(auto(f(::tpy::param_pass<__tpy_tp_T>(x))));
     }
 }
 // def fin[T](x: T) -> T:
@@ -162,15 +162,15 @@ void each(__F0&& f, std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::sto
 //         return x
 //     finally:
 //         print("open-fin finally")
-template<typename T>
-::tpy::val_or_ref_t<T> fin(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fin(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     {
         bool __fin_ran_1 = false;
         try {
             auto* __tpy_retp_0 = &(x);
             __fin_ran_1 = true;
             std::cout << "open-fin finally" << "\n" << ::tpy::check_signals;
-            return ::tpy::param_to_return_last<T>(*__tpy_retp_0);
+            return ::tpy::param_to_return_last<__tpy_tp_T>(*__tpy_retp_0);
         } catch (...) {
             if (!__fin_ran_1) {
                 std::cout << "open-fin finally" << "\n" << ::tpy::check_signals;

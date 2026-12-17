@@ -15,17 +15,17 @@ struct A;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def same[T: ReferenceType](a: T, b: T) -> bool:
-template<::tpy::ReferenceType T>
-bool same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<::tpy::ReferenceType __tpy_tp_T>
+bool same(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def differ[T: ReferenceType](a: T, b: T | None) -> bool:
-template<::tpy::ReferenceType T>
-bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::opt_val_or_ptr_t<T> b);
+template<::tpy::ReferenceType __tpy_tp_T>
+bool differ(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> b);
 // def same_ptr[T: ReferenceType](p: Ptr[T], q: Ptr[T]) -> bool:
-template<::tpy::ReferenceType T>
-bool same_ptr(::tpy::storage_t<T>* p, ::tpy::storage_t<T>* q);
+template<::tpy::ReferenceType __tpy_tp_T>
+bool same_ptr(::tpy::storage_t<__tpy_tp_T>* p, ::tpy::storage_t<__tpy_tp_T>* q);
 // def bump_if_same[T: ReferenceType](a: T, b: T, c: A) -> None:
-template<::tpy::ReferenceType T>
-void bump_if_same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, A& c);
+template<::tpy::ReferenceType __tpy_tp_T>
+void bump_if_same(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, A& c);
 // def main() -> None:
 void main();
 
@@ -52,30 +52,30 @@ inline A::A(int32_t n) : n(n) {}
 // # free function: two bare `T` operands
 // def same[T: ReferenceType](a: T, b: T) -> bool:
 //     return a is b  # tpyc: ok
-template<::tpy::ReferenceType T>
-bool same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
+template<::tpy::ReferenceType __tpy_tp_T>
+bool same(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
     return ::tpy::same_object_checked(&(a), &(b));
 }
 // # free function: `is not` against a `T | None` operand
 // def differ[T: ReferenceType](a: T, b: T | None) -> bool:
 //     return a is not b  # tpyc: ok
-template<::tpy::ReferenceType T>
-bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::opt_val_or_ptr_t<T> b) {
+template<::tpy::ReferenceType __tpy_tp_T>
+bool differ(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> b) {
     return (!::tpy::same_object_checked(&(a), b));
 }
 // # free function: two `Ptr[T]` operands
 // def same_ptr[T: ReferenceType](p: Ptr[T], q: Ptr[T]) -> bool:
 //     return p is q  # tpyc: ok
-template<::tpy::ReferenceType T>
-bool same_ptr(::tpy::storage_t<T>* p, ::tpy::storage_t<T>* q) {
+template<::tpy::ReferenceType __tpy_tp_T>
+bool same_ptr(::tpy::storage_t<__tpy_tp_T>* p, ::tpy::storage_t<__tpy_tp_T>* q) {
     return ::tpy::same_object_checked(p, q);
 }
 // # free function: mutate through one operand, observe through the other
 // def bump_if_same[T: ReferenceType](a: T, b: T, c: A) -> None:
 //     if a is b:  # tpyc: ok
 //         c.n += 1
-template<::tpy::ReferenceType T>
-void bump_if_same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, A& c) {
+template<::tpy::ReferenceType __tpy_tp_T>
+void bump_if_same(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, A& c) {
     if (::tpy::same_object_checked(&(a), &(b))) {
         c.n = ::tpy::add_check<int32_t>(c.n, 1);
     }

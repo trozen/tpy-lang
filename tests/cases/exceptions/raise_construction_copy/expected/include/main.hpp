@@ -29,7 +29,7 @@ namespace tpyapp::main {
 struct P;
 struct OwnErr;
 struct Carrier;
-template<::tpystd::typing::Sized T> struct GenOwn;
+template<::tpystd::typing::Sized __tpy_tp_T> struct GenOwn;
 struct Bump;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -132,14 +132,14 @@ inline std::ostream& operator<<(std::ostream& os, const Bump& obj) {
 }
 
 // class GenOwn[T: Sized](Carrier):
-template<::tpystd::typing::Sized T>
+template<::tpystd::typing::Sized __tpy_tp_T>
 struct GenOwn : Carrier {
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[T]) -> None:
     GenOwn() = default;
-    explicit GenOwn(::tpy::own_param_t<T> x);
+    explicit GenOwn(::tpy::own_param_t<__tpy_tp_T> x);
 
     // @readonly
     // def size(self) -> int32:
@@ -151,9 +151,9 @@ struct GenOwn : Carrier {
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenOwn";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GenOwn<T>& obj) {
-    ::tpy::print_object_default(os, GenOwn<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GenOwn<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GenOwn<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -235,16 +235,16 @@ inline Bump::Bump(P& p) : ::tpy::Exception("bump") {
 // def __init__(self, x: Own[T]) -> None:
 //     super().__init__("gen")
 //     self.x = x
-template<::tpystd::typing::Sized T>
-inline GenOwn<T>::GenOwn(::tpy::own_param_t<T> x)
+template<::tpystd::typing::Sized __tpy_tp_T>
+inline GenOwn<__tpy_tp_T>::GenOwn(::tpy::own_param_t<__tpy_tp_T> x)
     : Carrier("gen"),
       x(std::move(x)) {}
 
 // @readonly
 // def size(self) -> int32:
 //     return len(self.x)
-template<::tpystd::typing::Sized T>
-inline int32_t GenOwn<T>::size() const {
+template<::tpystd::typing::Sized __tpy_tp_T>
+inline int32_t GenOwn<__tpy_tp_T>::size() const {
     return ::tpy::__len__(this->x);
 }
 

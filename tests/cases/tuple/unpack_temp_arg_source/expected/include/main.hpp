@@ -29,8 +29,8 @@ std::tuple<::tpy::BigInt, ::tpy::BigInt> send(::tpy::Union<std::monostate, ::tpy
 // def sp(m: M) -> tuple[str, int]:
 std::tuple<std::string, ::tpy::BigInt> sp(M& m);
 // def gv[T](m: M, x: T) -> tuple[T, int]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt> gv(M& m, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::BigInt> gv(M& m, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def pick(m: M) -> tuple[M, M, int]:
 std::tuple<M*, M*, ::tpy::BigInt> pick(M& m);
 // @error_return(E)
@@ -211,9 +211,9 @@ inline ::tpy::BigInt K::run() {
 }
 // def gv[T](m: M, x: T) -> tuple[T, int]:
 //     return x, m.v
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt> gv(M& m, ::tpy::param_val_or_ref_t<T> x) {
-    return std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x)), m.v};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::BigInt> gv(M& m, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::BigInt>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x)), m.v};
 }
 
 void __tpy_init();

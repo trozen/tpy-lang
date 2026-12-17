@@ -8,43 +8,43 @@
 namespace tpyapp::part_fresh_scope {
 
 struct P;
-template<typename V> struct Holder;
+template<typename __tpy_tp_V> struct Holder;
 
 inline constexpr std::string_view __name__ = "part_fresh_scope";
 
 // def ret_copy[V](x: V, c: bool) -> V | None:
-template<typename V>
-::tpy::opt_val_or_ptr_t<V> ret_copy(::tpy::param_val_or_ref_t<V> x, bool c);
+template<typename __tpy_tp_V>
+::tpy::opt_val_or_ptr_t<__tpy_tp_V> ret_copy(::tpy::param_val_or_ref_t<__tpy_tp_V> x, bool c);
 // def branch_if[V](o: V | None, c: bool) -> bool:
-template<typename V>
-bool branch_if(::tpy::opt_val_or_ptr_t<V> o, bool c);
+template<typename __tpy_tp_V>
+bool branch_if(::tpy::opt_val_or_ptr_t<__tpy_tp_V> o, bool c);
 // def branch_for[V](o: V | None, n: int32) -> int32:
-template<typename V>
-int32_t branch_for(::tpy::opt_val_or_ptr_t<V> o, int32_t n);
+template<typename __tpy_tp_V>
+int32_t branch_for(::tpy::opt_val_or_ptr_t<__tpy_tp_V> o, int32_t n);
 // def mk_vt[T: ValueType](x: T, c: bool) -> Own[T | None]:
-template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> mk_vt(::tpy::param_val_or_ref_t<T> x, bool c);
+template<::tpy::ValueType __tpy_tp_T>
+std::optional<::tpy::storage_t<__tpy_tp_T>> mk_vt(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def vt_branch[T: ValueType](x: T, c: bool) -> bool:
-template<::tpy::ValueType T>
-bool vt_branch(::tpy::param_val_or_ref_t<T> x, bool c);
+template<::tpy::ValueType __tpy_tp_T>
+bool vt_branch(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def vt_reassign[T: ValueType](x: T) -> str:
-template<::tpy::ValueType T>
-std::string vt_reassign(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+std::string vt_reassign(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def ro_rebind[V](d: dict[str, Optional[readonly[V]]], k: str) -> str:
-template<typename V>
-std::string ro_rebind(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k);
+template<typename __tpy_tp_V>
+std::string ro_rebind(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<__tpy_tp_V>>>& d, std::string_view k);
 // def empty[V](x: V | None) -> bool:
-template<typename V>
-bool empty(::tpy::opt_val_or_ptr_t<V> x);
+template<typename __tpy_tp_V>
+bool empty(::tpy::opt_val_or_ptr_t<__tpy_tp_V> x);
 // def kept[V](x: V) -> bool:
-template<typename V>
-bool kept(::tpy::param_val_or_ref_t<V> x);
+template<typename __tpy_tp_V>
+bool kept(::tpy::param_val_or_ref_t<__tpy_tp_V> x);
 // def walrus_whole[V](x: V) -> bool:
-template<typename V>
-bool walrus_whole(::tpy::param_val_or_ref_t<V> x);
+template<typename __tpy_tp_V>
+bool walrus_whole(::tpy::param_val_or_ref_t<__tpy_tp_V> x);
 // def walrus_payload[V](x: V) -> bool:
-template<typename V>
-bool walrus_payload(::tpy::param_val_or_ref_t<V> x);
+template<typename __tpy_tp_V>
+bool walrus_payload(::tpy::param_val_or_ref_t<__tpy_tp_V> x);
 // def main() -> None:
 void main();
 
@@ -65,20 +65,20 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class Holder[V]:
-template<typename V>
+template<typename __tpy_tp_V>
 struct Holder {
     // val: V | None
-    std::optional<::tpy::storage_t<V>> val;
+    std::optional<::tpy::storage_t<__tpy_tp_V>> val;
 
     // def __init__(self, v: V | None) -> None:
     Holder() = default;
-    explicit Holder(::tpy::opt_val_or_ptr_t<V> v);
+    explicit Holder(::tpy::opt_val_or_ptr_t<__tpy_tp_V> v);
     static constexpr std::string_view __tpy_class_name__ = "part_fresh_scope.Holder";
 };
 
-template<typename V>
-inline std::ostream& operator<<(std::ostream& os, const Holder<V>& obj) {
-    ::tpy::print_object_default(os, Holder<V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -89,8 +89,8 @@ inline P::P(int32_t n) : n(n) {}
 
 // def __init__(self, v: V | None) -> None:
 //     self.val = v  # tpyc: warning(/may copy V \| None into field/)
-template<typename V>
-inline Holder<V>::Holder(::tpy::opt_val_or_ptr_t<V> v) : val(::tpy::to_opt_form<std::optional<::tpy::storage_t<V>>>(v)) {}
+template<typename __tpy_tp_V>
+inline Holder<__tpy_tp_V>::Holder(::tpy::opt_val_or_ptr_t<__tpy_tp_V> v) : val(::tpy::to_opt_form<std::optional<::tpy::storage_t<__tpy_tp_V>>>(v)) {}
 
 // # a reassignment from copy() returned: the value itself at a value V
 // def ret_copy[V](x: V, c: bool) -> V | None:
@@ -98,12 +98,12 @@ inline Holder<V>::Holder(::tpy::opt_val_or_ptr_t<V> v) : val(::tpy::to_opt_form<
 //     if c:
 //         m = copy(x)  # tpyc: ok
 //     return m
-template<typename V>
-::tpy::opt_val_or_ptr_t<V> ret_copy(::tpy::param_val_or_ref_t<V> x, bool c) {
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
-    std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
+template<typename __tpy_tp_V>
+::tpy::opt_val_or_ptr_t<__tpy_tp_V> ret_copy(::tpy::param_val_or_ref_t<__tpy_tp_V> x, bool c) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>();
+    std::optional<::tpy::opt_fresh_slot_t<__tpy_tp_V>> __slot_1;
     if (c) {
-        ::tpy::opt_write_fresh(m, __slot_1, ::tpy::storage_t<V>(x));
+        ::tpy::opt_write_fresh(m, __slot_1, ::tpy::storage_t<__tpy_tp_V>(x));
     }
     return m;
 }
@@ -113,11 +113,11 @@ template<typename V>
 //         m = Holder[V](o).val  # tpyc: ok
 //         return m is None
 //     return True
-template<typename V>
-bool branch_if(::tpy::opt_val_or_ptr_t<V> o, bool c) {
+template<typename __tpy_tp_V>
+bool branch_if(::tpy::opt_val_or_ptr_t<__tpy_tp_V> o, bool c) {
     if (c) {
-        std::optional<::tpy::storage_t<V>> __slot_1 = Holder<V>(o).val;
-        ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
+        std::optional<::tpy::storage_t<__tpy_tp_V>> __slot_1 = Holder<__tpy_tp_V>(o).val;
+        ::tpy::opt_val_or_ptr_t<__tpy_tp_V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>(__slot_1);
         return (!::tpy::opt_has_value(m));
     }
     return true;
@@ -129,13 +129,13 @@ bool branch_if(::tpy::opt_val_or_ptr_t<V> o, bool c) {
 //         if m is not None:
 //             count += 1
 //     return count
-template<typename V>
-int32_t branch_for(::tpy::opt_val_or_ptr_t<V> o, int32_t n) {
+template<typename __tpy_tp_V>
+int32_t branch_for(::tpy::opt_val_or_ptr_t<__tpy_tp_V> o, int32_t n) {
     int32_t count = 0;
     int32_t __stop_0 = n;
     for (int32_t _ = 0; _ < __stop_0; ++_) {
-        std::optional<::tpy::storage_t<V>> __slot_1 = Holder<V>(o).val;
-        ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
+        std::optional<::tpy::storage_t<__tpy_tp_V>> __slot_1 = Holder<__tpy_tp_V>(o).val;
+        ::tpy::opt_val_or_ptr_t<__tpy_tp_V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>(__slot_1);
         if ((::tpy::opt_has_value(m))) {
             count = ::tpy::add_check<int32_t>(count, 1);
         }
@@ -146,12 +146,12 @@ int32_t branch_for(::tpy::opt_val_or_ptr_t<V> o, int32_t n) {
 //     if c:
 //         return x
 //     return None
-template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> mk_vt(::tpy::param_val_or_ref_t<T> x, bool c) {
+template<::tpy::ValueType __tpy_tp_T>
+std::optional<::tpy::storage_t<__tpy_tp_T>> mk_vt(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
     if (c) {
-        return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+        return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
     }
-    return ::tpy::none_of<std::optional<::tpy::storage_t<T>>>();
+    return ::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>();
 }
 // # a `ValueType`-bounded local first declared in a branch, and reassigned
 // def vt_branch[T: ValueType](x: T, c: bool) -> bool:
@@ -159,10 +159,10 @@ std::optional<::tpy::storage_t<T>> mk_vt(::tpy::param_val_or_ref_t<T> x, bool c)
 //         m = mk_vt(x, True)  # tpyc: ok
 //         return m is None
 //     return True
-template<::tpy::ValueType T>
-bool vt_branch(::tpy::param_val_or_ref_t<T> x, bool c) {
+template<::tpy::ValueType __tpy_tp_T>
+bool vt_branch(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
     if (c) {
-        std::optional<::tpy::storage_t<T>> m = ::tpyapp::part_fresh_scope::mk_vt<::tpy::unowned_t<T>>(x, true);
+        std::optional<::tpy::storage_t<__tpy_tp_T>> m = ::tpyapp::part_fresh_scope::mk_vt<::tpy::unowned_t<__tpy_tp_T>>(x, true);
         return (!::tpy::opt_has_value(m));
     }
     return true;
@@ -172,11 +172,11 @@ bool vt_branch(::tpy::param_val_or_ref_t<T> x, bool c) {
 //     first = m is None
 //     m = mk_vt(x, True)  # the local takes the value, no slot  # tpyc: ok
 //     return str(first) + " " + str(m is None)
-template<::tpy::ValueType T>
-std::string vt_reassign(::tpy::param_val_or_ref_t<T> x) {
-    std::optional<::tpy::storage_t<T>> m = ::tpyapp::part_fresh_scope::mk_vt<::tpy::unowned_t<T>>(x, false);
+template<::tpy::ValueType __tpy_tp_T>
+std::string vt_reassign(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> m = ::tpyapp::part_fresh_scope::mk_vt<::tpy::unowned_t<__tpy_tp_T>>(x, false);
     bool first = (!::tpy::opt_has_value(m));
-    m = ::tpyapp::part_fresh_scope::mk_vt<::tpy::unowned_t<T>>(x, true);
+    m = ::tpyapp::part_fresh_scope::mk_vt<::tpy::unowned_t<__tpy_tp_T>>(x, true);
     return (::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(first)), " ")), std::string(::tpy::__str__((!::tpy::opt_has_value(m))))));
 }
 // # a readonly first declaration from a call result, then None
@@ -185,24 +185,24 @@ std::string vt_reassign(::tpy::param_val_or_ref_t<T> x) {
 //     first = m is None
 //     m = None
 //     return str(first) + " " + str(m is None)
-template<typename V>
-std::string ro_rebind(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k) {
-    std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, k, ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>());
-    ::tpy::opt_val_or_cptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_cptr_t<V>>(__slot_1);
+template<typename __tpy_tp_V>
+std::string ro_rebind(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<__tpy_tp_V>>>& d, std::string_view k) {
+    std::optional<::tpy::storage_t<__tpy_tp_V>> __slot_1 = ::tpy::dict_get_default(d, k, ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_V>>());
+    ::tpy::opt_val_or_cptr_t<__tpy_tp_V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_cptr_t<__tpy_tp_V>>(__slot_1);
     bool first = (!::tpy::opt_has_value(m));
-    m = ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>();
+    m = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_V>>();
     return (::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(first)), " ")), std::string(::tpy::__str__((!::tpy::opt_has_value(m))))));
 }
 // def empty[V](x: V | None) -> bool:
 //     return x is None
-template<typename V>
-bool empty(::tpy::opt_val_or_ptr_t<V> x) {
+template<typename __tpy_tp_V>
+bool empty(::tpy::opt_val_or_ptr_t<__tpy_tp_V> x) {
     return (!::tpy::opt_has_value(x));
 }
 // def kept[V](x: V) -> bool:
 //     return True
-template<typename V>
-bool kept(::tpy::param_val_or_ref_t<V> x) {
+template<typename __tpy_tp_V>
+bool kept(::tpy::param_val_or_ref_t<__tpy_tp_V> x) {
     return true;
 }
 // # a rebinding walrus: the whole local at a `V | None` parameter, its payload
@@ -210,20 +210,20 @@ bool kept(::tpy::param_val_or_ref_t<V> x) {
 // def walrus_whole[V](x: V) -> bool:
 //     m: V | None = None
 //     return empty(m := copy(x))  # tpyc: ok
-template<typename V>
-bool walrus_whole(::tpy::param_val_or_ref_t<V> x) {
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
-    std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
-    return ::tpyapp::part_fresh_scope::empty<::tpy::unowned_t<V>>((::tpy::opt_write_fresh(m, __slot_1, ::tpy::storage_t<V>(x))));
+template<typename __tpy_tp_V>
+bool walrus_whole(::tpy::param_val_or_ref_t<__tpy_tp_V> x) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>();
+    std::optional<::tpy::opt_fresh_slot_t<__tpy_tp_V>> __slot_1;
+    return ::tpyapp::part_fresh_scope::empty<::tpy::unowned_t<__tpy_tp_V>>((::tpy::opt_write_fresh(m, __slot_1, ::tpy::storage_t<__tpy_tp_V>(x))));
 }
 // def walrus_payload[V](x: V) -> bool:
 //     m: V | None = None
 //     return kept(m := copy(x))  # tpyc: ok
-template<typename V>
-bool walrus_payload(::tpy::param_val_or_ref_t<V> x) {
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
-    std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
-    return ::tpyapp::part_fresh_scope::kept<::tpy::unowned_t<V>>((::tpy::opt_write_fresh(m, __slot_1, ::tpy::storage_t<V>(x)), (*m)));
+template<typename __tpy_tp_V>
+bool walrus_payload(::tpy::param_val_or_ref_t<__tpy_tp_V> x) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>();
+    std::optional<::tpy::opt_fresh_slot_t<__tpy_tp_V>> __slot_1;
+    return ::tpyapp::part_fresh_scope::kept<::tpy::unowned_t<__tpy_tp_V>>((::tpy::opt_write_fresh(m, __slot_1, ::tpy::storage_t<__tpy_tp_V>(x)), (*m)));
 }
 
 void __tpy_init();

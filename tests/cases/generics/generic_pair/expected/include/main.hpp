@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename A, typename B> struct Pair;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,28 +15,28 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Pair[A, B]:
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Pair {
     // first: A
-    ::tpy::storage_t<A> first;
+    ::tpy::storage_t<__tpy_tp_A> first;
     // second: B
-    ::tpy::storage_t<B> second;
+    ::tpy::storage_t<__tpy_tp_B> second;
 
     // def __init__(self, first: A, second: B) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<A> first, ::tpy::param_val_or_ref_t<B> second);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_A> first, ::tpy::param_val_or_ref_t<__tpy_tp_B> second);
 
     // def get_first(self) -> A:
-    ::tpy::val_or_ref_t<A> get_first();
+    ::tpy::val_or_ref_t<__tpy_tp_A> get_first();
 
     // def get_second(self) -> B:
-    ::tpy::val_or_ref_t<B> get_second();
+    ::tpy::val_or_ref_t<__tpy_tp_B> get_second();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename A, typename B>
-inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
-    ::tpy::print_object_default(os, Pair<A, B>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_A, __tpy_tp_B>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_A, __tpy_tp_B>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -44,22 +44,22 @@ inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
 // def __init__(self, first: A, second: B) -> None:
 //     self.first = first
 //     self.second = second
-template<typename A, typename B>
-inline Pair<A, B>::Pair(::tpy::param_val_or_ref_t<A> first, ::tpy::param_val_or_ref_t<B> second)
-    : first(::tpy::param_consume<A>(first)),
-      second(::tpy::param_consume<B>(second)) {}
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline Pair<__tpy_tp_A, __tpy_tp_B>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_A> first, ::tpy::param_val_or_ref_t<__tpy_tp_B> second)
+    : first(::tpy::param_consume<__tpy_tp_A>(first)),
+      second(::tpy::param_consume<__tpy_tp_B>(second)) {}
 
 // def get_first(self) -> A:
 //     return self.first
-template<typename A, typename B>
-inline ::tpy::val_or_ref_t<A> Pair<A, B>::get_first() {
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline ::tpy::val_or_ref_t<__tpy_tp_A> Pair<__tpy_tp_A, __tpy_tp_B>::get_first() {
     return this->first;
 }
 
 // def get_second(self) -> B:
 //     return self.second
-template<typename A, typename B>
-inline ::tpy::val_or_ref_t<B> Pair<A, B>::get_second() {
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline ::tpy::val_or_ref_t<__tpy_tp_B> Pair<__tpy_tp_A, __tpy_tp_B>::get_second() {
     return this->second;
 }
 

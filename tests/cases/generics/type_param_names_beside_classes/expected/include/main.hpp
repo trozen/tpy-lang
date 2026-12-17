@@ -26,9 +26,9 @@ concept Named = requires(::tpy::storage_t<T>& t) {
 
 struct Dog;
 struct Impl;
-template<HasName Named> struct Holder;
+template<HasName __tpy_tp_Named> struct Holder;
 struct Base;
-template<typename N> struct Box;
+template<typename __tpy_tp_N> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -78,40 +78,40 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 }
 
 // class Holder[Named: HasName](Impl):  # tpyc: ok
-template<HasName Named>
+template<HasName __tpy_tp_Named>
 struct Holder : Impl {
     // self.v = v
-    ::tpy::storage_t<Named> v;
+    ::tpy::storage_t<__tpy_tp_Named> v;
 
     // def __init__(self, v: Own[Named]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<Named> v);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_Named> v);
 
     // def get(self) -> str:
     std::string get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename Named>
-inline std::ostream& operator<<(std::ostream& os, const Holder<Named>& obj) {
-    ::tpy::print_object_default(os, Holder<Named>::__tpy_class_name__, obj);
+template<typename __tpy_tp_Named>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_Named>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_Named>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Box[N](Base):  # tpyc: ok
-template<typename N>
+template<typename __tpy_tp_N>
 struct Box : Base {
 
     Box() = default;
 
     // def get(self, v: N) -> N:
-    ::tpy::val_or_ref_t<N> get(::tpy::param_val_or_ref_t<N> v);
+    ::tpy::val_or_ref_t<__tpy_tp_N> get(::tpy::param_val_or_ref_t<__tpy_tp_N> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename N>
-inline std::ostream& operator<<(std::ostream& os, const Box<N>& obj) {
-    ::tpy::print_object_default(os, Box<N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -130,23 +130,23 @@ inline std::string Impl::name() {
 
 // def __init__(self, v: Own[Named]) -> None:
 //     self.v = v
-template<HasName Named>
-inline Holder<Named>::Holder(::tpy::own_param_t<Named> v)
+template<HasName __tpy_tp_Named>
+inline Holder<__tpy_tp_Named>::Holder(::tpy::own_param_t<__tpy_tp_Named> v)
     : Impl(),
       v(std::move(v)) {}
 
 // def get(self) -> str:
 //     return self.v.name()
-template<HasName Named>
-inline std::string Holder<Named>::get() {
+template<HasName __tpy_tp_Named>
+inline std::string Holder<__tpy_tp_Named>::get() {
     return this->v.name();
 }
 
 // def get(self, v: N) -> N:
 //     return v
-template<typename N>
-inline ::tpy::val_or_ref_t<N> Box<N>::get(::tpy::param_val_or_ref_t<N> v) {
-    return ::tpy::param_to_return<N>(::tpy::param_handoff<N>(v));
+template<typename __tpy_tp_N>
+inline ::tpy::val_or_ref_t<__tpy_tp_N> Box<__tpy_tp_N>::get(::tpy::param_val_or_ref_t<__tpy_tp_N> v) {
+    return ::tpy::param_to_return<__tpy_tp_N>(::tpy::param_handoff<__tpy_tp_N>(v));
 }
 
 void __tpy_init();

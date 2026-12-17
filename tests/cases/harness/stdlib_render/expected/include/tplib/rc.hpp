@@ -34,22 +34,22 @@ template<> struct tpy::is_dyn_protocol_base<tpystd::tplib::rc::_RcCellBase> : st
 
 namespace tpystd::tplib::rc {
 
-template<typename U> struct _RcCell;
-template<typename T> struct Rc;
-template<typename T> struct Weak;
+template<typename __tpy_tp_U> struct _RcCell;
+template<typename __tpy_tp_T> struct Rc;
+template<typename __tpy_tp_T> struct Weak;
 
 inline constexpr std::string_view __name__ = "tplib.rc";
 
 // @nocopy
 // class _RcCell[U](_RcCellBase):
-template<typename U>
+template<typename __tpy_tp_U>
 struct _RcCell : _RcCellBase {
     // strong: uint32
     uint32_t strong;
     // weak: uint32
     uint32_t weak;
     // storage: UninitStorage[U]
-    ::tpy::UninitStorage<::tpy::storage_t<U>> storage;
+    ::tpy::UninitStorage<::tpy::storage_t<__tpy_tp_U>> storage;
 
     // def __init__(self) -> None:
     _RcCell();
@@ -76,24 +76,24 @@ struct _RcCell : _RcCellBase {
     static constexpr std::string_view __tpy_class_name__ = "tplib.rc._RcCell";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const _RcCell<U>& obj) {
-    ::tpy::print_object_default(os, _RcCell<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const _RcCell<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, _RcCell<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class Rc[T](Deref[T], Covariant[T]):
-template<typename T>
+template<typename __tpy_tp_T>
 struct Rc {
     // _cell: Ptr[_RcCellBase]
     _RcCellBase* _cell;
     // _payload: Ptr[T]
-    ::tpy::storage_t<T>* _payload;
+    ::tpy::storage_t<__tpy_tp_T>* _payload;
     bool __tpy_owned_ = true;
 
     // def __init__(self, cell: Ptr[_RcCellBase], payload: Ptr[T]) -> None:
-    explicit Rc(_RcCellBase* cell, ::tpy::storage_t<T>* payload);
+    explicit Rc(_RcCellBase* cell, ::tpy::storage_t<__tpy_tp_T>* payload);
     // non-copyable (@nocopy)
     Rc(const Rc&) = delete;
     Rc& operator=(const Rc&) = delete;
@@ -104,7 +104,7 @@ struct Rc {
     ~Rc();
 
     template<typename __CovU_T>
-        requires (std::is_base_of_v<T, __CovU_T>)
+        requires (std::is_base_of_v<__tpy_tp_T, __CovU_T>)
     Rc(Rc<__CovU_T>&& __other) noexcept
         : _cell(std::move(__other._cell)),
           _payload(std::move(__other._payload)) {
@@ -113,39 +113,39 @@ struct Rc {
     template<typename> friend struct Rc;
 
     // def __deref__(self) -> T:
-    ::tpy::val_or_ref_t<T> __deref__();
+    ::tpy::val_or_ref_t<__tpy_tp_T> __deref__();
 
     // def __deref__(self) -> T:
-    ::tpy::val_or_cref_t<T> __deref__() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __deref__() const;
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_cref_t<T> get() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> get() const;
 
     // @staticmethod
     // def new[U: T](value: Own[U]) -> Own[Rc[T]]:
-    template<typename U>
-    static Rc<T> new_(::tpy::own_param_t<U> value);
+    template<typename __tpy_tp_U>
+    static Rc<__tpy_tp_T> new_(::tpy::own_param_t<__tpy_tp_U> value);
 
     // @auto_readonly
     // def clone(self) -> Own[Rc[auto_readonly[T]]]:
-    Rc<T> clone();
+    Rc<__tpy_tp_T> clone();
 
     // @auto_readonly
     // def clone(self) -> Own[Rc[auto_readonly[T]]]:
-    Rc<::tpy::readonly_arg_t<T>> clone() const;
+    Rc<::tpy::readonly_arg_t<__tpy_tp_T>> clone() const;
 
     // @auto_readonly
     // def downgrade(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<T> downgrade();
+    Weak<__tpy_tp_T> downgrade();
 
     // @auto_readonly
     // def downgrade(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<::tpy::readonly_arg_t<T>> downgrade() const;
+    Weak<::tpy::readonly_arg_t<__tpy_tp_T>> downgrade() const;
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -154,46 +154,46 @@ struct Rc {
     std::string __repr__() const;
 
     // def __eq__[T: Equatable](self, other: Rc[T]) -> bool:
-    bool __eq__(const Rc<T>& other) const
-      requires ::tpystd::tpy::Equatable<T>;
+    bool __eq__(const Rc<__tpy_tp_T>& other) const
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
 
     // def __lt__[T: Comparable](self, other: Rc[T]) -> bool:
-    bool __lt__(const Rc<T>& other) const
-      requires ::tpystd::tpy::Comparable<T>;
+    bool __lt__(const Rc<__tpy_tp_T>& other) const
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
 
     // def __le__[T: Comparable](self, other: Rc[T]) -> bool:
-    bool __le__(const Rc<T>& other) const
-      requires ::tpystd::tpy::Comparable<T>;
+    bool __le__(const Rc<__tpy_tp_T>& other) const
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
 
     // def __gt__[T: Comparable](self, other: Rc[T]) -> bool:
-    bool __gt__(const Rc<T>& other) const
-      requires ::tpystd::tpy::Comparable<T>;
+    bool __gt__(const Rc<__tpy_tp_T>& other) const
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
 
     // def __ge__[T: Comparable](self, other: Rc[T]) -> bool:
-    bool __ge__(const Rc<T>& other) const
-      requires ::tpystd::tpy::Comparable<T>;
+    bool __ge__(const Rc<__tpy_tp_T>& other) const
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
 
     // def __hash__[T: Hashable](self) -> uint64:
     uint64_t __hash__() const
-      requires ::tpystd::tpy::Hashable<T>;
+      requires ::tpystd::tpy::Hashable<__tpy_tp_T>;
 
-    friend decltype(auto) operator==(const Rc& lhs, const Rc<T>& other) {
+    friend decltype(auto) operator==(const Rc& lhs, const Rc<__tpy_tp_T>& other) {
         return lhs.__eq__(other);
     }
 
-    friend decltype(auto) operator<(const Rc& lhs, const Rc<T>& other) {
+    friend decltype(auto) operator<(const Rc& lhs, const Rc<__tpy_tp_T>& other) {
         return lhs.__lt__(other);
     }
 
-    friend decltype(auto) operator<=(const Rc& lhs, const Rc<T>& other) {
+    friend decltype(auto) operator<=(const Rc& lhs, const Rc<__tpy_tp_T>& other) {
         return lhs.__le__(other);
     }
 
-    friend decltype(auto) operator>(const Rc& lhs, const Rc<T>& other) {
+    friend decltype(auto) operator>(const Rc& lhs, const Rc<__tpy_tp_T>& other) {
         return lhs.__gt__(other);
     }
 
-    friend decltype(auto) operator>=(const Rc& lhs, const Rc<T>& other) {
+    friend decltype(auto) operator>=(const Rc& lhs, const Rc<__tpy_tp_T>& other) {
         return lhs.__ge__(other);
     }
 
@@ -203,24 +203,24 @@ struct Rc {
     static constexpr std::string_view __tpy_class_name__ = "tplib.rc.Rc";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Rc<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Rc<__tpy_tp_T>& obj) {
     os << obj.__str__();
     return os;
 }
 
 // @nocopy
 // class Weak[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Weak {
     // _cell: Ptr[_RcCellBase]
     _RcCellBase* _cell;
     // _payload: Ptr[T]
-    ::tpy::storage_t<T>* _payload;
+    ::tpy::storage_t<__tpy_tp_T>* _payload;
     bool __tpy_owned_ = true;
 
     // def __init__(self, cell: Ptr[_RcCellBase], payload: Ptr[T]) -> None:
-    explicit Weak(_RcCellBase* cell, ::tpy::storage_t<T>* payload);
+    explicit Weak(_RcCellBase* cell, ::tpy::storage_t<__tpy_tp_T>* payload);
     // non-copyable (@nocopy)
     Weak(const Weak&) = delete;
     Weak& operator=(const Weak&) = delete;
@@ -232,25 +232,25 @@ struct Weak {
 
     // @auto_readonly
     // def upgrade(self) -> Own[Rc[auto_readonly[T]]] | None:
-    std::optional<Rc<T>> upgrade();
+    std::optional<Rc<__tpy_tp_T>> upgrade();
 
     // @auto_readonly
     // def upgrade(self) -> Own[Rc[auto_readonly[T]]] | None:
-    std::optional<Rc<::tpy::readonly_arg_t<T>>> upgrade() const;
+    std::optional<Rc<::tpy::readonly_arg_t<__tpy_tp_T>>> upgrade() const;
 
     // @auto_readonly
     // def clone(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<T> clone();
+    Weak<__tpy_tp_T> clone();
 
     // @auto_readonly
     // def clone(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<::tpy::readonly_arg_t<T>> clone() const;
+    Weak<::tpy::readonly_arg_t<__tpy_tp_T>> clone() const;
     static constexpr std::string_view __tpy_class_name__ = "tplib.rc.Weak";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Weak<T>& obj) {
-    ::tpy::print_object_default(os, Weak<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Weak<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Weak<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -290,16 +290,16 @@ namespace tpystd::tplib::rc {
 //     # the unset field (CPython doesn't reach this stub -- it uses
 //     # lib/cpy/tplib/rc.py which has a different internal model).
 //     self.storage = UninitStorage[U]()
-template<typename U>
-inline _RcCell<U>::_RcCell()
+template<typename __tpy_tp_U>
+inline _RcCell<__tpy_tp_U>::_RcCell()
     : strong(1),
       weak(1),
-      storage(::tpy::UninitStorage<::tpy::storage_t<U>>()) {}
+      storage(::tpy::UninitStorage<::tpy::storage_t<__tpy_tp_U>>()) {}
 
 // def incr_strong(self) -> None:
 //     self.strong = self.strong + 1
-template<typename U>
-inline void _RcCell<U>::incr_strong() {
+template<typename __tpy_tp_U>
+inline void _RcCell<__tpy_tp_U>::incr_strong() {
     this->strong = (::tpy::add_check<uint32_t>(this->strong, 1));
 }
 
@@ -318,8 +318,8 @@ inline void _RcCell<U>::incr_strong() {
 //         self.weak = new_weak
 //         return new_weak == 0
 //     return False
-template<typename U>
-inline bool _RcCell<U>::release_strong() {
+template<typename __tpy_tp_U>
+inline bool _RcCell<__tpy_tp_U>::release_strong() {
     uint32_t new_strong = (::tpy::sub_check<uint32_t>(this->strong, 1));
     this->strong = new_strong;
     if ((new_strong == 0)) {
@@ -336,8 +336,8 @@ inline bool _RcCell<U>::release_strong() {
 //         return False
 //     self.strong = self.strong + 1
 //     return True
-template<typename U>
-inline bool _RcCell<U>::try_incr_strong() {
+template<typename __tpy_tp_U>
+inline bool _RcCell<__tpy_tp_U>::try_incr_strong() {
     if ((this->strong == 0)) {
         return false;
     }
@@ -347,8 +347,8 @@ inline bool _RcCell<U>::try_incr_strong() {
 
 // def incr_weak(self) -> None:
 //     self.weak = self.weak + 1
-template<typename U>
-inline void _RcCell<U>::incr_weak() {
+template<typename __tpy_tp_U>
+inline void _RcCell<__tpy_tp_U>::incr_weak() {
     this->weak = (::tpy::add_check<uint32_t>(this->weak, 1));
 }
 
@@ -356,8 +356,8 @@ inline void _RcCell<U>::incr_weak() {
 //     new_weak = self.weak - 1
 //     self.weak = new_weak
 //     return new_weak == 0
-template<typename U>
-inline bool _RcCell<U>::release_weak() {
+template<typename __tpy_tp_U>
+inline bool _RcCell<__tpy_tp_U>::release_weak() {
     uint32_t new_weak = (::tpy::sub_check<uint32_t>(this->weak, 1));
     this->weak = new_weak;
     return (new_weak == 0);
@@ -368,19 +368,19 @@ inline bool _RcCell<U>::release_weak() {
 // def __init__(self, cell: Ptr[_RcCellBase], payload: Ptr[T]) -> None:
 //     self._cell = cell
 //     self._payload = payload
-template<typename T>
-inline Rc<T>::Rc(_RcCellBase* cell, ::tpy::storage_t<T>* payload)
+template<typename __tpy_tp_T>
+inline Rc<__tpy_tp_T>::Rc(_RcCellBase* cell, ::tpy::storage_t<__tpy_tp_T>* payload)
     : _cell(cell),
       _payload(payload) {}
 
-template<typename T>
-inline Rc<T>::Rc(Rc&& other) noexcept
+template<typename __tpy_tp_T>
+inline Rc<__tpy_tp_T>::Rc(Rc&& other) noexcept
     : _cell(std::move(other._cell)),
       _payload(std::move(other._payload)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline Rc<T>& Rc<T>::operator=(Rc&& other) noexcept {
+template<typename __tpy_tp_T>
+inline Rc<__tpy_tp_T>& Rc<__tpy_tp_T>::operator=(Rc&& other) noexcept {
     if (this != &other) {
         this->~Rc();
         new (this) Rc(std::move(other));
@@ -391,8 +391,8 @@ inline Rc<T>& Rc<T>::operator=(Rc&& other) noexcept {
 // def __del__(self) -> None:
 //     if self._cell.release_strong():
 //         unsafe_release(self._cell)
-template<typename T>
-inline Rc<T>::~Rc() {
+template<typename __tpy_tp_T>
+inline Rc<__tpy_tp_T>::~Rc() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     if (::tpy::none_attr(this->_cell, "release_strong").release_strong()) {
@@ -402,15 +402,15 @@ inline Rc<T>::~Rc() {
 
 // def __deref__(self) -> T:
 //     return self.get()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Rc<T>::__deref__() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Rc<__tpy_tp_T>::__deref__() {
     return this->get();
 }
 
 // def __deref__(self) -> T:
 //     return self.get()
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Rc<T>::__deref__() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Rc<__tpy_tp_T>::__deref__() const {
     return this->get();
 }
 
@@ -420,8 +420,8 @@ inline ::tpy::val_or_cref_t<T> Rc<T>::__deref__() const {
 // @auto_readonly
 // def get(self) -> auto_readonly[T]:
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Rc<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Rc<__tpy_tp_T>::get() {
     return ::tpy::deref_check(this->_payload);
 }
 
@@ -431,8 +431,8 @@ inline ::tpy::val_or_ref_t<T> Rc<T>::get() {
 // @auto_readonly
 // def get(self) -> auto_readonly[T]:
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Rc<T>::get() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Rc<__tpy_tp_T>::get() const {
     return ::tpy::deref_check(this->_payload);
 }
 
@@ -441,12 +441,12 @@ inline ::tpy::val_or_cref_t<T> Rc<T>::get() const {
 //     cell = unsafe_take(_RcCell[U]())
 //     cell.storage.construct(value)
 //     return Rc[T](cell, cell.storage.ptr())
-template<typename T>
-template<typename U>
-inline Rc<T> Rc<T>::new_(::tpy::own_param_t<U> value) {
-    _RcCell<U>* cell = ::tpy::heap_take(_RcCell<U>());
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline Rc<__tpy_tp_T> Rc<__tpy_tp_T>::new_(::tpy::own_param_t<__tpy_tp_U> value) {
+    _RcCell<__tpy_tp_U>* cell = ::tpy::heap_take(_RcCell<__tpy_tp_U>());
     ::tpy::none_attr(cell, "storage").storage.construct(std::move(value));
-    return Rc<T>(cell, cell->storage.ptr());
+    return Rc<__tpy_tp_T>(cell, cell->storage.ptr());
 }
 
 // # clone/downgrade are auto_readonly: a mutable handle yields a mutable
@@ -461,10 +461,10 @@ inline Rc<T> Rc<T>::new_(::tpy::own_param_t<U> value) {
 // def clone(self) -> Own[Rc[auto_readonly[T]]]:
 //     self._cell.incr_strong()
 //     return Rc[auto_readonly[T]](self._cell, self._payload)
-template<typename T>
-inline Rc<T> Rc<T>::clone() {
+template<typename __tpy_tp_T>
+inline Rc<__tpy_tp_T> Rc<__tpy_tp_T>::clone() {
     ::tpy::none_attr(this->_cell, "incr_strong").incr_strong();
-    return Rc<T>(this->_cell, this->_payload);
+    return Rc<__tpy_tp_T>(this->_cell, this->_payload);
 }
 
 // # clone/downgrade are auto_readonly: a mutable handle yields a mutable
@@ -479,30 +479,30 @@ inline Rc<T> Rc<T>::clone() {
 // def clone(self) -> Own[Rc[auto_readonly[T]]]:
 //     self._cell.incr_strong()
 //     return Rc[auto_readonly[T]](self._cell, self._payload)
-template<typename T>
-inline Rc<::tpy::readonly_arg_t<T>> Rc<T>::clone() const {
+template<typename __tpy_tp_T>
+inline Rc<::tpy::readonly_arg_t<__tpy_tp_T>> Rc<__tpy_tp_T>::clone() const {
     ::tpy::none_attr(this->_cell, "incr_strong").incr_strong();
-    return Rc<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
+    return Rc<::tpy::readonly_arg_t<__tpy_tp_T>>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
 // def downgrade(self) -> Own[Weak[auto_readonly[T]]]:
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
-template<typename T>
-inline Weak<T> Rc<T>::downgrade() {
+template<typename __tpy_tp_T>
+inline Weak<__tpy_tp_T> Rc<__tpy_tp_T>::downgrade() {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<T>(this->_cell, this->_payload);
+    return Weak<__tpy_tp_T>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
 // def downgrade(self) -> Own[Weak[auto_readonly[T]]]:
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
-template<typename T>
-inline Weak<::tpy::readonly_arg_t<T>> Rc<T>::downgrade() const {
+template<typename __tpy_tp_T>
+inline Weak<::tpy::readonly_arg_t<__tpy_tp_T>> Rc<__tpy_tp_T>::downgrade() const {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
+    return Weak<::tpy::readonly_arg_t<__tpy_tp_T>>(this->_cell, this->_payload);
 }
 
 // # Equality and ordering delegate to T (content, matching Rust's
@@ -510,73 +510,73 @@ inline Weak<::tpy::readonly_arg_t<T>> Rc<T>::downgrade() const {
 // # `a.get() is b.get()` (`a is b` compares the handles themselves).
 // def __str__(self) -> str:
 //     return f"Rc({self.get()})"
-template<typename T>
-inline std::string Rc<T>::__str__() const {
+template<typename __tpy_tp_T>
+inline std::string Rc<__tpy_tp_T>::__str__() const {
     return std::format("Rc({})", ::tpy::__str__(this->get()));
 }
 
 // def __repr__(self) -> str:
 //     return f"Rc({self.get()!r})"
-template<typename T>
-inline std::string Rc<T>::__repr__() const {
+template<typename __tpy_tp_T>
+inline std::string Rc<__tpy_tp_T>::__repr__() const {
     return std::format("Rc({})", ::tpy::repr_of(this->get()));
 }
 
 // def __eq__[T: Equatable](self, other: Rc[T]) -> bool:
 //     return self.get() == other.get()
-template<typename T>
-inline bool Rc<T>::__eq__(const Rc<T>& other) const
-  requires ::tpystd::tpy::Equatable<T> {
-    return ::tpy::value_eq<T, T>(this->get(), other.get());
+template<typename __tpy_tp_T>
+inline bool Rc<__tpy_tp_T>::__eq__(const Rc<__tpy_tp_T>& other) const
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
+    return ::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(this->get(), other.get());
 }
 
 // def __lt__[T: Comparable](self, other: Rc[T]) -> bool:
 //     return self.get() < other.get()
-template<typename T>
-inline bool Rc<T>::__lt__(const Rc<T>& other) const
-  requires ::tpystd::tpy::Comparable<T> {
-    return ::tpy::value_lt<T, T>(this->get(), other.get());
+template<typename __tpy_tp_T>
+inline bool Rc<__tpy_tp_T>::__lt__(const Rc<__tpy_tp_T>& other) const
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(this->get(), other.get());
 }
 
 // def __le__[T: Comparable](self, other: Rc[T]) -> bool:
 //     return not other.get() < self.get()
-template<typename T>
-inline bool Rc<T>::__le__(const Rc<T>& other) const
-  requires ::tpystd::tpy::Comparable<T> {
-    return (!(::tpy::value_lt<T, T>(other.get(), this->get())));
+template<typename __tpy_tp_T>
+inline bool Rc<__tpy_tp_T>::__le__(const Rc<__tpy_tp_T>& other) const
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
+    return (!(::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(other.get(), this->get())));
 }
 
 // def __gt__[T: Comparable](self, other: Rc[T]) -> bool:
 //     return other.get() < self.get()
-template<typename T>
-inline bool Rc<T>::__gt__(const Rc<T>& other) const
-  requires ::tpystd::tpy::Comparable<T> {
-    return ::tpy::value_lt<T, T>(other.get(), this->get());
+template<typename __tpy_tp_T>
+inline bool Rc<__tpy_tp_T>::__gt__(const Rc<__tpy_tp_T>& other) const
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(other.get(), this->get());
 }
 
 // def __ge__[T: Comparable](self, other: Rc[T]) -> bool:
 //     return not self.get() < other.get()
-template<typename T>
-inline bool Rc<T>::__ge__(const Rc<T>& other) const
-  requires ::tpystd::tpy::Comparable<T> {
-    return (!(::tpy::value_lt<T, T>(this->get(), other.get())));
+template<typename __tpy_tp_T>
+inline bool Rc<__tpy_tp_T>::__ge__(const Rc<__tpy_tp_T>& other) const
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
+    return (!(::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(this->get(), other.get())));
 }
 
 // def __hash__[T: Hashable](self) -> uint64:
 //     return hash(self.get())
-template<typename T>
-inline uint64_t Rc<T>::__hash__() const
-  requires ::tpystd::tpy::Hashable<T> {
+template<typename __tpy_tp_T>
+inline uint64_t Rc<__tpy_tp_T>::__hash__() const
+  requires ::tpystd::tpy::Hashable<__tpy_tp_T> {
     return ::tpy::__hash__(this->get());
 }
 
-template<typename T>
-inline auto Rc<T>::operator*() -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto Rc<__tpy_tp_T>::operator*() -> decltype(__deref__()) {
     return __deref__();
 }
 
-template<typename T>
-inline auto Rc<T>::operator*() const -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto Rc<__tpy_tp_T>::operator*() const -> decltype(__deref__()) {
     return __deref__();
 }
 
@@ -584,19 +584,19 @@ inline auto Rc<T>::operator*() const -> decltype(__deref__()) {
 // def __init__(self, cell: Ptr[_RcCellBase], payload: Ptr[T]) -> None:
 //     self._cell = cell
 //     self._payload = payload
-template<typename T>
-inline Weak<T>::Weak(_RcCellBase* cell, ::tpy::storage_t<T>* payload)
+template<typename __tpy_tp_T>
+inline Weak<__tpy_tp_T>::Weak(_RcCellBase* cell, ::tpy::storage_t<__tpy_tp_T>* payload)
     : _cell(cell),
       _payload(payload) {}
 
-template<typename T>
-inline Weak<T>::Weak(Weak&& other) noexcept
+template<typename __tpy_tp_T>
+inline Weak<__tpy_tp_T>::Weak(Weak&& other) noexcept
     : _cell(std::move(other._cell)),
       _payload(std::move(other._payload)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline Weak<T>& Weak<T>::operator=(Weak&& other) noexcept {
+template<typename __tpy_tp_T>
+inline Weak<__tpy_tp_T>& Weak<__tpy_tp_T>::operator=(Weak&& other) noexcept {
     if (this != &other) {
         this->~Weak();
         new (this) Weak(std::move(other));
@@ -607,8 +607,8 @@ inline Weak<T>& Weak<T>::operator=(Weak&& other) noexcept {
 // def __del__(self) -> None:
 //     if self._cell.release_weak():
 //         unsafe_release(self._cell)
-template<typename T>
-inline Weak<T>::~Weak() {
+template<typename __tpy_tp_T>
+inline Weak<__tpy_tp_T>::~Weak() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     if (::tpy::none_attr(this->_cell, "release_weak").release_weak()) {
@@ -624,12 +624,12 @@ inline Weak<T>::~Weak() {
 //     if not self._cell.try_incr_strong():
 //         return None
 //     return Rc[auto_readonly[T]](self._cell, self._payload)
-template<typename T>
-inline std::optional<Rc<T>> Weak<T>::upgrade() {
+template<typename __tpy_tp_T>
+inline std::optional<Rc<__tpy_tp_T>> Weak<__tpy_tp_T>::upgrade() {
     if ((!(::tpy::none_attr(this->_cell, "try_incr_strong").try_incr_strong()))) {
         return std::nullopt;
     }
-    return Rc<T>(this->_cell, this->_payload);
+    return Rc<__tpy_tp_T>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -640,32 +640,32 @@ inline std::optional<Rc<T>> Weak<T>::upgrade() {
 //     if not self._cell.try_incr_strong():
 //         return None
 //     return Rc[auto_readonly[T]](self._cell, self._payload)
-template<typename T>
-inline std::optional<Rc<::tpy::readonly_arg_t<T>>> Weak<T>::upgrade() const {
+template<typename __tpy_tp_T>
+inline std::optional<Rc<::tpy::readonly_arg_t<__tpy_tp_T>>> Weak<__tpy_tp_T>::upgrade() const {
     if ((!(::tpy::none_attr(this->_cell, "try_incr_strong").try_incr_strong()))) {
         return std::nullopt;
     }
-    return Rc<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
+    return Rc<::tpy::readonly_arg_t<__tpy_tp_T>>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
 // def clone(self) -> Own[Weak[auto_readonly[T]]]:
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
-template<typename T>
-inline Weak<T> Weak<T>::clone() {
+template<typename __tpy_tp_T>
+inline Weak<__tpy_tp_T> Weak<__tpy_tp_T>::clone() {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<T>(this->_cell, this->_payload);
+    return Weak<__tpy_tp_T>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
 // def clone(self) -> Own[Weak[auto_readonly[T]]]:
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
-template<typename T>
-inline Weak<::tpy::readonly_arg_t<T>> Weak<T>::clone() const {
+template<typename __tpy_tp_T>
+inline Weak<::tpy::readonly_arg_t<__tpy_tp_T>> Weak<__tpy_tp_T>::clone() const {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
+    return Weak<::tpy::readonly_arg_t<__tpy_tp_T>>(this->_cell, this->_payload);
 }
 
 void __tpy_init();

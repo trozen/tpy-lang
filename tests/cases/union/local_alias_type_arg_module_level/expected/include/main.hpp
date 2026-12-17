@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 extern ::tpy::Union<double, ::tpy::BigInt> n;
 extern Box<::tpy::Union<double, ::tpy::BigInt>>* b;
@@ -18,23 +18,23 @@ inline constexpr std::string_view __name__ = "__main__";
 ::tpy::BigInt f(const ::tpy::Union<double, ::tpy::BigInt>& m);
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // self.v = v  # tpyc: warning(/may copy/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def tag(self) -> int:
     ::tpy::BigInt tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -44,13 +44,13 @@ using Num = ::tpy::Union<double, ::tpy::BigInt>;
 // def __init__(self, v: T) -> None:
 //     # Storing a generic `T` warns: an instantiation at a class would copy.
 //     self.v = v  # tpyc: warning(/may copy/)
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def tag(self) -> int:
 //     return 7
-template<typename T>
-inline ::tpy::BigInt Box<T>::tag() {
+template<typename __tpy_tp_T>
+inline ::tpy::BigInt Box<__tpy_tp_T>::tag() {
     return ::tpy::BigInt(7);
 }
 

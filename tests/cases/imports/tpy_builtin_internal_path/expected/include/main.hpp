@@ -32,7 +32,7 @@ inline std::ostream& operator<<(std::ostream& __os, Color __e) {
     return ::tpy::detail::write_enum_str(__os, __e);
 }
 
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -44,49 +44,49 @@ int32_t consume();
 void main();
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<T> value);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def dup(self) -> T:
-    ::tpy::val_or_ref_t<T> dup();
+    ::tpy::val_or_ref_t<__tpy_tp_T> dup();
 
     // def dup_via_module(self) -> T:
-    ::tpy::val_or_ref_t<T> dup_via_module();
+    ::tpy::val_or_ref_t<__tpy_tp_T> dup_via_module();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
-template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def dup(self) -> T:
 //     return copy(self.value)  # tpyc: ok
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::dup() {
-    ::tpy::fresh_return<T>();
-    return ::tpy::storage_t<T>(this->value);
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Holder<__tpy_tp_T>::dup() {
+    ::tpy::fresh_return<__tpy_tp_T>();
+    return ::tpy::storage_t<__tpy_tp_T>(this->value);
 }
 
 // def dup_via_module(self) -> T:
 //     return t.copy(self.value)  # tpyc: ok
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::dup_via_module() {
-    ::tpy::fresh_return<T>();
-    return ::tpy::storage_t<T>(this->value);
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Holder<__tpy_tp_T>::dup_via_module() {
+    ::tpy::fresh_return<__tpy_tp_T>();
+    return ::tpy::storage_t<__tpy_tp_T>(this->value);
 }
 
 void __tpy_init();

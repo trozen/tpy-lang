@@ -127,12 +127,12 @@ int32_t take_r(R& r);
 int32_t read_x(R* r);
 // @dispatch
 // def apply[T, U](f: Callable[[T | None], U], xs: list[T]) -> U:
-template<typename T, typename U>
-::tpy::val_or_ref_t<U> apply__Callable_T_None_U__list_T(const std::function<::tpy::val_or_ref_t<U>(::tpy::opt_val_or_ptr_t<T>)>& f, std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+::tpy::val_or_ref_t<__tpy_tp_U> apply__Callable_T_None_U__list_T(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::opt_val_or_ptr_t<__tpy_tp_T>)>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // @dispatch
 // def apply[T, U](f: Callable[[T], U], xs: list[T]) -> U:
-template<typename T, typename U>
-::tpy::val_or_ref_t<U> apply__Callable_T_U__list_T(const std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)>& f, std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+::tpy::val_or_ref_t<__tpy_tp_U> apply__Callable_T_U__list_T(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def overload_trial() -> None:
 void overload_trial();
 // def main() -> None:
@@ -785,16 +785,16 @@ inline int32_t R::get() {
 // @dispatch
 // def apply[T, U](f: Callable[[T | None], U], xs: list[T]) -> U:
 //     return f(xs[0])
-template<typename T, typename U>
-::tpy::val_or_ref_t<U> apply__Callable_T_None_U__list_T(const std::function<::tpy::val_or_ref_t<U>(::tpy::opt_val_or_ptr_t<T>)>& f, std::vector<::tpy::storage_t<T>>& xs) {
-    return f(::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0)));
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+::tpy::val_or_ref_t<__tpy_tp_U> apply__Callable_T_None_U__list_T(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::opt_val_or_ptr_t<__tpy_tp_T>)>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return f(::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::__getitem__(xs, 0)));
 }
 // @dispatch
 // def apply[T, U](f: Callable[[T], U], xs: list[T]) -> U:
 //     return f(xs[0])
-template<typename T, typename U>
-::tpy::val_or_ref_t<U> apply__Callable_T_U__list_T(const std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)>& f, std::vector<::tpy::storage_t<T>>& xs) {
-    return f(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+::tpy::val_or_ref_t<__tpy_tp_U> apply__Callable_T_U__list_T(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return f(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, 0)));
 }
 
 void __tpy_init();

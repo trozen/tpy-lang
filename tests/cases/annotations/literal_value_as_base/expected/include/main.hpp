@@ -64,8 +64,8 @@ std::string narrower(int32_t x, std::string_view m);
 // def maybe(m: Literal["r", "rb"] | None) -> str:  # tpyc: ok
 std::string maybe(std::optional<std::string_view> m);
 // def ident[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def generic(m: Literal["r", "rb"], b: Literal[True, False]) -> None:
 void generic(std::string_view m, bool b);
 // def take_mode(m: Literal["r", "w"]) -> str:
@@ -367,9 +367,9 @@ inline std::string Holder::get() {
 // # a generic binds the Literal; its value is the base's
 // def ident[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

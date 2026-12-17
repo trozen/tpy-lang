@@ -7,10 +7,10 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct WithArray;
-template<typename T> struct WithList;
-template<typename K, typename V> struct WithDict;
-template<typename T> struct WithHeapStorage;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct WithArray;
+template<typename __tpy_tp_T> struct WithList;
+template<typename __tpy_tp_K, typename __tpy_tp_V> struct WithDict;
+template<typename __tpy_tp_T> struct WithHeapStorage;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -18,65 +18,65 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class WithArray[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct WithArray {
     // data: Array[T, N]
-    std::array<::tpy::storage_t<T>, N> data;
+    std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> data;
 
     // def __init__(self):
     WithArray();
     static constexpr std::string_view __tpy_class_name__ = "__main__.WithArray";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const WithArray<T, N>& obj) {
-    ::tpy::print_object_default(os, WithArray<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const WithArray<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, WithArray<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class WithList[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct WithList {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self):
     WithList();
     static constexpr std::string_view __tpy_class_name__ = "__main__.WithList";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const WithList<T>& obj) {
-    ::tpy::print_object_default(os, WithList<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const WithList<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, WithList<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class WithDict[K, V]:
-template<typename K, typename V>
+template<typename __tpy_tp_K, typename __tpy_tp_V>
 struct WithDict {
     // data: dict[K, V]
-    ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>> data;
+    ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>> data;
 
     // def __init__(self):
     WithDict();
     static constexpr std::string_view __tpy_class_name__ = "__main__.WithDict";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const WithDict<K, V>& obj) {
-    ::tpy::print_object_default(os, WithDict<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const WithDict<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, WithDict<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
 // class WithHeapStorage[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct WithHeapStorage {
     // _storage: UninitHeapStorage[T]
-    ::tpy::UninitHeapStorage<::tpy::storage_t<T>> _storage;
+    ::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>> _storage;
     bool __tpy_owned_ = true;
 
     // def __init__(self, val: Own[T]):
-    explicit WithHeapStorage(::tpy::own_param_t<T> val);
+    explicit WithHeapStorage(::tpy::own_param_t<__tpy_tp_T> val);
     // non-copyable (field '_storage')
     WithHeapStorage(const WithHeapStorage&) = delete;
     WithHeapStorage& operator=(const WithHeapStorage&) = delete;
@@ -87,46 +87,46 @@ struct WithHeapStorage {
     ~WithHeapStorage();
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.WithHeapStorage";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const WithHeapStorage<T>& obj) {
-    ::tpy::print_object_default(os, WithHeapStorage<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const WithHeapStorage<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, WithHeapStorage<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self):
 //     self.data = Array()  # tpyc: ok -- infer Array[T, N]
-template<typename T, std::size_t N>
-inline WithArray<T, N>::WithArray() : data(std::array<::tpy::storage_t<T>, N>()) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline WithArray<__tpy_tp_T, __tpy_tp_N>::WithArray() : data(std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>()) {}
 
 // def __init__(self):
 //     self.items = list()  # tpyc: ok -- infer list[T]
-template<typename T>
-inline WithList<T>::WithList() : items(std::vector<::tpy::storage_t<T>>()) {}
+template<typename __tpy_tp_T>
+inline WithList<__tpy_tp_T>::WithList() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>()) {}
 
 // def __init__(self):
 //     self.data = dict()  # tpyc: ok -- infer dict[K, V]
-template<typename K, typename V>
-inline WithDict<K, V>::WithDict() : data(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>()) {}
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline WithDict<__tpy_tp_K, __tpy_tp_V>::WithDict() : data(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>()) {}
 
 // def __init__(self, val: Own[T]):
 //     self._storage = UninitHeapStorage(1)  # tpyc: ok -- infer UninitHeapStorage[T]
 //     self._storage.init0(val)
-template<typename T>
-inline WithHeapStorage<T>::WithHeapStorage(::tpy::own_param_t<T> val) : _storage(::tpy::UninitHeapStorage<::tpy::storage_t<T>>(1)) {
+template<typename __tpy_tp_T>
+inline WithHeapStorage<__tpy_tp_T>::WithHeapStorage(::tpy::own_param_t<__tpy_tp_T> val) : _storage(::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>>(1)) {
     this->_storage.init0(std::move(val));
 }
 
-template<typename T>
-inline WithHeapStorage<T>::WithHeapStorage(WithHeapStorage&& other) noexcept : _storage(std::move(other._storage)) {
+template<typename __tpy_tp_T>
+inline WithHeapStorage<__tpy_tp_T>::WithHeapStorage(WithHeapStorage&& other) noexcept : _storage(std::move(other._storage)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline WithHeapStorage<T>& WithHeapStorage<T>::operator=(WithHeapStorage&& other) noexcept {
+template<typename __tpy_tp_T>
+inline WithHeapStorage<__tpy_tp_T>& WithHeapStorage<__tpy_tp_T>::operator=(WithHeapStorage&& other) noexcept {
     if (this != &other) {
         this->~WithHeapStorage();
         new (this) WithHeapStorage(std::move(other));
@@ -136,8 +136,8 @@ inline WithHeapStorage<T>& WithHeapStorage<T>::operator=(WithHeapStorage&& other
 
 // def __del__(self):
 //     self._storage.drop0()
-template<typename T>
-inline WithHeapStorage<T>::~WithHeapStorage() {
+template<typename __tpy_tp_T>
+inline WithHeapStorage<__tpy_tp_T>::~WithHeapStorage() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     this->_storage.drop0();
@@ -145,8 +145,8 @@ inline WithHeapStorage<T>::~WithHeapStorage() {
 
 // def get(self) -> T:
 //     return self._storage.load0()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> WithHeapStorage<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> WithHeapStorage<__tpy_tp_T>::get() {
     return this->_storage.load0();
 }
 

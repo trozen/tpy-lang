@@ -14,60 +14,60 @@ namespace tpyapp::part_positions {
 using ::tpyapp::fixtures::Box;
 using ::tpyapp::fixtures::V;
 
-template<typename T> struct Keeper;
+template<typename __tpy_tp_T> struct Keeper;
 
 inline constexpr std::string_view __name__ = "part_positions";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co;
 struct __coro_co_main;
 
 // def gen[T](x: T, b: Box) -> Iterator[T]:
-template <typename T>
-__gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b);
+template <typename __tpy_tp_T>
+__gen_gen<__tpy_tp_T> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b);
 // async def co[T](x: T, b: Box) -> T:
-template <typename T>
-__coro_co<T> co(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b);
+template <typename __tpy_tp_T>
+__coro_co<__tpy_tp_T> co(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b);
 // def bounded[T: ValueType](x: T, b: Box) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> bounded(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> bounded(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b);
 // def proto[T: Labeled](x: T, b: Box) -> str:
-template<::tpyapp::fixtures::Labeled T>
-std::string proto(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b);
+template<::tpyapp::fixtures::Labeled __tpy_tp_T>
+std::string proto(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b);
 // async def co_main(b: Box) -> None:
 __coro_co_main co_main(::tpyapp::fixtures::Box& b);
 // def main() -> None:
 void main();
 
 // class Keeper[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Keeper {
     // self.x = x  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: T, b: Box) -> None:
     Keeper() = default;
-    explicit Keeper(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b);
+    explicit Keeper(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b);
 
     // def method(self, x: T, b: Box) -> T:
-    ::tpy::val_or_ref_t<T> method(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b);
+    ::tpy::val_or_ref_t<__tpy_tp_T> method(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Keeper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Keeper<T>& obj) {
-    ::tpy::print_object_default(os, Keeper<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Keeper<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Keeper<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def co[T](x: T, b: Box) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     ::tpyapp::fixtures::Box& b;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -77,16 +77,16 @@ struct __coro_co {
         S_DONE = 2,
     };
 
-    __coro_co(::tpy::param_val_or_ref_t<T> x_, ::tpyapp::fixtures::Box& b)
+    __coro_co(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, ::tpyapp::fixtures::Box& b)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           b(b) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_co<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_co<__tpy_tp_T>&) {
         return os << "<coroutine co>";
     }
 };
@@ -94,8 +94,8 @@ struct __coro_co {
 //     b.n = 33
 //     await asyncio.sleep(0)           # -> S_RESUME_0
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_co<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_co<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -106,12 +106,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -120,9 +120,9 @@ template <typename T>
 
 
 // async def co[T](x: T, b: Box) -> T:
-template <typename T>
-__coro_co<T> co(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
-    return __coro_co<T>(::tpy::param_pass_last<T>(x), b);
+template <typename __tpy_tp_T>
+__coro_co<__tpy_tp_T> co(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b) {
+    return __coro_co<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), b);
 }
 
 // async def co_main(b: Box) -> None:
@@ -153,10 +153,10 @@ struct __coro_co_main {
 };
 
 // def gen[T](x: T, b: Box) -> Iterator[T]:
-template <typename T>
-struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     ::tpyapp::fixtures::Box& b;
 
     enum : int32_t {
@@ -165,15 +165,15 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::yield_slot
         S_DONE = 2,
     };
 
-    __gen_gen(::tpy::param_val_or_ref_t<T> x_, ::tpyapp::fixtures::Box& b)
+    __gen_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, ::tpyapp::fixtures::Box& b)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           b(b) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen<__tpy_tp_T>&) {
         return os << "<generator gen>";
     }
 };
@@ -181,14 +181,14 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::yield_slot
 //     b.n = 32
 //     # generator: the frame holds the value it was called with
 //     yield x                                                    # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         b.n = 32;
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(x);
+        return ::tpy::yield_from_local<__tpy_tp_T>(x);
     }
     case S_RESUME_0: {  // after: yield x
         __state = S_DONE;
@@ -201,9 +201,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen<T>::__next
 
 
 // def gen[T](x: T, b: Box) -> Iterator[T]:
-template <typename T>
-__gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
-    return __gen_gen<T>(::tpy::param_pass_last<T>(x), b);
+template <typename __tpy_tp_T>
+__gen_gen<__tpy_tp_T> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b) {
+    return __gen_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), b);
 }
 
 
@@ -212,34 +212,34 @@ __gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
 //     # the hedged copy warning is for a reference `T`
 //     b.n = 30
 //     self.x = x  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Keeper<T>::Keeper(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
+template<typename __tpy_tp_T>
+inline Keeper<__tpy_tp_T>::Keeper(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b) {
     b.n = 30;
-    this->x = ::tpy::param_consume<T>(x);
+    this->x = ::tpy::param_consume<__tpy_tp_T>(x);
 }
 
 // def method(self, x: T, b: Box) -> T:
 //     b.n = 31
 //     return x  # tpyc: ok
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Keeper<T>::method(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Keeper<__tpy_tp_T>::method(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b) {
     b.n = 31;
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // def bounded[T: ValueType](x: T, b: Box) -> T:
 //     b.n = 34
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> bounded(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> bounded(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b) {
     b.n = 34;
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def proto[T: Labeled](x: T, b: Box) -> str:
 //     b.n = 35
 //     return x.label()
-template<::tpyapp::fixtures::Labeled T>
-std::string proto(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
+template<::tpyapp::fixtures::Labeled __tpy_tp_T>
+std::string proto(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b) {
     b.n = 35;
     return x.label();
 }

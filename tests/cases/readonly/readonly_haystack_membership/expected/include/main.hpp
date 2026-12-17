@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<::tpystd::tpy::Hashable K, typename V> struct Bag;
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V> struct Bag;
 struct Pos;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -21,8 +21,8 @@ bool lacks(const ::tpy::ordered_set<int32_t>& s, int32_t k);
 // def in_list(xs: readonly[list[int32]], k: int32) -> bool:
 bool in_list(const std::vector<int32_t>& xs, int32_t k);
 // def gfind[T: Hashable](s: readonly[set[T]], v: T) -> bool:
-template<::tpystd::tpy::Hashable T>
-bool gfind(const ::tpy::ordered_set<::tpy::storage_t<T>>& s, ::tpy::param_val_or_ref_t<T> v);
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+bool gfind(const ::tpy::ordered_set<::tpy::storage_t<__tpy_tp_T>>& s, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def user_recv(p: readonly[Pos]) -> bool:
 bool user_recv(const Pos& p);
 // def each(d: readonly[dict[str, int32]], ks: list[str]) -> Iterator[bool]:
@@ -35,28 +35,28 @@ bool via_alias(const ::tpy::ordered_map<std::string, int32_t>& d);
 void main();
 
 // class Bag[K: Hashable, V]:
-template<::tpystd::tpy::Hashable K, typename V>
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
 struct Bag {
     // _data: dict[K, V]
-    ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>> _data;
+    ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>> _data;
 
     // def __init__(self) -> None:
     Bag();
 
     // def __contains__(self, key: K) -> bool:
-    bool __contains__(::tpy::param_val_or_cref_t<K> key) const;
+    bool __contains__(::tpy::param_val_or_cref_t<__tpy_tp_K> key) const;
 
     // def has(self, key: K) -> bool:
-    bool has(::tpy::param_val_or_ref_t<K> key);
+    bool has(::tpy::param_val_or_ref_t<__tpy_tp_K> key);
 
     // def add(self, key: K, v: V) -> None:
-    void add(::tpy::param_val_or_ref_t<K> key, ::tpy::param_val_or_ref_t<V> v);
+    void add(::tpy::param_val_or_ref_t<__tpy_tp_K> key, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const Bag<K, V>& obj) {
-    ::tpy::print_object_default(os, Bag<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -115,40 +115,40 @@ inline bool Pos::__contains__(int32_t k) const {
 
 // def __init__(self) -> None:
 //     self._data = {}
-template<::tpystd::tpy::Hashable K, typename V>
-inline Bag<K, V>::Bag() : _data(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>()) {}
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline Bag<__tpy_tp_K, __tpy_tp_V>::Bag() : _data(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>()) {}
 
 // # Method: `__contains__` is readonly, so `self._data` is a readonly dict.
 // def __contains__(self, key: K) -> bool:
 //     return key in self._data  # tpyc: ok
-template<::tpystd::tpy::Hashable K, typename V>
-inline bool Bag<K, V>::__contains__(::tpy::param_val_or_cref_t<K> key) const {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline bool Bag<__tpy_tp_K, __tpy_tp_V>::__contains__(::tpy::param_val_or_cref_t<__tpy_tp_K> key) const {
     return (this->_data.contains(key));
 }
 
 // # Generic class method, inferred readonly: the same lookup.
 // def has(self, key: K) -> bool:
 //     return key in self._data  # tpyc: ok
-template<::tpystd::tpy::Hashable K, typename V>
-inline bool Bag<K, V>::has(::tpy::param_val_or_ref_t<K> key) {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline bool Bag<__tpy_tp_K, __tpy_tp_V>::has(::tpy::param_val_or_ref_t<__tpy_tp_K> key) {
     return (this->_data.contains(key));
 }
 
 // def add(self, key: K, v: V) -> None:
 //     if key not in self._data:
 //         self._data[key] = copy(v)
-template<::tpystd::tpy::Hashable K, typename V>
-inline void Bag<K, V>::add(::tpy::param_val_or_ref_t<K> key, ::tpy::param_val_or_ref_t<V> v) {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline void Bag<__tpy_tp_K, __tpy_tp_V>::add(::tpy::param_val_or_ref_t<__tpy_tp_K> key, ::tpy::param_val_or_ref_t<__tpy_tp_V> v) {
     if ((!(this->_data.contains(key)))) {
-        ::tpy::__setitem__(this->_data, key, ::tpy::storage_t<V>(v));
+        ::tpy::__setitem__(this->_data, key, ::tpy::storage_t<__tpy_tp_V>(v));
     }
 }
 
 // # Free generic function: an open-T needle into the hashed lookup.
 // def gfind[T: Hashable](s: readonly[set[T]], v: T) -> bool:
 //     return v in s  # tpyc: ok
-template<::tpystd::tpy::Hashable T>
-bool gfind(const ::tpy::ordered_set<::tpy::storage_t<T>>& s, ::tpy::param_val_or_ref_t<T> v) {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+bool gfind(const ::tpy::ordered_set<::tpy::storage_t<__tpy_tp_T>>& s, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return (s.contains(v));
 }
 

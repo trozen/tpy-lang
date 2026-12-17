@@ -44,23 +44,23 @@ TUPLE = AsyncReturnForm.TUPLE
     pytest.param(VOID, False, STORAGE, "void", id="void"),
     pytest.param(OwnType(CELL), False, STORAGE, "Cell", id="owned-reference"),
     pytest.param(RefType(CELL), True, BORROW, "Cell&", id="explicit-ref"),
-    pytest.param(GENERIC, False, TRAIT, "::tpy::val_or_ref_t<T>", id="generic"),
-    pytest.param(OwnType(GENERIC), False, STORAGE, "::tpy::storage_t<T>",
+    pytest.param(GENERIC, False, TRAIT, "::tpy::val_or_ref_t<__tpy_tp_T>", id="generic"),
+    pytest.param(OwnType(GENERIC), False, STORAGE, "::tpy::storage_t<__tpy_tp_T>",
                  id="owned-generic"),
-    pytest.param(RefType(GENERIC), False, TRAIT, "::tpy::val_or_ref_t<T>",
+    pytest.param(RefType(GENERIC), False, TRAIT, "::tpy::val_or_ref_t<__tpy_tp_T>",
                  id="ref-generic"),
     # A value-bounded `T` is a value at every instantiation: its async
     # payload is the storage `T`, as a concrete value's, spelled in its
     # storage form (`std::string` at `V = Own[str]`).
     pytest.param(TypeParamRef("V", bound=NominalType(
         "ValueType", is_protocol=True, _module_qname="tpy.ValueType")),
-        False, STORAGE, "::tpy::storage_t<V>", id="value-bounded-generic"),
+        False, STORAGE, "::tpy::storage_t<__tpy_tp_V>", id="value-bounded-generic"),
     pytest.param(OptionalType(INT32), False, STORAGE, "std::optional<int32_t>",
                  id="optional-value"),
     pytest.param(OptionalType(CELL), False, BORROW, "Cell*",
                  id="optional-reference"),
     pytest.param(OptionalType(GENERIC), False, TRAIT,
-                 "::tpy::opt_val_or_ptr_t<T>",
+                 "::tpy::opt_val_or_ptr_t<__tpy_tp_T>",
                  id="optional-generic"),
     pytest.param(UnionType((CELL, OTHER)), False, STORAGE,
                  "::tpy::Union<Cell*, Other*>", id="reference-union"),
@@ -78,7 +78,7 @@ TUPLE = AsyncReturnForm.TUPLE
     pytest.param(TupleType((RefType(CELL),)), False, TUPLE,
                  "std::tuple<Cell*>", id="ref-element-tuple-pointer"),
     pytest.param(TupleType((GENERIC, INT32)), False, TUPLE,
-                 "std::tuple<::tpy::val_or_ptr_t<T>, int32_t>", id="generic-tuple"),
+                 "std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>", id="generic-tuple"),
     # An owned element keeps the storage tuple; a reference beside an
     # element of a form of its own is still the borrow tuple.
     pytest.param(TupleType((OwnType(CELL), INT32)), False, STORAGE,
@@ -91,7 +91,7 @@ TUPLE = AsyncReturnForm.TUPLE
     pytest.param(ReadonlyType(CELL), True, BORROW, "const Cell&",
                  id="readonly"),
     # Qualifier order is observable today; erasure must not normalize it away.
-    pytest.param(ReadonlyType(GENERIC), False, TRAIT, "::tpy::val_or_cref_t<T>",
+    pytest.param(ReadonlyType(GENERIC), False, TRAIT, "::tpy::val_or_cref_t<__tpy_tp_T>",
                  id="readonly-generic"),
     # Readonly is access, never shape: the readonly Optional / union is the
     # const borrow of its mutable twin's form.
@@ -100,25 +100,25 @@ TUPLE = AsyncReturnForm.TUPLE
     pytest.param(ReadonlyType(UnionType((CELL, OTHER))), False, STORAGE,
                  "::tpy::Union<const Cell*, const Other*>", id="readonly-union"),
     pytest.param(RefType(ReadonlyType(GENERIC)), False, TRAIT,
-                 "::tpy::storage_t<T>&",
+                 "::tpy::storage_t<__tpy_tp_T>&",
                  id="ref-readonly-generic"),
     pytest.param(ReadonlyType(RefType(GENERIC)), False, BORROW,
-                 "::tpy::val_or_cref_t<T>", id="readonly-ref-generic"),
+                 "::tpy::val_or_cref_t<__tpy_tp_T>", id="readonly-ref-generic"),
     pytest.param(SendType(SyncType(RefType(GENERIC))), False, TRAIT,
-                 "::tpy::val_or_ref_t<T>", id="markers-outside-ref"),
+                 "::tpy::val_or_ref_t<__tpy_tp_T>", id="markers-outside-ref"),
     # A marker is no form: the borrow of a marked `T` is the bare `T`'s.
     pytest.param(RefType(SendType(GENERIC)), False, BORROW,
-                 "::tpy::val_or_ref_t<T>",
+                 "::tpy::val_or_ref_t<__tpy_tp_T>",
                  id="marker-inside-ref"),
     pytest.param(RefType(SyncType(GENERIC)), False, BORROW,
-                 "::tpy::val_or_ref_t<T>",
+                 "::tpy::val_or_ref_t<__tpy_tp_T>",
                  id="sync-marker-inside-ref"),
     # ... and around a readonly `T` it is the readonly `T`'s result.
     pytest.param(SyncType(ReadonlyType(GENERIC)), False, TRAIT,
-                 "::tpy::val_or_cref_t<T>",
+                 "::tpy::val_or_cref_t<__tpy_tp_T>",
                  id="marker-outside-readonly"),
     pytest.param(ReadonlyType(SyncType(GENERIC)), False, BORROW,
-                 "::tpy::val_or_cref_t<T>",
+                 "::tpy::val_or_cref_t<__tpy_tp_T>",
                  id="marker-inside-readonly"),
     pytest.param(STR, False, STORAGE, "std::string", id="string"),
     pytest.param(BYTES, False, STORAGE, "::tpy::Bytes", id="bytes"),
@@ -181,7 +181,7 @@ def test_missing_return_information() -> None:
 def test_erased_result_extraction_preserves_parameter_conventions() -> None:
     callback = CallableType((CELL, ReadonlyType(CELL), STR), RefType(GENERIC))
     signature = (
-        "std::function<::tpy::val_or_ref_t<T>"
+        "std::function<::tpy::val_or_ref_t<__tpy_tp_T>"
         "(Cell&, const Cell&, std::string_view)>"
     )
     assert callback.to_cpp() == signature

@@ -8,6 +8,7 @@ from tpy import Own, int32, int64, dispatch, readonly
 from tpy.extern import native, cpp_template, export
 import nbind
 import part_aggregate
+import part_generic
 import part_pack_default
 from nbind import limited, add2, lim
 
@@ -39,17 +40,6 @@ class RD:
     def ff(self, n: int32 = 5) -> int32: ...
 
 
-@native("nb::GBox")
-class GBox[T]:
-    def __init__(self, x: T, y: T = T()) -> None: ...
-    def get(self) -> T: ...
-
-
-@native("nb::GM")
-class GM:
-    def pick[T](self, x: T, y: T = T()) -> T: ...
-
-
 @native("nb::DM")
 class DM:
     @dispatch
@@ -77,14 +67,6 @@ class PBag[T]:
     def __init__(self, kk: int32 = 5) -> None: ...
     def push(self, v: T) -> None: ...
     def tag(self, n: int32 = 5) -> int32: ...
-
-
-class GBox1[W](GBox[W]):
-    pass
-
-
-class GBox2[V](GBox1[V]):
-    pass
 
 
 @native("nb::GEx")
@@ -164,10 +146,6 @@ def own_s(x: int32, t: Own[str] = "lit") -> int32: ...
 def sink(b: Own[bytes]) -> int32: ...
 
 
-@native("nb::generic")
-def add_default[T](x: T, y: T = T()) -> T: ...
-
-
 @native("nb::nf")
 def nf(a: int32, *rest: int32, k: int32 = 7) -> int32: ...
 
@@ -178,14 +156,6 @@ def total(*xs: int32, k: int32 = 5) -> int32: ...
 
 @native("nb::w")
 def w(x: int32, *, k: int32 = 5) -> int32: ...
-
-
-@native("nb::add3")
-def add3[T](x: T, y: T = T(), z: T = T()) -> T: ...
-
-
-@native("nb::joined")
-def joined[T](x: T, y: T = T()) -> T: ...
 
 
 @native("nb_cfn", binding="C")
@@ -303,15 +273,6 @@ def main() -> None:
     # Not a default: a call rvalue at an owning native parameter.
     bv = b"abc"
     print("own-call-rvalue", sink(bytes(bv)))  # tpyc: ok
-    # A generic binding's `T()` default constructs the bound type.
-    print("generic", add_default[int32](3))  # tpyc: ok
-    # Same, the type argument inferred from a keyword argument.
-    print("generic-kw", add_default(x=int32(4)))  # tpyc: ok
-    # Same, through the module-qualified spelling.
-    print("generic-qualified", nbind.gadd(int32(2)))  # tpyc: ok
-    # Same, a generic native class's ctor and a generic native method.
-    print("generic-ctor", GBox[int32](3).get())  # tpyc: ok
-    print("generic-method", GM().pick(int32(2)))  # tpyc: ok
     # Callee kind: a @dispatch native method group, filled against the winner.
     dm = DM()
     print("dispatch-method", dm.f(1), dm.f("ab"))  # tpyc: ok
@@ -328,15 +289,6 @@ def main() -> None:
     print("kwonly", w(1), w(1, k=2))  # tpyc: ok
     # Keyword arguments to a non-generic binding and a native ctor stub.
     print("keyword", cppdef(x=1), RD(b=1).get())  # tpyc: ok
-    # A generic binding's `T()` gap before a keyword argument.
-    print("generic-gap", add3[int32](1, z=5))  # tpyc: ok
-    # A generic native class's ctor, its type argument inferred.
-    print("generic-ctor-inferred", GBox(3).get())  # tpyc: ok
-    # The ancestor's `T()` default of a ctor inherited over two generic levels.
-    print("inherited-two-level", GBox2[int32](3).get())  # tpyc: ok
-    # A `T()` default bound to a `str` local.
-    s: str = "ab"
-    print("generic-str", joined(s))  # tpyc: ok
     # A method of a generic native class whose type argument is still pending.
     pb2 = PBag()
     print("pending-method", pb2.tag())  # tpyc: ok
@@ -365,6 +317,7 @@ def main() -> None:
     f: Callable[[], int32] = lambda: cppdef(7)  # tpyc: ok
     print("pos-lambda", f())
     part_aggregate.main()
+    part_generic.main()
     part_pack_default.main()
 
 

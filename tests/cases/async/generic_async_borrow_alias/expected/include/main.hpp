@@ -14,13 +14,13 @@ struct Node;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_identity;
 struct __coro_main;
 
 // async def identity[T](x: T) -> T:
-template <typename T>
-__coro_identity<T> identity(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_identity<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def main() -> None:
 __coro_main main();
 
@@ -41,11 +41,11 @@ inline std::ostream& operator<<(std::ostream& os, const Node& obj) {
 }
 
 // async def identity[T](x: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_identity {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -54,23 +54,23 @@ struct __coro_identity {
         S_DONE = 2,
     };
 
-    __coro_identity(::tpy::param_val_or_ref_t<T> x_)
+    __coro_identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_identity<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_identity<__tpy_tp_T>&) {
         return os << "<coroutine identity>";
     }
 };
 // async def identity[T](x: T) -> T:
 //     await asyncio.sleep(0)         # -> S_RESUME_0
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_identity<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_identity<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -80,12 +80,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -94,9 +94,9 @@ template <typename T>
 
 
 // async def identity[T](x: T) -> T:
-template <typename T>
-__coro_identity<T> identity(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_identity<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_identity<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_identity<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def main() -> None:

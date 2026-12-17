@@ -8,13 +8,13 @@
 namespace tpyapp::main {
 
 // class Container[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Container = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 struct IntBox;
-template<Container<int32_t> V> struct Holder;
+template<Container<int32_t> __tpy_tp_V> struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -41,23 +41,23 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 }
 
 // class Holder[V: Container[int32]]:
-template<Container<int32_t> V>
+template<Container<int32_t> __tpy_tp_V>
 struct Holder {
     // item: V
-    ::tpy::storage_t<V> item;
+    ::tpy::storage_t<__tpy_tp_V> item;
 
     // def __init__(self, item: V) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<V> item);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_V> item);
 
     // def get_item(self) -> V:
-    ::tpy::val_or_ref_t<V> get_item();
+    ::tpy::val_or_ref_t<__tpy_tp_V> get_item();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename V>
-inline std::ostream& operator<<(std::ostream& os, const Holder<V>& obj) {
-    ::tpy::print_object_default(os, Holder<V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -74,13 +74,13 @@ inline int32_t IntBox::get() {
 
 // def __init__(self, item: V) -> None:
 //     self.item = item
-template<Container<int32_t> V>
-inline Holder<V>::Holder(::tpy::param_val_or_ref_t<V> item) : item(::tpy::param_consume<V>(item)) {}
+template<Container<int32_t> __tpy_tp_V>
+inline Holder<__tpy_tp_V>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_V> item) : item(::tpy::param_consume<__tpy_tp_V>(item)) {}
 
 // def get_item(self) -> V:
 //     return self.item
-template<Container<int32_t> V>
-inline ::tpy::val_or_ref_t<V> Holder<V>::get_item() {
+template<Container<int32_t> __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Holder<__tpy_tp_V>::get_item() {
     return this->item;
 }
 

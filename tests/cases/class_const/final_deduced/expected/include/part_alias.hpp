@@ -24,8 +24,8 @@ inline constexpr int32_t Q_EARLY = 11;
 inline constexpr int32_t Q_EARLY_BARE = 12;
 
 // def ident[T](x: T) -> T:  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -48,9 +48,9 @@ using t = int32_t;
 
 // def ident[T](x: T) -> T:  # tpyc: ok
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

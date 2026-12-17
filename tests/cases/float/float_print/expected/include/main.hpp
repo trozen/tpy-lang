@@ -11,15 +11,15 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show[T](x: T) -> None:
-template<typename T>
-void show(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void show(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main():
 void main();
 
 // def show[T](x: T) -> None:
 //     print("generic", x)
-template<typename T>
-void show(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+void show(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     std::cout << "generic" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
 }
 

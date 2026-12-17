@@ -22,8 +22,8 @@ struct Utils {
 
     // @staticmethod
     // def identity[U](val: U) -> U:
-    template<typename U>
-    static ::tpy::val_or_ref_t<U> identity(::tpy::param_val_or_ref_t<U> val);
+    template<typename __tpy_tp_U>
+    static ::tpy::val_or_ref_t<__tpy_tp_U> identity(::tpy::param_val_or_ref_t<__tpy_tp_U> val);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Utils";
 };
 
@@ -41,9 +41,9 @@ inline Utils::Utils() {
 // @staticmethod
 // def identity[U](val: U) -> U:
 //     return val
-template<typename U>
-inline ::tpy::val_or_ref_t<U> Utils::identity(::tpy::param_val_or_ref_t<U> val) {
-    return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(val));
+template<typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> Utils::identity(::tpy::param_val_or_ref_t<__tpy_tp_U> val) {
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::param_handoff<__tpy_tp_U>(val));
 }
 
 void __tpy_init();

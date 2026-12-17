@@ -118,7 +118,7 @@ struct SubP;
 struct Holds2;
 struct Holds3;
 struct Holds4;
-template<typename T> struct Wrap;
+template<typename __tpy_tp_T> struct Wrap;
 struct Config;
 struct Leaf;
 struct Tree;
@@ -159,11 +159,11 @@ __gen_gen gen(::tpy::BigInt n);
 // def positions() -> None:
 void positions();
 // def total[T: m.HasV](x: T) -> int:  # tpyc: ok
-template<::tpyapp::m::HasV T>
-::tpy::BigInt total(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::m::HasV __tpy_tp_T>
+::tpy::BigInt total(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def both[T: Doubles](x: T) -> int:
-template<Doubles T>
-::tpy::BigInt both(::tpy::param_val_or_ref_t<T> x);
+template<Doubles __tpy_tp_T>
+::tpy::BigInt both(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def protocols() -> None:
 void protocols();
 // def use_pc(x: pc.P) -> int:  # tpyc: ok
@@ -424,23 +424,23 @@ inline std::ostream& operator<<(std::ostream& os, const Holds4& obj) {
 }
 
 // class Wrap[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wrap {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Wrap() = default;
-    explicit Wrap(::tpy::own_param_t<T> v);
+    explicit Wrap(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def call(self) -> str:
     std::string call();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrap";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrap<T>& obj) {
-    ::tpy::print_object_default(os, Wrap<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrap<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrap<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -958,28 +958,28 @@ inline ::tpy::BigInt Shade::Cfg::make() {
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Wrap<T>::Wrap(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Wrap<__tpy_tp_T>::Wrap(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // # a generic class's inline body calls both functions above: their
 // # prototypes must precede this class, after Outer
 // def call(self) -> str:
 //     return f"{local_defaults()} {local_inner(Outer.Inner(5))}"  # tpyc: ok
-template<typename T>
-inline std::string Wrap<T>::call() {
+template<typename __tpy_tp_T>
+inline std::string Wrap<__tpy_tp_T>::call() {
     return std::format("{} {}", ::tpyapp::main::local_defaults(), (::tpyapp::main::local_inner(::tpy::as_mut_lvalue(Outer::Inner(::tpy::BigInt(5))))).to_string());
 }
 
 // def total[T: m.HasV](x: T) -> int:  # tpyc: ok
 //     return x.get_v()
-template<::tpyapp::m::HasV T>
-::tpy::BigInt total(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::m::HasV __tpy_tp_T>
+::tpy::BigInt total(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.get_v();
 }
 // def both[T: Doubles](x: T) -> int:
 //     return x.get_v() + x.twice()
-template<Doubles T>
-::tpy::BigInt both(::tpy::param_val_or_ref_t<T> x) {
+template<Doubles __tpy_tp_T>
+::tpy::BigInt both(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ((x.get_v()) + (x.twice()));
 }
 

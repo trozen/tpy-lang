@@ -21,8 +21,8 @@ Box passthrough(Box&& b);
 // def copy_store(b: Own[Box]) -> int32:
 int32_t copy_store(Box&& b);
 // def value_type_borrow[T: ValueType](x: Own[T]) -> T:  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::storage_t<T> value_type_borrow(::tpy::storage_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> value_type_borrow(::tpy::storage_t<__tpy_tp_T> x);
 // def partial_consume(b: Own[Box], cond: bool) -> int32:  # tpyc: warning(/never consumed/)
 int32_t partial_consume(Box&& b, bool cond);
 // def both_branches(b: Own[Box], cond: bool) -> int32:
@@ -81,8 +81,8 @@ inline Holder::Holder(Box&& item) : item(std::move(item)) {}
 // # No warning: ValueType bound -- copy == move, no semantic difference
 // def value_type_borrow[T: ValueType](x: Own[T]) -> T:  # tpyc: ok
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> value_type_borrow(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> value_type_borrow(::tpy::storage_t<__tpy_tp_T> x) {
     return x;
 }
 

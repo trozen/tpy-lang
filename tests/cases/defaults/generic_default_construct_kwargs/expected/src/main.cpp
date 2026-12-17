@@ -10,9 +10,9 @@ namespace tpyapp::main {
 //     # T inferred from first arg
 //     three_params(42)
 void main() {
-    ::tpyapp::main::three_params<int32_t>(10, 0, 5);
+    ::tpyapp::main::three_params<int32_t>(10, std::nullopt, 5);
     ::tpyapp::main::three_params<int32_t>(1, 2, 3);
-    ::tpyapp::main::three_params<int32_t>(42, 0, 0);
+    ::tpyapp::main::three_params<int32_t>(42);
 }
 
 // main()

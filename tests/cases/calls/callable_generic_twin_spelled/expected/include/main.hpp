@@ -22,22 +22,22 @@ struct P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> take(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> take(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def store2[T](x: T, out: list[T]) -> None:
-template<typename T>
-void store2(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void store2(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def outer_own[T](x: T, out: list[T]) -> None:
-template<typename T>
-void outer_own(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void outer_own(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def first[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def identity(p: P) -> P:
 P& identity(P& p);
 // def ref_n[T: ReferenceType](x: T) -> int32:
-template<::tpy::ReferenceType T>
-int32_t ref_n(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ReferenceType __tpy_tp_T>
+int32_t ref_n(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -63,34 +63,34 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 inline P::P(int32_t n) : n(n) {}
 // def take[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> take(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> take(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def store2[T](x: T, out: list[T]) -> None:
 //     out.append(x)  # tpyc: warning(/may copy T into owned storage/)
 //     out.append(x)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-void store2(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out) {
-    out.push_back(::tpy::param_to_storage<T>(x));
-    out.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+void store2(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    out.push_back(::tpy::param_to_storage<__tpy_tp_T>(x));
+    out.push_back(::tpy::param_consume<__tpy_tp_T>(x));
 }
 // def outer_own[T](x: T, out: list[T]) -> None:
 //     store2[T](x, out)
-template<typename T>
-void outer_own(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out) {
-    ::tpyapp::main::store2<T>(::tpy::param_pass_last<T>(x), out);
+template<typename __tpy_tp_T>
+void outer_own(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    ::tpyapp::main::store2<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), out);
 }
 // def first[T](xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 // def ref_n[T: ReferenceType](x: T) -> int32:
 //     return 1
-template<::tpy::ReferenceType T>
-int32_t ref_n(::tpy::param_val_or_ref_t<T> x) {
+template<::tpy::ReferenceType __tpy_tp_T>
+int32_t ref_n(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return 1;
 }
 

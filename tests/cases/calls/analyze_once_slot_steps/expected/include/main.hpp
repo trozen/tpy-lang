@@ -42,8 +42,8 @@ double twice__float(double x);
 // def twice(x: str) -> float:
 double twice__str(std::string_view x);
 // def t8[T](x: tuple[int8], y: T) -> int8:
-template<typename T>
-int8_t t8(const std::tuple<int8_t>& x, ::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+int8_t t8(const std::tuple<int8_t>& x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // @dispatch
 // def apply(f: Callable[[int32], int32]) -> int32:
 int32_t apply__Callable_int32_int32(const std::function<int32_t(int32_t)>& f);
@@ -51,11 +51,11 @@ int32_t apply__Callable_int32_int32(const std::function<int32_t(int32_t)>& f);
 // def apply(f: Callable[[str], int32]) -> int32:
 int32_t apply__Callable_str_int32(const std::function<int32_t(std::string_view)>& f);
 // def apply_to[T](fn: Callable[[T], T], v: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> apply_to(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& fn, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> apply_to(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def show[T](xs: list[int32], tag: T) -> int32:
-template<typename T>
-int32_t show(std::vector<int32_t>& xs, ::tpy::param_val_or_ref_t<T> tag);
+template<typename __tpy_tp_T>
+int32_t show(std::vector<int32_t>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> tag);
 // def steps() -> None:
 void steps();
 // def carriers() -> None:
@@ -67,20 +67,20 @@ void main();
 
 // def t8[T](x: tuple[int8], y: T) -> int8:
 //     return x[0]
-template<typename T>
-int8_t t8(const std::tuple<int8_t>& x, ::tpy::param_val_or_ref_t<T> y) {
+template<typename __tpy_tp_T>
+int8_t t8(const std::tuple<int8_t>& x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
     return std::get<0>(x);
 }
 // def apply_to[T](fn: Callable[[T], T], v: T) -> T:
 //     return fn(v)
-template<typename T>
-::tpy::val_or_ref_t<T> apply_to(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& fn, ::tpy::param_val_or_ref_t<T> v) {
-    return fn(::tpy::param_pass_last<T>(v));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> apply_to(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return fn(::tpy::param_pass_last<__tpy_tp_T>(v));
 }
 // def show[T](xs: list[int32], tag: T) -> int32:
 //     return xs[0] * 10 + xs[1]
-template<typename T>
-int32_t show(std::vector<int32_t>& xs, ::tpy::param_val_or_ref_t<T> tag) {
+template<typename __tpy_tp_T>
+int32_t show(std::vector<int32_t>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> tag) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(::tpy::__getitem__(xs, 0), 10)), ::tpy::__getitem__(xs, 1)));
 }
 

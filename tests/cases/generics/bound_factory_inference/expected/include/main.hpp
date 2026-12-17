@@ -28,7 +28,7 @@ namespace tpyapp::main {
 
 struct Parrot;
 struct Dog;
-template<typename T> struct PetBox;
+template<typename __tpy_tp_T> struct PetBox;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -74,14 +74,14 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 }
 
 // class PetBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct PetBox {
     // _payload: Ptr[T]
-    ::tpy::storage_t<T>* _payload;
+    ::tpy::storage_t<__tpy_tp_T>* _payload;
     bool __tpy_owned_ = true;
 
     // def __init__(self, payload: Ptr[T]) -> None:
-    explicit PetBox(::tpy::storage_t<T>* payload);
+    explicit PetBox(::tpy::storage_t<__tpy_tp_T>* payload);
     PetBox(const PetBox&) = delete;
     PetBox& operator=(const PetBox&) = delete;
     PetBox(PetBox&& other) noexcept;
@@ -91,18 +91,18 @@ struct PetBox {
     ~PetBox();
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // @staticmethod
     // def make[U: T](value: Own[U]) -> Own[PetBox[T]]:
-    template<typename U>
-    static PetBox<T> make(::tpy::own_param_t<U> value);
+    template<typename __tpy_tp_U>
+    static PetBox<__tpy_tp_T> make(::tpy::own_param_t<__tpy_tp_U> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PetBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const PetBox<T>& obj) {
-    ::tpy::print_object_default(os, PetBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const PetBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, PetBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -148,15 +148,15 @@ inline std::string Dog::name() {
 
 // def __init__(self, payload: Ptr[T]) -> None:
 //     self._payload = payload
-template<typename T>
-inline PetBox<T>::PetBox(::tpy::storage_t<T>* payload) : _payload(payload) {}
+template<typename __tpy_tp_T>
+inline PetBox<__tpy_tp_T>::PetBox(::tpy::storage_t<__tpy_tp_T>* payload) : _payload(payload) {}
 
-template<typename T>
-inline PetBox<T>::PetBox(PetBox&& other) noexcept : _payload(std::move(other._payload)) {
+template<typename __tpy_tp_T>
+inline PetBox<__tpy_tp_T>::PetBox(PetBox&& other) noexcept : _payload(std::move(other._payload)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline PetBox<T>& PetBox<T>::operator=(PetBox&& other) noexcept {
+template<typename __tpy_tp_T>
+inline PetBox<__tpy_tp_T>& PetBox<__tpy_tp_T>::operator=(PetBox&& other) noexcept {
     if (this != &other) {
         this->~PetBox();
         new (this) PetBox(std::move(other));
@@ -166,26 +166,26 @@ inline PetBox<T>& PetBox<T>::operator=(PetBox&& other) noexcept {
 
 // def __del__(self) -> None:
 //     unsafe_release(self._payload)
-template<typename T>
-inline PetBox<T>::~PetBox() {
+template<typename __tpy_tp_T>
+inline PetBox<__tpy_tp_T>::~PetBox() {
     if (!this->__tpy_owned_) return;
     ::tpy::heap_release(this->_payload);
 }
 
 // def get(self) -> T:
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_ref_t<T> PetBox<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> PetBox<__tpy_tp_T>::get() {
     return ::tpy::deref_check(this->_payload);
 }
 
 // @staticmethod
 // def make[U: T](value: Own[U]) -> Own[PetBox[T]]:
 //     return PetBox[T](unsafe_take(value))
-template<typename T>
-template<typename U>
-inline PetBox<T> PetBox<T>::make(::tpy::own_param_t<U> value) {
-    return PetBox<T>(::tpy::heap_take(std::move(value)));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline PetBox<__tpy_tp_T> PetBox<__tpy_tp_T>::make(::tpy::own_param_t<__tpy_tp_U> value) {
+    return PetBox<__tpy_tp_T>(::tpy::heap_take(std::move(value)));
 }
 
 void __tpy_init();

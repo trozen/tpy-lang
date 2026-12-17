@@ -70,7 +70,7 @@ def span_of(xs: readonly[list[int32]]) -> Span[readonly[int32]]: ...
 
 
 @native("gkeep")
-def gkeep[T](x: T, y: T = T()) -> T: ...
+def gkeep[T](x: T, y: T) -> T: ...
 
 
 @native("giter")
@@ -131,10 +131,10 @@ def subject(acc: list[Box], xs: list[Box], b: Box, vs: list[StrView],
     over(v)
     h.get(0)
     Tok(v, 1)
-    gkeep(names[0])
+    gkeep(names[0], names[0])
     w = "ab"
-    gkeep(w)
-    gkeep(v)
+    gkeep(w, w)
+    gkeep(v, v)
     total(1, 2)
     keep_views(*ws)
     pick_box(b, b)

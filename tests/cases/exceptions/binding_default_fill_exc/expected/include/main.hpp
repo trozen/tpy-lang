@@ -14,11 +14,11 @@ struct RetErr;
 struct RetErrExplicit;
 struct Thrown;
 struct Plain;
-template<typename U> struct GE;
-template<typename W> struct HE;
-template<typename T> struct ME;
+template<typename __tpy_tp_U> struct GE;
+template<typename __tpy_tp_W> struct HE;
+template<typename __tpy_tp_T> struct ME;
 struct LE;
-template<typename T> struct EB;
+template<typename __tpy_tp_T> struct EB;
 struct CM;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -110,17 +110,17 @@ inline std::ostream& operator<<(std::ostream& os, const Plain& obj) {
 }
 
 // class GE[U](Exception):
-template<typename U>
+template<typename __tpy_tp_U>
 struct GE : ::tpy::Exception {
     // a: U
-    ::tpy::storage_t<U> a;
+    ::tpy::storage_t<__tpy_tp_U> a;
 
     // def __init__(self, a: Own[U]) -> None:
     GE() = default;
-    explicit GE(::tpy::own_param_t<U> a);
+    explicit GE(::tpy::own_param_t<__tpy_tp_U> a);
 
     // def put(self, a: Own[U]) -> None:
-    void put(::tpy::own_param_t<U> a);
+    void put(::tpy::own_param_t<__tpy_tp_U> a);
 
     [[nodiscard]] std::unique_ptr<::tpy::Throwable> clone() const override { return std::make_unique<GE>(*this); }
     [[noreturn]] void __raise__() const override { throw *this; }
@@ -128,21 +128,21 @@ struct GE : ::tpy::Exception {
     static constexpr std::string_view __tpy_class_name__ = "__main__.GE";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const GE<U>& obj) {
-    ::tpy::print_object_default(os, GE<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const GE<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, GE<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class EB[T](Exception):
-template<typename T>
+template<typename __tpy_tp_T>
 struct EB : ::tpy::Exception {
     // x: T
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[T]) -> None:
     EB() = default;
-    explicit EB(::tpy::own_param_t<T> x);
+    explicit EB(::tpy::own_param_t<__tpy_tp_T> x);
 
     [[nodiscard]] std::unique_ptr<::tpy::Throwable> clone() const override { return std::make_unique<EB>(*this); }
     [[noreturn]] void __raise__() const override { throw *this; }
@@ -150,9 +150,9 @@ struct EB : ::tpy::Exception {
     static constexpr std::string_view __tpy_class_name__ = "__main__.EB";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const EB<T>& obj) {
-    ::tpy::print_object_default(os, EB<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const EB<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, EB<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -175,10 +175,10 @@ inline std::ostream& operator<<(std::ostream& os, const CM& obj) {
 }
 
 // class HE[W](GE[list[W]]):
-template<typename W>
-struct HE : GE<std::vector<::tpy::storage_t<W>>> {
+template<typename __tpy_tp_W>
+struct HE : GE<std::vector<::tpy::storage_t<__tpy_tp_W>>> {
 
-    using GE<std::vector<::tpy::storage_t<W>>>::GE;
+    using GE<std::vector<::tpy::storage_t<__tpy_tp_W>>>::GE;
 
     [[nodiscard]] std::unique_ptr<::tpy::Throwable> clone() const override { return std::make_unique<HE>(*this); }
     [[noreturn]] void __raise__() const override { throw *this; }
@@ -186,17 +186,17 @@ struct HE : GE<std::vector<::tpy::storage_t<W>>> {
     static constexpr std::string_view __tpy_class_name__ = "__main__.HE";
 };
 
-template<typename W>
-inline std::ostream& operator<<(std::ostream& os, const HE<W>& obj) {
-    ::tpy::print_object_default(os, HE<W>::__tpy_class_name__, obj);
+template<typename __tpy_tp_W>
+inline std::ostream& operator<<(std::ostream& os, const HE<__tpy_tp_W>& obj) {
+    ::tpy::print_object_default(os, HE<__tpy_tp_W>::__tpy_class_name__, obj);
     return os;
 }
 
 // class ME[T](HE[tuple[T, T]]):
-template<typename T>
-struct ME : HE<std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>>> {
+template<typename __tpy_tp_T>
+struct ME : HE<std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>>> {
 
-    using HE<std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>>>::HE;
+    using HE<std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>>>::HE;
 
     [[nodiscard]] std::unique_ptr<::tpy::Throwable> clone() const override { return std::make_unique<ME>(*this); }
     [[noreturn]] void __raise__() const override { throw *this; }
@@ -204,9 +204,9 @@ struct ME : HE<std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>>> {
     static constexpr std::string_view __tpy_class_name__ = "__main__.ME";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const ME<T>& obj) {
-    ::tpy::print_object_default(os, ME<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const ME<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, ME<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -379,23 +379,23 @@ inline ::tpy::BigInt LE::via_named() {
 // def __init__(self, a: Own[U]) -> None:
 //     super().__init__("ge")
 //     self.a = a
-template<typename U>
-inline GE<U>::GE(::tpy::own_param_t<U> a)
+template<typename __tpy_tp_U>
+inline GE<__tpy_tp_U>::GE(::tpy::own_param_t<__tpy_tp_U> a)
     : ::tpy::Exception("ge"),
       a(std::move(a)) {}
 
 // def put(self, a: Own[U]) -> None:
 //     self.a = a
-template<typename U>
-inline void GE<U>::put(::tpy::own_param_t<U> a) {
+template<typename __tpy_tp_U>
+inline void GE<__tpy_tp_U>::put(::tpy::own_param_t<__tpy_tp_U> a) {
     this->a = std::move(a);
 }
 
 // def __init__(self, x: Own[T]) -> None:
 //     super().__init__("eb")
 //     self.x = x
-template<typename T>
-inline EB<T>::EB(::tpy::own_param_t<T> x)
+template<typename __tpy_tp_T>
+inline EB<__tpy_tp_T>::EB(::tpy::own_param_t<__tpy_tp_T> x)
     : ::tpy::Exception("eb"),
       x(std::move(x)) {}
 

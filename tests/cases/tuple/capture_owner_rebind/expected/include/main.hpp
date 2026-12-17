@@ -41,8 +41,8 @@ void walrus();
 // def moved_inverse() -> None:
 void moved_inverse();
 // def generic[T](seed: T) -> None:
-template<typename T>
-void generic(::tpy::param_val_or_ref_t<T> seed);
+template<typename __tpy_tp_T>
+void generic(::tpy::param_val_or_ref_t<__tpy_tp_T> seed);
 // def suspended() -> Iterator[int32]:
 __gen_suspended suspended();
 // async def asynchronous() -> int32:
@@ -189,8 +189,8 @@ inline void Runner::run() {
 //     current = Cell(2)  # tpyc: ok
 //     saved[0].value = 9
 //     print("generic", seed, saved[0].value, current.value)
-template<typename T>
-void generic(::tpy::param_val_or_ref_t<T> seed) {
+template<typename __tpy_tp_T>
+void generic(::tpy::param_val_or_ref_t<__tpy_tp_T> seed) {
     Cell __slot_1 = Cell(1);
     Cell* current = &__slot_1;
     auto saved = std::tuple<Cell*>(current);

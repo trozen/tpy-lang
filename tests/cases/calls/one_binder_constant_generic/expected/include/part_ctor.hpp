@@ -8,13 +8,13 @@
 namespace tpyapp::part_ctor {
 
 struct Base;
-template<std::size_t N> struct Fixed;
-template<std::size_t N> struct Grid;
-template<std::size_t M> struct Square;
+template<std::size_t __tpy_tp_N> struct Fixed;
+template<std::size_t __tpy_tp_N> struct Grid;
+template<std::size_t __tpy_tp_M> struct Square;
 
 inline constexpr std::string_view __name__ = "part_ctor";
 
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __genexpr___init___1_frame;
 
 // def call(f: Fn[[], int32]) -> int32:
@@ -26,8 +26,8 @@ int32_t call(__F0&& f);
 // def main() -> None:
 void main();
 // self.gen_sum = sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-__genexpr___init___1_frame<N> __genexpr___init___1(int32_t __r0);
+template <std::size_t __tpy_tp_N>
+__genexpr___init___1_frame<__tpy_tp_N> __genexpr___init___1(int32_t __r0);
 
 // class Base:
 struct Base {
@@ -46,7 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 }
 
 // class Grid[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Grid {
     // size: int32
     int32_t size;
@@ -56,14 +56,14 @@ struct Grid {
     static constexpr std::string_view __tpy_class_name__ = "part_ctor.Grid";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Grid<N>& obj) {
-    ::tpy::print_object_default(os, Grid<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Grid<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Grid<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Fixed[N: int](Base):
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Fixed : Base {
     // cap: int32
     int32_t cap;
@@ -79,15 +79,15 @@ struct Fixed : Base {
     static constexpr std::string_view __tpy_class_name__ = "part_ctor.Fixed";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Fixed<N>& obj) {
-    ::tpy::print_object_default(os, Fixed<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Fixed<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Fixed<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Square[M: int](Grid[M]):
-template<std::size_t M>
-struct Square : Grid<M> {
+template<std::size_t __tpy_tp_M>
+struct Square : Grid<__tpy_tp_M> {
     // side: int32
     int32_t side;
 
@@ -96,15 +96,15 @@ struct Square : Grid<M> {
     static constexpr std::string_view __tpy_class_name__ = "part_ctor.Square";
 };
 
-template<std::size_t M>
-inline std::ostream& operator<<(std::ostream& os, const Square<M>& obj) {
-    ::tpy::print_object_default(os, Square<M>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_M>
+inline std::ostream& operator<<(std::ostream& os, const Square<__tpy_tp_M>& obj) {
+    ::tpy::print_object_default(os, Square<__tpy_tp_M>::__tpy_class_name__, obj);
     return os;
 }
 
 // self.gen_sum = sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-struct __genexpr___init___1_frame : public ::tpy::next_iter_mixin<__genexpr___init___1_frame<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __genexpr___init___1_frame : public ::tpy::next_iter_mixin<__genexpr___init___1_frame<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
     int32_t __r0;
     int32_t _;
@@ -125,14 +125,14 @@ struct __genexpr___init___1_frame : public ::tpy::next_iter_mixin<__genexpr___in
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr___init___1_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr___init___1_frame<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr___init___1_frame<__tpy_tp_N>&) {
         return os << "<generator __genexpr___init___1>";
     }
 };
 // # A genexpr written in the constructor.
 // self.gen_sum = sum(N for _ in range(2))  # tpyc: ok  # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr___init___1_frame<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr___init___1_frame<__tpy_tp_N>::__next__() {
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
         __state = S_DONE;  // until the seed completes
@@ -142,16 +142,16 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr___init___1_frame<N>::__ne
     }
     while ((*__for_i_0) < (*__for_stop_0)) {
         _ = ((*__for_i_0))++;
-        return ::tpy::int_cast_check<int32_t>(N);
+        return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
 
 // self.gen_sum = sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-__genexpr___init___1_frame<N> __genexpr___init___1(int32_t __r0) {
-    return __genexpr___init___1_frame<N>(__r0);
+template <std::size_t __tpy_tp_N>
+__genexpr___init___1_frame<__tpy_tp_N> __genexpr___init___1(int32_t __r0) {
+    return __genexpr___init___1_frame<__tpy_tp_N>(__r0);
 }
 
 
@@ -162,8 +162,8 @@ inline Base::Base(int32_t n) : n(n) {}
 // def __init__(self) -> None:
 //     # The base's own constructor read, through the subclass's binding.
 //     self.size = N * N  # tpyc: ok
-template<std::size_t N>
-inline Grid<N>::Grid() : size((::tpy::mul_check<int32_t>(::tpy::int_cast_check<int32_t>(N), ::tpy::int_cast_check<int32_t>(N)))) {}
+template<std::size_t __tpy_tp_N>
+inline Grid<__tpy_tp_N>::Grid() : size((::tpy::mul_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), ::tpy::int_cast_check<int32_t>(__tpy_tp_N)))) {}
 
 // def __init__(self) -> None:
 //     # The base initializer's argument.
@@ -188,35 +188,35 @@ inline Grid<N>::Grid() : size((::tpy::mul_check<int32_t>(::tpy::int_cast_check<i
 //     print("ctor closures", inner(), call(lambda: N * 2), doubled)  # tpyc: ok
 //     # A genexpr written in the constructor.
 //     self.gen_sum = sum(N for _ in range(2))  # tpyc: ok
-template<std::size_t N>
-inline Fixed<N>::Fixed()
-    : Base(::tpy::int_cast_check<int32_t>(N)),
-      cap(::tpy::int_cast_check<int32_t>(N)),
-      wide(::tpy::int_cast_check<int64_t>(N)) {
-    int32_t x = ::tpy::int_cast_check<int32_t>(N);
-    x = ::tpy::add_check<int32_t>(x, ::tpy::int_cast_check<int32_t>(N));
+template<std::size_t __tpy_tp_N>
+inline Fixed<__tpy_tp_N>::Fixed()
+    : Base(::tpy::int_cast_check<int32_t>(__tpy_tp_N)),
+      cap(::tpy::int_cast_check<int32_t>(__tpy_tp_N)),
+      wide(::tpy::int_cast_check<int64_t>(__tpy_tp_N)) {
+    int32_t x = ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
+    x = ::tpy::add_check<int32_t>(x, ::tpy::int_cast_check<int32_t>(__tpy_tp_N));
     this->total = x;
-    this->cap = ::tpy::add_check<int32_t>(this->cap, ::tpy::int_cast_check<int32_t>(N));
-    std::cout << "ctor print" << " " << ::tpy::int_cast_check<int32_t>(N) << "\n" << ::tpy::check_signals;
+    this->cap = ::tpy::add_check<int32_t>(this->cap, ::tpy::int_cast_check<int32_t>(__tpy_tp_N));
+    std::cout << "ctor print" << " " << ::tpy::int_cast_check<int32_t>(__tpy_tp_N) << "\n" << ::tpy::check_signals;
     auto inner = []() -> int32_t {
-        return (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 1));
+        return (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), 1));
     };
     std::array<int32_t, 2> doubled = ::tpy::array_from_index<int32_t, 2>([&](std::size_t __i_0) -> int32_t {
         int32_t _ = int32_t(__i_0);
-        return ::tpy::int_cast_check<int32_t>(N);
+        return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
     });
-    std::cout << "ctor closures" << " " << inner() << " " << ::tpyapp::part_ctor::call([]() -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 2)); }) << " " << ::tpy::ListPrinter(doubled) << "\n" << ::tpy::check_signals;
-    this->gen_sum = ::tpy::builtin_sum<int32_t>(::tpyapp::part_ctor::__genexpr___init___1<N>(2));
+    std::cout << "ctor closures" << " " << inner() << " " << ::tpyapp::part_ctor::call([]() -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), 2)); }) << " " << ::tpy::ListPrinter(doubled) << "\n" << ::tpy::check_signals;
+    this->gen_sum = ::tpy::builtin_sum<int32_t>(::tpyapp::part_ctor::__genexpr___init___1<__tpy_tp_N>(2));
 }
 
 // def __init__(self) -> None:
 //     super().__init__()
 //     # A subclass reads its own parameter, bound to the base's.
 //     self.side = M  # tpyc: ok
-template<std::size_t M>
-inline Square<M>::Square()
-    : Grid<M>(),
-      side(::tpy::int_cast_check<int32_t>(M)) {}
+template<std::size_t __tpy_tp_M>
+inline Square<__tpy_tp_M>::Square()
+    : Grid<__tpy_tp_M>(),
+      side(::tpy::int_cast_check<int32_t>(__tpy_tp_M)) {}
 
 // def call(f: Fn[[], int32]) -> int32:
 //     return f()

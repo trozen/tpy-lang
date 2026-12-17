@@ -46,7 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const DefaultFooMaker& obj) {
     return os;
 }
 
-template<FooMaker T> struct Bar;
+template<FooMaker __tpy_tp_T> struct Bar;
 
 // class BarUser(Protocol):
 template<typename T>
@@ -61,23 +61,23 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Bar[T: FooMaker]:
-template<FooMaker T>
+template<FooMaker __tpy_tp_T>
 struct Bar {
     // factory: T
-    ::tpy::storage_t<T> factory;
+    ::tpy::storage_t<__tpy_tp_T> factory;
 
     // def __init__(self, factory: T) -> None:
     Bar() = default;
-    explicit Bar(::tpy::param_val_or_ref_t<T> factory);
+    explicit Bar(::tpy::param_val_or_ref_t<__tpy_tp_T> factory);
 
     // def create_foo(self) -> Own[Foo]:
     Foo create_foo();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bar";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bar<T>& obj) {
-    ::tpy::print_object_default(os, Bar<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bar<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bar<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -94,13 +94,13 @@ inline Foo DefaultFooMaker::make() {
 
 // def __init__(self, factory: T) -> None:
 //     self.factory = factory
-template<FooMaker T>
-inline Bar<T>::Bar(::tpy::param_val_or_ref_t<T> factory) : factory(::tpy::param_consume<T>(factory)) {}
+template<FooMaker __tpy_tp_T>
+inline Bar<__tpy_tp_T>::Bar(::tpy::param_val_or_ref_t<__tpy_tp_T> factory) : factory(::tpy::param_consume<__tpy_tp_T>(factory)) {}
 
 // def create_foo(self) -> Own[Foo]:
 //     return self.factory.make()
-template<FooMaker T>
-inline Foo Bar<T>::create_foo() {
+template<FooMaker __tpy_tp_T>
+inline Foo Bar<__tpy_tp_T>::create_foo() {
     return this->factory.make();
 }
 

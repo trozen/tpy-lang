@@ -7,32 +7,32 @@
 
 namespace tpyapp::checker {
 
-template<typename K> struct Checker;
+template<typename __tpy_tp_K> struct Checker;
 
 inline constexpr std::string_view __name__ = "checker";
 
 // class Checker[K]:
-template<typename K>
+template<typename __tpy_tp_K>
 struct Checker {
 
     Checker() = default;
 
     // def use(self, x: K) -> int32:
-    int32_t use(::tpy::param_val_or_ref_t<K> x);
+    int32_t use(::tpy::param_val_or_ref_t<__tpy_tp_K> x);
     static constexpr std::string_view __tpy_class_name__ = "checker.Checker";
 };
 
-template<typename K>
-inline std::ostream& operator<<(std::ostream& os, const Checker<K>& obj) {
-    ::tpy::print_object_default(os, Checker<K>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K>
+inline std::ostream& operator<<(std::ostream& os, const Checker<__tpy_tp_K>& obj) {
+    ::tpy::print_object_default(os, Checker<__tpy_tp_K>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def use(self, x: K) -> int32:
 //     return 1
-template<typename K>
-inline int32_t Checker<K>::use(::tpy::param_val_or_ref_t<K> x) {
+template<typename __tpy_tp_K>
+inline int32_t Checker<__tpy_tp_K>::use(::tpy::param_val_or_ref_t<__tpy_tp_K> x) {
     return 1;
 }
 

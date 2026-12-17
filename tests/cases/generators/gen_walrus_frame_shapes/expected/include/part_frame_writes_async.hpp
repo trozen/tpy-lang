@@ -24,9 +24,9 @@ struct __coro_a_fstring_walrus;
 struct __coro_a_dead_write;
 struct __coro_a_dead_after_jumps;
 struct __coro_a_try_else_dead;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_get;
-template <typename T, typename F_fn, typename F_pr>
+template <typename __tpy_tp_T, typename F_fn, typename F_pr>
 struct __coro_a_await_rebind;
 struct __coro_a_hoisted_select;
 struct __coro_a_hoisted_select_write;
@@ -47,12 +47,12 @@ __coro_a_dead_after_jumps a_dead_after_jumps(int32_t k);
 // async def a_try_else_dead(k: int32) -> None:
 __coro_a_try_else_dead a_try_else_dead(int32_t k);
 // async def get[T](a: T) -> T:
-template <typename T>
-__coro_get<T> get(::tpy::param_val_or_ref_t<T> a);
+template <typename __tpy_tp_T>
+__coro_get<__tpy_tp_T> get(::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // async def a_await_rebind[T](fn: Fn[[T], T], pr: Fn[[T], None], a: T,
 //                             b: T) -> None:
-template <typename T, typename F_fn, typename F_pr>
-__coro_a_await_rebind<T, F_fn, F_pr> a_await_rebind(F_fn&& fn, F_pr&& pr, ::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template <typename __tpy_tp_T, typename F_fn, typename F_pr>
+__coro_a_await_rebind<__tpy_tp_T, F_fn, F_pr> a_await_rebind(F_fn&& fn, F_pr&& pr, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // async def a_hoisted_select(a: A | None, b: A | None, c: bool) -> None:
 __coro_a_hoisted_select a_hoisted_select(::tpyapp::part_frame_writes::A* a, ::tpyapp::part_frame_writes::A* b, bool c);
 // async def a_hoisted_select_write(a: A | None, b: A | None, c: bool) -> None:
@@ -210,11 +210,11 @@ struct __coro_a_try_else_dead {
 };
 
 // async def get[T](a: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_get {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> a;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -223,23 +223,23 @@ struct __coro_get {
         S_DONE = 2,
     };
 
-    __coro_get(::tpy::param_val_or_ref_t<T> a_)
+    __coro_get(::tpy::param_val_or_ref_t<__tpy_tp_T> a_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          a(::tpy::param_handoff<T>(a_)) {}
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_get<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_get<__tpy_tp_T>&) {
         return os << "<coroutine get>";
     }
 };
 // async def get[T](a: T) -> T:
 //     await asyncio.sleep(0)    # -> S_RESUME_0
 //     return a
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_get<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_get<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -249,12 +249,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(a));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(a));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -263,25 +263,25 @@ template <typename T>
 
 
 // async def get[T](a: T) -> T:
-template <typename T>
-__coro_get<T> get(::tpy::param_val_or_ref_t<T> a) {
-    return __coro_get<T>(::tpy::param_pass_last<T>(a));
+template <typename __tpy_tp_T>
+__coro_get<__tpy_tp_T> get(::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return __coro_get<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(a));
 }
 
 // async def a_await_rebind[T](fn: Fn[[T], T], pr: Fn[[T], None], a: T,
 //                             b: T) -> None:
-template <typename T, typename F_fn, typename F_pr>
+template <typename __tpy_tp_T, typename F_fn, typename F_pr>
 struct __coro_a_await_rebind {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     F_fn fn;
     F_pr pr;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::val_or_ref_t<T> b;
-    ::tpy::unowned_t<T>* y = nullptr;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
-    std::optional<__coro_get<::tpy::unowned_t<T>>> __sub_0;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::val_or_ref_t<__tpy_tp_T> b;
+    ::tpy::unowned_t<__tpy_tp_T>* y = nullptr;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f0;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f1;
+    std::optional<__coro_get<::tpy::unowned_t<__tpy_tp_T>>> __sub_0;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -289,18 +289,18 @@ struct __coro_a_await_rebind {
         S_DONE = 2,
     };
 
-    __coro_a_await_rebind(F_fn&& fn_, F_pr&& pr_, ::tpy::param_val_or_ref_t<T> a_, ::tpy::param_val_or_ref_t<T> b_)
+    __coro_a_await_rebind(F_fn&& fn_, F_pr&& pr_, ::tpy::param_val_or_ref_t<__tpy_tp_T> a_, ::tpy::param_val_or_ref_t<__tpy_tp_T> b_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           fn(std::forward<F_fn>(fn_)),
           pr(std::forward<F_pr>(pr_)),
-          a(::tpy::param_handoff<T>(a_)),
-          b(::tpy::param_handoff<T>(b_)) {}
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)),
+          b(::tpy::param_handoff<__tpy_tp_T>(b_)) {}
 
     ::tpystd::tpy::Poll<::std::monostate> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_a_await_rebind<T, F_fn, F_pr>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_a_await_rebind<__tpy_tp_T, F_fn, F_pr>&) {
         return os << "<coroutine a_await_rebind>";
     }
 };
@@ -311,13 +311,13 @@ struct __coro_a_await_rebind {
 //     # The await's resume binds the frame local reassigned here.
 //     y = await get(b)  # tpyc: ok                                      # -> S_RESUME_0
 //     pr(y)
-template <typename T, typename F_fn, typename F_pr>
-::tpystd::tpy::Poll<::std::monostate> __coro_a_await_rebind<T, F_fn, F_pr>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T, typename F_fn, typename F_pr>
+::tpystd::tpy::Poll<::std::monostate> __coro_a_await_rebind<__tpy_tp_T, F_fn, F_pr>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        ::tpy::reseat_result<T>(y, __ptr_slot_f0, fn(::tpy::param_pass_last<T>(a)));
-        pr(::tpy::param_pass_last<T>(::tpy::open_local_last<T>((*y))));
+        ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f0, fn(::tpy::param_pass_last<__tpy_tp_T>(a)));
+        pr(::tpy::param_pass_last<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>((*y))));
         __sub_0.emplace(b);
         __state = S_RESUME_0;
         continue;
@@ -327,7 +327,7 @@ template <typename T, typename F_fn, typename F_pr>
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         y = std::move(__r0).value();
         __sub_0.reset();
-        pr(::tpy::param_pass_last<T>(::tpy::open_local_last<T>((*y))));
+        pr(::tpy::param_pass_last<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>((*y))));
         __state = S_DONE;
         return ::tpystd::tpy::Poll<::std::monostate>::ready(::std::monostate{});
     }
@@ -339,9 +339,9 @@ template <typename T, typename F_fn, typename F_pr>
 
 // async def a_await_rebind[T](fn: Fn[[T], T], pr: Fn[[T], None], a: T,
 //                             b: T) -> None:
-template <typename T, typename F_fn, typename F_pr>
-__coro_a_await_rebind<T, F_fn, F_pr> a_await_rebind(F_fn&& fn, F_pr&& pr, ::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return __coro_a_await_rebind<T, F_fn, F_pr>(std::forward<F_fn>(fn), std::forward<F_pr>(pr), ::tpy::param_pass_last<T>(a), ::tpy::param_pass_last<T>(b));
+template <typename __tpy_tp_T, typename F_fn, typename F_pr>
+__coro_a_await_rebind<__tpy_tp_T, F_fn, F_pr> a_await_rebind(F_fn&& fn, F_pr&& pr, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return __coro_a_await_rebind<__tpy_tp_T, F_fn, F_pr>(std::forward<F_fn>(fn), std::forward<F_pr>(pr), ::tpy::param_pass_last<__tpy_tp_T>(a), ::tpy::param_pass_last<__tpy_tp_T>(b));
 }
 
 // async def a_hoisted_select(a: A | None, b: A | None, c: bool) -> None:

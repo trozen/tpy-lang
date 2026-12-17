@@ -22,8 +22,8 @@ __coro_co co(int32_t x);
 // def task_arity_concrete(t: Task[int32]) -> int32:
 int32_t task_arity_concrete(::tpystd::asyncio::_executor::Task<int32_t>& t);
 // def task_arity_generic[T](t: Task[T]) -> int32:
-template<typename T>
-int32_t task_arity_generic(::tpystd::asyncio::_executor::Task<T>& t);
+template<typename __tpy_tp_T>
+int32_t task_arity_generic(::tpystd::asyncio::_executor::Task<__tpy_tp_T>& t);
 // async def main_coro() -> None:
 __coro_main_coro main_coro();
 // def main() -> None:
@@ -84,8 +84,8 @@ struct __coro_main_coro {
 //     # Same as above, generic form. Pre-fix this emitted `Task<T> t`
 //     # by-value and the call site failed to compile.
 //     return 1
-template<typename T>
-int32_t task_arity_generic(::tpystd::asyncio::_executor::Task<T>& t) {
+template<typename __tpy_tp_T>
+int32_t task_arity_generic(::tpystd::asyncio::_executor::Task<__tpy_tp_T>& t) {
     return 1;
 }
 

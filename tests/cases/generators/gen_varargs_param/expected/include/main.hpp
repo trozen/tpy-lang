@@ -23,7 +23,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 struct __gen_scalars;
 struct __gen_strings;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_merge_shape;
 struct __gen_bump;
 struct __gen_read_pack;
@@ -32,7 +32,7 @@ struct __gen_indexed;
 struct __gen_in_finally;
 struct __gen_in_with;
 struct __gen_readonly_param;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_bump_generic;
 struct __gen_points;
 template <::tpystd::typing::Iterator<Point> T_it>
@@ -47,8 +47,8 @@ __gen_scalars scalars(::tpy::varargs<int32_t> xs);
 // def strings(*ss: str) -> Iterator[int32]:  # tpyc: ok
 __gen_strings strings(::tpy::varargs<std::string> ss);
 // def merge_shape[T: Comparable](*xs: list[T]) -> Iterator[int32]:  # tpyc: ok
-template <typename T>
-__gen_merge_shape<T> merge_shape(::tpy::varargs<std::vector<::tpy::storage_t<T>>> xs);
+template <typename __tpy_tp_T>
+__gen_merge_shape<__tpy_tp_T> merge_shape(::tpy::varargs<std::vector<::tpy::storage_t<__tpy_tp_T>>> xs);
 // def bump(*ps: Point) -> Iterator[int32]:  # tpyc: ok
 __gen_bump bump(::tpy::varargs<Point> ps);
 // def read_pack(*ps: Point) -> Iterator[int32]:  # tpyc: ok
@@ -66,8 +66,8 @@ __gen_in_with in_with(::tpy::varargs<std::vector<int32_t>> xs);
 // def readonly_param(ps: readonly[list[Point]]) -> Iterator[int32]:  # tpyc: ok
 __gen_readonly_param readonly_param(const std::vector<Point>& ps);
 // def bump_generic[T: Counter](*xs: T) -> Iterator[int32]:  # tpyc: ok
-template <typename T>
-__gen_bump_generic<T> bump_generic(::tpy::varargs<::tpy::unowned_t<T>> xs);
+template <typename __tpy_tp_T>
+__gen_bump_generic<__tpy_tp_T> bump_generic(::tpy::varargs<::tpy::unowned_t<__tpy_tp_T>> xs);
 // def points(ps: readonly[list[Point]]) -> Iterator[readonly[Point]]:  # tpyc: ok
 __gen_points points(const std::vector<Point>& ps);
 // def readonly_next(it: Iterator[readonly[Point]]) -> Iterator[int32]:  # tpyc: ok
@@ -234,13 +234,13 @@ struct __gen_strings : public ::tpy::next_iter_mixin<__gen_strings, int32_t> {
 };
 
 // def merge_shape[T: Comparable](*xs: list[T]) -> Iterator[int32]:  # tpyc: ok
-template <typename T>
-struct __gen_merge_shape : public ::tpy::next_iter_mixin<__gen_merge_shape<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_merge_shape : public ::tpy::next_iter_mixin<__gen_merge_shape<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<std::vector<::tpy::storage_t<T>>> xs;
+    ::tpy::varargs<std::vector<::tpy::storage_t<__tpy_tp_T>>> xs;
     int32_t total;
     int32_t i;
-    ::tpy::frame_slot<std::vector<::tpy::storage_t<T>>> s;
+    ::tpy::frame_slot<std::vector<::tpy::storage_t<__tpy_tp_T>>> s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -250,14 +250,14 @@ struct __gen_merge_shape : public ::tpy::next_iter_mixin<__gen_merge_shape<T>, i
         S_DONE = 4,
     };
 
-    __gen_merge_shape(::tpy::varargs<std::vector<::tpy::storage_t<T>>> xs_)
+    __gen_merge_shape(::tpy::varargs<std::vector<::tpy::storage_t<__tpy_tp_T>>> xs_)
         : __state(S_INITIAL),
           xs(std::move(xs_)) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_merge_shape& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_merge_shape<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_merge_shape<__tpy_tp_T>&) {
         return os << "<generator merge_shape>";
     }
 };
@@ -272,8 +272,8 @@ struct __gen_merge_shape : public ::tpy::next_iter_mixin<__gen_merge_shape<T>, i
 //         yield i                                                               # -> S_RESUME_0
 //         i += 1
 //     yield -1                                                                  # -> S_RESUME_1
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_merge_shape<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_merge_shape<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -314,9 +314,9 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_merge_shape<T>::__next__() {
 
 
 // def merge_shape[T: Comparable](*xs: list[T]) -> Iterator[int32]:  # tpyc: ok
-template <typename T>
-__gen_merge_shape<T> merge_shape(::tpy::varargs<std::vector<::tpy::storage_t<T>>> xs) {
-    return __gen_merge_shape<T>(xs);
+template <typename __tpy_tp_T>
+__gen_merge_shape<__tpy_tp_T> merge_shape(::tpy::varargs<std::vector<::tpy::storage_t<__tpy_tp_T>>> xs) {
+    return __gen_merge_shape<__tpy_tp_T>(xs);
 }
 
 // def bump(*ps: Point) -> Iterator[int32]:  # tpyc: ok
@@ -552,12 +552,12 @@ struct __gen_readonly_param : public ::tpy::next_iter_mixin<__gen_readonly_param
 };
 
 // def bump_generic[T: Counter](*xs: T) -> Iterator[int32]:  # tpyc: ok
-template <typename T>
-struct __gen_bump_generic : public ::tpy::next_iter_mixin<__gen_bump_generic<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_bump_generic : public ::tpy::next_iter_mixin<__gen_bump_generic<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<::tpy::unowned_t<T>> xs;
+    ::tpy::varargs<::tpy::unowned_t<__tpy_tp_T>> xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -569,14 +569,14 @@ struct __gen_bump_generic : public ::tpy::next_iter_mixin<__gen_bump_generic<T>,
         S_DONE = 4,
     };
 
-    __gen_bump_generic(::tpy::varargs<::tpy::unowned_t<T>> xs_)
+    __gen_bump_generic(::tpy::varargs<::tpy::unowned_t<__tpy_tp_T>> xs_)
         : __state(S_INITIAL),
           xs(std::move(xs_)) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_bump_generic& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_bump_generic<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_bump_generic<__tpy_tp_T>&) {
         return os << "<generator bump_generic>";
     }
 };
@@ -587,8 +587,8 @@ struct __gen_bump_generic : public ::tpy::next_iter_mixin<__gen_bump_generic<T>,
 //     for x in xs:
 //         yield x.bump()                                                # -> S_RESUME_0
 //     yield -1                                                          # -> S_RESUME_1
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_bump_generic<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_bump_generic<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -619,9 +619,9 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_bump_generic<T>::__next__() {
 
 
 // def bump_generic[T: Counter](*xs: T) -> Iterator[int32]:  # tpyc: ok
-template <typename T>
-__gen_bump_generic<T> bump_generic(::tpy::varargs<::tpy::unowned_t<T>> xs) {
-    return __gen_bump_generic<T>(xs);
+template <typename __tpy_tp_T>
+__gen_bump_generic<__tpy_tp_T> bump_generic(::tpy::varargs<::tpy::unowned_t<__tpy_tp_T>> xs) {
+    return __gen_bump_generic<__tpy_tp_T>(xs);
 }
 
 // def points(ps: readonly[list[Point]]) -> Iterator[readonly[Point]]:  # tpyc: ok

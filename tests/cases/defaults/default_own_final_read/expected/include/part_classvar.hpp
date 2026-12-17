@@ -14,8 +14,8 @@ inline constexpr std::string_view __name__ = "part_classvar";
 // def bump() -> int32:
 int32_t bump();
 // def first[T](x: Own[T], y: int32) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> first(::tpy::own_param_t<T> x, int32_t y);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> first(::tpy::own_param_t<__tpy_tp_T> x, int32_t y);
 // def main() -> None:
 void main();
 
@@ -37,8 +37,8 @@ inline std::ostream& operator<<(std::ostream& os, const Counts& obj) {
 
 // def first[T](x: Own[T], y: int32) -> Own[T]:
 //     return x
-template<typename T>
-::tpy::own_return_t<T> first(::tpy::own_param_t<T> x, int32_t y) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> first(::tpy::own_param_t<__tpy_tp_T> x, int32_t y) {
     return x;
 }
 

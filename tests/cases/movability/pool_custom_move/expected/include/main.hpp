@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Item;
-template<typename T, std::size_t N> struct Pool;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Pool;
 struct Tagged;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -35,10 +35,10 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 }
 
 // class Pool[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Pool {
     // _storage: UninitArrayStorage[T, N]
-    ::tpy::UninitArrayStorage<::tpy::storage_t<T>, N> _storage;
+    ::tpy::UninitArrayStorage<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> _storage;
     // _size: uint32
     uint32_t _size;
     bool __tpy_owned_ = true;
@@ -55,17 +55,17 @@ struct Pool {
     ~Pool();
 
     // def push(self, value: Own[T]) -> None:
-    void push(::tpy::own_param_t<T> value);
+    void push(::tpy::own_param_t<__tpy_tp_T> value);
 
     // @readonly
     // def get(self, i: int32) -> readonly[T]:
-    ::tpy::val_or_cref_t<T> get(int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> get(int32_t i) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pool";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Pool<T, N>& obj) {
-    ::tpy::print_object_default(os, Pool<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Pool<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Pool<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -128,13 +128,13 @@ inline Tagged::~Tagged() {
 // def __init__(self) -> None:
 //     self._storage = UninitArrayStorage[T, N]()
 //     self._size = uint32(0)
-template<typename T, std::size_t N>
-inline Pool<T, N>::Pool()
-    : _storage(::tpy::UninitArrayStorage<::tpy::storage_t<T>, N>()),
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Pool<__tpy_tp_T, __tpy_tp_N>::Pool()
+    : _storage(::tpy::UninitArrayStorage<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>()),
       _size(0) {}
 
-template<typename T, std::size_t N>
-inline Pool<T, N>::Pool(Pool&& other) noexcept
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Pool<__tpy_tp_T, __tpy_tp_N>::Pool(Pool&& other) noexcept
     : _storage(),
       _size() {
     ::tpy::DeferSignals __tpy_defer_signals;
@@ -145,8 +145,8 @@ inline Pool<T, N>::Pool(Pool&& other) noexcept
     this->_size = other._size;
     other.__tpy_owned_ = false;
 }
-template<typename T, std::size_t N>
-inline Pool<T, N>& Pool<T, N>::operator=(Pool&& other) noexcept {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Pool<__tpy_tp_T, __tpy_tp_N>& Pool<__tpy_tp_T, __tpy_tp_N>::operator=(Pool&& other) noexcept {
     if (this != &other) {
         this->~Pool();
         new (this) Pool(std::move(other));
@@ -156,8 +156,8 @@ inline Pool<T, N>& Pool<T, N>::operator=(Pool&& other) noexcept {
 
 // def __del__(self) -> None:
 //     self._storage.drop_n(uint32(0), self._size)
-template<typename T, std::size_t N>
-inline Pool<T, N>::~Pool() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Pool<__tpy_tp_T, __tpy_tp_N>::~Pool() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     this->_storage.drop_n(0, this->_size);
@@ -166,8 +166,8 @@ inline Pool<T, N>::~Pool() {
 // def push(self, value: Own[T]) -> None:
 //     self._storage.init(self._size, value)
 //     self._size += 1
-template<typename T, std::size_t N>
-inline void Pool<T, N>::push(::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void Pool<__tpy_tp_T, __tpy_tp_N>::push(::tpy::own_param_t<__tpy_tp_T> value) {
     this->_storage.init(this->_size, std::move(value));
     this->_size = ::tpy::add_check<uint32_t>(this->_size, 1);
 }
@@ -175,8 +175,8 @@ inline void Pool<T, N>::push(::tpy::own_param_t<T> value) {
 // @readonly
 // def get(self, i: int32) -> readonly[T]:
 //     return self._storage.load(uint32.wrap(i))
-template<typename T, std::size_t N>
-inline ::tpy::val_or_cref_t<T> Pool<T, N>::get(int32_t i) const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Pool<__tpy_tp_T, __tpy_tp_N>::get(int32_t i) const {
     return this->_storage.load(static_cast<uint32_t>(i));
 }
 

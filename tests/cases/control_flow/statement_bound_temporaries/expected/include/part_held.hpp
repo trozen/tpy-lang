@@ -50,8 +50,8 @@ __gen_gen_len gen_len(::tpy::BytesView s, ::tpy::BytesView t, bool guard);
 // def guards(g: bool, d: dict[str, int32]) -> None:
 void guards(bool g, ::tpy::ordered_map<std::string, int32_t>& d);
 // def templated[T](a: int32, b: T, g: bool) -> int32:
-template<typename T>
-int32_t templated(int32_t a, ::tpy::param_val_or_ref_t<T> b, bool g);
+template<typename __tpy_tp_T>
+int32_t templated(int32_t a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, bool g);
 // def constants(t: StrView, n: int, guard: bool) -> None:
 void constants(std::string_view t, const ::tpy::BigInt& n, bool guard);
 // def bump(items: list[int32]) -> None:
@@ -151,8 +151,8 @@ inline K::K() {
 //     # A `@cpp_template` statement expression in a generic body (`a` is 0:
 //     # the bodyless binding gives CPython None, which takes `2` too).
 //     return (square(a) or 2) if g else 0  # tpyc: ok
-template<typename T>
-int32_t templated(int32_t a, ::tpy::param_val_or_ref_t<T> b, bool g) {
+template<typename __tpy_tp_T>
+int32_t templated(int32_t a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, bool g) {
     TPY_SLOT_TYPE(__tmp_1_d, ({ int32_t t = a; t * t; }));
     ::tpy::elided_slot<__tmp_1_d> __tmp_1;
     return ((g) ? (TPY_SLOT_FILL(__tmp_1, ({ int32_t t = a; t * t; })), ((*__tmp_1) ? (*__tmp_1) : 2)) : (0));

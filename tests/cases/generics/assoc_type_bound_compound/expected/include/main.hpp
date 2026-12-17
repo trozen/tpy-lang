@@ -8,9 +8,9 @@
 namespace tpyapp::main {
 
 // class Container[X](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_X>
 concept Container = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_X>;
 };
 
 struct IntListBox;
@@ -18,8 +18,8 @@ struct IntListBox;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first[R, T: Container[list[R]]](x: T) -> R:
-template<typename R, Container<std::vector<::tpy::storage_t<R>>> T>
-::tpy::val_or_ref_t<R> first(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_R, Container<std::vector<::tpy::storage_t<__tpy_tp_R>>> __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_R> first(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -54,8 +54,8 @@ inline std::vector<::tpy::BigInt>& IntListBox::get() {
 }
 // def first[R, T: Container[list[R]]](x: T) -> R:
 //     return x.get()[0]
-template<typename R, Container<std::vector<::tpy::storage_t<R>>> T>
-::tpy::val_or_ref_t<R> first(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_R, Container<std::vector<::tpy::storage_t<__tpy_tp_R>>> __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_R> first(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::__getitem__(x.get(), 0);
 }
 

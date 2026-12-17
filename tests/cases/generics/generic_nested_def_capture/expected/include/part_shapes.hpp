@@ -18,60 +18,60 @@ concept Bump = requires(::tpy::storage_t<T>& t) {
     { t.bump() } -> std::convertible_to<int32_t>;
 };
 
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 struct Cnt;
 
 inline constexpr std::string_view __name__ = "part_shapes";
 
 // def mk[T](x: T) -> Callable[[], None]:
-template<typename T>
-std::function<void()> mk(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<void()> mk(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def show[U](tag: str, v: U) -> None:
-template<typename U>
-void show(std::string_view tag, ::tpy::param_val_or_ref_t<U> v);
+template<typename __tpy_tp_U>
+void show(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_U> v);
 // def mks[T](x: Send[T]) -> Callable[[], None]:
-template<typename T>
-std::function<void()> mks(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<void()> mks(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mky[T](x: Sync[T]) -> Callable[[], None]:
-template<typename T>
-std::function<void()> mky(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<void()> mky(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mksc(x: Send[C]) -> Callable[[], None]:
 std::function<void()> mksc(::tpyapp::fixtures::C& x);
 // def scope_send() -> Callable[[], None]:
 std::function<void()> scope_send();
 // def sib[T](x: T) -> Callable[[], None]:
-template<typename T>
-std::function<void()> sib(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<void()> sib(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mkn[T](x: T, __cap_x: T) -> Callable[[], None]:
-template<typename T>
-std::function<void()> mkn(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> __cap_x);
+template<typename __tpy_tp_T>
+std::function<void()> mkn(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> __cap_x);
 // def mkg[T](x: T) -> Callable[[int32], None]:
-template<typename T>
-std::function<void(int32_t)> mkg(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<void(int32_t)> mkg(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mkl[T](x: T) -> Callable[[int32], None]:
-template<typename T>
-std::function<void(int32_t)> mkl(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<void(int32_t)> mkl(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mkm[T: Bump](x: T) -> Callable[[], None]:
-template<::tpyapp::part_shapes::Bump T>
-std::function<void()> mkm(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_shapes::Bump __tpy_tp_T>
+std::function<void()> mkm(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // cb: Callable[[], None]
     std::function<void()> cb;
 
     // def __init__(self, x: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<T> x);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_shapes.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -111,9 +111,9 @@ inline int32_t Cnt::bump() {
 //     def g() -> None:  # tpyc: ok
 //         print("ctor", x)  # escapes through the field
 //     self.cb = g
-template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable {
         auto& x = __cap_x.v;
         std::cout << "ctor" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };
@@ -124,9 +124,9 @@ inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> x) {
 //     def g() -> None:  # tpyc: ok
 //         print("bytes", x)
 //     return g
-template<typename T>
-std::function<void()> mk(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
+template<typename __tpy_tp_T>
+std::function<void()> mk(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable {
         auto& x = __cap_x.v;
         std::cout << "bytes" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };
@@ -134,19 +134,19 @@ std::function<void()> mk(::tpy::param_val_or_ref_t<T> x) {
 }
 // def show[U](tag: str, v: U) -> None:
 //     print(tag, v)
-template<typename U>
-void show(std::string_view tag, ::tpy::param_val_or_ref_t<U> v) {
+template<typename __tpy_tp_U>
+void show(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_U> v) {
     std::cout << tag << " " << ::tpy::ValuePrinter(v) << "\n" << ::tpy::check_signals;
 }
 // def mks[T](x: Send[T]) -> Callable[[], None]:
 //     def g() -> None:  # tpyc: ok
 //         show("send", x)  # Send[T] holds the storage form as a bare T does
 //     return g
-template<typename T>
-std::function<void()> mks(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
+template<typename __tpy_tp_T>
+std::function<void()> mks(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable {
         auto& x = __cap_x.v;
-        ::tpyapp::part_shapes::show<::tpy::unowned_t<T>>("send", x);
+        ::tpyapp::part_shapes::show<::tpy::unowned_t<__tpy_tp_T>>("send", x);
     };
     return g;
 }
@@ -154,11 +154,11 @@ std::function<void()> mks(::tpy::param_val_or_ref_t<T> x) {
 //     def g() -> None:  # tpyc: ok
 //         show("sync", x)
 //     return g
-template<typename T>
-std::function<void()> mky(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
+template<typename __tpy_tp_T>
+std::function<void()> mky(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable {
         auto& x = __cap_x.v;
-        ::tpyapp::part_shapes::show<::tpy::unowned_t<T>>("sync", x);
+        ::tpyapp::part_shapes::show<::tpy::unowned_t<__tpy_tp_T>>("sync", x);
     };
     return g;
 }
@@ -170,9 +170,9 @@ std::function<void()> mky(::tpy::param_val_or_ref_t<T> x) {
 //         h()  # copying h copies its storage capture of x, unobservably
 //     h()
 //     return g
-template<typename T>
-std::function<void()> sib(::tpy::param_val_or_ref_t<T> x) {
-    auto h = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
+template<typename __tpy_tp_T>
+std::function<void()> sib(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto h = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable {
         auto& x = __cap_x.v;
         std::cout << "sib" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };
@@ -186,9 +186,9 @@ std::function<void()> sib(::tpy::param_val_or_ref_t<T> x) {
 //     def g() -> None:  # tpyc: ok
 //         print("names", x, __cap_x)  # the holder's name avoids the parameter
 //     return g
-template<typename T>
-std::function<void()> mkn(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> __cap_x) {
-    auto g = [__cap___cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(__cap_x)>(::tpy::param_pass_last<T>(__cap_x)), __cap_x_2 = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
+template<typename __tpy_tp_T>
+std::function<void()> mkn(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> __cap_x) {
+    auto g = [__cap___cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(__cap_x)>(::tpy::param_pass_last<__tpy_tp_T>(__cap_x)), __cap_x_2 = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable {
         auto& __cap_x = __cap___cap_x.v;
         auto& x = __cap_x_2.v;
         std::cout << "names" << " " << ::tpy::ValuePrinter(x) << " " << ::tpy::ValuePrinter(__cap_x) << "\n" << ::tpy::check_signals;
@@ -199,9 +199,9 @@ std::function<void()> mkn(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_re
 //     def g(__cap_x: int32) -> None:  # tpyc: ok
 //         print("names.g", x, __cap_x)  # ... and the nested def's own parameter
 //     return g
-template<typename T>
-std::function<void(int32_t)> mkg(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x_2 = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))](int32_t __cap_x) mutable {
+template<typename __tpy_tp_T>
+std::function<void(int32_t)> mkg(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x_2 = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))](int32_t __cap_x) mutable {
         auto& x = __cap_x_2.v;
         std::cout << "names.g" << " " << ::tpy::ValuePrinter(x) << " " << __cap_x << "\n" << ::tpy::check_signals;
     };
@@ -212,9 +212,9 @@ std::function<void(int32_t)> mkg(::tpy::param_val_or_ref_t<T> x) {
 //         __cap_x = k * 2  # ... and a local of the nested def
 //         print("names.l", x, __cap_x)
 //     return g
-template<typename T>
-std::function<void(int32_t)> mkl(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x_2 = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))](int32_t k) mutable {
+template<typename __tpy_tp_T>
+std::function<void(int32_t)> mkl(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x_2 = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))](int32_t k) mutable {
         auto& x = __cap_x_2.v;
         int32_t __cap_x = (::tpy::mul_check<int32_t>(k, 2));
         std::cout << "names.l" << " " << ::tpy::ValuePrinter(x) << " " << __cap_x << "\n" << ::tpy::check_signals;
@@ -225,9 +225,9 @@ std::function<void(int32_t)> mkl(::tpy::param_val_or_ref_t<T> x) {
 //     def g() -> None:  # tpyc: ok
 //         print("mut", x.bump())  # writes the caller's object through the capture
 //     return g
-template<::tpyapp::part_shapes::Bump T>
-std::function<void()> mkm(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
+template<::tpyapp::part_shapes::Bump __tpy_tp_T>
+std::function<void()> mkm(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable {
         auto& x = __cap_x.v;
         std::cout << "mut" << " " << x.bump() << "\n" << ::tpy::check_signals;
     };

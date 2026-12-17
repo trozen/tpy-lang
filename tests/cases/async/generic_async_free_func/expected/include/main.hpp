@@ -20,18 +20,18 @@ struct Bin;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_identity;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_sized_after;
 struct __coro_main_coro;
 
 // async def identity[T](x: T) -> T:
-template <typename T>
-__coro_identity<T> identity(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_identity<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def sized_after[T: Readable](obj: readonly[T], alias: Bin) -> int32:
-template <typename T>
-__coro_sized_after<T> sized_after(::tpy::param_val_or_cref_t<T> obj, Bin& alias);
+template <typename __tpy_tp_T>
+__coro_sized_after<__tpy_tp_T> sized_after(::tpy::param_val_or_cref_t<__tpy_tp_T> obj, Bin& alias);
 // async def main_coro() -> None:
 __coro_main_coro main_coro();
 // def main() -> None:
@@ -58,40 +58,40 @@ inline std::ostream& operator<<(std::ostream& os, const Bin& obj) {
 }
 
 // async def identity[T](x: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_identity {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_identity(::tpy::param_val_or_ref_t<T> x_)
+    __coro_identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_identity<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_identity<__tpy_tp_T>&) {
         return os << "<coroutine identity>";
     }
 };
 // async def identity[T](x: T) -> T:
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_identity<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_identity<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -100,17 +100,17 @@ template <typename T>
 
 
 // async def identity[T](x: T) -> T:
-template <typename T>
-__coro_identity<T> identity(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_identity<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_identity<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_identity<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def sized_after[T: Readable](obj: readonly[T], alias: Bin) -> int32:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_sized_after {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_cref_t<T> obj;
+    ::tpy::val_or_cref_t<__tpy_tp_T> obj;
     Bin& alias;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -120,16 +120,16 @@ struct __coro_sized_after {
         S_DONE = 2,
     };
 
-    __coro_sized_after(::tpy::param_val_or_cref_t<T> obj_, Bin& alias)
+    __coro_sized_after(::tpy::param_val_or_cref_t<__tpy_tp_T> obj_, Bin& alias)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          obj(::tpy::param_handoff<T>(obj_)),
+          obj(::tpy::param_handoff<__tpy_tp_T>(obj_)),
           alias(alias) {}
 
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_sized_after<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_sized_after<__tpy_tp_T>&) {
         return os << "<coroutine sized_after>";
     }
 };
@@ -144,8 +144,8 @@ struct __coro_sized_after {
 //     await asyncio.sleep(0)                                                    # -> S_RESUME_0
 //     alias.total += 10
 //     return obj.size()
-template <typename T>
-::tpystd::tpy::Poll<int32_t> __coro_sized_after<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<int32_t> __coro_sized_after<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -170,9 +170,9 @@ template <typename T>
 
 
 // async def sized_after[T: Readable](obj: readonly[T], alias: Bin) -> int32:
-template <typename T>
-__coro_sized_after<T> sized_after(::tpy::param_val_or_cref_t<T> obj, Bin& alias) {
-    return __coro_sized_after<T>(::tpy::param_pass_last<T>(obj), alias);
+template <typename __tpy_tp_T>
+__coro_sized_after<__tpy_tp_T> sized_after(::tpy::param_val_or_cref_t<__tpy_tp_T> obj, Bin& alias) {
+    return __coro_sized_after<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(obj), alias);
 }
 
 // async def main_coro() -> None:

@@ -13,7 +13,7 @@ struct Ops;
 
 inline constexpr std::string_view __name__ = "part_store";
 
-template <typename A, typename T, typename F_f>
+template <typename __tpy_tp_A, typename __tpy_tp_T, typename F_f>
 struct __gen_twice;
 
 // def identity(p: P) -> P:
@@ -23,53 +23,53 @@ P mk(P& p);
 // def mk0() -> Own[P]:
 P mk0();
 // def dup[T](x: T) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> dup(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> dup(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def table[T](x: T) -> Own[dict[int32, T]]:
-template<typename T>
-::tpy::ordered_map<int32_t, ::tpy::storage_t<T>> table(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::ordered_map<int32_t, ::tpy::storage_t<__tpy_tp_T>> table(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def keyed[K: ValueType](k: K) -> K:
-template<::tpy::ValueType K>
-::tpy::storage_t<K> keyed(::tpy::param_val_or_ref_t<K> k);
+template<::tpy::ValueType __tpy_tp_K>
+::tpy::storage_t<__tpy_tp_K> keyed(::tpy::param_val_or_ref_t<__tpy_tp_K> k);
 // def ident[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def relay[T](f: Fn[[], T]) -> T:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn) {
-      { __fn() } -> ::tpy::returns_form<T>;
+      { __fn() } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> relay(__F0&& f);
+::tpy::val_or_ref_t<__tpy_tp_T> relay(__F0&& f);
 // def twice[A, T](f: Fn[[A], T], x: A) -> Iterator[T]:
-template <typename A, typename T, typename F_f>
-__gen_twice<A, T, F_f> twice(F_f&& f, ::tpy::param_val_or_ref_t<A> x);
+template <typename __tpy_tp_A, typename __tpy_tp_T, typename F_f>
+__gen_twice<__tpy_tp_A, __tpy_tp_T, F_f> twice(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_A> x);
 // def inspect[T](x: readonly[T]) -> int32:
-template<typename T>
-int32_t inspect(::tpy::param_val_or_cref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t inspect(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // def fwd[T](x: T) -> int32:
-template<typename T>
-int32_t fwd(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t fwd(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def touch[T](f: Fn[[], T], xs: list[P], ys: list[T]) -> T:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn) {
-      { __fn() } -> ::tpy::returns_form<T>;
+      { __fn() } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> touch(__F0&& f, std::vector<P>& xs, std::vector<::tpy::storage_t<T>>& ys);
+::tpy::val_or_ref_t<__tpy_tp_T> touch(__F0&& f, std::vector<P>& xs, std::vector<::tpy::storage_t<__tpy_tp_T>>& ys);
 // def fill[T, U](f: Fn[[T], U], x: T, out: list[U]) -> None:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void fill(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out);
+void fill(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_U>>& out);
 // def get_or_make[T](make: Fn[[], T], d: dict[str, T], k: str) -> T:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn) {
-      { __fn() } -> ::tpy::returns_form<T>;
+      { __fn() } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> get_or_make(__F0&& make, ::tpy::ordered_map<std::string, ::tpy::storage_t<T>>& d, std::string_view k);
+::tpy::val_or_ref_t<__tpy_tp_T> get_or_make(__F0&& make, ::tpy::ordered_map<std::string, ::tpy::storage_t<__tpy_tp_T>>& d, std::string_view k);
 // def peek[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> peek(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> peek(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -119,8 +119,8 @@ struct Ops {
     Ops() = default;
 
     // def take[T](self, x: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> take(::tpy::param_val_or_ref_t<T> x);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> take(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_store.Ops";
 };
 
@@ -130,12 +130,12 @@ inline std::ostream& operator<<(std::ostream& os, const Ops& obj) {
 }
 
 // def twice[A, T](f: Fn[[A], T], x: A) -> Iterator[T]:
-template <typename A, typename T, typename F_f>
-struct __gen_twice : public ::tpy::next_iter_mixin<__gen_twice<A, T, F_f>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_A, typename __tpy_tp_T, typename F_f>
+struct __gen_twice : public ::tpy::next_iter_mixin<__gen_twice<__tpy_tp_A, __tpy_tp_T, F_f>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     F_f f;
-    ::tpy::val_or_ref_t<A> x;
-    ::tpy::frame_slot<::tpy::val_or_ref_t<T>> y;
+    ::tpy::val_or_ref_t<__tpy_tp_A> x;
+    ::tpy::frame_slot<::tpy::val_or_ref_t<__tpy_tp_T>> y;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -144,15 +144,15 @@ struct __gen_twice : public ::tpy::next_iter_mixin<__gen_twice<A, T, F_f>, ::tpy
         S_DONE = 3,
     };
 
-    __gen_twice(F_f&& f_, ::tpy::param_val_or_ref_t<A> x_)
+    __gen_twice(F_f&& f_, ::tpy::param_val_or_ref_t<__tpy_tp_A> x_)
         : __state(S_INITIAL),
           f(std::forward<F_f>(f_)),
-          x(::tpy::param_handoff<A>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_A>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_twice& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_twice<A, T, F_f>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_twice<__tpy_tp_A, __tpy_tp_T, F_f>&) {
         return os << "<generator twice>";
     }
 };
@@ -161,18 +161,18 @@ struct __gen_twice : public ::tpy::next_iter_mixin<__gen_twice<A, T, F_f>, ::tpy
 //     # the first yield copies at `T = Own[P]`, the last moves
 //     yield y                                                   # -> S_RESUME_0
 //     yield y                                                   # -> S_RESUME_1
-template <typename A, typename T, typename F_f>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_twice<A, T, F_f>::__next__() {
+template <typename __tpy_tp_A, typename __tpy_tp_T, typename F_f>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_twice<__tpy_tp_A, __tpy_tp_T, F_f>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        y.emplace(f(::tpy::param_pass_last<A>(x)));
+        y.emplace(f(::tpy::param_pass_last<__tpy_tp_A>(x)));
         __state = S_RESUME_0;
         return (*y);
     }
     case S_RESUME_0: {  // after: yield y
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>((*y));
+        return ::tpy::yield_from_local<__tpy_tp_T>((*y));
     }
     case S_RESUME_1: {  // after: yield y
         __state = S_DONE;
@@ -185,9 +185,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_twice<A, T, F_
 
 
 // def twice[A, T](f: Fn[[A], T], x: A) -> Iterator[T]:
-template <typename A, typename T, typename F_f>
-__gen_twice<A, T, F_f> twice(F_f&& f, ::tpy::param_val_or_ref_t<A> x) {
-    return __gen_twice<A, T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<A>(x));
+template <typename __tpy_tp_A, typename __tpy_tp_T, typename F_f>
+__gen_twice<__tpy_tp_A, __tpy_tp_T, F_f> twice(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_A> x) {
+    return __gen_twice<__tpy_tp_A, __tpy_tp_T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<__tpy_tp_A>(x));
 }
 
 
@@ -204,18 +204,18 @@ inline N::N(int32_t n) : n(n) {}
 
 // def take[T](self, x: T) -> T:
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Ops::take(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Ops::take(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // def dup[T](x: T) -> Own[T]:
 //     # a value construction of `T`: `storage_t<T>(x)`
 //     y: T = copy(x)
 //     return y
-template<typename T>
-::tpy::own_return_t<T> dup(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::storage_t<T> y = ::tpy::storage_t<T>(x);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> dup(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::storage_t<__tpy_tp_T> y = ::tpy::storage_t<__tpy_tp_T>(x);
     return y;
 }
 // def table[T](x: T) -> Own[dict[int32, T]]:
@@ -223,84 +223,84 @@ template<typename T>
 //     # the last use of `x` moves into the element at `T = Own[P]`
 //     d[1] = x  # tpyc: warning(/may copy T into container/)
 //     return d
-template<typename T>
-::tpy::ordered_map<int32_t, ::tpy::storage_t<T>> table(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::ordered_map<int32_t, ::tpy::storage_t<T>> d = ::tpy::ordered_map<int32_t, ::tpy::storage_t<T>>();
-    ::tpy::__setitem__(d, 1, ::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+::tpy::ordered_map<int32_t, ::tpy::storage_t<__tpy_tp_T>> table(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::ordered_map<int32_t, ::tpy::storage_t<__tpy_tp_T>> d = ::tpy::ordered_map<int32_t, ::tpy::storage_t<__tpy_tp_T>>();
+    ::tpy::__setitem__(d, 1, ::tpy::param_consume<__tpy_tp_T>(x));
     return d;
 }
 // def keyed[K: ValueType](k: K) -> K:
 //     # a value-bound result is its storage form at `K = Own[str]`
 //     return k  # tpyc: ok
-template<::tpy::ValueType K>
-::tpy::storage_t<K> keyed(::tpy::param_val_or_ref_t<K> k) {
-    return ::tpy::param_to_return<K>(::tpy::param_handoff<K>(k));
+template<::tpy::ValueType __tpy_tp_K>
+::tpy::storage_t<__tpy_tp_K> keyed(::tpy::param_val_or_ref_t<__tpy_tp_K> k) {
+    return ::tpy::param_to_return<__tpy_tp_K>(::tpy::param_handoff<__tpy_tp_K>(k));
 }
 // def ident[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def relay[T](f: Fn[[], T]) -> T:
 //     # the fresh result is held for the nested call, whose lent result is
 //     # copied into `-> T` at `T = Own[P]`
 //     return ident(f())
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn) {
-      { __fn() } -> ::tpy::returns_form<T>;
+      { __fn() } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> relay(__F0&& f) {
-    return ::tpyapp::part_store::ident<::tpy::unowned_t<T>>(::tpy::as_mut_lvalue(::tpy::val_or_ref_t<T>(f())));
+::tpy::val_or_ref_t<__tpy_tp_T> relay(__F0&& f) {
+    return ::tpyapp::part_store::ident<::tpy::unowned_t<__tpy_tp_T>>(::tpy::as_mut_lvalue(::tpy::val_or_ref_t<__tpy_tp_T>(f())));
 }
 // def inspect[T](x: readonly[T]) -> int32:
 //     return 1
-template<typename T>
-int32_t inspect(::tpy::param_val_or_cref_t<T> x) {
+template<typename __tpy_tp_T>
+int32_t inspect(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
     return 1;
 }
 // def fwd[T](x: T) -> int32:
 //     # a spelled `readonly[T]` at `T = Own[P]` is the twin's owned parameter
 //     return inspect[T](x)  # tpyc: ok
-template<typename T>
-int32_t fwd(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::part_store::inspect<T>(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+int32_t fwd(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpyapp::part_store::inspect<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def touch[T](f: Fn[[], T], xs: list[P], ys: list[T]) -> T:
 //     acc = ys[0]
 //     xs[0].n += 1
 //     acc = f()
 //     return acc
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn) {
-      { __fn() } -> ::tpy::returns_form<T>;
+      { __fn() } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> touch(__F0&& f, std::vector<P>& xs, std::vector<::tpy::storage_t<T>>& ys) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(ys, 0));
+::tpy::val_or_ref_t<__tpy_tp_T> touch(__F0&& f, std::vector<P>& xs, std::vector<::tpy::storage_t<__tpy_tp_T>>& ys) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(ys, 0));
     ::tpy::__getitem__(xs, 0).n = ::tpy::add_check<int32_t>(::tpy::__getitem__(xs, 0).n, 1);
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<T>(acc, __slot_2, f());
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*acc)));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<__tpy_tp_T>(acc, __slot_2, f());
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*acc)));
 }
 // def fill[T, U](f: Fn[[T], U], x: T, out: list[U]) -> None:
 //     out.append(f(x))  # tpyc: warning(/may copy U into owned storage/)
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void fill(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out) {
-    out.push_back(auto(f(::tpy::param_pass_last<T>(x))));
+void fill(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_U>>& out) {
+    out.push_back(auto(f(::tpy::param_pass_last<__tpy_tp_T>(x))));
 }
 // def get_or_make[T](make: Fn[[], T], d: dict[str, T], k: str) -> T:
 //     if k not in d:
 //         d[k] = make()  # tpyc: warning(/may copy T into container/)
 //     return d[k]
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn) {
-      { __fn() } -> ::tpy::returns_form<T>;
+      { __fn() } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> get_or_make(__F0&& make, ::tpy::ordered_map<std::string, ::tpy::storage_t<T>>& d, std::string_view k) {
+::tpy::val_or_ref_t<__tpy_tp_T> get_or_make(__F0&& make, ::tpy::ordered_map<std::string, ::tpy::storage_t<__tpy_tp_T>>& d, std::string_view k) {
     if ((!(d.contains(k)))) {
         ::tpy::__setitem__(d, k, make());
     }
@@ -308,9 +308,9 @@ template<typename T, typename __F0>
 }
 // def peek[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> peek(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> peek(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

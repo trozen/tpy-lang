@@ -18,8 +18,8 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def print_item[T: Printable](item: T) -> None:
-template<Printable T>
-void print_item(::tpy::param_val_or_ref_t<T> item);
+template<Printable __tpy_tp_T>
+void print_item(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 // def main() -> None:
 void main();
 
@@ -61,8 +61,8 @@ inline std::string Point::to_string() {
 //     # Note: Can't call item.to_string() inside generic yet
 //     # This tests that the bound is validated during inference
 //     print("got printable")
-template<Printable T>
-void print_item(::tpy::param_val_or_ref_t<T> item) {
+template<Printable __tpy_tp_T>
+void print_item(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
     std::cout << "got printable" << "\n" << ::tpy::check_signals;
 }
 

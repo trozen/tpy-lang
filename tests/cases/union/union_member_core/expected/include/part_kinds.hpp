@@ -9,7 +9,7 @@ namespace tpyapp::part_kinds {
 
 struct Tree;
 struct V2;
-template<typename T> struct Branch;
+template<typename __tpy_tp_T> struct Branch;
 
 // @runtime_checkable
 // class HasN(Protocol):
@@ -68,15 +68,15 @@ Branch<std::optional<int32_t>> wrap_opt();
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Branch {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Branch<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Branch<__tpy_tp_T>>>;
     variant_type value;
 
     Branch() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Branch(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Branch(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Branch&) const requires std::equality_comparable<variant_type> = default;
 
@@ -184,9 +184,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -206,9 +206,9 @@ struct V2 {
     variant_type value;
 
     V2() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    V2(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    V2(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const V2&) const = default;
 

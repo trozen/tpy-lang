@@ -34,7 +34,7 @@ inline std::ostream& operator<<(std::ostream& __os, Color __e) {
 struct Tree;
 struct A;
 struct E;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "part_unions";
 
@@ -94,25 +94,25 @@ inline std::ostream& operator<<(std::ostream& os, const E& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // self.v = v  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
     // self.on = on
     bool on;
 
     // def __init__(self, v: T, on: bool) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v, bool on);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v, bool on);
 
     // def __bool__(self) -> bool:
     bool __bool__() const;
     static constexpr std::string_view __tpy_class_name__ = "part_unions.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -121,9 +121,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -170,15 +170,15 @@ inline size_t E::size() const {
 //     # an open T may be a reference type, which the field copies
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.on = on
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v, bool on)
-    : v(::tpy::param_consume<T>(v)),
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v, bool on)
+    : v(::tpy::param_consume<__tpy_tp_T>(v)),
       on(on) {}
 
 // def __bool__(self) -> bool:
 //     return self.on
-template<typename T>
-inline bool Box<T>::__bool__() const {
+template<typename __tpy_tp_T>
+inline bool Box<__tpy_tp_T>::__bool__() const {
     return this->on;
 }
 

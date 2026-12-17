@@ -66,11 +66,11 @@ __coro_async_write async_write(std::tuple<Tok, Box*> p);
 // def genexpr_write(p: tuple[Own[Box], Box]) -> int32:  # tpyc: warning(/owned tuple param 'p' is never consumed/)
 int32_t genexpr_write(std::tuple<Box, Box*>&& p);
 // def g_inner[T](p: tuple[Own[T], T], f: Callable[[T], None]) -> None:  # tpyc: warning(/owned tuple param 'p' is never consumed/)
-template<typename T>
-void g_inner(std::tuple<::tpy::own_return_t<T>, ::tpy::val_or_ptr_t<T>>&& p, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+void g_inner(std::tuple<::tpy::own_return_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>>&& p, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def g_forward[T](p: tuple[Own[T], T], f: Callable[[T], None]) -> None:  # tpyc: ok
-template<typename T>
-void g_forward(std::tuple<::tpy::own_return_t<T>, ::tpy::val_or_ptr_t<T>>&& p, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+void g_forward(std::tuple<::tpy::own_return_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>>&& p, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def set_seven(b: Box) -> None:
 void set_seven(Box& b);
 // def nocopy_unpack(p: tuple[Own[Tok], Box]) -> int32:  # tpyc: ok
@@ -515,15 +515,15 @@ inline void Slot::put(std::tuple<Box, Box*>&& p) {
 // # a body still rejects at `stmt.tuple_unpack`.)
 // def g_inner[T](p: tuple[Own[T], T], f: Callable[[T], None]) -> None:  # tpyc: warning(/owned tuple param 'p' is never consumed/)
 //     f(p[1])
-template<typename T>
-void g_inner(std::tuple<::tpy::own_return_t<T>, ::tpy::val_or_ptr_t<T>>&& p, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f) {
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<1>(p))));
+template<typename __tpy_tp_T>
+void g_inner(std::tuple<::tpy::own_return_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>>&& p, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<1>(p))));
 }
 // def g_forward[T](p: tuple[Own[T], T], f: Callable[[T], None]) -> None:  # tpyc: ok
 //     g_inner(p, f)
-template<typename T>
-void g_forward(std::tuple<::tpy::own_return_t<T>, ::tpy::val_or_ptr_t<T>>&& p, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f) {
-    ::tpyapp::main::g_inner<T>(std::move(p), f);
+template<typename __tpy_tp_T>
+void g_forward(std::tuple<::tpy::own_return_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>>&& p, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    ::tpyapp::main::g_inner<__tpy_tp_T>(std::move(p), f);
 }
 
 void __tpy_init();

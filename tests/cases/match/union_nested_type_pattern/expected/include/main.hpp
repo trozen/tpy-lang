@@ -7,8 +7,8 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
-template<typename T> struct Pair;
+template<typename __tpy_tp_T> struct Box;
+template<typename __tpy_tp_T> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -22,54 +22,54 @@ std::string mixed(::tpy::Union<Pair<int32_t>*, Pair<std::string>*> x);
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: Own[T]) -> None:
     Box() = default;
-    explicit Box(::tpy::own_param_t<T> value);
+    explicit Box(::tpy::own_param_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Pair[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Pair {
     // first: T
-    ::tpy::storage_t<T> first;
+    ::tpy::storage_t<__tpy_tp_T> first;
     // second: str
     std::string second;
 
     // def __init__(self, first: Own[T], second: str) -> None:
     Pair() = default;
-    explicit Pair(::tpy::own_param_t<T> first, std::string_view second);
+    explicit Pair(::tpy::own_param_t<__tpy_tp_T> first, std::string_view second);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T>& obj) {
-    ::tpy::print_object_default(os, Pair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, value: Own[T]) -> None:
 //     self.value = value
-template<typename T>
-inline Box<T>::Box(::tpy::own_param_t<T> value) : value(std::move(value)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::own_param_t<__tpy_tp_T> value) : value(std::move(value)) {}
 
 // def __init__(self, first: Own[T], second: str) -> None:
 //     self.first = first
 //     self.second = second
-template<typename T>
-inline Pair<T>::Pair(::tpy::own_param_t<T> first, std::string_view second)
+template<typename __tpy_tp_T>
+inline Pair<__tpy_tp_T>::Pair(::tpy::own_param_t<__tpy_tp_T> first, std::string_view second)
     : first(std::move(first)),
       second(second) {}
 

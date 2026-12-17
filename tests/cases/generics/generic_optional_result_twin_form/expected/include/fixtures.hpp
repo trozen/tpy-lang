@@ -14,17 +14,17 @@ struct ModStat;
 inline constexpr std::string_view __name__ = "fixtures";
 
 // def opt[T](x: T) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def nothing[T](x: T) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> nothing(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> nothing(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def show[T](tag: str, o: T | None) -> None:
-template<typename T>
-void show(std::string_view tag, ::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+void show(std::string_view tag, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def mod_take[T](x: T, o: T | None) -> bool:
-template<typename T>
-bool mod_take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+bool mod_take(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 
 // class C:
 struct C {
@@ -71,8 +71,8 @@ struct ModStat {
 
     // @staticmethod
     // def take[T](x: T, o: T | None) -> bool:
-    template<typename T>
-    static bool take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o);
+    template<typename __tpy_tp_T>
+    static bool take(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.ModStat";
 };
 
@@ -93,40 +93,40 @@ inline V::V(std::string_view s) : s(s) {}
 // @staticmethod
 // def take[T](x: T, o: T | None) -> bool:
 //     return o is None
-template<typename T>
-inline bool ModStat::take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+inline bool ModStat::take(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     return (!::tpy::opt_has_value(o));
 }
 
 // def opt[T](x: T) -> T | None:
 //     return x
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def nothing[T](x: T) -> T | None:
 //     return None
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> nothing(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> nothing(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
 }
 // def show[T](tag: str, o: T | None) -> None:
 //     if o is None:
 //         print(tag, "none")
 //     else:
 //         print(tag, "some", o)
-template<typename T>
-void show(std::string_view tag, ::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+void show(std::string_view tag, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     if ((!::tpy::opt_has_value(o))) {
         std::cout << tag << " " << "none" << "\n" << ::tpy::check_signals;
     } else {
-        std::cout << tag << " " << "some" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(o) << "\n" << ::tpy::check_signals;
+        std::cout << tag << " " << "some" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(o) << "\n" << ::tpy::check_signals;
     }
 }
 // def mod_take[T](x: T, o: T | None) -> bool:
 //     return o is None
-template<typename T>
-bool mod_take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+bool mod_take(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     return (!::tpy::opt_has_value(o));
 }
 

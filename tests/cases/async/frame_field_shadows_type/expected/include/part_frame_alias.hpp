@@ -9,7 +9,7 @@
 namespace tpyapp::part_frame_alias {
 
 struct P;
-template<typename T, typename U> struct Pair;
+template<typename __tpy_tp_T, typename __tpy_tp_U> struct Pair;
 
 extern P* item;
 inline constexpr std::string_view __name__ = "part_frame_alias";
@@ -22,8 +22,8 @@ struct __gen_phantom;
 struct __gen_hidden_alias;
 
 // def wrap[T](x: T) -> Own[Pair[T, Short]]:
-template<typename T>
-Pair<T, Short> wrap(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+Pair<__tpy_tp_T, Short> wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def fresh() -> Own[Pair[Num, Num]]:
 Pair<Num, Num> fresh();
 // def inner() -> Iterator[P]:
@@ -52,7 +52,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class Pair[T, U]:
-template<typename T, typename U>
+template<typename __tpy_tp_T, typename __tpy_tp_U>
 struct Pair {
 
     Pair() = default;
@@ -65,9 +65,9 @@ struct Pair {
     static constexpr std::string_view __tpy_class_name__ = "part_frame_alias.Pair";
 };
 
-template<typename T, typename U>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T, U>& obj) {
-    ::tpy::print_object_default(os, Pair<T, U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T, __tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T, __tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -183,22 +183,22 @@ inline P::P(int32_t x) : x(x) {}
 
 // def __enter__(self) -> bool:
 //     return True
-template<typename T, typename U>
-inline bool Pair<T, U>::__enter__() {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline bool Pair<__tpy_tp_T, __tpy_tp_U>::__enter__() {
     return true;
 }
 
 // def __exit__(self, et: None, ev: None, tb: None) -> None:
 //     pass
-template<typename T, typename U>
-inline void Pair<T, U>::__exit__(std::monostate et, std::monostate ev, std::monostate tb) {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline void Pair<__tpy_tp_T, __tpy_tp_U>::__exit__(std::monostate et, std::monostate ev, std::monostate tb) {
 }
 
 // def wrap[T](x: T) -> Own[Pair[T, Short]]:
 //     return Pair[T, Short]()
-template<typename T>
-Pair<T, Short> wrap(::tpy::param_val_or_ref_t<T> x) {
-    return Pair<T, Short>();
+template<typename __tpy_tp_T>
+Pair<__tpy_tp_T, Short> wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return Pair<__tpy_tp_T, Short>();
 }
 
 void __tpy_init();

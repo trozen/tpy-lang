@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 struct Rec;
 struct Holder;
-template<typename T> struct GHolder;
+template<typename __tpy_tp_T> struct GHolder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -61,7 +61,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class GHolder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GHolder {
 
     GHolder() = default;
@@ -72,9 +72,9 @@ struct GHolder {
     static constexpr std::string_view __tpy_class_name__ = "__main__.GHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GHolder<T>& obj) {
-    ::tpy::print_object_default(os, GHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -123,8 +123,8 @@ inline int32_t Holder::take_recs(std::vector<Rec>& rs) {
 // def take_list(xs: list[int32]) -> int32:
 //     xs.append(99)
 //     return len(xs)
-template<typename T>
-inline int32_t GHolder<T>::take_list(std::vector<int32_t>& xs) {
+template<typename __tpy_tp_T>
+inline int32_t GHolder<__tpy_tp_T>::take_list(std::vector<int32_t>& xs) {
     xs.push_back(99);
     return ::tpy::__len__(xs);
 }

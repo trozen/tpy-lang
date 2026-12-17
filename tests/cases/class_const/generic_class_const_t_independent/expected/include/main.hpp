@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct C;
+template<typename __tpy_tp_T> struct C;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class C[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct C {
     // MAX: Final[int32] = 10
     static constexpr int32_t MAX = 10;
@@ -27,17 +27,17 @@ struct C {
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline C<T>::C() {
+template<typename __tpy_tp_T>
+inline C<__tpy_tp_T>::C() {
 }
 
 void __tpy_init();

@@ -9,7 +9,7 @@ namespace tpyapp::part_unwritten {
 
 struct Cell;
 struct RoHandle;
-template<typename T> struct Tag;
+template<typename __tpy_tp_T> struct Tag;
 
 // class Reader(Protocol):
 template<typename T>
@@ -31,15 +31,15 @@ template<::tpyapp::part_unwritten::Reader T_r>
 int32_t through(const T_r& r, const std::vector<int32_t>& xs);
 // def generic[T: Reader](r: readonly[T], xs: readonly[list[int32]],
 //                        p: tuple[int32, str]) -> int32:
-template<::tpyapp::part_unwritten::Reader T>
-int32_t generic(::tpy::param_val_or_cref_t<T> r, const std::vector<int32_t>& xs, const std::tuple<int32_t, std::string>& p);
+template<::tpyapp::part_unwritten::Reader __tpy_tp_T>
+int32_t generic(::tpy::param_val_or_cref_t<__tpy_tp_T> r, const std::vector<int32_t>& xs, const std::tuple<int32_t, std::string>& p);
 // def handles[T: Reader](r: readonly[T], h: RoHandle,
 //                        xs: readonly[list[int32]]) -> int32:
-template<::tpyapp::part_unwritten::Reader T>
-int32_t handles(::tpy::param_val_or_cref_t<T> r, RoHandle h, const std::vector<int32_t>& xs);
+template<::tpyapp::part_unwritten::Reader __tpy_tp_T>
+int32_t handles(::tpy::param_val_or_cref_t<__tpy_tp_T> r, RoHandle h, const std::vector<int32_t>& xs);
 // def phantom[T: Reader](r: readonly[T]) -> int32:
-template<::tpyapp::part_unwritten::Reader T>
-int32_t phantom(::tpy::param_val_or_cref_t<T> r);
+template<::tpyapp::part_unwritten::Reader __tpy_tp_T>
+int32_t phantom(::tpy::param_val_or_cref_t<__tpy_tp_T> r);
 // def stub(i: readonly[Impl]) -> int32:
 int32_t stub(const Impl& i);
 // def main() -> None:
@@ -84,7 +84,7 @@ namespace tpyapp::part_unwritten {
 
 
 // class Tag[T](ValueType):
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tag {
     // token: int32
     int32_t token;
@@ -95,14 +95,14 @@ struct Tag {
     static constexpr std::string_view __tpy_class_name__ = "part_unwritten.Tag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Tag<T>& obj) {
-    ::tpy::print_object_default(os, Tag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Tag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Tag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::part_unwritten
 
-template<typename T> struct tpy::is_value_type<::tpyapp::part_unwritten::Tag<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::part_unwritten::Tag<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::part_unwritten {
 
@@ -241,8 +241,8 @@ inline int32_t Impl::read(std::string_view x) {
 
 // def __init__(self, token: int32) -> None:
 //     self.token = token
-template<typename T>
-inline Tag<T>::Tag(int32_t token) : token(token) {}
+template<typename __tpy_tp_T>
+inline Tag<__tpy_tp_T>::Tag(int32_t token) : token(token) {}
 
 // def through(r: readonly[Reader], xs: readonly[list[int32]]) -> int32:
 //     return r.total(xs)  # tpyc: ok
@@ -255,21 +255,21 @@ int32_t through(const T_r& r, const std::vector<int32_t>& xs) {
 // def generic[T: Reader](r: readonly[T], xs: readonly[list[int32]],
 //                        p: tuple[int32, str]) -> int32:
 //     return r.total(xs) + r.pair(p)  # tpyc: ok
-template<::tpyapp::part_unwritten::Reader T>
-int32_t generic(::tpy::param_val_or_cref_t<T> r, const std::vector<int32_t>& xs, const std::tuple<int32_t, std::string>& p) {
+template<::tpyapp::part_unwritten::Reader __tpy_tp_T>
+int32_t generic(::tpy::param_val_or_cref_t<__tpy_tp_T> r, const std::vector<int32_t>& xs, const std::tuple<int32_t, std::string>& p) {
     return (::tpy::add_check<int32_t>(r.total(::tpy::as_span(xs)), r.pair(p)));
 }
 // def handles[T: Reader](r: readonly[T], h: RoHandle,
 //                        xs: readonly[list[int32]]) -> int32:
 //     return r.peek(h) + r.first(xs) + r.first(None)  # tpyc: ok
-template<::tpyapp::part_unwritten::Reader T>
-int32_t handles(::tpy::param_val_or_cref_t<T> r, RoHandle h, const std::vector<int32_t>& xs) {
+template<::tpyapp::part_unwritten::Reader __tpy_tp_T>
+int32_t handles(::tpy::param_val_or_cref_t<__tpy_tp_T> r, RoHandle h, const std::vector<int32_t>& xs) {
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(r.peek(h), r.first(::tpy::as_span(xs)))), r.first(std::nullopt)));
 }
 // def phantom[T: Reader](r: readonly[T]) -> int32:
 //     return r.tagged(Tag[Cell](5))  # tpyc: ok
-template<::tpyapp::part_unwritten::Reader T>
-int32_t phantom(::tpy::param_val_or_cref_t<T> r) {
+template<::tpyapp::part_unwritten::Reader __tpy_tp_T>
+int32_t phantom(::tpy::param_val_or_cref_t<__tpy_tp_T> r) {
     return r.tagged(Tag<Cell>(5));
 }
 

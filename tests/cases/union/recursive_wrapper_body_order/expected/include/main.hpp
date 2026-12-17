@@ -15,7 +15,7 @@ struct Lit;
 struct Add;
 struct Summer;
 struct Stream;
-template<::tpystd::typing::Iterable<int32_t> T> struct Checked;
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T> struct Checked;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -111,7 +111,7 @@ inline std::ostream& operator<<(std::ostream& os, const Stream& obj) {
 }
 
 // class Checked[T: Iterable[int32]]:
-template<::tpystd::typing::Iterable<int32_t> T>
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
 struct Checked {
     // self.n = n
     int32_t n;
@@ -122,9 +122,9 @@ struct Checked {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Checked";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Checked<T>& obj) {
-    ::tpy::print_object_default(os, Checked<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Checked<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Checked<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -140,9 +140,9 @@ struct Expr {
     variant_type value;
 
     Expr() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Expr(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Expr(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Expr&) const = default;
 
@@ -162,9 +162,9 @@ struct Pick {
     variant_type value;
 
     Pick() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Pick(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Pick(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Pick&) const = default;
 
@@ -251,8 +251,8 @@ inline Stream::Stream() : items(std::vector<int32_t>{1, 2}) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
-template<::tpystd::typing::Iterable<int32_t> T>
-inline Checked<T>::Checked(int32_t n) : n(n) {}
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+inline Checked<__tpy_tp_T>::Checked(int32_t n) : n(n) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

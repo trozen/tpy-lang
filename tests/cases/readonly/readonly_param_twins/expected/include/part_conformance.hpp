@@ -78,27 +78,27 @@ struct ReaderEx {
 };
 
 // class Inspects[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Inspects = requires(::tpy::storage_t<T>& t) {
-    { t.inspect(std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.inspect(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_T>>()) } -> std::convertible_to<int32_t>;
 };
 
 // class Forwards[U](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_U>
 concept Forwards = requires(::tpy::storage_t<T>& t) {
-    { t.inspect(std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.inspect(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_U>>()) } -> std::convertible_to<int32_t>;
 };
 
 // class InspectsRo[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept InspectsRo = requires(const ::tpy::storage_t<T>& t) {
-    { t.inspect(std::declval<::tpy::param_val_or_cref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.inspect(std::declval<::tpy::param_val_or_cref_t<__tpy_tp_T>>()) } -> std::convertible_to<int32_t>;
 };
 
 // class InspectsEx[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept InspectsEx = requires(::tpy::storage_t<T>& t) {
-    { t.inspect(std::declval<::tpy::param_val_or_cref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.inspect(std::declval<::tpy::param_val_or_cref_t<__tpy_tp_T>>()) } -> std::convertible_to<int32_t>;
 };
 
 } // namespace tpyapp::part_conformance
@@ -122,7 +122,7 @@ struct SubEx;
 struct InspRo;
 struct InspEx;
 struct InspBoth;
-template<typename T> struct Collector;
+template<typename __tpy_tp_T> struct Collector;
 
 inline constexpr std::string_view __name__ = "part_conformance";
 
@@ -133,12 +133,12 @@ int32_t area_ex(T_s&& s, const Box& b);
 template<::tpyapp::part_conformance::ShapeRo T_s>
 int32_t area_ro(T_s&& s, const Box& b);
 // def via_ex[S: ShapeEx](s: S, b: readonly[Box]) -> int32:
-template<::tpyapp::part_conformance::ShapeEx S>
-int32_t via_ex(::tpy::param_val_or_ref_t<S> s, const Box& b);
+template<::tpyapp::part_conformance::ShapeEx __tpy_tp_S>
+int32_t via_ex(::tpy::param_val_or_ref_t<__tpy_tp_S> s, const Box& b);
 // @readonly
 // def via_ro[S: ShapeRo](s: S, b: Box) -> int32:
-template<::tpyapp::part_conformance::ShapeRo S>
-int32_t via_ro(::tpy::param_val_or_cref_t<S> s, const Box& b);
+template<::tpyapp::part_conformance::ShapeRo __tpy_tp_S>
+int32_t via_ro(::tpy::param_val_or_cref_t<__tpy_tp_S> s, const Box& b);
 // def add_ex(a: AdderEx, b: Box) -> int32:
 template<::tpyapp::part_conformance::AdderEx T_a>
 int32_t add_ex(T_a&& a, Box& b);
@@ -153,12 +153,12 @@ int32_t read_ro(ReaderRo& r, const Box& b);
 // def read_ex(r: ReaderEx, b: readonly[Box]) -> int32:
 int32_t read_ex(ReaderEx& r, const Box& b);
 // def inspect_with[T](r: Inspects[T], x: T) -> int32:
-template<typename T, ::tpyapp::part_conformance::Inspects<T> T_r>
-int32_t inspect_with(T_r&& r, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T, ::tpyapp::part_conformance::Inspects<__tpy_tp_T> T_r>
+int32_t inspect_with(T_r&& r, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def pick[T](r: Inspects[T], x: T) -> int32:
-template<typename T, ::tpyapp::part_conformance::Inspects<T> T_r>
-int32_t pick__Inspects_T__T(T_r&& r, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T, ::tpyapp::part_conformance::Inspects<__tpy_tp_T> T_r>
+int32_t pick__Inspects_T__T(T_r&& r, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def pick(r: Any, x: readonly[Box]) -> int32:
 int32_t pick__Any__Box(::tpy::Any r, const Box& x);
@@ -168,15 +168,15 @@ std::string inspect_ro_arg(const Box& b);
 template<::tpyapp::part_conformance::Forwards<Box> T_s>
 int32_t inspect_fwd(T_s&& s, const Box& b);
 // def inspect_whole[T](r: InspectsRo[T], x: T) -> int32:
-template<typename T, ::tpyapp::part_conformance::InspectsRo<T> T_r>
-int32_t inspect_whole(T_r&& r, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T, ::tpyapp::part_conformance::InspectsRo<__tpy_tp_T> T_r>
+int32_t inspect_whole(T_r&& r, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def inspect_spelled[T](r: InspectsEx[T], x: T) -> int32:
-template<typename T, ::tpyapp::part_conformance::InspectsEx<T> T_r>
-int32_t inspect_spelled(T_r&& r, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T, ::tpyapp::part_conformance::InspectsEx<__tpy_tp_T> T_r>
+int32_t inspect_spelled(T_r&& r, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def pick_whole[T](r: InspectsRo[T], x: T) -> int32:
-template<typename T, ::tpyapp::part_conformance::InspectsRo<T> T_r>
-int32_t pick_whole__InspectsRo_T__T(T_r&& r, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T, ::tpyapp::part_conformance::InspectsRo<__tpy_tp_T> T_r>
+int32_t pick_whole__InspectsRo_T__T(T_r&& r, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def pick_whole(r: Any, x: readonly[Box]) -> int32:
 int32_t pick_whole__Any__Box(::tpy::Any r, const Box& x);
@@ -420,20 +420,20 @@ inline std::ostream& operator<<(std::ostream& os, const InspBoth& obj) {
 }
 
 // class Collector[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Collector {
 
     Collector() = default;
 
     // def make(self, r: Inspects[T]) -> Own[list[T]]:
-    template<::tpyapp::part_conformance::Inspects<T> T_r>
-    std::vector<::tpy::storage_t<T>> make(T_r&& r);
+    template<::tpyapp::part_conformance::Inspects<__tpy_tp_T> T_r>
+    std::vector<::tpy::storage_t<__tpy_tp_T>> make(T_r&& r);
     static constexpr std::string_view __tpy_class_name__ = "part_conformance.Collector";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Collector<T>& obj) {
-    ::tpy::print_object_default(os, Collector<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Collector<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Collector<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -568,10 +568,10 @@ inline int32_t InspBoth::inspect(const Box& x) const {
 // def make(self, r: Inspects[T]) -> Own[list[T]]:
 //     xs: list[T] = []
 //     return xs
-template<typename T>
-template<::tpyapp::part_conformance::Inspects<T> T_r>
-inline std::vector<::tpy::storage_t<T>> Collector<T>::make(T_r&& r) {
-    std::vector<::tpy::storage_t<T>> xs = std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+template<::tpyapp::part_conformance::Inspects<__tpy_tp_T> T_r>
+inline std::vector<::tpy::storage_t<__tpy_tp_T>> Collector<__tpy_tp_T>::make(T_r&& r) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
     return xs;
 }
 
@@ -593,15 +593,15 @@ int32_t area_ro(T_s&& s, const Box& b) {
 // # its receiver is readonly too).
 // def via_ex[S: ShapeEx](s: S, b: readonly[Box]) -> int32:
 //     return s.area(b)  # tpyc: ok
-template<::tpyapp::part_conformance::ShapeEx S>
-int32_t via_ex(::tpy::param_val_or_ref_t<S> s, const Box& b) {
+template<::tpyapp::part_conformance::ShapeEx __tpy_tp_S>
+int32_t via_ex(::tpy::param_val_or_ref_t<__tpy_tp_S> s, const Box& b) {
     return s.area(b);
 }
 // @readonly
 // def via_ro[S: ShapeRo](s: S, b: Box) -> int32:
 //     return s.area(b)  # tpyc: ok
-template<::tpyapp::part_conformance::ShapeRo S>
-int32_t via_ro(::tpy::param_val_or_cref_t<S> s, const Box& b) {
+template<::tpyapp::part_conformance::ShapeRo __tpy_tp_S>
+int32_t via_ro(::tpy::param_val_or_cref_t<__tpy_tp_S> s, const Box& b) {
     return s.area(b);
 }
 // def add_ex(a: AdderEx, b: Box) -> int32:
@@ -624,16 +624,16 @@ int32_t run(T_r&& r) {
 }
 // def inspect_with[T](r: Inspects[T], x: T) -> int32:
 //     return r.inspect(x)
-template<typename T, ::tpyapp::part_conformance::Inspects<T> T_r>
-int32_t inspect_with(T_r&& r, ::tpy::param_val_or_ref_t<T> x) {
-    return r.inspect(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T, ::tpyapp::part_conformance::Inspects<__tpy_tp_T> T_r>
+int32_t inspect_with(T_r&& r, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return r.inspect(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // @dispatch
 // def pick[T](r: Inspects[T], x: T) -> int32:
 //     return r.inspect(x)
-template<typename T, ::tpyapp::part_conformance::Inspects<T> T_r>
-int32_t pick__Inspects_T__T(T_r&& r, ::tpy::param_val_or_ref_t<T> x) {
-    return r.inspect(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T, ::tpyapp::part_conformance::Inspects<__tpy_tp_T> T_r>
+int32_t pick__Inspects_T__T(T_r&& r, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return r.inspect(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // # Protocol to protocol: the source protocol's `U` is `readonly[Box]`.
 // def inspect_fwd(s: Forwards[readonly[Box]], b: readonly[Box]) -> int32:
@@ -644,22 +644,22 @@ int32_t inspect_fwd(T_s&& s, const Box& b) {
 }
 // def inspect_whole[T](r: InspectsRo[T], x: T) -> int32:
 //     return r.inspect(x)
-template<typename T, ::tpyapp::part_conformance::InspectsRo<T> T_r>
-int32_t inspect_whole(T_r&& r, ::tpy::param_val_or_ref_t<T> x) {
-    return r.inspect(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T, ::tpyapp::part_conformance::InspectsRo<__tpy_tp_T> T_r>
+int32_t inspect_whole(T_r&& r, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return r.inspect(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def inspect_spelled[T](r: InspectsEx[T], x: T) -> int32:
 //     return r.inspect(x)
-template<typename T, ::tpyapp::part_conformance::InspectsEx<T> T_r>
-int32_t inspect_spelled(T_r&& r, ::tpy::param_val_or_ref_t<T> x) {
-    return r.inspect(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T, ::tpyapp::part_conformance::InspectsEx<__tpy_tp_T> T_r>
+int32_t inspect_spelled(T_r&& r, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return r.inspect(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // @dispatch
 // def pick_whole[T](r: InspectsRo[T], x: T) -> int32:
 //     return r.inspect(x)
-template<typename T, ::tpyapp::part_conformance::InspectsRo<T> T_r>
-int32_t pick_whole__InspectsRo_T__T(T_r&& r, ::tpy::param_val_or_ref_t<T> x) {
-    return r.inspect(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T, ::tpyapp::part_conformance::InspectsRo<__tpy_tp_T> T_r>
+int32_t pick_whole__InspectsRo_T__T(T_r&& r, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return r.inspect(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

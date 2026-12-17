@@ -37,8 +37,8 @@ std::string dp__Stringable__int32(T_x&& x, int32_t y);
 // def dp(x: str) -> str:
 std::string dp__str(std::string_view x);
 // def twice[T](x: T) -> str:
-template<typename T>
-std::string twice(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string twice(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def gen() -> Iterator[str]:
 __gen_gen gen();
 // async def co() -> str:
@@ -220,8 +220,8 @@ std::string dp__Stringable__int32(T_x&& x, int32_t y) {
 // def twice[T](x: T) -> str:
 //     # a generic body met at two instantiations warns once
 //     return str(5000000012)  # tpyc: warning(/passed as int \(BigInt\)/)
-template<typename T>
-std::string twice(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string twice(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return std::string(::tpy::__str__(::tpy::BigInt(static_cast<int64_t>(5000000012LL))));
 }
 

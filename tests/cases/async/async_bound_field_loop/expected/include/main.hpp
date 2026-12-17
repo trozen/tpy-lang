@@ -9,7 +9,7 @@
 
 namespace tpyapp::main {
 
-template<::tpystd::typing::Iterable<int32_t> T> struct Summer;
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T> struct Summer;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -21,20 +21,20 @@ __coro_total total(Summer<std::vector<int32_t>>& s);
 void main();
 
 // class Summer[T: Iterable[int32]]:
-template<::tpystd::typing::Iterable<int32_t> T>
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
 struct Summer {
     // items: T
-    ::tpy::storage_t<T> items;
+    ::tpy::storage_t<__tpy_tp_T> items;
 
     // def __init__(self, items: Own[T]) -> None:
     Summer() = default;
-    explicit Summer(::tpy::own_param_t<T> items);
+    explicit Summer(::tpy::own_param_t<__tpy_tp_T> items);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Summer<T>& obj) {
-    ::tpy::print_object_default(os, Summer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Summer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Summer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -67,8 +67,8 @@ struct __coro_total {
 
 // def __init__(self, items: Own[T]) -> None:
 //     self.items = items
-template<::tpystd::typing::Iterable<int32_t> T>
-inline Summer<T>::Summer(::tpy::own_param_t<T> items) : items(std::move(items)) {}
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+inline Summer<__tpy_tp_T>::Summer(::tpy::own_param_t<__tpy_tp_T> items) : items(std::move(items)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

@@ -11,14 +11,14 @@ namespace tpyapp::part_formations {
 using ::tpyapp::fixtures::Box;
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct Outer;
-template<typename T> struct Gen;
-template<typename T> struct Lot;
-template<typename T> struct Lots;
+template<typename __tpy_tp_T> struct Outer;
+template<typename __tpy_tp_T> struct Gen;
+template<typename __tpy_tp_T> struct Lot;
+template<typename __tpy_tp_T> struct Lots;
 
 inline constexpr std::string_view __name__ = "part_formations";
 
-template <typename T, typename F_self>
+template <typename __tpy_tp_T, typename F_self>
 struct __genexpr_via_genexpr_1_frame;
 
 // def mk() -> Own[P]:
@@ -34,43 +34,43 @@ void static_two();
 // def main() -> None:
 void main();
 // return sum(self.one(self.v) for _ in range(2))
-template <typename T, typename F_self>
-__genexpr_via_genexpr_1_frame<T, F_self> __genexpr_via_genexpr_1(int32_t __r0, F_self&& self);
+template <typename __tpy_tp_T, typename F_self>
+__genexpr_via_genexpr_1_frame<__tpy_tp_T, F_self> __genexpr_via_genexpr_1(int32_t __r0, F_self&& self);
 
 // class Outer[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Outer {
     // b: Box[T]
-    ::tpyapp::fixtures::Box<T> b;
+    ::tpyapp::fixtures::Box<__tpy_tp_T> b;
 
     // def __init__(self, v: T) -> None:
     Outer() = default;
-    explicit Outer(::tpy::param_val_or_ref_t<T> v);
+    explicit Outer(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_formations.Outer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Outer<T>& obj) {
-    ::tpy::print_object_default(os, Outer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Outer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Outer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Gen[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Gen {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
     // _p: Ptr[T]
-    ::tpy::storage_t<T>* _p;
+    ::tpy::storage_t<__tpy_tp_T>* _p;
 
     // def __init__(self, v: T) -> None:
     Gen() = default;
-    explicit Gen(::tpy::param_val_or_ref_t<T> v);
+    explicit Gen(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def one(self, x: T) -> int32:
-    int32_t one(::tpy::param_val_or_ref_t<T> x);
+    int32_t one(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def via_genexpr(self) -> int32:
     int32_t via_genexpr();
@@ -80,62 +80,62 @@ struct Gen {
     static constexpr std::string_view __tpy_class_name__ = "part_formations.Gen";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Gen<T>& obj) {
-    ::tpy::print_object_default(os, Gen<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Gen<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Gen<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Lot[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Lot {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Lot() = default;
-    explicit Lot(::tpy::param_val_or_ref_t<T> v);
+    explicit Lot(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // @staticmethod
     // def first(f: Callable[[], T], xs: list[T]) -> int32:
-    static int32_t first(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs);
+    static int32_t first(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_formations.Lot";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Lot<T>& obj) {
-    ::tpy::print_object_default(os, Lot<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Lot<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Lot<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Lots[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Lots {
 
     Lots() = default;
 
     // @staticmethod
     // def count(f: Callable[[], T]) -> int32:
-    static int32_t count(const std::function<::tpy::val_or_ref_t<T>()>& f);
+    static int32_t count(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f);
 
     // @staticmethod
     // def pick(f: Callable[[], T], xs: list[T]) -> T:
-    static ::tpy::val_or_ref_t<T> pick(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs);
+    static ::tpy::val_or_ref_t<__tpy_tp_T> pick(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_formations.Lots";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Lots<T>& obj) {
-    ::tpy::print_object_default(os, Lots<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Lots<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Lots<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // return sum(self.one(self.v) for _ in range(2))
-template <typename T, typename F_self>
-struct __genexpr_via_genexpr_1_frame : public ::tpy::next_iter_mixin<__genexpr_via_genexpr_1_frame<T, F_self>, int32_t> {
+template <typename __tpy_tp_T, typename F_self>
+struct __genexpr_via_genexpr_1_frame : public ::tpy::next_iter_mixin<__genexpr_via_genexpr_1_frame<__tpy_tp_T, F_self>, int32_t> {
     ::tpy::frame_state __state;
     int32_t __r0;
     F_self self;
@@ -158,14 +158,14 @@ struct __genexpr_via_genexpr_1_frame : public ::tpy::next_iter_mixin<__genexpr_v
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_via_genexpr_1_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_via_genexpr_1_frame<T, F_self>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_via_genexpr_1_frame<__tpy_tp_T, F_self>&) {
         return os << "<generator __genexpr_via_genexpr_1>";
     }
 };
 // # the generator expression's frame reads the field: a copy at `Own[P]`
 // return sum(self.one(self.v) for _ in range(2))  # -> S_RESUME_0
-template <typename T, typename F_self>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_via_genexpr_1_frame<T, F_self>::__next__() {
+template <typename __tpy_tp_T, typename F_self>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_via_genexpr_1_frame<__tpy_tp_T, F_self>::__next__() {
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
         __state = S_DONE;  // until the seed completes
@@ -175,92 +175,92 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_via_genexpr_1_frame<T, F_
     }
     while ((*__for_i_0) < (*__for_stop_0)) {
         _ = ((*__for_i_0))++;
-        return self.one(::tpy::param_pass<T>(self.v));
+        return self.one(::tpy::param_pass<__tpy_tp_T>(self.v));
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
 
 // return sum(self.one(self.v) for _ in range(2))
-template <typename T, typename F_self>
-__genexpr_via_genexpr_1_frame<T, F_self> __genexpr_via_genexpr_1(int32_t __r0, F_self&& self) {
-    return __genexpr_via_genexpr_1_frame<T, F_self>(__r0, std::forward<F_self>(self));
+template <typename __tpy_tp_T, typename F_self>
+__genexpr_via_genexpr_1_frame<__tpy_tp_T, F_self> __genexpr_via_genexpr_1(int32_t __r0, F_self&& self) {
+    return __genexpr_via_genexpr_1_frame<__tpy_tp_T, F_self>(__r0, std::forward<F_self>(self));
 }
 
 
 // def __init__(self, v: T) -> None:
 //     self.b = Box[T](v)
-template<typename T>
-inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : b(::tpyapp::fixtures::Box<T>(::tpy::param_pass_last<T>(v))) {}
+template<typename __tpy_tp_T>
+inline Outer<__tpy_tp_T>::Outer(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : b(::tpyapp::fixtures::Box<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v))) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.items = []
 //     self._p = Ptr()
-template<typename T>
-inline Gen<T>::Gen(::tpy::param_val_or_ref_t<T> v)
-    : v(::tpy::param_consume<T>(v)),
-      items(std::vector<::tpy::storage_t<T>>{}),
-      _p(static_cast<::tpy::storage_t<T>*>(nullptr)) {}
+template<typename __tpy_tp_T>
+inline Gen<__tpy_tp_T>::Gen(::tpy::param_val_or_ref_t<__tpy_tp_T> v)
+    : v(::tpy::param_consume<__tpy_tp_T>(v)),
+      items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}),
+      _p(static_cast<::tpy::storage_t<__tpy_tp_T>*>(nullptr)) {}
 
 // def one(self, x: T) -> int32:
 //     self.items.append(x)  # tpyc: warning(/may copy T into owned storage/)
 //     return 1
-template<typename T>
-inline int32_t Gen<T>::one(::tpy::param_val_or_ref_t<T> x) {
-    this->items.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+inline int32_t Gen<__tpy_tp_T>::one(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(x));
     return 1;
 }
 
 // def via_genexpr(self) -> int32:
 //     # the generator expression's frame reads the field: a copy at `Own[P]`
 //     return sum(self.one(self.v) for _ in range(2))
-template<typename T>
-inline int32_t Gen<T>::via_genexpr() {
-    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_formations::__genexpr_via_genexpr_1<T>(2, (*this)));
+template<typename __tpy_tp_T>
+inline int32_t Gen<__tpy_tp_T>::via_genexpr() {
+    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_formations::__genexpr_via_genexpr_1<__tpy_tp_T>(2, (*this)));
 }
 
 // def via_ptr(self) -> None:
 //     # the handle's referent handed to a `T` parameter: a copy at `Own[P]`
 //     self.one(self._p)
-template<typename T>
-inline void Gen<T>::via_ptr() {
-    this->one(::tpy::param_pass<T>(::tpy::deref_check(this->_p)));
+template<typename __tpy_tp_T>
+inline void Gen<__tpy_tp_T>::via_ptr() {
+    this->one(::tpy::param_pass<__tpy_tp_T>(::tpy::deref_check(this->_p)));
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Lot<T>::Lot(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Lot<__tpy_tp_T>::Lot(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def get(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Lot<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Lot<__tpy_tp_T>::get() {
     return this->v;
 }
 
 // @staticmethod
 // def first(f: Callable[[], T], xs: list[T]) -> int32:
 //     return len(xs)
-template<typename T>
-inline int32_t Lot<T>::first(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+inline int32_t Lot<__tpy_tp_T>::first(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__len__(xs);
 }
 
 // @staticmethod
 // def count(f: Callable[[], T]) -> int32:
 //     return 1
-template<typename T>
-inline int32_t Lots<T>::count(const std::function<::tpy::val_or_ref_t<T>()>& f) {
+template<typename __tpy_tp_T>
+inline int32_t Lots<__tpy_tp_T>::count(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f) {
     return 1;
 }
 
 // @staticmethod
 // def pick(f: Callable[[], T], xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Lots<T>::pick(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Lots<__tpy_tp_T>::pick(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 

@@ -21,7 +21,7 @@ concept OwnCells = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Cells[T](Iterable[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Cells = requires(::tpy::storage_t<T>& t) {
     ::tpy::handover_iter<T>(t);
 };

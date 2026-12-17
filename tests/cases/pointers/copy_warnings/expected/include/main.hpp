@@ -10,7 +10,7 @@ namespace tpyapp::main {
 struct Point;
 struct Rect;
 struct Container;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 struct OptHolder;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -76,21 +76,21 @@ inline std::ostream& operator<<(std::ostream& os, const Container& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     Holder() = default;
 
     // def set_value(self, v: T) -> None:
-    void set_value(::tpy::param_val_or_ref_t<T> v);
+    void set_value(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -154,10 +154,10 @@ inline void OptHolder::set_value(Point* p) {
 // def set_value(self, v: T) -> None:
 //     self.value = v            # tpyc: warning(/may copy T into field/)
 //     self.value = copy(v)      # tpyc: ok
-template<typename T>
-inline void Holder<T>::set_value(::tpy::param_val_or_ref_t<T> v) {
-    this->value = ::tpy::param_to_storage<T>(v);
-    this->value = ::tpy::storage_t<T>(v);
+template<typename __tpy_tp_T>
+inline void Holder<__tpy_tp_T>::set_value(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->value = ::tpy::param_to_storage<__tpy_tp_T>(v);
+    this->value = ::tpy::storage_t<__tpy_tp_T>(v);
 }
 
 void __tpy_init();

@@ -10,14 +10,14 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first_or[T](items: list[T], fallback: T = int32(0)) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first_or(std::vector<::tpy::storage_t<T>>& items, ::tpy::param_val_or_ref_t<T> fallback = 0);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_or(std::vector<::tpy::storage_t<__tpy_tp_T>>& items, ::tpy::param_val_or_ref_t<__tpy_tp_T> fallback = 0);
 // def fallback_or[T](items: list[T], fallback: T = 0) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> fallback_or(std::vector<::tpy::storage_t<T>>& items, ::tpy::param_val_or_ref_t<T> fallback = 0);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fallback_or(std::vector<::tpy::storage_t<__tpy_tp_T>>& items, ::tpy::param_val_or_ref_t<__tpy_tp_T> fallback = 0);
 // def pick[T](a: T, b: T, use_first: bool = True) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, bool use_first = true);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, bool use_first = true);
 // def main() -> None:
 void main();
 
@@ -25,34 +25,34 @@ void main();
 //     if len(items) > 0:
 //         return items[0]
 //     return fallback
-template<typename T>
-::tpy::val_or_ref_t<T> first_or(std::vector<::tpy::storage_t<T>>& items, ::tpy::param_val_or_ref_t<T> fallback) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_or(std::vector<::tpy::storage_t<__tpy_tp_T>>& items, ::tpy::param_val_or_ref_t<__tpy_tp_T> fallback) {
     if ((::tpy::__len__(items) > 0)) {
         return ::tpy::__getitem__(items, 0);
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(fallback));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(fallback));
 }
 // def fallback_or[T](items: list[T], fallback: T = 0) -> T:
 //     if len(items) > 0:
 //         return items[0]
 //     return fallback
-template<typename T>
-::tpy::val_or_ref_t<T> fallback_or(std::vector<::tpy::storage_t<T>>& items, ::tpy::param_val_or_ref_t<T> fallback) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fallback_or(std::vector<::tpy::storage_t<__tpy_tp_T>>& items, ::tpy::param_val_or_ref_t<__tpy_tp_T> fallback) {
     if ((::tpy::__len__(items) > 0)) {
         return ::tpy::__getitem__(items, 0);
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(fallback));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(fallback));
 }
 // def pick[T](a: T, b: T, use_first: bool = True) -> T:
 //     if use_first:
 //         return a
 //     return b
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, bool use_first) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, bool use_first) {
     if (use_first) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(a));
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(b));
 }
 
 void __tpy_init();

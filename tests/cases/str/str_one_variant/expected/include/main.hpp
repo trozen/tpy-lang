@@ -13,8 +13,8 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def gs[T: Stringable](x: T) -> str:
-template<::tpystd::tpy::Stringable T>
-std::string gs(::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+std::string gs(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def make() -> str:
 std::string make();
 // def make_owned() -> String:
@@ -79,8 +79,8 @@ inline std::string Point::__str__() const {
 // def gs[T: Stringable](x: T) -> str:
 //     # The generic twin of every direct str(x) below.
 //     return str(x)  # tpyc: ok
-template<::tpystd::tpy::Stringable T>
-std::string gs(::tpy::param_val_or_ref_t<T> x) {
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+std::string gs(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return std::string(::tpy::__str__(x));
 }
 

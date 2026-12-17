@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Stack;
+template<typename __tpy_tp_T> struct Stack;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,56 +15,56 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Stack[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Stack {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Stack();
 
     // def push(self, value: T) -> None:
-    void push(::tpy::param_val_or_ref_t<T> value);
+    void push(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def pop(self) -> T:
-    ::tpy::val_or_ref_t<T> pop();
+    ::tpy::val_or_ref_t<__tpy_tp_T> pop();
 
     // def is_empty(self) -> bool:
     bool is_empty();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stack";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Stack<T>& obj) {
-    ::tpy::print_object_default(os, Stack<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Stack<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Stack<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self.items = list[T]()
-template<typename T>
-inline Stack<T>::Stack() : items(std::vector<::tpy::storage_t<T>>()) {}
+template<typename __tpy_tp_T>
+inline Stack<__tpy_tp_T>::Stack() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>()) {}
 
 // def push(self, value: T) -> None:
 //     self.items.append(value)
-template<typename T>
-inline void Stack<T>::push(::tpy::param_val_or_ref_t<T> value) {
-    this->items.push_back(::tpy::param_consume<T>(value));
+template<typename __tpy_tp_T>
+inline void Stack<__tpy_tp_T>::push(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(value));
 }
 
 // def pop(self) -> T:
 //     return self.items.pop()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Stack<T>::pop() {
-    ::tpy::fresh_return<T>();
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Stack<__tpy_tp_T>::pop() {
+    ::tpy::fresh_return<__tpy_tp_T>();
     return ::tpy::pop_back(this->items);
 }
 
 // def is_empty(self) -> bool:
 //     return len(self.items) == 0
-template<typename T>
-inline bool Stack<T>::is_empty() {
+template<typename __tpy_tp_T>
+inline bool Stack<__tpy_tp_T>::is_empty() {
     return (::tpy::__len__(this->items) == 0);
 }
 

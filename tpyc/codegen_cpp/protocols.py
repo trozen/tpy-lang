@@ -5,7 +5,7 @@ C++20 concept generation from TurboPython protocols and template header utilitie
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, replace as dc_replace
+from dataclasses import dataclass
 from enum import Enum, auto
 from typing import TextIO, TYPE_CHECKING
 
@@ -42,6 +42,8 @@ from ..identity_map import IdentityMap, IdentitySet
 from ..sema.arg_binding import callable_with_no_argument
 from ..modules.defs import UNARYOP_TO_METHOD
 from ..modules.type_resolution import get_iterable_element_type
+from ..cpp_names import (fn_param_template_name, protocol_param_template_name,
+                         type_param_cpp_args, type_param_cpp_name)
 
 if TYPE_CHECKING:
     from .context import CodeGenContext
@@ -50,27 +52,11 @@ if TYPE_CHECKING:
 
 # Adapter/RefAdapter template parameter name for the concrete impl type.
 # `_GENERIC` is used inside the partial-spec template that's parameterized
-# over the protocol's own type params; it uses the reserved `__tpy_` prefix
-# to avoid colliding with any user-chosen identifier. `_NON_GENERIC` is the
-# historical name kept for snapshot stability when the protocol has no type
-# params.
+# over the protocol's own type params (compiler-owned names, so disjoint
+# from it). `_NON_GENERIC` is used when the protocol has no type params,
+# so no name of the protocol's can clash with it.
 _ADAPTER_IMPL_GENERIC = "__tpy_Impl"
 _ADAPTER_IMPL_NON_GENERIC = "T"
-
-
-def protocol_param_template_name(pname: str) -> str:
-    """Deduced template-argument name for a static-protocol param.
-
-    Shared `T_<pname>` spelling for the resumable-coro sites that must agree
-    on one name: the coro template-header declaration (`_protocol_template_parts`),
-    the captured-param frame field (`_classify_params`), and a for-loop over
-    the param (`_analyze_for_strategy`). The raw (unescaped) `pname` is used
-    deliberately so all three agree even when `pname` is a C++ keyword --
-    escaping here would diverge from the declaration. (The non-coro
-    template-header path in this module still inlines the spelling; those
-    sites are independent of the resumable frame.)
-    """
-    return f"T_{pname}"
 
 
 def concept_subject_cpp(pname: str) -> str:
@@ -81,16 +67,6 @@ def concept_subject_cpp(pname: str) -> str:
     test is on the referred type. The None test
     `std::same_as<T_x, std::nullptr_t>` deliberately does not come here."""
     return f"std::remove_cvref_t<{protocol_param_template_name(pname)}>"
-
-
-def fn_param_template_name(pname: str) -> str:
-    """Deduced template-argument name for an `Fn` (callable) param in a
-    resumable coro/generator frame. Sibling of `protocol_param_template_name`:
-    same raw-`pname` discipline so the template-header declaration, the frame
-    field, and the struct instantiation all agree even for C++-keyword names.
-    Distinct `F_` prefix avoids colliding with a protocol param's `T_<pname>`.
-    """
-    return f"F_{pname}"
 
 
 def is_marker_only_bound(bound: NominalType) -> bool:
@@ -140,9 +116,10 @@ def dynamic_base_name(protocol: NominalType, analyzer) -> str:
     """The (possibly qualified) C++ base class name for a @dynamic protocol.
 
     Type args render through `t.to_cpp()`; for unresolved TypeParamRef
-    args (inside a nested template emission) this is the bare name `T`,
-    so the same helper covers both call-site instantiations
-    (`Awaitable<int32_t>`) and nested-template references (`Awaitable<T>`).
+    args (inside a nested template emission) this is the parameter's C++
+    name, so the same helper covers both call-site instantiations
+    (`Awaitable<int32_t>`) and nested-template references
+    (`Awaitable<__tpy_tp_T>`).
 
     For protocols that are both @dynamic and @native (cpp_concept set),
     the C++ class name comes from the @native annotation -- the abstract
@@ -557,9 +534,12 @@ class ProtocolGenerator:
         type_param_bounds: dict[str, NominalType],
         type_param_kinds: list[TypeParamKind] | None = None,
         unnamed: bool = False,
+        generated: bool = False,
     ) -> list[str]:
         """Render the per-param parts of a generic record's template header.
-        `unnamed` drops the parameter names (a friend redeclaration inside the
+        `type_params` are source type parameters, spelled here, unless
+        `generated` (names the printer invents, already C++). `unnamed`
+        drops the parameter names (a friend redeclaration inside the
         record, where a name could shadow one of the record's own).
 
         For unbounded TYPE params: `typename T`
@@ -571,7 +551,8 @@ class ProtocolGenerator:
         template_parts = []
         for i, tp in enumerate(type_params):
             kind = type_param_kinds[i] if type_param_kinds and i < len(type_param_kinds) else TypeParamKind.TYPE
-            name = "" if unnamed else f" {tp}"
+            cpp = tp if generated else type_param_cpp_name(tp)
+            name = "" if unnamed else f" {cpp}"
             if kind == TypeParamKind.INT:
                 template_parts.append(f"std::size_t{name}")
             elif (tp in type_param_bounds and is_protocol_type(type_param_bounds[tp])
@@ -596,15 +577,15 @@ class ProtocolGenerator:
         parts = self.gen_record_template_parts(type_params, type_param_bounds, type_param_kinds)
         return f"template<{', '.join(parts)}>"
 
-    def record_template_args(self, record_name: str | None) -> tuple[str, ...]:
-        """The enclosing record's type params, or () for a free function or a
-        member of a non-generic record."""
+    def record_template_args(self, record_name: str | None) -> list[str]:
+        """The enclosing record's type params as C++ template arguments, or
+        [] for a free function or a member of a non-generic record."""
         if not record_name:
-            return ()
+            return []
         info = self.ctx.analyzer.registry.get_record(record_name)
         if info is None or not info.type_params:
-            return ()
-        return tuple(info.type_params)
+            return []
+        return type_param_cpp_args(info.type_params)
 
     def record_template_parts(self, record_name: str | None) -> list[str]:
         """The enclosing record's template-head parts for an out-of-class
@@ -719,21 +700,22 @@ class ProtocolGenerator:
         requires_parts = []
         for info in protocol_params:
             pname = info.name
+            targ = protocol_param_template_name(pname)
             if any(is_marker_only_bound(p) for p in info.protocols):
                 # A Send / Sync alternative is sema's gate alone, as at a
                 # bounded type parameter: no C++ constraint.
                 default_part = (" = std::nullptr_t"
                                 if info.has_none and emit_defaults else "")
-                template_parts.append(f"typename T_{pname}{default_part}")
+                template_parts.append(f"typename {targ}{default_part}")
             # Single required protocol: clean `Concept T_x` syntax
             elif len(info.protocols) == 1 and not info.has_none:
                 ptype = info.protocols[0]
                 concept_name = self.get_concept_name(ptype)
                 if ptype.type_args:
                     type_args_cpp = ", ".join(t.to_cpp_tag() for t in ptype.type_args)
-                    template_parts.append(f"{concept_name}<{type_args_cpp}> T_{pname}")
+                    template_parts.append(f"{concept_name}<{type_args_cpp}> {targ}")
                 else:
-                    template_parts.append(f"{concept_name} T_{pname}")
+                    template_parts.append(f"{concept_name} {targ}")
             else:
                 # Multiple protocols or nullable: typename + requires clause.
                 # `nullptr_t` here is the *nullable-static-protocol-param*
@@ -745,13 +727,13 @@ class ProtocolGenerator:
                 # by passing literal `nullptr` and gated by `if constexpr`
                 # bodies, never stored as a value.
                 default_part = " = std::nullptr_t" if info.has_none and emit_defaults else ""
-                template_parts.append(f"typename T_{pname}{default_part}")
+                template_parts.append(f"typename {targ}{default_part}")
                 constraints = []
                 if info.has_none:
                     constraints.append(self.concept_test_cpp(
                         pname, (NONE,), None, False))
                 for proto in info.protocols:
-                    constraints.append(self._concept_constraint(f"T_{pname}", proto))
+                    constraints.append(self._concept_constraint(targ, proto))
                 requires_parts.append(f"({' || '.join(constraints)})")
 
         if not template_parts:
@@ -786,7 +768,8 @@ class ProtocolGenerator:
         parameter's deduced `X&` checks `X + X -> X`.
 
         For generic protocols like Container[T], we generate:
-        - template<typename T, typename _T0> where T is the checked type and _T0 is the protocol's T
+        - template<typename T, typename __tpy_tp_T> where T is the checked type
+          and __tpy_tp_T is the protocol's T
         - Usage: Container<int32_t> V means V must satisfy Container<V, int32_t>
 
         For protocol inheritance, includes requirements from all parent protocols.
@@ -809,13 +792,8 @@ class ProtocolGenerator:
         if protocol.is_dynamic:
             self.emit_dynamic_base_forward_decl(out, protocol)
         self.ctx.emit_declaration_echo(out, protocol.loc)
-        # Build template params: T (checked type) + one for each protocol type param
-        template_params = ["typename T"]
-        type_param_map: dict[str, str] = {}  # Protocol type param -> C++ template param
-        for i, tp in enumerate(protocol.type_params):
-            cpp_param = f"_T{i}"
-            template_params.append(f"typename {cpp_param}")
-            type_param_map[tp] = cpp_param
+        template_params = ["typename T", *self.gen_record_template_parts(
+            protocol.type_params, {})]
 
         out.write(f"template<{', '.join(template_params)}>\n")
 
@@ -843,12 +821,6 @@ class ProtocolGenerator:
             out.write(f"concept {concept_name} = requires(::tpy::storage_t<T>& t) {{\n")
 
 
-        def subst_type(typ: TpyType) -> TpyType:
-            """Substitute protocol type params recursively in a type."""
-            if isinstance(typ, TypeParamRef) and typ.name in type_param_map:
-                return dc_replace(typ, name=type_param_map[typ.name])
-            return typ.map_inner_types(subst_type)
-
         def concept_param_cpp(typ: TpyType, const: bool) -> str:
             """C++ type the requires-expression offers for a protocol param.
 
@@ -861,15 +833,14 @@ class ProtocolGenerator:
             unsatisfiable. Same fact the @dynamic base class reads for its
             virtuals -- the implementation is never consulted.
             """
-            resolved = subst_type(typ)
-            if unwrap_readonly(unwrap_ref_type(resolved)).is_value_type():
+            if unwrap_readonly(unwrap_ref_type(typ)).is_value_type():
                 # A value keeps the owned prvalue: it binds a by-value, a
                 # `const&`, a view AND an owning (`Own[str]`) parameter, where
                 # the view form would refuse the last one.
-                return resolved.to_cpp()
-            if const and not declares_readonly_param(resolved):
-                return ReadonlyType(resolved).to_cpp_param_type()
-            return resolved.to_cpp_param_type()
+                return typ.to_cpp()
+            if const and not declares_readonly_param(typ):
+                return ReadonlyType(typ).to_cpp_param_type()
+            return typ.to_cpp_param_type()
 
         def concept_type_cpp(typ: TpyType) -> str:
             """C++ type for concept constraint, with covariant str handling.
@@ -877,20 +848,18 @@ class ProtocolGenerator:
             Protocol -> str uses string_view so implementations can return
             any string type (str, StrView, String).
             """
-            resolved = subst_type(typ)
-            if is_str_type(resolved):
+            if is_str_type(typ):
                 return "std::string_view"
             # A bare concept parameter is a constraint argument: its tag.
-            return resolved.to_cpp_tag()
+            return typ.to_cpp_tag()
 
         for method_sig in all_methods:
             # Generate requirement for each method.
             # SelfType.to_cpp() spells the checked type, so Self needs no substitution.
-            # Protocol type params (e.g., T in Container[T]) are mapped to _T0, _T1, etc.
             # A generic `T | None` method result is the trait form its
             # method returns, const where the result is readonly; a field
             # keeps its storage form.
-            resolved_ret = subst_type(method_sig.return_type)
+            resolved_ret = method_sig.return_type
             ret_cpp = (generic_opt_trait_cpp(resolved_ret,
                                              readonly_access(resolved_ret))
                        or concept_type_cpp(method_sig.return_type))
@@ -941,7 +910,7 @@ class ProtocolGenerator:
             if skip_return_check:
                 out.write(f"{INDENT}{call_expr};\n")
             elif (isinstance(method_sig.return_type, TypeParamRef)
-                    and method_sig.return_type.name in type_param_map):
+                    and method_sig.return_type.name in protocol.type_params):
                 # A bare type-param return can be instantiated with None
                 # (monostate) while a `-> None` conformer compiles to void;
                 # proto_result accepts that pairing alongside convertibility.
@@ -968,15 +937,7 @@ class ProtocolGenerator:
 
         For generic @dynamic protocols (e.g. Awaitable[T]), the base is a
         class template parameterized on the protocol's type params; method
-        signatures referring to those params render via TypeParamRef.to_cpp()
-        which already returns the bare name ("T").
-
-        Note on naming: the *concept* (emitted by gen_concept_decl) renames
-        protocol type params to `_T0`, `_T1`, ... because its first slot is
-        already taken by the checked type `T`. The base class here uses the
-        bare names directly. The two schemes round-trip via the C++20
-        abbreviated constraint form -- see gen_dynamic_adapter_specs for the
-        construction that bridges them.
+        signatures referring to those params render via TypeParamRef.to_cpp().
         """
         protocol_info = self.ctx.analyzer.registry.scan_by_short_name(protocol.name)
         if protocol_info is None:
@@ -1013,8 +974,8 @@ class ProtocolGenerator:
         out.write(f"{INDENT}virtual ~{base_name}() = default;\n")
         out.write("};\n")
 
-    @staticmethod
-    def emit_dynamic_base_forward_decl(out: TextIO, protocol: TpyProtocol) -> None:
+    def emit_dynamic_base_forward_decl(self, out: TextIO,
+                                       protocol: TpyProtocol) -> None:
         """Write `[template<...>] struct {Proto};` for a @dynamic protocol.
 
         Two call sites: the concept declaration in this module (so the concept
@@ -1024,8 +985,8 @@ class ProtocolGenerator:
         """
         cpp_name = protocol.name.replace(".", "::")
         if protocol.type_params:
-            tparams = ", ".join(f"typename {tp}" for tp in protocol.type_params)
-            out.write(f"template<{tparams}> struct {cpp_name};\n")
+            header = self.gen_record_template_header(protocol.type_params, {})
+            out.write(f"{header} struct {cpp_name};\n")
         else:
             out.write(f"struct {cpp_name};\n")
 
@@ -1048,33 +1009,13 @@ class ProtocolGenerator:
             return
         qbase_name = f"{module_namespace}::{protocol.name}"
         if protocol.type_params:
-            tparam_refs = ", ".join(protocol.type_params)
+            tparam_refs = ", ".join(type_param_cpp_args(protocol.type_params))
             qbase = f"{qbase_name}<{tparam_refs}>"
-            tparam_only = "template<" + ", ".join(f"typename {tp}" for tp in protocol.type_params) + ">"
-            out.write(f"{tparam_only}\n")
+            out.write(self.gen_record_template_header(protocol.type_params, {})
+                      + "\n")
             out.write(f"struct tpy::is_dyn_protocol_base<{qbase}> : std::true_type {{}};\n\n")
         else:
             out.write(f"template<> struct tpy::is_dyn_protocol_base<{qbase_name}> : std::true_type {{}};\n\n")
-
-    def check_adapter_type_params(self, protocol: TpyProtocol) -> None:
-        """A generic `@dynamic` protocol's adapters take one more template
-        parameter, `__tpy_Impl`, so the protocol cannot declare a type
-        parameter of that name (checked when the module is lowered, so the
-        adapter printer never refuses)."""
-        protocol_info = self.ctx.analyzer.registry.scan_by_short_name(protocol.name)
-        if protocol_info is None or protocol_info.cpp_concept:
-            return
-        impl = _ADAPTER_IMPL_GENERIC
-        if protocol.type_params and impl in protocol.type_params:
-            # Without this guard the redeclaration would surface only as a
-            # raw C++ error -- give the user a tpyc-level diagnostic.
-            raise CodeGenError(
-                f"@dynamic protocol '{protocol.name}' cannot declare a "
-                f"type parameter named '{impl}' (reserved by the "
-                f"@dynamic adapter codegen). Rename the type parameter "
-                f"(e.g. 'T').",
-                loc=protocol.loc,
-            )
 
     def gen_dynamic_adapter_specs(self, out: TextIO, protocol: TpyProtocol,
                                   module_namespace: str,
@@ -1088,7 +1029,7 @@ class ProtocolGenerator:
         parameterized on the protocol's type params + a concrete impl. The
         concept constraint uses the C++20 abbreviated form `Concept<args>
         Impl`, which desugars to `requires Concept<Impl, args>` -- matching
-        the concept signature `template<typename T_checked, typename _T0,
+        the concept signature `template<typename T, typename __tpy_tp_X,
         ...>` emitted by gen_concept_decl.
 
         ``user_type_names`` is the set of record/protocol short names declared
@@ -1120,8 +1061,8 @@ class ProtocolGenerator:
 
         if protocol.type_params:
             impl = _ADAPTER_IMPL_GENERIC
-            tparam_decls = [f"typename {tp}" for tp in protocol.type_params]
-            tparam_refs = ", ".join(protocol.type_params)
+            tparam_decls = self.gen_record_template_parts(protocol.type_params, {})
+            tparam_refs = ", ".join(type_param_cpp_args(protocol.type_params))
             template_header = ("template<" + ", ".join(
                 [*tparam_decls, f"{qconcept}<{tparam_refs}> {impl}"]) + ">")
             # A const source borrows through `RefAdapter<Base, const C>`, so

@@ -16,29 +16,29 @@ using ::tpyapp::fixtures::P;
 inline constexpr std::string_view __name__ = "part_generic";
 
 // def fill[T, U](f: Fn[[T], U], x: T, out: list[U]) -> None:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void fill(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out);
+void fill(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_U>>& out);
 // def fill2[T, U](out: list[U], f: Fn[[T], U], x: T) -> None:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void fill2(std::vector<::tpy::storage_t<U>>& out, __F0&& f, ::tpy::param_val_or_ref_t<T> x);
+void fill2(std::vector<::tpy::storage_t<__tpy_tp_U>>& out, __F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def build[T](f: Fn[[T], Own[T]], x: T) -> Own[T]:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<::tpy::storage_t<T>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_T>>;
   }
-::tpy::own_return_t<T> build(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+::tpy::own_return_t<__tpy_tp_T> build(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def consume[U](f: Fn[[P], U], p: P) -> U:
-template<typename U, typename __F0>
+template<typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, ::tpyapp::fixtures::P& __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> consume(__F0&& f, ::tpyapp::fixtures::P& p);
+::tpy::val_or_ref_t<__tpy_tp_U> consume(__F0&& f, ::tpyapp::fixtures::P& p);
 // def forward(f: Fn[[P], P], p: P) -> int32:
 template<typename __F0>
   requires requires(__F0& __fn, ::tpyapp::fixtures::P& __a0) {
@@ -49,8 +49,8 @@ int32_t forward(__F0&& f, ::tpyapp::fixtures::P& p);
 // def sec_generic() -> None:
 void sec_generic();
 // def pick_cb[T, U](f: Callable[[T], U], x: T) -> Callable[[T], U]:
-template<typename T, typename U>
-std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)> pick_cb(const std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)> pick_cb(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def sec_generic_lambda() -> None:
 void sec_generic_lambda();
 // def own_fn_to_callable(f: Fn[[P], Own[P]], x: P) -> int32:
@@ -63,8 +63,8 @@ int32_t own_fn_to_callable(__F0&& f, ::tpyapp::fixtures::P& x);
 // def sec_map() -> None:
 void sec_map();
 // def pick0[T](f: Callable[[], T]) -> Callable[[], T]:
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> pick0(const std::function<::tpy::val_or_ref_t<T>()>& f);
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> pick0(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f);
 // def one() -> int32:
 int32_t one();
 // def mk_pair() -> Own[tuple[P, int32]]:
@@ -74,11 +74,11 @@ std::optional<::tpyapp::fixtures::P> mk_opt();
 // def sec_identity() -> None:
 void sec_identity();
 // def lend_owned[T](f: Fn[[], Own[T]], like: T) -> Callable[[], Own[T]]:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn) {
-      { __fn() } -> ::tpy::returns_form<::tpy::storage_t<T>>;
+      { __fn() } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_T>>;
   }
-std::function<::tpy::storage_t<T>()> lend_owned(__F0&& f, ::tpy::param_val_or_ref_t<T> like);
+std::function<::tpy::storage_t<__tpy_tp_T>()> lend_owned(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> like);
 // def mk0() -> Own[P]:
 ::tpyapp::fixtures::P mk0();
 // def sec_hatches() -> None:
@@ -89,39 +89,39 @@ void main();
 // # generic slots keep reading the instantiation's convention.
 // def fill[T, U](f: Fn[[T], U], x: T, out: list[U]) -> None:
 //     out.append(f(x))
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void fill(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out) {
-    out.push_back(auto(f(::tpy::param_pass_last<T>(x))));
+void fill(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_U>>& out) {
+    out.push_back(auto(f(::tpy::param_pass_last<__tpy_tp_T>(x))));
 }
 // # U bound from the list before the callable: the same verdict either order.
 // def fill2[T, U](out: list[U], f: Fn[[T], U], x: T) -> None:
 //     out.append(f(x))
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void fill2(std::vector<::tpy::storage_t<U>>& out, __F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    out.push_back(auto(f(::tpy::param_pass_last<T>(x))));
+void fill2(std::vector<::tpy::storage_t<__tpy_tp_U>>& out, __F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    out.push_back(auto(f(::tpy::param_pass_last<__tpy_tp_T>(x))));
 }
 // def build[T](f: Fn[[T], Own[T]], x: T) -> Own[T]:
 //     return f(x)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<::tpy::storage_t<T>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_T>>;
   }
-::tpy::own_return_t<T> build(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass_last<T>(x));
+::tpy::own_return_t<__tpy_tp_T> build(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def consume[U](f: Fn[[P], U], p: P) -> U:
 //     return f(p)
-template<typename U, typename __F0>
+template<typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, ::tpyapp::fixtures::P& __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> consume(__F0&& f, ::tpyapp::fixtures::P& p) {
+::tpy::val_or_ref_t<__tpy_tp_U> consume(__F0&& f, ::tpyapp::fixtures::P& p) {
     return f(p);
 }
 // def forward(f: Fn[[P], P], p: P) -> int32:
@@ -143,8 +143,8 @@ int32_t forward(__F0&& f, ::tpyapp::fixtures::P& p) {
 // # body's value: the copy is warned, so this leg only reads it.
 // def pick_cb[T, U](f: Callable[[T], U], x: T) -> Callable[[T], U]:
 //     return f
-template<typename T, typename U>
-std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)> pick_cb(const std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)> pick_cb(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return f;
 }
 // # a lending Callable at map's open return aliases, as map(ident, ...) does;
@@ -165,8 +165,8 @@ int32_t own_fn_to_callable(__F0&& f, ::tpyapp::fixtures::P& x) {
 // # value type the declared Callable itself, at a class its Own form.
 // def pick0[T](f: Callable[[], T]) -> Callable[[], T]:
 //     return f
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> pick0(const std::function<::tpy::val_or_ref_t<T>()>& f) {
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> pick0(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f) {
     return f;
 }
 // # the spellings the generic-slot refusals name compile: a copying lambda at
@@ -175,12 +175,12 @@ std::function<::tpy::val_or_ref_t<T>()> pick0(const std::function<::tpy::val_or_
 // def lend_owned[T](f: Fn[[], Own[T]], like: T) -> Callable[[], Own[T]]:
 //     g: Callable[[], Own[T]] = f  # tpyc: ok
 //     return g
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn) {
-      { __fn() } -> ::tpy::returns_form<::tpy::storage_t<T>>;
+      { __fn() } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_T>>;
   }
-std::function<::tpy::storage_t<T>()> lend_owned(__F0&& f, ::tpy::param_val_or_ref_t<T> like) {
-    std::function<::tpy::storage_t<T>()> g = f;
+std::function<::tpy::storage_t<__tpy_tp_T>()> lend_owned(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> like) {
+    std::function<::tpy::storage_t<__tpy_tp_T>()> g = f;
     return g;
 }
 

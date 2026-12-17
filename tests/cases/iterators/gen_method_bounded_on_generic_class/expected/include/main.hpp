@@ -9,11 +9,11 @@ namespace tpyapp::main {
 
 struct RangeIter;
 struct MyRange;
-template<::tpystd::typing::Iterable<int32_t> T> struct Summer;
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T> struct Summer;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <::tpystd::typing::Iterable<int32_t> T>
+template <::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
 struct __gen_Summer_each_doubled;
 
 // def main() -> None:
@@ -64,30 +64,30 @@ inline std::ostream& operator<<(std::ostream& os, const MyRange& obj) {
 }
 
 // class Summer[T: Iterable[int32]]:
-template<::tpystd::typing::Iterable<int32_t> T>
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
 struct Summer {
     // items: T
-    ::tpy::storage_t<T> items;
+    ::tpy::storage_t<__tpy_tp_T> items;
 
     // def __init__(self, items: T) -> None:
     Summer() = default;
-    explicit Summer(::tpy::param_val_or_ref_t<T> items);
+    explicit Summer(::tpy::param_val_or_ref_t<__tpy_tp_T> items);
 
-    __gen_Summer_each_doubled<T> each_doubled();
+    __gen_Summer_each_doubled<__tpy_tp_T> each_doubled();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Summer<T>& obj) {
-    ::tpy::print_object_default(os, Summer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Summer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Summer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // def each_doubled(self) -> Iterator[int32]:
-template <::tpystd::typing::Iterable<int32_t> T>
-struct __gen_Summer_each_doubled : public ::tpy::next_iter_mixin<__gen_Summer_each_doubled<T>, int32_t> {
+template <::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+struct __gen_Summer_each_doubled : public ::tpy::next_iter_mixin<__gen_Summer_each_doubled<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    Summer<T>& __self;
+    Summer<__tpy_tp_T>& __self;
     int32_t x;
     using __for_src_0_t = decltype((__self.items));
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
@@ -102,14 +102,14 @@ struct __gen_Summer_each_doubled : public ::tpy::next_iter_mixin<__gen_Summer_ea
         S_DONE = 4,
     };
 
-    __gen_Summer_each_doubled(Summer<T>& __self)
+    __gen_Summer_each_doubled(Summer<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_Summer_each_doubled& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Summer_each_doubled<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Summer_each_doubled<__tpy_tp_T>&) {
         return os << "<generator Summer.each_doubled>";
     }
 };
@@ -118,8 +118,8 @@ struct __gen_Summer_each_doubled : public ::tpy::next_iter_mixin<__gen_Summer_ea
 //     for x in self.items:
 //         yield x                             # -> S_RESUME_0
 //         yield x * 2                         # -> S_RESUME_1
-template <::tpystd::typing::Iterable<int32_t> T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_Summer_each_doubled<T>::__next__() {
+template <::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_Summer_each_doubled<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -148,9 +148,9 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Summer_each_doubled<T>::__nex
 }
 
 
-template <::tpystd::typing::Iterable<int32_t> T>
-inline __gen_Summer_each_doubled<T> Summer<T>::each_doubled() {
-    return __gen_Summer_each_doubled<T>(*this);
+template <::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+inline __gen_Summer_each_doubled<__tpy_tp_T> Summer<__tpy_tp_T>::each_doubled() {
+    return __gen_Summer_each_doubled<__tpy_tp_T>(*this);
 }
 
 
@@ -191,8 +191,8 @@ inline RangeIter MyRange::__iter__() {
 
 // def __init__(self, items: T) -> None:
 //     self.items = items
-template<::tpystd::typing::Iterable<int32_t> T>
-inline Summer<T>::Summer(::tpy::param_val_or_ref_t<T> items) : items(::tpy::param_consume<T>(items)) {}
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+inline Summer<__tpy_tp_T>::Summer(::tpy::param_val_or_ref_t<__tpy_tp_T> items) : items(::tpy::param_consume<__tpy_tp_T>(items)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

@@ -12,8 +12,8 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def check[T: Truthy](x: T) -> bool:
-template<::tpystd::tpy::Truthy T>
-bool check(::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Truthy __tpy_tp_T>
+bool check(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -48,8 +48,8 @@ inline bool Box::__bool__() const {
 }
 // def check[T: Truthy](x: T) -> bool:
 //     return bool(x)
-template<::tpystd::tpy::Truthy T>
-bool check(::tpy::param_val_or_ref_t<T> x) {
+template<::tpystd::tpy::Truthy __tpy_tp_T>
+bool check(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::truthy(x);
 }
 

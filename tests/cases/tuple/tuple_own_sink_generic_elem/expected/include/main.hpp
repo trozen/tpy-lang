@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Item;
-template<typename T> struct Tally;
+template<typename __tpy_tp_T> struct Tally;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -32,28 +32,28 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 }
 
 // class Tally[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tally {
     // _items: list[T]
-    std::vector<::tpy::storage_t<T>> _items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> _items;
 
     // def __init__(self) -> None:
     Tally();
 
     // def add(self, x: Own[T]) -> None:
-    void add(::tpy::own_param_t<T> x);
+    void add(::tpy::own_param_t<__tpy_tp_T> x);
 
     // def get(self, i: int32) -> T:
-    ::tpy::val_or_ref_t<T> get(int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> get(int32_t i);
 
     // def pairs(self) -> Own[list[tuple[T, int32]]]:
-    std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> pairs();
+    std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>> pairs();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tally";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Tally<T>& obj) {
-    ::tpy::print_object_default(os, Tally<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Tally<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Tally<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -64,20 +64,20 @@ inline Item::Item(int32_t n) : n(n) {}
 
 // def __init__(self) -> None:
 //     self._items = []
-template<typename T>
-inline Tally<T>::Tally() : _items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Tally<__tpy_tp_T>::Tally() : _items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def add(self, x: Own[T]) -> None:
 //     self._items.append(x)
-template<typename T>
-inline void Tally<T>::add(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+inline void Tally<__tpy_tp_T>::add(::tpy::own_param_t<__tpy_tp_T> x) {
     this->_items.push_back(std::move(x));
 }
 
 // def get(self, i: int32) -> T:
 //     return self._items[i]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Tally<T>::get(int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Tally<__tpy_tp_T>::get(int32_t i) {
     return ::tpy::__getitem__(this->_items, i);
 }
 
@@ -89,16 +89,16 @@ inline ::tpy::val_or_ref_t<T> Tally<T>::get(int32_t i) {
 //         out.append((copy(it), i))
 //         i += 1
 //     return out
-template<typename T>
-inline std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> Tally<T>::pairs() {
-    std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> out = std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>{};
+template<typename __tpy_tp_T>
+inline std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>> Tally<__tpy_tp_T>::pairs() {
+    std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>> out = std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>{};
     int32_t i = 0;
     auto& __obj_0 = this->_items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> it = *__beg_0;
-        out.push_back(std::tuple<::tpy::storage_t<T>, int32_t>{::tpy::storage_t<T>(it), i});
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> it = *__beg_0;
+        out.push_back(std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>{::tpy::storage_t<__tpy_tp_T>(it), i});
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     return out;

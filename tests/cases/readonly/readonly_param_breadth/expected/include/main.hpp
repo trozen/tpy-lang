@@ -30,11 +30,11 @@ std::string proto_ex(const T_p& p, const ::tpyapp::fixtures::P& q);
 std::string proto_pass(const ::tpyapp::fixtures::P& p);
 // @readonly
 // def same_ro[T: ReferenceType](a: T, b: T) -> bool:
-template<::tpy::ReferenceType T>
-bool same_ro(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<T> b);
+template<::tpy::ReferenceType __tpy_tp_T>
+bool same_ro(::tpy::param_val_or_cref_t<__tpy_tp_T> a, ::tpy::param_val_or_cref_t<__tpy_tp_T> b);
 // def same_ex[T: ReferenceType](a: readonly[T], b: readonly[T]) -> bool:
-template<::tpy::ReferenceType T>
-bool same_ex(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<T> b);
+template<::tpy::ReferenceType __tpy_tp_T>
+bool same_ex(::tpy::param_val_or_cref_t<__tpy_tp_T> a, ::tpy::param_val_or_cref_t<__tpy_tp_T> b);
 // @readonly
 // def tparam_pass(p: P) -> str:
 std::string tparam_pass(const ::tpyapp::fixtures::P& p);
@@ -78,14 +78,14 @@ std::string proto_ex(const T_p& p, const ::tpyapp::fixtures::P& q) {
 // @readonly
 // def same_ro[T: ReferenceType](a: T, b: T) -> bool:
 //     return a is b
-template<::tpy::ReferenceType T>
-bool same_ro(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<T> b) {
+template<::tpy::ReferenceType __tpy_tp_T>
+bool same_ro(::tpy::param_val_or_cref_t<__tpy_tp_T> a, ::tpy::param_val_or_cref_t<__tpy_tp_T> b) {
     return ::tpy::same_object_checked(&(a), &(b));
 }
 // def same_ex[T: ReferenceType](a: readonly[T], b: readonly[T]) -> bool:
 //     return a is b
-template<::tpy::ReferenceType T>
-bool same_ex(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<T> b) {
+template<::tpy::ReferenceType __tpy_tp_T>
+bool same_ex(::tpy::param_val_or_cref_t<__tpy_tp_T> a, ::tpy::param_val_or_cref_t<__tpy_tp_T> b) {
     return ::tpy::same_object_checked(&(a), &(b));
 }
 

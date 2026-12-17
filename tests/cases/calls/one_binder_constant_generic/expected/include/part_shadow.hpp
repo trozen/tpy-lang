@@ -9,26 +9,26 @@
 
 namespace tpyapp::part_shadow {
 
-template<std::size_t N> struct Shadowed;
+template<std::size_t __tpy_tp_N> struct Shadowed;
 
 extern int32_t N;
 inline constexpr std::string_view __name__ = "part_shadow";
 
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __genexpr_gexpr_1_frame;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __gen_Shadowed_g;
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __coro_Shadowed_get;
 
 // def main() -> None:
 void main();
 // return sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-__genexpr_gexpr_1_frame<N> __genexpr_gexpr_1(int32_t __r0);
+template <std::size_t __tpy_tp_N>
+__genexpr_gexpr_1_frame<__tpy_tp_N> __genexpr_gexpr_1(int32_t __r0);
 
 // class Shadowed[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Shadowed {
     // cap: int32
     int32_t cap;
@@ -39,34 +39,34 @@ struct Shadowed {
     // def m(self) -> int32:
     int32_t m();
 
-    __gen_Shadowed_g<N> g();
+    __gen_Shadowed_g<__tpy_tp_N> g();
 
     // def gexpr(self) -> int32:
     int32_t gexpr();
 
-    __coro_Shadowed_get<N> get();
+    __coro_Shadowed_get<__tpy_tp_N> get();
     static constexpr std::string_view __tpy_class_name__ = "part_shadow.Shadowed";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Shadowed<N>& obj) {
-    ::tpy::print_object_default(os, Shadowed<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Shadowed<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Shadowed<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def get(self) -> int32:
-template <std::size_t N>
+template <std::size_t __tpy_tp_N>
 struct __coro_Shadowed_get {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Shadowed<N>& __self;
+    Shadowed<__tpy_tp_N>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Shadowed_get(Shadowed<N>& __self)
+    __coro_Shadowed_get(Shadowed<__tpy_tp_N>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -74,21 +74,21 @@ struct __coro_Shadowed_get {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Shadowed_get<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Shadowed_get<__tpy_tp_N>&) {
         return os << "<coroutine Shadowed.get>";
     }
 };
 
 // async def get(self) -> int32:
 //     return N  # tpyc: ok
-template <std::size_t N>
-::tpystd::tpy::Poll<int32_t> __coro_Shadowed_get<N>::__poll__(::tpystd::coro::Waker waker) {
+template <std::size_t __tpy_tp_N>
+::tpystd::tpy::Poll<int32_t> __coro_Shadowed_get<__tpy_tp_N>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        int32_t __tpy_async_ret = ::tpy::int_cast_check<int32_t>(N);
+        int32_t __tpy_async_ret = ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -97,14 +97,14 @@ template <std::size_t N>
 }
 
 
-template <std::size_t N>
-inline __coro_Shadowed_get<N> Shadowed<N>::get() {
-    return __coro_Shadowed_get<N>(*this);
+template <std::size_t __tpy_tp_N>
+inline __coro_Shadowed_get<__tpy_tp_N> Shadowed<__tpy_tp_N>::get() {
+    return __coro_Shadowed_get<__tpy_tp_N>(*this);
 }
 
 // return sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-struct __genexpr_gexpr_1_frame : public ::tpy::next_iter_mixin<__genexpr_gexpr_1_frame<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __genexpr_gexpr_1_frame : public ::tpy::next_iter_mixin<__genexpr_gexpr_1_frame<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
     int32_t __r0;
     int32_t _;
@@ -125,13 +125,13 @@ struct __genexpr_gexpr_1_frame : public ::tpy::next_iter_mixin<__genexpr_gexpr_1
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_gexpr_1_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_gexpr_1_frame<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_gexpr_1_frame<__tpy_tp_N>&) {
         return os << "<generator __genexpr_gexpr_1>";
     }
 };
 // return sum(N for _ in range(2))  # tpyc: ok  # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_gexpr_1_frame<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_gexpr_1_frame<__tpy_tp_N>::__next__() {
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
         __state = S_DONE;  // until the seed completes
@@ -141,23 +141,23 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_gexpr_1_frame<N>::__next_
     }
     while ((*__for_i_0) < (*__for_stop_0)) {
         _ = ((*__for_i_0))++;
-        return ::tpy::int_cast_check<int32_t>(N);
+        return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
 
 // return sum(N for _ in range(2))  # tpyc: ok
-template <std::size_t N>
-__genexpr_gexpr_1_frame<N> __genexpr_gexpr_1(int32_t __r0) {
-    return __genexpr_gexpr_1_frame<N>(__r0);
+template <std::size_t __tpy_tp_N>
+__genexpr_gexpr_1_frame<__tpy_tp_N> __genexpr_gexpr_1(int32_t __r0) {
+    return __genexpr_gexpr_1_frame<__tpy_tp_N>(__r0);
 }
 
 // def g(self) -> Iterator[int32]:
-template <std::size_t N>
-struct __gen_Shadowed_g : public ::tpy::next_iter_mixin<__gen_Shadowed_g<N>, int32_t> {
+template <std::size_t __tpy_tp_N>
+struct __gen_Shadowed_g : public ::tpy::next_iter_mixin<__gen_Shadowed_g<__tpy_tp_N>, int32_t> {
     ::tpy::frame_state __state;
-    Shadowed<N>& __self;
+    Shadowed<__tpy_tp_N>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -165,27 +165,27 @@ struct __gen_Shadowed_g : public ::tpy::next_iter_mixin<__gen_Shadowed_g<N>, int
         S_DONE = 2,
     };
 
-    __gen_Shadowed_g(Shadowed<N>& __self)
+    __gen_Shadowed_g(Shadowed<__tpy_tp_N>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_Shadowed_g& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Shadowed_g<N>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Shadowed_g<__tpy_tp_N>&) {
         return os << "<generator Shadowed.g>";
     }
 };
 
 // def g(self) -> Iterator[int32]:
 //     yield N  # tpyc: ok          # -> S_RESUME_0
-template <std::size_t N>
-std::expected<int32_t, ::tpy::StopIteration> __gen_Shadowed_g<N>::__next__() {
+template <std::size_t __tpy_tp_N>
+std::expected<int32_t, ::tpy::StopIteration> __gen_Shadowed_g<__tpy_tp_N>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::int_cast_check<int32_t>(N);
+        return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
     }
     case S_RESUME_0: {  // after: yield N  # tpyc: ok
         __state = S_DONE;
@@ -197,29 +197,29 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Shadowed_g<N>::__next__() {
 }
 
 
-template <std::size_t N>
-inline __gen_Shadowed_g<N> Shadowed<N>::g() {
-    return __gen_Shadowed_g<N>(*this);
+template <std::size_t __tpy_tp_N>
+inline __gen_Shadowed_g<__tpy_tp_N> Shadowed<__tpy_tp_N>::g() {
+    return __gen_Shadowed_g<__tpy_tp_N>(*this);
 }
 
 
 // def __init__(self) -> None:
 //     self.cap = N  # tpyc: ok
-template<std::size_t N>
-inline Shadowed<N>::Shadowed() : cap(::tpy::int_cast_check<int32_t>(N)) {}
+template<std::size_t __tpy_tp_N>
+inline Shadowed<__tpy_tp_N>::Shadowed() : cap(::tpy::int_cast_check<int32_t>(__tpy_tp_N)) {}
 
 // def m(self) -> int32:
 //     return N  # tpyc: ok
-template<std::size_t N>
-inline int32_t Shadowed<N>::m() {
-    return ::tpy::int_cast_check<int32_t>(N);
+template<std::size_t __tpy_tp_N>
+inline int32_t Shadowed<__tpy_tp_N>::m() {
+    return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
 }
 
 // def gexpr(self) -> int32:
 //     return sum(N for _ in range(2))  # tpyc: ok
-template<std::size_t N>
-inline int32_t Shadowed<N>::gexpr() {
-    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_shadow::__genexpr_gexpr_1<N>(2));
+template<std::size_t __tpy_tp_N>
+inline int32_t Shadowed<__tpy_tp_N>::gexpr() {
+    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_shadow::__genexpr_gexpr_1<__tpy_tp_N>(2));
 }
 
 void __tpy_init();

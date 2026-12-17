@@ -9,7 +9,7 @@
 
 namespace tpyapp::pkg {
 
-namespace a { struct A; template<typename T> struct Container; }
+namespace a { struct A; template<typename __tpy_tp_T> struct Container; }
 namespace b { struct B; enum class K : int32_t; }
 
 using ::tpyapp::pkg::a::A;

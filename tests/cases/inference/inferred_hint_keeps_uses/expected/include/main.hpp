@@ -11,8 +11,8 @@
 namespace tpyapp::main {
 
 struct Maker;
-template<typename T> struct Bag;
-template<typename T> struct Bag2;
+template<typename __tpy_tp_T> struct Bag;
+template<typename __tpy_tp_T> struct Bag2;
 struct Rec;
 struct Holder;
 struct PackUser;
@@ -25,8 +25,8 @@ struct __gen_gen_body;
 struct __coro_async_body;
 
 // def empty_list[T](n: int32) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> empty_list(int32_t n);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> empty_list(int32_t n);
 // @dispatch
 // def tot3(d: dict[str, float]) -> float:
 double tot3__dict_str_float(::tpy::ordered_map<std::string, double>& d);
@@ -46,8 +46,8 @@ double keep__float(double v);
 // def keep(s: str) -> str:
 std::string keep__str(std::string_view s);
 // def call0[T](f: Callable[[], T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> call0(const std::function<::tpy::val_or_ref_t<T>()>& f);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> call0(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f);
 // @dispatch
 // def usebag(b: Bag[float]) -> float:
 double usebag__Bag_float(Bag<double>& b);
@@ -61,8 +61,8 @@ double ub__Bag2_float(Bag2<double>& b);
 // def ub(s: str) -> str:
 std::string ub__str(std::string_view s);
 // def peek[T](r: Rec, xs: Own[list[T]]) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> peek(Rec& r, std::vector<::tpy::storage_t<T>>&& xs);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> peek(Rec& r, std::vector<::tpy::storage_t<__tpy_tp_T>>&& xs);
 // @dispatch
 // def f32d(d: dict[str, float32]) -> float32:
 float f32d__dict_str_float32(::tpy::ordered_map<std::string, float>& d);
@@ -72,11 +72,11 @@ std::string f32d__str(std::string_view s);
 // def take_float(x: float) -> float:
 double take_float(double x);
 // def tuple_t_float[T](p: tuple[T, float]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> tuple_t_float(const std::tuple<::tpy::val_or_ptr_t<T>, double>& p);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> tuple_t_float(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, double>& p);
 // def apply_t[T](fn: Callable[[T], float], x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> apply_t(const std::function<double(::tpy::param_val_or_ref_t<T>)>& fn, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> apply_t(const std::function<double(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def twice(v: float) -> float:
 double twice__float(double v);
@@ -102,8 +102,8 @@ int64_t width_g__int64(int64_t v);
 // def width_g(v: int32) -> int32:
 int32_t width_g__int32(int32_t v);
 // def pick2[T](v: list[T], f: float) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick2(std::vector<::tpy::storage_t<T>>& v, double f);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick2(std::vector<::tpy::storage_t<__tpy_tp_T>>& v, double f);
 // def ret_float(a: int32, c: bool) -> float:
 double ret_float(int32_t a, bool c);
 // def declared_slots(ints: list[int32], a: int32) -> None:
@@ -151,8 +151,8 @@ struct Maker {
     Maker() = default;
 
     // def make_list[T](self, n: int32) -> Own[list[T]]:
-    template<typename T>
-    std::vector<::tpy::storage_t<T>> make_list(int32_t n);
+    template<typename __tpy_tp_T>
+    std::vector<::tpy::storage_t<__tpy_tp_T>> make_list(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -162,33 +162,33 @@ inline std::ostream& operator<<(std::ostream& os, const Maker& obj) {
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // xs: list[T]
-    std::vector<::tpy::storage_t<T>> xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs;
 
     // def __init__(self) -> None:
     Bag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Bag2[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag2 {
 
     Bag2() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag2";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag2<T>& obj) {
-    ::tpy::print_object_default(os, Bag2<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag2<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag2<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -341,60 +341,60 @@ inline void PackUser::run() {
 // def make_list[T](self, n: int32) -> Own[list[T]]:
 //     out: list[T] = []
 //     return out
-template<typename T>
-inline std::vector<::tpy::storage_t<T>> Maker::make_list(int32_t n) {
-    std::vector<::tpy::storage_t<T>> out = std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+inline std::vector<::tpy::storage_t<__tpy_tp_T>> Maker::make_list(int32_t n) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> out = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
     return out;
 }
 
 // def __init__(self) -> None:
 //     self.xs = []
-template<typename T>
-inline Bag<T>::Bag() : xs(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag() : xs(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def empty_list[T](n: int32) -> Own[list[T]]:
 //     out: list[T] = []
 //     return out
-template<typename T>
-std::vector<::tpy::storage_t<T>> empty_list(int32_t n) {
-    std::vector<::tpy::storage_t<T>> out = std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> empty_list(int32_t n) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> out = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
     return out;
 }
 // def call0[T](f: Callable[[], T]) -> T:
 //     return f()
-template<typename T>
-::tpy::val_or_ref_t<T> call0(const std::function<::tpy::val_or_ref_t<T>()>& f) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> call0(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f) {
     return f();
 }
 // def peek[T](r: Rec, xs: Own[list[T]]) -> Own[list[T]]:
 //     r.v += 1
 //     return xs
-template<typename T>
-std::vector<::tpy::storage_t<T>> peek(Rec& r, std::vector<::tpy::storage_t<T>>&& xs) {
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> peek(Rec& r, std::vector<::tpy::storage_t<__tpy_tp_T>>&& xs) {
     r.v = ::tpy::add_check<int32_t>(r.v, 1);
     return xs;
 }
 // def tuple_t_float[T](p: tuple[T, float]) -> T:
 //     print("tuple_t_float_param", p[1] / 2)
 //     return p[0]
-template<typename T>
-::tpy::val_or_ref_t<T> tuple_t_float(const std::tuple<::tpy::val_or_ptr_t<T>, double>& p) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> tuple_t_float(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, double>& p) {
     std::cout << "tuple_t_float_param" << " " << ::tpy::print_float((::tpy::truediv(std::get<1>(p), 2))) << "\n" << ::tpy::check_signals;
     return ::tpy::tuple_elem_ref(std::get<0>(p));
 }
 // def apply_t[T](fn: Callable[[T], float], x: T) -> T:
 //     print("callable_t_float_param", fn(x) / 2)
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> apply_t(const std::function<double(::tpy::param_val_or_ref_t<T>)>& fn, ::tpy::param_val_or_ref_t<T> x) {
-    std::cout << "callable_t_float_param" << " " << ::tpy::print_float((::tpy::truediv(fn(::tpy::param_pass<T>(x)), 2))) << "\n" << ::tpy::check_signals;
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> apply_t(const std::function<double(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    std::cout << "callable_t_float_param" << " " << ::tpy::print_float((::tpy::truediv(fn(::tpy::param_pass<__tpy_tp_T>(x)), 2))) << "\n" << ::tpy::check_signals;
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def pick2[T](v: list[T], f: float) -> T:
 //     print("pick2_param", f / 2)
 //     return v[0]
-template<typename T>
-::tpy::val_or_ref_t<T> pick2(std::vector<::tpy::storage_t<T>>& v, double f) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick2(std::vector<::tpy::storage_t<__tpy_tp_T>>& v, double f) {
     std::cout << "pick2_param" << " " << ::tpy::print_float((::tpy::truediv(f, 2))) << "\n" << ::tpy::check_signals;
     return ::tpy::__getitem__(v, 0);
 }

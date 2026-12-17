@@ -7,11 +7,11 @@
 
 namespace tpyapp::part_markers {
 
-template<typename T> struct Tree;
-template<typename T> struct Base;
-template<typename T> struct SyncBase;
-template<typename T> struct Getter;
-template<typename U> struct Mid;
+template<typename __tpy_tp_T> struct Tree;
+template<typename __tpy_tp_T> struct Base;
+template<typename __tpy_tp_T> struct SyncBase;
+template<typename __tpy_tp_T> struct Getter;
+template<typename __tpy_tp_U> struct Mid;
 struct Early;
 struct SubE;
 struct SubL;
@@ -36,15 +36,15 @@ int32_t take_late(Getter<Late>& g);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -61,43 +61,43 @@ struct Tree {
 };
 
 // class Base[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Base {
     // x: Send[T]
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[Send[T]]) -> None:
     Base() = default;
-    explicit Base(::tpy::own_param_t<T> x);
+    explicit Base(::tpy::own_param_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_markers.Base";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Base<T>& obj) {
-    ::tpy::print_object_default(os, Base<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class SyncBase[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct SyncBase {
     // x: Sync[T]
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[Sync[T]]) -> None:
     SyncBase() = default;
-    explicit SyncBase(::tpy::own_param_t<T> x);
+    explicit SyncBase(::tpy::own_param_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_markers.SyncBase";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const SyncBase<T>& obj) {
-    ::tpy::print_object_default(os, SyncBase<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const SyncBase<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, SyncBase<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Getter[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Getter {
 
     Getter() = default;
@@ -107,9 +107,9 @@ struct Getter {
     static constexpr std::string_view __tpy_class_name__ = "part_markers.Getter";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Getter<T>& obj) {
-    ::tpy::print_object_default(os, Getter<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Getter<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Getter<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -278,16 +278,16 @@ inline std::ostream& operator<<(std::ostream& os, const SyncSubL& obj) {
 }
 
 // class Mid[U](Getter[Send[U]]):
-template<typename U>
-struct Mid : Getter<::tpy::storage_t<U>> {
+template<typename __tpy_tp_U>
+struct Mid : Getter<::tpy::storage_t<__tpy_tp_U>> {
 
     Mid() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_markers.Mid";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const Mid<U>& obj) {
-    ::tpy::print_object_default(os, Mid<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Mid<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Mid<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -342,18 +342,18 @@ inline AliasL::AliasL() : t(Late(7)) {}
 
 // def __init__(self, x: Own[Send[T]]) -> None:
 //     self.x = x
-template<typename T>
-inline Base<T>::Base(::tpy::own_param_t<T> x) : x(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline Base<__tpy_tp_T>::Base(::tpy::own_param_t<__tpy_tp_T> x) : x(std::move(x)) {}
 
 // def __init__(self, x: Own[Sync[T]]) -> None:
 //     self.x = x
-template<typename T>
-inline SyncBase<T>::SyncBase(::tpy::own_param_t<T> x) : x(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline SyncBase<__tpy_tp_T>::SyncBase(::tpy::own_param_t<__tpy_tp_T> x) : x(std::move(x)) {}
 
 // def get(self) -> int32:
 //     return 1
-template<typename T>
-inline int32_t Getter<T>::get() {
+template<typename __tpy_tp_T>
+inline int32_t Getter<__tpy_tp_T>::get() {
     return 1;
 }
 

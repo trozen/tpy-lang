@@ -11,15 +11,15 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @dispatch
 // def apply[T, U](f: Fn[[T], U], xs: list[T]) -> int32:  # tpyc: ok
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t apply__Fn_T_U__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+int32_t apply__Fn_T_U__list_T(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // @dispatch
 // def apply[T](xs: list[T], a: T, b: T) -> T:  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> apply__list_T__T__T(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> apply__list_T__T__T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def main() -> None:
 void main();
 
@@ -32,19 +32,19 @@ void main();
 // @dispatch
 // def apply[T, U](f: Fn[[T], U], xs: list[T]) -> int32:  # tpyc: ok
 //     return int32(0)
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t apply__Fn_T_U__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
+int32_t apply__Fn_T_U__list_T(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return 0;
 }
 // @dispatch
 // def apply[T](xs: list[T], a: T, b: T) -> T:  # tpyc: ok
 //     return a
-template<typename T>
-::tpy::val_or_ref_t<T> apply__list_T__T__T(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> apply__list_T__T__T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(a));
 }
 
 void __tpy_init();

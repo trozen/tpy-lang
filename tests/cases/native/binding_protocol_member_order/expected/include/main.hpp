@@ -13,7 +13,7 @@ namespace tpyapp::main {
 inline auto& shapes_main = ::tpyapp::part_shapes::main;
 
 // class P[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept P = requires(const ::tpy::storage_t<T>& t) {
     t.again();
 };

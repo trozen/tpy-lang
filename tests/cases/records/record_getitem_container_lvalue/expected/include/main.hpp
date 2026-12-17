@@ -11,13 +11,13 @@ namespace tpyapp::main {
 
 using ::tpystd::tplib::array_list::ArrayList;
 
-template<::tpystd::tpy::Hashable K, typename V> struct DefaultDict;
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V> struct DefaultDict;
 struct Rows;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Pt;
 struct Pts;
 struct Grouper;
-template<::tpy::ValueType T> struct Holder;
+template<::tpy::ValueType __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -43,36 +43,36 @@ int32_t with_closure(Rows& r);
 void main();
 
 // class DefaultDict[K: Hashable, V]:
-template<::tpystd::tpy::Hashable K, typename V>
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
 struct DefaultDict {
     // factory: Callable[[], Own[V]]
-    std::function<::tpy::storage_t<V>()> factory;
+    std::function<::tpy::storage_t<__tpy_tp_V>()> factory;
     // _data: dict[K, V]
-    ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>> _data;
+    ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>> _data;
 
     // def __init__(self, factory: Callable[[], Own[V]]) -> None:
     DefaultDict() = default;
-    explicit DefaultDict(const std::function<::tpy::storage_t<V>()>& factory);
+    explicit DefaultDict(const std::function<::tpy::storage_t<__tpy_tp_V>()>& factory);
 
     // @readonly(False)
     // def __getitem__(self, key: K) -> V:
-    ::tpy::val_or_ref_t<V> __getitem__(::tpy::param_val_or_ref_t<K> key);
+    ::tpy::val_or_ref_t<__tpy_tp_V> __getitem__(::tpy::param_val_or_ref_t<__tpy_tp_K> key);
 
     // def __setitem__(self, key: K, value: Own[V]) -> None:
-    void __setitem__(::tpy::param_val_or_ref_t<K> key, ::tpy::own_param_t<V> value);
+    void __setitem__(::tpy::param_val_or_ref_t<__tpy_tp_K> key, ::tpy::own_param_t<__tpy_tp_V> value);
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
 
-    ::tpy::val_or_ref_t<V> operator[](::tpy::param_val_or_ref_t<K> key);
+    ::tpy::val_or_ref_t<__tpy_tp_V> operator[](::tpy::param_val_or_ref_t<__tpy_tp_K> key);
 
     size_t size() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.DefaultDict";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const DefaultDict<K, V>& obj) {
-    ::tpy::print_object_default(os, DefaultDict<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const DefaultDict<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, DefaultDict<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -102,32 +102,32 @@ inline std::ostream& operator<<(std::ostream& os, const Rows& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Box();
 
     // def add(self, v: Own[T]) -> None:
-    void add(::tpy::own_param_t<T> v);
+    void add(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def __getitem__(self, i: int32) -> T:
-    ::tpy::val_or_ref_t<T> __getitem__(int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> __getitem__(int32_t i);
 
     // def __getitem__(self, i: int32) -> T:
-    ::tpy::val_or_cref_t<T> __getitem__(int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __getitem__(int32_t i) const;
 
-    ::tpy::val_or_cref_t<T> operator[](int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> operator[](int32_t i) const;
 
-    ::tpy::val_or_ref_t<T> operator[](int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> operator[](int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -194,22 +194,22 @@ inline std::ostream& operator<<(std::ostream& os, const Grouper& obj) {
 }
 
 // class Holder[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Holder {
     // box: Box[list[T]]
-    Box<std::vector<::tpy::storage_t<T>>> box;
+    Box<std::vector<::tpy::storage_t<__tpy_tp_T>>> box;
 
     // def __init__(self) -> None:
     Holder();
 
     // def first(self, v: T) -> int32:
-    int32_t first(::tpy::param_val_or_ref_t<T> v);
+    int32_t first(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -314,10 +314,10 @@ inline int32_t Grouper::size(int32_t i) {
 // def __init__(self, factory: Callable[[], Own[V]]) -> None:
 //     self.factory = factory
 //     self._data = {}
-template<::tpystd::tpy::Hashable K, typename V>
-inline DefaultDict<K, V>::DefaultDict(const std::function<::tpy::storage_t<V>()>& factory)
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline DefaultDict<__tpy_tp_K, __tpy_tp_V>::DefaultDict(const std::function<::tpy::storage_t<__tpy_tp_V>()>& factory)
     : factory(factory),
-      _data(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>()) {}
+      _data(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>()) {}
 
 // # Inserts on a miss, so it mutates the receiver.
 // @readonly(False)
@@ -325,35 +325,35 @@ inline DefaultDict<K, V>::DefaultDict(const std::function<::tpy::storage_t<V>()>
 //     if key not in self._data:
 //         self._data[copy(key)] = self.factory()
 //     return self._data[key]
-template<::tpystd::tpy::Hashable K, typename V>
-inline ::tpy::val_or_ref_t<V> DefaultDict<K, V>::__getitem__(::tpy::param_val_or_ref_t<K> key) {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> DefaultDict<__tpy_tp_K, __tpy_tp_V>::__getitem__(::tpy::param_val_or_ref_t<__tpy_tp_K> key) {
     if ((!(this->_data.contains(key)))) {
-        ::tpy::__setitem__(this->_data, ::tpy::storage_t<K>(key), (*this).factory());
+        ::tpy::__setitem__(this->_data, ::tpy::storage_t<__tpy_tp_K>(key), (*this).factory());
     }
     return ::tpy::__getitem__(this->_data, key);
 }
 
 // def __setitem__(self, key: K, value: Own[V]) -> None:
 //     self._data[key] = value
-template<::tpystd::tpy::Hashable K, typename V>
-inline void DefaultDict<K, V>::__setitem__(::tpy::param_val_or_ref_t<K> key, ::tpy::own_param_t<V> value) {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline void DefaultDict<__tpy_tp_K, __tpy_tp_V>::__setitem__(::tpy::param_val_or_ref_t<__tpy_tp_K> key, ::tpy::own_param_t<__tpy_tp_V> value) {
     ::tpy::__setitem__(this->_data, key, std::move(value));
 }
 
 // def __len__(self) -> int32:
 //     return len(self._data)
-template<::tpystd::tpy::Hashable K, typename V>
-inline int32_t DefaultDict<K, V>::__len__() const {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline int32_t DefaultDict<__tpy_tp_K, __tpy_tp_V>::__len__() const {
     return ::tpy::__len__(this->_data);
 }
 
-template<::tpystd::tpy::Hashable K, typename V>
-inline ::tpy::val_or_ref_t<V> DefaultDict<K, V>::operator[](::tpy::param_val_or_ref_t<K> key) {
-    return __getitem__(::tpy::param_handoff<K>(key));
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> DefaultDict<__tpy_tp_K, __tpy_tp_V>::operator[](::tpy::param_val_or_ref_t<__tpy_tp_K> key) {
+    return __getitem__(::tpy::param_handoff<__tpy_tp_K>(key));
 }
 
-template<::tpystd::tpy::Hashable K, typename V>
-inline size_t DefaultDict<K, V>::size() const {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline size_t DefaultDict<__tpy_tp_K, __tpy_tp_V>::size() const {
     auto len = __len__();
     if (len < 0) ::tpy::raise<::tpy::ValueError>("__len__() should return >= 0");
     return static_cast<size_t>(len);
@@ -361,44 +361,44 @@ inline size_t DefaultDict<K, V>::size() const {
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Box<T>::Box() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def add(self, v: Own[T]) -> None:
 //     self.items.append(v)
-template<typename T>
-inline void Box<T>::add(::tpy::own_param_t<T> v) {
+template<typename __tpy_tp_T>
+inline void Box<__tpy_tp_T>::add(::tpy::own_param_t<__tpy_tp_T> v) {
     this->items.push_back(std::move(v));
 }
 
 // def __getitem__(self, i: int32) -> T:
 //     return self.items[i]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::__getitem__(int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::__getitem__(int32_t i) {
     return ::tpy::__getitem__(this->items, i);
 }
 
 // def __getitem__(self, i: int32) -> T:
 //     return self.items[i]
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::__getitem__(int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::__getitem__(int32_t i) const {
     return ::tpy::__getitem__(this->items, i);
 }
 
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::operator[](int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::operator[](int32_t i) const {
     return __getitem__(i);
 }
 
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::operator[](int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::operator[](int32_t i) {
     return __getitem__(i);
 }
 
 // def __init__(self) -> None:
 //     self.box = Box()
-template<::tpy::ValueType T>
-inline Holder<T>::Holder() : box(Box<std::vector<::tpy::storage_t<T>>>()) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder() : box(Box<std::vector<::tpy::storage_t<__tpy_tp_T>>>()) {}
 
 // # Generic class method: the element is `list[T]`.
 // def first(self, v: T) -> int32:
@@ -406,11 +406,11 @@ inline Holder<T>::Holder() : box(Box<std::vector<::tpy::storage_t<T>>>()) {}
 //     row = self.box[0]  # tpyc: ok
 //     row.append(v)
 //     return len(self.box[0])  # tpyc: ok
-template<::tpy::ValueType T>
-inline int32_t Holder<T>::first(::tpy::param_val_or_ref_t<T> v) {
-    this->box.add(::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(v)));
-    std::vector<::tpy::storage_t<T>>& row = this->box[0];
-    row.push_back(::tpy::param_consume<T>(v));
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Holder<__tpy_tp_T>::first(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->box.add(::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(::tpy::param_to_storage<__tpy_tp_T>(v)));
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& row = this->box[0];
+    row.push_back(::tpy::param_consume<__tpy_tp_T>(v));
     return ::tpy::__len__(this->box[0]);
 }
 

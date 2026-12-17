@@ -24,15 +24,15 @@ inline constexpr std::string_view __name__ = "part_pending";
 // def count_ints(xs: list[int]) -> int:
 ::tpy::BigInt count_ints(std::vector<::tpy::BigInt>& xs);
 // def row_count[T](d: T) -> int:
-template<typename T>
-::tpy::BigInt row_count(::tpy::param_val_or_ref_t<T> d);
+template<typename __tpy_tp_T>
+::tpy::BigInt row_count(::tpy::param_val_or_ref_t<__tpy_tp_T> d);
 // def main() -> None:
 void main();
 
 // def row_count[T](d: T) -> int:
 //     return 17
-template<typename T>
-::tpy::BigInt row_count(::tpy::param_val_or_ref_t<T> d) {
+template<typename __tpy_tp_T>
+::tpy::BigInt row_count(::tpy::param_val_or_ref_t<__tpy_tp_T> d) {
     return ::tpy::BigInt(17);
 }
 

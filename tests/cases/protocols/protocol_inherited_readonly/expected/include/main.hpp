@@ -30,8 +30,8 @@ inline constexpr std::string_view __name__ = "__main__";
 template<Child T_x>
 int32_t read_via_child(const T_x& x);
 // def read_via_bound[T: Child](x: readonly[T]) -> int32:
-template<Child T>
-int32_t read_via_bound(::tpy::param_val_or_cref_t<T> x);
+template<Child __tpy_tp_T>
+int32_t read_via_bound(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 
 // class Impl:
 struct Impl {
@@ -82,8 +82,8 @@ int32_t read_via_child(const T_x& x) {
 }
 // def read_via_bound[T: Child](x: readonly[T]) -> int32:
 //     return x.read()
-template<Child T>
-int32_t read_via_bound(::tpy::param_val_or_cref_t<T> x) {
+template<Child __tpy_tp_T>
+int32_t read_via_bound(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
     return x.read();
 }
 

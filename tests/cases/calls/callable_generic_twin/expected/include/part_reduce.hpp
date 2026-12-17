@@ -29,17 +29,17 @@ P& bigger(P& a, P& b);
 P add_p(P& a, P& b);
 // def red_b[T, U: ReferenceType](func: Fn[[U, T], U], a: list[T],
 //                                initial: U) -> U:
-template<typename T, ::tpy::ReferenceType U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, ::tpy::ReferenceType __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> red_b(__F0&& func, std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<U> initial);
+::tpy::val_or_ref_t<__tpy_tp_U> red_b(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_U> initial);
 // def red_u[T, U](func: Fn[[U, T], U], a: list[T], initial: U) -> U:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> red_u(__F0&& func, std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<U> initial);
+::tpy::val_or_ref_t<__tpy_tp_U> red_u(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_U> initial);
 // def main() -> None:
 void main();
 
@@ -69,38 +69,38 @@ inline P::P(int32_t x) : x(x) {}
 //     for i in range(len(a)):
 //         acc = func(acc, a[i])
 //     return acc
-template<typename T, ::tpy::ReferenceType U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, ::tpy::ReferenceType __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> red_b(__F0&& func, std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<U> initial) {
-    std::optional<::tpy::storage_t<U>> __slot_1;
-    ::tpy::unowned_t<U>* acc = ::tpy::init_result<U>(__slot_1, initial);
-    std::optional<::tpy::storage_t<U>> __slot_2;
+::tpy::val_or_ref_t<__tpy_tp_U> red_b(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_U> initial) {
+    std::optional<::tpy::storage_t<__tpy_tp_U>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_U>* acc = ::tpy::init_result<__tpy_tp_U>(__slot_1, initial);
+    std::optional<::tpy::storage_t<__tpy_tp_U>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 0; i < __stop_0; ++i) {
-        ::tpy::reseat_result<U>(acc, __slot_2, func(::tpy::param_pass<U>((*acc)), ::tpy::param_pass<T>(a[static_cast<std::size_t>(i)])));
+        ::tpy::reseat_result<__tpy_tp_U>(acc, __slot_2, func(::tpy::param_pass<__tpy_tp_U>((*acc)), ::tpy::param_pass<__tpy_tp_T>(a[static_cast<std::size_t>(i)])));
     }
-    return ::tpy::param_to_return<U>(::tpy::open_local_handoff<U>((*acc)));
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::open_local_handoff<__tpy_tp_U>((*acc)));
 }
 // def red_u[T, U](func: Fn[[U, T], U], a: list[T], initial: U) -> U:
 //     acc = initial
 //     for i in range(len(a)):
 //         acc = func(acc, a[i])
 //     return acc
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> red_u(__F0&& func, std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<U> initial) {
-    std::optional<::tpy::storage_t<U>> __slot_1;
-    ::tpy::unowned_t<U>* acc = ::tpy::init_result<U>(__slot_1, initial);
-    std::optional<::tpy::storage_t<U>> __slot_2;
+::tpy::val_or_ref_t<__tpy_tp_U> red_u(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_U> initial) {
+    std::optional<::tpy::storage_t<__tpy_tp_U>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_U>* acc = ::tpy::init_result<__tpy_tp_U>(__slot_1, initial);
+    std::optional<::tpy::storage_t<__tpy_tp_U>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 0; i < __stop_0; ++i) {
-        ::tpy::reseat_result<U>(acc, __slot_2, func(::tpy::param_pass<U>((*acc)), ::tpy::param_pass<T>(a[static_cast<std::size_t>(i)])));
+        ::tpy::reseat_result<__tpy_tp_U>(acc, __slot_2, func(::tpy::param_pass<__tpy_tp_U>((*acc)), ::tpy::param_pass<__tpy_tp_T>(a[static_cast<std::size_t>(i)])));
     }
-    return ::tpy::param_to_return<U>(::tpy::open_local_handoff<U>((*acc)));
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::open_local_handoff<__tpy_tp_U>((*acc)));
 }
 
 void __tpy_init();

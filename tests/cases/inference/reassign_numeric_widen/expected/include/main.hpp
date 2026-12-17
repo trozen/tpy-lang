@@ -41,8 +41,8 @@ void test_hint_float32_literal();
 // def test_hint_lambda() -> None:
 void test_hint_lambda();
 // def empty_list[T](n: int) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> empty_list(const ::tpy::BigInt& n);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> empty_list(const ::tpy::BigInt& n);
 // def test_hint_generic_call(xs: list[float]) -> None:
 void test_hint_generic_call(std::vector<double>& xs);
 // def make_groups() -> Own[dict[str, list[float]]]:
@@ -57,9 +57,9 @@ void test_captured_none_seed();
 // def empty_list[T](n: int) -> Own[list[T]]:
 //     out: list[T] = []
 //     return out
-template<typename T>
-std::vector<::tpy::storage_t<T>> empty_list(const ::tpy::BigInt& n) {
-    std::vector<::tpy::storage_t<T>> out = std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> empty_list(const ::tpy::BigInt& n) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> out = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
     return out;
 }
 

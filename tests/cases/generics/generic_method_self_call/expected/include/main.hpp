@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Processor;
+template<typename __tpy_tp_T> struct Processor;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,48 +15,48 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Processor[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Processor {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, val: T):
     Processor() = default;
-    explicit Processor(::tpy::param_val_or_ref_t<T> val);
+    explicit Processor(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def wrap[U](self, x: U) -> U:
-    template<typename U>
-    ::tpy::val_or_ref_t<U> wrap(::tpy::param_val_or_ref_t<U> x);
+    template<typename __tpy_tp_U>
+    ::tpy::val_or_ref_t<__tpy_tp_U> wrap(::tpy::param_val_or_ref_t<__tpy_tp_U> x);
 
     // def process(self) -> int32:
     int32_t process();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Processor";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Processor<T>& obj) {
-    ::tpy::print_object_default(os, Processor<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Processor<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Processor<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, val: T):
 //     self.val = val
-template<typename T>
-inline Processor<T>::Processor(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+template<typename __tpy_tp_T>
+inline Processor<__tpy_tp_T>::Processor(::tpy::param_val_or_ref_t<__tpy_tp_T> val) : val(::tpy::param_consume<__tpy_tp_T>(val)) {}
 
 // def wrap[U](self, x: U) -> U:
 //     return x
-template<typename T>
-template<typename U>
-inline ::tpy::val_or_ref_t<U> Processor<T>::wrap(::tpy::param_val_or_ref_t<U> x) {
-    return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(x));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> Processor<__tpy_tp_T>::wrap(::tpy::param_val_or_ref_t<__tpy_tp_U> x) {
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::param_handoff<__tpy_tp_U>(x));
 }
 
 // def process(self) -> int32:
 //     return self.wrap(int32(99))
-template<typename T>
-inline int32_t Processor<T>::process() {
+template<typename __tpy_tp_T>
+inline int32_t Processor<__tpy_tp_T>::process() {
     return this->wrap<int32_t>(99);
 }
 

@@ -35,8 +35,8 @@ template<::tpyapp::fixtures::Tagged T_x>
 int32_t select_bound__Tagged__float(T_x&& x, double v);
 // @dispatch
 // def select_bound[T: Reader](x: T, v: int32) -> int32:
-template<::tpyapp::fixtures::Reader T>
-int32_t select_bound__T__int32(::tpy::param_val_or_ref_t<T> x, int32_t v);
+template<::tpyapp::fixtures::Reader __tpy_tp_T>
+int32_t select_bound__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t v);
 // def run(g: Gauge) -> None:
 void run(::tpyapp::provider::Gauge& g);
 // def main() -> None:
@@ -104,8 +104,8 @@ int32_t select_bound__Tagged__float(T_x&& x, double v) {
 // @dispatch
 // def select_bound[T: Reader](x: T, v: int32) -> int32:
 //     return 1
-template<::tpyapp::fixtures::Reader T>
-int32_t select_bound__T__int32(::tpy::param_val_or_ref_t<T> x, int32_t v) {
+template<::tpyapp::fixtures::Reader __tpy_tp_T>
+int32_t select_bound__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t v) {
     return 1;
 }
 

@@ -39,7 +39,7 @@ inline std::ostream& operator<<(std::ostream& __os, Color __e) {
 }
 
 struct Outer;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct A;
 struct B;
 struct Err;
@@ -109,20 +109,20 @@ inline std::ostream& operator<<(std::ostream& os, const Outer::Err& obj) {
 Outer::Inner make_inner(const ::tpy::BigInt& v);
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // self.v = v
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Box() = default;
-    explicit Box(::tpy::own_param_t<T> v);
+    explicit Box(::tpy::own_param_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "m.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -232,8 +232,8 @@ inline Err::Err(const ::tpy::BigInt& code)
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Box<T>::Box(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::m

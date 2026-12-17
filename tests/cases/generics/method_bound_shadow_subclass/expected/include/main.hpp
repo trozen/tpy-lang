@@ -7,11 +7,11 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct Bag;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Bag;
 struct IntBag;
 struct DeepBag;
-template<typename U> struct WideBag;
-template<typename V> struct WiderBag;
+template<typename __tpy_tp_U> struct WideBag;
+template<typename __tpy_tp_V> struct WiderBag;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -19,30 +19,30 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Bag[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Bag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Bag();
 
     // def add(self, value: T) -> None:
-    void add(::tpy::param_val_or_ref_t<T> value);
+    void add(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def contains[T: Equatable](self, value: T) -> bool:
-    bool contains(::tpy::param_val_or_ref_t<T> value)
-      requires ::tpystd::tpy::Equatable<T>;
+    bool contains(::tpy::param_val_or_ref_t<__tpy_tp_T> value)
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
 
     // def biggest[T: Comparable](self) -> T:
-    ::tpy::val_or_ref_t<T> biggest()
-      requires ::tpystd::tpy::Comparable<T>;
+    ::tpy::val_or_ref_t<__tpy_tp_T> biggest()
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T, N>& obj) {
-    ::tpy::print_object_default(os, Bag<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -59,16 +59,16 @@ inline std::ostream& operator<<(std::ostream& os, const IntBag& obj) {
 }
 
 // class WideBag[U](Bag[U, 8]):
-template<typename U>
-struct WideBag : Bag<U, 8> {
+template<typename __tpy_tp_U>
+struct WideBag : Bag<__tpy_tp_U, 8> {
 
-    using Bag<U, 8>::Bag;
+    using Bag<__tpy_tp_U, 8>::Bag;
     static constexpr std::string_view __tpy_class_name__ = "__main__.WideBag";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const WideBag<U>& obj) {
-    ::tpy::print_object_default(os, WideBag<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const WideBag<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, WideBag<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -85,30 +85,30 @@ inline std::ostream& operator<<(std::ostream& os, const DeepBag& obj) {
 }
 
 // class WiderBag[V](WideBag[tuple[V, V]]):
-template<typename V>
-struct WiderBag : WideBag<std::tuple<::tpy::storage_t<V>, ::tpy::storage_t<V>>> {
+template<typename __tpy_tp_V>
+struct WiderBag : WideBag<std::tuple<::tpy::storage_t<__tpy_tp_V>, ::tpy::storage_t<__tpy_tp_V>>> {
 
-    using WideBag<std::tuple<::tpy::storage_t<V>, ::tpy::storage_t<V>>>::WideBag;
+    using WideBag<std::tuple<::tpy::storage_t<__tpy_tp_V>, ::tpy::storage_t<__tpy_tp_V>>>::WideBag;
     static constexpr std::string_view __tpy_class_name__ = "__main__.WiderBag";
 };
 
-template<typename V>
-inline std::ostream& operator<<(std::ostream& os, const WiderBag<V>& obj) {
-    ::tpy::print_object_default(os, WiderBag<V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const WiderBag<__tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, WiderBag<__tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T, std::size_t N>
-inline Bag<T, N>::Bag() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Bag<__tpy_tp_T, __tpy_tp_N>::Bag() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def add(self, value: T) -> None:
 //     self.items.append(value)
-template<typename T, std::size_t N>
-inline void Bag<T, N>::add(::tpy::param_val_or_ref_t<T> value) {
-    this->items.push_back(::tpy::param_consume<T>(value));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void Bag<__tpy_tp_T, __tpy_tp_N>::add(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(value));
 }
 
 // def contains[T: Equatable](self, value: T) -> bool:
@@ -116,15 +116,15 @@ inline void Bag<T, N>::add(::tpy::param_val_or_ref_t<T> value) {
 //         if it == value:
 //             return True
 //     return False
-template<typename T, std::size_t N>
-inline bool Bag<T, N>::contains(::tpy::param_val_or_ref_t<T> value)
-  requires ::tpystd::tpy::Equatable<T> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline bool Bag<__tpy_tp_T, __tpy_tp_N>::contains(::tpy::param_val_or_ref_t<__tpy_tp_T> value)
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
     auto& __obj_0 = this->items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> it = *__beg_0;
-        if (::tpy::value_eq<T, T>(it, value)) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> it = *__beg_0;
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(it, value)) {
             return true;
         }
     }
@@ -139,13 +139,13 @@ inline bool Bag<T, N>::contains(::tpy::param_val_or_ref_t<T> value)
 //         if self.items[i] > self.items[idx]:
 //             idx = i
 //     return self.items[idx]
-template<typename T, std::size_t N>
-inline ::tpy::val_or_ref_t<T> Bag<T, N>::biggest()
-  requires ::tpystd::tpy::Comparable<T> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Bag<__tpy_tp_T, __tpy_tp_N>::biggest()
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
     int32_t idx = 0;
     int32_t __stop_0 = ::tpy::__len__(this->items);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        if (::tpy::value_gt<T, T>(::tpy::__getitem__(this->items, i), ::tpy::__getitem__(this->items, idx))) {
+        if (::tpy::value_gt<__tpy_tp_T, __tpy_tp_T>(::tpy::__getitem__(this->items, i), ::tpy::__getitem__(this->items, idx))) {
             idx = i;
         }
     }

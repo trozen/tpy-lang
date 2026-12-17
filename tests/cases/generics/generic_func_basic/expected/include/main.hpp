@@ -13,22 +13,22 @@ extern std::vector<int32_t>* vals;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first[T](items: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& items);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& items);
 // def last[T](items: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> last(std::vector<::tpy::storage_t<T>>& items);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> last(std::vector<::tpy::storage_t<__tpy_tp_T>>& items);
 
 // def first[T](items: list[T]) -> T:
 //     return items[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& items) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& items) {
     return ::tpy::__getitem__(items, 0);
 }
 // def last[T](items: list[T]) -> T:
 //     return items[len(items) - 1]
-template<typename T>
-::tpy::val_or_ref_t<T> last(std::vector<::tpy::storage_t<T>>& items) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> last(std::vector<::tpy::storage_t<__tpy_tp_T>>& items) {
     return ::tpy::__getitem__(items, (::tpy::sub_check<int32_t>(::tpy::__len__(items), 1)));
 }
 

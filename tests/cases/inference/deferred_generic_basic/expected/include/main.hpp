@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,59 +15,59 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // count: int32
     int32_t count;
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self) -> None:
     Container();
 
     // def set(self, val: T) -> None:
-    void set(::tpy::param_val_or_ref_t<T> val);
+    void set(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def get_count(self) -> int32:
     int32_t get_count();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self.count = int32(0)
-template<typename T>
-inline Container<T>::Container() : count(0) {}
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container() : count(0) {}
 
 // def set(self, val: T) -> None:
 //     self.val = val
 //     self.count = self.count + int32(1)
-template<typename T>
-inline void Container<T>::set(::tpy::param_val_or_ref_t<T> val) {
-    this->val = ::tpy::param_consume<T>(val);
+template<typename __tpy_tp_T>
+inline void Container<__tpy_tp_T>::set(::tpy::param_val_or_ref_t<__tpy_tp_T> val) {
+    this->val = ::tpy::param_consume<__tpy_tp_T>(val);
     this->count = (::tpy::add_check<int32_t>(this->count, 1));
 }
 
 // def get(self) -> T:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Container<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Container<__tpy_tp_T>::get() {
     return this->val;
 }
 
 // def get_count(self) -> int32:
 //     return self.count
-template<typename T>
-inline int32_t Container<T>::get_count() {
+template<typename __tpy_tp_T>
+inline int32_t Container<__tpy_tp_T>::get_count() {
     return this->count;
 }
 

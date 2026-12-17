@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Pair;
+template<typename __tpy_tp_T> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,30 +15,30 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Pair[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Pair {
     // a: T
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
     // b: T
-    ::tpy::storage_t<T> b;
+    ::tpy::storage_t<__tpy_tp_T> b;
 
     // def __init__(self, a: Own[T], b: Own[T]) -> None:
     Pair() = default;
-    explicit Pair(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b);
+    explicit Pair(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b);
 
     // def min_val[T: Comparable](self) -> T:
-    ::tpy::val_or_ref_t<T> min_val()
-      requires ::tpystd::tpy::Comparable<T>;
+    ::tpy::val_or_ref_t<__tpy_tp_T> min_val()
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
 
     // def with_default[T: Default](self) -> T:
-    ::tpy::val_or_ref_t<T> with_default()
-      requires ::tpy::Default<T>;
+    ::tpy::val_or_ref_t<__tpy_tp_T> with_default()
+      requires ::tpy::Default<__tpy_tp_T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T>& obj) {
-    ::tpy::print_object_default(os, Pair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -46,8 +46,8 @@ inline std::ostream& operator<<(std::ostream& os, const Pair<T>& obj) {
 // def __init__(self, a: Own[T], b: Own[T]) -> None:
 //     self.a = a
 //     self.b = b
-template<typename T>
-inline Pair<T>::Pair(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b)
+template<typename __tpy_tp_T>
+inline Pair<__tpy_tp_T>::Pair(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b)
     : a(std::move(a)),
       b(std::move(b)) {}
 
@@ -55,10 +55,10 @@ inline Pair<T>::Pair(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b)
 //     if self.a < self.b:
 //         return self.a
 //     return self.b
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Pair<T>::min_val()
-  requires ::tpystd::tpy::Comparable<T> {
-    if (::tpy::value_lt<T, T>(this->a, this->b)) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Pair<__tpy_tp_T>::min_val()
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
+    if (::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(this->a, this->b)) {
         return this->a;
     }
     return this->b;
@@ -66,11 +66,11 @@ inline ::tpy::val_or_ref_t<T> Pair<T>::min_val()
 
 // def with_default[T: Default](self) -> T:
 //     return make_default()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Pair<T>::with_default()
-  requires ::tpy::Default<T> {
-    ::tpy::fresh_return<T>();
-    return ::tpy::storage_t<::tpy::unowned_t<T>>{};
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Pair<__tpy_tp_T>::with_default()
+  requires ::tpy::Default<__tpy_tp_T> {
+    ::tpy::fresh_return<__tpy_tp_T>();
+    return ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{};
 }
 
 void __tpy_init();

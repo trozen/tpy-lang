@@ -37,8 +37,8 @@ int32_t via_bodied(T_x&& x);
 template<::tpystd::typing::Sized T_x>
 int32_t via_method(T_x&& x);
 // def via_generic[T: Sized](x: T) -> int32:
-template<::tpystd::typing::Sized T>
-int32_t via_generic(::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::typing::Sized __tpy_tp_T>
+int32_t via_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def call_template(xs: list[str]) -> int32:
 int32_t call_template(std::vector<std::string>& xs);
 // def call_native(xs: list[str]) -> int32:
@@ -203,8 +203,8 @@ int32_t via_method(T_x&& x) {
 // def via_generic[T: Sized](x: T) -> int32:
 //     clear_any(x)
 //     return len(x)
-template<::tpystd::typing::Sized T>
-int32_t via_generic(::tpy::param_val_or_ref_t<T> x) {
+template<::tpystd::typing::Sized __tpy_tp_T>
+int32_t via_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     (x.clear());
     return ::tpy::__len__(x);
 }

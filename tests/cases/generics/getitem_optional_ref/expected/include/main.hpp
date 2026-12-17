@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 struct Rec;
 struct Box;
-template<typename K, typename V> struct GenBox;
+template<typename __tpy_tp_K, typename __tpy_tp_V> struct GenBox;
 struct SubBox;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -62,32 +62,32 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 }
 
 // class GenBox[K, V]:
-template<typename K, typename V>
+template<typename __tpy_tp_K, typename __tpy_tp_V>
 struct GenBox {
     // _k: K
-    ::tpy::storage_t<K> _k;
+    ::tpy::storage_t<__tpy_tp_K> _k;
     // _v: V
-    ::tpy::storage_t<V> _v;
+    ::tpy::storage_t<__tpy_tp_V> _v;
 
     // def __init__(self, k: K, v: V):
     GenBox() = default;
-    explicit GenBox(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v);
+    explicit GenBox(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
 
     // def __getitem__(self, want: int32) -> V | None:
-    ::tpy::opt_val_or_ptr_t<V> __getitem__(int32_t want);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> __getitem__(int32_t want);
 
     // def __getitem__(self, want: int32) -> V | None:
-    ::tpy::opt_val_or_cptr_t<V> __getitem__(int32_t want) const;
+    ::tpy::opt_val_or_cptr_t<__tpy_tp_V> __getitem__(int32_t want) const;
 
-    ::tpy::opt_val_or_cptr_t<V> operator[](int32_t want) const;
+    ::tpy::opt_val_or_cptr_t<__tpy_tp_V> operator[](int32_t want) const;
 
-    ::tpy::opt_val_or_ptr_t<V> operator[](int32_t want);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> operator[](int32_t want);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenBox";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const GenBox<K, V>& obj) {
-    ::tpy::print_object_default(os, GenBox<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const GenBox<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, GenBox<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -145,42 +145,42 @@ inline Rec* Box::operator[](int32_t want) {
 // def __init__(self, k: K, v: V):
 //     self._k = k
 //     self._v = v
-template<typename K, typename V>
-inline GenBox<K, V>::GenBox(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v)
-    : _k(::tpy::param_consume<K>(k)),
-      _v(::tpy::param_consume<V>(v)) {}
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline GenBox<__tpy_tp_K, __tpy_tp_V>::GenBox(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v)
+    : _k(::tpy::param_consume<__tpy_tp_K>(k)),
+      _v(::tpy::param_consume<__tpy_tp_V>(v)) {}
 
 // def __getitem__(self, want: int32) -> V | None:
 //     if want > 0:
 //         return self._v
 //     return None
-template<typename K, typename V>
-inline ::tpy::opt_val_or_ptr_t<V> GenBox<K, V>::__getitem__(int32_t want) {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_V> GenBox<__tpy_tp_K, __tpy_tp_V>::__getitem__(int32_t want) {
     if ((want > 0)) {
-        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<V>>(this->_v);
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>(this->_v);
     }
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>();
 }
 
 // def __getitem__(self, want: int32) -> V | None:
 //     if want > 0:
 //         return self._v
 //     return None
-template<typename K, typename V>
-inline ::tpy::opt_val_or_cptr_t<V> GenBox<K, V>::__getitem__(int32_t want) const {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::opt_val_or_cptr_t<__tpy_tp_V> GenBox<__tpy_tp_K, __tpy_tp_V>::__getitem__(int32_t want) const {
     if ((want > 0)) {
-        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<V>>(this->_v);
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<__tpy_tp_V>>(this->_v);
     }
-    return ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>();
+    return ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_V>>();
 }
 
-template<typename K, typename V>
-inline ::tpy::opt_val_or_cptr_t<V> GenBox<K, V>::operator[](int32_t want) const {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::opt_val_or_cptr_t<__tpy_tp_V> GenBox<__tpy_tp_K, __tpy_tp_V>::operator[](int32_t want) const {
     return __getitem__(want);
 }
 
-template<typename K, typename V>
-inline ::tpy::opt_val_or_ptr_t<V> GenBox<K, V>::operator[](int32_t want) {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_V> GenBox<__tpy_tp_K, __tpy_tp_V>::operator[](int32_t want) {
     return __getitem__(want);
 }
 

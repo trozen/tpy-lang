@@ -33,7 +33,7 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Greeter> : std::true_t
 namespace tpyapp::main {
 
 struct Cat;
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -60,24 +60,24 @@ inline std::ostream& operator<<(std::ostream& os, const Cat& obj) {
 }
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // payload: T
-    ::tpy::storage_t<T> payload;
+    ::tpy::storage_t<__tpy_tp_T> payload;
 
     // def __init__(self, val: Own[T]) -> None:
     Container() = default;
-    explicit Container(::tpy::own_param_t<T> val);
+    explicit Container(::tpy::own_param_t<__tpy_tp_T> val);
 
     // def wrap[U](self, value: Own[U]) -> Own[Rc[U]]:
-    template<typename U>
-    ::tpystd::tplib::rc::Rc<U> wrap(::tpy::own_param_t<U> value);
+    template<typename __tpy_tp_U>
+    ::tpystd::tplib::rc::Rc<__tpy_tp_U> wrap(::tpy::own_param_t<__tpy_tp_U> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -113,8 +113,8 @@ inline std::string Cat::greet() {
 
 // def __init__(self, val: Own[T]) -> None:
 //     self.payload = val
-template<typename T>
-inline Container<T>::Container(::tpy::own_param_t<T> val) : payload(std::move(val)) {}
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::own_param_t<__tpy_tp_T> val) : payload(std::move(val)) {}
 
 // # Method introduces its own type param U; the receiver's T (int32 below)
 // # is irrelevant to U's binding. LHS hint Rc[Box[Greeter]] should seed
@@ -123,10 +123,10 @@ inline Container<T>::Container(::tpy::own_param_t<T> val) : payload(std::move(va
 // # internal T from Cat to Greeter.
 // def wrap[U](self, value: Own[U]) -> Own[Rc[U]]:
 //     return Rc.new(value)
-template<typename T>
-template<typename U>
-inline ::tpystd::tplib::rc::Rc<U> Container<T>::wrap(::tpy::own_param_t<U> value) {
-    return Rc<U>::template new_<::tpy::unowned_t<U>>(std::move(value));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline ::tpystd::tplib::rc::Rc<__tpy_tp_U> Container<__tpy_tp_T>::wrap(::tpy::own_param_t<__tpy_tp_U> value) {
+    return Rc<__tpy_tp_U>::template new_<::tpy::unowned_t<__tpy_tp_U>>(std::move(value));
 }
 
 void __tpy_init();

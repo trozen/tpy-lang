@@ -105,7 +105,7 @@ from .call_lends import (
     path_holds_root,
 )
 from .context import (
-    ConstantReads, ParkedFunctionState, nonconstant_message,
+    ConstantReads, ParkedFunctionState, nonconstant_message, type_param_kind,
     BindingSource, CallOperands, ConsumeCause, OwnSlot, binding_source, literal_element_source, reads_readonly, PendingLocal,
     LoopClauseEdges,
     record_borrow_binding, record_stmt_borrow_binding,
@@ -4888,6 +4888,8 @@ class StatementAnalyzer:
             raise self.ctx.error(
                 "'nonlocal' is only valid inside a nested function", stmt)
         for name in stmt.names:
+            self.ctx.refuse_type_param(
+                name, f"; `nonlocal {name}` cannot name it", stmt)
             if name not in self.ctx.func.outer_scope_locals:
                 raise self.ctx.error(
                     f"No binding for nonlocal '{name}' found in enclosing scope",
@@ -5335,7 +5337,8 @@ class StatementAnalyzer:
                 # Judged as any default, though no call reads it.
                 assert self.judge_default is not None
                 self.judge_default(default, ptype, scope_record=None,
-                                   noun="parameter", name=pname)
+                                   noun="parameter", name=pname,
+                                   scope=self.ctx.func.current_ns)
                 self.ctx.warning(
                     f"default value for parameter '{pname}' of nested function "
                     f"'{func.name}' is ignored -- a nested function takes every "
@@ -5962,6 +5965,10 @@ class StatementAnalyzer:
                 or self.ctx.func.current_function is CLASS_CONSTANT_CONTEXT):
             raise self.ctx.error("'global' declaration is only allowed inside a function", stmt)
         for name in stmt.names:
+            # Inside the generic the name stays the type parameter's.
+            self.ctx.refuse_type_param(
+                name, f"; `global {name}` cannot rebind it to the module's "
+                f"`{name}`", stmt)
             # Cannot use 'global' with Final variables
             if name in self.ctx.final_globals:
                 raise self.ctx.error(
@@ -5998,8 +6005,9 @@ class StatementAnalyzer:
                  if n is not None]
         for leaf in comp_free_reads(default):
             here = ns.lookup(leaf.name)
-            if here is not None and all(here is not n.lookup(leaf.name)
-                                        for n in outer):
+            # A type parameter is the default judge's to refuse.
+            if here is not None and type_param_kind(here) is None \
+                    and all(here is not n.lookup(leaf.name) for n in outer):
                 raise self.ctx.error(
                     f"Default parameter value '{leaf.name}' must be a "
                     f"module-level Final constant", leaf)

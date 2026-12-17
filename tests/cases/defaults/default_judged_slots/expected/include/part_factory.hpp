@@ -13,8 +13,8 @@ struct Rec;
 struct Item;
 struct Bag;
 struct BagTwin;
-template<typename T> struct GBag;
-template<typename T> struct GBagTwin;
+template<typename __tpy_tp_T> struct GBag;
+template<typename __tpy_tp_T> struct GBagTwin;
 
 inline constexpr std::string_view __name__ = "part_factory";
 
@@ -168,56 +168,56 @@ inline std::ostream& operator<<(std::ostream& os, const BagTwin& obj) {
 
 // @dataclass
 // class GBag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GBag {
     // v: T | None = field(default_factory=Item)  # tpyc: ok
-    std::optional<::tpy::storage_t<T>> v{};
+    std::optional<::tpy::storage_t<__tpy_tp_T>> v{};
 
     // def __init__(self) -> None:
     GBag();
 
     // def __eq__(self, other: "GBag[T]") -> bool:
-    bool __eq__(const GBag<T>& other) const;
+    bool __eq__(const GBag<__tpy_tp_T>& other) const;
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
 
-    friend decltype(auto) operator==(const GBag& lhs, const GBag<T>& other) {
+    friend decltype(auto) operator==(const GBag& lhs, const GBag<__tpy_tp_T>& other) {
         return lhs.__eq__(other);
     }
     static constexpr std::string_view __tpy_class_name__ = "part_factory.GBag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GBag<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GBag<__tpy_tp_T>& obj) {
     os << obj.__repr__();
     return os;
 }
 
 // @dataclass
 // class GBagTwin[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GBagTwin {
     // v: T | None = None
-    std::optional<::tpy::storage_t<T>> v = std::nullopt;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> v = std::nullopt;
 
     // def __init__(self) -> None:
     GBagTwin();
 
     // def __eq__(self, other: "GBagTwin[T]") -> bool:
-    bool __eq__(const GBagTwin<T>& other) const;
+    bool __eq__(const GBagTwin<__tpy_tp_T>& other) const;
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
 
-    friend decltype(auto) operator==(const GBagTwin& lhs, const GBagTwin<T>& other) {
+    friend decltype(auto) operator==(const GBagTwin& lhs, const GBagTwin<__tpy_tp_T>& other) {
         return lhs.__eq__(other);
     }
     static constexpr std::string_view __tpy_class_name__ = "part_factory.GBagTwin";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GBagTwin<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GBagTwin<__tpy_tp_T>& obj) {
     os << obj.__repr__();
     return os;
 }
@@ -308,8 +308,8 @@ inline std::string BagTwin::__repr__() const {
 // def __init__(self) -> None:
 //     print("body")
 //     self.v = None
-template<typename T>
-inline GBag<T>::GBag() {
+template<typename __tpy_tp_T>
+inline GBag<__tpy_tp_T>::GBag() {
     std::cout << "body" << "\n" << ::tpy::check_signals;
     this->v = std::nullopt;
 }
@@ -317,23 +317,23 @@ inline GBag<T>::GBag() {
 // # BUGS.md#generic-dataclass-rejects: the macro's `__eq__` / `__repr__`.
 // def __eq__(self, other: "GBag[T]") -> bool:
 //     return True
-template<typename T>
-inline bool GBag<T>::__eq__(const GBag<T>& other) const {
+template<typename __tpy_tp_T>
+inline bool GBag<__tpy_tp_T>::__eq__(const GBag<__tpy_tp_T>& other) const {
     return true;
 }
 
 // def __repr__(self) -> str:
 //     return "GBag"
-template<typename T>
-inline std::string GBag<T>::__repr__() const {
+template<typename __tpy_tp_T>
+inline std::string GBag<__tpy_tp_T>::__repr__() const {
     return "GBag";
 }
 
 // def __init__(self) -> None:
 //     print("body")
 //     self.v = None
-template<typename T>
-inline GBagTwin<T>::GBagTwin() {
+template<typename __tpy_tp_T>
+inline GBagTwin<__tpy_tp_T>::GBagTwin() {
     std::cout << "body" << "\n" << ::tpy::check_signals;
     this->v = std::nullopt;
 }
@@ -341,15 +341,15 @@ inline GBagTwin<T>::GBagTwin() {
 // # BUGS.md#generic-dataclass-rejects: the macro's `__eq__` / `__repr__`.
 // def __eq__(self, other: "GBagTwin[T]") -> bool:
 //     return True
-template<typename T>
-inline bool GBagTwin<T>::__eq__(const GBagTwin<T>& other) const {
+template<typename __tpy_tp_T>
+inline bool GBagTwin<__tpy_tp_T>::__eq__(const GBagTwin<__tpy_tp_T>& other) const {
     return true;
 }
 
 // def __repr__(self) -> str:
 //     return "GBagTwin"
-template<typename T>
-inline std::string GBagTwin<T>::__repr__() const {
+template<typename __tpy_tp_T>
+inline std::string GBagTwin<__tpy_tp_T>::__repr__() const {
     return "GBagTwin";
 }
 

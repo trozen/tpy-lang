@@ -13,7 +13,7 @@ namespace tpyapp::part_nocopy {
 struct N;
 
 // class Counted[T](Iterable[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Counted = requires(::tpy::storage_t<T>& t) {
     { ::tpy::__len__(t) } -> std::convertible_to<int32_t>;
     ::tpy::handover_iter<T>(t);

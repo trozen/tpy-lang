@@ -26,8 +26,8 @@ std::expected<int32_t, E> er_i(int32_t n);
 std::expected<std::string, E> er_s(int32_t n);
 // @error_return(E)
 // def ident[T](x: T, n: int32) -> T:
-template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, E> ident(::tpy::param_val_or_ref_t<T> x, int32_t n);
+template<typename __tpy_tp_T>
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_T>>, E> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t n);
 // def word(n: int32) -> str:
 std::string word(int32_t n);
 // def shout(n: int32) -> int32:
@@ -183,13 +183,13 @@ inline std::expected<bool, E> Bag::__contains__(int32_t n) const {
 //     if n < 0:
 //         raise E()
 //     return x
-template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, E> ident(::tpy::param_val_or_ref_t<T> x, int32_t n) {
+template<typename __tpy_tp_T>
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_T>>, E> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t n) {
     std::cout << "unwraps ident" << " " << n << "\n" << ::tpy::check_signals;
     if ((n < 0)) {
         return ::tpy::make_unexpected(E{});
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

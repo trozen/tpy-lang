@@ -35,12 +35,12 @@ void nested_arms_then_def(const ::tpy::BigInt& k);
 void list_capture(bool c);
 // @dispatch
 // def apply[U](fn: Callable[[str], U], tag: str) -> int32:
-template<typename U>
-int32_t apply__Callable_str_U__str(const std::function<::tpy::val_or_ref_t<U>(std::string_view)>& fn, std::string_view tag);
+template<typename __tpy_tp_U>
+int32_t apply__Callable_str_U__str(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(std::string_view)>& fn, std::string_view tag);
 // @dispatch
 // def apply[U](fn: Callable[[int32], U], tag: int32) -> int32:
-template<typename U>
-int32_t apply__Callable_int32_U__int32(const std::function<::tpy::val_or_ref_t<U>(int32_t)>& fn, int32_t tag);
+template<typename __tpy_tp_U>
+int32_t apply__Callable_int32_U__int32(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(int32_t)>& fn, int32_t tag);
 // def trial(xs: list[int32]) -> None:
 void trial(std::vector<int32_t>& xs);
 // def trial_if(c: bool) -> None:
@@ -130,15 +130,15 @@ inline D::D(bool c) {
 // @dispatch
 // def apply[U](fn: Callable[[str], U], tag: str) -> int32:
 //     return 40
-template<typename U>
-int32_t apply__Callable_str_U__str(const std::function<::tpy::val_or_ref_t<U>(std::string_view)>& fn, std::string_view tag) {
+template<typename __tpy_tp_U>
+int32_t apply__Callable_str_U__str(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(std::string_view)>& fn, std::string_view tag) {
     return 40;
 }
 // @dispatch
 // def apply[U](fn: Callable[[int32], U], tag: int32) -> int32:
 //     return 20
-template<typename U>
-int32_t apply__Callable_int32_U__int32(const std::function<::tpy::val_or_ref_t<U>(int32_t)>& fn, int32_t tag) {
+template<typename __tpy_tp_U>
+int32_t apply__Callable_int32_U__int32(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(int32_t)>& fn, int32_t tag) {
     return 20;
 }
 

@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -17,24 +17,24 @@ int32_t tick(int32_t n);
 void main();
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // a: T
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
     // b: T
-    ::tpy::storage_t<T> b;
+    ::tpy::storage_t<__tpy_tp_T> b;
     // c: T
-    ::tpy::storage_t<T> c;
+    ::tpy::storage_t<__tpy_tp_T> c;
 
     // def __init__(self, a: T, b: T, c: T) -> None:
     G() = default;
-    explicit G(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, ::tpy::param_val_or_ref_t<T> c);
+    explicit G(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, ::tpy::param_val_or_ref_t<__tpy_tp_T> c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -43,11 +43,11 @@ inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
 //     self.a = copy(a)
 //     self.b = copy(b)
 //     self.c = copy(c)
-template<typename T>
-inline G<T>::G(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, ::tpy::param_val_or_ref_t<T> c)
-    : a(::tpy::param_consume<T>(a)),
-      b(::tpy::param_consume<T>(b)),
-      c(::tpy::param_consume<T>(c)) {}
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T>::G(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, ::tpy::param_val_or_ref_t<__tpy_tp_T> c)
+    : a(::tpy::param_consume<__tpy_tp_T>(a)),
+      b(::tpy::param_consume<__tpy_tp_T>(b)),
+      c(::tpy::param_consume<__tpy_tp_T>(c)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

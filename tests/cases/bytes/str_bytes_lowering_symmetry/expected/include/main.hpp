@@ -26,11 +26,11 @@ void owned_slot_arg();
 // def tuple_decl() -> None:
 void tuple_decl();
 // def second[T](p: tuple[T, str]) -> str:
-template<typename T>
-std::string second(const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& p);
+template<typename __tpy_tp_T>
+std::string second(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, std::string>& p);
 // def second_b[T](p: tuple[T, bytes]) -> bytes:
-template<typename T>
-::tpy::Bytes second_b(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::Bytes>& p);
+template<typename __tpy_tp_T>
+::tpy::Bytes second_b(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::Bytes>& p);
 // def open_sibling_tuple() -> None:
 void open_sibling_tuple();
 // def first_s(xs: Span[str]) -> str:
@@ -169,14 +169,14 @@ inline ::tpy::Bytes BytesMap::operator[](::tpy::BytesView k) const {
 }
 // def second[T](p: tuple[T, str]) -> str:
 //     return p[1]  # tpyc: ok
-template<typename T>
-std::string second(const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& p) {
+template<typename __tpy_tp_T>
+std::string second(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, std::string>& p) {
     return std::get<1>(p);
 }
 // def second_b[T](p: tuple[T, bytes]) -> bytes:
 //     return p[1]  # tpyc: ok
-template<typename T>
-::tpy::Bytes second_b(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::Bytes>& p) {
+template<typename __tpy_tp_T>
+::tpy::Bytes second_b(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::Bytes>& p) {
     return std::get<1>(p);
 }
 

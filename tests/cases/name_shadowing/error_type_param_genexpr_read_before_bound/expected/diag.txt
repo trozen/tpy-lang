@@ -1,0 +1,1 @@
+main.py:5: error: 'T' is read before it is bound on line 5: a name bound anywhere in a function is local to the whole function, so this read does not see the type parameter 'T' of 'go'; rename one of them

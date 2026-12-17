@@ -23,7 +23,7 @@ struct tpy::EnumUtil<::std::memory_order> {
 
 namespace tpystd::tpy::atomic {
 
-template<::tpy::AnyFixedInt T> struct Atomic;
+template<::tpy::AnyFixedInt __tpy_tp_T> struct Atomic;
 
 inline constexpr std::string_view __name__ = "tpy.atomic";
 
@@ -32,14 +32,14 @@ void fence(::std::memory_order order = ::std::memory_order::seq_cst);
 
 // @nocopy
 // class Atomic[T: AnyFixedInt]:
-template<::tpy::AnyFixedInt T>
+template<::tpy::AnyFixedInt __tpy_tp_T>
 struct Atomic {
     // _raw: _RawAtomic[T]
-    ::tpy::MovableAtomic<::tpy::storage_t<T>> _raw;
+    ::tpy::MovableAtomic<::tpy::storage_t<__tpy_tp_T>> _raw;
 
     // def __init__(self, value: T) -> None:
     Atomic() = default;
-    explicit Atomic(::tpy::param_val_or_ref_t<T> value);
+    explicit Atomic(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     // non-copyable (@nocopy)
     Atomic(const Atomic&) = delete;
     Atomic& operator=(const Atomic&) = delete;
@@ -48,53 +48,53 @@ struct Atomic {
 
     // @readonly
     // def load(self, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
-    ::tpy::val_or_ref_t<T> load(::std::memory_order order = ::std::memory_order::seq_cst) const;
+    ::tpy::val_or_ref_t<__tpy_tp_T> load(::std::memory_order order = ::std::memory_order::seq_cst) const;
 
     // def store(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> None:
-    void store(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
+    void store(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
 
     // def exchange(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
-    ::tpy::val_or_ref_t<T> exchange(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
+    ::tpy::val_or_ref_t<__tpy_tp_T> exchange(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
 
     // def fetch_add(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
-    ::tpy::val_or_ref_t<T> fetch_add(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
+    ::tpy::val_or_ref_t<__tpy_tp_T> fetch_add(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
 
     // def fetch_sub(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
-    ::tpy::val_or_ref_t<T> fetch_sub(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
+    ::tpy::val_or_ref_t<__tpy_tp_T> fetch_sub(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
 
     // def fetch_and(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
-    ::tpy::val_or_ref_t<T> fetch_and(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
+    ::tpy::val_or_ref_t<__tpy_tp_T> fetch_and(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
 
     // def fetch_or(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
-    ::tpy::val_or_ref_t<T> fetch_or(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
+    ::tpy::val_or_ref_t<__tpy_tp_T> fetch_or(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
 
     // def fetch_xor(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
-    ::tpy::val_or_ref_t<T> fetch_xor(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
+    ::tpy::val_or_ref_t<__tpy_tp_T> fetch_xor(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order = ::std::memory_order::seq_cst);
 
     // def compare_exchange(self, expected: T, desired: T,
     //                      success: MemoryOrder = MemoryOrder.SEQ_CST,
     //                      failure: MemoryOrder = MemoryOrder.SEQ_CST) -> tuple[bool, T]:
-    std::tuple<bool, ::tpy::val_or_ptr_t<T>> compare_exchange(::tpy::param_val_or_ref_t<T> expected, ::tpy::param_val_or_ref_t<T> desired, ::std::memory_order success = ::std::memory_order::seq_cst, ::std::memory_order failure = ::std::memory_order::seq_cst);
+    std::tuple<bool, ::tpy::val_or_ptr_t<__tpy_tp_T>> compare_exchange(::tpy::param_val_or_ref_t<__tpy_tp_T> expected, ::tpy::param_val_or_ref_t<__tpy_tp_T> desired, ::std::memory_order success = ::std::memory_order::seq_cst, ::std::memory_order failure = ::std::memory_order::seq_cst);
 
     // def compare_exchange_weak(self, expected: T, desired: T,
     //                           success: MemoryOrder = MemoryOrder.SEQ_CST,
     //                           failure: MemoryOrder = MemoryOrder.SEQ_CST) -> tuple[bool, T]:
-    std::tuple<bool, ::tpy::val_or_ptr_t<T>> compare_exchange_weak(::tpy::param_val_or_ref_t<T> expected, ::tpy::param_val_or_ref_t<T> desired, ::std::memory_order success = ::std::memory_order::seq_cst, ::std::memory_order failure = ::std::memory_order::seq_cst);
+    std::tuple<bool, ::tpy::val_or_ptr_t<__tpy_tp_T>> compare_exchange_weak(::tpy::param_val_or_ref_t<__tpy_tp_T> expected, ::tpy::param_val_or_ref_t<__tpy_tp_T> desired, ::std::memory_order success = ::std::memory_order::seq_cst, ::std::memory_order failure = ::std::memory_order::seq_cst);
 
     // def __iadd__(self, other: T) -> Atomic[T]:
-    Atomic& __iadd__(::tpy::param_val_or_ref_t<T> other);
+    Atomic& __iadd__(::tpy::param_val_or_ref_t<__tpy_tp_T> other);
 
     // def __isub__(self, other: T) -> Atomic[T]:
-    Atomic& __isub__(::tpy::param_val_or_ref_t<T> other);
+    Atomic& __isub__(::tpy::param_val_or_ref_t<__tpy_tp_T> other);
 
     // def __iand__(self, other: T) -> Atomic[T]:
-    Atomic& __iand__(::tpy::param_val_or_ref_t<T> other);
+    Atomic& __iand__(::tpy::param_val_or_ref_t<__tpy_tp_T> other);
 
     // def __ior__(self, other: T) -> Atomic[T]:
-    Atomic& __ior__(::tpy::param_val_or_ref_t<T> other);
+    Atomic& __ior__(::tpy::param_val_or_ref_t<__tpy_tp_T> other);
 
     // def __ixor__(self, other: T) -> Atomic[T]:
-    Atomic& __ixor__(::tpy::param_val_or_ref_t<T> other);
+    Atomic& __ixor__(::tpy::param_val_or_ref_t<__tpy_tp_T> other);
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -104,8 +104,8 @@ struct Atomic {
     static constexpr std::string_view __tpy_class_name__ = "tpy.atomic.Atomic";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Atomic<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Atomic<__tpy_tp_T>& obj) {
     os << obj.__str__();
     return os;
 }
@@ -113,63 +113,63 @@ inline std::ostream& operator<<(std::ostream& os, const Atomic<T>& obj) {
 
 // def __init__(self, value: T) -> None:
 //     self._raw = _RawAtomic[T](value)
-template<::tpy::AnyFixedInt T>
-inline Atomic<T>::Atomic(::tpy::param_val_or_ref_t<T> value) : _raw(::tpy::MovableAtomic<::tpy::storage_t<T>>(value)) {}
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline Atomic<__tpy_tp_T>::Atomic(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : _raw(::tpy::MovableAtomic<::tpy::storage_t<__tpy_tp_T>>(value)) {}
 
 // @readonly
 // def load(self, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
 //     return self._raw.load(order)
-template<::tpy::AnyFixedInt T>
-inline ::tpy::val_or_ref_t<T> Atomic<T>::load(::std::memory_order order) const {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Atomic<__tpy_tp_T>::load(::std::memory_order order) const {
     return this->_raw.load(order);
 }
 
 // def store(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> None:
 //     self._raw.store(value, order)
-template<::tpy::AnyFixedInt T>
-inline void Atomic<T>::store(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline void Atomic<__tpy_tp_T>::store(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order) {
     this->_raw.store(value, order);
 }
 
 // def exchange(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
 //     return self._raw.exchange(value, order)
-template<::tpy::AnyFixedInt T>
-inline ::tpy::val_or_ref_t<T> Atomic<T>::exchange(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Atomic<__tpy_tp_T>::exchange(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order) {
     return this->_raw.exchange(value, order);
 }
 
 // def fetch_add(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
 //     return self._raw.fetch_add(value, order)
-template<::tpy::AnyFixedInt T>
-inline ::tpy::val_or_ref_t<T> Atomic<T>::fetch_add(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Atomic<__tpy_tp_T>::fetch_add(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order) {
     return this->_raw.fetch_add(value, order);
 }
 
 // def fetch_sub(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
 //     return self._raw.fetch_sub(value, order)
-template<::tpy::AnyFixedInt T>
-inline ::tpy::val_or_ref_t<T> Atomic<T>::fetch_sub(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Atomic<__tpy_tp_T>::fetch_sub(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order) {
     return this->_raw.fetch_sub(value, order);
 }
 
 // def fetch_and(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
 //     return self._raw.fetch_and(value, order)
-template<::tpy::AnyFixedInt T>
-inline ::tpy::val_or_ref_t<T> Atomic<T>::fetch_and(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Atomic<__tpy_tp_T>::fetch_and(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order) {
     return this->_raw.fetch_and(value, order);
 }
 
 // def fetch_or(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
 //     return self._raw.fetch_or(value, order)
-template<::tpy::AnyFixedInt T>
-inline ::tpy::val_or_ref_t<T> Atomic<T>::fetch_or(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Atomic<__tpy_tp_T>::fetch_or(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order) {
     return this->_raw.fetch_or(value, order);
 }
 
 // def fetch_xor(self, value: T, order: MemoryOrder = MemoryOrder.SEQ_CST) -> T:
 //     return self._raw.fetch_xor(value, order)
-template<::tpy::AnyFixedInt T>
-inline ::tpy::val_or_ref_t<T> Atomic<T>::fetch_xor(::tpy::param_val_or_ref_t<T> value, ::std::memory_order order) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Atomic<__tpy_tp_T>::fetch_xor(::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::std::memory_order order) {
     return this->_raw.fetch_xor(value, order);
 }
 
@@ -181,8 +181,8 @@ inline ::tpy::val_or_ref_t<T> Atomic<T>::fetch_xor(::tpy::param_val_or_ref_t<T> 
 //                      success: MemoryOrder = MemoryOrder.SEQ_CST,
 //                      failure: MemoryOrder = MemoryOrder.SEQ_CST) -> tuple[bool, T]:
 //     return self._raw.compare_exchange(expected, desired, success, failure)
-template<::tpy::AnyFixedInt T>
-inline std::tuple<bool, ::tpy::val_or_ptr_t<T>> Atomic<T>::compare_exchange(::tpy::param_val_or_ref_t<T> expected, ::tpy::param_val_or_ref_t<T> desired, ::std::memory_order success, ::std::memory_order failure) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline std::tuple<bool, ::tpy::val_or_ptr_t<__tpy_tp_T>> Atomic<__tpy_tp_T>::compare_exchange(::tpy::param_val_or_ref_t<__tpy_tp_T> expected, ::tpy::param_val_or_ref_t<__tpy_tp_T> desired, ::std::memory_order success, ::std::memory_order failure) {
     return ::tpy::atomic_cas(this->_raw, expected, desired, success, failure);
 }
 
@@ -190,8 +190,8 @@ inline std::tuple<bool, ::tpy::val_or_ptr_t<T>> Atomic<T>::compare_exchange(::tp
 //                           success: MemoryOrder = MemoryOrder.SEQ_CST,
 //                           failure: MemoryOrder = MemoryOrder.SEQ_CST) -> tuple[bool, T]:
 //     return self._raw.compare_exchange_weak(expected, desired, success, failure)
-template<::tpy::AnyFixedInt T>
-inline std::tuple<bool, ::tpy::val_or_ptr_t<T>> Atomic<T>::compare_exchange_weak(::tpy::param_val_or_ref_t<T> expected, ::tpy::param_val_or_ref_t<T> desired, ::std::memory_order success, ::std::memory_order failure) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline std::tuple<bool, ::tpy::val_or_ptr_t<__tpy_tp_T>> Atomic<__tpy_tp_T>::compare_exchange_weak(::tpy::param_val_or_ref_t<__tpy_tp_T> expected, ::tpy::param_val_or_ref_t<__tpy_tp_T> desired, ::std::memory_order success, ::std::memory_order failure) {
     return ::tpy::atomic_cas_weak(this->_raw, expected, desired, success, failure);
 }
 
@@ -202,8 +202,8 @@ inline std::tuple<bool, ::tpy::val_or_ptr_t<T>> Atomic<T>::compare_exchange_weak
 // def __iadd__(self, other: T) -> Atomic[T]:
 //     self._raw.fetch_add(other, MemoryOrder.SEQ_CST)
 //     return self
-template<::tpy::AnyFixedInt T>
-inline Atomic<T>& Atomic<T>::__iadd__(::tpy::param_val_or_ref_t<T> other) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline Atomic<__tpy_tp_T>& Atomic<__tpy_tp_T>::__iadd__(::tpy::param_val_or_ref_t<__tpy_tp_T> other) {
     this->_raw.fetch_add(other, ::std::memory_order::seq_cst);
     return (*this);
 }
@@ -211,8 +211,8 @@ inline Atomic<T>& Atomic<T>::__iadd__(::tpy::param_val_or_ref_t<T> other) {
 // def __isub__(self, other: T) -> Atomic[T]:
 //     self._raw.fetch_sub(other, MemoryOrder.SEQ_CST)
 //     return self
-template<::tpy::AnyFixedInt T>
-inline Atomic<T>& Atomic<T>::__isub__(::tpy::param_val_or_ref_t<T> other) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline Atomic<__tpy_tp_T>& Atomic<__tpy_tp_T>::__isub__(::tpy::param_val_or_ref_t<__tpy_tp_T> other) {
     this->_raw.fetch_sub(other, ::std::memory_order::seq_cst);
     return (*this);
 }
@@ -220,8 +220,8 @@ inline Atomic<T>& Atomic<T>::__isub__(::tpy::param_val_or_ref_t<T> other) {
 // def __iand__(self, other: T) -> Atomic[T]:
 //     self._raw.fetch_and(other, MemoryOrder.SEQ_CST)
 //     return self
-template<::tpy::AnyFixedInt T>
-inline Atomic<T>& Atomic<T>::__iand__(::tpy::param_val_or_ref_t<T> other) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline Atomic<__tpy_tp_T>& Atomic<__tpy_tp_T>::__iand__(::tpy::param_val_or_ref_t<__tpy_tp_T> other) {
     this->_raw.fetch_and(other, ::std::memory_order::seq_cst);
     return (*this);
 }
@@ -229,8 +229,8 @@ inline Atomic<T>& Atomic<T>::__iand__(::tpy::param_val_or_ref_t<T> other) {
 // def __ior__(self, other: T) -> Atomic[T]:
 //     self._raw.fetch_or(other, MemoryOrder.SEQ_CST)
 //     return self
-template<::tpy::AnyFixedInt T>
-inline Atomic<T>& Atomic<T>::__ior__(::tpy::param_val_or_ref_t<T> other) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline Atomic<__tpy_tp_T>& Atomic<__tpy_tp_T>::__ior__(::tpy::param_val_or_ref_t<__tpy_tp_T> other) {
     this->_raw.fetch_or(other, ::std::memory_order::seq_cst);
     return (*this);
 }
@@ -238,8 +238,8 @@ inline Atomic<T>& Atomic<T>::__ior__(::tpy::param_val_or_ref_t<T> other) {
 // def __ixor__(self, other: T) -> Atomic[T]:
 //     self._raw.fetch_xor(other, MemoryOrder.SEQ_CST)
 //     return self
-template<::tpy::AnyFixedInt T>
-inline Atomic<T>& Atomic<T>::__ixor__(::tpy::param_val_or_ref_t<T> other) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline Atomic<__tpy_tp_T>& Atomic<__tpy_tp_T>::__ixor__(::tpy::param_val_or_ref_t<__tpy_tp_T> other) {
     this->_raw.fetch_xor(other, ::std::memory_order::seq_cst);
     return (*this);
 }
@@ -247,15 +247,15 @@ inline Atomic<T>& Atomic<T>::__ixor__(::tpy::param_val_or_ref_t<T> other) {
 // # Snapshot print (relaxed load), mirroring Rust's Debug for atomics.
 // def __str__(self) -> str:
 //     return f"Atomic({self._raw.load(MemoryOrder.RELAXED)})"
-template<::tpy::AnyFixedInt T>
-inline std::string Atomic<T>::__str__() const {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline std::string Atomic<__tpy_tp_T>::__str__() const {
     return std::format("Atomic({})", ::tpy::__str__(this->_raw.load(::std::memory_order::relaxed)));
 }
 
 // def __repr__(self) -> str:
 //     return f"Atomic({self._raw.load(MemoryOrder.RELAXED)})"
-template<::tpy::AnyFixedInt T>
-inline std::string Atomic<T>::__repr__() const {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline std::string Atomic<__tpy_tp_T>::__repr__() const {
     return std::format("Atomic({})", ::tpy::__str__(this->_raw.load(::std::memory_order::relaxed)));
 }
 

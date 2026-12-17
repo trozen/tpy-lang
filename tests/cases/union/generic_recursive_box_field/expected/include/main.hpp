@@ -11,26 +11,26 @@ namespace tpyapp::main {
 
 using ::tpystd::tplib::box::Box;
 
-template<typename T> struct Tree;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Tree;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def leaf_count[T](t: Tree[T]) -> int32:
-template<typename T>
-int32_t leaf_count(Tree<T>& t);
+template<typename __tpy_tp_T>
+int32_t leaf_count(Tree<__tpy_tp_T>& t);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -47,14 +47,14 @@ struct Tree {
 };
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // data: Box[Tree[T]]
-    ::tpystd::tplib::box::Box<Tree<T>> data;
+    ::tpystd::tplib::box::Box<Tree<__tpy_tp_T>> data;
 
     // def __init__(self, data: Own[Box[Tree[T]]]) -> None:
     Holder() = default;
-    explicit Holder(::tpystd::tplib::box::Box<Tree<T>>&& data);
+    explicit Holder(::tpystd::tplib::box::Box<Tree<__tpy_tp_T>>&& data);
     // non-copyable (field 'data')
     Holder(const Holder&) = delete;
     Holder& operator=(const Holder&) = delete;
@@ -63,17 +63,17 @@ struct Holder {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, data: Own[Box[Tree[T]]]) -> None:
 //     self.data = data
-template<typename T>
-inline Holder<T>::Holder(::tpystd::tplib::box::Box<Tree<T>>&& data) : data(std::move(data)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpystd::tplib::box::Box<Tree<__tpy_tp_T>>&& data) : data(std::move(data)) {}
 
 // def leaf_count[T](t: Tree[T]) -> int32:
 //     match t:
@@ -84,8 +84,8 @@ inline Holder<T>::Holder(::tpystd::tplib::box::Box<Tree<T>>&& data) : data(std::
 //             return total
 //         case _:
 //             return 1
-template<typename T>
-int32_t leaf_count(Tree<T>& t) {
+template<typename __tpy_tp_T>
+int32_t leaf_count(Tree<__tpy_tp_T>& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -96,7 +96,7 @@ int32_t leaf_count(Tree<T>& t) {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             auto&& child = *__beg_0;
-            total = ::tpy::add_check<int32_t>(total, ::tpyapp::main::leaf_count<::tpy::unowned_t<T>>(child));
+            total = ::tpy::add_check<int32_t>(total, ::tpyapp::main::leaf_count<::tpy::unowned_t<__tpy_tp_T>>(child));
         }
         return total;
     }

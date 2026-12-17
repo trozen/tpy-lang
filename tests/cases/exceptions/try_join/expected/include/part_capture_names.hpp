@@ -8,7 +8,7 @@
 namespace tpyapp::part_capture_names {
 
 struct Err;
-template<typename __exc_x> struct GenericCls;
+template<typename __tpy_tp___exc_x> struct GenericCls;
 
 inline constexpr std::string_view __name__ = "part_capture_names";
 
@@ -34,8 +34,8 @@ void user_spelling(std::string_view __exc_x);
 // def inner_rebinds() -> None:
 void inner_rebinds();
 // def generic_fn[__exc_x](v: __exc_x) -> __exc_x:
-template<typename __exc_x>
-::tpy::val_or_ref_t<__exc_x> generic_fn(::tpy::param_val_or_ref_t<__exc_x> v);
+template<typename __tpy_tp___exc_x>
+::tpy::val_or_ref_t<__tpy_tp___exc_x> generic_fn(::tpy::param_val_or_ref_t<__tpy_tp___exc_x> v);
 // def main() -> None:
 void main();
 
@@ -56,23 +56,23 @@ inline std::ostream& operator<<(std::ostream& os, const Err& obj) {
 }
 
 // class GenericCls[__exc_x]:
-template<typename __exc_x>
+template<typename __tpy_tp___exc_x>
 struct GenericCls {
     // val: __exc_x
-    ::tpy::storage_t<__exc_x> val;
+    ::tpy::storage_t<__tpy_tp___exc_x> val;
 
     // def __init__(self, val: __exc_x) -> None:
     GenericCls() = default;
-    explicit GenericCls(::tpy::param_val_or_ref_t<__exc_x> val);
+    explicit GenericCls(::tpy::param_val_or_ref_t<__tpy_tp___exc_x> val);
 
     // def go(self) -> __exc_x:
-    ::tpy::val_or_ref_t<__exc_x> go();
+    ::tpy::val_or_ref_t<__tpy_tp___exc_x> go();
     static constexpr std::string_view __tpy_class_name__ = "part_capture_names.GenericCls";
 };
 
-template<typename __exc_x>
-inline std::ostream& operator<<(std::ostream& os, const GenericCls<__exc_x>& obj) {
-    ::tpy::print_object_default(os, GenericCls<__exc_x>::__tpy_class_name__, obj);
+template<typename __tpy_tp___exc_x>
+inline std::ostream& operator<<(std::ostream& os, const GenericCls<__tpy_tp___exc_x>& obj) {
+    ::tpy::print_object_default(os, GenericCls<__tpy_tp___exc_x>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -84,8 +84,8 @@ inline Err::Err(int32_t n) : n(n) {}
 
 // def __init__(self, val: __exc_x) -> None:
 //     self.val = copy(val)
-template<typename __exc_x>
-inline GenericCls<__exc_x>::GenericCls(::tpy::param_val_or_ref_t<__exc_x> val) : val(::tpy::param_consume<__exc_x>(val)) {}
+template<typename __tpy_tp___exc_x>
+inline GenericCls<__tpy_tp___exc_x>::GenericCls(::tpy::param_val_or_ref_t<__tpy_tp___exc_x> val) : val(::tpy::param_consume<__tpy_tp___exc_x>(val)) {}
 
 // def go(self) -> __exc_x:
 //     try:
@@ -93,8 +93,8 @@ inline GenericCls<__exc_x>::GenericCls(::tpy::param_val_or_ref_t<__exc_x> val) :
 //     except ValueError as x:
 //         print("generic_cls", x)  # tpyc: ok
 //     return self.val
-template<typename __exc_x>
-inline ::tpy::val_or_ref_t<__exc_x> GenericCls<__exc_x>::go() {
+template<typename __tpy_tp___exc_x>
+inline ::tpy::val_or_ref_t<__tpy_tp___exc_x> GenericCls<__tpy_tp___exc_x>::go() {
     {
         try {
             throw ::tpy::ValueError("boom");
@@ -121,8 +121,8 @@ int32_t apply(__F0&& fn) {
 //     except ValueError as x:
 //         print("generic_fn", x)  # tpyc: ok
 //     return v
-template<typename __exc_x>
-::tpy::val_or_ref_t<__exc_x> generic_fn(::tpy::param_val_or_ref_t<__exc_x> v) {
+template<typename __tpy_tp___exc_x>
+::tpy::val_or_ref_t<__tpy_tp___exc_x> generic_fn(::tpy::param_val_or_ref_t<__tpy_tp___exc_x> v) {
     {
         try {
             throw ::tpy::ValueError("boom");
@@ -130,7 +130,7 @@ template<typename __exc_x>
             std::cout << "generic_fn" << " " << __exc_x_2 << "\n" << ::tpy::check_signals;
         }
     }
-    return ::tpy::param_to_return<__exc_x>(::tpy::param_handoff<__exc_x>(v));
+    return ::tpy::param_to_return<__tpy_tp___exc_x>(::tpy::param_handoff<__tpy_tp___exc_x>(v));
 }
 
 void __tpy_init();

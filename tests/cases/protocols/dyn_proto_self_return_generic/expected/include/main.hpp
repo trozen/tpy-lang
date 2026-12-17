@@ -11,26 +11,26 @@ namespace tpyapp::main {
 
 using ::tpystd::tplib::box::Box;
 
-template<typename T> struct Cloneable;
+template<typename __tpy_tp_T> struct Cloneable;
 // @dynamic
 // class Cloneable[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Cloneable_Concept__ = requires(const ::tpy::storage_t<T>& t) {
-    { t.replicate() } -> std::convertible_to<std::unique_ptr<Cloneable<_T0>>>;
-    { t.value() } -> ::tpy::proto_result<_T0>;
+    { t.replicate() } -> std::convertible_to<std::unique_ptr<Cloneable<__tpy_tp_T>>>;
+    { t.value() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cloneable {
-    virtual std::unique_ptr<Cloneable<T>> replicate() const = 0;
-    virtual ::tpy::storage_t<T> value() const = 0;
+    virtual std::unique_ptr<Cloneable<__tpy_tp_T>> replicate() const = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> value() const = 0;
     virtual ~Cloneable() = default;
 };
 
 } // namespace tpyapp::main
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Cloneable<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Cloneable<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
@@ -67,21 +67,21 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 
 } // namespace tpyapp::main
 
-template<typename T, tpyapp::main::__Cloneable_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Cloneable<T>, __tpy_Impl> : tpyapp::main::Cloneable<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Cloneable_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Cloneable<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Cloneable<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    std::unique_ptr<tpyapp::main::Cloneable<T>> replicate() const override { return inner.replicate(); }
-    ::tpy::storage_t<T> value() const override { return inner.value(); }
+    std::unique_ptr<tpyapp::main::Cloneable<__tpy_tp_T>> replicate() const override { return inner.replicate(); }
+    ::tpy::storage_t<__tpy_tp_T> value() const override { return inner.value(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Cloneable_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Cloneable<T>, __tpy_Impl> : tpyapp::main::Cloneable<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Cloneable_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Cloneable<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Cloneable<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    std::unique_ptr<tpyapp::main::Cloneable<T>> replicate() const override { return std::as_const(inner).replicate(); }
-    ::tpy::storage_t<T> value() const override { return std::as_const(inner).value(); }
+    std::unique_ptr<tpyapp::main::Cloneable<__tpy_tp_T>> replicate() const override { return std::as_const(inner).replicate(); }
+    ::tpy::storage_t<__tpy_tp_T> value() const override { return std::as_const(inner).value(); }
 };
 
 namespace tpyapp::main {

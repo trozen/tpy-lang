@@ -21,7 +21,7 @@ from typing import Optional, TYPE_CHECKING
 from .facts import Kind, Seal, fact
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterator, Mapping
     from .parse.nodes import SourceLocation
     from .typesys import TpyType, FunctionInfo, RecordInfo, NominalType
 
@@ -88,6 +88,7 @@ class BindingKind(Enum):
     MODULE = auto()         # import X
     IMPORTED_NAME = auto()  # from X import Y
     BUILTIN = auto()        # Built-in names like __name__
+    TYPE_PARAM = auto()     # A class's or function's type parameter (`type`: its TypeParamRef)
 
 
 @dataclass
@@ -161,13 +162,17 @@ class Namespace:
     """
 
     def __init__(self, parent: Optional[Namespace] = None, *,
-                 class_body: bool = False):
+                 class_body: bool = False,
+                 type_params_of: object = None):
         self.parent = parent
         self._bindings: dict[str, NameBinding] = {}
         # A function root's local names (`Blocked`): a lookup of one that
         # this level does not bind stops here instead of reaching the parent.
         self.barrier: 'Mapping[str, SourceLocation | None] | None' = None
         self.class_body = class_body
+        # The class or function declaration whose type parameters this
+        # level binds.
+        self.type_params_of = type_params_of
 
     def nested_parent(self) -> Namespace:
         """The level a nested scope written here (a comprehension, a
@@ -257,6 +262,14 @@ class Namespace:
         going out of scope means.
         """
         self._bindings.pop(name, None)
+
+    def type_param_levels(self) -> 'Iterator[Namespace]':
+        """The levels from this one out that bind type parameters."""
+        ns: Namespace | None = self
+        while ns is not None:
+            if ns.type_params_of is not None:
+                yield ns
+            ns = ns.parent
 
     def has_local(self, name: str) -> bool:
         """True when THIS level binds `name`, parents excluded."""

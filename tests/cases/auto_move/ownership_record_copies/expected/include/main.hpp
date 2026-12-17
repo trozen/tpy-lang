@@ -12,7 +12,7 @@ namespace tpyapp::main {
 
 struct A;
 struct H;
-template<typename T> struct Cell;
+template<typename __tpy_tp_T> struct Cell;
 struct Wrap;
 struct Holder;
 struct K;
@@ -48,14 +48,14 @@ std::tuple<std::tuple<A, int32_t>, A> nested_return(A& p);
 // def captured(h: H) -> tuple[Own[A], int32]:
 std::tuple<A, int32_t> captured(H& h);
 // def ident[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def keep[T](xs: list[T], x: T) -> None:
-template<typename T>
-void keep(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void keep(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def keep_peek[T](out: list[T], c: Cell[T]) -> None:
-template<typename T>
-void keep_peek(std::vector<::tpy::storage_t<T>>& out, Cell<T>& c);
+template<typename __tpy_tp_T>
+void keep_peek(std::vector<::tpy::storage_t<__tpy_tp_T>>& out, Cell<__tpy_tp_T>& c);
 // def chained(h: H, a: A) -> None:
 void chained(H& h, A& a);
 // def lam_value(a: A) -> Own[A]:
@@ -74,11 +74,11 @@ A lam_select(A& b, bool flag);
 // def lam_pointer_local(xs: list[A], c: bool) -> Callable[[], Own[A]]:
 std::function<A()> lam_pointer_local(std::vector<A>& xs, bool c);
 // def keep_rebound[T](xs: list[T], x: T, z: T) -> None:
-template<typename T>
-void keep_rebound(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> z);
+template<typename __tpy_tp_T>
+void keep_rebound(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> z);
 // def keep_next[T](it: Iterator[T], xs: list[T]) -> None:
-template<typename T, ::tpystd::typing::Iterator<T> T_it>
-void keep_next(T_it&& it, std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T, ::tpystd::typing::Iterator<__tpy_tp_T> T_it>
+void keep_next(T_it&& it, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def mixed_literal(b: A) -> None:
 void mixed_literal(A& b);
 // def lift_one(a: A) -> Own[list[tuple[A, int32]]]:
@@ -161,23 +161,23 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
 }
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Cell() = default;
-    explicit Cell(::tpy::own_param_t<T> v);
+    explicit Cell(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def peek(self) -> T:
-    ::tpy::val_or_ref_t<T> peek();
+    ::tpy::val_or_ref_t<__tpy_tp_T> peek();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -391,39 +391,39 @@ inline void K::pull(Holder& ho) {
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Cell<T>::Cell(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def peek(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::peek() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::peek() {
     return this->v;
 }
 
 // def ident[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def keep[T](xs: list[T], x: T) -> None:
 //     y = ident(x)
 //     # a generic local bound off a lending call borrows: the append copies
 //     xs.append(y)  # tpyc: warning(/may copy T into owned storage if not a value type/)
-template<typename T>
-void keep(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::val_or_ref_t<::tpy::unowned_t<T>> y = ::tpyapp::main::ident<::tpy::unowned_t<T>>(x);
-    xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<T>>(::tpy::open_local_last<::tpy::unowned_t<T>>(y)));
+template<typename __tpy_tp_T>
+void keep(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::val_or_ref_t<::tpy::unowned_t<__tpy_tp_T>> y = ::tpyapp::main::ident<::tpy::unowned_t<__tpy_tp_T>>(x);
+    xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<__tpy_tp_T>>(::tpy::open_local_last<::tpy::unowned_t<__tpy_tp_T>>(y)));
 }
 // def keep_peek[T](out: list[T], c: Cell[T]) -> None:
 //     y = c.peek()
 //     # ... and off a lending method of a generic class
 //     out.append(y)  # tpyc: warning(/may copy T into owned storage if not a value type/)
-template<typename T>
-void keep_peek(std::vector<::tpy::storage_t<T>>& out, Cell<T>& c) {
-    ::tpy::val_or_ref_t<T> y = c.peek();
-    out.push_back(::tpy::param_consume<T>(::tpy::open_local_last<T>(y)));
+template<typename __tpy_tp_T>
+void keep_peek(std::vector<::tpy::storage_t<__tpy_tp_T>>& out, Cell<__tpy_tp_T>& c) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> y = c.peek();
+    out.push_back(::tpy::param_consume<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>(y)));
 }
 // def through(f: Fn[[A], Own[A]], a: A) -> Own[A]:
 //     return f(a)
@@ -442,14 +442,14 @@ A through(__F0&& f, A& a) {
 //     xs.append(y)  # tpyc: warning(/may copy T into owned storage if not a value type/)
 //     y = ident(z)
 //     xs.append(y)  # tpyc: warning(/may copy T into owned storage if not a value type/)
-template<typename T>
-void keep_rebound(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> z) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* y = ::tpy::init_result<::tpy::unowned_t<T>>(__slot_1, ::tpyapp::main::ident<::tpy::unowned_t<T>>(x));
-    xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<T>>(::tpy::open_local_last<::tpy::unowned_t<T>>((*y))));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<::tpy::unowned_t<T>>(y, __slot_2, ::tpyapp::main::ident<::tpy::unowned_t<T>>(z));
-    xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<T>>(::tpy::open_local_last<::tpy::unowned_t<T>>((*y))));
+template<typename __tpy_tp_T>
+void keep_rebound(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> z) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* y = ::tpy::init_result<::tpy::unowned_t<__tpy_tp_T>>(__slot_1, ::tpyapp::main::ident<::tpy::unowned_t<__tpy_tp_T>>(x));
+    xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<__tpy_tp_T>>(::tpy::open_local_last<::tpy::unowned_t<__tpy_tp_T>>((*y))));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<::tpy::unowned_t<__tpy_tp_T>>(y, __slot_2, ::tpyapp::main::ident<::tpy::unowned_t<__tpy_tp_T>>(z));
+    xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<__tpy_tp_T>>(::tpy::open_local_last<::tpy::unowned_t<__tpy_tp_T>>((*y))));
 }
 // def keep_next[T](it: Iterator[T], xs: list[T]) -> None:
 //     try:
@@ -462,17 +462,17 @@ void keep_rebound(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_
 //         xs.append(r)  # tpyc: warning(/may copy T into owned storage if not a value type/)
 //     except StopIteration:
 //         pass
-template<typename T, ::tpystd::typing::Iterator<T> T_it>
-void keep_next(T_it&& it, std::vector<::tpy::storage_t<T>>& xs) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* r;
+template<typename __tpy_tp_T, ::tpystd::typing::Iterator<__tpy_tp_T> T_it>
+void keep_next(T_it&& it, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* r;
     {
         {
             auto __try_tmp_2 = ::tpy::next(it);
             if (!__try_tmp_2.has_value()) goto __except_1;
-            ::tpy::reseat_result<::tpy::unowned_t<T>>(r, __slot_1, ::tpy::unwrap_ref_move(*__try_tmp_2));
+            ::tpy::reseat_result<::tpy::unowned_t<__tpy_tp_T>>(r, __slot_1, ::tpy::unwrap_ref_move(*__try_tmp_2));
         }
-        xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<T>>(::tpy::open_local_last<::tpy::unowned_t<T>>((*r))));
+        xs.push_back(::tpy::param_to_storage<::tpy::unowned_t<__tpy_tp_T>>(::tpy::open_local_last<::tpy::unowned_t<__tpy_tp_T>>((*r))));
         goto __after_try_1;
         // except StopIteration:
         __except_1:;

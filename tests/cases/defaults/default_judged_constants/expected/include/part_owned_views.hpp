@@ -34,8 +34,8 @@ int64_t qualified(int64_t x = ::tpy::int_cast_check<int64_t>(::tpyapp::part_owne
 // def f32u(x: float32 | float = float32(1.5)) -> str:  # tpyc: ok
 std::string f32u(const ::tpy::Union<double, float>& x = ::tpy::Union<double, float>(static_cast<float>(1.5)));
 // def pick[T](a: T, x: T = "q") -> T:  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def any_kind(x: Any = int64(4)) -> bool:  # tpyc: ok
 bool any_kind(::tpy::Any x = ::tpy::make_any(int64_t(4)));
 // def main() -> None:
@@ -176,9 +176,9 @@ inline Views3::Views3() {
 // # A one-character str at a type parameter bound to char is a char.
 // def pick[T](a: T, x: T = "q") -> T:  # tpyc: ok
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

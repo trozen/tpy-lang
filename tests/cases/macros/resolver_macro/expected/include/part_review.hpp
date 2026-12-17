@@ -15,14 +15,14 @@ struct Timer;
 inline constexpr std::string_view __name__ = "part_review";
 
 // def known[T](x: T) -> int:
-template<typename T>
-::tpy::BigInt known(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::BigInt known(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def unknown[T](x: T) -> int:
-template<typename T>
-::tpy::BigInt unknown(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::BigInt unknown(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def run[T](x: T) -> int:
-template<typename T>
-::tpy::BigInt run(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::BigInt run(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def target(x: int) -> int:
 ::tpy::BigInt target(const ::tpy::BigInt& x);
 // def hidden_alias(n: int) -> int:
@@ -118,22 +118,22 @@ inline int32_t Timer::get(Dur extra) {
 }
 // def known[T](x: T) -> int:
 //     return 1
-template<typename T>
-::tpy::BigInt known(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::BigInt known(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::BigInt(1);
 }
 // def unknown[T](x: T) -> int:
 //     return 2
-template<typename T>
-::tpy::BigInt unknown(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::BigInt unknown(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::BigInt(2);
 }
 // def run[T](x: T) -> int:
 //     # `x: T` has a type to read
 //     return q_yes(x)  # tpyc: ok
-template<typename T>
-::tpy::BigInt run(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::part_review::known<::tpy::unowned_t<T>>(x);
+template<typename __tpy_tp_T>
+::tpy::BigInt run(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpyapp::part_review::known<::tpy::unowned_t<__tpy_tp_T>>(x);
 }
 
 void __tpy_init();

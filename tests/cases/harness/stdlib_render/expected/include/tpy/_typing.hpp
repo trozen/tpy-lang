@@ -14,24 +14,24 @@ concept Sized = requires(const ::tpy::storage_t<T>& t) {
 
 // @runtime_checkable
 // class Sequence[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Sequence = requires(const ::tpy::storage_t<T>& t) {
     { ::tpy::__len__(t) } -> std::convertible_to<int32_t>;
-    { ::tpy::__getitem__(t, std::declval<int32_t>()) } -> ::tpy::proto_result<_T0>;
+    { ::tpy::__getitem__(t, std::declval<int32_t>()) } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 // @runtime_checkable
 // class MutableSequence[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept MutableSequence = requires(::tpy::storage_t<T>& t) {
     { ::tpy::__len__(t) } -> std::convertible_to<int32_t>;
-    { ::tpy::__getitem__(t, std::declval<int32_t>()) } -> ::tpy::proto_result<_T0>;
-    { ::tpy::__setitem__(t, std::declval<int32_t>(), std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> std::convertible_to<void>;
+    { ::tpy::__getitem__(t, std::declval<int32_t>()) } -> ::tpy::proto_result<__tpy_tp_T>;
+    { ::tpy::__setitem__(t, std::declval<int32_t>(), std::declval<::tpy::param_val_or_ref_t<__tpy_tp_T>>()) } -> std::convertible_to<void>;
 };
 
 // @runtime_checkable
 // class Iterator[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Iterator = requires(::tpy::storage_t<T>& t) {
     t.__next__();
     ::tpy::__iter__(t);
@@ -39,7 +39,7 @@ concept Iterator = requires(::tpy::storage_t<T>& t) {
 
 // @runtime_checkable
 // class Iterable[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Iterable = requires(::tpy::storage_t<T>& t) {
     ::tpy::handover_iter<T>(t);
 };

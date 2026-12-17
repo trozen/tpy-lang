@@ -11,28 +11,28 @@ namespace tpyapp::part_shims {
 using ::tpyapp::fixtures::C;
 using ::tpyapp::fixtures::V;
 
-template<typename T> struct Sink;
+template<typename __tpy_tp_T> struct Sink;
 // @dynamic
 // class Sink[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Sink_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.put(std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.put(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_T>>()) } -> std::convertible_to<int32_t>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Sink {
-    virtual int32_t put(::tpy::param_val_or_ref_t<T> x) = 0;
+    virtual int32_t put(::tpy::param_val_or_ref_t<__tpy_tp_T> x) = 0;
     virtual ~Sink() = default;
 };
 
 } // namespace tpyapp::part_shims
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::part_shims::Sink<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::part_shims::Sink<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::part_shims {
 
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 struct CSink;
 
 inline constexpr std::string_view __name__ = "part_shims";
@@ -40,49 +40,49 @@ inline constexpr std::string_view __name__ = "part_shims";
 // def use(k: Sink[C], c: C) -> int32:
 int32_t use(Sink<::tpyapp::fixtures::C>& k, ::tpyapp::fixtures::C& c);
 // def first[T](xs: list[T], out: list[T]) -> None:
-template<typename T>
-void first(std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def keep[T](x: T, out: list[T]) -> None:
-template<typename T>
-void keep(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void keep(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def head[T](t: tuple[T, int32], out: list[T]) -> None:
-template<typename T>
-void head(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& t, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void head(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& t, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def main() -> None:
 void main();
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // self.v = v  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Bag() = default;
-    explicit Bag(::tpy::param_val_or_ref_t<T> v);
+    explicit Bag(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def __getitem__(self, k: T) -> bool:
-    bool __getitem__(::tpy::param_val_or_cref_t<T> k) const;
+    bool __getitem__(::tpy::param_val_or_cref_t<__tpy_tp_T> k) const;
 
     // def __call__(self, x: T) -> bool:
-    bool __call__(::tpy::param_val_or_ref_t<T> x);
+    bool __call__(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def __add__(self, o: T) -> int32:
-    int32_t __add__(::tpy::param_val_or_cref_t<T> o) const;
+    int32_t __add__(::tpy::param_val_or_cref_t<__tpy_tp_T> o) const;
 
-    bool operator[](::tpy::param_val_or_cref_t<T> k) const;
+    bool operator[](::tpy::param_val_or_cref_t<__tpy_tp_T> k) const;
 
-    friend decltype(auto) operator+(const Bag& lhs, ::tpy::param_val_or_cref_t<T> o) {
-        return lhs.__add__(::tpy::param_handoff<T>(o));
+    friend decltype(auto) operator+(const Bag& lhs, ::tpy::param_val_or_cref_t<__tpy_tp_T> o) {
+        return lhs.__add__(::tpy::param_handoff<__tpy_tp_T>(o));
     }
 
-    bool operator()(::tpy::param_val_or_ref_t<T> x);
+    bool operator()(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_shims.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -103,19 +103,19 @@ inline std::ostream& operator<<(std::ostream& os, const CSink& obj) {
 
 } // namespace tpyapp::part_shims
 
-template<typename T, tpyapp::part_shims::__Sink_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::part_shims::Sink<T>, __tpy_Impl> : tpyapp::part_shims::Sink<T> {
+template<typename __tpy_tp_T, tpyapp::part_shims::__Sink_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::part_shims::Sink<__tpy_tp_T>, __tpy_Impl> : tpyapp::part_shims::Sink<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t put(::tpy::param_val_or_ref_t<T> x) override { return inner.put(::tpy::param_handoff<T>(x)); }
+    int32_t put(::tpy::param_val_or_ref_t<__tpy_tp_T> x) override { return inner.put(::tpy::param_handoff<__tpy_tp_T>(x)); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::part_shims::__Sink_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::part_shims::Sink<T>, __tpy_Impl> : tpyapp::part_shims::Sink<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::part_shims::__Sink_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::part_shims::Sink<__tpy_tp_T>, __tpy_Impl> : tpyapp::part_shims::Sink<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    int32_t put(::tpy::param_val_or_ref_t<T> x) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.put(::tpy::param_handoff<T>(x)); }
+    int32_t put(::tpy::param_val_or_ref_t<__tpy_tp_T> x) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.put(::tpy::param_handoff<__tpy_tp_T>(x)); }
 };
 
 namespace tpyapp::part_shims {
@@ -132,59 +132,59 @@ inline int32_t CSink::put(::tpyapp::fixtures::C& x) {
 // def __init__(self, v: T) -> None:
 //     # the hedged copy warning is for a reference `T`
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Bag<T>::Bag(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def __getitem__(self, k: T) -> bool:
 //     return True
-template<typename T>
-inline bool Bag<T>::__getitem__(::tpy::param_val_or_cref_t<T> k) const {
+template<typename __tpy_tp_T>
+inline bool Bag<__tpy_tp_T>::__getitem__(::tpy::param_val_or_cref_t<__tpy_tp_T> k) const {
     return true;
 }
 
 // def __call__(self, x: T) -> bool:
 //     return False
-template<typename T>
-inline bool Bag<T>::__call__(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+inline bool Bag<__tpy_tp_T>::__call__(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return false;
 }
 
 // def __add__(self, o: T) -> int32:
 //     return 1
-template<typename T>
-inline int32_t Bag<T>::__add__(::tpy::param_val_or_cref_t<T> o) const {
+template<typename __tpy_tp_T>
+inline int32_t Bag<__tpy_tp_T>::__add__(::tpy::param_val_or_cref_t<__tpy_tp_T> o) const {
     return 1;
 }
 
-template<typename T>
-inline bool Bag<T>::operator[](::tpy::param_val_or_cref_t<T> k) const {
-    return __getitem__(::tpy::param_handoff<T>(k));
+template<typename __tpy_tp_T>
+inline bool Bag<__tpy_tp_T>::operator[](::tpy::param_val_or_cref_t<__tpy_tp_T> k) const {
+    return __getitem__(::tpy::param_handoff<__tpy_tp_T>(k));
 }
 
-template<typename T>
-inline bool Bag<T>::operator()(::tpy::param_val_or_ref_t<T> x) {
-    return __call__(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline bool Bag<__tpy_tp_T>::operator()(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __call__(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // # each append copies at a reference `T`, hence the hedged warnings
 // def first[T](xs: list[T], out: list[T]) -> None:
 //     out.append(xs[0])  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-void first(std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& out) {
-    ::tpy::storage_t<T> __tmp_1 = ::tpy::__getitem__(xs, 0);
+template<typename __tpy_tp_T>
+void first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    ::tpy::storage_t<__tpy_tp_T> __tmp_1 = ::tpy::__getitem__(xs, 0);
     out.push_back(std::move(__tmp_1));
 }
 // def keep[T](x: T, out: list[T]) -> None:
 //     out.append(x)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-void keep(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out) {
-    out.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+void keep(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    out.push_back(::tpy::param_consume<__tpy_tp_T>(x));
 }
 // def head[T](t: tuple[T, int32], out: list[T]) -> None:
 //     out.append(t[0])  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
-template<typename T>
-void head(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& t, std::vector<::tpy::storage_t<T>>& out) {
-    out.push_back(::tpy::param_to_storage<T>(::tpy::tuple_elem_ref(std::get<0>(t))));
+template<typename __tpy_tp_T>
+void head(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& t, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    out.push_back(::tpy::param_to_storage<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(t))));
 }
 
 void __tpy_init();

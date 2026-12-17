@@ -12,58 +12,58 @@ using ::tpyapp::fixtures::make_str;
 
 using ::tpyapp::fixtures::C;
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "part_method";
 
 // def two[T, U](x: T, y: U) -> Callable[[], None]:
-template<typename T, typename U>
-std::function<void()> two(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<U> y);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+std::function<void()> two(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_U> y);
 // def rebound[T: ValueType](x: T, y: T) -> Callable[[], None]:
-template<::tpy::ValueType T>
-std::function<void()> rebound(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y);
+template<::tpy::ValueType __tpy_tp_T>
+std::function<void()> rebound(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def main() -> None:
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // self.v = v  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def mk(self, x: T) -> Callable[[], None]:
-    std::function<void()> mk(::tpy::param_val_or_ref_t<T> x);
+    std::function<void()> mk(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def mk2[U](self, y: U) -> Callable[[], None]:
-    template<typename U>
-    std::function<void()> mk2(::tpy::param_val_or_ref_t<U> y);
+    template<typename __tpy_tp_U>
+    std::function<void()> mk2(::tpy::param_val_or_ref_t<__tpy_tp_U> y);
     static constexpr std::string_view __tpy_class_name__ = "part_method.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def mk(self, x: T) -> Callable[[], None]:
 //     def g() -> None:  # tpyc: ok
 //         # the capture spells its slot from the parameter's own type
 //         print("meth.T", x)
 //     return g
-template<typename T>
-inline std::function<void()> Box<T>::mk(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
+template<typename __tpy_tp_T>
+inline std::function<void()> Box<__tpy_tp_T>::mk(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable {
         auto& x = __cap_x.v;
         std::cout << "meth.T" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };
@@ -74,10 +74,10 @@ inline std::function<void()> Box<T>::mk(::tpy::param_val_or_ref_t<T> x) {
 //     def g() -> None:  # tpyc: ok
 //         print("meth.U", y)
 //     return g
-template<typename T>
-template<typename U>
-inline std::function<void()> Box<T>::mk2(::tpy::param_val_or_ref_t<U> y) {
-    auto g = [__cap_y = ::tpy::capture_slot<::tpy::storage_t<U>, decltype(y)>(::tpy::param_pass_last<U>(y))]() mutable {
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline std::function<void()> Box<__tpy_tp_T>::mk2(::tpy::param_val_or_ref_t<__tpy_tp_U> y) {
+    auto g = [__cap_y = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_U>, decltype(y)>(::tpy::param_pass_last<__tpy_tp_U>(y))]() mutable {
         auto& y = __cap_y.v;
         std::cout << "meth.U" << " " << ::tpy::ValuePrinter(y) << "\n" << ::tpy::check_signals;
     };
@@ -88,9 +88,9 @@ inline std::function<void()> Box<T>::mk2(::tpy::param_val_or_ref_t<U> y) {
 //     def g() -> None:  # tpyc: ok
 //         print("two", x, y)
 //     return g
-template<typename T, typename U>
-std::function<void()> two(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<U> y) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x)), __cap_y = ::tpy::capture_slot<::tpy::storage_t<U>, decltype(y)>(::tpy::param_pass_last<U>(y))]() mutable {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+std::function<void()> two(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_U> y) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x)), __cap_y = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_U>, decltype(y)>(::tpy::param_pass_last<__tpy_tp_U>(y))]() mutable {
         auto& x = __cap_x.v;
         auto& y = __cap_y.v;
         std::cout << "two" << " " << ::tpy::ValuePrinter(x) << " " << ::tpy::ValuePrinter(y) << "\n" << ::tpy::check_signals;
@@ -102,14 +102,14 @@ std::function<void()> two(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_re
 //         print("rebound", x)
 //     x = y
 //     return g
-template<::tpy::ValueType T>
-std::function<void()> rebound(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y) {
-    ::tpy::storage_t<T> x = ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(__param_x));
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
+template<::tpy::ValueType __tpy_tp_T>
+std::function<void()> rebound(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    ::tpy::storage_t<__tpy_tp_T> x = ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(__param_x));
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable {
         auto& x = __cap_x.v;
         std::cout << "rebound" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };
-    x = ::tpy::param_consume<T>(y);
+    x = ::tpy::param_consume<__tpy_tp_T>(y);
     return g;
 }
 

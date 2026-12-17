@@ -26,55 +26,55 @@ using ::tpyapp::fixtures::P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def app[A, R](f: Fn[[A], R], a: A) -> R:
-template<typename A, typename R, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<A> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<R>;
+template<typename __tpy_tp_A, typename __tpy_tp_R, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_A> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_R>;
   }
-::tpy::val_or_ref_t<R> app(__F0&& f, ::tpy::param_val_or_ref_t<A> a);
+::tpy::val_or_ref_t<__tpy_tp_R> app(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_A> a);
 // def pick[T, U](f: Callable[[T], U], x: T) -> U:
-template<typename T, typename U>
-::tpy::val_or_ref_t<U> pick(const std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+::tpy::val_or_ref_t<__tpy_tp_U> pick(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def pick_cb[T, U](f: Callable[[T], U], x: T) -> Callable[[T], U]:
-template<typename T, typename U>
-std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)> pick_cb(const std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)> pick_cb(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def fill[T, U](f: Fn[[T], U], x: T, out: list[U]) -> None:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void fill(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out);
+void fill(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_U>>& out);
 // def main() -> None:
 void main();
 
 // def app[A, R](f: Fn[[A], R], a: A) -> R:
 //     return f(a)
-template<typename A, typename R, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<A> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<R>;
+template<typename __tpy_tp_A, typename __tpy_tp_R, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_A> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_R>;
   }
-::tpy::val_or_ref_t<R> app(__F0&& f, ::tpy::param_val_or_ref_t<A> a) {
-    return f(::tpy::param_pass_last<A>(a));
+::tpy::val_or_ref_t<__tpy_tp_R> app(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_A> a) {
+    return f(::tpy::param_pass_last<__tpy_tp_A>(a));
 }
 // def pick[T, U](f: Callable[[T], U], x: T) -> U:
 //     return f(x)
-template<typename T, typename U>
-::tpy::val_or_ref_t<U> pick(const std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+::tpy::val_or_ref_t<__tpy_tp_U> pick(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def pick_cb[T, U](f: Callable[[T], U], x: T) -> Callable[[T], U]:
 //     return f
-template<typename T, typename U>
-std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)> pick_cb(const std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)> pick_cb(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return f;
 }
 // def fill[T, U](f: Fn[[T], U], x: T, out: list[U]) -> None:
 //     out.append(f(x))  # tpyc: warning(/may copy U into owned storage/)
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void fill(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out) {
-    out.push_back(auto(f(::tpy::param_pass_last<T>(x))));
+void fill(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_U>>& out) {
+    out.push_back(auto(f(::tpy::param_pass_last<__tpy_tp_T>(x))));
 }
 
 void __tpy_init();

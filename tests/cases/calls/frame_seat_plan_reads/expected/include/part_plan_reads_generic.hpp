@@ -21,15 +21,15 @@ struct Picker;
 
 inline constexpr std::string_view __name__ = "part_plan_reads_generic";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_t;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_open_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_open_co;
 struct __gen_gsrc;
 struct __coro_open_mono_co;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_own_gen;
 struct __coro_co_n;
 struct __coro_task_pick;
@@ -38,20 +38,20 @@ struct __coro_first_head_co;
 struct __coro_first_awaited;
 
 // def gen_t[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_t<T> gen_t(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_gen_t<__tpy_tp_T> gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def id_t[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> id_t(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> id_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def open_plain[T](x: T, touch: Callable[[T], int32]) -> int32:
-template<typename T>
-int32_t open_plain(::tpy::param_val_or_ref_t<T> x, const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& touch);
+template<typename __tpy_tp_T>
+int32_t open_plain(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& touch);
 // def open_gen[T](x: T, touch: Callable[[T], int32]) -> Iterator[int32]:
-template <typename T>
-__gen_open_gen<T> open_gen(::tpy::param_val_or_ref_t<T> x, std::function<int32_t(::tpy::param_val_or_ref_t<T>)> touch);
+template <typename __tpy_tp_T>
+__gen_open_gen<__tpy_tp_T> open_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> touch);
 // async def open_co[T](x: T, touch: Callable[[T], int32]) -> int32:
-template <typename T>
-__coro_open_co<T> open_co(::tpy::param_val_or_ref_t<T> x, std::function<int32_t(::tpy::param_val_or_ref_t<T>)> touch);
+template <typename __tpy_tp_T>
+__coro_open_co<__tpy_tp_T> open_co(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> touch);
 // def poke(v: list[int32]) -> int32:
 int32_t poke(std::vector<int32_t>& v);
 // def gsrc(s: Src) -> Iterator[int32]:
@@ -59,11 +59,11 @@ __gen_gsrc gsrc(Src& s);
 // async def open_mono_co() -> int32:
 __coro_open_mono_co open_mono_co();
 // def mk_t[T](v: T) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> mk_t(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> mk_t(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def own_gen[T](v: T) -> Iterator[int32]:
-template <typename T>
-__gen_own_gen<T> own_gen(::tpy::param_val_or_ref_t<T> v);
+template <typename __tpy_tp_T>
+__gen_own_gen<__tpy_tp_T> own_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def pick_second(a: HasN, b: Src) -> Src:
 template<::tpyapp::part_plan_reads_generic::HasN T_a>
 Src& pick_second(T_a&& a, Src& b);
@@ -216,10 +216,10 @@ struct __coro_first_awaited {
 };
 
 // def gen_t[T](x: T) -> Iterator[T]:
-template <typename T>
-struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -228,22 +228,22 @@ struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<T>, ::tpy::yield_
         S_DONE = 3,
     };
 
-    __gen_gen_t(::tpy::param_val_or_ref_t<T> x_)
+    __gen_gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_t& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_t<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_t<__tpy_tp_T>&) {
         return os << "<generator gen_t>";
     }
 };
 // def gen_t[T](x: T) -> Iterator[T]:
 //     yield x                         # -> S_RESUME_0
 //     yield x                         # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_t<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_t<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -252,7 +252,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_t<T>::__ne
     }
     case S_RESUME_0: {  // after: yield x
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>(x);
+        return ::tpy::yield_from_local<__tpy_tp_T>(x);
     }
     case S_RESUME_1: {  // after: yield x
         __state = S_DONE;
@@ -265,21 +265,21 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_t<T>::__ne
 
 
 // def gen_t[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_t<T> gen_t(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_gen_t<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_gen_t<__tpy_tp_T> gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_gen_t<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def open_co[T](x: T, touch: Callable[[T], int32]) -> int32:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_open_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
-    std::function<int32_t(::tpy::param_val_or_ref_t<T>)> touch;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
+    std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> touch;
     int32_t s;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<T>>(x))))>;
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* v = nullptr;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<__tpy_tp_T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<__tpy_tp_T>>(x))))>;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* v = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -291,16 +291,16 @@ struct __coro_open_co {
         S_DONE = 3,
     };
 
-    __coro_open_co(::tpy::param_val_or_ref_t<T> x_, std::function<int32_t(::tpy::param_val_or_ref_t<T>)> touch_)
+    __coro_open_co(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> touch_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           touch(std::move(touch_)) {}
 
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_open_co<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_open_co<__tpy_tp_T>&) {
         return os << "<coroutine open_co>";
     }
 };
@@ -311,13 +311,13 @@ struct __coro_open_co {
 //         await asyncio.sleep(0)                                     # -> S_RESUME_0
 //         s += touch(v)
 //     return s
-template <typename T>
-::tpystd::tpy::Poll<int32_t> __coro_open_co<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<int32_t> __coro_open_co<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         s = 0;
-        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<T>>(x)));
+        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<__tpy_tp_T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<__tpy_tp_T>>(x)));
         __state = S_JOIN_0;
         continue;
     }
@@ -349,20 +349,20 @@ template <typename T>
 
 
 // async def open_co[T](x: T, touch: Callable[[T], int32]) -> int32:
-template <typename T>
-__coro_open_co<T> open_co(::tpy::param_val_or_ref_t<T> x, std::function<int32_t(::tpy::param_val_or_ref_t<T>)> touch) {
-    return __coro_open_co<T>(::tpy::param_pass_last<T>(x), touch);
+template <typename __tpy_tp_T>
+__coro_open_co<__tpy_tp_T> open_co(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> touch) {
+    return __coro_open_co<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), touch);
 }
 
 // def open_gen[T](x: T, touch: Callable[[T], int32]) -> Iterator[int32]:
-template <typename T>
-struct __gen_open_gen : public ::tpy::next_iter_mixin<__gen_open_gen<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_open_gen : public ::tpy::next_iter_mixin<__gen_open_gen<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
-    std::function<int32_t(::tpy::param_val_or_ref_t<T>)> touch;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
+    std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> touch;
     int32_t s;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<T>>(x))))>;
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* v = nullptr;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<__tpy_tp_T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<__tpy_tp_T>>(x))))>;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* v = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
@@ -373,15 +373,15 @@ struct __gen_open_gen : public ::tpy::next_iter_mixin<__gen_open_gen<T>, int32_t
         S_DONE = 3,
     };
 
-    __gen_open_gen(::tpy::param_val_or_ref_t<T> x_, std::function<int32_t(::tpy::param_val_or_ref_t<T>)> touch_)
+    __gen_open_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> touch_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           touch(std::move(touch_)) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_open_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_open_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_open_gen<__tpy_tp_T>&) {
         return os << "<generator open_gen>";
     }
 };
@@ -391,13 +391,13 @@ struct __gen_open_gen : public ::tpy::next_iter_mixin<__gen_open_gen<T>, int32_t
 //     for v in gen_t(id_t(x)):  # tpyc: ok
 //         s += touch(v)
 //         yield s                                                         # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_open_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_open_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         s = 0;
-        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<T>>(x)));
+        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<__tpy_tp_T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<__tpy_tp_T>>(x)));
         __state = S_JOIN_0;
         continue;
     }
@@ -420,9 +420,9 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_open_gen<T>::__next__() {
 
 
 // def open_gen[T](x: T, touch: Callable[[T], int32]) -> Iterator[int32]:
-template <typename T>
-__gen_open_gen<T> open_gen(::tpy::param_val_or_ref_t<T> x, std::function<int32_t(::tpy::param_val_or_ref_t<T>)> touch) {
-    return __gen_open_gen<T>(::tpy::param_pass_last<T>(x), touch);
+template <typename __tpy_tp_T>
+__gen_open_gen<__tpy_tp_T> open_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> touch) {
+    return __gen_open_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), touch);
 }
 
 // def gsrc(s: Src) -> Iterator[int32]:
@@ -481,13 +481,13 @@ struct __coro_open_mono_co {
 };
 
 // def own_gen[T](v: T) -> Iterator[int32]:
-template <typename T>
-struct __gen_own_gen : public ::tpy::next_iter_mixin<__gen_own_gen<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_own_gen : public ::tpy::next_iter_mixin<__gen_own_gen<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> v;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(std::declval<::tpy::storage_t<T>&>())))>;
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* y = nullptr;
-    ::tpy::frame_slot<::tpy::storage_t<T>> __head_arg_0;
+    ::tpy::val_or_ref_t<__tpy_tp_T> v;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<__tpy_tp_T>>(std::declval<::tpy::storage_t<__tpy_tp_T>&>())))>;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* y = nullptr;
+    ::tpy::frame_slot<::tpy::storage_t<__tpy_tp_T>> __head_arg_0;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
@@ -498,14 +498,14 @@ struct __gen_own_gen : public ::tpy::next_iter_mixin<__gen_own_gen<T>, int32_t> 
         S_DONE = 3,
     };
 
-    __gen_own_gen(::tpy::param_val_or_ref_t<T> v_)
+    __gen_own_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> v_)
         : __state(S_INITIAL),
-          v(::tpy::param_handoff<T>(v_)) {}
+          v(::tpy::param_handoff<__tpy_tp_T>(v_)) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_own_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_own_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_own_gen<__tpy_tp_T>&) {
         return os << "<generator own_gen>";
     }
 };
@@ -513,12 +513,12 @@ struct __gen_own_gen : public ::tpy::next_iter_mixin<__gen_own_gen<T>, int32_t> 
 //     # an owned `T` result is a fresh value the generator's head holds
 //     for y in gen_t(mk_t(v)):  # tpyc: ok
 //         yield 1                                                        # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_own_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_own_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(__head_arg_0.emplace(::tpyapp::part_plan_reads_generic::mk_t<::tpy::unowned_t<T>>(v))));
+        __for_src_0.emplace(::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<__tpy_tp_T>>(__head_arg_0.emplace(::tpyapp::part_plan_reads_generic::mk_t<::tpy::unowned_t<__tpy_tp_T>>(v))));
         __state = S_JOIN_0;
         continue;
     }
@@ -540,9 +540,9 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_own_gen<T>::__next__() {
 
 
 // def own_gen[T](v: T) -> Iterator[int32]:
-template <typename T>
-__gen_own_gen<T> own_gen(::tpy::param_val_or_ref_t<T> v) {
-    return __gen_own_gen<T>(::tpy::param_pass_last<T>(v));
+template <typename __tpy_tp_T>
+__gen_own_gen<__tpy_tp_T> own_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return __gen_own_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v));
 }
 
 // def gen_src(s: Src) -> Iterator[int32]:
@@ -652,9 +652,9 @@ inline Src& Picker::first(T_xs&& xs) {
 
 // def id_t[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> id_t(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> id_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def open_plain[T](x: T, touch: Callable[[T], int32]) -> int32:
 //     # an open `T` result is bound as the instantiation binds it, no copy:
@@ -663,16 +663,16 @@ template<typename T>
 //     for v in gen_t(id_t(x)):  # tpyc: ok
 //         s += touch(v)
 //     return s
-template<typename T>
-int32_t open_plain(::tpy::param_val_or_ref_t<T> x, const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& touch) {
+template<typename __tpy_tp_T>
+int32_t open_plain(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& touch) {
     int32_t s = 0;
     {
-        auto __src_0 = ::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<T>>(x));
+        auto __src_0 = ::tpyapp::part_plan_reads_generic::gen_t<::tpy::unowned_t<__tpy_tp_T>>(::tpyapp::part_plan_reads_generic::id_t<::tpy::unowned_t<__tpy_tp_T>>(x));
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> v = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> v = ::tpy::unwrap_ref(*__r_1);
             s = ::tpy::add_check<int32_t>(s, touch(v));
         }
     }
@@ -681,9 +681,9 @@ int32_t open_plain(::tpy::param_val_or_ref_t<T> x, const std::function<int32_t(:
 // def mk_t[T](v: T) -> Own[T]:
 //     # a borrowed `T` returned as owned copies it at a reference instantiation
 //     return v  # tpyc: warning(/may copy T/)
-template<typename T>
-::tpy::own_return_t<T> mk_t(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> mk_t(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 // def pick_second(a: HasN, b: Src) -> Src:
 //     return b

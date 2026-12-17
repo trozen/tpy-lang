@@ -12,11 +12,11 @@ struct Item;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def sink[T](item: Own[T]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> sink(::tpy::own_param_t<T> item);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> sink(::tpy::own_param_t<__tpy_tp_T> item);
 // def fwd[T](item: Send[Own[T]]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> fwd(::tpy::own_param_t<T> item);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> fwd(::tpy::own_param_t<__tpy_tp_T> item);
 // def main() -> None:
 void main();
 
@@ -42,15 +42,15 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 inline Item::Item(const ::tpy::BigInt& v) : v(v) {}
 // def sink[T](item: Own[T]) -> Own[T]:
 //     return item
-template<typename T>
-::tpy::own_return_t<T> sink(::tpy::own_param_t<T> item) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> sink(::tpy::own_param_t<__tpy_tp_T> item) {
     return item;
 }
 // def fwd[T](item: Send[Own[T]]) -> Own[T]:
 //     return sink(item)   # tpyc: ok
-template<typename T>
-::tpy::own_return_t<T> fwd(::tpy::own_param_t<T> item) {
-    return ::tpyapp::main::sink<::tpy::unowned_t<T>>(std::move(item));
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> fwd(::tpy::own_param_t<__tpy_tp_T> item) {
+    return ::tpyapp::main::sink<::tpy::unowned_t<__tpy_tp_T>>(std::move(item));
 }
 
 void __tpy_init();

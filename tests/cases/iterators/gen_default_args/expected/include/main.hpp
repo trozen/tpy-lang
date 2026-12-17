@@ -34,7 +34,7 @@ inline std::ostream& operator<<(std::ostream& __os, Mode __e) {
 
 struct Rec;
 struct Box;
-template<typename T> struct Box2;
+template<typename __tpy_tp_T> struct Box2;
 
 inline constexpr std::string_view __name__ = "__main__";
 // DEFAULT_STOP: Final[int32] = 4
@@ -45,12 +45,12 @@ inline constexpr int32_t WIDTH = 7;
 struct __gen_upto;
 struct __gen_upto_final;
 struct __gen_bounded;
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
 struct __gen_head;
 struct __gen_Box_upto_m;
 struct __gen_Box_bounded_m;
 struct __gen_Box_shapes;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_Box2_take;
 
 // def upto(stop: int32 = 3, step: int32 = 1) -> Iterator[int32]:
@@ -60,8 +60,8 @@ __gen_upto_final upto_final(int32_t stop = ::tpyapp::main::DEFAULT_STOP);
 // def bounded(limit: int32 = 2) -> Iterator[int32]:
 __gen_bounded bounded(int32_t limit = 2);
 // def head[T](it: Iterable[T], n: int32 = 2) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
-__gen_head<T, T_it> head(T_it&& it, int32_t n = 2);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
+__gen_head<__tpy_tp_T, T_it> head(T_it&& it, int32_t n = 2);
 // def main() -> None:
 void main();
 
@@ -103,22 +103,22 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 }
 
 // class Box2[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box2 {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, items: Own[list[T]]) -> None:
     Box2() = default;
-    explicit Box2(std::vector<::tpy::storage_t<T>>&& items);
+    explicit Box2(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
 
-    __gen_Box2_take<T> take(int32_t n = 2);
+    __gen_Box2_take<__tpy_tp_T> take(int32_t n = 2);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box2";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box2<T>& obj) {
-    ::tpy::print_object_default(os, Box2<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box2<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box2<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -201,8 +201,8 @@ struct __gen_bounded : public ::tpy::next_iter_mixin<__gen_bounded, int32_t> {
 };
 
 // def head[T](it: Iterable[T], n: int32 = 2) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
-struct __gen_head : public ::tpy::next_iter_mixin<__gen_head<T, T_it>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
+struct __gen_head : public ::tpy::next_iter_mixin<__gen_head<__tpy_tp_T, T_it>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     T_it it;
     int32_t n;
@@ -211,7 +211,7 @@ struct __gen_head : public ::tpy::next_iter_mixin<__gen_head<T, T_it>, ::tpy::yi
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -226,10 +226,10 @@ struct __gen_head : public ::tpy::next_iter_mixin<__gen_head<T, T_it>, ::tpy::yi
           it(std::forward<T_it>(it_)),
           n(std::move(n_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_head& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_head<T, T_it>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_head<__tpy_tp_T, T_it>&) {
         return os << "<generator head>";
     }
 };
@@ -242,8 +242,8 @@ struct __gen_head : public ::tpy::next_iter_mixin<__gen_head<T, T_it>, ::tpy::yi
 //             break
 //         yield x                                             # -> S_RESUME_0
 //         c += 1
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_head<T, T_it>::__next__() {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_head<__tpy_tp_T, T_it>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -283,9 +283,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_head<T, T_it>:
 
 
 // def head[T](it: Iterable[T], n: int32 = 2) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
-__gen_head<T, T_it> head(T_it&& it, int32_t n) {
-    return __gen_head<T, T_it>(std::forward<T_it>(it), n);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
+__gen_head<__tpy_tp_T, T_it> head(T_it&& it, int32_t n) {
+    return __gen_head<__tpy_tp_T, T_it>(std::forward<T_it>(it), n);
 }
 
 // def upto_m(self, stop: int32 = 2) -> Iterator[int32]:
@@ -398,14 +398,14 @@ inline __gen_Box_shapes Box::shapes(std::string_view tag, bool flag, double rati
 }
 
 // def take(self, n: int32 = 2) -> Iterator[T]:
-template <typename T>
-struct __gen_Box2_take : public ::tpy::next_iter_mixin<__gen_Box2_take<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_Box2_take : public ::tpy::next_iter_mixin<__gen_Box2_take<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    Box2<T>& __self;
+    Box2<__tpy_tp_T>& __self;
     int32_t n;
     int32_t c;
     using __for_src_0_t = decltype((__self.items));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -418,15 +418,15 @@ struct __gen_Box2_take : public ::tpy::next_iter_mixin<__gen_Box2_take<T>, ::tpy
         S_DONE = 5,
     };
 
-    __gen_Box2_take(Box2<T>& __self, int32_t n_ = 2)
+    __gen_Box2_take(Box2<__tpy_tp_T>& __self, int32_t n_ = 2)
         : __state(S_INITIAL),
           __self(__self),
           n(std::move(n_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_Box2_take& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Box2_take<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Box2_take<__tpy_tp_T>&) {
         return os << "<generator Box2.take>";
     }
 };
@@ -440,8 +440,8 @@ struct __gen_Box2_take : public ::tpy::next_iter_mixin<__gen_Box2_take<T>, ::tpy
 //         yield x                               # -> S_RESUME_0
 //         c += 1
 //     yield self.items[0]                       # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Box2_take<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_Box2_take<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -485,9 +485,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Box2_take<T>::
 }
 
 
-template <typename T>
-inline __gen_Box2_take<T> Box2<T>::take(int32_t n) {
-    return __gen_Box2_take<T>(*this, n);
+template <typename __tpy_tp_T>
+inline __gen_Box2_take<__tpy_tp_T> Box2<__tpy_tp_T>::take(int32_t n) {
+    return __gen_Box2_take<__tpy_tp_T>(*this, n);
 }
 
 
@@ -501,8 +501,8 @@ inline Box::Box() : base(0) {}
 
 // def __init__(self, items: Own[list[T]]) -> None:
 //     self.items = items
-template<typename T>
-inline Box2<T>::Box2(std::vector<::tpy::storage_t<T>>&& items) : items(std::move(items)) {}
+template<typename __tpy_tp_T>
+inline Box2<__tpy_tp_T>::Box2(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) : items(std::move(items)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

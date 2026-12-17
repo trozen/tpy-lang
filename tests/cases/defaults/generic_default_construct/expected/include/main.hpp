@@ -15,9 +15,9 @@ inline constexpr std::string_view __name__ = "__main__";
 // K: Final[int32] = 7
 inline constexpr int32_t K = 7;
 
-// def make_default[T](x: T = T()) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> make_default(::tpy::param_val_or_ref_t<T> x);
+// def or_default[T: Default](x: T | None = None) -> T:
+template<::tpy::Default __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> or_default(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 // def main() -> None:
 void main();
 
@@ -68,11 +68,18 @@ inline Noisy::Noisy(int32_t n) {
     std::cout << "noisy init" << " " << n << "\n" << ::tpy::check_signals;
     this->n = n;
 }
-// def make_default[T](x: T = T()) -> T:
+// def or_default[T: Default](x: T | None = None) -> T:
+//     # the omitted argument is the type's default value
+//     if x is None:
+//         return make_default()
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> make_default(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<::tpy::Default __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> or_default(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
+    if ((!::tpy::opt_has_value(x))) {
+        ::tpy::fresh_return<__tpy_tp_T>();
+        return ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{};
+    }
+    return (*x);
 }
 
 void __tpy_init();

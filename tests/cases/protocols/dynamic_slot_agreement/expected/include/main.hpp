@@ -55,9 +55,9 @@ struct ReadShape {
 };
 
 // class Source[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Source = requires(::tpy::storage_t<T>& t) {
-    { t.read() } -> ::tpy::proto_result<_T0>;
+    { t.read() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 struct ReadSource;
@@ -176,17 +176,17 @@ struct Probe {
     virtual ~Probe() = default;
 };
 
-template<typename T> struct Gauge;
+template<typename __tpy_tp_T> struct Gauge;
 // @dynamic
 // class Gauge[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Gauge_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.gauge() } -> ::tpy::proto_result<_T0>;
+    { t.gauge() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Gauge {
-    virtual ::tpy::storage_t<T> gauge() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> gauge() = 0;
     virtual ~Gauge() = default;
 };
 
@@ -203,31 +203,31 @@ struct IntGauge {
     virtual ~IntGauge() = default;
 };
 
-template<typename T> struct Peek;
+template<typename __tpy_tp_T> struct Peek;
 // @dynamic
 // class Peek[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Peek_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.peek() } -> ::tpy::proto_result<_T0>;
+    { t.peek() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Peek {
-    virtual ::tpy::storage_t<T> peek() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> peek() = 0;
     virtual ~Peek() = default;
 };
 
-template<typename T> struct OwnPeek;
+template<typename __tpy_tp_T> struct OwnPeek;
 // @dynamic
 // class OwnPeek[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __OwnPeek_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.peek() } -> std::convertible_to<::tpy::storage_t<_T0>>;
+    { t.peek() } -> std::convertible_to<::tpy::storage_t<__tpy_tp_T>>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct OwnPeek {
-    virtual ::tpy::storage_t<T> peek() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> peek() = 0;
     virtual ~OwnPeek() = default;
 };
 
@@ -453,16 +453,16 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::main::OwnTicker> : std::true
 
 template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Probe> : std::true_type {};
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Gauge<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Gauge<__tpy_tp_T>> : std::true_type {};
 
 template<> struct tpy::is_dyn_protocol_base<tpyapp::main::IntGauge> : std::true_type {};
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Peek<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Peek<__tpy_tp_T>> : std::true_type {};
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::OwnPeek<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::OwnPeek<__tpy_tp_T>> : std::true_type {};
 
 template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Label> : std::true_type {};
 
@@ -504,9 +504,9 @@ struct Cart;
 struct Wagon;
 struct Metronome;
 struct Sensor;
-template<typename T> struct Dial;
+template<typename __tpy_tp_T> struct Dial;
 struct TickDial;
-template<::tpy::ValueType T> struct Cell;
+template<::tpy::ValueType __tpy_tp_T> struct Cell;
 struct Tag;
 struct Clock;
 struct Named;
@@ -564,8 +564,8 @@ std::string via_plain_first(PlainFirst& p);
 // def bound_own_name(p: OwnName) -> str:
 std::string bound_own_name(OwnName& p);
 // def bound_own_label[T: OwnLabel](p: T) -> str:
-template<OwnLabel T>
-std::string bound_own_label(::tpy::param_val_or_ref_t<T> p);
+template<OwnLabel __tpy_tp_T>
+std::string bound_own_label(::tpy::param_val_or_ref_t<__tpy_tp_T> p);
 // def via_steer(s: Steer) -> int32:
 int32_t via_steer(Steer& s);
 // def via_helm(h: Helm) -> int32:
@@ -573,13 +573,13 @@ int32_t via_helm(Helm& h);
 // def via_rudder(r: Rudder) -> int32:
 int32_t via_rudder(Rudder& r);
 // def via_bridges[T: Bridges](b: T) -> int32:
-template<Bridges T>
-int32_t via_bridges(::tpy::param_val_or_ref_t<T> b);
+template<Bridges __tpy_tp_T>
+int32_t via_bridges(::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def via_swap_mixer(m: SwapMixer) -> int32:
 int32_t via_swap_mixer(SwapMixer& m);
 // def via_swap_bound[T: SwapMixer](m: T) -> int32:
-template<__SwapMixer_Concept__ T>
-int32_t via_swap_bound(::tpy::param_val_or_ref_t<T> m);
+template<__SwapMixer_Concept__ __tpy_tp_T>
+int32_t via_swap_bound(::tpy::param_val_or_ref_t<__tpy_tp_T> m);
 // def via_mixer(m: Mixer) -> int32:
 int32_t via_mixer(Mixer& m);
 // def via_caption(c: Caption) -> str:
@@ -771,48 +771,48 @@ inline std::ostream& operator<<(std::ostream& os, const Sensor& obj) {
 }
 
 // class Dial[T](Gauge[T]):
-template<typename T>
-struct Dial : Gauge<T> {
+template<typename __tpy_tp_T>
+struct Dial : Gauge<__tpy_tp_T> {
     // n: int32
     int32_t n;
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Dial() = default;
-    explicit Dial(::tpy::param_val_or_ref_t<T> v);
+    explicit Dial(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def gauge(self) -> T:
-    ::tpy::val_or_ref_t<T> gauge() override;
+    ::tpy::val_or_ref_t<__tpy_tp_T> gauge() override;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dial";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Dial<T>& obj) {
-    ::tpy::print_object_default(os, Dial<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Dial<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Dial<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Cell[T: ValueType](Peek[T], OwnPeek[T]):
-template<::tpy::ValueType T>
-struct Cell : Peek<T>, OwnPeek<T> {
+template<::tpy::ValueType __tpy_tp_T>
+struct Cell : Peek<__tpy_tp_T>, OwnPeek<__tpy_tp_T> {
     // x: T
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
     // reads: int32
     int32_t reads;
 
     // def __init__(self, x: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_ref_t<T> x);
+    explicit Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def peek(self) -> Own[T]:  # tpyc: ok
-    ::tpy::own_return_t<T> peek() override;
+    ::tpy::own_return_t<__tpy_tp_T> peek() override;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1228,19 +1228,19 @@ struct tpy::RefAdapter<tpyapp::main::Probe, T> : tpyapp::main::Probe {
     int32_t sample() override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.sample(); }
 };
 
-template<typename T, tpyapp::main::__Gauge_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Gauge<T>, __tpy_Impl> : tpyapp::main::Gauge<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Gauge_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Gauge<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Gauge<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> gauge() override { return inner.gauge(); }
+    ::tpy::storage_t<__tpy_tp_T> gauge() override { return inner.gauge(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Gauge_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Gauge<T>, __tpy_Impl> : tpyapp::main::Gauge<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Gauge_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Gauge<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Gauge<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> gauge() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.gauge(); }
+    ::tpy::storage_t<__tpy_tp_T> gauge() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.gauge(); }
 };
 
 template<tpyapp::main::__IntGauge_Concept__ T>
@@ -1258,34 +1258,34 @@ struct tpy::RefAdapter<tpyapp::main::IntGauge, T> : tpyapp::main::IntGauge {
     int32_t gauge() override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.gauge(); }
 };
 
-template<typename T, tpyapp::main::__Peek_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Peek<T>, __tpy_Impl> : tpyapp::main::Peek<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Peek_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Peek<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Peek<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> peek() override { return inner.peek(); }
+    ::tpy::storage_t<__tpy_tp_T> peek() override { return inner.peek(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Peek_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Peek<T>, __tpy_Impl> : tpyapp::main::Peek<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Peek_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Peek<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Peek<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> peek() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.peek(); }
+    ::tpy::storage_t<__tpy_tp_T> peek() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.peek(); }
 };
 
-template<typename T, tpyapp::main::__OwnPeek_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::OwnPeek<T>, __tpy_Impl> : tpyapp::main::OwnPeek<T> {
+template<typename __tpy_tp_T, tpyapp::main::__OwnPeek_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::OwnPeek<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::OwnPeek<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> peek() override { return inner.peek(); }
+    ::tpy::storage_t<__tpy_tp_T> peek() override { return inner.peek(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__OwnPeek_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::OwnPeek<T>, __tpy_Impl> : tpyapp::main::OwnPeek<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__OwnPeek_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::OwnPeek<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::OwnPeek<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> peek() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.peek(); }
+    ::tpy::storage_t<__tpy_tp_T> peek() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.peek(); }
 };
 
 template<tpyapp::main::__Label_Concept__ T>
@@ -1763,31 +1763,31 @@ inline int32_t TickDial::gauge() {
 //     self.n = 0
 //     # An open T may be a reference type, which this store copies.
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Dial<T>::Dial(::tpy::param_val_or_ref_t<T> v)
+template<typename __tpy_tp_T>
+inline Dial<__tpy_tp_T>::Dial(::tpy::param_val_or_ref_t<__tpy_tp_T> v)
     : n(0),
-      v(::tpy::param_consume<T>(v)) {}
+      v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def gauge(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Dial<T>::gauge() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Dial<__tpy_tp_T>::gauge() {
     return this->v;
 }
 
 // def __init__(self, x: T) -> None:
 //     self.x = x
 //     self.reads = 0
-template<::tpy::ValueType T>
-inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> x)
-    : x(::tpy::param_consume<T>(x)),
+template<::tpy::ValueType __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> x)
+    : x(::tpy::param_consume<__tpy_tp_T>(x)),
       reads(0) {}
 
 // def peek(self) -> Own[T]:  # tpyc: ok
 //     self.reads += 1
 //     return self.x
-template<::tpy::ValueType T>
-inline ::tpy::own_return_t<T> Cell<T>::peek() {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::own_return_t<__tpy_tp_T> Cell<__tpy_tp_T>::peek() {
     this->reads = ::tpy::add_check<int32_t>(this->reads, 1);
     return this->x;
 }
@@ -1795,21 +1795,21 @@ inline ::tpy::own_return_t<T> Cell<T>::peek() {
 // def bound_own_label[T: OwnLabel](p: T) -> str:
 //     s = p.name()  # tpyc: ok
 //     return s + "?"
-template<OwnLabel T>
-std::string bound_own_label(::tpy::param_val_or_ref_t<T> p) {
+template<OwnLabel __tpy_tp_T>
+std::string bound_own_label(::tpy::param_val_or_ref_t<__tpy_tp_T> p) {
     std::string s = p.name();
     return (::tpy::str_concat(s, "?"));
 }
 // def via_bridges[T: Bridges](b: T) -> int32:
 //     return b.turn(4) + b.trim()
-template<Bridges T>
-int32_t via_bridges(::tpy::param_val_or_ref_t<T> b) {
+template<Bridges __tpy_tp_T>
+int32_t via_bridges(::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
     return (::tpy::add_check<int32_t>(b.turn(4), b.trim()));
 }
 // def via_swap_bound[T: SwapMixer](m: T) -> int32:
 //     return m.mix(hi=3, lo=1)
-template<__SwapMixer_Concept__ T>
-int32_t via_swap_bound(::tpy::param_val_or_ref_t<T> m) {
+template<__SwapMixer_Concept__ __tpy_tp_T>
+int32_t via_swap_bound(::tpy::param_val_or_ref_t<__tpy_tp_T> m) {
     return m.mix(1, 3);
 }
 

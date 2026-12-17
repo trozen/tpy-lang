@@ -12,8 +12,8 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def label[T](tag: str, val: T) -> tuple[str, T]:
-template<typename T>
-std::tuple<std::string, ::tpy::val_or_ptr_t<T>> label(std::string_view tag, ::tpy::param_val_or_ref_t<T> val);
+template<typename __tpy_tp_T>
+std::tuple<std::string, ::tpy::val_or_ptr_t<__tpy_tp_T>> label(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 // def main() -> None:
 void main();
 
@@ -53,9 +53,9 @@ inline std::string Point::__str__() const {
 }
 // def label[T](tag: str, val: T) -> tuple[str, T]:
 //     return (tag, val)
-template<typename T>
-std::tuple<std::string, ::tpy::val_or_ptr_t<T>> label(std::string_view tag, ::tpy::param_val_or_ref_t<T> val) {
-    return std::tuple<std::string, ::tpy::val_or_ptr_t<T>>{std::string(tag), ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(val))};
+template<typename __tpy_tp_T>
+std::tuple<std::string, ::tpy::val_or_ptr_t<__tpy_tp_T>> label(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> val) {
+    return std::tuple<std::string, ::tpy::val_or_ptr_t<__tpy_tp_T>>{std::string(tag), ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(val))};
 }
 
 void __tpy_init();

@@ -32,7 +32,7 @@ inline std::ostream& operator<<(std::ostream& os, const Message& obj) {
     return os;
 }
 
-template<Printable T> struct Container;
+template<Printable __tpy_tp_T> struct Container;
 
 // class ContainerFactory(Protocol):
 template<typename T>
@@ -45,29 +45,29 @@ struct DefaultFactory;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def create_container[F: ContainerFactory](factory: F, text: str) -> Own[Container[Message]]:
-template<ContainerFactory F>
-Container<Message> create_container(::tpy::param_val_or_ref_t<F> factory, std::string_view text);
+template<ContainerFactory __tpy_tp_F>
+Container<Message> create_container(::tpy::param_val_or_ref_t<__tpy_tp_F> factory, std::string_view text);
 // def main() -> None:
 void main();
 
 // class Container[T: Printable]:
-template<Printable T>
+template<Printable __tpy_tp_T>
 struct Container {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_ref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def print_value(self) -> None:
     void print_value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -105,21 +105,21 @@ inline Container<Message> DefaultFactory::make(std::string_view text) {
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
-template<Printable T>
-inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<Printable __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def print_value(self) -> None:
 //     print(self.value.to_str())
-template<Printable T>
-inline void Container<T>::print_value() {
+template<Printable __tpy_tp_T>
+inline void Container<__tpy_tp_T>::print_value() {
     std::cout << this->value.to_str() << "\n" << ::tpy::check_signals;
 }
 
 // # Generic function using the factory protocol
 // def create_container[F: ContainerFactory](factory: F, text: str) -> Own[Container[Message]]:
 //     return factory.make(text)
-template<ContainerFactory F>
-Container<Message> create_container(::tpy::param_val_or_ref_t<F> factory, std::string_view text) {
+template<ContainerFactory __tpy_tp_F>
+Container<Message> create_container(::tpy::param_val_or_ref_t<__tpy_tp_F> factory, std::string_view text) {
     return factory.make(text);
 }
 

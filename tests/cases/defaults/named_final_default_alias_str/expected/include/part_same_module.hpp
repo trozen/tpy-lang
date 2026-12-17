@@ -9,7 +9,7 @@ namespace tpyapp::part_same_module {
 
 struct L;
 struct Tr;
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 struct D;
 
 inline constexpr std::string_view __name__ = "part_same_module";
@@ -17,13 +17,13 @@ inline constexpr std::string_view __name__ = "part_same_module";
 // def show(x: readonly[L]) -> str:
 std::string show(const L& x);
 // def g[T](a: T, x: readonly[L] = "lgf") -> str:
-template<typename T>
-std::string g(::tpy::param_val_or_ref_t<T> a, const L& x);
+template<typename __tpy_tp_T>
+std::string g(::tpy::param_val_or_ref_t<__tpy_tp_T> a, const L& x);
 // def main() -> None:
 void main();
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // V: Final[str] = "lgv"
     static constexpr std::string_view V = "lgv";
@@ -31,13 +31,13 @@ struct G {
     G() = default;
 
     // def m(self, a: T, x: readonly[L] = V) -> str:
-    std::string m(::tpy::param_val_or_ref_t<T> a, const L& x);
+    std::string m(::tpy::param_val_or_ref_t<__tpy_tp_T> a, const L& x);
     static constexpr std::string_view __tpy_class_name__ = "part_same_module.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -77,9 +77,9 @@ struct L {
     variant_type value;
 
     L() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    L(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    L(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const L&) const = default;
 
@@ -99,9 +99,9 @@ struct Tr {
     variant_type value;
 
     Tr() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tr(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tr(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tr&) const = default;
 
@@ -163,16 +163,16 @@ inline std::string D::cm(const L& x) {
 // # The subject: a generic class's own constant as the default.
 // def m(self, a: T, x: readonly[L] = V) -> str:
 //     return show(x)
-template<typename T>
-inline std::string G<T>::m(::tpy::param_val_or_ref_t<T> a, const L& x) {
+template<typename __tpy_tp_T>
+inline std::string G<__tpy_tp_T>::m(::tpy::param_val_or_ref_t<__tpy_tp_T> a, const L& x) {
     return ::tpyapp::part_same_module::show(x);
 }
 
 // # The subject: a literal default at a generic free function.
 // def g[T](a: T, x: readonly[L] = "lgf") -> str:
 //     return show(x)
-template<typename T>
-std::string g(::tpy::param_val_or_ref_t<T> a, const L& x) {
+template<typename __tpy_tp_T>
+std::string g(::tpy::param_val_or_ref_t<__tpy_tp_T> a, const L& x) {
     return ::tpyapp::part_same_module::show(x);
 }
 

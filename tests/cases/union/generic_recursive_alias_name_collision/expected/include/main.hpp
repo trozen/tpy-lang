@@ -8,25 +8,25 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Tree;
+template<typename __tpy_tp_T> struct Tree;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def local_count[T](t: Tree[T]) -> int32:
-template<typename T>
-int32_t local_count(Tree<T>& t);
+template<typename __tpy_tp_T>
+int32_t local_count(Tree<__tpy_tp_T>& t);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -51,8 +51,8 @@ struct Tree {
 //             return total
 //         case _:
 //             return 1
-template<typename T>
-int32_t local_count(Tree<T>& t) {
+template<typename __tpy_tp_T>
+int32_t local_count(Tree<__tpy_tp_T>& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -63,7 +63,7 @@ int32_t local_count(Tree<T>& t) {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             auto&& child = *__beg_0;
-            total = ::tpy::add_check<int32_t>(total, ::tpyapp::main::local_count<::tpy::unowned_t<T>>(child));
+            total = ::tpy::add_check<int32_t>(total, ::tpyapp::main::local_count<::tpy::unowned_t<__tpy_tp_T>>(child));
         }
         return total;
     }

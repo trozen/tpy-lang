@@ -10,9 +10,9 @@
 namespace tpyapp::part_positions {
 
 // class Sink[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Sink = requires(::tpy::storage_t<T>& t) {
-    { t.put(std::declval<::tpy::opt_val_or_ptr_t<_T0>>()) } -> std::convertible_to<::tpy::BigInt>;
+    { t.put(std::declval<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>()) } -> std::convertible_to<::tpy::BigInt>;
 };
 
 struct Rec;

@@ -7,13 +7,13 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Peeker;
+template<typename __tpy_tp_T> struct Peeker;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def has_item[T](xs: list[T], v: T) -> bool:
-template<typename T>
-bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+bool has_item(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def has_item_str(xs: list[str], v: str) -> bool:
 bool has_item_str(std::vector<std::string>& xs, std::string_view v);
 // def has_item_string(xs: list[String], v: String) -> bool:
@@ -23,11 +23,11 @@ bool has_item_bytes(std::vector<::tpy::Bytes>& xs, ::tpy::BytesView v);
 // def size_of(p: bytes) -> int32:
 int32_t size_of(::tpy::BytesView p);
 // def echo_ref[T](v: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> echo_ref(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> echo_ref(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def store[T](xs: list[T], v: T) -> None:
-template<typename T>
-void store(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+void store(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def store_str(xs: list[str], v: str) -> None:
 void store_str(std::vector<std::string>& xs, std::string_view v);
 // def store_bytes(xs: list[bytes], v: bytes) -> None:
@@ -46,19 +46,19 @@ void readonly_method(std::string_view k);
 void main();
 
 // class Peeker[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Peeker {
 
     Peeker() = default;
 
     // def peek(self, xs: list[T], v: readonly[T]) -> bool:
-    bool peek(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v);
+    bool peek(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Peeker";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Peeker<T>& obj) {
-    ::tpy::print_object_default(os, Peeker<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Peeker<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Peeker<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -71,14 +71,14 @@ inline std::ostream& operator<<(std::ostream& os, const Peeker<T>& obj) {
 //         if x == v:
 //             return True
 //     return False
-template<typename T>
-inline bool Peeker<T>::peek(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v) {
+template<typename __tpy_tp_T>
+inline bool Peeker<__tpy_tp_T>::peek(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        if (::tpy::value_eq<T, T>(x, v)) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(x, v)) {
             return true;
         }
     }
@@ -92,14 +92,14 @@ inline bool Peeker<T>::peek(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_v
 //         if x == v:
 //             return True
 //     return False
-template<typename T>
-bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+bool has_item(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        if (::tpy::value_eq<T, T>(x, v)) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(x, v)) {
             return true;
         }
     }
@@ -110,16 +110,16 @@ bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T>
 //     # instantiation (so the view is constructed into it) and `T&` at a
 //     # reference one (so the borrow passes through)
 //     return v
-template<typename T>
-::tpy::val_or_ref_t<T> echo_ref(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> echo_ref(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 // def store[T](xs: list[T], v: T) -> None:
 //     # the body position a view slot cannot serve: a store into `T` storage
 //     xs.append(v)
-template<typename T>
-void store(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
-    xs.push_back(::tpy::param_consume<T>(v));
+template<typename __tpy_tp_T>
+void store(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    xs.push_back(::tpy::param_consume<__tpy_tp_T>(v));
 }
 
 void __tpy_init();

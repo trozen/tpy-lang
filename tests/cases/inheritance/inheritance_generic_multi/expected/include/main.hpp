@@ -7,76 +7,76 @@
 
 namespace tpyapp::main {
 
-template<typename T, typename U> struct Base;
-template<typename T> struct Middle;
-template<typename T> struct Leaf;
+template<typename __tpy_tp_T, typename __tpy_tp_U> struct Base;
+template<typename __tpy_tp_T> struct Middle;
+template<typename __tpy_tp_T> struct Leaf;
 
 extern Leaf<std::string>* leaf;
 inline constexpr std::string_view __name__ = "__main__";
 
 // class Base[T, U]:
-template<typename T, typename U>
+template<typename __tpy_tp_T, typename __tpy_tp_U>
 struct Base {
     // first: T
-    ::tpy::storage_t<T> first;
+    ::tpy::storage_t<__tpy_tp_T> first;
     // second: U
-    ::tpy::storage_t<U> second;
+    ::tpy::storage_t<__tpy_tp_U> second;
 
     // def __init__(self, first: T, second: U) -> None:
     Base() = default;
-    explicit Base(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<U> second);
+    explicit Base(::tpy::param_val_or_ref_t<__tpy_tp_T> first, ::tpy::param_val_or_ref_t<__tpy_tp_U> second);
 
     // def set_first(self, v: T) -> None:
-    void set_first(::tpy::param_val_or_ref_t<T> v);
+    void set_first(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def get_first(self) -> T:
-    ::tpy::val_or_ref_t<T> get_first();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get_first();
 
     // def get_second(self) -> U:
-    ::tpy::val_or_ref_t<U> get_second();
+    ::tpy::val_or_ref_t<__tpy_tp_U> get_second();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
-template<typename T, typename U>
-inline std::ostream& operator<<(std::ostream& os, const Base<T, U>& obj) {
-    ::tpy::print_object_default(os, Base<T, U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_T, __tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_T, __tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Middle[T](Base[T, int32]):
-template<typename T>
-struct Middle : Base<T, int32_t> {
+template<typename __tpy_tp_T>
+struct Middle : Base<__tpy_tp_T, int32_t> {
 
     // def __init__(self, first: T, second: int32) -> None:
     Middle() = default;
-    explicit Middle(::tpy::param_val_or_ref_t<T> first, int32_t second);
+    explicit Middle(::tpy::param_val_or_ref_t<__tpy_tp_T> first, int32_t second);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Middle";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Middle<T>& obj) {
-    ::tpy::print_object_default(os, Middle<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Middle<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Middle<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Leaf[T](Middle[T]):
-template<typename T>
-struct Leaf : Middle<T> {
+template<typename __tpy_tp_T>
+struct Leaf : Middle<__tpy_tp_T> {
     // extra: str
     std::string extra;
 
     // def __init__(self, first: T, second: int32, extra: str) -> None:
     Leaf() = default;
-    explicit Leaf(::tpy::param_val_or_ref_t<T> first, int32_t second, std::string_view extra);
+    explicit Leaf(::tpy::param_val_or_ref_t<__tpy_tp_T> first, int32_t second, std::string_view extra);
 
     // def get_extra(self) -> str:
     std::string get_extra();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Leaf";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Leaf<T>& obj) {
-    ::tpy::print_object_default(os, Leaf<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Leaf<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Leaf<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -84,49 +84,49 @@ inline std::ostream& operator<<(std::ostream& os, const Leaf<T>& obj) {
 // def __init__(self, first: T, second: U) -> None:
 //     self.first = first
 //     self.second = second
-template<typename T, typename U>
-inline Base<T, U>::Base(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<U> second)
-    : first(::tpy::param_consume<T>(first)),
-      second(::tpy::param_consume<U>(second)) {}
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline Base<__tpy_tp_T, __tpy_tp_U>::Base(::tpy::param_val_or_ref_t<__tpy_tp_T> first, ::tpy::param_val_or_ref_t<__tpy_tp_U> second)
+    : first(::tpy::param_consume<__tpy_tp_T>(first)),
+      second(::tpy::param_consume<__tpy_tp_U>(second)) {}
 
 // def set_first(self, v: T) -> None:
 //     self.first = v
-template<typename T, typename U>
-inline void Base<T, U>::set_first(::tpy::param_val_or_ref_t<T> v) {
-    this->first = ::tpy::param_consume<T>(v);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline void Base<__tpy_tp_T, __tpy_tp_U>::set_first(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->first = ::tpy::param_consume<__tpy_tp_T>(v);
 }
 
 // def get_first(self) -> T:
 //     return self.first
-template<typename T, typename U>
-inline ::tpy::val_or_ref_t<T> Base<T, U>::get_first() {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Base<__tpy_tp_T, __tpy_tp_U>::get_first() {
     return this->first;
 }
 
 // def get_second(self) -> U:
 //     return self.second
-template<typename T, typename U>
-inline ::tpy::val_or_ref_t<U> Base<T, U>::get_second() {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> Base<__tpy_tp_T, __tpy_tp_U>::get_second() {
     return this->second;
 }
 
 // def __init__(self, first: T, second: int32) -> None:
 //     super().__init__(first, second)
-template<typename T>
-inline Middle<T>::Middle(::tpy::param_val_or_ref_t<T> first, int32_t second) : Base<T, int32_t>(::tpy::param_pass_last<T>(first), second) {}
+template<typename __tpy_tp_T>
+inline Middle<__tpy_tp_T>::Middle(::tpy::param_val_or_ref_t<__tpy_tp_T> first, int32_t second) : Base<__tpy_tp_T, int32_t>(::tpy::param_pass_last<__tpy_tp_T>(first), second) {}
 
 // def __init__(self, first: T, second: int32, extra: str) -> None:
 //     super().__init__(first, second)
 //     self.extra = extra
-template<typename T>
-inline Leaf<T>::Leaf(::tpy::param_val_or_ref_t<T> first, int32_t second, std::string_view extra)
-    : Middle<T>(::tpy::param_pass_last<T>(first), second),
+template<typename __tpy_tp_T>
+inline Leaf<__tpy_tp_T>::Leaf(::tpy::param_val_or_ref_t<__tpy_tp_T> first, int32_t second, std::string_view extra)
+    : Middle<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(first), second),
       extra(extra) {}
 
 // def get_extra(self) -> str:
 //     return self.extra
-template<typename T>
-inline std::string Leaf<T>::get_extra() {
+template<typename __tpy_tp_T>
+inline std::string Leaf<__tpy_tp_T>::get_extra() {
     return this->extra;
 }
 

@@ -25,7 +25,7 @@ struct message;
 struct NonDef;
 struct Held;
 struct Outer;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "part_positions";
 
@@ -132,17 +132,17 @@ inline std::ostream& operator<<(std::ostream& os, const Outer::Inner& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // Box: T
-    ::tpy::storage_t<T> Box;
+    ::tpy::storage_t<__tpy_tp_T> Box;
 
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 

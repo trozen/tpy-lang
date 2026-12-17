@@ -9,75 +9,75 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T, typename U>
+template <typename __tpy_tp_T, typename __tpy_tp_U>
 struct __coro_Box_with_label;
 
 // def main() -> None:
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
-    template <typename U>
-    __coro_Box_with_label<T, U> with_label(::tpy::param_val_or_ref_t<U> label);
+    template <typename __tpy_tp_U>
+    __coro_Box_with_label<__tpy_tp_T, __tpy_tp_U> with_label(::tpy::param_val_or_ref_t<__tpy_tp_U> label);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def with_label[U](self, label: U) -> U:
-template <typename T, typename U>
+template <typename __tpy_tp_T, typename __tpy_tp_U>
 struct __coro_Box_with_label {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Box<T>& __self;
-    ::tpy::val_or_ref_t<U> label;
+    Box<__tpy_tp_T>& __self;
+    ::tpy::val_or_ref_t<__tpy_tp_U> label;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Box_with_label(Box<T>& __self, ::tpy::param_val_or_ref_t<U> label_)
+    __coro_Box_with_label(Box<__tpy_tp_T>& __self, ::tpy::param_val_or_ref_t<__tpy_tp_U> label_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
-          label(::tpy::param_handoff<U>(label_)) {}
+          label(::tpy::param_handoff<__tpy_tp_U>(label_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<U>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_U>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Box_with_label<T, U>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Box_with_label<__tpy_tp_T, __tpy_tp_U>&) {
         return os << "<coroutine Box.with_label>";
     }
 };
 
 // async def with_label[U](self, label: U) -> U:
 //     return label
-template <typename T, typename U>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<U>> __coro_Box_with_label<T, U>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T, typename __tpy_tp_U>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_U>> __coro_Box_with_label<__tpy_tp_T, __tpy_tp_U>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<U> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<U>>(::tpy::param_pass_last<U>(label));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<U>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_U> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_U>>(::tpy::param_pass_last<__tpy_tp_U>(label));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_U>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -85,17 +85,17 @@ template <typename T, typename U>
 }
 
 
-template <typename T>
-template <typename U>
-inline __coro_Box_with_label<T, U> Box<T>::with_label(::tpy::param_val_or_ref_t<U> label) {
-    return __coro_Box_with_label<T, U>(*this, ::tpy::param_pass_last<U>(label));
+template <typename __tpy_tp_T>
+template <typename __tpy_tp_U>
+inline __coro_Box_with_label<__tpy_tp_T, __tpy_tp_U> Box<__tpy_tp_T>::with_label(::tpy::param_val_or_ref_t<__tpy_tp_U> label) {
+    return __coro_Box_with_label<__tpy_tp_T, __tpy_tp_U>(*this, ::tpy::param_pass_last<__tpy_tp_U>(label));
 }
 
 
 // def __init__(self, v: T) -> None:
 //     self.val = v
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : val(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

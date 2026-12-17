@@ -7,12 +7,12 @@
 
 namespace tpyapp::main {
 
-template<std::size_t N> struct Base;
+template<std::size_t __tpy_tp_N> struct Base;
 struct Sub;
 struct SubSub;
-template<typename T> struct Typed;
+template<typename __tpy_tp_T> struct Typed;
 struct TypedI;
-template<typename M> struct TypedM;
+template<typename __tpy_tp_M> struct TypedM;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Base[N: int](ValueType):
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Base {
     // _v: int32
     int32_t _v;
@@ -30,33 +30,33 @@ struct Base {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Base<N>& obj) {
-    ::tpy::print_object_default(os, Base<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::main
 
-template<std::size_t N> struct tpy::is_value_type<::tpyapp::main::Base<N>> : std::true_type {};
+template<std::size_t __tpy_tp_N> struct tpy::is_value_type<::tpyapp::main::Base<__tpy_tp_N>> : std::true_type {};
 
 namespace tpyapp::main {
 
 
 // class Typed[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Typed {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, x: T) -> None:
     Typed() = default;
-    explicit Typed(::tpy::param_val_or_ref_t<T> x);
+    explicit Typed(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Typed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Typed<T>& obj) {
-    ::tpy::print_object_default(os, Typed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Typed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Typed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -85,16 +85,16 @@ inline std::ostream& operator<<(std::ostream& os, const TypedI& obj) {
 }
 
 // class TypedM[M](Typed[M]): ...
-template<typename M>
-struct TypedM : Typed<M> {
+template<typename __tpy_tp_M>
+struct TypedM : Typed<__tpy_tp_M> {
 
-    using Typed<M>::Typed;
+    using Typed<__tpy_tp_M>::Typed;
     static constexpr std::string_view __tpy_class_name__ = "__main__.TypedM";
 };
 
-template<typename M>
-inline std::ostream& operator<<(std::ostream& os, const TypedM<M>& obj) {
-    ::tpy::print_object_default(os, TypedM<M>::__tpy_class_name__, obj);
+template<typename __tpy_tp_M>
+inline std::ostream& operator<<(std::ostream& os, const TypedM<__tpy_tp_M>& obj) {
+    ::tpy::print_object_default(os, TypedM<__tpy_tp_M>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -113,13 +113,13 @@ inline std::ostream& operator<<(std::ostream& os, const SubSub& obj) {
 
 // def __init__(self, x: int32 = 0) -> None:
 //     self._v = x
-template<std::size_t N>
-inline Base<N>::Base(int32_t x) : _v(x) {}
+template<std::size_t __tpy_tp_N>
+inline Base<__tpy_tp_N>::Base(int32_t x) : _v(x) {}
 
 // def __init__(self, x: T) -> None:
 //     self.val = x  # tpyc: warning(/may copy/)
-template<typename T>
-inline Typed<T>::Typed(::tpy::param_val_or_ref_t<T> x) : val(::tpy::param_consume<T>(x)) {}
+template<typename __tpy_tp_T>
+inline Typed<__tpy_tp_T>::Typed(::tpy::param_val_or_ref_t<__tpy_tp_T> x) : val(::tpy::param_consume<__tpy_tp_T>(x)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

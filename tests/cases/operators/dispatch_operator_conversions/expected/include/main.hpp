@@ -32,7 +32,7 @@ struct Pt;
 struct Pick;
 struct Base;
 struct Child;
-template<typename T> struct GBase;
+template<typename __tpy_tp_T> struct GBase;
 struct D;
 struct Holder;
 
@@ -701,27 +701,27 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 }
 
 // class GBase[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GBase {
 
     // def __init__(self) -> None:
     GBase();
 
     // def __add__(self, x: T) -> int32:
-    int32_t __add__(::tpy::param_val_or_cref_t<T> x) const;
+    int32_t __add__(::tpy::param_val_or_cref_t<__tpy_tp_T> x) const;
 
     // def __contains__(self, x: T) -> bool:
-    bool __contains__(::tpy::param_val_or_cref_t<T> x) const;
+    bool __contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> x) const;
 
-    friend decltype(auto) operator+(const GBase& lhs, ::tpy::param_val_or_cref_t<T> x) {
-        return lhs.__add__(::tpy::param_handoff<T>(x));
+    friend decltype(auto) operator+(const GBase& lhs, ::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
+        return lhs.__add__(::tpy::param_handoff<__tpy_tp_T>(x));
     }
     static constexpr std::string_view __tpy_class_name__ = "__main__.GBase";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GBase<T>& obj) {
-    ::tpy::print_object_default(os, GBase<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GBase<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GBase<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1461,21 +1461,21 @@ inline D::D() : GBase<::tpy::BigInt>() {}
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline GBase<T>::GBase() {
+template<typename __tpy_tp_T>
+inline GBase<__tpy_tp_T>::GBase() {
 }
 
 // def __add__(self, x: T) -> int32:
 //     return 9
-template<typename T>
-inline int32_t GBase<T>::__add__(::tpy::param_val_or_cref_t<T> x) const {
+template<typename __tpy_tp_T>
+inline int32_t GBase<__tpy_tp_T>::__add__(::tpy::param_val_or_cref_t<__tpy_tp_T> x) const {
     return 9;
 }
 
 // def __contains__(self, x: T) -> bool:
 //     return True
-template<typename T>
-inline bool GBase<T>::__contains__(::tpy::param_val_or_cref_t<T> x) const {
+template<typename __tpy_tp_T>
+inline bool GBase<__tpy_tp_T>::__contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> x) const {
     return true;
 }
 

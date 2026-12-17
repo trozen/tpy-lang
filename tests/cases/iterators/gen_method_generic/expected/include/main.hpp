@@ -7,41 +7,41 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_Box_items;
 
 // def main() -> None:
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> value);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
-    __gen_Box_items<T> items();
+    __gen_Box_items<__tpy_tp_T> items();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // def items(self) -> Iterator[T]:  # tpyc: ok
-template <typename T>
-struct __gen_Box_items : public ::tpy::next_iter_mixin<__gen_Box_items<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_Box_items : public ::tpy::next_iter_mixin<__gen_Box_items<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    Box<T>& __self;
+    Box<__tpy_tp_T>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -50,14 +50,14 @@ struct __gen_Box_items : public ::tpy::next_iter_mixin<__gen_Box_items<T>, ::tpy
         S_DONE = 3,
     };
 
-    __gen_Box_items(Box<T>& __self)
+    __gen_Box_items(Box<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_Box_items& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Box_items<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Box_items<__tpy_tp_T>&) {
         return os << "<generator Box.items>";
     }
 };
@@ -65,8 +65,8 @@ struct __gen_Box_items : public ::tpy::next_iter_mixin<__gen_Box_items<T>, ::tpy
 // def items(self) -> Iterator[T]:  # tpyc: ok
 //     yield self.value                         # -> S_RESUME_0
 //     yield self.value                         # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Box_items<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_Box_items<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -87,16 +87,16 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Box_items<T>::
 }
 
 
-template <typename T>
-inline __gen_Box_items<T> Box<T>::items() {
-    return __gen_Box_items<T>(*this);
+template <typename __tpy_tp_T>
+inline __gen_Box_items<__tpy_tp_T> Box<__tpy_tp_T>::items() {
+    return __gen_Box_items<__tpy_tp_T>(*this);
 }
 
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

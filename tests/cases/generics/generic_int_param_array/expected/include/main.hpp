@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct Buffer;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Buffer;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,46 +15,46 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Buffer[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Buffer {
     // data: Array[T, N]
-    std::array<::tpy::storage_t<T>, N> data;
+    std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> data;
 
     // def __init__(self) -> None:
     Buffer();
 
     // def set(self, idx: int32, val: T) -> None:
-    void set(int32_t idx, ::tpy::param_val_or_ref_t<T> val);
+    void set(int32_t idx, ::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def get(self, idx: int32) -> T:
-    ::tpy::val_or_ref_t<T> get(int32_t idx);
+    ::tpy::val_or_ref_t<__tpy_tp_T> get(int32_t idx);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Buffer";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Buffer<T, N>& obj) {
-    ::tpy::print_object_default(os, Buffer<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Buffer<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Buffer<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename T, std::size_t N>
-inline Buffer<T, N>::Buffer() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Buffer<__tpy_tp_T, __tpy_tp_N>::Buffer() {
 }
 
 // def set(self, idx: int32, val: T) -> None:
 //     self.data[idx] = val
-template<typename T, std::size_t N>
-inline void Buffer<T, N>::set(int32_t idx, ::tpy::param_val_or_ref_t<T> val) {
-    ::tpy::__setitem__(this->data, idx, ::tpy::param_consume<T>(val));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void Buffer<__tpy_tp_T, __tpy_tp_N>::set(int32_t idx, ::tpy::param_val_or_ref_t<__tpy_tp_T> val) {
+    ::tpy::__setitem__(this->data, idx, ::tpy::param_consume<__tpy_tp_T>(val));
 }
 
 // def get(self, idx: int32) -> T:
 //     return self.data[idx]
-template<typename T, std::size_t N>
-inline ::tpy::val_or_ref_t<T> Buffer<T, N>::get(int32_t idx) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Buffer<__tpy_tp_T, __tpy_tp_N>::get(int32_t idx) {
     return ::tpy::__getitem__(this->data, idx);
 }
 

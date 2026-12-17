@@ -14,9 +14,9 @@ struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_first_of;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_at_of;
 
 // def mkr() -> Own[R]:
@@ -41,18 +41,18 @@ int32_t early__Bag(Bag& b);
 int32_t early__list_float(std::vector<double>& xs);
 // @dispatch
 // def pick[T](xs: list[T], i: int32) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick__list_T__int32(std::vector<::tpy::storage_t<T>>& xs, int32_t i);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick__list_T__int32(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i);
 // @dispatch
 // def pick[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick__list_T(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def first_of[T](xs: list[T]) -> Iterator[T]:
-template <typename T>
-__gen_first_of<T> first_of(std::vector<::tpy::storage_t<T>>& xs);
+template <typename __tpy_tp_T>
+__gen_first_of<__tpy_tp_T> first_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def at_of[T](xs: list[T]) -> Iterator[T]:
-template <typename T>
-__gen_at_of<T> at_of(std::vector<::tpy::storage_t<T>>& xs);
+template <typename __tpy_tp_T>
+__gen_at_of<__tpy_tp_T> at_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def main() -> None:
 void main();
 
@@ -166,10 +166,10 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 }
 
 // def first_of[T](xs: list[T]) -> Iterator[T]:
-template <typename T>
-struct __gen_first_of : public ::tpy::next_iter_mixin<__gen_first_of<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_first_of : public ::tpy::next_iter_mixin<__gen_first_of<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -177,26 +177,26 @@ struct __gen_first_of : public ::tpy::next_iter_mixin<__gen_first_of<T>, ::tpy::
         S_DONE = 2,
     };
 
-    __gen_first_of(std::vector<::tpy::storage_t<T>>& xs)
+    __gen_first_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_first_of& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_first_of<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_first_of<__tpy_tp_T>&) {
         return os << "<generator first_of>";
     }
 };
 // def first_of[T](xs: list[T]) -> Iterator[T]:
 //     yield pick(xs)                            # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_first_of<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_first_of<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpyapp::main::pick__list_T<::tpy::unowned_t<T>>(xs);
+        return ::tpyapp::main::pick__list_T<::tpy::unowned_t<__tpy_tp_T>>(xs);
     }
     case S_RESUME_0: {  // after: yield pick(xs)
         __state = S_DONE;
@@ -209,16 +209,16 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_first_of<T>::_
 
 
 // def first_of[T](xs: list[T]) -> Iterator[T]:
-template <typename T>
-__gen_first_of<T> first_of(std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_first_of<T>(xs);
+template <typename __tpy_tp_T>
+__gen_first_of<__tpy_tp_T> first_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_first_of<__tpy_tp_T>(xs);
 }
 
 // def at_of[T](xs: list[T]) -> Iterator[T]:
-template <typename T>
-struct __gen_at_of : public ::tpy::next_iter_mixin<__gen_at_of<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_at_of : public ::tpy::next_iter_mixin<__gen_at_of<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -226,26 +226,26 @@ struct __gen_at_of : public ::tpy::next_iter_mixin<__gen_at_of<T>, ::tpy::yield_
         S_DONE = 2,
     };
 
-    __gen_at_of(std::vector<::tpy::storage_t<T>>& xs)
+    __gen_at_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_at_of& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_at_of<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_at_of<__tpy_tp_T>&) {
         return os << "<generator at_of>";
     }
 };
 // def at_of[T](xs: list[T]) -> Iterator[T]:
 //     yield pick(xs, 0)                      # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_at_of<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_at_of<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpyapp::main::pick__list_T__int32<::tpy::unowned_t<T>>(xs, 0);
+        return ::tpyapp::main::pick__list_T__int32<::tpy::unowned_t<__tpy_tp_T>>(xs, 0);
     }
     case S_RESUME_0: {  // after: yield pick(xs, 0)
         __state = S_DONE;
@@ -258,9 +258,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_at_of<T>::__ne
 
 
 // def at_of[T](xs: list[T]) -> Iterator[T]:
-template <typename T>
-__gen_at_of<T> at_of(std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_at_of<T>(xs);
+template <typename __tpy_tp_T>
+__gen_at_of<__tpy_tp_T> at_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_at_of<__tpy_tp_T>(xs);
 }
 
 
@@ -388,15 +388,15 @@ inline void Box::set_size(int32_t n) {
 // @dispatch
 // def pick[T](xs: list[T], i: int32) -> T:
 //     return xs[i]
-template<typename T>
-::tpy::val_or_ref_t<T> pick__list_T__int32(std::vector<::tpy::storage_t<T>>& xs, int32_t i) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick__list_T__int32(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i) {
     return ::tpy::__getitem__(xs, i);
 }
 // @dispatch
 // def pick[T](xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-::tpy::val_or_ref_t<T> pick__list_T(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 

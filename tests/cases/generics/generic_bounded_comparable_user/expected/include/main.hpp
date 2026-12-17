@@ -12,11 +12,11 @@ struct MyInt;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def is_less[T: Comparable](a: T, b: T) -> bool:
-template<::tpystd::tpy::Comparable T>
-bool is_less(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool is_less(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def find_min[T: Comparable](a: T, b: T) -> T:
-template<::tpystd::tpy::Comparable T>
-::tpy::val_or_ref_t<T> find_min(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> find_min(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def main() -> None:
 void main();
 
@@ -68,20 +68,20 @@ inline bool MyInt::__eq__(const MyInt& other) const {
 }
 // def is_less[T: Comparable](a: T, b: T) -> bool:
 //     return a < b
-template<::tpystd::tpy::Comparable T>
-bool is_less(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_lt<T, T>(a, b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool is_less(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // def find_min[T: Comparable](a: T, b: T) -> T:
 //     if a < b:
 //         return a
 //     return b
-template<::tpystd::tpy::Comparable T>
-::tpy::val_or_ref_t<T> find_min(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    if (::tpy::value_lt<T, T>(a, b)) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> find_min(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    if (::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(a, b)) {
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(a));
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(b));
 }
 
 void __tpy_init();

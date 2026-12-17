@@ -23,23 +23,23 @@ struct Awaker {
 };
 
 // class Awaitable[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Awaitable = requires(::tpy::storage_t<T>& t) {
-    { t.__poll__(std::declval<::tpystd::coro::Waker>()) } -> std::convertible_to<::tpystd::tpy::Poll<_T0>>;
+    { t.__poll__(std::declval<::tpystd::coro::Waker>()) } -> std::convertible_to<::tpystd::tpy::Poll<__tpy_tp_T>>;
 };
 
-template<typename T> struct Cancellable;
+template<typename __tpy_tp_T> struct Cancellable;
 // @dynamic
 // class Cancellable[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Cancellable_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.__poll__(std::declval<::tpystd::coro::Waker>()) } -> std::convertible_to<::tpystd::tpy::Poll<_T0>>;
+    { t.__poll__(std::declval<::tpystd::coro::Waker>()) } -> std::convertible_to<::tpystd::tpy::Poll<__tpy_tp_T>>;
     { t.cancel() } -> std::convertible_to<void>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cancellable {
-    virtual ::tpystd::tpy::Poll<T> __poll__(::tpystd::coro::Waker waker) = 0;
+    virtual ::tpystd::tpy::Poll<__tpy_tp_T> __poll__(::tpystd::coro::Waker waker) = 0;
     virtual void cancel() = 0;
     virtual ~Cancellable() = default;
 };
@@ -48,8 +48,8 @@ struct Cancellable {
 
 template<> struct tpy::is_dyn_protocol_base<tpystd::coro::Awaker> : std::true_type {};
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpystd::coro::Cancellable<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpystd::coro::Cancellable<__tpy_tp_T>> : std::true_type {};
 
 namespace tpystd::coro {
 
@@ -59,18 +59,18 @@ inline constexpr std::string_view __name__ = "tpy.coro";
 // def same_task(a: Waker, b: Waker) -> bool:
 bool same_task(::tpystd::coro::Waker a, ::tpystd::coro::Waker b);
 // def poll_ready[T](value: Own[T]) -> Own[Poll[T]]:
-template<typename T>
-::tpystd::tpy::Poll<T> poll_ready(::tpy::own_param_t<T> value);
+template<typename __tpy_tp_T>
+::tpystd::tpy::Poll<__tpy_tp_T> poll_ready(::tpy::own_param_t<__tpy_tp_T> value);
 // def poll_pending[T]() -> Own[Poll[T]]:
-template<typename T>
-::tpystd::tpy::Poll<T> poll_pending();
+template<typename __tpy_tp_T>
+::tpystd::tpy::Poll<__tpy_tp_T> poll_pending();
 // def poll_ready_none() -> Own[Poll[None]]:
 ::tpystd::tpy::Poll<std::monostate> poll_ready_none();
 // def poll_once[T](aw: Awaitable[T]) -> Own[Poll[T]]:
-template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
-::tpystd::tpy::Poll<T> poll_once(T_aw&& aw);
+template<typename __tpy_tp_T, ::tpystd::coro::Awaitable<__tpy_tp_T> T_aw>
+::tpystd::tpy::Poll<__tpy_tp_T> poll_once(T_aw&& aw);
 // def task_poll_cancelled[T](aw: Awaitable[T]) -> bool:
-template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
+template<typename __tpy_tp_T, ::tpystd::coro::Awaitable<__tpy_tp_T> T_aw>
 bool task_poll_cancelled(T_aw&& aw);
 
 // @builtin_type("tpy.coro.Waker")
@@ -121,20 +121,20 @@ struct tpy::RefAdapter<tpystd::coro::Awaker, T> : tpystd::coro::Awaker {
     void mark_runnable(int32_t task_id, int32_t generation) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else inner.mark_runnable(task_id, generation); }
 };
 
-template<typename T, tpystd::coro::__Cancellable_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpystd::coro::Cancellable<T>, __tpy_Impl> : tpystd::coro::Cancellable<T> {
+template<typename __tpy_tp_T, tpystd::coro::__Cancellable_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpystd::coro::Cancellable<__tpy_tp_T>, __tpy_Impl> : tpystd::coro::Cancellable<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpystd::tpy::Poll<T> __poll__(::tpystd::coro::Waker waker) override { return inner.__poll__(std::move(waker)); }
+    ::tpystd::tpy::Poll<__tpy_tp_T> __poll__(::tpystd::coro::Waker waker) override { return inner.__poll__(std::move(waker)); }
     void cancel() override { inner.cancel(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpystd::coro::__Cancellable_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpystd::coro::Cancellable<T>, __tpy_Impl> : tpystd::coro::Cancellable<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpystd::coro::__Cancellable_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpystd::coro::Cancellable<__tpy_tp_T>, __tpy_Impl> : tpystd::coro::Cancellable<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpystd::tpy::Poll<T> __poll__(::tpystd::coro::Waker waker) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.__poll__(std::move(waker)); }
+    ::tpystd::tpy::Poll<__tpy_tp_T> __poll__(::tpystd::coro::Waker waker) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.__poll__(std::move(waker)); }
     void cancel() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else inner.cancel(); }
 };
 
@@ -180,23 +180,23 @@ inline void Waker::wake() const {
 // # this implicit-stdlib module.
 // def poll_ready[T](value: Own[T]) -> Own[Poll[T]]:
 //     return Poll[T].ready(value)
-template<typename T>
-::tpystd::tpy::Poll<T> poll_ready(::tpy::own_param_t<T> value) {
-    return ::tpystd::tpy::Poll<T>::ready(std::move(value));
+template<typename __tpy_tp_T>
+::tpystd::tpy::Poll<__tpy_tp_T> poll_ready(::tpy::own_param_t<__tpy_tp_T> value) {
+    return ::tpystd::tpy::Poll<__tpy_tp_T>::ready(std::move(value));
 }
 // def poll_pending[T]() -> Own[Poll[T]]:
 //     return Poll[T].pending()
-template<typename T>
-::tpystd::tpy::Poll<T> poll_pending() {
-    return ::tpystd::tpy::Poll<T>::pending();
+template<typename __tpy_tp_T>
+::tpystd::tpy::Poll<__tpy_tp_T> poll_pending() {
+    return ::tpystd::tpy::Poll<__tpy_tp_T>::pending();
 }
 // # Synchronous one-step driver. Calls `__poll__(Waker())` once and
 // # returns the Poll[T] for the caller to inspect. Useful for tests and
 // # synchronous drivers that don't go through `asyncio.run`.
 // def poll_once[T](aw: Awaitable[T]) -> Own[Poll[T]]:
 //     return aw.__poll__(Waker())
-template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
-::tpystd::tpy::Poll<T> poll_once(T_aw&& aw) {
+template<typename __tpy_tp_T, ::tpystd::coro::Awaitable<__tpy_tp_T> T_aw>
+::tpystd::tpy::Poll<__tpy_tp_T> poll_once(T_aw&& aw) {
     return aw.__poll__(::tpystd::coro::Waker());
 }
 // # Poll an awaitable once and report whether it raised CancelledError.
@@ -208,7 +208,7 @@ template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
 //         return False
 //     except CancelledError:
 //         return True
-template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
+template<typename __tpy_tp_T, ::tpystd::coro::Awaitable<__tpy_tp_T> T_aw>
 bool task_poll_cancelled(T_aw&& aw) {
     {
         try {

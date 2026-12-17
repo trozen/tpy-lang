@@ -1,0 +1,1 @@
+main.py:6: error: 'from part_future import *' (line 6) rebinds 'annotations', which line 5 binds to its assignment; TPy does not bind it there, where CPython does; rebinding a module-level name by a later import is not supported yet

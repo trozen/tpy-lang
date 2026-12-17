@@ -11,30 +11,30 @@ namespace tpyapp::main {
 
 using ::tpystd::tplib::fix_str::FixStr;
 
-template<std::size_t N> struct Wide;
-template<std::size_t N> struct Wide64;
-template<std::size_t N> struct Unsigned;
-template<std::size_t N> struct Narrow;
-template<std::size_t N> struct Sizes;
-template<std::size_t N> struct Passes;
-template<std::size_t N> struct Floats;
-template<std::size_t N> struct Built;
-template<typename A, typename B> struct Pair;
-template<std::size_t N> struct Edge;
+template<std::size_t __tpy_tp_N> struct Wide;
+template<std::size_t __tpy_tp_N> struct Wide64;
+template<std::size_t __tpy_tp_N> struct Unsigned;
+template<std::size_t __tpy_tp_N> struct Narrow;
+template<std::size_t __tpy_tp_N> struct Sizes;
+template<std::size_t __tpy_tp_N> struct Passes;
+template<std::size_t __tpy_tp_N> struct Floats;
+template<std::size_t __tpy_tp_N> struct Built;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Pair;
+template<std::size_t __tpy_tp_N> struct Edge;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def identity[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def outer[T](x: T) -> None:
-template<typename T>
-void outer(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void outer(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // class Wide[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Wide {
 
     Wide() = default;
@@ -44,14 +44,14 @@ struct Wide {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wide";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Wide<N>& obj) {
-    ::tpy::print_object_default(os, Wide<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Wide<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Wide<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Wide64[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Wide64 {
 
     Wide64() = default;
@@ -61,14 +61,14 @@ struct Wide64 {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wide64";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Wide64<N>& obj) {
-    ::tpy::print_object_default(os, Wide64<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Wide64<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Wide64<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Unsigned[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Unsigned {
 
     Unsigned() = default;
@@ -78,14 +78,14 @@ struct Unsigned {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Unsigned";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Unsigned<N>& obj) {
-    ::tpy::print_object_default(os, Unsigned<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Unsigned<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Unsigned<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Narrow[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Narrow {
 
     Narrow() = default;
@@ -95,48 +95,48 @@ struct Narrow {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Narrow";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Narrow<N>& obj) {
-    ::tpy::print_object_default(os, Narrow<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Narrow<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Narrow<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Sizes[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Sizes {
 
     Sizes() = default;
 
     // def empty(self, a: Array[int32, N] | None, s: FixStr[N] | None) -> bool:
-    bool empty(std::array<int32_t, N>* a, ::tpystd::tplib::fix_str::FixStr<N>* s);
+    bool empty(std::array<int32_t, __tpy_tp_N>* a, ::tpystd::tplib::fix_str::FixStr<__tpy_tp_N>* s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sizes";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Sizes<N>& obj) {
-    ::tpy::print_object_default(os, Sizes<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Sizes<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Sizes<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Passes[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Passes {
 
     Passes() = default;
 
     // def empty(self, s: Sizes[N] | None) -> bool:
-    bool empty(Sizes<N>* s);
+    bool empty(Sizes<__tpy_tp_N>* s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Passes";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Passes<N>& obj) {
-    ::tpy::print_object_default(os, Passes<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Passes<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Passes<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Floats[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Floats {
 
     Floats() = default;
@@ -146,14 +146,14 @@ struct Floats {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Floats";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Floats<N>& obj) {
-    ::tpy::print_object_default(os, Floats<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Floats<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Floats<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Built[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Built {
 
     Built() = default;
@@ -163,34 +163,34 @@ struct Built {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Built";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Built<N>& obj) {
-    ::tpy::print_object_default(os, Built<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Built<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Built<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Pair[A, B]:
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Pair {
     // self.a = a  # tpyc: warning(/may copy A/)
-    ::tpy::storage_t<A> a;
+    ::tpy::storage_t<__tpy_tp_A> a;
     // self.b = b  # tpyc: warning(/may copy B/)
-    ::tpy::storage_t<B> b;
+    ::tpy::storage_t<__tpy_tp_B> b;
 
     // def __init__(self, a: A, b: B) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_A> a, ::tpy::param_val_or_ref_t<__tpy_tp_B> b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename A, typename B>
-inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
-    ::tpy::print_object_default(os, Pair<A, B>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_A, __tpy_tp_B>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_A, __tpy_tp_B>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Edge[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Edge {
 
     Edge() = default;
@@ -200,9 +200,9 @@ struct Edge {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Edge";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Edge<N>& obj) {
-    ::tpy::print_object_default(os, Edge<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Edge<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Edge<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -211,9 +211,9 @@ inline std::ostream& operator<<(std::ostream& os, const Edge<N>& obj) {
 //     # A wider declaration converts from `N` itself, not through int32.
 //     b: int = N  # tpyc: ok
 //     print("wide int", b)
-template<std::size_t N>
-inline void Wide<N>::run() {
-    ::tpy::BigInt b = ::tpy::BigInt(static_cast<uint64_t>(N));
+template<std::size_t __tpy_tp_N>
+inline void Wide<__tpy_tp_N>::run() {
+    ::tpy::BigInt b = ::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N));
     std::cout << "wide int" << " " << b << "\n" << ::tpy::check_signals;
 }
 
@@ -224,11 +224,11 @@ inline void Wide<N>::run() {
 //     # An optional int64 keeps the full value, as the scalar does.
 //     o: int64 | None = N  # tpyc: ok
 //     print("wide int64", c, d, o)
-template<std::size_t N>
-inline void Wide64<N>::run() {
-    int64_t c = ::tpy::int_cast_check<int64_t>(N);
-    double d = static_cast<double>(N);
-    std::optional<int64_t> o = ::tpy::int_cast_check<int64_t>(N);
+template<std::size_t __tpy_tp_N>
+inline void Wide64<__tpy_tp_N>::run() {
+    int64_t c = ::tpy::int_cast_check<int64_t>(__tpy_tp_N);
+    double d = static_cast<double>(__tpy_tp_N);
+    std::optional<int64_t> o = ::tpy::int_cast_check<int64_t>(__tpy_tp_N);
     std::cout << "wide int64" << " " << c << " " << ::tpy::print_float(d) << " " << ::tpy::print_optional_val(o) << "\n" << ::tpy::check_signals;
 }
 
@@ -236,9 +236,9 @@ inline void Wide64<N>::run() {
 //     # The largest argument at uint64: one plain conversion from `N`.
 //     u: uint64 = N  # tpyc: ok
 //     print("uint64", u)
-template<std::size_t N>
-inline void Unsigned<N>::run() {
-    uint64_t u = static_cast<uint64_t>(N);
+template<std::size_t __tpy_tp_N>
+inline void Unsigned<__tpy_tp_N>::run() {
+    uint64_t u = static_cast<uint64_t>(__tpy_tp_N);
     std::cout << "uint64" << " " << u << "\n" << ::tpy::check_signals;
 }
 
@@ -249,10 +249,10 @@ inline void Unsigned<N>::run() {
 //     m: int8 | None = N  # tpyc: ok
 //     if m is not None:
 //         print("int8", x, int(m))
-template<std::size_t N>
-inline void Narrow<N>::run() {
-    int8_t x = ::tpy::int_cast_check<int8_t>(N);
-    std::optional<int8_t> m = ::tpy::int_cast_check<int8_t>(N);
+template<std::size_t __tpy_tp_N>
+inline void Narrow<__tpy_tp_N>::run() {
+    int8_t x = ::tpy::int_cast_check<int8_t>(__tpy_tp_N);
+    std::optional<int8_t> m = ::tpy::int_cast_check<int8_t>(__tpy_tp_N);
     if ((m.has_value())) {
         std::cout << "int8" << " " << static_cast<int>(x) << " " << ::tpy::BigInt(static_cast<int64_t>((*m))) << "\n" << ::tpy::check_signals;
     }
@@ -261,16 +261,16 @@ inline void Narrow<N>::run() {
 // # `N` is only an array size and a type argument here: never refused.
 // def empty(self, a: Array[int32, N] | None, s: FixStr[N] | None) -> bool:
 //     return a is None and s is None
-template<std::size_t N>
-inline bool Sizes<N>::empty(std::array<int32_t, N>* a, ::tpystd::tplib::fix_str::FixStr<N>* s) {
+template<std::size_t __tpy_tp_N>
+inline bool Sizes<__tpy_tp_N>::empty(std::array<int32_t, __tpy_tp_N>* a, ::tpystd::tplib::fix_str::FixStr<__tpy_tp_N>* s) {
     return ((a == nullptr) && (s == nullptr));
 }
 
 // # `N` is only passed on as a type argument of a class that never reads it.
 // def empty(self, s: Sizes[N] | None) -> bool:
 //     return s is None
-template<std::size_t N>
-inline bool Passes<N>::empty(Sizes<N>* s) {
+template<std::size_t __tpy_tp_N>
+inline bool Passes<__tpy_tp_N>::empty(Sizes<__tpy_tp_N>* s) {
     return (s == nullptr);
 }
 
@@ -279,10 +279,10 @@ inline bool Passes<N>::empty(Sizes<N>* s) {
 //     f: float | None = N  # tpyc: ok
 //     i: int | None = N  # tpyc: ok
 //     print("optional", f, i)
-template<std::size_t N>
-inline void Floats<N>::run() {
-    std::optional<double> f = static_cast<double>(N);
-    std::optional<::tpy::BigInt> i = ::tpy::BigInt(static_cast<uint64_t>(N));
+template<std::size_t __tpy_tp_N>
+inline void Floats<__tpy_tp_N>::run() {
+    std::optional<double> f = static_cast<double>(__tpy_tp_N);
+    std::optional<::tpy::BigInt> i = ::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N));
     std::cout << "optional" << " " << ::tpy::print_optional_val(f) << " " << ::tpy::print_optional_val(i) << "\n" << ::tpy::check_signals;
 }
 
@@ -291,9 +291,9 @@ inline void Floats<N>::run() {
 //     # the range rule, not the annotation position rules.
 //     xs = list[Array[int32, N]]()  # tpyc: ok
 //     print("built", len(xs))
-template<std::size_t N>
-inline void Built<N>::run() {
-    std::vector<std::array<int32_t, N>> xs = std::vector<std::array<int32_t, N>>();
+template<std::size_t __tpy_tp_N>
+inline void Built<__tpy_tp_N>::run() {
+    std::vector<std::array<int32_t, __tpy_tp_N>> xs = std::vector<std::array<int32_t, __tpy_tp_N>>();
     std::cout << "built" << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
 }
 
@@ -301,24 +301,24 @@ inline void Built<N>::run() {
 //     # A generic A / B stored into owned storage copies where CPython aliases.
 //     self.a = a  # tpyc: warning(/may copy A/)
 //     self.b = b  # tpyc: warning(/may copy B/)
-template<typename A, typename B>
-inline Pair<A, B>::Pair(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b)
-    : a(::tpy::param_consume<A>(a)),
-      b(::tpy::param_consume<B>(b)) {}
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline Pair<__tpy_tp_A, __tpy_tp_B>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_A> a, ::tpy::param_val_or_ref_t<__tpy_tp_B> b)
+    : a(::tpy::param_consume<__tpy_tp_A>(a)),
+      b(::tpy::param_consume<__tpy_tp_B>(b)) {}
 
 // def run(self) -> None:
 //     # A default-int read of the largest int32 fits its checked conversion.
 //     print("edge", N + 0, float(N))  # tpyc: ok
-template<std::size_t N>
-inline void Edge<N>::run() {
-    std::cout << "edge" << " " << (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 0)) << " " << ::tpy::print_float(static_cast<double>(::tpy::int_cast_check<int32_t>(N))) << "\n" << ::tpy::check_signals;
+template<std::size_t __tpy_tp_N>
+inline void Edge<__tpy_tp_N>::run() {
+    std::cout << "edge" << " " << (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), 0)) << " " << ::tpy::print_float(static_cast<double>(::tpy::int_cast_check<int32_t>(__tpy_tp_N))) << "\n" << ::tpy::check_signals;
 }
 
 // def identity[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def outer[T](x: T) -> None:
 //     def inner() -> None:
@@ -328,11 +328,11 @@ template<typename T>
 //         p = Pair[T, _](x, 3)  # tpyc: ok
 //         print("explicit", y, p.b)
 //     inner()
-template<typename T>
-void outer(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+void outer(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     auto inner = [&x]() {
-        ::tpy::val_or_ref_t<T> y = ::tpyapp::main::identity<T>(::tpy::param_pass<T>(x));
-        Pair<T, int32_t> p = Pair<T, int32_t>(::tpy::param_pass<T>(x), 3);
+        ::tpy::val_or_ref_t<__tpy_tp_T> y = ::tpyapp::main::identity<__tpy_tp_T>(::tpy::param_pass<__tpy_tp_T>(x));
+        Pair<__tpy_tp_T, int32_t> p = Pair<__tpy_tp_T, int32_t>(::tpy::param_pass<__tpy_tp_T>(x), 3);
         std::cout << "explicit" << " " << ::tpy::ValuePrinter(y) << " " << p.b << "\n" << ::tpy::check_signals;
     };
     inner();

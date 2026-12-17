@@ -7,77 +7,77 @@
 
 namespace tpyapp::part_operator {
 
-template<typename T> struct Cell;
-template<typename A, typename B, std::size_t N> struct Table;
+template<typename __tpy_tp_T> struct Cell;
+template<typename __tpy_tp_A, typename __tpy_tp_B, std::size_t __tpy_tp_N> struct Table;
 
 inline constexpr std::string_view __name__ = "part_operator";
 
 // def use[B](table: Table[B, int32, 3], other: Cell[B]) -> None:
-template<typename B>
-void use(Table<B, int32_t, 3>& table, Cell<B>& other);
+template<typename __tpy_tp_B>
+void use(Table<__tpy_tp_B, int32_t, 3>& table, Cell<__tpy_tp_B>& other);
 // def main() -> None:
 void main();
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // self.value = value  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_ref_t<T> value);
+    explicit Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "part_operator.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Table[A, B, N: int]:
-template<typename A, typename B, std::size_t N>
+template<typename __tpy_tp_A, typename __tpy_tp_B, std::size_t __tpy_tp_N>
 struct Table {
     // self.value = value  # tpyc: warning(/may copy A into field/)
-    ::tpy::storage_t<A> value;
+    ::tpy::storage_t<__tpy_tp_A> value;
     // n: int32
     int32_t n;
 
     // def __init__(self, value: A) -> None:
     Table() = default;
-    explicit Table(::tpy::param_val_or_ref_t<A> value);
+    explicit Table(::tpy::param_val_or_ref_t<__tpy_tp_A> value);
 
     // @readonly(False)
     // def __add__(self, k: int32) -> Own[Cell[A]]:
-    Cell<A> __add__(int32_t k);
+    Cell<__tpy_tp_A> __add__(int32_t k);
 
     // def __sub__(self, other: Cell[A]) -> int32:
-    int32_t __sub__(const Cell<A>& other) const;
+    int32_t __sub__(const Cell<__tpy_tp_A>& other) const;
 
     // def __radd__(self, other: Cell[A]) -> int32:
-    int32_t __radd__(const Cell<A>& other) const;
+    int32_t __radd__(const Cell<__tpy_tp_A>& other) const;
 
     // def __iadd__(self, other: Cell[A]) -> Self:
-    Table& __iadd__(Cell<A>& other);
+    Table& __iadd__(Cell<__tpy_tp_A>& other);
 
     friend decltype(auto) operator+(Table& lhs, int32_t k) {
         return lhs.__add__(k);
     }
 
-    friend decltype(auto) operator-(const Table& lhs, const Cell<A>& other) {
+    friend decltype(auto) operator-(const Table& lhs, const Cell<__tpy_tp_A>& other) {
         return lhs.__sub__(other);
     }
 
-    friend decltype(auto) operator+(const Cell<A>& other, const Table& rhs) {
+    friend decltype(auto) operator+(const Cell<__tpy_tp_A>& other, const Table& rhs) {
         return rhs.__radd__(other);
     }
     static constexpr std::string_view __tpy_class_name__ = "part_operator.Table";
 };
 
-template<typename A, typename B, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Table<A, B, N>& obj) {
-    ::tpy::print_object_default(os, Table<A, B, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Table<__tpy_tp_A, __tpy_tp_B, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Table<__tpy_tp_A, __tpy_tp_B, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -85,48 +85,48 @@ inline std::ostream& operator<<(std::ostream& os, const Table<A, B, N>& obj) {
 // def __init__(self, value: T) -> None:
 //     # An open `T` may be a reference type, which the field would copy.
 //     self.value = value  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def __init__(self, value: A) -> None:
 //     # An open `A` may be a reference type, which the field would copy.
 //     self.value = value  # tpyc: warning(/may copy A into field/)
 //     self.n = 4
-template<typename A, typename B, std::size_t N>
-inline Table<A, B, N>::Table(::tpy::param_val_or_ref_t<A> value)
-    : value(::tpy::param_consume<A>(value)),
+template<typename __tpy_tp_A, typename __tpy_tp_B, std::size_t __tpy_tp_N>
+inline Table<__tpy_tp_A, __tpy_tp_B, __tpy_tp_N>::Table(::tpy::param_val_or_ref_t<__tpy_tp_A> value)
+    : value(::tpy::param_consume<__tpy_tp_A>(value)),
       n(4) {}
 
 // @readonly(False)
 // def __add__(self, k: int32) -> Own[Cell[A]]:
 //     return Cell(self.value)
-template<typename A, typename B, std::size_t N>
-inline Cell<A> Table<A, B, N>::__add__(int32_t k) {
-    return Cell<A>(::tpy::param_pass<A>(this->value));
+template<typename __tpy_tp_A, typename __tpy_tp_B, std::size_t __tpy_tp_N>
+inline Cell<__tpy_tp_A> Table<__tpy_tp_A, __tpy_tp_B, __tpy_tp_N>::__add__(int32_t k) {
+    return Cell<__tpy_tp_A>(::tpy::param_pass<__tpy_tp_A>(this->value));
 }
 
 // def __sub__(self, other: Cell[A]) -> int32:
 //     return N
-template<typename A, typename B, std::size_t N>
-inline int32_t Table<A, B, N>::__sub__(const Cell<A>& other) const {
-    return ::tpy::int_cast_check<int32_t>(N);
+template<typename __tpy_tp_A, typename __tpy_tp_B, std::size_t __tpy_tp_N>
+inline int32_t Table<__tpy_tp_A, __tpy_tp_B, __tpy_tp_N>::__sub__(const Cell<__tpy_tp_A>& other) const {
+    return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
 }
 
 // # Reflected: `other + table` reaches it, its operand a `Cell[A]`.
 // def __radd__(self, other: Cell[A]) -> int32:
 //     return N + 1
-template<typename A, typename B, std::size_t N>
-inline int32_t Table<A, B, N>::__radd__(const Cell<A>& other) const {
-    return (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 1));
+template<typename __tpy_tp_A, typename __tpy_tp_B, std::size_t __tpy_tp_N>
+inline int32_t Table<__tpy_tp_A, __tpy_tp_B, __tpy_tp_N>::__radd__(const Cell<__tpy_tp_A>& other) const {
+    return (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), 1));
 }
 
 // # In place: `table += other` reaches it, its operand a `Cell[A]`.
 // def __iadd__(self, other: Cell[A]) -> Self:
 //     self.n += N
 //     return self
-template<typename A, typename B, std::size_t N>
-inline Table<A, B, N>& Table<A, B, N>::__iadd__(Cell<A>& other) {
-    this->n = ::tpy::add_check<int32_t>(this->n, ::tpy::int_cast_check<int32_t>(N));
+template<typename __tpy_tp_A, typename __tpy_tp_B, std::size_t __tpy_tp_N>
+inline Table<__tpy_tp_A, __tpy_tp_B, __tpy_tp_N>& Table<__tpy_tp_A, __tpy_tp_B, __tpy_tp_N>::__iadd__(Cell<__tpy_tp_A>& other) {
+    this->n = ::tpy::add_check<int32_t>(this->n, ::tpy::int_cast_check<int32_t>(__tpy_tp_N));
     return (*this);
 }
 
@@ -148,15 +148,15 @@ inline Table<A, B, N>& Table<A, B, N>::__iadd__(Cell<A>& other) {
 //     # caller's object.
 //     table += other  # tpyc: ok
 //     print("operator inplace", table.n)
-template<typename B>
-void use(Table<B, int32_t, 3>& table, Cell<B>& other) {
-    Cell<B> result = ((table) + (1));
+template<typename __tpy_tp_B>
+void use(Table<__tpy_tp_B, int32_t, 3>& table, Cell<__tpy_tp_B>& other) {
+    Cell<__tpy_tp_B> result = ((table) + (1));
     int32_t diff = ((table) - (other));
     int32_t reflected = ((other) + (table));
-    std::cout << "operator" << " " << diff << " " << reflected << " " << ::tpy::print_bool(::tpy::value_eq<B, B>(result.value, table.value)) << "\n" << ::tpy::check_signals;
+    std::cout << "operator" << " " << diff << " " << reflected << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_B, __tpy_tp_B>(result.value, table.value)) << "\n" << ::tpy::check_signals;
     result.value = other.value;
     other.value = table.value;
-    std::cout << "operator" << " " << ::tpy::print_bool(::tpy::value_eq<B, B>(result.value, other.value)) << " " << ::tpy::print_bool(::tpy::value_eq<B, B>(other.value, table.value)) << "\n" << ::tpy::check_signals;
+    std::cout << "operator" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_B, __tpy_tp_B>(result.value, other.value)) << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_B, __tpy_tp_B>(other.value, table.value)) << "\n" << ::tpy::check_signals;
     table.__iadd__(other);
     std::cout << "operator inplace" << " " << table.n << "\n" << ::tpy::check_signals;
 }

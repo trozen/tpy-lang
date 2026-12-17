@@ -92,9 +92,9 @@ struct Local {
     variant_type value;
 
     Local() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Local(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Local(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Local&) const = default;
 

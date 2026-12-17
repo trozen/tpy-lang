@@ -53,7 +53,7 @@ from ..parse import (
     TpyCall, TpyCallLike, TpyMethodCall, TpyFieldAccess, TpyStrLiteral, TpyName, TpyFunction, TpyExpr,
     TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral, TpyNoneLiteral, TpyUnaryOp,
     TpyBytesLiteral,
-    TpyBinOp, TpyTupleLiteral, TpyTypeParamConstruct, TpyCoerce, TpyLambda,
+    TpyBinOp, TpyTupleLiteral, TpyCoerce, TpyLambda,
     TpyDictLiteral, TpySetLiteral,
     TpyVarargPack, TpyStarUnpack,
     TpyGeneratorExpression, TpyStmt, TupleElemCapture,
@@ -81,7 +81,7 @@ from .call_lends import (
 )
 from .context import (GenericCallRoute, GenericCtorRoute, OpenCallArgs,
                       PENDING_CONTAINER_TYPES, ProbeSlot,
-                      SinkCopy)
+                      SinkCopy, type_param_here, type_param_kind)
 from ..parse.nodes import (DefaultCallee, DefaultReferent, QuotedLocation,
                           become, bound_callee, callee_display, name_path)
 from .literal_utils import (enriched_literal, is_char_literal_init, is_number,
@@ -173,7 +173,7 @@ from ..type_def_registry import (
     is_big_int_type, float_traits_of,
     int_traits_of,
     enum_info_of, protocol_info_of,
-    TypeDef, find_factory_by_simple_name,
+    TypeDef, find_factory_in_module,
 )
 
 
@@ -319,11 +319,11 @@ def _scope_names_class(ctx: 'SemanticContext', default: TpyMethodCall,
     """Whether the dotted callee of method-call default `default` names
     the class it constructs where it is written (`ref`) in the scope being
     analyzed."""
-    here = ctx.name_read(path[0])
-    if here.comp is not None or not isinstance(here.binding, NameBinding):
+    here = ctx.read_binding(path[0])
+    if here is None:
         return False
     assert ref.ctor is not None and ref.ctor.record_info is not None
-    bound = ctx.type_ref_bound_path(here.binding, [*path, default.method])
+    bound = ctx.type_ref_bound_path(here, [*path, default.method])
     return bound is not None and bound.info is ref.ctor.record_info
 
 
@@ -340,7 +340,7 @@ def materialized_default(default: TpyExpr,
     written around it); a folded value is its literal, built as the
     numeric class the default names explicitly (`int64(5)`, `float32(1.5)`;
     `class_callee`) so the analyzer lands it as that class. A default that
-    is no plain value -- a `T()`, a factory, one not judged yet -- is its
+    is no plain value -- a factory, one not judged yet -- is its
     filled copy; a factory's callee is always the class or function it
     names where it is written, never a name of the scope it is called
     in."""
@@ -348,8 +348,7 @@ def materialized_default(default: TpyExpr,
     if judged is not None and judged.fresh:
         return filled_default(default, loc, ctx, keep_spelling=False,
                               subst=subst)
-    if (judged is None or judged.constructs
-            or judged.type is None or judged.ref is not None
+    if (judged is None or judged.type is None or judged.ref is not None
             or not judged.has_value):
         return filled_default(default, loc, ctx, keep_spelling=keep_spelling,
                               subst=subst)
@@ -398,40 +397,6 @@ def _literal_of(value: object, loc: 'SourceLocation | None') -> TpyExpr:
     return TpyUnaryOp("-", lit, loc=loc) if negative else lit
 
 
-def construct_type_param_defaults(args: list[TpyExpr], filled: list[int],
-                                  callee: FunctionInfo,
-                                  subst: 'dict[str, TpyType | int]',
-                                  ctx: 'SemanticContext',
-                                  analyze: 'Callable[[TpyExpr, TpyType], object]'
-                                  ) -> None:
-    """Rewrite each `T()` default filled at the positions `filled` of the
-    `args` of a call as the construction a caller writes for the class
-    `callee` binds `T` to (`Cell()`), dispatched on that class's binding as
-    a filled constructor default is (`DefaultReferent.ctor`), so the omitted
-    argument is lent, seated or moved as the written one is. A `T` bound to
-    anything but a plain class keeps the `T()` form, a fresh value of the
-    instantiation: it is analyzed against that binding (`analyze`), not
-    against its slot, so its type is what it constructs (a `T | None` slot
-    then converts it as it does a written `T` value)."""
-    for i in filled:
-        arg = args[i]
-        if not isinstance(arg, TpyTypeParamConstruct):
-            continue
-        bound = subst.get(arg.param_name)
-        if isinstance(bound, PendingViewType):
-            # A str / bytes local whose storage is not decided yet binds the
-            # class it holds, as inference reads it (`_infer_arg_types`).
-            bound = bound.family.owned_type
-        bound = unwrap_readonly(bound) if isinstance(bound, TpyType) else bound
-        record = (ctx.registry.get_record_for_type(bound)
-                  if isinstance(bound, NominalType) and not bound.type_args
-                  else None)
-        if record is not None:
-            args[i] = TpyCall(class_callee(record, arg.loc), [], loc=arg.loc)
-        elif isinstance(bound, TpyType):
-            analyze(arg, bound)
-
-
 def class_callee(record: RecordInfo,
                  loc: 'SourceLocation | None') -> TpyName:
     """A callee naming `record` itself, dispatched on its class binding
@@ -454,12 +419,10 @@ def _filled_callee(func: TpyExpr, loc: 'SourceLocation | None',
     ref = func.default_referent if isinstance(func, TpyName) else None
     if ref is None or ref.ctor is None:
         return _clone_path(func, loc)
-    here = ctx.name_read(func.name)
+    here = ctx.read_binding(func.name)
     there = ctx.class_of_binding(ref.ctor)
-    if (keep_spelling and here.comp is None
-            and isinstance(here.binding, NameBinding)
-            and there is not None
-            and ctx.class_of_binding(here.binding) is there):
+    if (keep_spelling and here is not None and there is not None
+            and ctx.class_of_binding(here) is there):
         return TpyName(func.name, loc=loc)
     spelled = (ref.ctor.record_info.qualified_name()
                if ref.ctor.record_info is not None
@@ -531,14 +494,14 @@ def _reads_module_var(ctx: 'SemanticContext', name: str,
 def _scope_module_var(ctx: 'SemanticContext',
                       name: str) -> tuple[str, str] | None:
     """The module variable the name `name` reads in the scope being
-    analyzed (`SemanticContext.name_read`, the resolution `_analyze_name`
-    takes), by its defining module and name; None when that is anything
-    but a module-level variable (a comprehension variable, a type
-    parameter, a local, a parameter, a capture) or nothing."""
-    read = ctx.name_read(name)
-    if (read.comp is not None or not isinstance(read.binding, NameBinding)
-            or read.binding.kind != BindingKind.VARIABLE
-            or read.binding is not ctx.global_ns.lookup_local(name)):
+    analyzed (`SemanticContext.read_binding`, the resolution
+    `_analyze_name` takes), by its defining module and name; None when
+    that is anything but a module-level variable (a comprehension
+    variable, a type parameter, a local, a parameter, a capture) or
+    nothing."""
+    read = ctx.read_binding(name)
+    if (read is None or read.kind != BindingKind.VARIABLE
+            or read is not ctx.global_ns.lookup_local(name)):
         return None
     imported = lookup_imported(ctx.module_attributes, name,
                                SymbolKind.VARIABLE)
@@ -817,7 +780,6 @@ def defaults_to_fill(binding: ArgBinding,
               if position[i] is not None
               or not default_emittable_at(slots, i, callee.is_method,
                                           callee.emits_cpp_defaults,
-                                          initializes=callee.initializes_type,
                                           module=callee.defaults_module,
                                           frame=callee.builds_frame,
                                           per_call=not signature_only(callee))]
@@ -1413,13 +1375,11 @@ class CallAnalyzer:
         each position belongs to in `owners`), the parameters a call to its
         resolved `callee` leaves to their defaults that need an argument
         (`defaults_to_fill`). Runs once the callee and its type arguments
-        are known -- `subst` binds them, at which a filled `T()`
-        constructs. Returns the parameters filled."""
+        are known -- `subst` binds them. Returns the parameters filled."""
         fill = defaults_to_fill(binding, callee)
         if not fill:
             return ()
         position = binding.positions
-        filled: list[int] = []
         for i in fill:
             param = callee.params[i]
             # A parameter the call leaves unbound stays open: checked then.
@@ -1436,13 +1396,9 @@ class CallAnalyzer:
                                        subst=subst)
             if position[i] is not None:
                 args[position[i]] = arg
-                filled.append(position[i])
             else:
                 args.append(arg)
                 owners.append(i)
-                filled.append(len(args) - 1)
-        construct_type_param_defaults(args, filled, callee, subst, self.ctx,
-                                      self.expr.analyze_expr_with_hint)
         return fill
 
     def fill_positional_call(self, call: TpyCallLike, callee: FunctionInfo,
@@ -1995,6 +1951,9 @@ class CallAnalyzer:
         # Before ANY outward resolution: a name local to the function names
         # nothing outer, whatever the registry knows by that name.
         callee = self.ctx.callee_binding(expr)
+        if type_param_kind(callee) is not None:
+            raise self.ctx.error(type_param_here(
+                expr.func_name, None, ", not a value"), expr)
         self.ctx.record_builtin_callee(expr, self.ctx.builtin_target(callee))
 
         # A type alias is not callable (CPython: `TypeAliasType` objects are
@@ -2204,20 +2163,17 @@ class CallAnalyzer:
         # Only check if we didn't find it in namespace (i.e., not imported)
         # Python builtins (int, str, list) are in builtins_ns and would be found above
         if imported_generic_td is None:
-            tpy_qname = f"tpy.{expr.func_name}"
-            if record_info := self.ctx.registry.get_builtin_record(tpy_qname):
-                if record_info.get_method_overloads("__init__") and not record_info.type_params:
-                    raise self.ctx.error(
-                        f"'{expr.func_name}' requires: from tpy import {expr.func_name}",
-                        expr
-                    )
-            # Also check generic tpy types (Array, Span)
-            if td := find_factory_by_simple_name(expr.func_name):
-                if td.qname.startswith("tpy."):
-                    raise self.ctx.error(
-                        f"'{expr.func_name}' requires: from tpy import {expr.func_name}",
-                        expr
-                    )
+            # What `from tpy import <name>` would bind: a class or a
+            # generic type (Array, Span).
+            record_info = self.ctx.registry.get_builtin_record(
+                f"tpy.{expr.func_name}")
+            if ((record_info is not None and not record_info.type_params
+                 and record_info.get_method_overloads("__init__"))
+                    or find_factory_in_module(expr.func_name, "tpy")):
+                raise self.ctx.error(
+                    f"'{expr.func_name}' requires: from tpy import {expr.func_name}",
+                    expr
+                )
 
         # Fallback: Check if it's a record constructor. Route through the
         # full ctor analysis -- this catch-all used to just analyze args and
@@ -3133,7 +3089,7 @@ class CallAnalyzer:
         self, arg: TpyExpr, expr: TpyCall, *, allow_any: bool = False,
         allow_bare_generic: bool = False,
         position: str = "an isinstance() type",
-        refuse_type_alias: bool = False,
+        refuse_type_alias: bool = False, type_param: bool = False,
     ) -> TpyType | None:
         """The type an isinstance / cast type operand names: a class
         through the type-path resolver (`C`, `m.Outer.Inner`), else a bare
@@ -3141,11 +3097,15 @@ class CallAnalyzer:
         operand is no name at all, so the caller reports its own shape
         error. `position` names the operand where an unbound `_` is
         refused; `refuse_type_alias` refuses a `type` alias, where CPython
-        reaches the operand for certain."""
+        reaches the operand for certain; `type_param` takes a type
+        parameter, a static type with no runtime class."""
         path = name_path(arg)
         if path is None:
             return None
-        head, ref = self.ctx.type_ref_of_head(path, arg)
+        head, ref = self.ctx.type_ref_of_head(path, arg,
+                                              type_param=type_param)
+        if type_param_kind(head) is not None:
+            return head.type
         # A module alias named like a builtin class or protocol is the alias.
         if self.ctx.type_operand_alias(path, head) is not None:
             return self._resolve_isinstance_type(
@@ -3988,7 +3948,8 @@ class CallAnalyzer:
         # typing import Any as A`) to AnyType rather than raising; we reject
         # Any with a cast-flavoured message in one place below.
         target_type = self._type_operand(expr.args[0], expr, allow_any=True,
-                                         position="a cast() target")
+                                         position="a cast() target",
+                                         type_param=True)
         if target_type is None:
             raise self.ctx.error(
                 "typing.cast() target must be a concrete type, not a union "
@@ -4272,6 +4233,14 @@ class CallAnalyzer:
         if isinstance(arg_type, PendingViewType):
             self.deduction.mark_view_param_context(arg, ptype, arg_type.family)
 
+    def _constructed_generic_record(self, expr: TpyCall
+                                    ) -> 'RecordInfo | None':
+        """The builtin generic class typed construction `expr` builds: the
+        factory its callee's binding builds through (`factory_of_binding`)."""
+        binding = self.ctx.callee_binding(expr, query=True)
+        td = self.ctx.factory_of_binding(binding) if binding is not None else None
+        return self.ctx.registry.get_builtin_record(td.qname) if td else None
+
     def _derive_ctor_arg_hints(
             self, expr: TpyCall,
             written: CallSource) -> 'dict[int | str, TpyType | None]':
@@ -4288,23 +4257,7 @@ class CallAnalyzer:
         if not expr.call_type or not fallback:
             return fallback
 
-        lookup_qname: str | None = None
-        td = find_factory_by_simple_name(expr.func_name)
-        if td is not None:
-            lookup_qname = td.qname
-        else:
-            # Fallback: type may be imported from a submodule without a
-            # factory reachable by simple name (e.g. tpy.mem submodule
-            # exports). If the record itself carries a type_factory, use
-            # its qname.
-            qname = expr.call_type.qualified_name()
-            if qname:
-                rec = self.ctx.registry.get_builtin_record(qname)
-                if rec and rec.type_params and rec.type_factory:
-                    lookup_qname = qname
-        if lookup_qname is None:
-            return fallback
-        record_info = self.ctx.registry.get_builtin_record(lookup_qname)
+        record_info = self._constructed_generic_record(expr)
         if not record_info:
             return fallback
 
@@ -4380,18 +4333,7 @@ class CallAnalyzer:
         checked (arg must be a container with matching element type) even though
         T itself is unresolved.
         """
-        lookup_qname: str | None = None
-        td = find_factory_by_simple_name(expr.func_name)
-        if td is not None:
-            lookup_qname = td.qname
-        else:
-            # Try looking up via call_type's qualified name (for types from submodules)
-            qname = expr.call_type.qualified_name() if expr.call_type else None
-            if qname:
-                rec = self.ctx.registry.get_builtin_record(qname)
-                if rec and rec.type_params and rec.type_factory:
-                    lookup_qname = qname
-        record_info = self.ctx.registry.get_builtin_record(lookup_qname) if lookup_qname else None
+        record_info = self._constructed_generic_record(expr)
         if not record_info:
             return None
         init_overloads = record_info.get_method_overloads("__init__")
@@ -7090,11 +7032,6 @@ class CallAnalyzer:
                 and i < len(declared_types) else ptype)
         readonly_slot = self._readonly_slot(declared, check_ptype)
         self.ctx.settle_operand(arg, readonly_slot)
-        if given is None and isinstance(arg, TpyTypeParamConstruct):
-            # A filled `T()` was analyzed against T's binding when it was
-            # filled (`construct_type_param_defaults`): it constructs that
-            # type, which the slot converts.
-            given = self.ctx.get_expr_type(arg)
         if given is not None:
             arg_type = given
         else:
@@ -8079,9 +8016,8 @@ class CallAnalyzer:
         if expr.type_args_parse_error:
             raise self.ctx.error(expr.type_args_parse_error, expr)
 
-        # The omitted defaults wait for the type arguments, at which a
-        # filled `T()` constructs; inference reads the written arguments
-        # each parameter binds.
+        # The omitted defaults wait for the type arguments; inference reads
+        # the written arguments each parameter binds.
         written = source_view(expr)
         binding = self.bind_args(expr, func.params, expr.func_name,
                                  src=written)

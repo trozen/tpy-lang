@@ -27,8 +27,8 @@ std::optional<int32_t> opt(int32_t n);
 // def rec() -> Own[Rec]:
 Rec rec();
 // def id_fn[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> id_fn(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> id_fn(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
 // class MyError(Exception):
 struct MyError : ::tpy::Exception {
@@ -104,9 +104,9 @@ inline Pt::Pt(int32_t x) : x(x) {}
 inline Rec::Rec(int32_t n) : n(n) {}
 // def id_fn[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> id_fn(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> id_fn(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

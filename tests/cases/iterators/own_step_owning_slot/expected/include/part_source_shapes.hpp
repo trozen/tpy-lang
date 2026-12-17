@@ -18,9 +18,9 @@ using ::tpyapp::fixtures::TokCursor;
 struct TokSource;
 struct Whole;
 struct OwnCounter;
-template<typename T> struct Popper;
+template<typename __tpy_tp_T> struct Popper;
 struct PopBag;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 struct HolderBag;
 
 inline constexpr std::string_view __name__ = "part_source_shapes";
@@ -101,26 +101,26 @@ inline std::ostream& operator<<(std::ostream& os, const OwnCounter& obj) {
 }
 
 // class Popper[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Popper {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, items: Own[list[T]]) -> None:
     Popper() = default;
-    explicit Popper(std::vector<::tpy::storage_t<T>>&& items);
+    explicit Popper(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
 
     // def __iter__(self) -> Self:
-    Popper<T>& __iter__();
+    Popper<__tpy_tp_T>& __iter__();
 
     // def __next__(self) -> Own[T]:
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     static constexpr std::string_view __tpy_class_name__ = "part_source_shapes.Popper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Popper<T>& obj) {
-    ::tpy::print_object_default(os, Popper<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Popper<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Popper<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -140,28 +140,28 @@ inline std::ostream& operator<<(std::ostream& os, const PopBag& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
     // done: bool
     bool done;
 
     // def __init__(self, item: Own[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<T> item);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_T> item);
 
     // def __iter__(self) -> Self:
-    Holder<T>& __iter__();
+    Holder<__tpy_tp_T>& __iter__();
 
     // def __next__(self) -> T:
-    std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_T>>, ::tpy::StopIteration> __next__();
     static constexpr std::string_view __tpy_class_name__ = "part_source_shapes.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -268,13 +268,13 @@ inline Holder<::tpyapp::fixtures::Cell> HolderBag::__iter__() {
 
 // def __init__(self, items: Own[list[T]]) -> None:
 //     self.items = items
-template<typename T>
-inline Popper<T>::Popper(std::vector<::tpy::storage_t<T>>&& items) : items(std::move(items)) {}
+template<typename __tpy_tp_T>
+inline Popper<__tpy_tp_T>::Popper(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) : items(std::move(items)) {}
 
 // def __iter__(self) -> Self:
 //     return self
-template<typename T>
-inline Popper<T>& Popper<T>::__iter__() {
+template<typename __tpy_tp_T>
+inline Popper<__tpy_tp_T>& Popper<__tpy_tp_T>::__iter__() {
     return (*this);
 }
 
@@ -282,8 +282,8 @@ inline Popper<T>& Popper<T>::__iter__() {
 //     if len(self.items) == 0:
 //         raise StopIteration
 //     return self.items.pop()
-template<typename T>
-inline std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> Popper<T>::__next__() {
+template<typename __tpy_tp_T>
+inline std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> Popper<__tpy_tp_T>::__next__() {
     if ((::tpy::__len__(this->items) == 0)) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -293,15 +293,15 @@ inline std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> Popper<T>::__nex
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item
 //     self.done = False
-template<typename T>
-inline Holder<T>::Holder(::tpy::own_param_t<T> item)
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::own_param_t<__tpy_tp_T> item)
     : item(std::move(item)),
       done(false) {}
 
 // def __iter__(self) -> Self:
 //     return self
-template<typename T>
-inline Holder<T>& Holder<T>::__iter__() {
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>& Holder<__tpy_tp_T>::__iter__() {
     return (*this);
 }
 
@@ -310,8 +310,8 @@ inline Holder<T>& Holder<T>::__iter__() {
 //         raise StopIteration
 //     self.done = True
 //     return self.item
-template<typename T>
-inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, ::tpy::StopIteration> Holder<T>::__next__() {
+template<typename __tpy_tp_T>
+inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_T>>, ::tpy::StopIteration> Holder<__tpy_tp_T>::__next__() {
     if (this->done) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }

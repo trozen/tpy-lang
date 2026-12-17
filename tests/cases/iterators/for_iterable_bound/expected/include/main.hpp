@@ -13,8 +13,8 @@ struct MyRange;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def sum_all[T: Iterable[int32]](items: T) -> int32:
-template<::tpystd::typing::Iterable<int32_t> T>
-int32_t sum_all(::tpy::param_val_or_ref_t<T> items);
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+int32_t sum_all(::tpy::param_val_or_ref_t<__tpy_tp_T> items);
 // def main() -> None:
 void main();
 
@@ -102,8 +102,8 @@ inline RangeIter MyRange::__iter__() {
 //     for x in items:
 //         total += x
 //     return total
-template<::tpystd::typing::Iterable<int32_t> T>
-int32_t sum_all(::tpy::param_val_or_ref_t<T> items) {
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+int32_t sum_all(::tpy::param_val_or_ref_t<__tpy_tp_T> items) {
     int32_t total = 0;
     auto& __src_0 = items;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

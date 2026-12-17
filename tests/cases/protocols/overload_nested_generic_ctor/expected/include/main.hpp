@@ -38,8 +38,8 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @dispatch
 // def wrap[T](x: Own[Box[T]]) -> Own[Rc[Box[T]]]:
-template<typename T>
-::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<T>&& x);
+template<typename __tpy_tp_T>
+::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<__tpy_tp_T>&& x);
 // @dispatch
 // def wrap(x: str) -> Own[Rc[Box[str]]]:
 ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> wrap__str(std::string_view x);
@@ -97,9 +97,9 @@ inline std::string_view Dog::name() {
 // @dispatch
 // def wrap[T](x: Own[Box[T]]) -> Own[Rc[Box[T]]]:
 //     return Rc.new(x)
-template<typename T>
-::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<T>&& x) {
-    return Rc<::tpystd::tplib::box::Box<T>>::template new_<::tpystd::tplib::box::Box<T>>(std::move(x));
+template<typename __tpy_tp_T>
+::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<__tpy_tp_T>&& x) {
+    return Rc<::tpystd::tplib::box::Box<__tpy_tp_T>>::template new_<::tpystd::tplib::box::Box<__tpy_tp_T>>(std::move(x));
 }
 
 void __tpy_init();

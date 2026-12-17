@@ -12,28 +12,28 @@ using ::tpyapp::fixtures::mk;
 
 using ::tpyapp::fixtures::P;
 
-template<typename A, typename B> struct Pair;
-template<typename T> struct C;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Pair;
+template<typename __tpy_tp_T> struct C;
 
 inline constexpr std::string_view __name__ = "part_base";
 
 // def make_c[T](x: T) -> Own[C[T]]:
-template<typename T>
-C<T> make_c(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+C<__tpy_tp_T> make_c(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mixed(t: Pair[int32, Own[P]]) -> int32:  # tpyc: ok
 int32_t mixed(Pair<int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& t);
 // def main() -> None:
 void main();
 
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Pair {
-    using variant_type = ::tpy::Union<C<A>, std::vector<::tpy::storage_t<B>>, std::vector<Pair<A, B>>>;
+    using variant_type = ::tpy::Union<C<__tpy_tp_A>, std::vector<::tpy::storage_t<__tpy_tp_B>>, std::vector<Pair<__tpy_tp_A, __tpy_tp_B>>>;
     variant_type value;
 
     Pair() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Pair(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Pair(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Pair&) const requires std::equality_comparable<variant_type> = default;
 
@@ -50,49 +50,49 @@ struct Pair {
 };
 
 // class C[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct C {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     C();
 
     // def fill(self, f: Callable[[], Own[T]]) -> None:
-    void fill(const std::function<::tpy::storage_t<T>()>& f);
+    void fill(const std::function<::tpy::storage_t<__tpy_tp_T>()>& f);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // @classmethod
     // def build(cls, f: Callable[[], Own[T]]) -> Own[C[T]]:
-    static C<T> build(const std::function<::tpy::storage_t<T>()>& f);
+    static C<__tpy_tp_T> build(const std::function<::tpy::storage_t<__tpy_tp_T>()>& f);
     static constexpr std::string_view __tpy_class_name__ = "part_base.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline C<T>::C() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline C<__tpy_tp_T>::C() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def fill(self, f: Callable[[], Own[T]]) -> None:
 //     self.items.append(f())
-template<typename T>
-inline void C<T>::fill(const std::function<::tpy::storage_t<T>()>& f) {
+template<typename __tpy_tp_T>
+inline void C<__tpy_tp_T>::fill(const std::function<::tpy::storage_t<__tpy_tp_T>()>& f) {
     this->items.push_back(f());
 }
 
 // def get(self) -> T:
 //     return self.items[0]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> C<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> C<__tpy_tp_T>::get() {
     return ::tpy::__getitem__(this->items, 0);
 }
 
@@ -101,9 +101,9 @@ inline ::tpy::val_or_ref_t<T> C<T>::get() {
 //     c = C[T]()
 //     c.items.append(f())
 //     return c
-template<typename T>
-inline C<T> C<T>::build(const std::function<::tpy::storage_t<T>()>& f) {
-    C<T> c = C<T>();
+template<typename __tpy_tp_T>
+inline C<__tpy_tp_T> C<__tpy_tp_T>::build(const std::function<::tpy::storage_t<__tpy_tp_T>()>& f) {
+    C<__tpy_tp_T> c = C<__tpy_tp_T>();
     c.items.push_back(f());
     return c;
 }
@@ -112,10 +112,10 @@ inline C<T> C<T>::build(const std::function<::tpy::storage_t<T>()>& f) {
 //     c = C[T]()
 //     c.items.append(x)  # tpyc: warning(/may copy T into owned storage/)
 //     return c
-template<typename T>
-C<T> make_c(::tpy::param_val_or_ref_t<T> x) {
-    C<T> c = C<T>();
-    c.items.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+C<__tpy_tp_T> make_c(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    C<__tpy_tp_T> c = C<__tpy_tp_T>();
+    c.items.push_back(::tpy::param_consume<__tpy_tp_T>(x));
     return c;
 }
 

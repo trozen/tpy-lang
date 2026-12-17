@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Wrapper;
+template<typename __tpy_tp_T> struct Wrapper;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,39 +15,39 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Wrapper[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wrapper {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, val: T):
     Wrapper() = default;
-    explicit Wrapper(::tpy::param_val_or_ref_t<T> val);
+    explicit Wrapper(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def is_less[U: Comparable](self, a: U, b: U) -> bool:
-    template<::tpystd::tpy::Comparable U>
-    bool is_less(::tpy::param_val_or_ref_t<U> a, ::tpy::param_val_or_ref_t<U> b);
+    template<::tpystd::tpy::Comparable __tpy_tp_U>
+    bool is_less(::tpy::param_val_or_ref_t<__tpy_tp_U> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrapper<T>& obj) {
-    ::tpy::print_object_default(os, Wrapper<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrapper<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrapper<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, val: T):
 //     self.val = val
-template<typename T>
-inline Wrapper<T>::Wrapper(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+template<typename __tpy_tp_T>
+inline Wrapper<__tpy_tp_T>::Wrapper(::tpy::param_val_or_ref_t<__tpy_tp_T> val) : val(::tpy::param_consume<__tpy_tp_T>(val)) {}
 
 // def is_less[U: Comparable](self, a: U, b: U) -> bool:
 //     return a < b
-template<typename T>
-template<::tpystd::tpy::Comparable U>
-inline bool Wrapper<T>::is_less(::tpy::param_val_or_ref_t<U> a, ::tpy::param_val_or_ref_t<U> b) {
-    return ::tpy::value_lt<U, U>(a, b);
+template<typename __tpy_tp_T>
+template<::tpystd::tpy::Comparable __tpy_tp_U>
+inline bool Wrapper<__tpy_tp_T>::is_less(::tpy::param_val_or_ref_t<__tpy_tp_U> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b) {
+    return ::tpy::value_lt<__tpy_tp_U, __tpy_tp_U>(a, b);
 }
 
 void __tpy_init();

@@ -54,8 +54,8 @@ double optional_root(std::optional<double> x);
 // def union_root(x: float | str) -> float:
 double union_root(const ::tpy::Union<double, std::string>& x);
 // def generic_root[T](tag: T, x: float) -> float:
-template<typename T>
-double generic_root(::tpy::param_val_or_ref_t<T> tag, double x);
+template<typename __tpy_tp_T>
+double generic_root(::tpy::param_val_or_ref_t<__tpy_tp_T> tag, double x);
 // def mono_root(tag: int, x: float) -> float:
 double mono_root(const ::tpy::BigInt& tag, double x);
 // def left(x: float) -> float:
@@ -243,8 +243,8 @@ inline bool Unwind::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_
 }
 // def generic_root[T](tag: T, x: float) -> float:
 //     return sqrt(x)  # tpyc: ok
-template<typename T>
-double generic_root(::tpy::param_val_or_ref_t<T> tag, double x) {
+template<typename __tpy_tp_T>
+double generic_root(::tpy::param_val_or_ref_t<__tpy_tp_T> tag, double x) {
     return ::tpy::stdlib::math::checked_sqrt(x);
 }
 

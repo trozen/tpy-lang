@@ -16,62 +16,62 @@ using ::tpyapp::fixtures::Scored;
 inline constexpr std::string_view __name__ = "part_dunders";
 
 // def lt[T](a: T, b: T) -> bool:
-template<typename T>
-bool lt(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool lt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def le[T](a: T, b: T) -> bool:
-template<typename T>
-bool le(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool le(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def ge[T](a: T, b: T) -> bool:
-template<typename T>
-bool ge(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool ge(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def differ[T](a: T, b: T) -> bool:
-template<typename T>
-bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool differ(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def lt_score[T](a: T, b: T) -> int32:
-template<typename T>
-int32_t lt_score(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+int32_t lt_score(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def two[T, U](a: T, b: U) -> bool:
-template<typename T, typename U>
-bool two(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+bool two(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b);
 // def main() -> None:
 void main();
 
 // def lt[T](a: T, b: T) -> bool:
 //     return a < b  # tpyc: ok
-template<typename T>
-bool lt(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_lt<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool lt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // def le[T](a: T, b: T) -> bool:
 //     return a <= b  # tpyc: ok
-template<typename T>
-bool le(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_le<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool le(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_le<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // def ge[T](a: T, b: T) -> bool:
 //     return a >= b  # tpyc: ok
-template<typename T>
-bool ge(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_ge<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool ge(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_ge<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // def differ[T](a: T, b: T) -> bool:
 //     return a != b  # tpyc: ok
-template<typename T>
-bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_ne<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool differ(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_ne<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // # the operator's own result, read as a number
 // def lt_score[T](a: T, b: T) -> int32:
 //     return int32(a < b)  # tpyc: ok
-template<typename T>
-int32_t lt_score(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return static_cast<int32_t>(::tpy::value_lt<T, T>(a, b));
+template<typename __tpy_tp_T>
+int32_t lt_score(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return static_cast<int32_t>(::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(a, b));
 }
 // # two type parameters: the master render, `::tpy::eq(a, b)`
 // def two[T, U](a: T, b: U) -> bool:
 //     return a == b  # tpyc: ok
-template<typename T, typename U>
-bool two(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b) {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+bool two(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b) {
     return ::tpy::eq(a, b);
 }
 

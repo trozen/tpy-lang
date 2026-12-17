@@ -11,7 +11,7 @@ namespace tpyapp::main {
 
 struct NPt;
 struct Pt;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 struct Wrap;
 struct Driver;
 
@@ -22,8 +22,8 @@ struct __coro_via_async;
 struct __coro_main_coro;
 
 // def take[T](v: T) -> int32:
-template<typename T>
-int32_t take(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+int32_t take(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def via_free(p: NPt) -> int32:  # tpyc: ok
 int32_t via_free(NPt& p);
 // def via_ctor(p: Pt) -> int32:  # tpyc: ok
@@ -84,20 +84,20 @@ inline std::ostream& operator<<(std::ostream& os, const Pt& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, v: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<T> v);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -249,15 +249,15 @@ inline Wrap::Wrap(Pt& v) : Holder<Pt>(v) {}
 
 // def __init__(self, v: T) -> None:
 //     self.item = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : item(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // # The subject: a generic body that only READS still needs a mutable borrow,
 // # because `param_val_or_ref_t<T>` has no const form.
 // def take[T](v: T) -> int32:
 //     return 1
-template<typename T>
-int32_t take(::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+int32_t take(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return 1;
 }
 

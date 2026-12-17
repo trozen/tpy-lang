@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "part_plan_slice_args";
 
 struct __coro_co_str;
 struct __gen_gen_s;
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
 struct __coro_collect;
 struct __gen_gen_owned;
 struct __coro_awaited;
@@ -30,8 +30,8 @@ __coro_co_str co_str(std::string_view s);
 // def gen_s(s: str) -> Iterator[str]:
 __gen_gen_s gen_s(std::string_view s);
 // async def collect[T](it: Iterable[T]) -> str:
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
-__coro_collect<T, T_it> collect(T_it&& it);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
+__coro_collect<__tpy_tp_T, T_it> collect(T_it&& it);
 // def gen_owned(n: int32) -> Iterator[str]:
 __gen_gen_owned gen_owned(int32_t n);
 // async def awaited(n: int32) -> None:
@@ -66,13 +66,13 @@ struct __coro_co_str {
 };
 
 // async def collect[T](it: Iterable[T]) -> str:
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
 struct __coro_collect {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     T_it it;
     std::string out;
-    ::tpy::frame_slot<::tpy::storage_t<T>> x;
+    ::tpy::frame_slot<::tpy::storage_t<__tpy_tp_T>> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -89,7 +89,7 @@ struct __coro_collect {
     ::tpystd::tpy::Poll<std::string> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_collect<T, T_it>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_collect<__tpy_tp_T, T_it>&) {
         return os << "<coroutine collect>";
     }
 };
@@ -99,8 +99,8 @@ struct __coro_collect {
 //     for x in it:
 //         out += str(x)
 //     return out
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
-::tpystd::tpy::Poll<std::string> __coro_collect<T, T_it>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
+::tpystd::tpy::Poll<std::string> __coro_collect<__tpy_tp_T, T_it>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -119,7 +119,7 @@ template <typename T, ::tpystd::typing::Iterable<T> T_it>
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
             out += std::string(::tpy::__str__(x));
         }
         __state = S_DONE;
@@ -133,9 +133,9 @@ template <typename T, ::tpystd::typing::Iterable<T> T_it>
 
 
 // async def collect[T](it: Iterable[T]) -> str:
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
-__coro_collect<T, T_it> collect(T_it&& it) {
-    return __coro_collect<T, T_it>(std::forward<T_it>(it));
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
+__coro_collect<__tpy_tp_T, T_it> collect(T_it&& it) {
+    return __coro_collect<__tpy_tp_T, T_it>(std::forward<T_it>(it));
 }
 
 // async def awaited(n: int32) -> None:

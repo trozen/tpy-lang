@@ -15,8 +15,8 @@ concept Named = requires(::tpy::storage_t<T>& t) {
 
 struct Animal;
 struct Dog;
-template<typename T, std::size_t N> struct Pen;
-template<::tpyapp::part_covariant::Named T, std::size_t N> struct Basket;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Pen;
+template<::tpyapp::part_covariant::Named __tpy_tp_T, std::size_t __tpy_tp_N> struct Basket;
 
 inline constexpr std::string_view __name__ = "part_covariant";
 
@@ -47,17 +47,17 @@ inline std::ostream& operator<<(std::ostream& os, const Animal& obj) {
 }
 
 // class Pen[T, N: int](Covariant[T]):  # tpyc: ok
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Pen {
     // self.a = a
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
 
     // def __init__(self, a: Own[T]) -> None:
     Pen() = default;
-    explicit Pen(::tpy::own_param_t<T> a);
+    explicit Pen(::tpy::own_param_t<__tpy_tp_T> a);
 
     template<typename __CovU_T, std::size_t __CovU_N>
-        requires (std::is_base_of_v<T, __CovU_T> && __CovU_N == N)
+        requires (std::is_base_of_v<__tpy_tp_T, __CovU_T> && __CovU_N == __tpy_tp_N)
     Pen(Pen<__CovU_T, __CovU_N>&& __other) noexcept : a(std::move(__other.a)) {
     }
     template<typename, std::size_t> friend struct Pen;
@@ -70,24 +70,24 @@ struct Pen {
     static constexpr std::string_view __tpy_class_name__ = "part_covariant.Pen";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Pen<T, N>& obj) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Pen<__tpy_tp_T, __tpy_tp_N>& obj) {
     os << obj.__str__();
     return os;
 }
 
 // class Basket[T: Named, N: int](Covariant[T]):  # tpyc: ok
-template<::tpyapp::part_covariant::Named T, std::size_t N>
+template<::tpyapp::part_covariant::Named __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Basket {
     // self.a = a
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
 
     // def __init__(self, a: Own[T]) -> None:
     Basket() = default;
-    explicit Basket(::tpy::own_param_t<T> a);
+    explicit Basket(::tpy::own_param_t<__tpy_tp_T> a);
 
     template<typename __CovU_T, std::size_t __CovU_N>
-        requires (std::is_base_of_v<T, __CovU_T> && __CovU_N == N)
+        requires (std::is_base_of_v<__tpy_tp_T, __CovU_T> && __CovU_N == __tpy_tp_N)
     Basket(Basket<__CovU_T, __CovU_N>&& __other) noexcept : a(std::move(__other.a)) {
     }
     template<::tpyapp::part_covariant::Named, std::size_t> friend struct Basket;
@@ -97,9 +97,9 @@ struct Basket {
     static constexpr std::string_view __tpy_class_name__ = "part_covariant.Basket";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Basket<T, N>& obj) {
-    ::tpy::print_object_default(os, Basket<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Basket<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Basket<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -134,33 +134,33 @@ inline Dog::Dog(int32_t k) : Animal(k) {}
 
 // def __init__(self, a: Own[T]) -> None:
 //     self.a = a
-template<typename T, std::size_t N>
-inline Pen<T, N>::Pen(::tpy::own_param_t<T> a) : a(std::move(a)) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Pen<__tpy_tp_T, __tpy_tp_N>::Pen(::tpy::own_param_t<__tpy_tp_T> a) : a(std::move(a)) {}
 
 // def size(self) -> int32:
 //     return N
-template<typename T, std::size_t N>
-inline int32_t Pen<T, N>::size() {
-    return ::tpy::int_cast_check<int32_t>(N);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline int32_t Pen<__tpy_tp_T, __tpy_tp_N>::size() {
+    return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
 }
 
 // def __str__(self) -> str:
 //     return str(N)
-template<typename T, std::size_t N>
-inline std::string Pen<T, N>::__str__() const {
-    return std::string(::tpy::__str__(::tpy::int_cast_check<int32_t>(N)));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::string Pen<__tpy_tp_T, __tpy_tp_N>::__str__() const {
+    return std::string(::tpy::__str__(::tpy::int_cast_check<int32_t>(__tpy_tp_N)));
 }
 
 // def __init__(self, a: Own[T]) -> None:
 //     self.a = a
-template<::tpyapp::part_covariant::Named T, std::size_t N>
-inline Basket<T, N>::Basket(::tpy::own_param_t<T> a) : a(std::move(a)) {}
+template<::tpyapp::part_covariant::Named __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Basket<__tpy_tp_T, __tpy_tp_N>::Basket(::tpy::own_param_t<__tpy_tp_T> a) : a(std::move(a)) {}
 
 // def size(self) -> int32:
 //     return N
-template<::tpyapp::part_covariant::Named T, std::size_t N>
-inline int32_t Basket<T, N>::size() {
-    return ::tpy::int_cast_check<int32_t>(N);
+template<::tpyapp::part_covariant::Named __tpy_tp_T, std::size_t __tpy_tp_N>
+inline int32_t Basket<__tpy_tp_T, __tpy_tp_N>::size() {
+    return ::tpy::int_cast_check<int32_t>(__tpy_tp_N);
 }
 
 void __tpy_init();

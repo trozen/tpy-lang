@@ -35,18 +35,18 @@ struct RoSrc {
     virtual ~RoSrc() = default;
 };
 
-template<typename T> struct Src2;
+template<typename __tpy_tp_T> struct Src2;
 // @dynamic
 // class Src2[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Src2_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
     { t.bump() } -> std::convertible_to<void>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Src2 {
-    virtual ::tpy::storage_t<T> get() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> get() = 0;
     virtual void bump() = 0;
     virtual ~Src2() = default;
 };
@@ -57,8 +57,8 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Src> : std::true_type 
 
 template<> struct tpy::is_dyn_protocol_base<tpyapp::main::RoSrc> : std::true_type {};
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Src2<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Src2<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
@@ -186,20 +186,20 @@ struct tpy::RefAdapter<tpyapp::main::RoSrc, T> : tpyapp::main::RoSrc {
     int32_t get() const override { return std::as_const(inner).get(); }
 };
 
-template<typename T, tpyapp::main::__Src2_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Src2<T>, __tpy_Impl> : tpyapp::main::Src2<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Src2_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Src2<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Src2<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> get() override { return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { return inner.get(); }
     void bump() override { inner.bump(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Src2_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Src2<T>, __tpy_Impl> : tpyapp::main::Src2<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Src2_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Src2<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Src2<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
     void bump() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else inner.bump(); }
 };
 

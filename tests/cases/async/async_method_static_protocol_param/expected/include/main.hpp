@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 struct __coro_inner;
 struct __coro_main_coro;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Runner_with_timeout;
 
 // async def inner() -> int:
@@ -31,8 +31,8 @@ struct Runner {
 
     Runner() = default;
 
-    template <typename T>
-    __coro_Runner_with_timeout<T> with_timeout(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro, double timeout);
+    template <typename __tpy_tp_T>
+    __coro_Runner_with_timeout<__tpy_tp_T> with_timeout(std::unique_ptr<::tpystd::coro::Cancellable<__tpy_tp_T>> coro, double timeout);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -43,14 +43,14 @@ inline std::ostream& operator<<(std::ostream& os, const Runner& obj) {
 
 // async def with_timeout[T](self, coro: Own[Cancellable[T]],
 //                           timeout: float) -> Own[T]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Runner_with_timeout {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     Runner& __self;
-    std::unique_ptr<::tpystd::coro::Cancellable<T>> coro;
+    std::unique_ptr<::tpystd::coro::Cancellable<__tpy_tp_T>> coro;
     double timeout;
-    std::optional<::tpystd::asyncio::__coro_wait_for<::tpy::unowned_t<T>>> __sub_0;
+    std::optional<::tpystd::asyncio::__coro_wait_for<::tpy::unowned_t<__tpy_tp_T>>> __sub_0;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -58,17 +58,17 @@ struct __coro_Runner_with_timeout {
         S_DONE = 2,
     };
 
-    __coro_Runner_with_timeout(Runner& __self, std::unique_ptr<::tpystd::coro::Cancellable<T>>&& coro_, double timeout_)
+    __coro_Runner_with_timeout(Runner& __self, std::unique_ptr<::tpystd::coro::Cancellable<__tpy_tp_T>>&& coro_, double timeout_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
           coro(std::move(coro_)),
           timeout(std::move(timeout_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::storage_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Runner_with_timeout<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Runner_with_timeout<__tpy_tp_T>&) {
         return os << "<coroutine Runner.with_timeout>";
     }
 };
@@ -76,8 +76,8 @@ struct __coro_Runner_with_timeout {
 // async def with_timeout[T](self, coro: Own[Cancellable[T]],
 //                           timeout: float) -> Own[T]:
 //     return await asyncio.wait_for(coro, timeout)            # -> S_RESUME_0
-template <typename T>
-::tpystd::tpy::Poll<::tpy::storage_t<T>> __coro_Runner_with_timeout<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __coro_Runner_with_timeout<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -87,11 +87,11 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: return await asyncio.wait_for(coro, timeout)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::storage_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>>::pending();
         auto __ret0 = std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        return ::tpystd::tpy::Poll<::tpy::storage_t<T>>::ready(std::move(__ret0));
+        return ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>>::ready(std::move(__ret0));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -99,9 +99,9 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_Runner_with_timeout<T> Runner::with_timeout(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro, double timeout) {
-    return __coro_Runner_with_timeout<T>(*this, std::move(coro), timeout);
+template <typename __tpy_tp_T>
+inline __coro_Runner_with_timeout<__tpy_tp_T> Runner::with_timeout(std::unique_ptr<::tpystd::coro::Cancellable<__tpy_tp_T>> coro, double timeout) {
+    return __coro_Runner_with_timeout<__tpy_tp_T>(*this, std::move(coro), timeout);
 }
 
 // async def inner() -> int:

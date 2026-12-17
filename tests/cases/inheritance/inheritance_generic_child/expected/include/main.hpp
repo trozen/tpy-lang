@@ -8,9 +8,9 @@
 namespace tpyapp::main {
 
 struct Animal;
-template<typename T> struct Box;
-template<typename T> struct Container;
-template<typename U> struct Wrapper;
+template<typename __tpy_tp_T> struct Box;
+template<typename __tpy_tp_T> struct Container;
+template<typename __tpy_tp_U> struct Wrapper;
 
 extern Box<int32_t>* b;
 extern Wrapper<std::string>* w;
@@ -33,62 +33,62 @@ inline std::ostream& operator<<(std::ostream& os, const Animal& obj) {
 }
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_ref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Box[T](Animal):
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box : Animal {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, name: str, value: T) -> None:
     Box() = default;
-    explicit Box(std::string_view name, ::tpy::param_val_or_ref_t<T> value);
+    explicit Box(std::string_view name, ::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Wrapper[U](Container[int32]):
-template<typename U>
+template<typename __tpy_tp_U>
 struct Wrapper : Container<int32_t> {
     // extra: U
-    ::tpy::storage_t<U> extra;
+    ::tpy::storage_t<__tpy_tp_U> extra;
 
     // def __init__(self, value: int32, extra: U) -> None:
     Wrapper() = default;
-    explicit Wrapper(int32_t value, ::tpy::param_val_or_ref_t<U> extra);
+    explicit Wrapper(int32_t value, ::tpy::param_val_or_ref_t<__tpy_tp_U> extra);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const Wrapper<U>& obj) {
-    ::tpy::print_object_default(os, Wrapper<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Wrapper<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Wrapper<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -99,38 +99,38 @@ inline Animal::Animal(std::string_view name) : name(name) {}
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
-template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def get(self) -> T:
 //     return self.value
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Container<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Container<__tpy_tp_T>::get() {
     return this->value;
 }
 
 // def __init__(self, name: str, value: T) -> None:
 //     super().__init__(name)
 //     self.value = value
-template<typename T>
-inline Box<T>::Box(std::string_view name, ::tpy::param_val_or_ref_t<T> value)
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(std::string_view name, ::tpy::param_val_or_ref_t<__tpy_tp_T> value)
     : Animal(name),
-      value(::tpy::param_consume<T>(value)) {}
+      value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def get(self) -> T:
 //     return self.value
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::get() {
     return this->value;
 }
 
 // def __init__(self, value: int32, extra: U) -> None:
 //     super().__init__(value)
 //     self.extra = extra
-template<typename U>
-inline Wrapper<U>::Wrapper(int32_t value, ::tpy::param_val_or_ref_t<U> extra)
+template<typename __tpy_tp_U>
+inline Wrapper<__tpy_tp_U>::Wrapper(int32_t value, ::tpy::param_val_or_ref_t<__tpy_tp_U> extra)
     : Container<int32_t>(value),
-      extra(::tpy::param_consume<U>(extra)) {}
+      extra(::tpy::param_consume<__tpy_tp_U>(extra)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

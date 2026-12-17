@@ -14,7 +14,7 @@ concept Counted = requires(::tpy::storage_t<T>& t) {
 };
 
 struct Token;
-template<Counted T> struct Holder;
+template<Counted __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -48,14 +48,14 @@ inline std::ostream& operator<<(std::ostream& os, const Token& obj) {
 
 // @nocopy
 // class Holder[T: Counted]:
-template<Counted T>
+template<Counted __tpy_tp_T>
 struct Holder {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Send[Own[T]]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<T> item);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_T> item);
     // non-copyable (@nocopy)
     Holder(const Holder&) = delete;
     Holder& operator=(const Holder&) = delete;
@@ -67,9 +67,9 @@ struct Holder {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -86,13 +86,13 @@ inline int32_t Token::value() {
 
 // def __init__(self, item: Send[Own[T]]) -> None:
 //     self.item = item   # tpyc: ok -- Send[Own[T]] param moved into the field
-template<Counted T>
-inline Holder<T>::Holder(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<Counted __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 // def value(self) -> int32:
 //     return self.item.value()
-template<Counted T>
-inline int32_t Holder<T>::value() {
+template<Counted __tpy_tp_T>
+inline int32_t Holder<__tpy_tp_T>::value() {
     return this->item.value();
 }
 

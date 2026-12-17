@@ -46,8 +46,8 @@ inline constexpr std::string_view __name__ = "part_calls";
 // def ro_pair(p: readonly[Pair]) -> bool:
 bool ro_pair(const Pair& p);
 // def kept[T](xs: list[T]) -> int32:
-template<typename T>
-int32_t kept(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+int32_t kept(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def main() -> None:
 void main();
 
@@ -305,8 +305,8 @@ inline bool Pair::__bool__() const {
 //     for _ in filter(None, xs):
 //         n += 1
 //     return n
-template<typename T>
-int32_t kept(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+int32_t kept(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     int32_t n = 0;
     {
         auto __src_0 = (static_cast<void>(std::monostate{}), ::tpy::builtin_filter_truthy(xs));
@@ -314,7 +314,7 @@ int32_t kept(std::vector<::tpy::storage_t<T>>& xs) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> _ = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> _ = ::tpy::unwrap_ref(*__r_1);
             n = ::tpy::add_check<int32_t>(n, 1);
         }
     }

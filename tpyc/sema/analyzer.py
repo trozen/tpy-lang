@@ -41,7 +41,8 @@ from .registration import (
     receiver_self_type, _vararg_span_type, skipped_base_ctor_error,
     skipped_base_init_warning, skipped_base_inits, publish_written_type,
     publish_constant_value,
-    DefaultScopeName, body_binding, ref_normalize,
+    DefaultScopeName, body_binding, ref_normalize, default_scope_name,
+    default_callee_class, module_function_callee,
 )
 from ..parse.nodes import (
     TpyStrLiteral, TpyAssign, TpyIf, TpyWhile, TpyForEach,
@@ -49,7 +50,7 @@ from ..parse.nodes import (
     TpyMethodCall, TpyExprStmt, TpyRaise, TpyTry, TpyMatch, TpyNestedDef, TpyCoerce,
     TpyDelVar, TpyLambda, SourceLocation, expr_contains_self_method_call,
     TpyGeneratorExpression, TpyReturn, TpyNoneLiteral, walk_expr_tree,
-    VarLinkage, is_module_declaration,
+    VarLinkage, is_module_declaration, name_path,
 )
 from ..parse.module_settings import NATIVE_MODULE
 from .. import macro_state
@@ -2003,10 +2004,21 @@ class SemanticAnalyzer:
                         f"default_factory but type '{fld.type}' is not default-constructible",
                         fld.loc or record.loc,
                     )
-                # Validate factory name matches field type
+                # The class the factory builds, whatever it is spelled; a
+                # name bound to nothing is the call's own analysis to report
+                # (a module function is known by name only here).
                 expr = fld.default_expr
-                if isinstance(expr, TpyCall) and isinstance(fld.type, NominalType):
-                    if expr.func_name != fld.type.name:
+                path = (name_path(expr.func) if isinstance(expr, TpyCall)
+                        and isinstance(fld.type, NominalType) else None)
+                if path is not None:
+                    head = default_scope_name(self.ctx, path[0], record.name,
+                                              expr.loc)
+                    made = default_callee_class(self.ctx, path, head)
+                    if (head.holder or head.module
+                            or module_function_callee(
+                                self.ctx, path, record.name, expr.loc)) and (
+                            made is None or made.qualified_name()
+                            != fld.type.qualified_name()):
                         raise SemanticError(
                             f"default_factory '{expr.func_name}' does not match "
                             f"field type '{fld.type}'",
@@ -2314,6 +2326,7 @@ class SemanticAnalyzer:
                           genexpr_source_loans: tuple[tuple[StorageKey, LoanInfo], ...] = (),
                           genexpr_enclosing: 'EnclosingScopeFacts | None' = None,
                           genexpr_scope_owner: 'TpyFunction | None' = None,
+                          genexpr_carriers: tuple[object, ...] = (),
                           ) -> None:
         """Analyze a function body."""
         self.ctx.reset_function_tracking()
@@ -2344,7 +2357,11 @@ class SemanticAnalyzer:
                       outer_function=genexpr_scope_owner)
         self.ctx.func.current_scope = scope
 
-        local_ns = Namespace(parent=self.ctx.global_ns)
+        # A generator expression's frame hangs under the module, still
+        # seeing the type parameters where it is written; its own copies of
+        # them get no level, so a diagnostic names the generic that binds one.
+        local_ns = Namespace(parent=self.ctx.type_param_levels(
+            self.ctx.global_ns, *(genexpr_carriers or (func,))))
         self.ctx.func.current_ns = local_ns
         resolved_params = self._resolve_body_params(func)
 
@@ -2475,11 +2492,14 @@ class SemanticAnalyzer:
             source_loans: tuple[tuple[str, LoanInfo], ...],
             enclosing: 'EnclosingScopeFacts',
             scope_owner: 'TpyFunction | None',
-            replaces: 'TpyFunction | None') -> None:
+            replaces: 'TpyFunction | None',
+            carriers: tuple[object, ...]) -> None:
         """Analyze a generator expression's function at the expression that
-        creates it, in the middle of the enclosing body's analysis. The
-        function an earlier analysis of the expression built (`replaces`)
-        is discarded: nothing creates its frame.
+        creates it, in the middle of the enclosing body's analysis, under
+        the type parameters of `carriers` (the generics it is written in,
+        outermost first). The function an earlier analysis of the
+        expression built (`replaces`) is discarded: nothing creates its
+        frame.
 
         The enclosing function's state is set aside whole and put back as
         itself -- the inner analysis starts from a fresh state and never sees
@@ -2504,7 +2524,8 @@ class SemanticAnalyzer:
         try:
             self._analyze_function(func, genexpr_source_loans=source_loans,
                                    genexpr_enclosing=enclosing,
-                                   genexpr_scope_owner=scope_owner)
+                                   genexpr_scope_owner=scope_owner,
+                                   genexpr_carriers=carriers)
         finally:
             self._genexpr_enclosing.pop()
             self.ctx.func = live
@@ -3681,7 +3702,8 @@ class SemanticAnalyzer:
             scope = Scope(parent=self.ctx.global_scope)
             self.ctx.func.current_scope = scope
 
-            local_ns = Namespace(parent=self.ctx.global_ns)
+            local_ns = Namespace(parent=self.ctx.type_param_levels(
+                self.ctx.global_ns, record, method))
             self.ctx.func.current_ns = local_ns
             self.bind_receiver(method, record, scope, local_ns)
 

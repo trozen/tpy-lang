@@ -9,7 +9,7 @@ namespace tpyapp::part_shapes {
 
 struct Box;
 struct Dog;
-template<typename T> struct Cell;
+template<typename __tpy_tp_T> struct Cell;
 
 inline constexpr std::string_view __name__ = "part_shapes";
 
@@ -17,7 +17,7 @@ struct __gen_str_pairs;
 struct __gen_bytes_pairs;
 struct __gen_own_box_pairs;
 struct __gen_gen_pairs;
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 struct __gen_enum_boxes;
 
 // def storage_tuple(pairs: list[tuple[int32, int32]]) -> None:
@@ -72,8 +72,8 @@ int32_t tuple_step(const std::tuple<Box*, int32_t>& t);
 // def gen_storage_tuple(ps: list[Box]) -> None:
 void gen_storage_tuple(std::vector<Box>& ps);
 // def enum_boxes[T](xs: Iterable[T]) -> Iterator[tuple[int32, T]]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-__gen_enum_boxes<T, T_xs> enum_boxes(T_xs&& xs);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+__gen_enum_boxes<__tpy_tp_T, T_xs> enum_boxes(T_xs&& xs);
 // def pointer_tuple_head(bs: list[Box]) -> None:
 void pointer_tuple_head(std::vector<Box>& bs);
 // def main() -> None:
@@ -112,22 +112,22 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 }
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self) -> None:
     Cell();
 
     // def put(self, x: T) -> T:
-    ::tpy::val_or_ref_t<T> put(::tpy::param_val_or_ref_t<T> x);
+    ::tpy::val_or_ref_t<__tpy_tp_T> put(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_shapes.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -223,8 +223,8 @@ struct __gen_gen_pairs : public ::tpy::next_iter_mixin<__gen_gen_pairs, std::tup
 };
 
 // def enum_boxes[T](xs: Iterable[T]) -> Iterator[tuple[int32, T]]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-struct __gen_enum_boxes : public ::tpy::next_iter_mixin<__gen_enum_boxes<T, T_xs>, std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>> {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+struct __gen_enum_boxes : public ::tpy::next_iter_mixin<__gen_enum_boxes<__tpy_tp_T, T_xs>, std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>> {
     ::tpy::frame_state __state;
     T_xs xs;
     int32_t i;
@@ -232,7 +232,7 @@ struct __gen_enum_boxes : public ::tpy::next_iter_mixin<__gen_enum_boxes<T, T_xs
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -245,10 +245,10 @@ struct __gen_enum_boxes : public ::tpy::next_iter_mixin<__gen_enum_boxes<T, T_xs
         : __state(S_INITIAL),
           xs(std::forward<T_xs>(xs_)) {}
 
-    std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration> __next__();
+    std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>, ::tpy::StopIteration> __next__();
     __gen_enum_boxes& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_enum_boxes<T, T_xs>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_enum_boxes<__tpy_tp_T, T_xs>&) {
         return os << "<generator enum_boxes>";
     }
 };
@@ -257,8 +257,8 @@ struct __gen_enum_boxes : public ::tpy::next_iter_mixin<__gen_enum_boxes<T, T_xs
 //     for x in xs:
 //         yield (i, x)                                              # -> S_RESUME_0
 //         i += 1
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration> __gen_enum_boxes<T, T_xs>::__next__() {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>, ::tpy::StopIteration> __gen_enum_boxes<__tpy_tp_T, T_xs>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -280,7 +280,7 @@ std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration>
         }
         x.emplace(::tpy::unwrap_ref_move(*(*__for_r_0)));
         __state = S_RESUME_0;
-        return std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>{i, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>((*x))};
+        return std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>{i, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>((*x))};
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -289,9 +289,9 @@ std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration>
 
 
 // def enum_boxes[T](xs: Iterable[T]) -> Iterator[tuple[int32, T]]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-__gen_enum_boxes<T, T_xs> enum_boxes(T_xs&& xs) {
-    return __gen_enum_boxes<T, T_xs>(std::forward<T_xs>(xs));
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+__gen_enum_boxes<__tpy_tp_T, T_xs> enum_boxes(T_xs&& xs) {
+    return __gen_enum_boxes<__tpy_tp_T, T_xs>(std::forward<T_xs>(xs));
 }
 
 
@@ -305,18 +305,18 @@ inline Dog::Dog(const ::tpy::BigInt& n) : n(n) {}
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Cell<T>::Cell() {
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell() {
 }
 
 // def put(self, x: T) -> T:
 //     # Right: at a reference-type T this copies where Python aliases.
 //     self.v = x  # tpyc: warning(/may copy T into field/)
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::put(::tpy::param_val_or_ref_t<T> x) {
-    this->v = ::tpy::param_to_storage<T>(x);
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    this->v = ::tpy::param_to_storage<__tpy_tp_T>(x);
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

@@ -22,8 +22,8 @@ struct Probe;
 inline constexpr std::string_view __name__ = "part_more";
 
 // def gb[T](x: T) -> bool:
-template<typename T>
-bool gb(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool gb(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def as_str(s: str) -> bool:
 bool as_str(std::string_view s);
 // def subclasses() -> None:
@@ -206,8 +206,8 @@ struct Probe {
     Probe() = default;
 
     // def m[T](self, x: T) -> bool:
-    template<typename T>
-    bool m(::tpy::param_val_or_ref_t<T> x);
+    template<typename __tpy_tp_T>
+    bool m(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_more.Probe";
 };
 
@@ -286,15 +286,15 @@ inline size_t ZeroLenStr::size() const {
 // def m[T](self, x: T) -> bool:
 //     # a generic method body: the same variant as the direct call
 //     return bool(x)  # tpyc: ok
-template<typename T>
-inline bool Probe::m(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+inline bool Probe::m(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::truthy(x);
 }
 
 // def gb[T](x: T) -> bool:
 //     return bool(x)
-template<typename T>
-bool gb(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+bool gb(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::truthy(x);
 }
 

@@ -12,7 +12,7 @@ namespace tpyapp::main {
 
 struct Table;
 struct Sub;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Sink;
 struct Wide;
 struct Rows;
@@ -43,7 +43,7 @@ struct Failed;
 struct HKey;
 struct EqV;
 struct OwnGet;
-template<typename T> struct Lender;
+template<typename __tpy_tp_T> struct Lender;
 struct Logged;
 struct UA;
 struct UB;
@@ -161,8 +161,8 @@ int32_t refill_big(::tpy::ordered_map<HKey, ::tpy::BigInt>& d);
 // def stock_size(st: Stock) -> int32:
 int32_t stock_size(Stock& st);
 // def ident[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def ident_s(x: str) -> str:
 std::string ident_s(std::string_view x);
 // def own_key_param(ob: OwnGet, key: str) -> int32:
@@ -236,48 +236,48 @@ inline std::ostream& operator<<(std::ostream& os, const Table& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, a: Own[T], b: Own[T]) -> None:
     Box() = default;
-    explicit Box(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b);
+    explicit Box(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b);
 
     // @dispatch
     // def __getitem__(self, i: int32) -> T:
-    ::tpy::val_or_ref_t<T> __getitem____int32(int32_t i);
-    ::tpy::val_or_ref_t<T> __getitem__(int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> __getitem____int32(int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> __getitem__(int32_t i);
 
     // @dispatch
     // def __getitem__(self, i: int32) -> T:
-    ::tpy::val_or_cref_t<T> __getitem____int32(int32_t i) const;
-    ::tpy::val_or_cref_t<T> __getitem__(int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __getitem____int32(int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __getitem__(int32_t i) const;
 
     // @dispatch
     // def __getitem__(self, k: str) -> T:
-    ::tpy::val_or_ref_t<T> __getitem____str(std::string_view k);
-    ::tpy::val_or_ref_t<T> __getitem__(std::string_view k);
+    ::tpy::val_or_ref_t<__tpy_tp_T> __getitem____str(std::string_view k);
+    ::tpy::val_or_ref_t<__tpy_tp_T> __getitem__(std::string_view k);
 
     // @dispatch
     // def __getitem__(self, k: str) -> T:
-    ::tpy::val_or_cref_t<T> __getitem____str(std::string_view k) const;
-    ::tpy::val_or_cref_t<T> __getitem__(std::string_view k) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __getitem____str(std::string_view k) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __getitem__(std::string_view k) const;
 
-    ::tpy::val_or_cref_t<T> operator[](int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> operator[](int32_t i) const;
 
-    ::tpy::val_or_ref_t<T> operator[](int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> operator[](int32_t i);
 
-    ::tpy::val_or_cref_t<T> operator[](std::string_view k) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> operator[](std::string_view k) const;
 
-    ::tpy::val_or_ref_t<T> operator[](std::string_view k);
+    ::tpy::val_or_ref_t<__tpy_tp_T> operator[](std::string_view k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -971,23 +971,23 @@ inline std::ostream& operator<<(std::ostream& os, const OwnGet& obj) {
 }
 
 // class Lender[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Lender {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Lender() = default;
-    explicit Lender(::tpy::own_param_t<T> v);
+    explicit Lender(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Lender";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Lender<T>& obj) {
-    ::tpy::print_object_default(os, Lender<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Lender<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Lender<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1962,98 +1962,98 @@ inline Sub::Sub() : Table() {}
 
 // def __init__(self, a: Own[T], b: Own[T]) -> None:
 //     self.items = [a, b]
-template<typename T>
-inline Box<T>::Box(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b) : items(::tpy::make_vector<::tpy::storage_t<T>>(std::move(a), std::move(b))) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b) : items(::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(std::move(a), std::move(b))) {}
 
 // @dispatch
 // def __getitem__(self, i: int32) -> T:
 //     return self.items[i]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::__getitem____int32(int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::__getitem____int32(int32_t i) {
     return ::tpy::__getitem__(this->items, i);
 }
 
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::__getitem__(int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::__getitem__(int32_t i) {
     return this->__getitem____int32(i);
 }
 
 // @dispatch
 // def __getitem__(self, i: int32) -> T:
 //     return self.items[i]
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::__getitem____int32(int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::__getitem____int32(int32_t i) const {
     return ::tpy::__getitem__(this->items, i);
 }
 
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::__getitem__(int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::__getitem__(int32_t i) const {
     return this->__getitem____int32(i);
 }
 
 // @dispatch
 // def __getitem__(self, k: str) -> T:
 //     return self.items[len(k) - 1]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::__getitem____str(std::string_view k) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::__getitem____str(std::string_view k) {
     return ::tpy::__getitem__(this->items, (::tpy::sub_check<int32_t>(::tpy::__len__(k), 1)));
 }
 
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::__getitem__(std::string_view k) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::__getitem__(std::string_view k) {
     return this->__getitem____str(k);
 }
 
 // @dispatch
 // def __getitem__(self, k: str) -> T:
 //     return self.items[len(k) - 1]
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::__getitem____str(std::string_view k) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::__getitem____str(std::string_view k) const {
     return ::tpy::__getitem__(this->items, (::tpy::sub_check<int32_t>(::tpy::__len__(k), 1)));
 }
 
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::__getitem__(std::string_view k) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::__getitem__(std::string_view k) const {
     return this->__getitem____str(k);
 }
 
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::operator[](int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::operator[](int32_t i) const {
     return __getitem__(i);
 }
 
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::operator[](int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::operator[](int32_t i) {
     return __getitem__(i);
 }
 
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::operator[](std::string_view k) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::operator[](std::string_view k) const {
     return __getitem__(k);
 }
 
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::operator[](std::string_view k) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::operator[](std::string_view k) {
     return __getitem__(k);
 }
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Lender<T>::Lender(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Lender<__tpy_tp_T>::Lender(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def get(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Lender<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Lender<__tpy_tp_T>::get() {
     return this->v;
 }
 
 // def ident[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

@@ -16,9 +16,9 @@ struct PlainTree {
     variant_type value;
 
     PlainTree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    PlainTree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    PlainTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const PlainTree&) const = default;
 

@@ -40,8 +40,8 @@ struct Adder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def feed[S: Sink](s: S) -> int32:
-template<Sink S>
-int32_t feed(::tpy::param_val_or_ref_t<S> s);
+template<Sink __tpy_tp_S>
+int32_t feed(::tpy::param_val_or_ref_t<__tpy_tp_S> s);
 // def total_area(s: Shape) -> int32:
 int32_t total_area(Shape& s);
 // def apply(f: Callable[[int32], int32]) -> int32:
@@ -320,8 +320,8 @@ inline int32_t Adder::operator()(std::string_view x) {
 // def feed[S: Sink](s: S) -> int32:
 //     # A protocol-bounded body calls the plain name.
 //     return s.put(5)
-template<Sink S>
-int32_t feed(::tpy::param_val_or_ref_t<S> s) {
+template<Sink __tpy_tp_S>
+int32_t feed(::tpy::param_val_or_ref_t<__tpy_tp_S> s) {
     return s.put(5);
 }
 

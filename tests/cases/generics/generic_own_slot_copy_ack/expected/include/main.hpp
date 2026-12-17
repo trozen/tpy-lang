@@ -8,31 +8,31 @@
 namespace tpyapp::main {
 
 struct Cell;
-template<typename T> struct GHolder;
-template<::tpy::ValueType T> struct VHolder;
+template<typename __tpy_tp_T> struct GHolder;
+template<::tpy::ValueType __tpy_tp_T> struct VHolder;
 struct IntHolder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def collect_ack[T](h: GHolder[T], xs: list[T]) -> None:
-template<typename T>
-void collect_ack(GHolder<T>& h, std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+void collect_ack(GHolder<__tpy_tp_T>& h, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def relay_owned[T](v: Own[T], xs: list[T]) -> None:
-template<typename T>
-void relay_owned(::tpy::own_param_t<T> v, std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+void relay_owned(::tpy::own_param_t<__tpy_tp_T> v, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def dup_bounded[T: ValueType](h: VHolder[T]) -> Own[T]:
-template<::tpy::ValueType T>
-::tpy::own_return_t<T> dup_bounded(VHolder<T>& h);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> dup_bounded(VHolder<__tpy_tp_T>& h);
 // def dup_bounded_twin(h: IntHolder) -> Own[int32]:
 int32_t dup_bounded_twin(IntHolder& h);
 // def sec_value_bound() -> None:
 void sec_value_bound();
 // def apply_generic[T, K](xs: list[T], f: Fn[[T], K], out: list[K]) -> None:
-template<typename T, typename K, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<K>;
+template<typename __tpy_tp_T, typename __tpy_tp_K, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_K>;
   }
-void apply_generic(std::vector<::tpy::storage_t<T>>& xs, __F0&& f, std::vector<::tpy::storage_t<K>>& out);
+void apply_generic(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, __F0&& f, std::vector<::tpy::storage_t<__tpy_tp_K>>& out);
 // def apply_twin(xs: list[int32], f: Fn[[int32], Own[Cell]], out: list[Cell]) -> None:
 template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
@@ -41,11 +41,11 @@ template<typename __F0>
   }
 void apply_twin(std::vector<int32_t>& xs, __F0&& f, std::vector<Cell>& out);
 // def ret_generic[T, K](x: T, f: Fn[[T], K]) -> Own[K]:
-template<typename T, typename K, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<K>;
+template<typename __tpy_tp_T, typename __tpy_tp_K, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_K>;
   }
-::tpy::own_return_t<K> ret_generic(::tpy::param_val_or_ref_t<T> x, __F0&& f);
+::tpy::own_return_t<__tpy_tp_K> ret_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> x, __F0&& f);
 // def ret_twin(x: int32, f: Fn[[int32], Own[Cell]]) -> Own[Cell]:
 template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
@@ -79,44 +79,44 @@ inline std::ostream& operator<<(std::ostream& os, const Cell& obj) {
 }
 
 // class GHolder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GHolder {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, v: Own[T]) -> None:
     GHolder() = default;
-    explicit GHolder(::tpy::own_param_t<T> v);
+    explicit GHolder(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def borrow(self) -> T:
-    ::tpy::val_or_ref_t<T> borrow();
+    ::tpy::val_or_ref_t<__tpy_tp_T> borrow();
     static constexpr std::string_view __tpy_class_name__ = "__main__.GHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GHolder<T>& obj) {
-    ::tpy::print_object_default(os, GHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class VHolder[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct VHolder {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, v: Own[T]) -> None:
     VHolder() = default;
-    explicit VHolder(::tpy::storage_t<T> v);
+    explicit VHolder(::tpy::storage_t<__tpy_tp_T> v);
 
     // def borrow(self) -> T:
-    ::tpy::storage_t<T> borrow();
+    ::tpy::storage_t<__tpy_tp_T> borrow();
     static constexpr std::string_view __tpy_class_name__ = "__main__.VHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const VHolder<T>& obj) {
-    ::tpy::print_object_default(os, VHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const VHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, VHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -156,41 +156,41 @@ inline int32_t IntHolder::borrow() {
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.val = v
-template<typename T>
-inline GHolder<T>::GHolder(::tpy::own_param_t<T> v) : val(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline GHolder<__tpy_tp_T>::GHolder(::tpy::own_param_t<__tpy_tp_T> v) : val(std::move(v)) {}
 
 // def borrow(self) -> T:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_ref_t<T> GHolder<T>::borrow() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> GHolder<__tpy_tp_T>::borrow() {
     return this->val;
 }
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.val = v
-template<::tpy::ValueType T>
-inline VHolder<T>::VHolder(::tpy::storage_t<T> v) : val(std::move(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline VHolder<__tpy_tp_T>::VHolder(::tpy::storage_t<__tpy_tp_T> v) : val(std::move(v)) {}
 
 // def borrow(self) -> T:
 //     return self.val
-template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> VHolder<T>::borrow() {
-    ::tpy::fresh_return<T>();
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::storage_t<__tpy_tp_T> VHolder<__tpy_tp_T>::borrow() {
+    ::tpy::fresh_return<__tpy_tp_T>();
     return this->val;
 }
 
 // # copy() spelled at the owning slot: the duplication is intended, no warning.
 // def collect_ack[T](h: GHolder[T], xs: list[T]) -> None:
 //     xs.append(copy(h.borrow()))  # tpyc: ok
-template<typename T>
-void collect_ack(GHolder<T>& h, std::vector<::tpy::storage_t<T>>& xs) {
-    xs.push_back(::tpy::storage_t<T>(h.borrow()));
+template<typename __tpy_tp_T>
+void collect_ack(GHolder<__tpy_tp_T>& h, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    xs.push_back(::tpy::storage_t<__tpy_tp_T>(h.borrow()));
 }
 // # inverse: an Own[T] moved through a generic body is not a copy at all.
 // def relay_owned[T](v: Own[T], xs: list[T]) -> None:
 //     xs.append(v)  # tpyc: ok
-template<typename T>
-void relay_owned(::tpy::own_param_t<T> v, std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+void relay_owned(::tpy::own_param_t<__tpy_tp_T> v, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     xs.push_back(std::move(v));
 }
 // # inverse: a `T: ValueType` bound makes a reference-type copy impossible, so
@@ -201,8 +201,8 @@ void relay_owned(::tpy::own_param_t<T> v, std::vector<::tpy::storage_t<T>>& xs) 
 // # (BUGS.md#value-type-ptr-field-aliases-through-copy-exemption).
 // def dup_bounded[T: ValueType](h: VHolder[T]) -> Own[T]:
 //     return h.borrow()  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::own_return_t<T> dup_bounded(VHolder<T>& h) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> dup_bounded(VHolder<__tpy_tp_T>& h) {
     return h.borrow();
 }
 // # inverse: a call through a callable VALUE declared to return an open K
@@ -214,17 +214,17 @@ template<::tpy::ValueType T>
 //     for x in xs:
 //         # copies at a K a callable lends (`K = P`), moves at `K = Own[P]`
 //         out.append(f(x))  # tpyc: warning(/may copy K into owned storage/)
-template<typename T, typename K, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<K>;
+template<typename __tpy_tp_T, typename __tpy_tp_K, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_K>;
   }
-void apply_generic(std::vector<::tpy::storage_t<T>>& xs, __F0&& f, std::vector<::tpy::storage_t<K>>& out) {
+void apply_generic(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, __F0&& f, std::vector<::tpy::storage_t<__tpy_tp_K>>& out) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        out.push_back(auto(f(::tpy::param_pass<T>(x))));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        out.push_back(auto(f(::tpy::param_pass<__tpy_tp_T>(x))));
     }
 }
 // def apply_twin(xs: list[int32], f: Fn[[int32], Own[Cell]], out: list[Cell]) -> None:
@@ -247,12 +247,12 @@ void apply_twin(std::vector<int32_t>& xs, __F0&& f, std::vector<Cell>& out) {
 // def ret_generic[T, K](x: T, f: Fn[[T], K]) -> Own[K]:
 //     # copies at a K a callable lends (`K = P`) into the owned result
 //     return f(x)  # tpyc: warning(/may copy K into owned storage/)
-template<typename T, typename K, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<K>;
+template<typename __tpy_tp_T, typename __tpy_tp_K, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_K>;
   }
-::tpy::own_return_t<K> ret_generic(::tpy::param_val_or_ref_t<T> x, __F0&& f) {
-    return f(::tpy::param_pass_last<T>(x));
+::tpy::own_return_t<__tpy_tp_K> ret_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> x, __F0&& f) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def ret_twin(x: int32, f: Fn[[int32], Own[Cell]]) -> Own[Cell]:
 //     return f(x)  # tpyc: ok

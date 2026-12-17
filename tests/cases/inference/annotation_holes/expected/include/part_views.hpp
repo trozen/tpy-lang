@@ -7,7 +7,7 @@
 
 namespace tpyapp::part_views {
 
-template<typename T> struct C;
+template<typename __tpy_tp_T> struct C;
 struct Named;
 
 extern std::vector<std::string_view>* G;
@@ -59,20 +59,20 @@ void markers(std::vector<std::string>& xs);
 void main();
 
 // class C[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct C {
     // self.v = v  # tpyc: warning(/may copy T/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     C() = default;
-    explicit C(::tpy::param_val_or_ref_t<T> v);
+    explicit C(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_views.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -101,8 +101,8 @@ inline Named::Named(std::string_view val) : val(val) {}
 //     # Right to warn: at a reference `T` the field takes a copy of the
 //     # argument, where CPython's field shares it.
 //     self.v = v  # tpyc: warning(/may copy T/)
-template<typename T>
-inline C<T>::C(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline C<__tpy_tp_T>::C(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_views

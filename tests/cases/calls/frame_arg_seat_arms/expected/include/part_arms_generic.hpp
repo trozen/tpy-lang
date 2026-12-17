@@ -17,10 +17,10 @@ struct Src;
 
 inline constexpr std::string_view __name__ = "part_arms_generic";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_t;
 struct __gen_genb;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_g;
 struct __coro_tick;
 struct __gen_gen_generic;
@@ -31,13 +31,13 @@ struct __gen_gen_gen_str;
 // def pick(s: Src) -> Src:
 Src& pick(Src& s);
 // def gen_t[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_t<T> gen_t(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_gen_t<__tpy_tp_T> gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def genb(b: Box) -> Iterator[Box]:
 __gen_genb genb(Box& b);
 // async def co_g[T](x: T) -> T:
-template <typename T>
-__coro_co_g<T> co_g(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_co_g<__tpy_tp_T> co_g(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def consume_b(g: Iterator[Box]) -> int32:
 template<::tpystd::typing::Iterator<Box> T_g>
 int32_t consume_b(T_g&& g);
@@ -94,11 +94,11 @@ inline std::ostream& operator<<(std::ostream& os, const Src& obj) {
 }
 
 // async def co_g[T](x: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_g {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -107,23 +107,23 @@ struct __coro_co_g {
         S_DONE = 2,
     };
 
-    __coro_co_g(::tpy::param_val_or_ref_t<T> x_)
+    __coro_co_g(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_co_g<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_co_g<__tpy_tp_T>&) {
         return os << "<coroutine co_g>";
     }
 };
 // async def co_g[T](x: T) -> T:
 //     await asyncio.sleep(0)     # -> S_RESUME_0
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_co_g<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_co_g<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -133,12 +133,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -147,9 +147,9 @@ template <typename T>
 
 
 // async def co_g[T](x: T) -> T:
-template <typename T>
-__coro_co_g<T> co_g(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_co_g<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_co_g<__tpy_tp_T> co_g(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_co_g<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def tick() -> int32:
@@ -236,10 +236,10 @@ struct __coro_values {
 };
 
 // def gen_t[T](x: T) -> Iterator[T]:
-template <typename T>
-struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -247,26 +247,26 @@ struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<T>, ::tpy::yield_
         S_DONE = 2,
     };
 
-    __gen_gen_t(::tpy::param_val_or_ref_t<T> x_)
+    __gen_gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_t& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_t<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_t<__tpy_tp_T>&) {
         return os << "<generator gen_t>";
     }
 };
 // def gen_t[T](x: T) -> Iterator[T]:
 //     yield x                         # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_t<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_t<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(x);
+        return ::tpy::yield_from_local<__tpy_tp_T>(x);
     }
     case S_RESUME_0: {  // after: yield x
         __state = S_DONE;
@@ -279,9 +279,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_t<T>::__ne
 
 
 // def gen_t[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_t<T> gen_t(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_gen_t<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_gen_t<__tpy_tp_T> gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_gen_t<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // def genb(b: Box) -> Iterator[Box]:

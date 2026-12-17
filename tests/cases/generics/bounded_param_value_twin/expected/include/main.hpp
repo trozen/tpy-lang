@@ -12,126 +12,126 @@
 
 namespace tpyapp::main {
 
-template<typename U> struct Holder;
-template<::tpy::ValueType T> struct C;
-template<::tpy::ValueType T> struct Cell;
+template<typename __tpy_tp_U> struct Holder;
+template<::tpy::ValueType __tpy_tp_T> struct C;
+template<::tpy::ValueType __tpy_tp_T> struct Cell;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_aw;
-template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
 struct __gen_drain;
-template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
 struct __coro_adrain;
 struct __coro_amain;
 
 // def fopt[T: ValueType](x: T | None) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> fopt(::tpy::opt_val_or_ptr_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> fopt(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // def read_cell(c: Cell[str]) -> str:
 std::string read_cell(Cell<std::string>& c);
 // def gen[T: ValueType](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_gen<__tpy_tp_T> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def aw[T: ValueType](x: T) -> T:
-template <typename T>
-__coro_aw<T> aw(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_aw<__tpy_tp_T> aw(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def drain[T: ValueType](xs: Iterable[Own[T]]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
-__gen_drain<T, T_xs> drain(T_xs&& xs);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
+__gen_drain<__tpy_tp_T, T_xs> drain(T_xs&& xs);
 // async def adrain[T: ValueType](xs: Iterable[Own[T]]) -> int32:
-template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
-__coro_adrain<T, T_xs> adrain(T_xs&& xs);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
+__coro_adrain<__tpy_tp_T, T_xs> adrain(T_xs&& xs);
 // def cap[T: ValueType](x: T) -> None:
-template<::tpy::ValueType T>
-void cap(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+void cap(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def show_t[T: ValueType](x: T) -> None:
-template<::tpy::ValueType T>
-void show_t(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+void show_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def show_any[T](x: T) -> None:
-template<typename T>
-void show_any(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void show_any(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def ret_own[T](v: T) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> ret_own(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> ret_own(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def opt_back[T: ValueType](x: Own[T]) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> opt_back(::tpy::storage_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt_back(::tpy::storage_t<__tpy_tp_T> x);
 // async def amain() -> None:
 __coro_amain amain();
 // def main() -> None:
 void main();
 
 // class Holder[U]:
-template<typename U>
+template<typename __tpy_tp_U>
 struct Holder {
     // self.u = u  # tpyc: warning(/may copy U into field/)
-    ::tpy::storage_t<U> u;
+    ::tpy::storage_t<__tpy_tp_U> u;
 
     // def __init__(self, u: U) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<U> u);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_U> u);
 
     // def tag[T: ValueType](self, x: T) -> T | None:
-    template<::tpy::ValueType T>
-    ::tpy::opt_val_or_ptr_t<T> tag(::tpy::param_val_or_ref_t<T> x);
+    template<::tpy::ValueType __tpy_tp_T>
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> tag(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const Holder<U>& obj) {
-    ::tpy::print_object_default(os, Holder<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class C[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct C {
 
     // def __init__(self) -> None:
     C();
 
     // def opt(self, x: T) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Cell[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Cell {
     // self.v = v
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_ref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def get(self) -> T:
-    ::tpy::storage_t<T> get();
+    ::tpy::storage_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def aw[T: ValueType](x: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_aw {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -140,15 +140,15 @@ struct __coro_aw {
         S_DONE = 2,
     };
 
-    __coro_aw(::tpy::param_val_or_ref_t<T> x_)
+    __coro_aw(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::storage_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_aw<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_aw<__tpy_tp_T>&) {
         return os << "<coroutine aw>";
     }
 };
@@ -156,8 +156,8 @@ struct __coro_aw {
 // async def aw[T: ValueType](x: T) -> T:
 //     await asyncio.sleep(0)              # -> S_RESUME_0
 //     return x  # tpyc: ok
-template <typename T>
-::tpystd::tpy::Poll<::tpy::storage_t<T>> __coro_aw<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __coro_aw<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -167,12 +167,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::storage_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::storage_t<T> __tpy_async_ret = x;
-        return ::tpystd::tpy::Poll<::tpy::storage_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::storage_t<__tpy_tp_T> __tpy_async_ret = x;
+        return ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -181,13 +181,13 @@ template <typename T>
 
 
 // async def aw[T: ValueType](x: T) -> T:
-template <typename T>
-__coro_aw<T> aw(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_aw<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_aw<__tpy_tp_T> aw(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_aw<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def adrain[T: ValueType](xs: Iterable[Own[T]]) -> int32:
-template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
 struct __coro_adrain {
     ::tpy::frame_state __state;
     bool __cancel_pending;
@@ -197,7 +197,7 @@ struct __coro_adrain {
     using __for_itr_0_t = ::tpy::handover_iter_type_t<decltype(xs), __for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -215,7 +215,7 @@ struct __coro_adrain {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_adrain<T, T_xs>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_adrain<__tpy_tp_T, T_xs>&) {
         return os << "<coroutine adrain>";
     }
 };
@@ -227,8 +227,8 @@ struct __coro_adrain {
 //         print("adrain", x)
 //         n += 1
 //     return n
-template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
-::tpystd::tpy::Poll<int32_t> __coro_adrain<T, T_xs>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
+::tpystd::tpy::Poll<int32_t> __coro_adrain<__tpy_tp_T, T_xs>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -266,9 +266,9 @@ template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
 
 
 // async def adrain[T: ValueType](xs: Iterable[Own[T]]) -> int32:
-template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
-__coro_adrain<T, T_xs> adrain(T_xs&& xs) {
-    return __coro_adrain<T, T_xs>(std::forward<T_xs>(xs));
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
+__coro_adrain<__tpy_tp_T, T_xs> adrain(T_xs&& xs) {
+    return __coro_adrain<__tpy_tp_T, T_xs>(std::forward<T_xs>(xs));
 }
 
 // async def amain() -> None:
@@ -306,10 +306,10 @@ struct __coro_amain {
 };
 
 // def gen[T: ValueType](x: T) -> Iterator[T]:
-template <typename T>
-struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -318,14 +318,14 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::storage_t<
         S_DONE = 3,
     };
 
-    __gen_gen(::tpy::param_val_or_ref_t<T> x_)
+    __gen_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen<__tpy_tp_T>&) {
         return os << "<generator gen>";
     }
 };
@@ -333,8 +333,8 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::storage_t<
 // def gen[T: ValueType](x: T) -> Iterator[T]:
 //     yield x                                  # -> S_RESUME_0
 //     yield x  # tpyc: ok                      # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -356,21 +356,21 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_gen<T>::__next__(
 
 
 // def gen[T: ValueType](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_gen<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_gen<__tpy_tp_T> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // def drain[T: ValueType](xs: Iterable[Own[T]]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
-struct __gen_drain : public ::tpy::next_iter_mixin<__gen_drain<T, T_xs>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
+struct __gen_drain : public ::tpy::next_iter_mixin<__gen_drain<__tpy_tp_T, T_xs>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     T_xs xs;
     using __for_src_0_t = decltype((xs));
     using __for_itr_0_t = ::tpy::handover_iter_type_t<decltype(xs), __for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -383,10 +383,10 @@ struct __gen_drain : public ::tpy::next_iter_mixin<__gen_drain<T, T_xs>, ::tpy::
         : __state(S_INITIAL),
           xs(std::forward<T_xs>(xs_)) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_drain& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_drain<T, T_xs>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_drain<__tpy_tp_T, T_xs>&) {
         return os << "<generator drain>";
     }
 };
@@ -394,8 +394,8 @@ struct __gen_drain : public ::tpy::next_iter_mixin<__gen_drain<T, T_xs>, ::tpy::
 // def drain[T: ValueType](xs: Iterable[Own[T]]) -> Iterator[T]:
 //     for x in xs:  # tpyc: ok
 //         yield x                                                # -> S_RESUME_0
-template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_drain<T, T_xs>::__next__() {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_drain<__tpy_tp_T, T_xs>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -421,57 +421,57 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_drain<T, T_xs>::_
 
 
 // def drain[T: ValueType](xs: Iterable[Own[T]]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<::tpy::storage_t<T>> T_xs>
-__gen_drain<T, T_xs> drain(T_xs&& xs) {
-    return __gen_drain<T, T_xs>(std::forward<T_xs>(xs));
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<::tpy::storage_t<__tpy_tp_T>> T_xs>
+__gen_drain<__tpy_tp_T, T_xs> drain(T_xs&& xs) {
+    return __gen_drain<__tpy_tp_T, T_xs>(std::forward<T_xs>(xs));
 }
 
 
 // def __init__(self, u: U) -> None:
 //     # the copy is real at a reference `U`
 //     self.u = u  # tpyc: warning(/may copy U into field/)
-template<typename U>
-inline Holder<U>::Holder(::tpy::param_val_or_ref_t<U> u) : u(::tpy::param_consume<U>(u)) {}
+template<typename __tpy_tp_U>
+inline Holder<__tpy_tp_U>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_U> u) : u(::tpy::param_consume<__tpy_tp_U>(u)) {}
 
 // def tag[T: ValueType](self, x: T) -> T | None:
 //     return x  # tpyc: ok
-template<typename U>
-template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> Holder<U>::tag(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_U>
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> Holder<__tpy_tp_U>::tag(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // def __init__(self) -> None:
 //     pass
-template<::tpy::ValueType T>
-inline C<T>::C() {
+template<::tpy::ValueType __tpy_tp_T>
+inline C<__tpy_tp_T>::C() {
 }
 
 // def opt(self, x: T) -> T | None:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> C<T>::opt(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> C<__tpy_tp_T>::opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
-template<::tpy::ValueType T>
-inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def get(self) -> T:
 //     return self.v
-template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> Cell<T>::get() {
-    ::tpy::fresh_return<T>();
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::storage_t<__tpy_tp_T> Cell<__tpy_tp_T>::get() {
+    ::tpy::fresh_return<__tpy_tp_T>();
     return this->v;
 }
 
 // # free function: its own `T | None` parameter returned whole
 // def fopt[T: ValueType](x: T | None) -> T | None:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> fopt(::tpy::opt_val_or_ptr_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> fopt(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     return x;
 }
 // # closure capture of a bounded parameter
@@ -479,8 +479,8 @@ template<::tpy::ValueType T>
 //     def inner() -> None:
 //         print("cap", x)  # tpyc: ok
 //     inner()
-template<::tpy::ValueType T>
-void cap(::tpy::param_val_or_ref_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+void cap(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     auto inner = [&x]() {
         std::cout << "cap" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };
@@ -489,28 +489,28 @@ void cap(::tpy::param_val_or_ref_t<T> x) {
 // # a bare `T` printed at a tuple instantiation, an unbounded one at a list
 // def show_t[T: ValueType](x: T) -> None:
 //     print("show_t", x)  # tpyc: ok
-template<::tpy::ValueType T>
-void show_t(::tpy::param_val_or_ref_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+void show_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     std::cout << "show_t" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
 }
 // def show_any[T](x: T) -> None:
 //     print("show_any", x)  # tpyc: ok
-template<typename T>
-void show_any(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+void show_any(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     std::cout << "show_any" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
 }
 // # unbounded `T` returned into `Own[T]`: the copy is real at a reference `T`
 // def ret_own[T](v: T) -> Own[T]:
 //     return v  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-::tpy::own_return_t<T> ret_own(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> ret_own(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 // # an `Own[T]` parameter into a `T | None` return
 // def opt_back[T: ValueType](x: Own[T]) -> T | None:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> opt_back(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt_back(::tpy::storage_t<__tpy_tp_T> x) {
     return x;
 }
 

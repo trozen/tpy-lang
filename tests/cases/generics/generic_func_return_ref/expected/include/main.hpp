@@ -18,11 +18,11 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first[T](items: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& items);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& items);
 // def process[T: Mutable](items: list[T]) -> None:
-template<Mutable T>
-void process(std::vector<::tpy::storage_t<T>>& items);
+template<Mutable __tpy_tp_T>
+void process(std::vector<::tpy::storage_t<__tpy_tp_T>>& items);
 // def test() -> None:
 void test();
 
@@ -57,16 +57,16 @@ inline void Point::mutate() {
 }
 // def first[T](items: list[T]) -> T:
 //     return items[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& items) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& items) {
     return ::tpy::__getitem__(items, 0);
 }
 // def process[T: Mutable](items: list[T]) -> None:
 //     item = first(items)  # tpyc: type(T)  -- val_or_ref_t<T>: Point& for records
 //     item.mutate()        # mutation through the reference
-template<Mutable T>
-void process(std::vector<::tpy::storage_t<T>>& items) {
-    ::tpy::val_or_ref_t<::tpy::unowned_t<T>> item = ::tpyapp::main::first<::tpy::unowned_t<T>>(items);
+template<Mutable __tpy_tp_T>
+void process(std::vector<::tpy::storage_t<__tpy_tp_T>>& items) {
+    ::tpy::val_or_ref_t<::tpy::unowned_t<__tpy_tp_T>> item = ::tpyapp::main::first<::tpy::unowned_t<__tpy_tp_T>>(items);
     item.mutate();
 }
 

@@ -9,18 +9,18 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T, ::tpystd::typing::Iterable<T> T_items>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
 struct __gen_indexed;
 
 // def indexed[T](items: Own[Iterable[T]]) -> Iterator[tuple[int32, T]]:  # tpyc: warning(/never consumed/)
-template <typename T, ::tpystd::typing::Iterable<T> T_items>
-__gen_indexed<T, T_items> indexed(T_items&& items);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+__gen_indexed<__tpy_tp_T, T_items> indexed(T_items&& items);
 // def main() -> None:
 void main();
 
 // def indexed[T](items: Own[Iterable[T]]) -> Iterator[tuple[int32, T]]:  # tpyc: warning(/never consumed/)
-template <typename T, ::tpystd::typing::Iterable<T> T_items>
-struct __gen_indexed : public ::tpy::next_iter_mixin<__gen_indexed<T, T_items>, std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>> {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+struct __gen_indexed : public ::tpy::next_iter_mixin<__gen_indexed<__tpy_tp_T, T_items>, std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>> {
     ::tpy::frame_state __state;
     T_items items;
     int32_t i;
@@ -28,7 +28,7 @@ struct __gen_indexed : public ::tpy::next_iter_mixin<__gen_indexed<T, T_items>, 
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> item;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> item;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -41,10 +41,10 @@ struct __gen_indexed : public ::tpy::next_iter_mixin<__gen_indexed<T, T_items>, 
         : __state(S_INITIAL),
           items(std::forward<T_items>(items_)) {}
 
-    std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration> __next__();
+    std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>, ::tpy::StopIteration> __next__();
     __gen_indexed& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_indexed<T, T_items>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_indexed<__tpy_tp_T, T_items>&) {
         return os << "<generator indexed>";
     }
 };
@@ -53,8 +53,8 @@ struct __gen_indexed : public ::tpy::next_iter_mixin<__gen_indexed<T, T_items>, 
 //     for item in items:
 //         yield (i, item)                                                                                   # -> S_RESUME_0
 //         i += 1
-template <typename T, ::tpystd::typing::Iterable<T> T_items>
-std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration> __gen_indexed<T, T_items>::__next__() {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>, ::tpy::StopIteration> __gen_indexed<__tpy_tp_T, T_items>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -76,7 +76,7 @@ std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration>
         }
         item.emplace(::tpy::unwrap_ref_move(*(*__for_r_0)));
         __state = S_RESUME_0;
-        return std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>{i, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>((*item))};
+        return std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>{i, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>((*item))};
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -85,9 +85,9 @@ std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration>
 
 
 // def indexed[T](items: Own[Iterable[T]]) -> Iterator[tuple[int32, T]]:  # tpyc: warning(/never consumed/)
-template <typename T, ::tpystd::typing::Iterable<T> T_items>
-__gen_indexed<T, T_items> indexed(T_items&& items) {
-    return __gen_indexed<T, T_items>(std::forward<T_items>(items));
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+__gen_indexed<__tpy_tp_T, T_items> indexed(T_items&& items) {
+    return __gen_indexed<__tpy_tp_T, T_items>(std::forward<T_items>(items));
 }
 
 void __tpy_init();

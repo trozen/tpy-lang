@@ -26,7 +26,7 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Root> : std::true_type
 
 namespace tpyapp::main {
 
-template<typename T> struct Base;
+template<typename __tpy_tp_T> struct Base;
 struct Child;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -37,23 +37,23 @@ std::string f(Root& x);
 void main();
 
 // class Base[T](Root):
-template<typename T>
+template<typename __tpy_tp_T>
 struct Base : Root {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, x: Own[T]) -> None:
     Base() = default;
-    explicit Base(::tpy::own_param_t<T> x);
+    explicit Base(::tpy::own_param_t<__tpy_tp_T> x);
 
     // def tag(self) -> int:
     ::tpy::BigInt tag() override;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Base<T>& obj) {
-    ::tpy::print_object_default(os, Base<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -91,13 +91,13 @@ namespace tpyapp::main {
 
 // def __init__(self, x: Own[T]) -> None:
 //     self.v = x
-template<typename T>
-inline Base<T>::Base(::tpy::own_param_t<T> x) : v(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline Base<__tpy_tp_T>::Base(::tpy::own_param_t<__tpy_tp_T> x) : v(std::move(x)) {}
 
 // def tag(self) -> int:
 //     return 1
-template<typename T>
-inline ::tpy::BigInt Base<T>::tag() {
+template<typename __tpy_tp_T>
+inline ::tpy::BigInt Base<__tpy_tp_T>::tag() {
     return ::tpy::BigInt(1);
 }
 

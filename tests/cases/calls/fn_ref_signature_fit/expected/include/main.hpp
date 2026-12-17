@@ -65,8 +65,8 @@ int64_t wide(int64_t x);
 // def half(x: float) -> float:
 double half(double x);
 // def gen_wide[T](x: T) -> int64:
-template<typename T>
-int64_t gen_wide(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int64_t gen_wide(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def count(p: readonly[P]) -> int32:
 int32_t count(const P& p);
 // def maybe(x: int32 | None) -> int64:
@@ -84,8 +84,8 @@ int32_t ask(const Speaker& s);
 // def pet_speak(p: readonly[Pet]) -> int32:
 int32_t pet_speak(const Pet& p);
 // def tag[T: HasV](x: T) -> int32:
-template<HasV T>
-int32_t tag(::tpy::param_val_or_ref_t<T> x);
+template<HasV __tpy_tp_T>
+int32_t tag(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def sv(s: StrView) -> int32:
 int32_t sv(std::string_view s);
 // def st(s: str) -> int32:
@@ -771,14 +771,14 @@ inline int64_t Runner::apply(__F0&& f, int32_t s) {
 
 // def gen_wide[T](x: T) -> int64:
 //     return 7
-template<typename T>
-int64_t gen_wide(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+int64_t gen_wide(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return 7;
 }
 // def tag[T: HasV](x: T) -> int32:
 //     return x.get()
-template<HasV T>
-int32_t tag(::tpy::param_val_or_ref_t<T> x) {
+template<HasV __tpy_tp_T>
+int32_t tag(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.get();
 }
 // def call32(f: Fn[[int32], int64], s: int32) -> int64:

@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<std::size_t N> struct Box;
+template<std::size_t __tpy_tp_N> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Box[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Box {
 
     Box() = default;
@@ -25,9 +25,9 @@ struct Box {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Box<N>& obj) {
-    ::tpy::print_object_default(os, Box<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -35,9 +35,9 @@ inline std::ostream& operator<<(std::ostream& os, const Box<N>& obj) {
 // def run(self) -> None:
 //     # The checked int32 read of N.
 //     print(N + 1)  # tpyc: ok
-template<std::size_t N>
-inline void Box<N>::run() {
-    std::cout << (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 1)) << "\n" << ::tpy::check_signals;
+template<std::size_t __tpy_tp_N>
+inline void Box<__tpy_tp_N>::run() {
+    std::cout << (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), 1)) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init();

@@ -12,14 +12,14 @@ namespace tpyapp::main {
 
 struct A;
 struct B;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 struct PlainHolder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __coro_bump;
 struct __coro_main_coro;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Holder_show;
 struct __coro_PlainHolder_show;
 
@@ -61,22 +61,22 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<T> v);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_T> v);
 
-    __coro_Holder_show<T> show(::tpy::Union<A*, B*> u);
+    __coro_Holder_show<__tpy_tp_T> show(::tpy::Union<A*, B*> u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -99,11 +99,11 @@ inline std::ostream& operator<<(std::ostream& os, const PlainHolder& obj) {
 }
 
 // async def show(self, u: A | B) -> int32:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Holder_show {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Holder<T>& __self;
+    Holder<__tpy_tp_T>& __self;
     ::tpy::Union<A*, B*> u;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -113,7 +113,7 @@ struct __coro_Holder_show {
         S_DONE = 2,
     };
 
-    __coro_Holder_show(Holder<T>& __self, ::tpy::Union<A*, B*> u_)
+    __coro_Holder_show(Holder<__tpy_tp_T>& __self, ::tpy::Union<A*, B*> u_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -122,7 +122,7 @@ struct __coro_Holder_show {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Holder_show<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Holder_show<__tpy_tp_T>&) {
         return os << "<coroutine Holder.show>";
     }
 };
@@ -132,8 +132,8 @@ struct __coro_Holder_show {
 //     if isinstance(u, A):
 //         return u.x
 //     return u.y
-template <typename T>
-::tpystd::tpy::Poll<int32_t> __coro_Holder_show<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<int32_t> __coro_Holder_show<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -163,9 +163,9 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_Holder_show<T> Holder<T>::show(::tpy::Union<A*, B*> u) {
-    return __coro_Holder_show<T>(*this, u);
+template <typename __tpy_tp_T>
+inline __coro_Holder_show<__tpy_tp_T> Holder<__tpy_tp_T>::show(::tpy::Union<A*, B*> u) {
+    return __coro_Holder_show<__tpy_tp_T>(*this, u);
 }
 
 // async def show(self, u: A | B) -> int32:
@@ -274,8 +274,8 @@ inline PlainHolder::PlainHolder(int32_t v) : v(v) {}
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Holder<T>::Holder(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

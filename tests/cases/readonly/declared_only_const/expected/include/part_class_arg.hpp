@@ -8,8 +8,8 @@
 namespace tpyapp::part_class_arg {
 
 struct Item;
-template<typename T> struct Keep;
-template<typename T> struct Wrap;
+template<typename __tpy_tp_T> struct Keep;
+template<typename __tpy_tp_T> struct Wrap;
 
 inline constexpr std::string_view __name__ = "part_class_arg";
 
@@ -18,8 +18,8 @@ inline constexpr std::string_view __name__ = "part_class_arg";
 // def main() -> None:
 void main();
 // def keep_copy[T](x: T) -> Own[Keep[T]]:
-template<typename T>
-Keep<T> keep_copy(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+Keep<__tpy_tp_T> keep_copy(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def copy_main() -> None:
 void copy_main();
 
@@ -40,44 +40,44 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 }
 
 // class Keep[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Keep {
     // self.v = v  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Keep() = default;
-    explicit Keep(::tpy::param_val_or_ref_t<T> v);
+    explicit Keep(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def same(self, other: T) -> T:
-    ::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> other);
+    ::tpy::val_or_ref_t<__tpy_tp_T> same(::tpy::param_val_or_ref_t<__tpy_tp_T> other);
     static constexpr std::string_view __tpy_class_name__ = "part_class_arg.Keep";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Keep<T>& obj) {
-    ::tpy::print_object_default(os, Keep<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Keep<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Keep<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Wrap[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wrap {
     // k: Keep[T]
-    Keep<T> k;
+    Keep<__tpy_tp_T> k;
 
     // def __init__(self, v: T) -> None:
     Wrap() = default;
-    explicit Wrap(::tpy::param_val_or_ref_t<T> v);
+    explicit Wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_class_arg.Wrap";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrap<T>& obj) {
-    ::tpy::print_object_default(os, Wrap<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrap<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrap<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -88,35 +88,35 @@ inline Item::Item(const ::tpy::BigInt& n) : n(n) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Keep<T>::Keep(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Keep<__tpy_tp_T>::Keep(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def get(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Keep<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Keep<__tpy_tp_T>::get() {
     return this->v;
 }
 
 // def same(self, other: T) -> T:
 //     return other
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Keep<T>::same(::tpy::param_val_or_ref_t<T> other) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(other));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Keep<__tpy_tp_T>::same(::tpy::param_val_or_ref_t<__tpy_tp_T> other) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(other));
 }
 
 // def __init__(self, v: T) -> None:
 //     # A forwarding constructor forms the class at its own `T`.
 //     self.k = Keep[T](v)
-template<typename T>
-inline Wrap<T>::Wrap(::tpy::param_val_or_ref_t<T> v) : k(Keep<T>(::tpy::param_pass_last<T>(v))) {}
+template<typename __tpy_tp_T>
+inline Wrap<__tpy_tp_T>::Wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : k(Keep<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v))) {}
 
 // def keep_copy[T](x: T) -> Own[Keep[T]]:
 //     # An explicit copy handed to the class's open `T` parameter.
 //     return Keep[T](copy(x))  # tpyc: ok
-template<typename T>
-Keep<T> keep_copy(::tpy::param_val_or_ref_t<T> x) {
-    return Keep<T>(::tpy::param_pass<T>(::tpy::storage_t<T>(x)));
+template<typename __tpy_tp_T>
+Keep<__tpy_tp_T> keep_copy(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return Keep<__tpy_tp_T>(::tpy::param_pass<__tpy_tp_T>(::tpy::storage_t<__tpy_tp_T>(x)));
 }
 
 void __tpy_init();

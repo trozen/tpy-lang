@@ -60,7 +60,7 @@ inline std::ostream& operator<<(std::ostream& __os, Mode __e) {
 struct Square;
 struct Circle;
 struct Shop;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Tag;
 struct Opener;
 struct Counter;
@@ -108,12 +108,12 @@ double area__Square(Square& s);
 double area__Circle(Circle& s);
 // @overload
 // def first[T](xs: list[T]) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> first__list_T(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // @overload
 // def first[T](xs: list[T], i: int32) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> first__list_T__int32(std::vector<::tpy::storage_t<T>>& xs, int32_t i);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first__list_T__int32(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i);
 // @overload
 // def count(n: int32) -> Iterator[int32]: ...
 __gen_count__int32 count__int32(int32_t n);
@@ -164,12 +164,12 @@ int32_t short__int32(int32_t x);
 int32_t short__str__int32(std::string_view x, int32_t y = 7);
 // @overload
 // def gpo[T](x: T, y: T = 0, z: int32 = 5, /) -> int32: ...
-template<typename T>
-int32_t gpo__T__T__int32(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y = 0, int32_t z = 5);
+template<typename __tpy_tp_T>
+int32_t gpo__T__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y = 0, int32_t z = 5);
 // @overload
 // def gpo[T](x: T, y: T, z: str, /) -> int32: ...
-template<typename T>
-int32_t gpo__T__T__str(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, std::string_view z);
+template<typename __tpy_tp_T>
+int32_t gpo__T__T__str(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::string_view z);
 // @overload
 // def kw(x: int32, *, y: int32 = 0) -> int32: ...
 int32_t kw__int32__int32(int32_t x, int32_t y = 7);
@@ -411,8 +411,8 @@ std::string by_wide__str(std::string_view x);
 std::string fwd__char(char x);
 // @dispatch
 // def fwd[T](x: T) -> str:
-template<typename T>
-std::string fwd__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string fwd__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def forward(s: Literal["q"]) -> str:
 std::string forward(std::string_view s);
 // @overload
@@ -498,30 +498,30 @@ inline std::ostream& operator<<(std::ostream& os, const Shop& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // @overload
     // def get(self, i: int32) -> T: ...
-    ::tpy::val_or_ref_t<T> get__int32(int32_t i);
-    ::tpy::val_or_ref_t<T> get(int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> get__int32(int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> get(int32_t i);
 
     // @overload
     // def get(self, i: str) -> T: ...
-    ::tpy::val_or_ref_t<T> get__str(std::string_view i);
-    ::tpy::val_or_ref_t<T> get(std::string_view i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> get__str(std::string_view i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> get(std::string_view i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1641,61 +1641,61 @@ using Num = ::tpy::Union<int64_t, std::string>;
 // def __init__(self, v: T) -> None:
 //     # a generic field store warns as everywhere, not per copy
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // @overload
 // def get(self, i: int32) -> T: ...
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::get__int32(int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::get__int32(int32_t i) {
     return this->v;
 }
 
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::get(int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::get(int32_t i) {
     return this->get__int32(i);
 }
 
 // @overload
 // def get(self, i: str) -> T: ...
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::get__str(std::string_view i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::get__str(std::string_view i) {
     return this->v;
 }
 
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::get(std::string_view i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::get(std::string_view i) {
     return this->get__str(i);
 }
 
 // # generic stubs
 // @overload
 // def first[T](xs: list[T]) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> first__list_T(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     int32_t i = 0;
     return ::tpy::__getitem__(xs, i);
 }
 // @overload
 // def first[T](xs: list[T], i: int32) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> first__list_T__int32(std::vector<::tpy::storage_t<T>>& xs, int32_t i) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first__list_T__int32(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i) {
     return ::tpy::__getitem__(xs, i);
 }
 // # a generic stub's positional-only defaults: `gpo(1)` ranks z's 5 at the
 // # int32 copy, y's `0` (typed by T) stays its C++ default
 // @overload
 // def gpo[T](x: T, y: T = 0, z: int32 = 5, /) -> int32: ...
-template<typename T>
-int32_t gpo__T__T__int32(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, int32_t z) {
+template<typename __tpy_tp_T>
+int32_t gpo__T__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y, int32_t z) {
     if (false) {
     }
     return z;
 }
 // @overload
 // def gpo[T](x: T, y: T, z: str, /) -> int32: ...
-template<typename T>
-int32_t gpo__T__T__str(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, std::string_view z) {
+template<typename __tpy_tp_T>
+int32_t gpo__T__T__str(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::string_view z) {
     if (true) {
         return 9;
     }
@@ -1716,8 +1716,8 @@ int32_t ring__Pinger__int32(T_q&& q, int32_t k) {
 // @dispatch
 // def fwd[T](x: T) -> str:
 //     return "fwd generic"
-template<typename T>
-std::string fwd__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string fwd__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "fwd generic";
 }
 

@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __coro_scalar;
 struct __coro_wrapped;
 struct __coro_optional;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_identity;
 struct __coro_chained;
 struct __coro_cleanup;
@@ -36,8 +36,8 @@ __coro_wrapped wrapped(std::tuple<::tpy::BigInt> n);
 // async def optional(n: int | None) -> int | None:  # tpyc: ok
 __coro_optional optional(std::optional<::tpy::BigInt> n);
 // async def identity[T](n: T) -> T:  # tpyc: ok
-template <typename T>
-__coro_identity<T> identity(::tpy::param_val_or_ref_t<T> n);
+template <typename __tpy_tp_T>
+__coro_identity<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> n);
 // async def chained(n: int) -> int:
 __coro_chained chained(::tpy::BigInt n);
 // async def cleanup(n: int) -> int:
@@ -296,41 +296,41 @@ struct __coro_optional {
 };
 
 // async def identity[T](n: T) -> T:  # tpyc: ok
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_identity {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> n;
+    ::tpy::val_or_ref_t<__tpy_tp_T> n;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_identity(::tpy::param_val_or_ref_t<T> n_)
+    __coro_identity(::tpy::param_val_or_ref_t<__tpy_tp_T> n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          n(::tpy::param_handoff<T>(n_)) {}
+          n(::tpy::param_handoff<__tpy_tp_T>(n_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_identity<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_identity<__tpy_tp_T>&) {
         return os << "<coroutine identity>";
     }
 };
 // # Generic twin: its template frame still needs the coroutine runtime header.
 // async def identity[T](n: T) -> T:  # tpyc: ok
 //     return n
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_identity<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_identity<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(n));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(n));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -339,9 +339,9 @@ template <typename T>
 
 
 // async def identity[T](n: T) -> T:  # tpyc: ok
-template <typename T>
-__coro_identity<T> identity(::tpy::param_val_or_ref_t<T> n) {
-    return __coro_identity<T>(::tpy::param_pass_last<T>(n));
+template <typename __tpy_tp_T>
+__coro_identity<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> n) {
+    return __coro_identity<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(n));
 }
 
 // async def chained(n: int) -> int:

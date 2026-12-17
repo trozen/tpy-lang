@@ -27,8 +27,8 @@ struct __coro_amain;
 // def getm(h: H) -> Optional[R]:
 R* getm(H& h);
 // def first[T](xs: list[T]) -> Optional[T]:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def pick(a: R, b: S, c: bool) -> R | S:
 ::tpy::Union<R*, S*> pick(R& a, S& b, bool c);
 // def take(r: Own[R]) -> Own[R]:
@@ -376,12 +376,12 @@ inline void Cm::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val,
 //     if len(xs) > 0:
 //         return xs[0]
 //     return None
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     if ((::tpy::__len__(xs) > 0)) {
-        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::__getitem__(xs, 0));
     }
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
 }
 
 void __tpy_init();

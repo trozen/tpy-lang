@@ -13,7 +13,7 @@ using ::tpyapp::fixtures::take;
 using ::tpyapp::fixtures::Cell;
 
 // class Steps[T](Iterator[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Steps = requires(::tpy::storage_t<T>& t) {
     t.__next__();
     ::tpy::__iter__(t);
@@ -38,8 +38,8 @@ int32_t own_str_lens(T_source&& source);
 // def ro_copies(cells: readonly[list[Cell]]) -> Own[list[Cell]]:
 std::vector<::tpyapp::fixtures::Cell> ro_copies(const std::vector<::tpyapp::fixtures::Cell>& cells);
 // def h[T](xs: list[T]) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> h(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> h(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def main() -> None:
 void main();
 
@@ -110,9 +110,9 @@ int32_t own_str_lens(T_source&& source) {
 // def h[T](xs: list[T]) -> Own[list[T]]:
 //     # a generic element: the copy is whatever T's copy is
 //     return list(copy_iter(xs))  # tpyc: ok
-template<typename T>
-std::vector<::tpy::storage_t<T>> h(std::vector<::tpy::storage_t<T>>& xs) {
-    return ::tpy::construct<std::vector<::tpy::storage_t<T>>>(::tpy::copy_iter(xs));
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> h(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return ::tpy::construct<std::vector<::tpy::storage_t<__tpy_tp_T>>>(::tpy::copy_iter(xs));
 }
 
 void __tpy_init();

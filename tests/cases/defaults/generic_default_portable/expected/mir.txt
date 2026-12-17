@@ -1,0 +1,13 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@8:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_overload::__tpy_init: uncovered (module initialization)
+part_overload::posonly@9:0: uncovered (no body to lower)
+part_overload::posonly@11:0: uncovered (no body to lower)
+part_overload::main@29:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_overload::Bin.take@22:4: uncovered (no body to lower)
+part_overload::Bin.take@24:4: uncovered (no body to lower)
+part_reference_t::__tpy_init: uncovered (module initialization)
+part_reference_t::bump_through@23:0: uncovered (generic body)
+part_reference_t::main@28:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_reference_t::Cell.bump@18:4: covered (storage: no_proof_required), summary: known
+part_reference_t::Cell.__init__@15:4: covered (storage: no_proof_required), summary: known

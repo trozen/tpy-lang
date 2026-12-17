@@ -7,21 +7,21 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 extern Holder<int32_t>* h;
 extern Holder<std::string>* s;
 inline constexpr std::string_view __name__ = "__main__";
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // _storage: UninitHeapStorage[T]
-    ::tpy::UninitHeapStorage<::tpy::storage_t<T>> _storage;
+    ::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>> _storage;
 
     // def __init__(self, value: T):
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<T> value);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     // non-copyable (field '_storage')
     Holder(const Holder&) = delete;
     Holder& operator=(const Holder&) = delete;
@@ -29,19 +29,19 @@ struct Holder {
     Holder& operator=(Holder&&) = default;
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def set(self, value: T) -> None:
-    void set(::tpy::param_val_or_ref_t<T> value);
+    void set(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def take(self) -> Own[T]:
-    ::tpy::own_return_t<T> take();
+    ::tpy::own_return_t<__tpy_tp_T> take();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -49,31 +49,31 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 // def __init__(self, value: T):
 //     self._storage = UninitHeapStorage[T](1)
 //     self._storage.init0(value)
-template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> value) : _storage(::tpy::UninitHeapStorage<::tpy::storage_t<T>>(1)) {
-    this->_storage.init0(::tpy::param_consume<::tpy::unowned_t<T>>(value));
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : _storage(::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>>(1)) {
+    this->_storage.init0(::tpy::param_consume<::tpy::unowned_t<__tpy_tp_T>>(value));
 }
 
 // def get(self) -> T:
 //     return self._storage.load0()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Holder<__tpy_tp_T>::get() {
     return this->_storage.load0();
 }
 
 // def set(self, value: T) -> None:
 //     self._storage.drop0()
 //     self._storage.init0(value)
-template<typename T>
-inline void Holder<T>::set(::tpy::param_val_or_ref_t<T> value) {
+template<typename __tpy_tp_T>
+inline void Holder<__tpy_tp_T>::set(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
     this->_storage.drop0();
-    this->_storage.init0(::tpy::param_consume<::tpy::unowned_t<T>>(value));
+    this->_storage.init0(::tpy::param_consume<::tpy::unowned_t<__tpy_tp_T>>(value));
 }
 
 // def take(self) -> Own[T]:
 //     return self._storage.take0()
-template<typename T>
-inline ::tpy::own_return_t<T> Holder<T>::take() {
+template<typename __tpy_tp_T>
+inline ::tpy::own_return_t<__tpy_tp_T> Holder<__tpy_tp_T>::take() {
     return this->_storage.take0();
 }
 

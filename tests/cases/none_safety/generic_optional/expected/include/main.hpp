@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -17,47 +17,47 @@ std::optional<int32_t> maybe_val(std::optional<int32_t> x);
 void main();
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // _val: T | None
-    std::optional<::tpy::storage_t<T>> _val;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> _val;
 
     // def __init__(self, val: T | None):
     Container() = default;
-    explicit Container(::tpy::opt_val_or_ptr_t<T> val);
+    explicit Container(::tpy::opt_val_or_ptr_t<__tpy_tp_T> val);
 
     // def get(self) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> get();
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> get();
 
     // def set(self, val: T | None) -> None:
-    void set(::tpy::opt_val_or_ptr_t<T> val);
+    void set(::tpy::opt_val_or_ptr_t<__tpy_tp_T> val);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, val: T | None):
 //     self._val = val
-template<typename T>
-inline Container<T>::Container(::tpy::opt_val_or_ptr_t<T> val) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(val)) {}
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::opt_val_or_ptr_t<__tpy_tp_T> val) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<__tpy_tp_T>>>(val)) {}
 
 // def get(self) -> T | None:
 //     return self._val
-template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> Container<T>::get() {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(this->_val);
+template<typename __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> Container<__tpy_tp_T>::get() {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(this->_val);
 }
 
 // def set(self, val: T | None) -> None:
 //     self._val = val
-template<typename T>
-inline void Container<T>::set(::tpy::opt_val_or_ptr_t<T> val) {
-    this->_val = ::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(val);
+template<typename __tpy_tp_T>
+inline void Container<__tpy_tp_T>::set(::tpy::opt_val_or_ptr_t<__tpy_tp_T> val) {
+    this->_val = ::tpy::to_opt_form<std::optional<::tpy::storage_t<__tpy_tp_T>>>(val);
 }
 
 void __tpy_init();

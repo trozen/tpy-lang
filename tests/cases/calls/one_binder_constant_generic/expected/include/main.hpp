@@ -14,11 +14,11 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Holder;
-template<std::size_t N> struct Box;
-template<std::size_t M> struct Small;
-template<std::size_t N> struct Base;
-template<std::size_t K> struct Child;
+template<typename __tpy_tp_T> struct Holder;
+template<std::size_t __tpy_tp_N> struct Box;
+template<std::size_t __tpy_tp_M> struct Small;
+template<std::size_t __tpy_tp_N> struct Base;
+template<std::size_t __tpy_tp_K> struct Child;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -46,25 +46,25 @@ void inherited_static();
 void main();
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // self.x = x  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<T> x);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Box[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Box {
 
     Box() = default;
@@ -77,14 +77,14 @@ struct Box {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Box<N>& obj) {
-    ::tpy::print_object_default(os, Box<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Small[M: int]:
-template<std::size_t M>
+template<std::size_t __tpy_tp_M>
 struct Small {
 
     Small() = default;
@@ -94,41 +94,41 @@ struct Small {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Small";
 };
 
-template<std::size_t M>
-inline std::ostream& operator<<(std::ostream& os, const Small<M>& obj) {
-    ::tpy::print_object_default(os, Small<M>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_M>
+inline std::ostream& operator<<(std::ostream& os, const Small<__tpy_tp_M>& obj) {
+    ::tpy::print_object_default(os, Small<__tpy_tp_M>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Base[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Base {
 
     Base() = default;
 
     // @staticmethod
     // def first(xs: Array[int32, N]) -> int32:
-    static int32_t first(std::array<int32_t, N>& xs);
+    static int32_t first(std::array<int32_t, __tpy_tp_N>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Base<N>& obj) {
-    ::tpy::print_object_default(os, Base<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Child[K: int](Base[K]):
-template<std::size_t K>
-struct Child : Base<K> {
+template<std::size_t __tpy_tp_K>
+struct Child : Base<__tpy_tp_K> {
 
     Child() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
-template<std::size_t K>
-inline std::ostream& operator<<(std::ostream& os, const Child<K>& obj) {
-    ::tpy::print_object_default(os, Child<K>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_K>
+inline std::ostream& operator<<(std::ostream& os, const Child<__tpy_tp_K>& obj) {
+    ::tpy::print_object_default(os, Child<__tpy_tp_K>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -136,8 +136,8 @@ inline std::ostream& operator<<(std::ostream& os, const Child<K>& obj) {
 // def __init__(self, x: T) -> None:
 //     # A bare `T` field may hold a reference type: the store warns.
 //     self.x = x  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> x) : x(::tpy::param_consume<__tpy_tp_T>(x)) {}
 
 // def run(self) -> None:
 //     # Operators compute in int32.
@@ -156,18 +156,18 @@ inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> x) : x(::tpy::param_consum
 //     print("decl", c)
 //     # Overloads rank `N` as an int32: it widens to int64, not to uint8.
 //     print("fn", pick(N), take(N))  # tpyc: ok
-template<std::size_t N>
-inline void Box<N>::run() {
-    std::cout << "ops" << " " << ::tpy::neg_check<int32_t>(::tpy::int_cast_check<int32_t>(N)) << " " << static_cast<int32_t>(~(::tpy::int_cast_check<int32_t>(N))) << " " << (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 1)) << " " << ::tpy::print_bool((::tpy::int_cast_check<int32_t>(N) < 5)) << "\n" << ::tpy::check_signals;
+template<std::size_t __tpy_tp_N>
+inline void Box<__tpy_tp_N>::run() {
+    std::cout << "ops" << " " << ::tpy::neg_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N)) << " " << static_cast<int32_t>(~(::tpy::int_cast_check<int32_t>(__tpy_tp_N))) << " " << (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), 1)) << " " << ::tpy::print_bool((::tpy::int_cast_check<int32_t>(__tpy_tp_N) < 5)) << "\n" << ::tpy::check_signals;
     int32_t x = 0;
-    x = ::tpy::add_check<int32_t>(x, ::tpy::int_cast_check<int32_t>(N));
+    x = ::tpy::add_check<int32_t>(x, ::tpy::int_cast_check<int32_t>(__tpy_tp_N));
     std::cout << "aug" << " " << x << "\n" << ::tpy::check_signals;
-    Holder<int32_t> h = Holder<int32_t>(::tpy::int_cast_check<int32_t>(N));
+    Holder<int32_t> h = Holder<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N));
     std::cout << "holder" << " " << h.x << "\n" << ::tpy::check_signals;
-    std::cout << "ctor" << " " << ::tpy::print_float(static_cast<double>(::tpy::int_cast_check<int32_t>(N))) << " " << std::string(::tpy::__str__(::tpy::int_cast_check<int32_t>(N))) << " " << ::tpy::int_cast_check<int32_t>(N) << "\n" << ::tpy::check_signals;
-    int64_t c = ::tpy::int_cast_check<int64_t>(N);
+    std::cout << "ctor" << " " << ::tpy::print_float(static_cast<double>(::tpy::int_cast_check<int32_t>(__tpy_tp_N))) << " " << std::string(::tpy::__str__(::tpy::int_cast_check<int32_t>(__tpy_tp_N))) << " " << ::tpy::int_cast_check<int32_t>(__tpy_tp_N) << "\n" << ::tpy::check_signals;
+    int64_t c = ::tpy::int_cast_check<int64_t>(__tpy_tp_N);
     std::cout << "decl" << " " << c << "\n" << ::tpy::check_signals;
-    std::cout << "fn" << " " << ::tpyapp::main::pick__int32(::tpy::int_cast_check<int32_t>(N)) << " " << ::tpyapp::main::take__int64(::tpy::int_cast_check<int64_t>(N)) << "\n" << ::tpy::check_signals;
+    std::cout << "fn" << " " << ::tpyapp::main::pick__int32(::tpy::int_cast_check<int32_t>(__tpy_tp_N)) << " " << ::tpyapp::main::take__int64(::tpy::int_cast_check<int64_t>(__tpy_tp_N)) << "\n" << ::tpy::check_signals;
 }
 
 // def nested(self) -> None:
@@ -178,28 +178,28 @@ inline void Box<N>::run() {
 //     print("nested", inner())
 //     # A lambda's body reads `N` as an int32.
 //     print("lambda", call(lambda: N * 2))  # tpyc: ok
-template<std::size_t N>
-inline void Box<N>::nested() {
+template<std::size_t __tpy_tp_N>
+inline void Box<__tpy_tp_N>::nested() {
     auto inner = []() -> int64_t {
-        return ::tpy::int_cast_check<int64_t>(N);
+        return ::tpy::int_cast_check<int64_t>(__tpy_tp_N);
     };
     std::cout << "nested" << " " << inner() << "\n" << ::tpy::check_signals;
-    std::cout << "lambda" << " " << ::tpyapp::main::call([]() -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 2)); }) << "\n" << ::tpy::check_signals;
+    std::cout << "lambda" << " " << ::tpyapp::main::call([]() -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), 2)); }) << "\n" << ::tpy::check_signals;
 }
 
 // def run(self) -> None:
 //     # A narrowing constructor checks the int32 value.
 //     print("small", uint8(M))  # tpyc: ok
-template<std::size_t M>
-inline void Small<M>::run() {
-    std::cout << "small" << " " << static_cast<int>(::tpy::int_cast_check<uint8_t>(::tpy::int_cast_check<int32_t>(M))) << "\n" << ::tpy::check_signals;
+template<std::size_t __tpy_tp_M>
+inline void Small<__tpy_tp_M>::run() {
+    std::cout << "small" << " " << static_cast<int>(::tpy::int_cast_check<uint8_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_M))) << "\n" << ::tpy::check_signals;
 }
 
 // @staticmethod
 // def first(xs: Array[int32, N]) -> int32:
 //     return xs[0]
-template<std::size_t N>
-inline int32_t Base<N>::first(std::array<int32_t, N>& xs) {
+template<std::size_t __tpy_tp_N>
+inline int32_t Base<__tpy_tp_N>::first(std::array<int32_t, __tpy_tp_N>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 

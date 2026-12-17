@@ -12,7 +12,7 @@ using ::tpystd::collections::Counter;
 
 struct Tally;
 struct Holder;
-template<typename T> struct Boxed;
+template<typename __tpy_tp_T> struct Boxed;
 struct Bx;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -41,8 +41,8 @@ int64_t take_dict(::tpy::ordered_map<int64_t, int64_t>& o);
 // def take_set(o: set[int64]) -> int64:
 int64_t take_set(::tpy::ordered_set<int64_t>& o);
 // def take_any[T](o: T) -> int64:
-template<typename T>
-int64_t take_any(::tpy::param_val_or_ref_t<T> o);
+template<typename __tpy_tp_T>
+int64_t take_any(::tpy::param_val_or_ref_t<__tpy_tp_T> o);
 // def gen(o: list[int64]) -> Iterator[int64]:
 __gen_gen gen(std::vector<int64_t>& o);
 // def free_call(flag: bool) -> int64:
@@ -128,7 +128,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class Boxed[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Boxed {
     // n: int64
     int64_t n;
@@ -139,9 +139,9 @@ struct Boxed {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Boxed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Boxed<T>& obj) {
-    ::tpy::print_object_default(os, Boxed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Boxed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Boxed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -244,16 +244,16 @@ inline Bx::Bx() : tag(0) {}
 // def __init__(self, o: list[int64]) -> None:
 //     o.append(4)
 //     self.n = o[0]
-template<typename T>
-inline Boxed<T>::Boxed(std::vector<int64_t>& o) {
+template<typename __tpy_tp_T>
+inline Boxed<__tpy_tp_T>::Boxed(std::vector<int64_t>& o) {
     o.push_back(4);
     this->n = ::tpy::__getitem__(o, 0);
 }
 
 // def take_any[T](o: T) -> int64:
 //     return 1
-template<typename T>
-int64_t take_any(::tpy::param_val_or_ref_t<T> o) {
+template<typename __tpy_tp_T>
+int64_t take_any(::tpy::param_val_or_ref_t<__tpy_tp_T> o) {
     return 1;
 }
 

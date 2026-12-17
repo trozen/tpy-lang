@@ -19,16 +19,16 @@ namespace tpyapp::myns {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def identity[T: ValueType](x: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> identity(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // def identity[T: ValueType](x: T) -> T:
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> identity(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

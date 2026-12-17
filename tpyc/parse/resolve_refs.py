@@ -32,7 +32,7 @@ from .nodes import (
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef,
     TpyInferFromDefaultRef, ParseError, ResolutionFailure,
     TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral, TpyName,
-    TpyLambda, name_path,
+    TpyLambda, name_path, visible_type_params,
 )
 from .imports import EvalKind
 from ..diagnostics import SemanticError
@@ -129,40 +129,6 @@ def _callee_path(expr: 'TpyExpr') -> str | None:
     return ".".join((*path, expr.method)) if path is not None else None
 
 
-def _func_scope(func):
-    """Build a `{name: TypeParamKind}` scope dict for a TpyFunction or
-    `None` if it has no type params."""
-    if not func.type_params:
-        return None
-    kinds = func.type_param_kinds
-    return {
-        name: (kinds[i] if i < len(kinds) else TypeParamKind.TYPE)
-        for i, name in enumerate(func.type_params)
-    }
-
-
-def _record_scope(record):
-    if not record.type_params:
-        return None
-    kinds = record.type_param_kinds
-    return {
-        name: (kinds[i] if i < len(kinds) else TypeParamKind.TYPE)
-        for i, name in enumerate(record.type_params)
-    }
-
-
-def _merged_method_scope(record_scope, method):
-    """Record type params + method type params, method-level wins on collision."""
-    if not method.type_params:
-        return record_scope
-    merged = dict(record_scope) if record_scope else {}
-    method_kinds = method.type_param_kinds
-    for i, name in enumerate(method.type_params):
-        kind = method_kinds[i] if i < len(method_kinds) else TypeParamKind.TYPE
-        merged[name] = kind
-    return merged
-
-
 def _resolve_value_position(resolver, t, scope=None):
     """Resolve a value-bearing annotation slot.
 
@@ -209,7 +175,7 @@ def resolve_method_body_refs(method, record, resolver, *, promote_registry=None)
     calls.  Callers from sema pass `ctx.registry` so imported records
     are visible.
     """
-    scope = _merged_method_scope(_record_scope(record), method)
+    scope = visible_type_params(record, method)
     _walk_body(method.body, scope, resolver, promote_registry=promote_registry)
 
 
@@ -262,7 +228,7 @@ def _walk_body(stmts, call_scope, resolver, *, promote_registry=None):
         # walked here explicitly, under the nested function's own scope.
         if isinstance(stmt, TpyNestedDef):
             _resolve_signature(stmt.func, resolver, call_scope)
-            nested_scope = _func_scope(stmt.func) or call_scope
+            nested_scope = visible_type_params(call_scope, stmt.func)
             _walk_body(stmt.func.body, nested_scope, resolver, promote_registry=promote_registry)
 
 
@@ -372,7 +338,7 @@ def resolve_refs(module: TpyModule) -> None:
     # Top-level functions (methods are resolved in the record loop
     # below; nested defs with the body walk at the end).
     for func in module.functions:
-        scope = _func_scope(func)
+        scope = visible_type_params(func)
         with resolver.evaluated(annotation_kind):
             _resolve_signature(func, resolver, scope)
         func.type_param_bounds = _resolve_bounds(func.type_param_bounds, scope)
@@ -384,7 +350,7 @@ def resolve_refs(module: TpyModule) -> None:
     # here too, so sema's own class-body validation runs after any
     # base-resolution error would surface.
     for record in module.all_records():
-        scope = _record_scope(record)
+        scope = visible_type_params(record)
         record.type_param_bounds = _resolve_bounds(record.type_param_bounds, scope)
         with resolver.evaluated(EvalKind.EAGER), \
                 resolver.hole_position("a base class"):
@@ -414,7 +380,7 @@ def resolve_refs(module: TpyModule) -> None:
                 if written is not None:
                     record.written_annotations[fld.name] = written
         for method in record.methods:
-            method_scope = _merged_method_scope(scope, method)
+            method_scope = visible_type_params(record, method)
             with resolver.hole_position(_PARAMETER):
                 method.params = [(n, _annotation(t, method_scope)) for (n, t) in method.params]
                 if method.vararg_type is not None:
@@ -430,7 +396,7 @@ def resolve_refs(module: TpyModule) -> None:
     # Protocol MethodSignatures + field types: resolve under the
     # protocol's own type-param scope.
     for protocol in module.protocols:
-        scope = _record_scope(protocol)
+        scope = visible_type_params(protocol)
         protocol.type_param_bounds = _resolve_bounds(protocol.type_param_bounds, scope)
         with resolver.evaluated(EvalKind.EAGER), \
                 resolver.hole_position("a base protocol"):
@@ -469,11 +435,10 @@ def resolve_refs(module: TpyModule) -> None:
     # `TpyMethodCall.type_args`.  Shared walker with
     # `resolve_method_body_refs` (used for macro-added methods).
     for func in module.functions:
-        _walk_body(func.body, _func_scope(func), resolver)
+        _walk_body(func.body, visible_type_params(func), resolver)
     for record in module.all_records():
-        rscope = _record_scope(record)
         for method in record.methods:
-            _walk_body(method.body, _merged_method_scope(rscope, method), resolver)
+            _walk_body(method.body, visible_type_params(record, method), resolver)
     _walk_body(module.top_level_stmts, None, resolver)
 
 

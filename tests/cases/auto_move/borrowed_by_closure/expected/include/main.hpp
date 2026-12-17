@@ -98,8 +98,8 @@ std::tuple<Point, int32_t> del_holder_tuple();
 // def lambda_same_call() -> int32:
 int32_t lambda_same_call();
 // def del_holder_generic[T](x: Own[T]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> del_holder_generic(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> del_holder_generic(::tpy::own_param_t<__tpy_tp_T> x);
 // def del_holder_tuple_name(
 //         t: tuple[Own[Point], Own[Point]]) -> tuple[Own[Point], Own[Point]]:
 std::tuple<Point, Point> del_holder_tuple_name(std::tuple<Point, Point>&& t);
@@ -456,13 +456,13 @@ int32_t run_fn(__F0&& f, Point&& p) {
 //
 //     h = Holder(lambda: g())  # tpyc: warning(/copies nested function 'g' when it is created, and with it what it may hold of 'x'/)
 //     return x  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-::tpy::own_return_t<T> del_holder_generic(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> del_holder_generic(::tpy::own_param_t<__tpy_tp_T> x) {
     auto g = [x]() mutable -> int32_t {
         return ::tpy::__len__(std::string(::tpy::__str__(x)));
     };
     Holder h = Holder([g]() mutable -> int32_t { return g(); });
-    return ::tpy::storage_t<T>(x);
+    return ::tpy::storage_t<__tpy_tp_T>(x);
 }
 
 void __tpy_init();

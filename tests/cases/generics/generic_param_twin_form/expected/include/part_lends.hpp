@@ -13,9 +13,9 @@ namespace tpyapp::part_lends {
 using ::tpyapp::fixtures::V;
 
 // class Boxed[U](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_U>
 concept Boxed = requires(::tpy::storage_t<T>& t) {
-    { t.get_u() } -> ::tpy::proto_result<_T0>;
+    { t.get_u() } -> ::tpy::proto_result<__tpy_tp_U>;
 };
 
 struct W;
@@ -23,7 +23,7 @@ struct Guard;
 
 inline constexpr std::string_view __name__ = "part_lends";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_fin_return;
 struct __coro_co_main;
 
@@ -31,8 +31,8 @@ struct __coro_co_main;
 template<::tpyapp::fixtures::Named T_x>
 std::string_view name_p(T_x&& x);
 // def name_g[T: Named](x: T) -> StrView:
-template<::tpyapp::fixtures::Named T>
-std::string_view name_g(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+std::string_view name_g(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def from_local_p() -> StrView:
 std::string_view from_local_p();
 // def from_local_g() -> StrView:
@@ -40,37 +40,37 @@ std::string_view from_local_g();
 // def eat(w: W) -> bool:
 bool eat(W w);
 // def open_u[U, T: Boxed[U]](x: T, g: Callable[[T], bool]) -> None:
-template<typename U, ::tpyapp::part_lends::Boxed<U> T>
-void open_u(::tpy::param_val_or_ref_t<T> x, const std::function<bool(::tpy::param_val_or_ref_t<T>)>& g);
+template<typename __tpy_tp_U, ::tpyapp::part_lends::Boxed<__tpy_tp_U> __tpy_tp_T>
+void open_u(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<bool(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& g);
 // def apply_local[T](x: T, f: Callable[[T], T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> apply_local(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> apply_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def same(w: W) -> W:
 W same(W w);
 // def local_view[T: Named](x: T, f: Callable[[T], T], g: Callable[[T], bool]) -> None:
-template<::tpyapp::fixtures::Named T>
-void local_view(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f, const std::function<bool(::tpy::param_val_or_ref_t<T>)>& g);
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+void local_view(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, const std::function<bool(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& g);
 // def local_append[T](x: T, f: Callable[[T], T], out: list[T]) -> None:
-template<typename T>
-void local_append(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void local_append(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def red[T](func: Callable[[T, T], T], xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> red(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& func, std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> red(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def twice[T](x: T, f: Callable[[T], T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> twice(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> twice(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def fin_local[T: Named](x: T, f: Callable[[T], T]) -> T:
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> fin_local(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fin_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def with_local[T: Named](x: T, f: Callable[[T], T]) -> T:
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> with_local(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> with_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def fin_rebound[T: Named](x: T, f: Callable[[T], T]) -> T:
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> fin_rebound(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fin_rebound(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def with_rebound[T: Named](x: T, f: Callable[[T], T]) -> T:
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> with_rebound(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> with_rebound(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def concat(a: str, b: str) -> str:
 std::string concat(std::string_view a, std::string_view b);
 // def same_v(v: V) -> V:
@@ -78,14 +78,14 @@ std::string concat(std::string_view a, std::string_view b);
 // def eat_v(v: V) -> bool:
 bool eat_v(::tpyapp::fixtures::V v);
 // def with_return[T: Named](x: T) -> T:
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> with_return(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> with_return(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def fin_sync[T: Named](x: T) -> T:
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> fin_sync(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fin_sync(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def fin_return[T: Named](x: T) -> T:
-template <typename T>
-__coro_fin_return<T> fin_return(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_fin_return<__tpy_tp_T> fin_return(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def co_main() -> None:
 __coro_co_main co_main();
 // def main() -> None:
@@ -142,26 +142,26 @@ inline std::ostream& operator<<(std::ostream& os, const Guard& obj) {
 }
 
 // async def fin_return[T: Named](x: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_fin_return {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_fin_return(::tpy::param_val_or_ref_t<T> x_)
+    __coro_fin_return(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_fin_return<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_fin_return<__tpy_tp_T>&) {
         return os << "<coroutine fin_return>";
     }
 };
@@ -171,8 +171,8 @@ struct __coro_fin_return {
 //         return x
 //     finally:
 //         print("lends async finally reads", x.get())
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_fin_return<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_fin_return<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
@@ -184,7 +184,7 @@ template <typename T>
                 __fin_ran_1 = true;
                 std::cout << "lends async finally reads" << " " << x.get() << "\n" << ::tpy::check_signals;
                 __state = S_DONE;
-                return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(::tpy::param_to_return_last<T>(*__tpy_retp_0));
+                return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(::tpy::param_to_return_last<__tpy_tp_T>(*__tpy_retp_0));
             } catch (...) {
                 if (!__fin_ran_1) {
                     std::cout << "lends async finally reads" << " " << x.get() << "\n" << ::tpy::check_signals;
@@ -201,9 +201,9 @@ template <typename T>
 
 
 // async def fin_return[T: Named](x: T) -> T:
-template <typename T>
-__coro_fin_return<T> fin_return(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_fin_return<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_fin_return<__tpy_tp_T> fin_return(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_fin_return<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def co_main() -> None:
@@ -270,8 +270,8 @@ std::string_view name_p(T_x&& x) {
 }
 // def name_g[T: Named](x: T) -> StrView:
 //     return x.get()
-template<::tpyapp::fixtures::Named T>
-std::string_view name_g(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+std::string_view name_g(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.get();
 }
 // def open_u[U, T: Boxed[U]](x: T, g: Callable[[T], bool]) -> None:
@@ -279,19 +279,19 @@ std::string_view name_g(::tpy::param_val_or_ref_t<T> x) {
 //     # copies `x`: `v` views it below
 //     g(x)  # tpyc: ok
 //     print("lends open U", v)
-template<typename U, ::tpyapp::part_lends::Boxed<U> T>
-void open_u(::tpy::param_val_or_ref_t<T> x, const std::function<bool(::tpy::param_val_or_ref_t<T>)>& g) {
-    ::tpy::val_or_ref_t<U> v = x.get_u();
-    g(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_U, ::tpyapp::part_lends::Boxed<__tpy_tp_U> __tpy_tp_T>
+void open_u(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<bool(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& g) {
+    ::tpy::val_or_ref_t<__tpy_tp_U> v = x.get_u();
+    g(::tpy::param_pass_last<__tpy_tp_T>(x));
     std::cout << "lends open U" << " " << ::tpy::ValuePrinter(v) << "\n" << ::tpy::check_signals;
 }
 // def apply_local[T](x: T, f: Callable[[T], T]) -> T:
 //     acc = f(x)
 //     return f(acc)
-template<typename T>
-::tpy::val_or_ref_t<T> apply_local(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
-    ::tpy::val_or_ref_t<T> acc = f(::tpy::param_pass_last<T>(x));
-    return f(::tpy::param_pass_last<T>(::tpy::open_local_last<T>(acc)));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> apply_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> acc = f(::tpy::param_pass_last<__tpy_tp_T>(x));
+    return f(::tpy::param_pass_last<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>(acc)));
 }
 // def local_view[T: Named](x: T, f: Callable[[T], T], g: Callable[[T], bool]) -> None:
 //     acc = f(x)
@@ -300,21 +300,21 @@ template<typename T>
 //     # the open-result local's last use copies, as the twin's `g(acc)`
 //     g(acc)  # tpyc: ok
 //     print("lends local view", w)
-template<::tpyapp::fixtures::Named T>
-void local_view(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f, const std::function<bool(::tpy::param_val_or_ref_t<T>)>& g) {
-    ::tpy::val_or_ref_t<T> acc = f(::tpy::param_pass_last<T>(x));
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+void local_view(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, const std::function<bool(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& g) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> acc = f(::tpy::param_pass_last<__tpy_tp_T>(x));
     std::string_view w = acc.get();
-    g(::tpy::param_pass_last<T>(::tpy::open_local_last<T>(acc)));
+    g(::tpy::param_pass_last<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>(acc)));
     std::cout << "lends local view" << " " << w << "\n" << ::tpy::check_signals;
 }
 // def local_append[T](x: T, f: Callable[[T], T], out: list[T]) -> None:
 //     acc = f(x)
 //     # copied into the list, as the twin's `out.append(acc)`
 //     out.append(acc)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-void local_append(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f, std::vector<::tpy::storage_t<T>>& out) {
-    ::tpy::val_or_ref_t<T> acc = f(::tpy::param_pass_last<T>(x));
-    out.push_back(::tpy::param_consume<T>(::tpy::open_local_last<T>(acc)));
+template<typename __tpy_tp_T>
+void local_append(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> acc = f(::tpy::param_pass_last<__tpy_tp_T>(x));
+    out.push_back(::tpy::param_consume<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>(acc)));
 }
 // def red[T](func: Callable[[T, T], T], xs: list[T]) -> T:
 //     acc = xs[0]
@@ -322,29 +322,29 @@ void local_append(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val
 //         acc = func(acc, xs[i])
 //     # the direct return moves the dead local, as the twin's `return acc;`
 //     return acc
-template<typename T>
-::tpy::val_or_ref_t<T> red(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& func, std::vector<::tpy::storage_t<T>>& xs) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
-    std::optional<::tpy::storage_t<T>> __slot_2;
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> red(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        ::tpy::reseat_result<T>(acc, __slot_2, func(::tpy::param_pass<T>((*acc)), ::tpy::param_pass<T>(::tpy::__getitem__(xs, i))));
+        ::tpy::reseat_result<__tpy_tp_T>(acc, __slot_2, func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, i))));
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*acc)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*acc)));
 }
 // def twice[T](x: T, f: Callable[[T], T]) -> T:
 //     acc = f(x)
 //     acc = f(acc)
 //     # a rebound open-result local's direct return moves, as the twin's
 //     return acc
-template<typename T>
-::tpy::val_or_ref_t<T> twice(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<T>(acc, __slot_2, f(::tpy::param_pass<T>((*acc))));
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(::tpy::open_local_handoff<T>((*acc))));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> twice(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<__tpy_tp_T>(__slot_1, f(::tpy::param_pass_last<__tpy_tp_T>(x)));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<__tpy_tp_T>(acc, __slot_2, f(::tpy::param_pass<__tpy_tp_T>((*acc))));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*acc))));
 }
 // def fin_local[T: Named](x: T, f: Callable[[T], T]) -> T:
 //     acc = f(x)
@@ -353,13 +353,13 @@ template<typename T>
 //         return acc
 //     finally:
 //         print("lends local finally reads", acc.get())
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> fin_local(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
-    ::tpy::val_or_ref_t<T> acc = f(::tpy::param_pass_last<T>(x));
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fin_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> acc = f(::tpy::param_pass_last<__tpy_tp_T>(x));
     {
         bool __fin_ran_2 = false;
         try {
-            ::tpy::val_or_ref_t<T> __tpy_ret_0 = acc;
+            ::tpy::val_or_ref_t<__tpy_tp_T> __tpy_ret_0 = acc;
             __fin_ran_2 = true;
             std::cout << "lends local finally reads" << " " << acc.get() << "\n" << ::tpy::check_signals;
             return __tpy_ret_0;
@@ -377,15 +377,15 @@ template<::tpyapp::fixtures::Named T>
 //     with cm:
 //         # staged before `__exit__` reads its view of the local
 //         return acc
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> with_local(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
-    ::tpy::val_or_ref_t<T> acc = f(::tpy::param_pass_last<T>(x));
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> with_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> acc = f(::tpy::param_pass_last<__tpy_tp_T>(x));
     Guard cm = Guard(acc.get());
     auto& __ctx_1 = cm;
     __ctx_1.__enter__();
     bool __fin_ran_3 = false;
     try {
-        ::tpy::val_or_ref_t<T> __tpy_ret_0 = acc;
+        ::tpy::val_or_ref_t<__tpy_tp_T> __tpy_ret_0 = acc;
         __fin_ran_3 = true;
         __ctx_1.__exit__({}, {}, {});
         return __tpy_ret_0;
@@ -403,16 +403,16 @@ template<::tpyapp::fixtures::Named T>
 //         return acc
 //     finally:
 //         print("lends rebound finally reads", acc.get())
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> fin_rebound(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<T>(acc, __slot_2, f(::tpy::param_pass<T>((*acc))));
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fin_rebound(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<__tpy_tp_T>(__slot_1, f(::tpy::param_pass_last<__tpy_tp_T>(x)));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<__tpy_tp_T>(acc, __slot_2, f(::tpy::param_pass<__tpy_tp_T>((*acc))));
     {
         bool __fin_ran_4 = false;
         try {
-            ::tpy::val_or_ref_t<T> __tpy_ret_0 = ::tpy::param_to_return<T>((*acc));
+            ::tpy::val_or_ref_t<__tpy_tp_T> __tpy_ret_0 = ::tpy::param_to_return<__tpy_tp_T>((*acc));
             __fin_ran_4 = true;
             std::cout << "lends rebound finally reads" << " " << acc->get() << "\n" << ::tpy::check_signals;
             return __tpy_ret_0;
@@ -431,18 +431,18 @@ template<::tpyapp::fixtures::Named T>
 //     with cm:
 //         # staged before `__exit__` reads its view of the rebound local
 //         return acc
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> with_rebound(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<T>(acc, __slot_2, f(::tpy::param_pass<T>((*acc))));
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> with_rebound(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<__tpy_tp_T>(__slot_1, f(::tpy::param_pass_last<__tpy_tp_T>(x)));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<__tpy_tp_T>(acc, __slot_2, f(::tpy::param_pass<__tpy_tp_T>((*acc))));
     Guard cm = Guard(acc->get());
     auto& __ctx_2 = cm;
     __ctx_2.__enter__();
     bool __fin_ran_5 = false;
     try {
-        ::tpy::val_or_ref_t<T> __tpy_ret_0 = ::tpy::param_to_return_last<T>(::tpy::open_local_last<T>((*acc)));
+        ::tpy::val_or_ref_t<__tpy_tp_T> __tpy_ret_0 = ::tpy::param_to_return_last<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>((*acc)));
         __fin_ran_5 = true;
         __ctx_2.__exit__({}, {}, {});
         return __tpy_ret_0;
@@ -459,14 +459,14 @@ template<::tpyapp::fixtures::Named T>
 //     with cm:
 //         # staged before `__exit__`: the result copies, as the twin's
 //         return x
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> with_return(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> with_return(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     Guard cm = Guard(x.get());
     auto& __ctx_3 = cm;
     __ctx_3.__enter__();
     bool __fin_ran_6 = false;
     try {
-        ::tpy::val_or_ref_t<T> __tpy_ret_0 = ::tpy::param_to_return_last<T>(x);
+        ::tpy::val_or_ref_t<__tpy_tp_T> __tpy_ret_0 = ::tpy::param_to_return_last<__tpy_tp_T>(x);
         __fin_ran_6 = true;
         __ctx_3.__exit__({}, {}, {});
         return __tpy_ret_0;
@@ -482,15 +482,15 @@ template<::tpyapp::fixtures::Named T>
 //         return x
 //     finally:
 //         print("lends finally reads", x.get())
-template<::tpyapp::fixtures::Named T>
-::tpy::val_or_ref_t<T> fin_sync(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fin_sync(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     {
         bool __fin_ran_7 = false;
         try {
             auto* __tpy_retp_0 = &(x);
             __fin_ran_7 = true;
             std::cout << "lends finally reads" << " " << x.get() << "\n" << ::tpy::check_signals;
-            return ::tpy::param_to_return_last<T>(*__tpy_retp_0);
+            return ::tpy::param_to_return_last<__tpy_tp_T>(*__tpy_retp_0);
         } catch (...) {
             if (!__fin_ran_7) {
                 std::cout << "lends finally reads" << " " << x.get() << "\n" << ::tpy::check_signals;

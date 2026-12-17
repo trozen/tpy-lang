@@ -26,8 +26,8 @@ struct __coro_async_ops;
 // def compare(a: int, b: int) -> bool:
 bool compare(const ::tpy::BigInt& a, const ::tpy::BigInt& b);
 // def generic_compare[T: Comparable](a: T, b: T) -> bool:
-template<::tpystd::tpy::Comparable T>
-bool generic_compare(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool generic_compare(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // @error_return(InvalidOperand)
 // def checked_floor(a: int, b: int) -> int:
 std::expected<::tpy::BigInt, InvalidOperand> checked_floor(const ::tpy::BigInt& a, const ::tpy::BigInt& b);
@@ -206,9 +206,9 @@ inline void Scope::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_v
 // def generic_compare[T: Comparable](a: T, b: T) -> bool:
 //     # The instantiated comparison must use the same operator as its concrete twin.
 //     return a < b  # tpyc: ok
-template<::tpystd::tpy::Comparable T>
-bool generic_compare(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_lt<T, T>(a, b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool generic_compare(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 
 void __tpy_init();

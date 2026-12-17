@@ -133,8 +133,8 @@ void slice_source(std::vector<::tpy::BigInt>& a);
 // def add_nine(r: list[int]) -> None:
 void add_nine(std::vector<::tpy::BigInt>& r);
 // def generic_touch[T](a: list[T], touch: Callable[[T], None]) -> None:
-template<typename T>
-void generic_touch(std::vector<::tpy::storage_t<T>>& a, const std::function<void(::tpy::param_val_or_ref_t<T>)>& touch);
+template<typename __tpy_tp_T>
+void generic_touch(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& touch);
 // def keep_isinstance(items: list[int | str]) -> int:
 ::tpy::BigInt keep_isinstance(std::vector<::tpy::Union<::tpy::BigInt, std::string>>& items);
 // @pure
@@ -1022,14 +1022,14 @@ inline std::vector<::tpy::BigInt>& Rows::operator[](const ::tpy::BigInt& i) {
 // def generic_touch[T](a: list[T], touch: Callable[[T], None]) -> None:
 //     for y in a:
 //         touch(y)  # generic element: the reference lends the element
-template<typename T>
-void generic_touch(std::vector<::tpy::storage_t<T>>& a, const std::function<void(::tpy::param_val_or_ref_t<T>)>& touch) {
+template<typename __tpy_tp_T>
+void generic_touch(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& touch) {
     auto& __obj_0 = a;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> y = *__beg_0;
-        touch(::tpy::param_pass<T>(y));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> y = *__beg_0;
+        touch(::tpy::param_pass<__tpy_tp_T>(y));
     }
 }
 // def keep_generic_prod(xs: Iterable[int], start: int) -> int:

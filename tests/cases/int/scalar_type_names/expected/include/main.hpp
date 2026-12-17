@@ -43,8 +43,8 @@ struct __gen_bytes_of;
 // def widths(a: int8, b: int64, c: uint32, d: uint64) -> int64:
 int64_t widths(int8_t a, int64_t b, uint32_t c, uint64_t d);
 // def same[T: AnyFixedInt](v: T) -> T:
-template<::tpy::AnyFixedInt T>
-::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> v);
+template<::tpy::AnyFixedInt __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> same(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def bytes_of(n: int32) -> Iterator[uint8]:
 __gen_bytes_of bytes_of(int32_t n);
 // def shadowed(uint8: uint8) -> uint8:  # tpyc: warning(/'uint8' shadows the tpy type 'uint8'/)
@@ -135,9 +135,9 @@ inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::mono
 // # generic bound: the protocol names stay CapWords
 // def same[T: AnyFixedInt](v: T) -> T:
 //     return v
-template<::tpy::AnyFixedInt T>
-::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<::tpy::AnyFixedInt __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> same(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 
 void __tpy_init();

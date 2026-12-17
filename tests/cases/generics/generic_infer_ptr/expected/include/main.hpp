@@ -7,8 +7,8 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct PtrHolder;
-template<typename T> struct ReadOnlyPtrHolder;
+template<typename __tpy_tp_T> struct PtrHolder;
+template<typename __tpy_tp_T> struct ReadOnlyPtrHolder;
 struct Point;
 
 extern Point* pt;
@@ -20,38 +20,38 @@ extern ReadOnlyPtrHolder<Point>* const_holder2;
 inline constexpr std::string_view __name__ = "__main__";
 
 // class PtrHolder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct PtrHolder {
     // ptr: Ptr[T]
-    ::tpy::storage_t<T>* ptr;
+    ::tpy::storage_t<__tpy_tp_T>* ptr;
 
     // def __init__(self, ptr: Ptr[T]) -> None:
     PtrHolder() = default;
-    explicit PtrHolder(::tpy::storage_t<T>* ptr);
+    explicit PtrHolder(::tpy::storage_t<__tpy_tp_T>* ptr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PtrHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const PtrHolder<T>& obj) {
-    ::tpy::print_object_default(os, PtrHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const PtrHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, PtrHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class ReadOnlyPtrHolder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct ReadOnlyPtrHolder {
     // ptr: Ptr[readonly[T]]
-    const ::tpy::storage_t<T>* ptr;
+    const ::tpy::storage_t<__tpy_tp_T>* ptr;
 
     // def __init__(self, ptr: Ptr[readonly[T]]) -> None:
     ReadOnlyPtrHolder() = default;
-    explicit ReadOnlyPtrHolder(const ::tpy::storage_t<T>* ptr);
+    explicit ReadOnlyPtrHolder(const ::tpy::storage_t<__tpy_tp_T>* ptr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ReadOnlyPtrHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const ReadOnlyPtrHolder<T>& obj) {
-    ::tpy::print_object_default(os, ReadOnlyPtrHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const ReadOnlyPtrHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, ReadOnlyPtrHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -74,13 +74,13 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 
 // def __init__(self, ptr: Ptr[T]) -> None:
 //     self.ptr = ptr
-template<typename T>
-inline PtrHolder<T>::PtrHolder(::tpy::storage_t<T>* ptr) : ptr(ptr) {}
+template<typename __tpy_tp_T>
+inline PtrHolder<__tpy_tp_T>::PtrHolder(::tpy::storage_t<__tpy_tp_T>* ptr) : ptr(ptr) {}
 
 // def __init__(self, ptr: Ptr[readonly[T]]) -> None:
 //     self.ptr = ptr
-template<typename T>
-inline ReadOnlyPtrHolder<T>::ReadOnlyPtrHolder(const ::tpy::storage_t<T>* ptr) : ptr(ptr) {}
+template<typename __tpy_tp_T>
+inline ReadOnlyPtrHolder<__tpy_tp_T>::ReadOnlyPtrHolder(const ::tpy::storage_t<__tpy_tp_T>* ptr) : ptr(ptr) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

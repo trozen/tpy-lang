@@ -17,54 +17,54 @@ using ::tpyapp::fixtures::Rec;
 
 inline auto& NE_LOG = ::tpyapp::fixtures::NE_LOG;
 
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "part_observers";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_eq_steps;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_aeq;
 
 // def same[T](a: T, b: T) -> bool:
-template<typename T>
-bool same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool same(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def differ[T](a: T, b: T) -> bool:
-template<typename T>
-bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool differ(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def lt[T](a: T, b: T) -> bool:
-template<typename T>
-bool lt(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool lt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def gt[T](a: T, b: T) -> bool:
-template<typename T>
-bool gt(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool gt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def same_at[T](xs: list[T], i: int32, j: int32) -> bool:
-template<typename T>
-bool same_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j);
+template<typename __tpy_tp_T>
+bool same_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j);
 // def differ_at[T](xs: list[T], i: int32, j: int32) -> bool:
-template<typename T>
-bool differ_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j);
+template<typename __tpy_tp_T>
+bool differ_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j);
 // def lt_at[T](xs: list[T], i: int32, j: int32) -> bool:
-template<typename T>
-bool lt_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j);
+template<typename __tpy_tp_T>
+bool lt_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j);
 // def gt_at[T](xs: list[T], i: int32, j: int32) -> bool:
-template<typename T>
-bool gt_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j);
+template<typename __tpy_tp_T>
+bool gt_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j);
 // def holder_matches[T](xs: list[T], i: int32, j: int32) -> bool:
-template<typename T>
-bool holder_matches(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j);
+template<typename __tpy_tp_T>
+bool holder_matches(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j);
 // def eq_steps[T](xs: list[T], i: int32) -> Iterator[bool]:
-template <typename T>
-__gen_eq_steps<T> eq_steps(std::vector<::tpy::storage_t<T>>& xs, int32_t i);
+template <typename __tpy_tp_T>
+__gen_eq_steps<__tpy_tp_T> eq_steps(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i);
 // async def aeq[T](xs: list[T], i: int32, j: int32) -> bool:
-template <typename T>
-__coro_aeq<T> aeq(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j);
+template <typename __tpy_tp_T>
+__coro_aeq<__tpy_tp_T> aeq(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j);
 // def eq_cells[T](xs: list[T], y: T) -> Own[list[bool]]:
-template<typename T>
-std::vector<bool> eq_cells(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+std::vector<bool> eq_cells(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def eq_cells_at[T](xs: list[T], i: int32) -> Own[list[bool]]:
-template<typename T>
-std::vector<bool> eq_cells_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i);
+template<typename __tpy_tp_T>
+std::vector<bool> eq_cells_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i);
 // def forms() -> None:
 void forms();
 // def positions() -> None:
@@ -73,32 +73,32 @@ void positions();
 void main();
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<T> v);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def matches(self, v: T) -> bool:
-    bool matches(::tpy::param_val_or_ref_t<T> v);
+    bool matches(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_observers.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def aeq[T](xs: list[T], i: int32, j: int32) -> bool:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_aeq {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     int32_t i;
     int32_t j;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -109,7 +109,7 @@ struct __coro_aeq {
         S_DONE = 2,
     };
 
-    __coro_aeq(std::vector<::tpy::storage_t<T>>& xs, int32_t i_, int32_t j_)
+    __coro_aeq(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i_, int32_t j_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs),
@@ -119,7 +119,7 @@ struct __coro_aeq {
     ::tpystd::tpy::Poll<bool> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_aeq<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_aeq<__tpy_tp_T>&) {
         return os << "<coroutine aeq>";
     }
 };
@@ -127,8 +127,8 @@ struct __coro_aeq {
 // async def aeq[T](xs: list[T], i: int32, j: int32) -> bool:
 //     await asyncio.sleep(0)                                  # -> S_RESUME_0
 //     return xs[i] == xs[j]  # tpyc: ok
-template <typename T>
-::tpystd::tpy::Poll<bool> __coro_aeq<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<bool> __coro_aeq<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -142,7 +142,7 @@ template <typename T>
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        bool __tpy_async_ret = ::tpy::value_eq<T, T>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
+        bool __tpy_async_ret = ::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
         return ::tpystd::tpy::Poll<bool>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -152,19 +152,19 @@ template <typename T>
 
 
 // async def aeq[T](xs: list[T], i: int32, j: int32) -> bool:
-template <typename T>
-__coro_aeq<T> aeq(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j) {
-    return __coro_aeq<T>(xs, i, j);
+template <typename __tpy_tp_T>
+__coro_aeq<__tpy_tp_T> aeq(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j) {
+    return __coro_aeq<__tpy_tp_T>(xs, i, j);
 }
 
 // def eq_steps[T](xs: list[T], i: int32) -> Iterator[bool]:
-template <typename T>
-struct __gen_eq_steps : public ::tpy::next_iter_mixin<__gen_eq_steps<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_eq_steps : public ::tpy::next_iter_mixin<__gen_eq_steps<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     int32_t i;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -175,7 +175,7 @@ struct __gen_eq_steps : public ::tpy::next_iter_mixin<__gen_eq_steps<T>, bool> {
         S_DONE = 3,
     };
 
-    __gen_eq_steps(std::vector<::tpy::storage_t<T>>& xs, int32_t i_)
+    __gen_eq_steps(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i_)
         : __state(S_INITIAL),
           xs(xs),
           i(std::move(i_)) {}
@@ -183,7 +183,7 @@ struct __gen_eq_steps : public ::tpy::next_iter_mixin<__gen_eq_steps<T>, bool> {
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_eq_steps& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_eq_steps<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_eq_steps<__tpy_tp_T>&) {
         return os << "<generator eq_steps>";
     }
 };
@@ -191,8 +191,8 @@ struct __gen_eq_steps : public ::tpy::next_iter_mixin<__gen_eq_steps<T>, bool> {
 // def eq_steps[T](xs: list[T], i: int32) -> Iterator[bool]:
 //     for x in xs:
 //         yield x == xs[i]  # tpyc: ok                       # -> S_RESUME_0
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_eq_steps<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_eq_steps<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -210,7 +210,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_eq_steps<T>::__next__() {
         }
         x = &(*((*__for_it_0))++);
         __state = S_RESUME_0;
-        return ::tpy::value_eq<T, T>((*x), ::tpy::__getitem__(xs, i));
+        return ::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>((*x), ::tpy::__getitem__(xs, i));
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -219,84 +219,84 @@ std::expected<bool, ::tpy::StopIteration> __gen_eq_steps<T>::__next__() {
 
 
 // def eq_steps[T](xs: list[T], i: int32) -> Iterator[bool]:
-template <typename T>
-__gen_eq_steps<T> eq_steps(std::vector<::tpy::storage_t<T>>& xs, int32_t i) {
-    return __gen_eq_steps<T>(xs, i);
+template <typename __tpy_tp_T>
+__gen_eq_steps<__tpy_tp_T> eq_steps(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i) {
+    return __gen_eq_steps<__tpy_tp_T>(xs, i);
 }
 
 
 // def __init__(self, v: T) -> None:
 //     self.v = copy(v)
-template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // # method position: a field against a parameter
 // def matches(self, v: T) -> bool:
 //     return self.v == v  # tpyc: ok
-template<typename T>
-inline bool Holder<T>::matches(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::value_eq<T, T>(this->v, v);
+template<typename __tpy_tp_T>
+inline bool Holder<__tpy_tp_T>::matches(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(this->v, v);
 }
 
 // def same[T](a: T, b: T) -> bool:
 //     return a == b  # tpyc: ok
-template<typename T>
-bool same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_eq<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool same(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // def differ[T](a: T, b: T) -> bool:
 //     return a != b  # tpyc: ok
-template<typename T>
-bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_ne<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool differ(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_ne<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // def lt[T](a: T, b: T) -> bool:
 //     return a < b  # tpyc: ok
-template<typename T>
-bool lt(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_lt<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool lt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // def gt[T](a: T, b: T) -> bool:
 //     return a > b  # tpyc: ok
-template<typename T>
-bool gt(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_gt<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool gt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_gt<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // def same_at[T](xs: list[T], i: int32, j: int32) -> bool:
 //     return same(xs[i], xs[j])
-template<typename T>
-bool same_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j) {
-    return ::tpyapp::part_observers::same<::tpy::unowned_t<T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
+template<typename __tpy_tp_T>
+bool same_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j) {
+    return ::tpyapp::part_observers::same<::tpy::unowned_t<__tpy_tp_T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
 }
 // def differ_at[T](xs: list[T], i: int32, j: int32) -> bool:
 //     return differ(xs[i], xs[j])
-template<typename T>
-bool differ_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j) {
-    return ::tpyapp::part_observers::differ<::tpy::unowned_t<T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
+template<typename __tpy_tp_T>
+bool differ_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j) {
+    return ::tpyapp::part_observers::differ<::tpy::unowned_t<__tpy_tp_T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
 }
 // def lt_at[T](xs: list[T], i: int32, j: int32) -> bool:
 //     return lt(xs[i], xs[j])
-template<typename T>
-bool lt_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j) {
-    return ::tpyapp::part_observers::lt<::tpy::unowned_t<T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
+template<typename __tpy_tp_T>
+bool lt_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j) {
+    return ::tpyapp::part_observers::lt<::tpy::unowned_t<__tpy_tp_T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
 }
 // def gt_at[T](xs: list[T], i: int32, j: int32) -> bool:
 //     return gt(xs[i], xs[j])
-template<typename T>
-bool gt_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j) {
-    return ::tpyapp::part_observers::gt<::tpy::unowned_t<T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
+template<typename __tpy_tp_T>
+bool gt_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j) {
+    return ::tpyapp::part_observers::gt<::tpy::unowned_t<__tpy_tp_T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
 }
 // def holder_matches[T](xs: list[T], i: int32, j: int32) -> bool:
 //     return Holder[T](xs[i]).matches(xs[j])
-template<typename T>
-bool holder_matches(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j) {
-    return Holder<T>(::tpy::param_pass<T>(::tpy::__getitem__(xs, i))).matches(::tpy::param_pass<T>(::tpy::__getitem__(xs, j)));
+template<typename __tpy_tp_T>
+bool holder_matches(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j) {
+    return Holder<__tpy_tp_T>(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, i))).matches(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, j)));
 }
 // # comprehension position
 // def eq_cells[T](xs: list[T], y: T) -> Own[list[bool]]:
 //     return [x == y for x in xs]  # tpyc: ok
-template<typename T>
-std::vector<bool> eq_cells(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> y) {
+template<typename __tpy_tp_T>
+std::vector<bool> eq_cells(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
     return ({
         std::vector<bool> __result;
         auto& __obj_0 = xs;
@@ -304,17 +304,17 @@ std::vector<bool> eq_cells(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_va
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-            __result.push_back(::tpy::value_eq<T, T>(x, y));
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+            __result.push_back(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(x, y));
         }
         std::move(__result);
     });
 }
 // def eq_cells_at[T](xs: list[T], i: int32) -> Own[list[bool]]:
 //     return eq_cells(xs, xs[i])
-template<typename T>
-std::vector<bool> eq_cells_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i) {
-    return ::tpyapp::part_observers::eq_cells<::tpy::unowned_t<T>>(xs, ::tpy::__getitem__(xs, i));
+template<typename __tpy_tp_T>
+std::vector<bool> eq_cells_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i) {
+    return ::tpyapp::part_observers::eq_cells<::tpy::unowned_t<__tpy_tp_T>>(xs, ::tpy::__getitem__(xs, i));
 }
 
 void __tpy_init();

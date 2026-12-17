@@ -13,20 +13,20 @@ struct W;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take_list[T](w: T, xs: list[int32]) -> int32:
-template<typename T>
-int32_t take_list(::tpy::param_val_or_ref_t<T> w, std::vector<int32_t>& xs);
+template<typename __tpy_tp_T>
+int32_t take_list(::tpy::param_val_or_ref_t<__tpy_tp_T> w, std::vector<int32_t>& xs);
 // def take_dict[T](w: T, d: dict[str, int32]) -> int32:
-template<typename T>
-int32_t take_dict(::tpy::param_val_or_ref_t<T> w, ::tpy::ordered_map<std::string, int32_t>& d);
+template<typename __tpy_tp_T>
+int32_t take_dict(::tpy::param_val_or_ref_t<__tpy_tp_T> w, ::tpy::ordered_map<std::string, int32_t>& d);
 // def take_recs[T](w: T, rs: list[Rec]) -> int32:
-template<typename T>
-int32_t take_recs(::tpy::param_val_or_ref_t<T> w, std::vector<Rec>& rs);
+template<typename __tpy_tp_T>
+int32_t take_recs(::tpy::param_val_or_ref_t<__tpy_tp_T> w, std::vector<Rec>& rs);
 // def take_rec[T](w: T, r: Rec) -> int32:
-template<typename T>
-int32_t take_rec(::tpy::param_val_or_ref_t<T> w, Rec& r);
+template<typename __tpy_tp_T>
+int32_t take_rec(::tpy::param_val_or_ref_t<__tpy_tp_T> w, Rec& r);
 // def take_str[T](w: T, s: Own[str]) -> int32:
-template<typename T>
-int32_t take_str(::tpy::param_val_or_ref_t<T> w, std::string s);
+template<typename __tpy_tp_T>
+int32_t take_str(::tpy::param_val_or_ref_t<__tpy_tp_T> w, std::string s);
 // def mk_rec() -> Own[Rec]:
 Rec mk_rec();
 // def main() -> None:
@@ -83,39 +83,39 @@ inline W::W()
 // def take_list[T](w: T, xs: list[int32]) -> int32:
 //     xs.append(9)
 //     return len(xs)
-template<typename T>
-int32_t take_list(::tpy::param_val_or_ref_t<T> w, std::vector<int32_t>& xs) {
+template<typename __tpy_tp_T>
+int32_t take_list(::tpy::param_val_or_ref_t<__tpy_tp_T> w, std::vector<int32_t>& xs) {
     xs.push_back(9);
     return ::tpy::__len__(xs);
 }
 // def take_dict[T](w: T, d: dict[str, int32]) -> int32:
 //     d["z"] = 9
 //     return len(d)
-template<typename T>
-int32_t take_dict(::tpy::param_val_or_ref_t<T> w, ::tpy::ordered_map<std::string, int32_t>& d) {
+template<typename __tpy_tp_T>
+int32_t take_dict(::tpy::param_val_or_ref_t<__tpy_tp_T> w, ::tpy::ordered_map<std::string, int32_t>& d) {
     ::tpy::__setitem__(d, "z", 9);
     return ::tpy::__len__(d);
 }
 // def take_recs[T](w: T, rs: list[Rec]) -> int32:
 //     rs.append(Rec(9))
 //     return len(rs)
-template<typename T>
-int32_t take_recs(::tpy::param_val_or_ref_t<T> w, std::vector<Rec>& rs) {
+template<typename __tpy_tp_T>
+int32_t take_recs(::tpy::param_val_or_ref_t<__tpy_tp_T> w, std::vector<Rec>& rs) {
     rs.push_back(Rec(9));
     return ::tpy::__len__(rs);
 }
 // def take_rec[T](w: T, r: Rec) -> int32:
 //     r.x += 1
 //     return r.x
-template<typename T>
-int32_t take_rec(::tpy::param_val_or_ref_t<T> w, Rec& r) {
+template<typename __tpy_tp_T>
+int32_t take_rec(::tpy::param_val_or_ref_t<__tpy_tp_T> w, Rec& r) {
     r.x = ::tpy::add_check<int32_t>(r.x, 1);
     return r.x;
 }
 // def take_str[T](w: T, s: Own[str]) -> int32:
 //     return len(s)
-template<typename T>
-int32_t take_str(::tpy::param_val_or_ref_t<T> w, std::string s) {
+template<typename __tpy_tp_T>
+int32_t take_str(::tpy::param_val_or_ref_t<__tpy_tp_T> w, std::string s) {
     return ::tpy::__len__(s);
 }
 

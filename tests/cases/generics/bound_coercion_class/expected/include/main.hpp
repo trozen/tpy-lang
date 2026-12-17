@@ -13,11 +13,11 @@ struct Dog;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def as_animal[U: Animal](p: Ptr[U]) -> Ptr[Animal]:
-template<typename U>
-Animal* as_animal(::tpy::storage_t<U>* p);
+template<typename __tpy_tp_U>
+Animal* as_animal(::tpy::storage_t<__tpy_tp_U>* p);
 // def as_animal_ro[U: Animal](p: Ptr[readonly[U]]) -> Ptr[readonly[Animal]]:
-template<typename U>
-const Animal* as_animal_ro(const ::tpy::storage_t<U>* p);
+template<typename __tpy_tp_U>
+const Animal* as_animal_ro(const ::tpy::storage_t<__tpy_tp_U>* p);
 // def main() -> None:
 void main();
 
@@ -64,14 +64,14 @@ inline int32_t Animal::base_code() {
 }
 // def as_animal[U: Animal](p: Ptr[U]) -> Ptr[Animal]:
 //     return p  # tpyc: ok
-template<typename U>
-Animal* as_animal(::tpy::storage_t<U>* p) {
+template<typename __tpy_tp_U>
+Animal* as_animal(::tpy::storage_t<__tpy_tp_U>* p) {
     return p;
 }
 // def as_animal_ro[U: Animal](p: Ptr[readonly[U]]) -> Ptr[readonly[Animal]]:
 //     return p  # tpyc: ok
-template<typename U>
-const Animal* as_animal_ro(const ::tpy::storage_t<U>* p) {
+template<typename __tpy_tp_U>
+const Animal* as_animal_ro(const ::tpy::storage_t<__tpy_tp_U>* p) {
     return p;
 }
 

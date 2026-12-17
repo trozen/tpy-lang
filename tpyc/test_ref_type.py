@@ -89,23 +89,23 @@ class TestRefTypeParamRef:
 
     def test_to_cpp(self):
         ref = RefType(TypeParamRef("T"))
-        assert ref.to_cpp() == "::tpy::val_or_ref_t<T>"
+        assert ref.to_cpp() == "::tpy::val_or_ref_t<__tpy_tp_T>"
 
     def test_to_cpp_return(self):
         ref = RefType(TypeParamRef("T"))
-        assert ref.to_cpp_return() == "::tpy::val_or_ref_t<T>"
+        assert ref.to_cpp_return() == "::tpy::val_or_ref_t<__tpy_tp_T>"
 
     def test_to_cpp_return_const(self):
         ref = RefType(TypeParamRef("T"))
-        assert ref.to_cpp_return_const() == "::tpy::val_or_cref_t<T>"
+        assert ref.to_cpp_return_const() == "::tpy::val_or_cref_t<__tpy_tp_T>"
 
     def test_to_cpp_param_type(self):
         ref = RefType(TypeParamRef("T"))
-        assert ref.to_cpp_param_type() == "::tpy::param_val_or_ref_t<T>"
+        assert ref.to_cpp_param_type() == "::tpy::param_val_or_ref_t<__tpy_tp_T>"
 
     def test_to_cpp_stored(self):
         ref = RefType(TypeParamRef("T"))
-        assert ref.to_cpp_stored() == "::tpy::val_or_ref<T>"
+        assert ref.to_cpp_stored() == "::tpy::val_or_ref<__tpy_tp_T>"
 
 
 class TestMakeRef:

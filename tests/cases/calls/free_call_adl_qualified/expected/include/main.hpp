@@ -42,8 +42,8 @@ int32_t closure(int32_t n);
 // def recurse(n: int32) -> int32:
 int32_t recurse(int32_t n);
 // def pick[T](a: T, b: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // async def async_double(n: int32) -> int32:
 __coro_async_double async_double(int32_t n);
 // async def run_factory(factory: Callable[[int32], Own[Cancellable[int32]]],
@@ -193,9 +193,9 @@ inline int32_t Scaler::scaled(int32_t x) {
 }
 // def pick[T](a: T, b: T) -> T:
 //     return a
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(a));
 }
 
 void __tpy_init();

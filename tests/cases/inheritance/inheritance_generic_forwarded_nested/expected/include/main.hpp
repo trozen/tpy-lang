@@ -7,8 +7,8 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
-template<typename T> struct Child;
+template<typename __tpy_tp_T> struct Container;
+template<typename __tpy_tp_T> struct Child;
 
 extern std::vector<std::string>* items;
 extern Child<std::string>* c;
@@ -16,72 +16,72 @@ extern std::vector<std::string>* val;
 inline constexpr std::string_view __name__ = "__main__";
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_ref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def get_value(self) -> T:
-    ::tpy::val_or_ref_t<T> get_value();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get_value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Child[T](Container[list[T]]):
-template<typename T>
-struct Child : Container<std::vector<::tpy::storage_t<T>>> {
+template<typename __tpy_tp_T>
+struct Child : Container<std::vector<::tpy::storage_t<__tpy_tp_T>>> {
     // extra: int32
     int32_t extra;
 
     // def __init__(self, value: list[T], extra: int32) -> None:
     Child() = default;
-    explicit Child(std::vector<::tpy::storage_t<T>>& value, int32_t extra);
+    explicit Child(std::vector<::tpy::storage_t<__tpy_tp_T>>& value, int32_t extra);
 
     // def get_extra(self) -> int32:
     int32_t get_extra();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Child<T>& obj) {
-    ::tpy::print_object_default(os, Child<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Child<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Child<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
-template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def get_value(self) -> T:
 //     return self.value
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Container<T>::get_value() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Container<__tpy_tp_T>::get_value() {
     return this->value;
 }
 
 // def __init__(self, value: list[T], extra: int32) -> None:
 //     super().__init__(value)
 //     self.extra = extra
-template<typename T>
-inline Child<T>::Child(std::vector<::tpy::storage_t<T>>& value, int32_t extra)
-    : Container<std::vector<::tpy::storage_t<T>>>(value),
+template<typename __tpy_tp_T>
+inline Child<__tpy_tp_T>::Child(std::vector<::tpy::storage_t<__tpy_tp_T>>& value, int32_t extra)
+    : Container<std::vector<::tpy::storage_t<__tpy_tp_T>>>(value),
       extra(extra) {}
 
 // def get_extra(self) -> int32:
 //     return self.extra
-template<typename T>
-inline int32_t Child<T>::get_extra() {
+template<typename __tpy_tp_T>
+inline int32_t Child<__tpy_tp_T>::get_extra() {
     return this->extra;
 }
 

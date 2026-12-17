@@ -11,49 +11,49 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @dispatch
 // def two[T](a: T, b: T, n: int64) -> str:
-template<typename T>
-std::string two__T__T__int64(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, int64_t n);
+template<typename __tpy_tp_T>
+std::string two__T__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, int64_t n);
 // @dispatch
 // def two[T](a: T, b: T, n: int32) -> str:
-template<typename T>
-std::string two__T__T__int32(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, int32_t n);
+template<typename __tpy_tp_T>
+std::string two__T__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, int32_t n);
 // @dispatch
 // def owt[T](a: T, b: T, n: int32) -> str:
-template<typename T>
-std::string owt__T__T__int32(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, int32_t n);
+template<typename __tpy_tp_T>
+std::string owt__T__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, int32_t n);
 // @dispatch
 // def owt[T](a: T, b: T, n: int64) -> str:
-template<typename T>
-std::string owt__T__T__int64(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, int64_t n);
+template<typename __tpy_tp_T>
+std::string owt__T__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, int64_t n);
 // def main() -> None:
 void main();
 
 // @dispatch
 // def two[T](a: T, b: T, n: int64) -> str:
 //     return "int64"
-template<typename T>
-std::string two__T__T__int64(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, int64_t n) {
+template<typename __tpy_tp_T>
+std::string two__T__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, int64_t n) {
     return "int64";
 }
 // @dispatch
 // def two[T](a: T, b: T, n: int32) -> str:
 //     return "int32"
-template<typename T>
-std::string two__T__T__int32(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, int32_t n) {
+template<typename __tpy_tp_T>
+std::string two__T__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, int32_t n) {
     return "int32";
 }
 // @dispatch
 // def owt[T](a: T, b: T, n: int32) -> str:
 //     return "int32"
-template<typename T>
-std::string owt__T__T__int32(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, int32_t n) {
+template<typename __tpy_tp_T>
+std::string owt__T__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, int32_t n) {
     return "int32";
 }
 // @dispatch
 // def owt[T](a: T, b: T, n: int64) -> str:
 //     return "int64"
-template<typename T>
-std::string owt__T__T__int64(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, int64_t n) {
+template<typename __tpy_tp_T>
+std::string owt__T__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, int64_t n) {
     return "int64";
 }
 

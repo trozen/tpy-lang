@@ -43,8 +43,8 @@ void lists();
 // def dicts() -> None:
 void dicts();
 // def gc[T](xs: list[T]) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> gc(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> gc(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def generic() -> None:
 void generic();
 // def hooks() -> None:
@@ -165,8 +165,8 @@ inline C C::__copy__() const {
 // def gc[T](xs: list[T]) -> Own[list[T]]:
 //     # A generic body copies whatever T is, silently.
 //     return xs.copy()  # tpyc: ok
-template<typename T>
-std::vector<::tpy::storage_t<T>> gc(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> gc(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::list_copy(xs);
 }
 

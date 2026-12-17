@@ -13,8 +13,8 @@ using ::tpyapp::fixtures::P;
 
 struct Bad;
 struct Noisy;
-template<::tpy::ValueType T> struct VBox;
-template<::tpy::ValueType T> struct OBox;
+template<::tpy::ValueType __tpy_tp_T> struct VBox;
+template<::tpy::ValueType __tpy_tp_T> struct OBox;
 struct Cursor;
 struct CursorWrap;
 
@@ -38,8 +38,8 @@ __gen_frame frame(bool c);
 // def er(c: bool) -> int32:
 std::expected<int32_t, Bad> er(bool c);
 // def pick[T: ValueType](c: bool, a: VBox[T], b: VBox[T]) -> VBox[T]:
-template<::tpy::ValueType T>
-VBox<T> pick(bool c, VBox<T> a, VBox<T> b);
+template<::tpy::ValueType __tpy_tp_T>
+VBox<__tpy_tp_T> pick(bool c, VBox<__tpy_tp_T> a, VBox<__tpy_tp_T> b);
 // def cursor() -> None:
 void cursor();
 // def main(c: bool) -> None:
@@ -79,49 +79,49 @@ namespace tpyapp::part_placeholders {
 
 
 // class VBox[T: ValueType](ValueType):
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct VBox {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: T) -> None:
     VBox() = default;
-    explicit VBox(::tpy::param_val_or_ref_t<T> item);
+    explicit VBox(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "part_placeholders.VBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const VBox<T>& obj) {
-    ::tpy::print_object_default(os, VBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const VBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, VBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::part_placeholders
 
-template<typename T> struct tpy::is_value_type<::tpyapp::part_placeholders::VBox<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::part_placeholders::VBox<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::part_placeholders {
 
 
 // class OBox[T: ValueType](ValueType):
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct OBox {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]) -> None:
     OBox() = default;
-    explicit OBox(::tpy::storage_t<T> item);
+    explicit OBox(::tpy::storage_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "part_placeholders.OBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const OBox<T>& obj) {
-    ::tpy::print_object_default(os, OBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const OBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, OBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::part_placeholders
 
-template<typename T> struct tpy::is_value_type<::tpyapp::part_placeholders::OBox<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::part_placeholders::OBox<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::part_placeholders {
 
@@ -225,13 +225,13 @@ using NoisyOr = ::tpy::Union<Noisy, int32_t>;
 
 // def __init__(self, item: T) -> None:
 //     self.item = item
-template<::tpy::ValueType T>
-inline VBox<T>::VBox(::tpy::param_val_or_ref_t<T> item) : item(::tpy::param_consume<T>(item)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline VBox<__tpy_tp_T>::VBox(::tpy::param_val_or_ref_t<__tpy_tp_T> item) : item(::tpy::param_consume<__tpy_tp_T>(item)) {}
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item
-template<::tpy::ValueType T>
-inline OBox<T>::OBox(::tpy::storage_t<T> item) : item(std::move(item)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline OBox<__tpy_tp_T>::OBox(::tpy::storage_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 // def pick[T: ValueType](c: bool, a: VBox[T], b: VBox[T]) -> VBox[T]:
 //     # a generic's hoist behaves as its concrete instantiation's
@@ -240,9 +240,9 @@ inline OBox<T>::OBox(::tpy::storage_t<T> item) : item(std::move(item)) {}
 //     else:
 //         z = b
 //     return z
-template<::tpy::ValueType T>
-VBox<T> pick(bool c, VBox<T> a, VBox<T> b) {
-    VBox<T> z{};
+template<::tpy::ValueType __tpy_tp_T>
+VBox<__tpy_tp_T> pick(bool c, VBox<__tpy_tp_T> a, VBox<__tpy_tp_T> b) {
+    VBox<__tpy_tp_T> z{};
     if (c) {
         z = a;
     } else {

@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 struct OptPair;
 struct Keeper;
-template<::tpy::ValueType T> struct Slot;
+template<::tpy::ValueType __tpy_tp_T> struct Slot;
 struct P;
 
 extern OptPair mv;
@@ -21,8 +21,8 @@ void show(std::string_view tag, OptPair v);
 // def free_fn() -> None:
 void free_fn();
 // def show_slot[T: ValueType](tag: str, s: Slot[T]) -> None:
-template<::tpy::ValueType T>
-void show_slot(std::string_view tag, Slot<T> s);
+template<::tpy::ValueType __tpy_tp_T>
+void show_slot(std::string_view tag, Slot<__tpy_tp_T> s);
 // def bounded() -> None:
 void bounded();
 // def main() -> None:
@@ -69,25 +69,25 @@ inline std::ostream& operator<<(std::ostream& os, const Keeper& obj) {
 }
 
 // class Slot[T: ValueType](ValueType):
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Slot {
     // x: T | None  # tpyc: ok
-    std::optional<::tpy::storage_t<T>> x;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> x;
 
     // def __init__(self, x: T | None) -> None:
     Slot() = default;
-    explicit Slot(::tpy::opt_val_or_ptr_t<T> x);
+    explicit Slot(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Slot";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Slot<T>& obj) {
-    ::tpy::print_object_default(os, Slot<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Slot<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Slot<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::main
 
-template<typename T> struct tpy::is_value_type<::tpyapp::main::Slot<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::main::Slot<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
@@ -151,20 +151,20 @@ inline std::string P::__str__() const {
 
 // def __init__(self, x: T | None) -> None:
 //     self.x = x
-template<::tpy::ValueType T>
-inline Slot<T>::Slot(::tpy::opt_val_or_ptr_t<T> x) : x(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(x)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Slot<__tpy_tp_T>::Slot(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) : x(::tpy::to_opt_form<std::optional<::tpy::storage_t<__tpy_tp_T>>>(x)) {}
 
 // def show_slot[T: ValueType](tag: str, s: Slot[T]) -> None:
 //     if s.x is None:
 //         print(tag, "none")
 //     else:
 //         print(tag, s.x)
-template<::tpy::ValueType T>
-void show_slot(std::string_view tag, Slot<T> s) {
+template<::tpy::ValueType __tpy_tp_T>
+void show_slot(std::string_view tag, Slot<__tpy_tp_T> s) {
     if ((!::tpy::opt_has_value(s.x))) {
         std::cout << tag << " " << "none" << "\n" << ::tpy::check_signals;
     } else {
-        std::cout << tag << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(s.x) << "\n" << ::tpy::check_signals;
+        std::cout << tag << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(s.x) << "\n" << ::tpy::check_signals;
     }
 }
 

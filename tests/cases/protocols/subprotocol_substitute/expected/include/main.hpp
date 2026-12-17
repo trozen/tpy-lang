@@ -75,9 +75,9 @@ concept SubChain = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Source[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Source = requires(::tpy::storage_t<T>& t) {
-    { t.take() } -> ::tpy::proto_result<_T0>;
+    { t.take() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 // class IntSource(Source[int32], Protocol):
@@ -87,15 +87,15 @@ concept IntSource = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Mid[U](Source[U], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_U>
 concept Mid = requires(::tpy::storage_t<T>& t) {
-    { t.take() } -> ::tpy::proto_result<_T0>;
+    { t.take() } -> ::tpy::proto_result<__tpy_tp_U>;
 };
 
 // class Leaf[V](Mid[V], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_V>
 concept Leaf = requires(::tpy::storage_t<T>& t) {
-    { t.take() } -> ::tpy::proto_result<_T0>;
+    { t.take() } -> ::tpy::proto_result<__tpy_tp_V>;
 };
 
 // class KwScaler(Protocol):
@@ -125,9 +125,9 @@ concept SubAddable = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Holder[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Holder = requires(::tpy::storage_t<T>& t) {
-    { t.v } -> std::convertible_to<_T0>;
+    { t.v } -> std::convertible_to<__tpy_tp_T>;
 };
 
 // class IntHolder(Holder[int32], Protocol):
@@ -137,35 +137,35 @@ concept IntHolder = requires(::tpy::storage_t<T>& t) {
 };
 
 // class GenHolder[U](Holder[U], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_U>
 concept GenHolder = requires(::tpy::storage_t<T>& t) {
-    { t.v } -> std::convertible_to<_T0>;
+    { t.v } -> std::convertible_to<__tpy_tp_U>;
 };
 
-template<typename T> struct DynSource;
+template<typename __tpy_tp_T> struct DynSource;
 // @dynamic
 // class DynSource[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __DynSource_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.take() } -> ::tpy::proto_result<_T0>;
+    { t.take() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct DynSource {
-    virtual ::tpy::storage_t<T> take() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> take() = 0;
     virtual ~DynSource() = default;
 };
 
-template<typename T> struct DynChild;
+template<typename __tpy_tp_T> struct DynChild;
 // @dynamic
 // class DynChild[T](DynSource[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __DynChild_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.take() } -> ::tpy::proto_result<_T0>;
+    { t.take() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
-template<typename T>
-struct DynChild : DynSource<T> {
+template<typename __tpy_tp_T>
+struct DynChild : DynSource<__tpy_tp_T> {
     virtual ~DynChild() = default;
 };
 
@@ -201,7 +201,7 @@ concept SubIter = requires(::tpy::storage_t<T>& t) {
 };
 
 // class GenSubIter[T](Iterator[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept GenSubIter = requires(::tpy::storage_t<T>& t) {
     t.__next__();
     ::tpy::__iter__(t);
@@ -248,11 +248,11 @@ concept Owning = requires(::tpy::storage_t<T>& t) {
 
 } // namespace tpyapp::main
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::DynSource<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::DynSource<__tpy_tp_T>> : std::true_type {};
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::DynChild<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::DynChild<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
@@ -838,34 +838,34 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 
 } // namespace tpyapp::main
 
-template<typename T, tpyapp::main::__DynSource_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::DynSource<T>, __tpy_Impl> : tpyapp::main::DynSource<T> {
+template<typename __tpy_tp_T, tpyapp::main::__DynSource_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::DynSource<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::DynSource<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> take() override { return inner.take(); }
+    ::tpy::storage_t<__tpy_tp_T> take() override { return inner.take(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__DynSource_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::DynSource<T>, __tpy_Impl> : tpyapp::main::DynSource<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__DynSource_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::DynSource<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::DynSource<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> take() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.take(); }
+    ::tpy::storage_t<__tpy_tp_T> take() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.take(); }
 };
 
-template<typename T, tpyapp::main::__DynChild_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::DynChild<T>, __tpy_Impl> : tpyapp::main::DynChild<T> {
+template<typename __tpy_tp_T, tpyapp::main::__DynChild_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::DynChild<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::DynChild<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> take() override { return inner.take(); }
+    ::tpy::storage_t<__tpy_tp_T> take() override { return inner.take(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__DynChild_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::DynChild<T>, __tpy_Impl> : tpyapp::main::DynChild<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__DynChild_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::DynChild<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::DynChild<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> take() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.take(); }
+    ::tpy::storage_t<__tpy_tp_T> take() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.take(); }
 };
 
 namespace tpyapp::main {

@@ -36,6 +36,7 @@ from ..modules.type_resolution import is_native_iterable
 from ..namespace import Namespace
 from ..sema.registration import build_record_self_type, receiver_self_type
 
+from ..cpp_names import type_param_cpp_name
 from .. import qnames
 from . import emit_prims
 from .context import (
@@ -1589,13 +1590,15 @@ class RecordGenerator:
         # Build template params and requires clause
         kinds = record_info.type_param_kinds
         other_params = self.protocols.gen_record_template_parts(
-            [f"__CovU_{tp}" for tp in record_info.type_params], {}, kinds)
+            [f"__CovU_{tp}" for tp in record_info.type_params], {}, kinds,
+            generated=True)
         requires_parts = []
-        for i, tp in enumerate(record_info.type_params):
+        for i, py_tp in enumerate(record_info.type_params):
             kind = (kinds[i] if kinds and i < len(kinds) else TypeParamKind.TYPE)
-            u_name = f"__CovU_{tp}"
+            u_name = f"__CovU_{py_tp}"
+            tp = type_param_cpp_name(py_tp)
             if kind == TypeParamKind.TYPE:
-                if tp in covariant:
+                if py_tp in covariant:
                     requires_parts.append(f"std::is_base_of_v<{tp}, {u_name}>")
                 else:
                     requires_parts.append(f"std::is_same_v<{tp}, {u_name}>")

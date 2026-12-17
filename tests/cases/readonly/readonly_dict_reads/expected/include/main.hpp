@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<::tpystd::tpy::Hashable T> struct Bag;
+template<::tpystd::tpy::Hashable __tpy_tp_T> struct Bag;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,71 +15,71 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Bag[T: Hashable]:
-template<::tpystd::tpy::Hashable T>
+template<::tpystd::tpy::Hashable __tpy_tp_T>
 struct Bag {
     // _data: dict[T, int]
-    ::tpy::ordered_map<::tpy::storage_t<T>, ::tpy::BigInt> _data;
+    ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt> _data;
 
     // def __init__(self) -> None:
     Bag();
 
     // def add_all(self, items: Iterable[T]) -> None:
-    template<::tpystd::typing::Iterable<T> T_items>
+    template<::tpystd::typing::Iterable<__tpy_tp_T> T_items>
     void add_all(T_items&& items);
 
     // def __getitem__(self, key: T) -> int:
-    ::tpy::BigInt __getitem__(::tpy::param_val_or_cref_t<T> key) const;
+    ::tpy::BigInt __getitem__(::tpy::param_val_or_cref_t<__tpy_tp_T> key) const;
 
     // def __contains__(self, key: T) -> bool:
-    bool __contains__(::tpy::param_val_or_cref_t<T> key) const;
+    bool __contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> key) const;
 
     // def total(self) -> int:
     ::tpy::BigInt total();
 
-    ::tpy::BigInt operator[](::tpy::param_val_or_cref_t<T> key) const;
+    ::tpy::BigInt operator[](::tpy::param_val_or_cref_t<__tpy_tp_T> key) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self._data = {}
-template<::tpystd::tpy::Hashable T>
-inline Bag<T>::Bag() : _data(::tpy::ordered_map<::tpy::storage_t<T>, ::tpy::BigInt>()) {}
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag() : _data(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>()) {}
 
 // def add_all(self, items: Iterable[T]) -> None:
 //     for x in items:
 //         self._data[x] = self._data.get(x, 0) + 1  # tpyc: ok
-template<::tpystd::tpy::Hashable T>
-template<::tpystd::typing::Iterable<T> T_items>
-inline void Bag<T>::add_all(T_items&& items) {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+template<::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+inline void Bag<__tpy_tp_T>::add_all(T_items&& items) {
     auto& __src_0 = items;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        ::tpy::__setitem__(this->_data, x, ((::tpy::dict_get_default(this->_data, ::tpy::param_pass<T>(x), ::tpy::BigInt(0))) + (::tpy::BigInt(1))));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::__setitem__(this->_data, x, ((::tpy::dict_get_default(this->_data, ::tpy::param_pass<__tpy_tp_T>(x), ::tpy::BigInt(0))) + (::tpy::BigInt(1))));
     }
 }
 
 // # readonly methods (no self mutation) -> self._data is readonly[dict]
 // def __getitem__(self, key: T) -> int:
 //     return self._data.get(key, 0)  # tpyc: ok
-template<::tpystd::tpy::Hashable T>
-inline ::tpy::BigInt Bag<T>::__getitem__(::tpy::param_val_or_cref_t<T> key) const {
-    return ::tpy::dict_get_default(this->_data, ::tpy::param_pass_last<T>(key), ::tpy::BigInt(0));
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline ::tpy::BigInt Bag<__tpy_tp_T>::__getitem__(::tpy::param_val_or_cref_t<__tpy_tp_T> key) const {
+    return ::tpy::dict_get_default(this->_data, ::tpy::param_pass_last<__tpy_tp_T>(key), ::tpy::BigInt(0));
 }
 
 // def __contains__(self, key: T) -> bool:
 //     return key in self._data  # tpyc: ok
-template<::tpystd::tpy::Hashable T>
-inline bool Bag<T>::__contains__(::tpy::param_val_or_cref_t<T> key) const {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline bool Bag<__tpy_tp_T>::__contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> key) const {
     return (this->_data.contains(key));
 }
 
@@ -88,22 +88,22 @@ inline bool Bag<T>::__contains__(::tpy::param_val_or_cref_t<T> key) const {
 //     for k in self._data:
 //         s = s + self._data[k]  # tpyc: ok  -- readonly key from iterating readonly self
 //     return s
-template<::tpystd::tpy::Hashable T>
-inline ::tpy::BigInt Bag<T>::total() {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline ::tpy::BigInt Bag<__tpy_tp_T>::total() {
     ::tpy::BigInt s = ::tpy::BigInt(0);
     auto& __obj_0 = this->_data;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> k = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> k = *__beg_0;
         s = ((s) + (::tpy::__getitem__(this->_data, k)));
     }
     return s;
 }
 
-template<::tpystd::tpy::Hashable T>
-inline ::tpy::BigInt Bag<T>::operator[](::tpy::param_val_or_cref_t<T> key) const {
-    return __getitem__(::tpy::param_handoff<T>(key));
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline ::tpy::BigInt Bag<__tpy_tp_T>::operator[](::tpy::param_val_or_cref_t<__tpy_tp_T> key) const {
+    return __getitem__(::tpy::param_handoff<__tpy_tp_T>(key));
 }
 
 void __tpy_init();

@@ -69,9 +69,9 @@ struct Js {
     variant_type value;
 
     Js() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Js(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Js(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Js&) const = default;
 
@@ -91,9 +91,9 @@ struct Tr {
     variant_type value;
 
     Tr() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tr(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tr(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tr&) const = default;
 

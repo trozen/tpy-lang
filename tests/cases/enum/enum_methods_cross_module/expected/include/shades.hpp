@@ -55,13 +55,13 @@ struct __enum_Shade {
     bool heavy();
 
     // def tag[T](self, x: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> tag(::tpy::param_val_or_ref_t<T> x);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> tag(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // @staticmethod
     // def ident[T](x: T) -> T:
-    template<typename T>
-    static ::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
+    template<typename __tpy_tp_T>
+    static ::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // @classmethod
     // def parse(cls, s: str) -> Self:
@@ -115,17 +115,17 @@ inline Shade __enum_Shade::darkest() {
 // # generic instance and static methods
 // def tag[T](self, x: T) -> T:
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> __enum_Shade::tag(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> __enum_Shade::tag(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // @staticmethod
 // def ident[T](x: T) -> T:
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> __enum_Shade::ident(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> __enum_Shade::ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

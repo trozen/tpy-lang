@@ -9,24 +9,24 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_pair;
 struct __gen_gen;
 
 // def pair[T](a: T, b: T) -> Iterator[T]:
-template <typename T>
-__gen_pair<T> pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template <typename __tpy_tp_T>
+__gen_pair<__tpy_tp_T> pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def gen() -> Iterator[int32]:
 __gen_gen gen();
 // def main() -> None:
 void main();
 
 // def pair[T](a: T, b: T) -> Iterator[T]:
-template <typename T>
-struct __gen_pair : public ::tpy::next_iter_mixin<__gen_pair<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_pair : public ::tpy::next_iter_mixin<__gen_pair<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::val_or_ref_t<T> b;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::val_or_ref_t<__tpy_tp_T> b;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -35,32 +35,32 @@ struct __gen_pair : public ::tpy::next_iter_mixin<__gen_pair<T>, ::tpy::yield_sl
         S_DONE = 3,
     };
 
-    __gen_pair(::tpy::param_val_or_ref_t<T> a_, ::tpy::param_val_or_ref_t<T> b_)
+    __gen_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a_, ::tpy::param_val_or_ref_t<__tpy_tp_T> b_)
         : __state(S_INITIAL),
-          a(::tpy::param_handoff<T>(a_)),
-          b(::tpy::param_handoff<T>(b_)) {}
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)),
+          b(::tpy::param_handoff<__tpy_tp_T>(b_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_pair& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_pair<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_pair<__tpy_tp_T>&) {
         return os << "<generator pair>";
     }
 };
 // def pair[T](a: T, b: T) -> Iterator[T]:
 //     yield a                              # -> S_RESUME_0
 //     yield b                              # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_pair<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_pair<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(a);
+        return ::tpy::yield_from_local<__tpy_tp_T>(a);
     }
     case S_RESUME_0: {  // after: yield a
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>(b);
+        return ::tpy::yield_from_local<__tpy_tp_T>(b);
     }
     case S_RESUME_1: {  // after: yield b
         __state = S_DONE;
@@ -73,9 +73,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_pair<T>::__nex
 
 
 // def pair[T](a: T, b: T) -> Iterator[T]:
-template <typename T>
-__gen_pair<T> pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return __gen_pair<T>(::tpy::param_pass_last<T>(a), ::tpy::param_pass_last<T>(b));
+template <typename __tpy_tp_T>
+__gen_pair<__tpy_tp_T> pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return __gen_pair<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(a), ::tpy::param_pass_last<__tpy_tp_T>(b));
 }
 
 // def gen() -> Iterator[int32]:

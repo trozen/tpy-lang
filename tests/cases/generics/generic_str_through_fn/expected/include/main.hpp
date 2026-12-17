@@ -10,37 +10,37 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def apply[U](f: Fn[[U], U], init: U) -> Own[U]:
-template<typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::own_return_t<U> apply(__F0&& f, ::tpy::param_val_or_ref_t<U> init);
+::tpy::own_return_t<__tpy_tp_U> apply(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_U> init);
 // def reduce2[U](f: Fn[[U, U], U], a: U, b: U) -> Own[U]:
-template<typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0, ::tpy::param_val_or_ref_t<U> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::own_return_t<U> reduce2(__F0&& f, ::tpy::param_val_or_ref_t<U> a, ::tpy::param_val_or_ref_t<U> b);
+::tpy::own_return_t<__tpy_tp_U> reduce2(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_U> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b);
 // def main() -> None:
 void main();
 
 // def apply[U](f: Fn[[U], U], init: U) -> Own[U]:
 //     return copy(f(init))
-template<typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::own_return_t<U> apply(__F0&& f, ::tpy::param_val_or_ref_t<U> init) {
-    return ::tpy::storage_t<U>(f(::tpy::param_pass_last<U>(init)));
+::tpy::own_return_t<__tpy_tp_U> apply(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_U> init) {
+    return ::tpy::storage_t<__tpy_tp_U>(f(::tpy::param_pass_last<__tpy_tp_U>(init)));
 }
 // def reduce2[U](f: Fn[[U, U], U], a: U, b: U) -> Own[U]:
 //     return copy(f(a, b))
-template<typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0, ::tpy::param_val_or_ref_t<U> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::own_return_t<U> reduce2(__F0&& f, ::tpy::param_val_or_ref_t<U> a, ::tpy::param_val_or_ref_t<U> b) {
-    return ::tpy::storage_t<U>(f(::tpy::param_pass_last<U>(a), ::tpy::param_pass_last<U>(b)));
+::tpy::own_return_t<__tpy_tp_U> reduce2(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_U> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b) {
+    return ::tpy::storage_t<__tpy_tp_U>(f(::tpy::param_pass_last<__tpy_tp_U>(a), ::tpy::param_pass_last<__tpy_tp_U>(b)));
 }
 
 void __tpy_init();

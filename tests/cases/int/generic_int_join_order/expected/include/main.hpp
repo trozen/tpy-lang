@@ -11,8 +11,8 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @dispatch
 // def which_g[T](x: T, y: T) -> str:
-template<typename T>
-std::string which_g__T__T(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+std::string which_g__T__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // @dispatch
 // def which_g(x: int64, y: int64) -> str:
 std::string which_g__int64__int64(int64_t x, int64_t y);
@@ -25,8 +25,8 @@ void main();
 // @dispatch
 // def which_g[T](x: T, y: T) -> str:
 //     return "generic"
-template<typename T>
-std::string which_g__T__T(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y) {
+template<typename __tpy_tp_T>
+std::string which_g__T__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
     return "generic";
 }
 

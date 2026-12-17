@@ -15,12 +15,12 @@ struct N;
 struct Box;
 struct Holder;
 struct Bad;
-template<::tpy::ValueType T> struct Items;
-template<::tpy::ValueType T> struct VBox;
-template<::tpy::ValueType T> struct Shadow;
-template<::tpy::Copyable T> struct CHolder;
-template<::tpy::ValueType T> struct RHolder;
-template<::tpy::ValueType T> struct VHolder;
+template<::tpy::ValueType __tpy_tp_T> struct Items;
+template<::tpy::ValueType __tpy_tp_T> struct VBox;
+template<::tpy::ValueType __tpy_tp_T> struct Shadow;
+template<::tpy::Copyable __tpy_tp_T> struct CHolder;
+template<::tpy::ValueType __tpy_tp_T> struct RHolder;
+template<::tpy::ValueType __tpy_tp_T> struct VHolder;
 
 extern std::tuple<A*, int32_t> mt;
 extern std::tuple<A*, int32_t> mq;
@@ -53,36 +53,36 @@ __coro_coro coro(std::tuple<A*, int32_t> t);
 // def er(t: tuple[A, int32]) -> int32:
 std::expected<int32_t, Bad> er(const std::tuple<A*, int32_t>& t);
 // def clone[T: ValueType](x: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> clone(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> clone(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def lam[T: ValueType](x: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> lam(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> lam(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def opt_back[T: ValueType](x: Own[T]) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> opt_back(::tpy::storage_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> opt_back(::tpy::storage_t<__tpy_tp_T> x);
 // def pair_back[T: ValueType](x: T) -> tuple[T, int32]:
-template<::tpy::ValueType T>
-std::tuple<::tpy::storage_t<T>, int32_t> pair_back(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> pair_back(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def own_pair[T: ValueType](x: Own[tuple[T | None, int32]]
 //                            ) -> Own[tuple[T | None, int32]]:
-template<::tpy::ValueType T>
-std::tuple<std::optional<::tpy::storage_t<T>>, int32_t> own_pair(std::tuple<std::optional<::tpy::storage_t<T>>, int32_t> x);
+template<::tpy::ValueType __tpy_tp_T>
+std::tuple<std::optional<::tpy::storage_t<__tpy_tp_T>>, int32_t> own_pair(std::tuple<std::optional<::tpy::storage_t<__tpy_tp_T>>, int32_t> x);
 // def take[T: ValueType](x: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> take(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> take(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def bounded_paths[T: ValueType](b: VBox[T], x: T) -> None:
-template<::tpy::ValueType T>
-void bounded_paths(VBox<T>& b, ::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+void bounded_paths(VBox<__tpy_tp_T>& b, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def f_mix[T: ValueType](p: tuple[Own[T], A]) -> tuple[Own[T], A]:
-template<::tpy::ValueType T>
-std::tuple<::tpy::own_return_t<T>, A*> f_mix(std::tuple<::tpy::own_return_t<T>, A*>&& p);
+template<::tpy::ValueType __tpy_tp_T>
+std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*> f_mix(std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*>&& p);
 // def fin_vt[T: ValueType](x: Own[T]) -> Own[T]:
-template<::tpy::ValueType T>
-::tpy::own_return_t<T> fin_vt(::tpy::storage_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> fin_vt(::tpy::storage_t<__tpy_tp_T> x);
 // def fin_open[T](x: Own[T]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> fin_open(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> fin_open(::tpy::own_param_t<__tpy_tp_T> x);
 // def fin_str(x: Own[str]) -> Own[str]:
 std::string fin_str(std::string x);
 // def fin_int(x: Own[int32]) -> Own[int32]:
@@ -104,8 +104,8 @@ std::string fin_del_local(std::string_view s);
 // def fin_tuple(x: Own[str], n: int32) -> tuple[Own[str], int32]:
 std::tuple<std::string, int32_t> fin_tuple(std::string x, int32_t n);
 // def mixed_own[T: ValueType](p: tuple[Own[A], Own[T]]) -> tuple[Own[A], Own[T]]:
-template<::tpy::ValueType T>
-std::tuple<A, ::tpy::own_return_t<T>> mixed_own(std::tuple<A, ::tpy::own_return_t<T>>&& p);
+template<::tpy::ValueType __tpy_tp_T>
+std::tuple<A, ::tpy::own_return_t<__tpy_tp_T>> mixed_own(std::tuple<A, ::tpy::own_return_t<__tpy_tp_T>>&& p);
 // def main() -> None:
 void main();
 // def module_read() -> None:
@@ -197,138 +197,138 @@ inline std::ostream& operator<<(std::ostream& os, const Bad& obj) {
 }
 
 // class Items[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Items {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, v: T) -> None:
     Items() = default;
-    explicit Items(::tpy::param_val_or_ref_t<T> v);
+    explicit Items(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Items";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Items<T>& obj) {
-    ::tpy::print_object_default(os, Items<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Items<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Items<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class VBox[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct VBox {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     VBox() = default;
-    explicit VBox(::tpy::param_val_or_ref_t<T> v);
+    explicit VBox(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.VBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const VBox<T>& obj) {
-    ::tpy::print_object_default(os, VBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const VBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, VBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Shadow[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Shadow {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Shadow() = default;
-    explicit Shadow(::tpy::param_val_or_ref_t<T> v);
+    explicit Shadow(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def opt[T: ValueType](self, x: T) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x)
-      requires ::tpy::ValueType<T>;
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x)
+      requires ::tpy::ValueType<__tpy_tp_T>;
 
     // def set_local(self, x: T) -> None:
-    void set_local(::tpy::param_val_or_ref_t<T> x);
+    void set_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def keep[T](self, x: T) -> Own[list[T]]:
-    std::vector<::tpy::storage_t<T>> keep(::tpy::param_val_or_ref_t<T> x);
+    std::vector<::tpy::storage_t<__tpy_tp_T>> keep(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shadow";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Shadow<T>& obj) {
-    ::tpy::print_object_default(os, Shadow<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Shadow<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Shadow<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class CHolder[T: Copyable]:
-template<::tpy::Copyable T>
+template<::tpy::Copyable __tpy_tp_T>
 struct CHolder {
 
     // def __init__(self) -> None:
     CHolder();
 
     // def take[T: ValueType](self, x: Own[T]) -> Own[T]:
-    ::tpy::own_return_t<T> take(::tpy::storage_t<T> x)
-      requires ::tpy::ValueType<T>;
+    ::tpy::own_return_t<__tpy_tp_T> take(::tpy::storage_t<__tpy_tp_T> x)
+      requires ::tpy::ValueType<__tpy_tp_T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.CHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const CHolder<T>& obj) {
-    ::tpy::print_object_default(os, CHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const CHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, CHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class RHolder[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct RHolder {
 
     // def __init__(self) -> None:
     RHolder();
 
     // def take[T: Copyable](self, x: tuple[Own[T], A]) -> tuple[Own[T], A]:
-    std::tuple<::tpy::own_return_t<T>, A*> take(std::tuple<::tpy::own_return_t<T>, A*>&& x)
-      requires ::tpy::Copyable<T>;
+    std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*> take(std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*>&& x)
+      requires ::tpy::Copyable<__tpy_tp_T>;
 
     // def reb[T: Copyable](self, x: tuple[Own[T], A],
     //                      y: tuple[Own[T], A]) -> tuple[Own[T], A]:
-    std::tuple<::tpy::own_return_t<T>, A*> reb(std::tuple<::tpy::own_return_t<T>, A*>&& x, std::tuple<::tpy::own_return_t<T>, A*>&& y)
-      requires ::tpy::Copyable<T>;
+    std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*> reb(std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*>&& x, std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*>&& y)
+      requires ::tpy::Copyable<__tpy_tp_T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.RHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const RHolder<T>& obj) {
-    ::tpy::print_object_default(os, RHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const RHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, RHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class VHolder[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct VHolder {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
     // xs: list[T]
-    std::vector<::tpy::storage_t<T>> xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs;
 
     // def __init__(self, v: T) -> None:
     VHolder() = default;
-    explicit VHolder(::tpy::param_val_or_ref_t<T> v);
+    explicit VHolder(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def store(self, x: Own[T]) -> None:
-    void store(::tpy::storage_t<T> x);
+    void store(::tpy::storage_t<__tpy_tp_T> x);
 
     // def give(self, x: Own[T]) -> Own[T]:
-    ::tpy::own_return_t<T> give(::tpy::storage_t<T> x);
+    ::tpy::own_return_t<__tpy_tp_T> give(::tpy::storage_t<__tpy_tp_T> x);
 
     // def push(self, x: Own[T]) -> None:
-    void push(::tpy::storage_t<T> x);
+    void push(::tpy::storage_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.VHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const VHolder<T>& obj) {
-    ::tpy::print_object_default(os, VHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const VHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, VHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -427,35 +427,35 @@ inline Holder::Holder(int32_t v) {
 
 // def __init__(self, v: T) -> None:
 //     self.items = [v]
-template<::tpy::ValueType T>
-inline Items<T>::Items(::tpy::param_val_or_ref_t<T> v) : items(::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(v))) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Items<__tpy_tp_T>::Items(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : items(::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(::tpy::param_to_storage<__tpy_tp_T>(v))) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
-template<::tpy::ValueType T>
-inline VBox<T>::VBox(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline VBox<__tpy_tp_T>::VBox(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
-template<::tpy::ValueType T>
-inline Shadow<T>::Shadow(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Shadow<__tpy_tp_T>::Shadow(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // # a method's own T shadows its class's: a `T | None` result
 // def opt[T: ValueType](self, x: T) -> T | None:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> Shadow<T>::opt(::tpy::param_val_or_ref_t<T> x)
-  requires ::tpy::ValueType<T> {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> Shadow<__tpy_tp_T>::opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x)
+  requires ::tpy::ValueType<__tpy_tp_T> {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // # a ValueType T local stored at its last use moves into the field
 // def set_local(self, x: T) -> None:
 //     y = copy(x)
 //     self.v = y  # tpyc: ok
-template<::tpy::ValueType T>
-inline void Shadow<T>::set_local(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::storage_t<T> y = ::tpy::storage_t<T>(x);
+template<::tpy::ValueType __tpy_tp_T>
+inline void Shadow<__tpy_tp_T>::set_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::storage_t<__tpy_tp_T> y = ::tpy::storage_t<__tpy_tp_T>(x);
     this->v = std::move(y);
 }
 
@@ -463,30 +463,30 @@ inline void Shadow<T>::set_local(::tpy::param_val_or_ref_t<T> x) {
 // # the copy into the list keeps its hedged warning
 // def keep[T](self, x: T) -> Own[list[T]]:
 //     return [x]  # tpyc: warning(/may copy T into owned storage/)
-template<::tpy::ValueType T>
-inline std::vector<::tpy::storage_t<T>> Shadow<T>::keep(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+inline std::vector<::tpy::storage_t<__tpy_tp_T>> Shadow<__tpy_tp_T>::keep(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(::tpy::param_to_storage<__tpy_tp_T>(x));
 }
 
 // def __init__(self) -> None:
 //     pass
-template<::tpy::Copyable T>
-inline CHolder<T>::CHolder() {
+template<::tpy::Copyable __tpy_tp_T>
+inline CHolder<__tpy_tp_T>::CHolder() {
 }
 
 // # a method's own bound overrides its class's: T: ValueType here
 // def take[T: ValueType](self, x: Own[T]) -> Own[T]:
 //     return x  # tpyc: ok
-template<::tpy::Copyable T>
-inline ::tpy::own_return_t<T> CHolder<T>::take(::tpy::storage_t<T> x)
-  requires ::tpy::ValueType<T> {
+template<::tpy::Copyable __tpy_tp_T>
+inline ::tpy::own_return_t<__tpy_tp_T> CHolder<__tpy_tp_T>::take(::tpy::storage_t<__tpy_tp_T> x)
+  requires ::tpy::ValueType<__tpy_tp_T> {
     return x;
 }
 
 // def __init__(self) -> None:
 //     pass
-template<::tpy::ValueType T>
-inline RHolder<T>::RHolder() {
+template<::tpy::ValueType __tpy_tp_T>
+inline RHolder<__tpy_tp_T>::RHolder() {
 }
 
 // # the reverse: a method's own T: Copyable over its class's ValueType
@@ -494,9 +494,9 @@ inline RHolder<T>::RHolder() {
 // # is refused as on master)
 // def take[T: Copyable](self, x: tuple[Own[T], A]) -> tuple[Own[T], A]:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-inline std::tuple<::tpy::own_return_t<T>, A*> RHolder<T>::take(std::tuple<::tpy::own_return_t<T>, A*>&& x)
-  requires ::tpy::Copyable<T> {
+template<::tpy::ValueType __tpy_tp_T>
+inline std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*> RHolder<__tpy_tp_T>::take(std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*>&& x)
+  requires ::tpy::Copyable<__tpy_tp_T> {
     return x;
 }
 
@@ -505,9 +505,9 @@ inline std::tuple<::tpy::own_return_t<T>, A*> RHolder<T>::take(std::tuple<::tpy:
 //                      y: tuple[Own[T], A]) -> tuple[Own[T], A]:
 //     x = y  # tpyc: ok
 //     return x
-template<::tpy::ValueType T>
-inline std::tuple<::tpy::own_return_t<T>, A*> RHolder<T>::reb(std::tuple<::tpy::own_return_t<T>, A*>&& x, std::tuple<::tpy::own_return_t<T>, A*>&& y)
-  requires ::tpy::Copyable<T> {
+template<::tpy::ValueType __tpy_tp_T>
+inline std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*> RHolder<__tpy_tp_T>::reb(std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*>&& x, std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*>&& y)
+  requires ::tpy::Copyable<__tpy_tp_T> {
     x = std::move(y);
     return x;
 }
@@ -515,30 +515,30 @@ inline std::tuple<::tpy::own_return_t<T>, A*> RHolder<T>::reb(std::tuple<::tpy::
 // def __init__(self, v: T) -> None:
 //     self.v = v
 //     self.xs = []
-template<::tpy::ValueType T>
-inline VHolder<T>::VHolder(::tpy::param_val_or_ref_t<T> v)
-    : v(::tpy::param_consume<T>(v)),
-      xs(std::vector<::tpy::storage_t<T>>{}) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline VHolder<__tpy_tp_T>::VHolder(::tpy::param_val_or_ref_t<__tpy_tp_T> v)
+    : v(::tpy::param_consume<__tpy_tp_T>(v)),
+      xs(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // # a bounded class's method: an owned T stored, returned and appended
 // def store(self, x: Own[T]) -> None:
 //     self.v = x  # tpyc: ok
-template<::tpy::ValueType T>
-inline void VHolder<T>::store(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+inline void VHolder<__tpy_tp_T>::store(::tpy::storage_t<__tpy_tp_T> x) {
     this->v = std::move(x);
 }
 
 // def give(self, x: Own[T]) -> Own[T]:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-inline ::tpy::own_return_t<T> VHolder<T>::give(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::own_return_t<__tpy_tp_T> VHolder<__tpy_tp_T>::give(::tpy::storage_t<__tpy_tp_T> x) {
     return x;
 }
 
 // def push(self, x: Own[T]) -> None:
 //     self.xs.append(x)  # tpyc: ok
-template<::tpy::ValueType T>
-inline void VHolder<T>::push(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+inline void VHolder<__tpy_tp_T>::push(::tpy::storage_t<__tpy_tp_T> x) {
     this->xs.push_back(std::move(x));
 }
 
@@ -546,66 +546,66 @@ inline void VHolder<T>::push(::tpy::storage_t<T> x) {
 // def clone[T: ValueType](x: T) -> T:
 //     y = copy(x)  # tpyc: ok
 //     return y
-template<::tpy::ValueType T>
-::tpy::storage_t<T> clone(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::storage_t<T> y = ::tpy::storage_t<T>(x);
-    ::tpy::fresh_return<T>();
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> clone(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::storage_t<__tpy_tp_T> y = ::tpy::storage_t<__tpy_tp_T>(x);
+    ::tpy::fresh_return<__tpy_tp_T>();
     return y;
 }
 // # bounded generic: a lambda returning copy() of T
 // def lam[T: ValueType](x: T) -> T:
 //     f: Callable[[], T] = lambda: copy(x)  # tpyc: ok
 //     return f()
-template<::tpy::ValueType T>
-::tpy::storage_t<T> lam(::tpy::param_val_or_ref_t<T> x) {
-    std::function<::tpy::val_or_ref_t<T>()> f = [x]() mutable -> ::tpy::storage_t<T> { return ::tpy::storage_t<T>(x); };
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> lam(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> f = [x]() mutable -> ::tpy::storage_t<__tpy_tp_T> { return ::tpy::storage_t<__tpy_tp_T>(x); };
     return f();
 }
 // # bounded generic: an owned T handed back by value
 // def opt_back[T: ValueType](x: Own[T]) -> T:
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> opt_back(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> opt_back(::tpy::storage_t<__tpy_tp_T> x) {
     return x;
 }
 // # bounded generic: a tuple result built from the parameter
 // def pair_back[T: ValueType](x: T) -> tuple[T, int32]:
 //     return (x, 1)
-template<::tpy::ValueType T>
-std::tuple<::tpy::storage_t<T>, int32_t> pair_back(::tpy::param_val_or_ref_t<T> x) {
-    return std::tuple<::tpy::storage_t<T>, int32_t>{::tpy::param_consume<T>(x), 1};
+template<::tpy::ValueType __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> pair_back(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>{::tpy::param_consume<__tpy_tp_T>(x), 1};
 }
 // # bounded generic: an owned tuple with an Optional T element passed through
 // def own_pair[T: ValueType](x: Own[tuple[T | None, int32]]
 //                            ) -> Own[tuple[T | None, int32]]:
 //     return x
-template<::tpy::ValueType T>
-std::tuple<std::optional<::tpy::storage_t<T>>, int32_t> own_pair(std::tuple<std::optional<::tpy::storage_t<T>>, int32_t> x) {
+template<::tpy::ValueType __tpy_tp_T>
+std::tuple<std::optional<::tpy::storage_t<__tpy_tp_T>>, int32_t> own_pair(std::tuple<std::optional<::tpy::storage_t<__tpy_tp_T>>, int32_t> x) {
     return x;
 }
 // def take[T: ValueType](x: T) -> T:
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> take(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> take(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // # bounded generic: a field write and an argument
 // def bounded_paths[T: ValueType](b: VBox[T], x: T) -> None:
 //     b.v = x
 //     y = take(x)
 //     print("bounded_paths", y)
-template<::tpy::ValueType T>
-void bounded_paths(VBox<T>& b, ::tpy::param_val_or_ref_t<T> x) {
-    b.v = ::tpy::param_to_storage<T>(x);
-    ::tpy::storage_t<T> y = ::tpyapp::main::take<::tpy::unowned_t<T>>(x);
+template<::tpy::ValueType __tpy_tp_T>
+void bounded_paths(VBox<__tpy_tp_T>& b, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    b.v = ::tpy::param_to_storage<__tpy_tp_T>(x);
+    ::tpy::storage_t<__tpy_tp_T> y = ::tpyapp::main::take<::tpy::unowned_t<__tpy_tp_T>>(x);
     std::cout << "bounded_paths" << " " << ::tpy::ValuePrinter(y) << "\n" << ::tpy::check_signals;
 }
 // # bounded generic: a mixed tuple parameter returned whole (its definition
 // # is the subject: a call building the argument is refused as on master)
 // def f_mix[T: ValueType](p: tuple[Own[T], A]) -> tuple[Own[T], A]:
 //     return p  # tpyc: ok
-template<::tpy::ValueType T>
-std::tuple<::tpy::own_return_t<T>, A*> f_mix(std::tuple<::tpy::own_return_t<T>, A*>&& p) {
+template<::tpy::ValueType __tpy_tp_T>
+std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*> f_mix(std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*>&& p) {
     return p;
 }
 // # finally reads the returned value: a ValueType T is captured deferred
@@ -614,8 +614,8 @@ std::tuple<::tpy::own_return_t<T>, A*> f_mix(std::tuple<::tpy::own_return_t<T>, 
 //         return x  # tpyc: ok
 //     finally:
 //         print("fin_vt", x)
-template<::tpy::ValueType T>
-::tpy::own_return_t<T> fin_vt(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> fin_vt(::tpy::storage_t<__tpy_tp_T> x) {
     {
         bool __fin_ran_1 = false;
         try {
@@ -637,8 +637,8 @@ template<::tpy::ValueType T>
 //         return x  # tpyc: ok
 //     finally:
 //         print("fin_open", x)
-template<typename T>
-::tpy::own_return_t<T> fin_open(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> fin_open(::tpy::own_param_t<__tpy_tp_T> x) {
     {
         bool __fin_ran_2 = false;
         try {
@@ -657,8 +657,8 @@ template<typename T>
 // # a mixed (Own[A], Own[T: ValueType]) result returned whole
 // def mixed_own[T: ValueType](p: tuple[Own[A], Own[T]]) -> tuple[Own[A], Own[T]]:
 //     return p  # tpyc: ok
-template<::tpy::ValueType T>
-std::tuple<A, ::tpy::own_return_t<T>> mixed_own(std::tuple<A, ::tpy::own_return_t<T>>&& p) {
+template<::tpy::ValueType __tpy_tp_T>
+std::tuple<A, ::tpy::own_return_t<__tpy_tp_T>> mixed_own(std::tuple<A, ::tpy::own_return_t<__tpy_tp_T>>&& p) {
     return p;
 }
 

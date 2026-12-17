@@ -12,11 +12,11 @@ struct Cell;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def wrap[T](a: Own[T]) -> Own[list[T]]:  # tpyc: ok
-template<typename T>
-std::vector<::tpy::storage_t<T>> wrap(::tpy::own_param_t<T> a);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> wrap(::tpy::own_param_t<__tpy_tp_T> a);
 // def twice[T](a: T) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> twice(::tpy::param_val_or_ref_t<T> a);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> twice(::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def main() -> None:
 void main();
 
@@ -48,18 +48,18 @@ inline std::ostream& operator<<(std::ostream& os, const Cell& obj) {
 inline Cell::Cell(const ::tpy::BigInt& n) : n(n) {}
 // def wrap[T](a: Own[T]) -> Own[list[T]]:  # tpyc: ok
 //     return [a]      # tpyc: ok -- the moved element
-template<typename T>
-std::vector<::tpy::storage_t<T>> wrap(::tpy::own_param_t<T> a) {
-    return ::tpy::make_vector<::tpy::storage_t<T>>(std::move(a));
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> wrap(::tpy::own_param_t<__tpy_tp_T> a) {
+    return ::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(std::move(a));
 }
 // # Two elements, both copied from the same name, so the declaration-time copy
 // # contract is stated once per element.
 // def twice[T](a: T) -> Own[list[T]]:
 //     # tpyc: warning(/may copy T into owned storage/) warning(/may copy T into owned storage/)
 //     return [a, a]   # a copyable `T` element renders bare
-template<typename T>
-std::vector<::tpy::storage_t<T>> twice(::tpy::param_val_or_ref_t<T> a) {
-    return std::vector<::tpy::storage_t<T>>{::tpy::param_to_storage<T>(a), ::tpy::param_to_storage<T>(a)};
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> twice(::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return std::vector<::tpy::storage_t<__tpy_tp_T>>{::tpy::param_to_storage<__tpy_tp_T>(a), ::tpy::param_to_storage<__tpy_tp_T>(a)};
 }
 
 void __tpy_init();

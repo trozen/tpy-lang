@@ -13,231 +13,231 @@ using ::tpyapp::fixtures::mk;
 using ::tpyapp::fixtures::N;
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct Crate;
+template<typename __tpy_tp_T> struct Crate;
 
 // class HasCrate[A](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_A>
 concept HasCrate = requires(::tpy::storage_t<T>& t) {
-    { t.crate(std::declval<int32_t>()) } -> std::convertible_to<Crate<_T0>>;
+    { t.crate(std::declval<int32_t>()) } -> std::convertible_to<Crate<__tpy_tp_A>>;
 };
 
 // class HasPair[A, B](Protocol):
-template<typename T, typename _T0, typename _T1>
+template<typename T, typename __tpy_tp_A, typename __tpy_tp_B>
 concept HasPair = requires(::tpy::storage_t<T>& t) {
-    { t.crate(std::declval<::tpy::param_val_or_ref_t<_T1>>()) } -> std::convertible_to<Crate<_T0>>;
+    { t.crate(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_B>>()) } -> std::convertible_to<Crate<__tpy_tp_A>>;
 };
 
-template<typename K, typename V> struct Two;
-template<typename T> struct Lid;
-template<typename T> struct Maker;
+template<typename __tpy_tp_K, typename __tpy_tp_V> struct Two;
+template<typename __tpy_tp_T> struct Lid;
+template<typename __tpy_tp_T> struct Maker;
 
 inline constexpr std::string_view __name__ = "part_binder";
 
 // def fresh[T]() -> Own[Crate[T]]:
-template<typename T>
-Crate<T> fresh();
+template<typename __tpy_tp_T>
+Crate<__tpy_tp_T> fresh();
 // def sink[T](c: Crate[T], y: T) -> None:
-template<typename T>
-void sink(Crate<T>& c, ::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+void sink(Crate<__tpy_tp_T>& c, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def hand[T](c: Crate[T], x: Own[T]) -> None:  # tpyc: warning(/never consumed/)
-template<typename T>
-void hand(Crate<T>& c, ::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+void hand(Crate<__tpy_tp_T>& c, ::tpy::own_param_t<__tpy_tp_T> x);
 // def one[A](h: HasCrate[A]) -> int32:
-template<typename A, ::tpyapp::part_binder::HasCrate<A> T_h>
+template<typename __tpy_tp_A, ::tpyapp::part_binder::HasCrate<__tpy_tp_A> T_h>
 int32_t one(T_h&& h);
 // def pair[A, B](x: A, h: HasPair[A, B]) -> int32:
-template<typename A, typename B, ::tpyapp::part_binder::HasPair<A, B> T_h>
-int32_t pair(::tpy::param_val_or_ref_t<A> x, T_h&& h);
+template<typename __tpy_tp_A, typename __tpy_tp_B, ::tpyapp::part_binder::HasPair<__tpy_tp_A, __tpy_tp_B> T_h>
+int32_t pair(::tpy::param_val_or_ref_t<__tpy_tp_A> x, T_h&& h);
 // def via_proto[T](h: Crate[T]) -> int32:
-template<typename T>
-int32_t via_proto(Crate<T>& h);
+template<typename __tpy_tp_T>
+int32_t via_proto(Crate<__tpy_tp_T>& h);
 // def via_pair[T](x: T, h: Crate[T]) -> int32:
-template<typename T>
-int32_t via_pair(::tpy::param_val_or_ref_t<T> x, Crate<T>& h);
+template<typename __tpy_tp_T>
+int32_t via_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> x, Crate<__tpy_tp_T>& h);
 // def pair_rev[X, Y](h: HasPair[X, Y], x: X) -> int32:
-template<typename X, typename Y, ::tpyapp::part_binder::HasPair<X, Y> T_h>
-int32_t pair_rev(T_h&& h, ::tpy::param_val_or_ref_t<X> x);
+template<typename __tpy_tp_X, typename __tpy_tp_Y, ::tpyapp::part_binder::HasPair<__tpy_tp_X, __tpy_tp_Y> T_h>
+int32_t pair_rev(T_h&& h, ::tpy::param_val_or_ref_t<__tpy_tp_X> x);
 // def via_pair_rev[T](x: T, h: Crate[T]) -> int32:
-template<typename T>
-int32_t via_pair_rev(::tpy::param_val_or_ref_t<T> x, Crate<T>& h);
+template<typename __tpy_tp_T>
+int32_t via_pair_rev(::tpy::param_val_or_ref_t<__tpy_tp_T> x, Crate<__tpy_tp_T>& h);
 // def pending_same_t[T](src: Crate[T], x: Own[T]) -> int32:
-template<typename T>
-int32_t pending_same_t(Crate<T>& src, ::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+int32_t pending_same_t(Crate<__tpy_tp_T>& src, ::tpy::own_param_t<__tpy_tp_T> x);
 // def size[K, V](t: Two[K, V]) -> int32:
-template<typename K, typename V>
-int32_t size(Two<K, V>& t);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+int32_t size(Two<__tpy_tp_K, __tpy_tp_V>& t);
 // def two_class_first[T](src: Crate[T]) -> int32:
-template<typename T>
-int32_t two_class_first(Crate<T>& src);
+template<typename __tpy_tp_T>
+int32_t two_class_first(Crate<__tpy_tp_T>& src);
 // def two_value_first[T](src: Crate[T]) -> int32:
-template<typename T>
-int32_t two_value_first(Crate<T>& src);
+template<typename __tpy_tp_T>
+int32_t two_value_first(Crate<__tpy_tp_T>& src);
 // def take_lid[T](c: Lid[T]) -> int32:
-template<typename T>
-int32_t take_lid(Lid<T>& c);
+template<typename __tpy_tp_T>
+int32_t take_lid(Lid<__tpy_tp_T>& c);
 // def lid_arg[T](v: Own[T]) -> int32:  # tpyc: warning(/never consumed/)
-template<typename T>
-int32_t lid_arg(::tpy::own_param_t<T> v);
+template<typename __tpy_tp_T>
+int32_t lid_arg(::tpy::own_param_t<__tpy_tp_T> v);
 // def make_via[T](f: Callable[[], T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> make_via(const std::function<::tpy::val_or_ref_t<T>()>& f);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> make_via(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f);
 // def mk_n() -> Own[N]:
 ::tpyapp::fixtures::N mk_n();
 // @dispatch
 // def tally[U](c: Crate[U], y: U) -> int32:
-template<typename U>
-int32_t tally__Crate_U__U(Crate<U>& c, ::tpy::param_val_or_ref_t<U> y);
+template<typename __tpy_tp_U>
+int32_t tally__Crate_U__U(Crate<__tpy_tp_U>& c, ::tpy::param_val_or_ref_t<__tpy_tp_U> y);
 // @dispatch
 // def tally[U](c: Crate[U], y: U, k: int32) -> int32:
-template<typename U>
-int32_t tally__Crate_U__U__int32(Crate<U>& c, ::tpy::param_val_or_ref_t<U> y, int32_t k);
+template<typename __tpy_tp_U>
+int32_t tally__Crate_U__U__int32(Crate<__tpy_tp_U>& c, ::tpy::param_val_or_ref_t<__tpy_tp_U> y, int32_t k);
 // def via_overload[T](c: Crate[T], x: Own[T], y: Own[T]) -> int32:  # tpyc: warning(/'x' is never consumed/) warning(/'y' is never consumed/)
-template<typename T>
-int32_t via_overload(Crate<T>& c, ::tpy::own_param_t<T> x, ::tpy::own_param_t<T> y);
+template<typename __tpy_tp_T>
+int32_t via_overload(Crate<__tpy_tp_T>& c, ::tpy::own_param_t<__tpy_tp_T> x, ::tpy::own_param_t<__tpy_tp_T> y);
 // def main() -> None:
 void main();
 
 // class Crate[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Crate {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Crate();
 
     // def put(self, x: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> x);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def crate(self, k: int32) -> Crate[T]:
-    Crate<T>& crate(int32_t k);
+    Crate<__tpy_tp_T>& crate(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "part_binder.Crate";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Crate<T>& obj) {
-    ::tpy::print_object_default(os, Crate<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Crate<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Crate<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Two[K, V]:
-template<typename K, typename V>
+template<typename __tpy_tp_K, typename __tpy_tp_V>
 struct Two {
     // ks: list[K]
-    std::vector<::tpy::storage_t<K>> ks;
+    std::vector<::tpy::storage_t<__tpy_tp_K>> ks;
     // vs: list[V]
-    std::vector<::tpy::storage_t<V>> vs;
+    std::vector<::tpy::storage_t<__tpy_tp_V>> vs;
 
     // def __init__(self) -> None:
     Two();
 
     // def adopt(self, src: Crate[K]) -> None:
-    void adopt(Crate<K>& src);
+    void adopt(Crate<__tpy_tp_K>& src);
 
     // def put_v(self, v: V) -> None:
-    void put_v(::tpy::param_val_or_ref_t<V> v);
+    void put_v(::tpy::param_val_or_ref_t<__tpy_tp_V> v);
     static constexpr std::string_view __tpy_class_name__ = "part_binder.Two";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const Two<K, V>& obj) {
-    ::tpy::print_object_default(os, Two<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const Two<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, Two<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Lid[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Lid {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Lid() = default;
-    explicit Lid(::tpy::param_val_or_ref_t<T> v);
+    explicit Lid(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_binder.Lid";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Lid<T>& obj) {
-    ::tpy::print_object_default(os, Lid<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Lid<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Lid<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Maker[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Maker {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Maker();
 
     // def make(self, f: Callable[[], T]) -> T:
-    ::tpy::val_or_ref_t<T> make(const std::function<::tpy::val_or_ref_t<T>()>& f);
+    ::tpy::val_or_ref_t<__tpy_tp_T> make(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f);
     static constexpr std::string_view __tpy_class_name__ = "part_binder.Maker";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Maker<T>& obj) {
-    ::tpy::print_object_default(os, Maker<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Maker<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Maker<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Crate<T>::Crate() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Crate<__tpy_tp_T>::Crate() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def put(self, x: T) -> None:
 //     self.items.append(x)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-inline void Crate<T>::put(::tpy::param_val_or_ref_t<T> x) {
-    this->items.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+inline void Crate<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(x));
 }
 
 // def crate(self, k: int32) -> Crate[T]:
 //     return self
-template<typename T>
-inline Crate<T>& Crate<T>::crate(int32_t k) {
+template<typename __tpy_tp_T>
+inline Crate<__tpy_tp_T>& Crate<__tpy_tp_T>::crate(int32_t k) {
     return (*this);
 }
 
 // def __init__(self) -> None:
 //     self.ks = []
 //     self.vs = []
-template<typename K, typename V>
-inline Two<K, V>::Two()
-    : ks(std::vector<::tpy::storage_t<K>>{}),
-      vs(std::vector<::tpy::storage_t<V>>{}) {}
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline Two<__tpy_tp_K, __tpy_tp_V>::Two()
+    : ks(std::vector<::tpy::storage_t<__tpy_tp_K>>{}),
+      vs(std::vector<::tpy::storage_t<__tpy_tp_V>>{}) {}
 
 // def adopt(self, src: Crate[K]) -> None:
 //     pass
-template<typename K, typename V>
-inline void Two<K, V>::adopt(Crate<K>& src) {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline void Two<__tpy_tp_K, __tpy_tp_V>::adopt(Crate<__tpy_tp_K>& src) {
 }
 
 // def put_v(self, v: V) -> None:
 //     self.vs.append(v)  # tpyc: warning(/may copy V into owned storage/)
-template<typename K, typename V>
-inline void Two<K, V>::put_v(::tpy::param_val_or_ref_t<V> v) {
-    this->vs.push_back(::tpy::param_consume<V>(v));
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline void Two<__tpy_tp_K, __tpy_tp_V>::put_v(::tpy::param_val_or_ref_t<__tpy_tp_V> v) {
+    this->vs.push_back(::tpy::param_consume<__tpy_tp_V>(v));
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Lid<T>::Lid(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Lid<__tpy_tp_T>::Lid(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Maker<T>::Maker() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Maker<__tpy_tp_T>::Maker() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def make(self, f: Callable[[], T]) -> T:
 //     return f()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Maker<T>::make(const std::function<::tpy::val_or_ref_t<T>()>& f) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Maker<__tpy_tp_T>::make(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f) {
     return f();
 }
 
@@ -245,63 +245,63 @@ inline ::tpy::val_or_ref_t<T> Maker<T>::make(const std::function<::tpy::val_or_r
 //     # inferred from the return hint: `Crate[T]` itself
 //     c = Crate()  # tpyc: type(Crate[T])
 //     return c
-template<typename T>
-Crate<T> fresh() {
-    Crate<T> c = Crate<T>();
+template<typename __tpy_tp_T>
+Crate<__tpy_tp_T> fresh() {
+    Crate<__tpy_tp_T> c = Crate<__tpy_tp_T>();
     return c;
 }
 // def sink[T](c: Crate[T], y: T) -> None:
 //     c.put(y)
-template<typename T>
-void sink(Crate<T>& c, ::tpy::param_val_or_ref_t<T> y) {
-    c.put(::tpy::param_pass_last<T>(y));
+template<typename __tpy_tp_T>
+void sink(Crate<__tpy_tp_T>& c, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    c.put(::tpy::param_pass_last<__tpy_tp_T>(y));
 }
 // # the warning is true at `T = P` only (BUGS.md#own-t-never-consumed-per-body)
 // def hand[T](c: Crate[T], x: Own[T]) -> None:  # tpyc: warning(/never consumed/)
 //     # `T` from the class argument: the `T` slot owns at `Own[P]`
 //     sink(c, x)  # tpyc: ok
-template<typename T>
-void hand(Crate<T>& c, ::tpy::own_param_t<T> x) {
-    ::tpyapp::part_binder::sink<T>(c, ::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+void hand(Crate<__tpy_tp_T>& c, ::tpy::own_param_t<__tpy_tp_T> x) {
+    ::tpyapp::part_binder::sink<__tpy_tp_T>(c, ::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def one[A](h: HasCrate[A]) -> int32:
 //     return 1
-template<typename A, ::tpyapp::part_binder::HasCrate<A> T_h>
+template<typename __tpy_tp_A, ::tpyapp::part_binder::HasCrate<__tpy_tp_A> T_h>
 int32_t one(T_h&& h) {
     return 1;
 }
 // def pair[A, B](x: A, h: HasPair[A, B]) -> int32:
 //     return 1
-template<typename A, typename B, ::tpyapp::part_binder::HasPair<A, B> T_h>
-int32_t pair(::tpy::param_val_or_ref_t<A> x, T_h&& h) {
+template<typename __tpy_tp_A, typename __tpy_tp_B, ::tpyapp::part_binder::HasPair<__tpy_tp_A, __tpy_tp_B> T_h>
+int32_t pair(::tpy::param_val_or_ref_t<__tpy_tp_A> x, T_h&& h) {
     return 1;
 }
 // def via_proto[T](h: Crate[T]) -> int32:
 //     # the protocol's argument binds from the class argument
 //     return one(h)  # tpyc: ok
-template<typename T>
-int32_t via_proto(Crate<T>& h) {
-    return ::tpyapp::part_binder::one<T>(h);
+template<typename __tpy_tp_T>
+int32_t via_proto(Crate<__tpy_tp_T>& h) {
+    return ::tpyapp::part_binder::one<__tpy_tp_T>(h);
 }
 // def via_pair[T](x: T, h: Crate[T]) -> int32:
 //     # a value and a class argument bind one parameter, in either order
 //     return pair(x, h)  # tpyc: ok
-template<typename T>
-int32_t via_pair(::tpy::param_val_or_ref_t<T> x, Crate<T>& h) {
-    return ::tpyapp::part_binder::pair<T, int32_t>(::tpy::param_pass_last<T>(x), h);
+template<typename __tpy_tp_T>
+int32_t via_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> x, Crate<__tpy_tp_T>& h) {
+    return ::tpyapp::part_binder::pair<__tpy_tp_T, int32_t>(::tpy::param_pass_last<__tpy_tp_T>(x), h);
 }
 // def pair_rev[X, Y](h: HasPair[X, Y], x: X) -> int32:
 //     return 2
-template<typename X, typename Y, ::tpyapp::part_binder::HasPair<X, Y> T_h>
-int32_t pair_rev(T_h&& h, ::tpy::param_val_or_ref_t<X> x) {
+template<typename __tpy_tp_X, typename __tpy_tp_Y, ::tpyapp::part_binder::HasPair<__tpy_tp_X, __tpy_tp_Y> T_h>
+int32_t pair_rev(T_h&& h, ::tpy::param_val_or_ref_t<__tpy_tp_X> x) {
     return 2;
 }
 // def via_pair_rev[T](x: T, h: Crate[T]) -> int32:
 //     # the class argument first, under the callee's own parameter names
 //     return pair_rev(h, x)  # tpyc: ok
-template<typename T>
-int32_t via_pair_rev(::tpy::param_val_or_ref_t<T> x, Crate<T>& h) {
-    return ::tpyapp::part_binder::pair_rev<T, int32_t>(h, ::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+int32_t via_pair_rev(::tpy::param_val_or_ref_t<__tpy_tp_T> x, Crate<__tpy_tp_T>& h) {
+    return ::tpyapp::part_binder::pair_rev<__tpy_tp_T, int32_t>(h, ::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def pending_same_t[T](src: Crate[T], x: Own[T]) -> int32:
 //     # a pending instance bound to `T` by a `Crate[T]` parameter
@@ -312,20 +312,20 @@ int32_t via_pair_rev(::tpy::param_val_or_ref_t<T> x, Crate<T>& h) {
 //     c.items.append(x)
 //     c.put(c.items[0])  # tpyc: ok
 //     return len(c.items)
-template<typename T>
-int32_t pending_same_t(Crate<T>& src, ::tpy::own_param_t<T> x) {
-    auto pin = [](Crate<T>& k) {
+template<typename __tpy_tp_T>
+int32_t pending_same_t(Crate<__tpy_tp_T>& src, ::tpy::own_param_t<__tpy_tp_T> x) {
+    auto pin = [](Crate<__tpy_tp_T>& k) {
     };
-    Crate<T> c = Crate<T>();
+    Crate<__tpy_tp_T> c = Crate<__tpy_tp_T>();
     pin(c);
     c.items.push_back(std::move(x));
-    c.put(::tpy::param_pass<T>(::tpy::__getitem__(c.items, 0)));
+    c.put(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(c.items, 0)));
     return ::tpy::__len__(c.items);
 }
 // def size[K, V](t: Two[K, V]) -> int32:
 //     return len(t.vs)
-template<typename K, typename V>
-int32_t size(Two<K, V>& t) {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+int32_t size(Two<__tpy_tp_K, __tpy_tp_V>& t) {
     return ::tpy::__len__(t.vs);
 }
 // def two_class_first[T](src: Crate[T]) -> int32:
@@ -334,12 +334,12 @@ int32_t size(Two<K, V>& t) {
 //     t.adopt(src)
 //     t.put_v(1)
 //     return size(t)  # tpyc: ok
-template<typename T>
-int32_t two_class_first(Crate<T>& src) {
-    Two<T, int32_t> t = Two<T, int32_t>();
+template<typename __tpy_tp_T>
+int32_t two_class_first(Crate<__tpy_tp_T>& src) {
+    Two<__tpy_tp_T, int32_t> t = Two<__tpy_tp_T, int32_t>();
     t.adopt(src);
     t.put_v(1);
-    return ::tpyapp::part_binder::size<T, int32_t>(t);
+    return ::tpyapp::part_binder::size<__tpy_tp_T, int32_t>(t);
 }
 // def two_value_first[T](src: Crate[T]) -> int32:
 //     # ... and the value first
@@ -347,26 +347,26 @@ int32_t two_class_first(Crate<T>& src) {
 //     t.put_v(1)
 //     t.adopt(src)
 //     return size(t)  # tpyc: ok
-template<typename T>
-int32_t two_value_first(Crate<T>& src) {
-    Two<T, int32_t> t = Two<T, int32_t>();
+template<typename __tpy_tp_T>
+int32_t two_value_first(Crate<__tpy_tp_T>& src) {
+    Two<__tpy_tp_T, int32_t> t = Two<__tpy_tp_T, int32_t>();
     t.put_v(1);
     t.adopt(src);
-    return ::tpyapp::part_binder::size<T, int32_t>(t);
+    return ::tpyapp::part_binder::size<__tpy_tp_T, int32_t>(t);
 }
 // def take_lid[T](c: Lid[T]) -> int32:
 //     return 1
-template<typename T>
-int32_t take_lid(Lid<T>& c) {
+template<typename __tpy_tp_T>
+int32_t take_lid(Lid<__tpy_tp_T>& c) {
     return 1;
 }
 // # never consumed: BUGS.md#own-t-never-consumed-per-body, as at `hand`
 // def lid_arg[T](v: Own[T]) -> int32:  # tpyc: warning(/never consumed/)
 //     # the spelled construction binds `take_lid`'s `T` to `T` itself
 //     return take_lid(Lid[T](v))  # tpyc: ok
-template<typename T>
-int32_t lid_arg(::tpy::own_param_t<T> v) {
-    return ::tpyapp::part_binder::take_lid<T>(::tpy::as_mut_lvalue(Lid<T>(::tpy::param_pass_last<T>(v))));
+template<typename __tpy_tp_T>
+int32_t lid_arg(::tpy::own_param_t<__tpy_tp_T> v) {
+    return ::tpyapp::part_binder::take_lid<__tpy_tp_T>(::tpy::as_mut_lvalue(Lid<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v))));
 }
 // def make_via[T](f: Callable[[], T]) -> T:
 //     # a pending instance pinned to `T`: at `Own[N]` its member hands the
@@ -376,11 +376,11 @@ int32_t lid_arg(::tpy::own_param_t<T> v) {
 //     m = Maker()
 //     pin(m)
 //     return m.make(f)  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> make_via(const std::function<::tpy::val_or_ref_t<T>()>& f) {
-    auto pin = [](Maker<T>& k) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> make_via(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f) {
+    auto pin = [](Maker<__tpy_tp_T>& k) {
     };
-    Maker<T> m = Maker<T>();
+    Maker<__tpy_tp_T> m = Maker<__tpy_tp_T>();
     pin(m);
     return m.make(f);
 }
@@ -388,27 +388,27 @@ template<typename T>
 // def tally[U](c: Crate[U], y: U) -> int32:
 //     c.put(y)
 //     return len(c.items)
-template<typename U>
-int32_t tally__Crate_U__U(Crate<U>& c, ::tpy::param_val_or_ref_t<U> y) {
-    c.put(::tpy::param_pass_last<U>(y));
+template<typename __tpy_tp_U>
+int32_t tally__Crate_U__U(Crate<__tpy_tp_U>& c, ::tpy::param_val_or_ref_t<__tpy_tp_U> y) {
+    c.put(::tpy::param_pass_last<__tpy_tp_U>(y));
     return ::tpy::__len__(c.items);
 }
 // @dispatch
 // def tally[U](c: Crate[U], y: U, k: int32) -> int32:
 //     c.put(y)
 //     return len(c.items) + k
-template<typename U>
-int32_t tally__Crate_U__U__int32(Crate<U>& c, ::tpy::param_val_or_ref_t<U> y, int32_t k) {
-    c.put(::tpy::param_pass_last<U>(y));
+template<typename __tpy_tp_U>
+int32_t tally__Crate_U__U__int32(Crate<__tpy_tp_U>& c, ::tpy::param_val_or_ref_t<__tpy_tp_U> y, int32_t k) {
+    c.put(::tpy::param_pass_last<__tpy_tp_U>(y));
     return (::tpy::add_check<int32_t>(::tpy::__len__(c.items), k));
 }
 // # never consumed: BUGS.md#own-t-never-consumed-per-body, as at `hand`
 // def via_overload[T](c: Crate[T], x: Own[T], y: Own[T]) -> int32:  # tpyc: warning(/'x' is never consumed/) warning(/'y' is never consumed/)
 //     # each variant the ranking tries binds `U` from the class argument
 //     return tally(c, x) + tally(c, y, 10)  # tpyc: ok
-template<typename T>
-int32_t via_overload(Crate<T>& c, ::tpy::own_param_t<T> x, ::tpy::own_param_t<T> y) {
-    return (::tpy::add_check<int32_t>(::tpyapp::part_binder::tally__Crate_U__U<T>(c, ::tpy::param_pass_last<T>(x)), ::tpyapp::part_binder::tally__Crate_U__U__int32<T>(c, ::tpy::param_pass_last<T>(y), 10)));
+template<typename __tpy_tp_T>
+int32_t via_overload(Crate<__tpy_tp_T>& c, ::tpy::own_param_t<__tpy_tp_T> x, ::tpy::own_param_t<__tpy_tp_T> y) {
+    return (::tpy::add_check<int32_t>(::tpyapp::part_binder::tally__Crate_U__U<__tpy_tp_T>(c, ::tpy::param_pass_last<__tpy_tp_T>(x)), ::tpyapp::part_binder::tally__Crate_U__U__int32<__tpy_tp_T>(c, ::tpy::param_pass_last<__tpy_tp_T>(y), 10)));
 }
 
 void __tpy_init();

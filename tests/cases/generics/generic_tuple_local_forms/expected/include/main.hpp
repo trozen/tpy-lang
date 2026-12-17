@@ -10,8 +10,8 @@ namespace tpyapp::main {
 struct A;
 struct N;
 struct Neg;
-template<typename T> struct K;
-template<::tpy::ValueType T> struct V;
+template<typename __tpy_tp_T> struct K;
+template<::tpy::ValueType __tpy_tp_T> struct V;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -26,168 +26,168 @@ void show_n(int32_t n);
 // def ident(n: int32) -> int32:
 int32_t ident(int32_t n);
 // def mk[T](a: T) -> tuple[T, int32]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> mk(::tpy::param_val_or_ref_t<T> a);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> mk(::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def mk_own[T](a: Own[T]) -> Own[tuple[T, int32]]:
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> mk_own(::tpy::own_param_t<T> a);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> mk_own(::tpy::own_param_t<__tpy_tp_T> a);
 // def mko[T](a: Own[T]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> mko(::tpy::own_param_t<T> a);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> mko(::tpy::own_param_t<__tpy_tp_T> a);
 // def s_param[T](x: tuple[T, int32], f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_param(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f);
+void s_param(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, __F0&& f);
 // def s_call[T](a: T, f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_call(::tpy::param_val_or_ref_t<T> a, __F0&& f);
+void s_call(::tpy::param_val_or_ref_t<__tpy_tp_T> a, __F0&& f);
 // def s_one[T](x: tuple[T], f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_one(const std::tuple<::tpy::val_or_ptr_t<T>>& x, __F0&& f);
+void s_one(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>>& x, __F0&& f);
 // def s_two[T](x: tuple[T, T], f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_two(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<T>>& x, __F0&& f);
+void s_two(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>>& x, __F0&& f);
 // def s_ro[T](x: tuple[readonly[T], int32]) -> None:
-template<typename T>
-void s_ro(const std::tuple<::tpy::val_or_cptr_t<T>, int32_t>& x);
+template<typename __tpy_tp_T>
+void s_ro(const std::tuple<::tpy::val_or_cptr_t<__tpy_tp_T>, int32_t>& x);
 // def s_closure[T](x: tuple[T, int32], f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_closure(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f);
+void s_closure(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, __F0&& f);
 // def s_escape[T](x: tuple[T, int32], b: Own[T], flag: bool,
 //                 f: Fn[[T], None]) -> Callable[[], None]:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-std::function<void()> s_escape(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> b, bool flag, __F0&& f);
+std::function<void()> s_escape(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> b, bool flag, __F0&& f);
 // def s_escape_lam[T](x: tuple[T, int32], b: Own[T], flag: bool,
 //                     f: Fn[[T], int32]) -> Callable[[], int32]:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-std::function<int32_t()> s_escape_lam(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> b, bool flag, __F0&& f);
+std::function<int32_t()> s_escape_lam(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> b, bool flag, __F0&& f);
 // def s_escape_lam_store[T](x: tuple[T, int32], b: Own[T], flag: bool,
 //                           f: Fn[[T], int32],
 //                           out: list[Callable[[], int32]]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-void s_escape_lam_store(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> b, bool flag, __F0&& f, std::vector<std::function<int32_t()>>& out);
+void s_escape_lam_store(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> b, bool flag, __F0&& f, std::vector<std::function<int32_t()>>& out);
 // @error_return(Neg)
 // def s_er[T](x: tuple[T, int32], f: Fn[[T], None]) -> int32:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-std::expected<int32_t, Neg> s_er(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f);
+std::expected<int32_t, Neg> s_er(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, __F0&& f);
 // def s_if[T](x: tuple[T, int32], flag: bool, f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_if(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, bool flag, __F0&& f);
+void s_if(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, bool flag, __F0&& f);
 // def s_match[T](x: tuple[T, int32], k: int32, f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_match(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, int32_t k, __F0&& f);
+void s_match(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, int32_t k, __F0&& f);
 // def s_reseat[T](x: tuple[T, int32], z: tuple[T, int32],
 //                 f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_reseat(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, __F0&& f);
+void s_reseat(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, __F0&& f);
 // def s_hoist[T](x: tuple[T, int32], z: tuple[T, int32], flag: bool,
 //                f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_hoist(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, bool flag, __F0&& f);
+void s_hoist(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, bool flag, __F0&& f);
 // def s_residue[T](x: tuple[T, int32], a: T, b: Own[T],
 //                  xs: list[tuple[T, int32]], flag: bool) -> int32:
-template<typename T>
-int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::param_val_or_ref_t<T> a, ::tpy::own_param_t<T> b, std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, bool flag);
+template<typename __tpy_tp_T>
+int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b, std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, bool flag);
 // def s_move_last[T](x: tuple[T, int32], c: Own[T], f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_move_last(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, __F0&& f);
+void s_move_last(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> c, __F0&& f);
 // def s_move_loop[T](x: tuple[T, int32], c: Own[T], f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_move_loop(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, __F0&& f);
+void s_move_loop(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> c, __F0&& f);
 // def s_move_continue[T](x: tuple[T, int32], c: Own[T],
 //                        f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_move_continue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, __F0&& f);
+void s_move_continue(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> c, __F0&& f);
 // def s_move_branch[T](x: tuple[T, int32], c: Own[T], flag: bool,
 //                      f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_move_branch(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, bool flag, __F0&& f);
+void s_move_branch(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> c, bool flag, __F0&& f);
 // def s_str_elem[T](x: tuple[T, str]) -> int32:
-template<typename T>
-int32_t s_str_elem(const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& x);
+template<typename __tpy_tp_T>
+int32_t s_str_elem(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, std::string>& x);
 // def s_store[T](a: Own[T], f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_store(::tpy::own_param_t<T> a, __F0&& f);
+void s_store(::tpy::own_param_t<__tpy_tp_T> a, __F0&& f);
 // def s_loop[T](xs: list[tuple[T, int32]], f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_loop(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, __F0&& f);
+void s_loop(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, __F0&& f);
 // def s_sel[T](x: tuple[T, int32], z: tuple[T, int32], flag: bool,
 //              f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_sel(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, bool flag, __F0&& f);
+void s_sel(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, bool flag, __F0&& f);
 // def s_sel_storage[T](x: tuple[T, int32], z: tuple[T, int32], b: Own[T],
 //                      c: Own[T], flag: bool, other: bool) -> int32:
-template<typename T>
-int32_t s_sel_storage(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, ::tpy::own_param_t<T> b, ::tpy::own_param_t<T> c, bool flag, bool other);
+template<typename __tpy_tp_T>
+int32_t s_sel_storage(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, ::tpy::own_param_t<__tpy_tp_T> b, ::tpy::own_param_t<__tpy_tp_T> c, bool flag, bool other);
 // def s_try[T](x: tuple[T, int32], z: tuple[T, int32], k: int32,
 //              f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_try(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, int32_t k, __F0&& f);
+void s_try(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, int32_t k, __F0&& f);
 // def s_nocopy[T](a: Own[T]) -> int32:
-template<typename T>
-int32_t s_nocopy(::tpy::own_param_t<T> a);
+template<typename __tpy_tp_T>
+int32_t s_nocopy(::tpy::own_param_t<__tpy_tp_T> a);
 // def c_if(x: tuple[A, int32], flag: bool) -> None:
 void c_if(const std::tuple<A*, int32_t>& x, bool flag);
 // def c_reseat(x: tuple[A, int32], z: tuple[A, int32]) -> None:
@@ -205,17 +205,17 @@ std::tuple<A, A> mk_pair(int32_t n);
 // def c_sel_owned(flag: bool) -> None:
 void c_sel_owned(bool flag);
 // def r_param[T](x: tuple[T, int32]) -> tuple[T, int32]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> r_param(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> r_param(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x);
 // def r_local[T](x: tuple[T, int32]) -> tuple[T, int32]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> r_local(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> r_local(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x);
 // def r_sel[T](x: tuple[T, int32], z: tuple[T, int32], c: bool) -> tuple[T, int32]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> r_sel(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, bool c);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> r_sel(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, bool c);
 // def r_call_local[T](a: T) -> tuple[T, int32]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> r_call_local(::tpy::param_val_or_ref_t<T> a);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> r_call_local(::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def s_ret_borrow() -> None:
 void s_ret_borrow();
 // def main() -> None:
@@ -279,44 +279,44 @@ inline std::ostream& operator<<(std::ostream& os, const Neg& obj) {
 }
 
 // class K[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct K {
     // n: int32
     int32_t n;
 
     // def __init__(self, x: tuple[T, int32]) -> None:
     K() = default;
-    explicit K(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x);
+    explicit K(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x);
 
     // def g(self, x: tuple[T, int32], f: Fn[[T], None]) -> None:
     template<typename __F0>
-      requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+      requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
           __fn(static_cast<decltype(__a0)&&>(__a0));
       }
-    void g(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f);
+    void g(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, __F0&& f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const K<T>& obj) {
-    ::tpy::print_object_default(os, K<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const K<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, K<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class V[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct V {
 
     V() = default;
 
     // def g(self, x: tuple[T, int32]) -> int32:
-    int32_t g(const std::tuple<::tpy::storage_t<T>, int32_t>& x);
+    int32_t g(const std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.V";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const V<T>& obj) {
-    ::tpy::print_object_default(os, V<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const V<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, V<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -339,10 +339,10 @@ inline N::N(int32_t v) : v(v) {}
 //     y = x  # tpyc: ok
 //     print("ctor", y[0] == x[0])
 //     self.n = y[1]
-template<typename T>
-inline K<T>::K(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x) {
+template<typename __tpy_tp_T>
+inline K<__tpy_tp_T>::K(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x) {
     auto y = x;
-    std::cout << "ctor" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+    std::cout << "ctor" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
     this->n = std::get<1>(y);
 }
 
@@ -350,42 +350,42 @@ inline K<T>::K(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x) {
 //     y = x  # tpyc: ok
 //     f(y[0])
 //     print("method", y[0] == x[0], self.n)
-template<typename T>
+template<typename __tpy_tp_T>
 template<typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-inline void K<T>::g(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) {
+inline void K<__tpy_tp_T>::g(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, __F0&& f) {
     auto y = x;
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "method" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << this->n << "\n" << ::tpy::check_signals;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+    std::cout << "method" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << this->n << "\n" << ::tpy::check_signals;
 }
 
 // def g(self, x: tuple[T, int32]) -> int32:
 //     y = x  # tpyc: ok
 //     return y[1]
-template<::tpy::ValueType T>
-inline int32_t V<T>::g(const std::tuple<::tpy::storage_t<T>, int32_t>& x) {
-    std::tuple<::tpy::storage_t<T>, int32_t> y = x;
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t V<__tpy_tp_T>::g(const std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>& x) {
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> y = x;
     return std::get<1>(y);
 }
 
 // def mk[T](a: T) -> tuple[T, int32]:
 //     return (a, 1)
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> mk(::tpy::param_val_or_ref_t<T> a) {
-    return std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(a)), 1};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> mk(::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(a)), 1};
 }
 // def mk_own[T](a: Own[T]) -> Own[tuple[T, int32]]:
 //     return (a, 2)
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> mk_own(::tpy::own_param_t<T> a) {
-    return std::tuple<::tpy::storage_t<T>, int32_t>{std::move(a), 2};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> mk_own(::tpy::own_param_t<__tpy_tp_T> a) {
+    return std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>{std::move(a), 2};
 }
 // def mko[T](a: Own[T]) -> Own[T]:
 //     return a
-template<typename T>
-::tpy::own_return_t<T> mko(::tpy::own_param_t<T> a) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> mko(::tpy::own_param_t<__tpy_tp_T> a) {
     return a;
 }
 // # Each generic section runs at a class A (identity __eq__, mutated through the
@@ -395,64 +395,64 @@ template<typename T>
 //     y = x  # tpyc: ok
 //     f(y[0])
 //     print("param", y[0] == x[0], y[1])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_param(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) {
+void s_param(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, __F0&& f) {
     auto y = x;
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "param" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+    std::cout << "param" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
 }
 // # borrow-returning call source
 // def s_call[T](a: T, f: Fn[[T], None]) -> None:
 //     c = mk(a)  # tpyc: ok
 //     f(c[0])
 //     print("call", c[0] == a, c[1])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_call(::tpy::param_val_or_ref_t<T> a, __F0&& f) {
-    auto c = ::tpyapp::main::mk<::tpy::unowned_t<T>>(a);
+void s_call(::tpy::param_val_or_ref_t<__tpy_tp_T> a, __F0&& f) {
+    auto c = ::tpyapp::main::mk<::tpy::unowned_t<__tpy_tp_T>>(a);
     f(::tpy::tuple_elem_ref(std::get<0>(c)));
-    std::cout << "call" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(c)), a)) << " " << std::get<1>(c) << "\n" << ::tpy::check_signals;
+    std::cout << "call" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(c)), a)) << " " << std::get<1>(c) << "\n" << ::tpy::check_signals;
 }
 // # one-element and two-open-element tuples
 // def s_one[T](x: tuple[T], f: Fn[[T], None]) -> None:
 //     y = x  # tpyc: ok
 //     f(y[0])
 //     print("one", y[0] == x[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_one(const std::tuple<::tpy::val_or_ptr_t<T>>& x, __F0&& f) {
+void s_one(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>>& x, __F0&& f) {
     auto y = x;
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "one" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+    std::cout << "one" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
 }
 // def s_two[T](x: tuple[T, T], f: Fn[[T], None]) -> None:
 //     y = x  # tpyc: ok
 //     f(y[1])
 //     print("two", y[0] == x[0], y[1] == x[1])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_two(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<T>>& x, __F0&& f) {
+void s_two(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>>& x, __F0&& f) {
     auto y = x;
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<1>(y))));
-    std::cout << "two" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<1>(y)), ::tpy::tuple_elem_ref(std::get<1>(x)))) << "\n" << ::tpy::check_signals;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<1>(y))));
+    std::cout << "two" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<1>(y)), ::tpy::tuple_elem_ref(std::get<1>(x)))) << "\n" << ::tpy::check_signals;
 }
 // # readonly element
 // def s_ro[T](x: tuple[readonly[T], int32]) -> None:
 //     y = x  # tpyc: ok
 //     print("ro", y[0] == x[0], y[1])
-template<typename T>
-void s_ro(const std::tuple<::tpy::val_or_cptr_t<T>, int32_t>& x) {
+template<typename __tpy_tp_T>
+void s_ro(const std::tuple<::tpy::val_or_cptr_t<__tpy_tp_T>, int32_t>& x) {
     auto y = x;
-    std::cout << "ro" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
+    std::cout << "ro" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
 }
 // # closure body (one that outlives the body keeps the source's pointers:
 // # BUGS.md#escaping-closure-borrow-tuple-capture)
@@ -462,15 +462,15 @@ void s_ro(const std::tuple<::tpy::val_or_cptr_t<T>, int32_t>& x) {
 //         f(y[0])
 //         print("closure", y[0] == x[0])
 //     inner()
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_closure(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) {
+void s_closure(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, __F0&& f) {
     auto inner = [&f, &x]() {
         auto y = x;
-        f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-        std::cout << "closure" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+        f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+        std::cout << "closure" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
     };
     inner();
 }
@@ -489,15 +489,15 @@ void s_closure(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) {
 //         f(y[0])
 //         f(u[0])
 //     return h
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-std::function<void()> s_escape(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> b, bool flag, __F0&& f) {
-    ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::unowned_t<T>>(std::move(b));
-    auto p = ::tpyapp::main::mk<::tpy::unowned_t<T>>(o);
-    std::tuple<::tpy::storage_t<T>, int32_t> y = ((flag) ? (p) : (x));
-    std::tuple<::tpy::storage_t<T>, int32_t> u = p;
+std::function<void()> s_escape(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> b, bool flag, __F0&& f) {
+    ::tpy::storage_t<__tpy_tp_T> o = ::tpyapp::main::mko<::tpy::unowned_t<__tpy_tp_T>>(std::move(b));
+    auto p = ::tpyapp::main::mk<::tpy::unowned_t<__tpy_tp_T>>(o);
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> y = ((flag) ? (p) : (x));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> u = p;
     auto h = [f, u, y]() mutable {
         f(::tpy::tuple_elem_ref(std::get<0>(y)));
         f(::tpy::tuple_elem_ref(std::get<0>(u)));
@@ -512,14 +512,14 @@ std::function<void()> s_escape(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>
 //     y = p if flag else x  # tpyc: ok
 //     # the lambda copies its captures; over an open T the copy may share
 //     return lambda: f(y[0])  # tpyc: warning(/may keep its own copy of 'y'/)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-std::function<int32_t()> s_escape_lam(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> b, bool flag, __F0&& f) {
-    ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::unowned_t<T>>(std::move(b));
-    auto p = ::tpyapp::main::mk<::tpy::unowned_t<T>>(o);
-    std::tuple<::tpy::storage_t<T>, int32_t> y = ((flag) ? (p) : (x));
+std::function<int32_t()> s_escape_lam(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> b, bool flag, __F0&& f) {
+    ::tpy::storage_t<__tpy_tp_T> o = ::tpyapp::main::mko<::tpy::unowned_t<__tpy_tp_T>>(std::move(b));
+    auto p = ::tpyapp::main::mk<::tpy::unowned_t<__tpy_tp_T>>(o);
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> y = ((flag) ? (p) : (x));
     return [f, y]() mutable -> int32_t { return f(::tpy::tuple_elem_ref(std::get<0>(y))); };
 }
 // def s_escape_lam_store[T](x: tuple[T, int32], b: Own[T], flag: bool,
@@ -530,14 +530,14 @@ std::function<int32_t()> s_escape_lam(const std::tuple<::tpy::val_or_ptr_t<T>, i
 //     y = p if flag else x  # tpyc: ok
 //     # stored, the lambda copies its captures the same way
 //     out.append(lambda: f(y[0]))  # tpyc: warning(/may keep its own copy of 'y'/)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-void s_escape_lam_store(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> b, bool flag, __F0&& f, std::vector<std::function<int32_t()>>& out) {
-    ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::unowned_t<T>>(std::move(b));
-    auto p = ::tpyapp::main::mk<::tpy::unowned_t<T>>(o);
-    std::tuple<::tpy::storage_t<T>, int32_t> y = ((flag) ? (p) : (x));
+void s_escape_lam_store(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> b, bool flag, __F0&& f, std::vector<std::function<int32_t()>>& out) {
+    ::tpy::storage_t<__tpy_tp_T> o = ::tpyapp::main::mko<::tpy::unowned_t<__tpy_tp_T>>(std::move(b));
+    auto p = ::tpyapp::main::mk<::tpy::unowned_t<__tpy_tp_T>>(o);
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> y = ((flag) ? (p) : (x));
     out.push_back([f, y]() mutable -> int32_t { return f(::tpy::tuple_elem_ref(std::get<0>(y))); });
 }
 // # @error_return body
@@ -549,14 +549,14 @@ void s_escape_lam_store(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::
 //     if y[1] < 0:
 //         raise Neg
 //     return y[1]
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-std::expected<int32_t, Neg> s_er(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) {
+std::expected<int32_t, Neg> s_er(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, __F0&& f) {
     auto y = x;
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "er" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+    std::cout << "er" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
     if ((std::get<1>(y) < 0)) {
         return ::tpy::make_unexpected(Neg{});
     }
@@ -568,15 +568,15 @@ std::expected<int32_t, Neg> s_er(const std::tuple<::tpy::val_or_ptr_t<T>, int32_
 //         y = x  # tpyc: ok
 //         f(y[0])
 //         print("if", y[0] == x[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_if(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, bool flag, __F0&& f) {
+void s_if(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, bool flag, __F0&& f) {
     if (flag) {
         auto y = x;
-        f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-        std::cout << "if" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+        f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+        std::cout << "if" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
     }
 }
 // def s_match[T](x: tuple[T, int32], k: int32, f: Fn[[T], None]) -> None:
@@ -587,17 +587,17 @@ void s_if(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, bool flag, __F0&
 //             print("match", y[0] == x[0])
 //         case _:
 //             print("match none")
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_match(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, int32_t k, __F0&& f) {
+void s_match(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, int32_t k, __F0&& f) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
         auto y = x;
-        f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-        std::cout << "match" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+        f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+        std::cout << "match" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
         break;
     }
     default: {
@@ -614,16 +614,16 @@ void s_match(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, int32_t k, __
 //     y = z  # tpyc: ok
 //     f(y[0])
 //     print("reseat", y[0] == z[0], y[1])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_reseat(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, __F0&& f) {
-    std::tuple<::tpy::val_or_ptr_t<T>, int32_t> y = x;
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+void s_reseat(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, __F0&& f) {
+    std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> y = x;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
     y = z;
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "reseat" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+    std::cout << "reseat" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
 }
 // def s_hoist[T](x: tuple[T, int32], z: tuple[T, int32], flag: bool,
 //                f: Fn[[T], None]) -> None:
@@ -633,19 +633,19 @@ void s_reseat(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::t
 //         y = z  # tpyc: ok
 //     f(y[0])
 //     print("hoist", y[0] == x[0], y[0] == z[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_hoist(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, bool flag, __F0&& f) {
-    std::tuple<::tpy::val_or_ptr_t<T>, int32_t> y;
+void s_hoist(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, bool flag, __F0&& f) {
+    std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> y;
     if (flag) {
         y = x;
     } else {
         y = z;
     }
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "hoist" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+    std::cout << "hoist" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
 }
 // # a reseat from a borrow call, a storage local, a loop variable or a select
 // # keeps the storage copy, and so does a copy or a select of that local after
@@ -668,12 +668,12 @@ void s_hoist(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tu
 //     u = y  # tpyc: ok
 //     v = y if flag else x  # tpyc: ok
 //     return n + u[1] + v[1]
-template<typename T>
-int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::param_val_or_ref_t<T> a, ::tpy::own_param_t<T> b, std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, bool flag) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(b));
-    std::tuple<::tpy::storage_t<T>, int32_t> y = x;
+template<typename __tpy_tp_T>
+int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b, std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, bool flag) {
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<__tpy_tp_T>>(std::move(b));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> y = x;
     int32_t n = std::get<1>(y);
-    y = ::tpyapp::main::mk<::tpy::unowned_t<T>>(a);
+    y = ::tpyapp::main::mk<::tpy::unowned_t<__tpy_tp_T>>(a);
     n = ::tpy::add_check<int32_t>(n, std::get<1>(y));
     y = w;
     n = ::tpy::add_check<int32_t>(n, std::get<1>(y));
@@ -687,8 +687,8 @@ int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::p
     }
     y = ((flag) ? (x) : (w));
     n = ::tpy::add_check<int32_t>(n, std::get<1>(y));
-    std::tuple<::tpy::storage_t<T>, int32_t> u = y;
-    std::tuple<::tpy::storage_t<T>, int32_t> v = ((flag) ? (y) : (x));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> u = y;
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> v = ((flag) ? (y) : (x));
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(n, std::get<1>(u))), std::get<1>(v)));
 }
 // # a reseat from a storage local at its last use moves it in; one a later loop
@@ -698,15 +698,15 @@ int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::p
 //     y = x
 //     y = w  # tpyc: ok
 //     f(y[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_move_last(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, __F0&& f) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(c));
-    std::tuple<::tpy::storage_t<T>, int32_t> y = x;
+void s_move_last(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> c, __F0&& f) {
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<__tpy_tp_T>>(std::move(c));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> y = x;
     y = std::move(w);
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
 }
 // def s_move_loop[T](x: tuple[T, int32], c: Own[T], f: Fn[[T], None]) -> None:
 //     w = mk_own(c)
@@ -714,16 +714,16 @@ void s_move_last(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::ow
 //     for i in range(2):
 //         y = w  # tpyc: ok
 //         f(y[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_move_loop(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, __F0&& f) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(c));
-    std::tuple<::tpy::storage_t<T>, int32_t> y = x;
+void s_move_loop(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> c, __F0&& f) {
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<__tpy_tp_T>>(std::move(c));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> y = x;
     for (int32_t i = 0; i < 2; ++i) {
         y = w;
-        f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+        f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
     }
 }
 // def s_move_continue[T](x: tuple[T, int32], c: Own[T],
@@ -734,16 +734,16 @@ void s_move_loop(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::ow
 //         y = w  # tpyc: ok
 //         f(y[0])
 //         continue
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_move_continue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, __F0&& f) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(c));
-    std::tuple<::tpy::storage_t<T>, int32_t> y = x;
+void s_move_continue(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> c, __F0&& f) {
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<__tpy_tp_T>>(std::move(c));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> y = x;
     for (int32_t i = 0; i < 2; ++i) {
         y = w;
-        f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+        f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
         continue;
     }
 }
@@ -755,17 +755,17 @@ void s_move_continue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy
 //         y = w  # tpyc: ok
 //     f(y[0])
 //     f(w[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_move_branch(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::own_param_t<T> c, bool flag, __F0&& f) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(c));
-    std::tuple<::tpy::storage_t<T>, int32_t> y = x;
+void s_move_branch(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, ::tpy::own_param_t<__tpy_tp_T> c, bool flag, __F0&& f) {
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<__tpy_tp_T>>(std::move(c));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> y = x;
     if (flag) {
         y = w;
     }
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
     f(::tpy::tuple_elem_ref(std::get<0>(w)));
 }
 // # an open T beside a str keeps the storage copy, which builds at a value T
@@ -773,9 +773,9 @@ void s_move_branch(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::
 // def s_str_elem[T](x: tuple[T, str]) -> int32:
 //     y = x  # tpyc: ok
 //     return len(y[1])
-template<typename T>
-int32_t s_str_elem(const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& x) {
-    std::tuple<::tpy::storage_t<T>, std::string> y = x;
+template<typename __tpy_tp_T>
+int32_t s_str_elem(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, std::string>& x) {
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, std::string> y = x;
     return ::tpy::__len__(std::get<1>(y));
 }
 // # storage source bound to a second name, and a loop variable over storage
@@ -784,34 +784,34 @@ int32_t s_str_elem(const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& x) {
 //     d = c  # tpyc: ok
 //     f(d[0])
 //     print("store", c[0] == d[0], d[1])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_store(::tpy::own_param_t<T> a, __F0&& f) {
-    std::tuple<::tpy::storage_t<T>, int32_t> c = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(a));
+void s_store(::tpy::own_param_t<__tpy_tp_T> a, __F0&& f) {
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> c = ::tpyapp::main::mk_own<::tpy::unowned_t<__tpy_tp_T>>(std::move(a));
     auto&& d = c;
     f(::tpy::tuple_elem_ref(std::get<0>(d)));
-    std::cout << "store" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(c)), ::tpy::tuple_elem_ref(std::get<0>(d)))) << " " << std::get<1>(d) << "\n" << ::tpy::check_signals;
+    std::cout << "store" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(c)), ::tpy::tuple_elem_ref(std::get<0>(d)))) << " " << std::get<1>(d) << "\n" << ::tpy::check_signals;
 }
 // def s_loop[T](xs: list[tuple[T, int32]], f: Fn[[T], None]) -> None:
 //     for q in xs:
 //         z = q  # tpyc: ok
 //         f(z[0])
 //         print("loop", z[0] == q[0], z[1])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_loop(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, __F0&& f) {
+void s_loop(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, __F0&& f) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& q = *__beg_0;
         auto&& z = q;
-        f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(z))));
-        std::cout << "loop" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(z)), ::tpy::tuple_elem_ref(std::get<0>(q)))) << " " << std::get<1>(z) << "\n" << ::tpy::check_signals;
+        f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(z))));
+        std::cout << "loop" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(z)), ::tpy::tuple_elem_ref(std::get<0>(q)))) << " " << std::get<1>(z) << "\n" << ::tpy::check_signals;
     }
 }
 // # a select of two borrow names
@@ -820,14 +820,14 @@ void s_loop(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, __F0&& f)
 //     y = x if flag else z  # tpyc: ok
 //     f(y[0])
 //     print("sel", y[0] == x[0], y[0] == z[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_sel(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, bool flag, __F0&& f) {
+void s_sel(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, bool flag, __F0&& f) {
     auto y = ((flag) ? (x) : (z));
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "sel" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+    std::cout << "sel" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
 }
 // # every other select keeps the storage copy -- a storage arm, a nested
 // # select -- so these run at a value T only
@@ -840,13 +840,13 @@ void s_sel(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tupl
 //     s = w if flag else w2  # tpyc: ok
 //     n = x if flag else (z if other else x)  # tpyc: ok
 //     return m[1] + s[1] + n[1]
-template<typename T>
-int32_t s_sel_storage(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, ::tpy::own_param_t<T> b, ::tpy::own_param_t<T> c, bool flag, bool other) {
-    std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(b));
-    std::tuple<::tpy::storage_t<T>, int32_t> w2 = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(c));
-    std::tuple<::tpy::storage_t<T>, int32_t> m = ((flag) ? (x) : (w));
-    std::tuple<::tpy::storage_t<T>, int32_t> s = ((flag) ? (w) : (w2));
-    std::tuple<::tpy::storage_t<T>, int32_t> n = ((flag) ? (x) : (((other) ? (z) : (x))));
+template<typename __tpy_tp_T>
+int32_t s_sel_storage(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, ::tpy::own_param_t<__tpy_tp_T> b, ::tpy::own_param_t<__tpy_tp_T> c, bool flag, bool other) {
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<__tpy_tp_T>>(std::move(b));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> w2 = ::tpyapp::main::mk_own<::tpy::unowned_t<__tpy_tp_T>>(std::move(c));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> m = ((flag) ? (x) : (w));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> s = ((flag) ? (w) : (w2));
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> n = ((flag) ? (x) : (((other) ? (z) : (x))));
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(std::get<1>(m), std::get<1>(s))), std::get<1>(n)));
 }
 // # a branch-bound local under try / finally and try / except
@@ -865,12 +865,12 @@ int32_t s_sel_storage(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, cons
 //         u = z  # tpyc: ok
 //     f(u[0])
 //     print("try", y[0] == x[0], u[0] == x[0], u[0] == z[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void s_try(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, int32_t k, __F0&& f) {
-    std::tuple<::tpy::val_or_ptr_t<T>, int32_t> y;
+void s_try(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, int32_t k, __F0&& f) {
+    std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> y;
     {
         try {
             y = x;
@@ -880,8 +880,8 @@ void s_try(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tupl
         }
         std::cout << "try fin" << "\n" << ::tpy::check_signals;
     }
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::tuple<::tpy::val_or_ptr_t<T>, int32_t> u;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y))));
+    std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> u;
     {
         try {
             if ((k == 0)) {
@@ -892,17 +892,17 @@ void s_try(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tupl
             u = z;
         }
     }
-    f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(u))));
-    std::cout << "try" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(u)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(u)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(u))));
+    std::cout << "try" << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(u)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(u)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
 }
 // # a @nocopy element: the storage alias is no copy
 // def s_nocopy[T](a: Own[T]) -> int32:
 //     c = mk_own(a)
 //     d = c  # tpyc: ok
 //     return d[1]
-template<typename T>
-int32_t s_nocopy(::tpy::own_param_t<T> a) {
-    std::tuple<::tpy::storage_t<T>, int32_t> c = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(a));
+template<typename __tpy_tp_T>
+int32_t s_nocopy(::tpy::own_param_t<__tpy_tp_T> a) {
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> c = ::tpyapp::main::mk_own<::tpy::unowned_t<__tpy_tp_T>>(std::move(a));
     auto&& d = c;
     return std::get<1>(d);
 }
@@ -911,30 +911,30 @@ int32_t s_nocopy(::tpy::own_param_t<T> a) {
 // # so the caller's element is the source's object.
 // def r_param[T](x: tuple[T, int32]) -> tuple[T, int32]:
 //     return x  # tpyc: ok
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> r_param(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x) {
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> r_param(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x) {
     return x;
 }
 // def r_local[T](x: tuple[T, int32]) -> tuple[T, int32]:
 //     y = x
 //     return y  # tpyc: ok
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> r_local(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x) {
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> r_local(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x) {
     auto y = x;
     return y;
 }
 // def r_sel[T](x: tuple[T, int32], z: tuple[T, int32], c: bool) -> tuple[T, int32]:
 //     return x if c else z  # tpyc: ok
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> r_sel(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, bool c) {
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> r_sel(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& z, bool c) {
     return ((c) ? (x) : (z));
 }
 // def r_call_local[T](a: T) -> tuple[T, int32]:
 //     c = mk(a)
 //     return c  # tpyc: ok
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> r_call_local(::tpy::param_val_or_ref_t<T> a) {
-    auto c = ::tpyapp::main::mk<::tpy::unowned_t<T>>(a);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> r_call_local(::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    auto c = ::tpyapp::main::mk<::tpy::unowned_t<__tpy_tp_T>>(a);
     return c;
 }
 

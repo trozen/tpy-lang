@@ -12,8 +12,8 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def count[T](*items: T) -> int32:
-template<typename T>
-int32_t count(::tpy::varargs<T> items);
+template<typename __tpy_tp_T>
+int32_t count(::tpy::varargs<__tpy_tp_T> items);
 // def via_param(b: Box, c: Box) -> int32:
 int32_t via_param(Box& b, Box& c);
 // def main() -> None:
@@ -47,8 +47,8 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 inline Box::Box(int32_t v) : val(v) {}
 // def count[T](*items: T) -> int32:
 //     return len(items)
-template<typename T>
-int32_t count(::tpy::varargs<T> items) {
+template<typename __tpy_tp_T>
+int32_t count(::tpy::varargs<__tpy_tp_T> items) {
     return ::tpy::__len__(items);
 }
 

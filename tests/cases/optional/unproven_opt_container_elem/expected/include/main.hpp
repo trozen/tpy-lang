@@ -80,18 +80,18 @@ int32_t record_getitem(Bag* b);
 int32_t bytearray_read(::tpy::ByteArray* b);
 // @dispatch
 // def trial[T, U](f: Fn[[T], U], xs: list[T]) -> int32:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t trial__Fn_T_U__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+int32_t trial__Fn_T_U__list_T(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // @dispatch
 // def trial[T, U](f: Fn[[Optional[T]], U], xs: list[T]) -> int32:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t trial__Fn_T_None_U__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+int32_t trial__Fn_T_None_U__list_T(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def overload_trial() -> int32:
 int32_t overload_trial();
 // def global_slot() -> int32:
@@ -350,21 +350,21 @@ inline Ctor::Ctor(std::vector<P>* d) : k(::tpy::__getitem__(::tpy::none_item(d),
 // @dispatch
 // def trial[T, U](f: Fn[[T], U], xs: list[T]) -> int32:
 //     return 2
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t trial__Fn_T_U__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
+int32_t trial__Fn_T_U__list_T(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return 2;
 }
 // @dispatch
 // def trial[T, U](f: Fn[[Optional[T]], U], xs: list[T]) -> int32:
 //     return 1
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t trial__Fn_T_None_U__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
+int32_t trial__Fn_T_None_U__list_T(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return 1;
 }
 

@@ -17,15 +17,15 @@ concept Lookup = requires(::tpy::storage_t<T>& t) {
 };
 
 struct Counts;
-template<::tpystd::tpy::Hashable K, typename V> struct DefaultDict;
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V> struct DefaultDict;
 struct Pt;
 struct Slots;
 struct PtRows;
 struct Plain;
 struct Tally;
 struct Two;
-template<typename T> struct KeyBase;
-template<typename U> struct KeyGen;
+template<typename __tpy_tp_T> struct KeyBase;
+template<typename __tpy_tp_U> struct KeyGen;
 struct KeyMono;
 struct Bag;
 struct Pair;
@@ -111,28 +111,28 @@ inline std::ostream& operator<<(std::ostream& os, const Counts& obj) {
 }
 
 // class DefaultDict[K: Hashable, V]:
-template<::tpystd::tpy::Hashable K, typename V>
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
 struct DefaultDict {
     // factory: Callable[[], Own[V]]
-    std::function<::tpy::storage_t<V>()> factory;
+    std::function<::tpy::storage_t<__tpy_tp_V>()> factory;
     // data: dict[K, V]
-    ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>> data;
+    ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>> data;
 
     // def __init__(self, factory: Callable[[], Own[V]]) -> None:
     DefaultDict() = default;
-    explicit DefaultDict(const std::function<::tpy::storage_t<V>()>& factory);
+    explicit DefaultDict(const std::function<::tpy::storage_t<__tpy_tp_V>()>& factory);
 
     // @readonly(False)
     // def __getitem__(self, key: K) -> V:
-    ::tpy::val_or_ref_t<V> __getitem__(::tpy::param_val_or_ref_t<K> key);
+    ::tpy::val_or_ref_t<__tpy_tp_V> __getitem__(::tpy::param_val_or_ref_t<__tpy_tp_K> key);
 
-    ::tpy::val_or_ref_t<V> operator[](::tpy::param_val_or_ref_t<K> key);
+    ::tpy::val_or_ref_t<__tpy_tp_V> operator[](::tpy::param_val_or_ref_t<__tpy_tp_K> key);
     static constexpr std::string_view __tpy_class_name__ = "__main__.DefaultDict";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const DefaultDict<K, V>& obj) {
-    ::tpy::print_object_default(os, DefaultDict<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const DefaultDict<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, DefaultDict<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -267,7 +267,7 @@ inline std::ostream& operator<<(std::ostream& os, const Two& obj) {
 }
 
 // class KeyBase[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct KeyBase {
     // xs: list[int32]
     std::vector<int32_t> xs;
@@ -277,8 +277,8 @@ struct KeyBase {
 
     // @dispatch
     // def __getitem__(self, k: T) -> int32:
-    int32_t __getitem____T(::tpy::param_val_or_cref_t<T> k) const;
-    int32_t __getitem__(::tpy::param_val_or_cref_t<T> k) const;
+    int32_t __getitem____T(::tpy::param_val_or_cref_t<__tpy_tp_T> k) const;
+    int32_t __getitem__(::tpy::param_val_or_cref_t<__tpy_tp_T> k) const;
 
     // @dispatch
     // @readonly(False)
@@ -286,15 +286,15 @@ struct KeyBase {
     int32_t __getitem____int32(int32_t i);
     int32_t __getitem__(int32_t i);
 
-    int32_t operator[](::tpy::param_val_or_cref_t<T> k) const;
+    int32_t operator[](::tpy::param_val_or_cref_t<__tpy_tp_T> k) const;
 
     int32_t operator[](int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.KeyBase";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const KeyBase<T>& obj) {
-    ::tpy::print_object_default(os, KeyBase<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const KeyBase<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, KeyBase<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -362,17 +362,17 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class KeyGen[U](KeyBase[U]):
-template<typename U>
-struct KeyGen : KeyBase<U> {
+template<typename __tpy_tp_U>
+struct KeyGen : KeyBase<__tpy_tp_U> {
 
     // def __init__(self) -> None:
     KeyGen();
     static constexpr std::string_view __tpy_class_name__ = "__main__.KeyGen";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const KeyGen<U>& obj) {
-    ::tpy::print_object_default(os, KeyGen<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const KeyGen<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, KeyGen<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -690,10 +690,10 @@ inline KeyMono::KeyMono() : KeyBase<int64_t>() {}
 // def __init__(self, factory: Callable[[], Own[V]]) -> None:
 //     self.factory = factory
 //     self.data = {}
-template<::tpystd::tpy::Hashable K, typename V>
-inline DefaultDict<K, V>::DefaultDict(const std::function<::tpy::storage_t<V>()>& factory)
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline DefaultDict<__tpy_tp_K, __tpy_tp_V>::DefaultDict(const std::function<::tpy::storage_t<__tpy_tp_V>()>& factory)
     : factory(factory),
-      data(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>()) {}
+      data(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>()) {}
 
 // # Node-based storage: the insert never moves an existing value.
 // @readonly(False)
@@ -701,35 +701,35 @@ inline DefaultDict<K, V>::DefaultDict(const std::function<::tpy::storage_t<V>()>
 //     if key not in self.data:
 //         self.data[copy(key)] = self.factory()
 //     return self.data[key]
-template<::tpystd::tpy::Hashable K, typename V>
-inline ::tpy::val_or_ref_t<V> DefaultDict<K, V>::__getitem__(::tpy::param_val_or_ref_t<K> key) {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> DefaultDict<__tpy_tp_K, __tpy_tp_V>::__getitem__(::tpy::param_val_or_ref_t<__tpy_tp_K> key) {
     if ((!(this->data.contains(key)))) {
-        ::tpy::__setitem__(this->data, ::tpy::storage_t<K>(key), (*this).factory());
+        ::tpy::__setitem__(this->data, ::tpy::storage_t<__tpy_tp_K>(key), (*this).factory());
     }
     return ::tpy::__getitem__(this->data, key);
 }
 
-template<::tpystd::tpy::Hashable K, typename V>
-inline ::tpy::val_or_ref_t<V> DefaultDict<K, V>::operator[](::tpy::param_val_or_ref_t<K> key) {
-    return __getitem__(::tpy::param_handoff<K>(key));
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> DefaultDict<__tpy_tp_K, __tpy_tp_V>::operator[](::tpy::param_val_or_ref_t<__tpy_tp_K> key) {
+    return __getitem__(::tpy::param_handoff<__tpy_tp_K>(key));
 }
 
 // def __init__(self) -> None:
 //     self.xs = [5]
-template<typename T>
-inline KeyBase<T>::KeyBase() : xs(std::vector<int32_t>{5}) {}
+template<typename __tpy_tp_T>
+inline KeyBase<__tpy_tp_T>::KeyBase() : xs(std::vector<int32_t>{5}) {}
 
 // @dispatch
 // def __getitem__(self, k: T) -> int32:
 //     return self.xs[0]
-template<typename T>
-inline int32_t KeyBase<T>::__getitem____T(::tpy::param_val_or_cref_t<T> k) const {
+template<typename __tpy_tp_T>
+inline int32_t KeyBase<__tpy_tp_T>::__getitem____T(::tpy::param_val_or_cref_t<__tpy_tp_T> k) const {
     return ::tpy::__getitem__(this->xs, 0);
 }
 
-template<typename T>
-inline int32_t KeyBase<T>::__getitem__(::tpy::param_val_or_cref_t<T> k) const {
-    return this->__getitem____T(::tpy::param_handoff<T>(k));
+template<typename __tpy_tp_T>
+inline int32_t KeyBase<__tpy_tp_T>::__getitem__(::tpy::param_val_or_cref_t<__tpy_tp_T> k) const {
+    return this->__getitem____T(::tpy::param_handoff<__tpy_tp_T>(k));
 }
 
 // # Only the int32-keyed overload mutates.
@@ -738,31 +738,31 @@ inline int32_t KeyBase<T>::__getitem__(::tpy::param_val_or_cref_t<T> k) const {
 // def __getitem__(self, i: int32) -> int32:
 //     self.xs.append(1)
 //     return self.xs[0]
-template<typename T>
-inline int32_t KeyBase<T>::__getitem____int32(int32_t i) {
+template<typename __tpy_tp_T>
+inline int32_t KeyBase<__tpy_tp_T>::__getitem____int32(int32_t i) {
     this->xs.push_back(1);
     return ::tpy::__getitem__(this->xs, 0);
 }
 
-template<typename T>
-inline int32_t KeyBase<T>::__getitem__(int32_t i) {
+template<typename __tpy_tp_T>
+inline int32_t KeyBase<__tpy_tp_T>::__getitem__(int32_t i) {
     return this->__getitem____int32(i);
 }
 
-template<typename T>
-inline int32_t KeyBase<T>::operator[](::tpy::param_val_or_cref_t<T> k) const {
-    return __getitem__(::tpy::param_handoff<T>(k));
+template<typename __tpy_tp_T>
+inline int32_t KeyBase<__tpy_tp_T>::operator[](::tpy::param_val_or_cref_t<__tpy_tp_T> k) const {
+    return __getitem__(::tpy::param_handoff<__tpy_tp_T>(k));
 }
 
-template<typename T>
-inline int32_t KeyBase<T>::operator[](int32_t i) {
+template<typename __tpy_tp_T>
+inline int32_t KeyBase<__tpy_tp_T>::operator[](int32_t i) {
     return __getitem__(i);
 }
 
 // def __init__(self) -> None:
 //     super().__init__()
-template<typename U>
-inline KeyGen<U>::KeyGen() : KeyBase<U>() {}
+template<typename __tpy_tp_U>
+inline KeyGen<__tpy_tp_U>::KeyGen() : KeyBase<__tpy_tp_U>() {}
 
 // def protocol_param(p: Lookup, i: int32) -> int32:
 //     # Protocol param whose `__getitem__` is declared mutating.

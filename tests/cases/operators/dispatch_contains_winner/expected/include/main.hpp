@@ -12,7 +12,7 @@ namespace tpyapp::main {
 
 struct B;
 struct BLit;
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 struct Words;
 struct Blob;
 struct Maybe;
@@ -25,7 +25,7 @@ struct Identity;
 struct Lists;
 struct Firsts;
 struct Pairs;
-template<typename T> struct OneT;
+template<typename __tpy_tp_T> struct OneT;
 struct Holder;
 
 extern Pt* ANCHOR;
@@ -48,8 +48,8 @@ void literal();
 // def generic_class() -> None:
 void generic_class();
 // def via[T](g: G[T], n8: int8) -> bool:
-template<typename T>
-bool via(G<T>& g, int8_t n8);
+template<typename __tpy_tp_T>
+bool via(G<__tpy_tp_T>& g, int8_t n8);
 // def generic_function() -> None:
 void generic_function();
 // def strings() -> None:
@@ -89,8 +89,8 @@ __coro_temp_async temp_async();
 // def tuple_needle() -> None:
 void tuple_needle();
 // def via_t[T](g: OneT[T], x: T) -> bool:
-template<typename T>
-bool via_t(OneT<T>& g, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool via_t(OneT<__tpy_tp_T>& g, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def generic_needle() -> None:
 void generic_needle();
 // def main() -> None:
@@ -143,7 +143,7 @@ inline std::ostream& operator<<(std::ostream& os, const BLit& obj) {
 }
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
 
     // def __init__(self) -> None:
@@ -161,9 +161,9 @@ struct G {
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -376,20 +376,20 @@ inline std::ostream& operator<<(std::ostream& os, const Pairs& obj) {
 }
 
 // class OneT[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct OneT {
 
     // def __init__(self) -> None:
     OneT();
 
     // def __contains__(self, x: T) -> bool:
-    bool __contains__(::tpy::param_val_or_cref_t<T> x) const;
+    bool __contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> x) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.OneT";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const OneT<T>& obj) {
-    ::tpy::print_object_default(os, OneT<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const OneT<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, OneT<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -694,22 +694,22 @@ inline bool Holder::probe(int8_t n8) {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline G<T>::G() {
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T>::G() {
 }
 
 // @dispatch
 // def __contains__(self, x: int16) -> bool:
 //     print("G.i16")
 //     return True
-template<typename T>
-inline bool G<T>::__contains____int16(int16_t x) const {
+template<typename __tpy_tp_T>
+inline bool G<__tpy_tp_T>::__contains____int16(int16_t x) const {
     std::cout << "G.i16" << "\n" << ::tpy::check_signals;
     return true;
 }
 
-template<typename T>
-inline bool G<T>::__contains__(int16_t x) const {
+template<typename __tpy_tp_T>
+inline bool G<__tpy_tp_T>::__contains__(int16_t x) const {
     return this->__contains____int16(x);
 }
 
@@ -717,43 +717,43 @@ inline bool G<T>::__contains__(int16_t x) const {
 // def __contains__(self, x: int32) -> bool:
 //     print("G.i32")
 //     return False
-template<typename T>
-inline bool G<T>::__contains____int32(int32_t x) const {
+template<typename __tpy_tp_T>
+inline bool G<__tpy_tp_T>::__contains____int32(int32_t x) const {
     std::cout << "G.i32" << "\n" << ::tpy::check_signals;
     return false;
 }
 
-template<typename T>
-inline bool G<T>::__contains__(int32_t x) const {
+template<typename __tpy_tp_T>
+inline bool G<__tpy_tp_T>::__contains__(int32_t x) const {
     return this->__contains____int32(x);
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline OneT<T>::OneT() {
+template<typename __tpy_tp_T>
+inline OneT<__tpy_tp_T>::OneT() {
 }
 
 // def __contains__(self, x: T) -> bool:
 //     return True
-template<typename T>
-inline bool OneT<T>::__contains__(::tpy::param_val_or_cref_t<T> x) const {
+template<typename __tpy_tp_T>
+inline bool OneT<__tpy_tp_T>::__contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> x) const {
     return true;
 }
 
 // def via[T](g: G[T], n8: int8) -> bool:
 //     # A generic function's receiver: the same conversion.
 //     return n8 in g  # tpyc: ok
-template<typename T>
-bool via(G<T>& g, int8_t n8) {
+template<typename __tpy_tp_T>
+bool via(G<__tpy_tp_T>& g, int8_t n8) {
     return g.__contains____int16(static_cast<int16_t>(n8));
 }
 // def via_t[T](g: OneT[T], x: T) -> bool:
 //     # A needle typed by the generic function's own T.
 //     return x in g  # tpyc: ok
-template<typename T>
-bool via_t(OneT<T>& g, ::tpy::param_val_or_ref_t<T> x) {
-    return g.__contains__(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+bool via_t(OneT<__tpy_tp_T>& g, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return g.__contains__(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

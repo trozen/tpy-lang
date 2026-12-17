@@ -30,8 +30,8 @@ int32_t ov__str__E(std::string_view x, ::tpyapp::z_peer::E k);
 // def match_arm(e: z_peer.E) -> str:
 std::string match_arm(::tpyapp::z_peer::E e);
 // def show[T](x: T) -> None:
-template<typename T>
-void show(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void show(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
 // @dataclass
 // class DC:
@@ -164,8 +164,8 @@ inline std::ostream& operator<<(std::ostream& os, const TN& obj) {
 // # printing the peer enum in a header-held (template) body
 // def show[T](x: T) -> None:
 //     print("template", x, z_peer.E.B, z_peer.E.B.name)  # needs the peer's operator<< and EnumUtil  # tpyc: ok
-template<typename T>
-void show(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+void show(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     std::cout << "template" << " " << ::tpy::ValuePrinter(x) << " " << ::tpyapp::z_peer::E::B << " " << ::tpy::EnumUtil<::tpyapp::z_peer::E>::name(::tpyapp::z_peer::E::B) << "\n" << ::tpy::check_signals;
 }
 

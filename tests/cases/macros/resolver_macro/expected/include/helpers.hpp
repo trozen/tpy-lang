@@ -10,14 +10,14 @@ namespace tpyapp::helpers {
 inline constexpr std::string_view __name__ = "helpers";
 
 // def make_empty[T]() -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> make_empty();
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make_empty();
 
 // def make_empty[T]() -> Own[list[T]]:
 //     return []
-template<typename T>
-std::vector<::tpy::storage_t<T>> make_empty() {
-    return std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make_empty() {
+    return std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 
 void __tpy_init();

@@ -10,32 +10,32 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def create_default[T: Default]() -> T:
-template<::tpy::Default T>
-::tpy::val_or_ref_t<T> create_default();
+template<::tpy::Default __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> create_default();
 // def fill[T: Default](n: int32) -> Own[list[T]]:
-template<::tpy::Default T>
-std::vector<::tpy::storage_t<T>> fill(int32_t n);
+template<::tpy::Default __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> fill(int32_t n);
 // def main() -> None:
 void main();
 
 // def create_default[T: Default]() -> T:
 //     return make_default()
-template<::tpy::Default T>
-::tpy::val_or_ref_t<T> create_default() {
-    ::tpy::fresh_return<T>();
-    return ::tpy::storage_t<::tpy::unowned_t<T>>{};
+template<::tpy::Default __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> create_default() {
+    ::tpy::fresh_return<__tpy_tp_T>();
+    return ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{};
 }
 // def fill[T: Default](n: int32) -> Own[list[T]]:
 //     result: list[T] = []
 //     for i in range(n):
 //         result.append(make_default())
 //     return result
-template<::tpy::Default T>
-std::vector<::tpy::storage_t<T>> fill(int32_t n) {
-    std::vector<::tpy::storage_t<T>> result = std::vector<::tpy::storage_t<T>>{};
+template<::tpy::Default __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> fill(int32_t n) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> result = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
     int32_t __stop_0 = n;
     for (int32_t i = 0; i < __stop_0; ++i) {
-        result.push_back(::tpy::storage_t<::tpy::unowned_t<T>>{});
+        result.push_back(::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{});
     }
     return result;
 }

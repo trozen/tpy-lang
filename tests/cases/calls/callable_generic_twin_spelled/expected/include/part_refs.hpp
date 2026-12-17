@@ -20,11 +20,11 @@ inline constexpr std::string_view __name__ = "part_refs";
 // def make() -> Own[X]:
 X make();
 // def first_fn[T](f: Callable[[], T], xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first_fn(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_fn(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def first_ref[T: ReferenceType](f: Callable[[], T], xs: list[T]) -> T:
-template<::tpy::ReferenceType T>
-::tpy::val_or_ref_t<T> first_ref(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs);
+template<::tpy::ReferenceType __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_ref(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def own_acc(a: Own[X], b: X) -> Own[X]:
 X own_acc(X&& a, X& b);
 // def main() -> None:
@@ -52,14 +52,14 @@ inline std::ostream& operator<<(std::ostream& os, const X& obj) {
 inline X::X(int32_t n) : n(n) {}
 // def first_fn[T](f: Callable[[], T], xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first_fn(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_fn(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 // def first_ref[T: ReferenceType](f: Callable[[], T], xs: list[T]) -> T:
 //     return xs[0]
-template<::tpy::ReferenceType T>
-::tpy::val_or_ref_t<T> first_ref(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs) {
+template<::tpy::ReferenceType __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_ref(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 

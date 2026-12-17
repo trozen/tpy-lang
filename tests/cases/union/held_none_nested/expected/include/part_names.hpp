@@ -8,8 +8,8 @@
 namespace tpyapp::part_names {
 
 struct RTree;
-template<typename _TpyW> struct Tree;
-template<typename x> struct XTree;
+template<typename __tpy_tp__TpyW> struct Tree;
+template<typename __tpy_tp_x> struct XTree;
 struct R;
 
 inline constexpr std::string_view __name__ = "part_names";
@@ -25,15 +25,15 @@ bool none_t(Tree<std::string>* x);
 // def names_main() -> None:
 void names_main();
 
-template<typename _TpyW>
+template<typename __tpy_tp__TpyW>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<_TpyW>, std::vector<Tree<_TpyW>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp__TpyW>, std::vector<Tree<__tpy_tp__TpyW>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -48,15 +48,15 @@ struct Tree {
         return os << v.__str__();
     }
 };
-template<typename x>
+template<typename __tpy_tp_x>
 struct XTree {
-    using variant_type = ::tpy::Union<std::monostate, std::vector<XTree<x>>, ::tpy::storage_t<x>>;
+    using variant_type = ::tpy::Union<std::monostate, std::vector<XTree<__tpy_tp_x>>, ::tpy::storage_t<__tpy_tp_x>>;
     variant_type value;
 
     XTree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    XTree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    XTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const XTree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -101,9 +101,9 @@ struct RTree {
     variant_type value;
 
     RTree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    RTree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    RTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const RTree&) const = default;
 

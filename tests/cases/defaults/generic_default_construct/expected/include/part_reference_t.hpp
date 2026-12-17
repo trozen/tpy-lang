@@ -7,20 +7,20 @@
 
 namespace tpyapp::part_reference_t {
 
-// class Bumps(Protocol):
+// class Bumps(Default, Protocol):
 template<typename T>
 concept Bumps = requires(::tpy::storage_t<T>& t) {
     { t.bump() } -> std::convertible_to<int32_t>;
 };
 
 struct Cell;
-template<typename T> struct Keep;
+template<::tpy::Default __tpy_tp_T> struct Keep;
 
 inline constexpr std::string_view __name__ = "part_reference_t";
 
-// def bump_default[T: Bumps](c: T = T()) -> int32:
-template<::tpyapp::part_reference_t::Bumps T>
-int32_t bump_default(::tpy::param_val_or_ref_t<T> c);
+// def bump_default[T: Bumps](c: T | None = None) -> int32:
+template<::tpyapp::part_reference_t::Bumps __tpy_tp_T>
+int32_t bump_default(::tpy::opt_val_or_ptr_t<__tpy_tp_T> c = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 // def main() -> None:
 void main();
 
@@ -42,20 +42,20 @@ inline std::ostream& operator<<(std::ostream& os, const Cell& obj) {
     return os;
 }
 
-// class Keep[T]:
-template<typename T>
+// class Keep[T: Default]:
+template<::tpy::Default __tpy_tp_T>
 struct Keep {
-    // self.v = x  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> v;
+    // v: T
+    ::tpy::storage_t<__tpy_tp_T> v;
 
-    // def __init__(self, x: T = T()) -> None:
-    explicit Keep(::tpy::param_val_or_ref_t<T> x = ::tpy::param_pass<T>(T{}));
+    // def __init__(self, x: T | None = None) -> None:
+    explicit Keep(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
     static constexpr std::string_view __tpy_class_name__ = "part_reference_t.Keep";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Keep<T>& obj) {
-    ::tpy::print_object_default(os, Keep<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Keep<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Keep<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -72,17 +72,37 @@ inline int32_t Cell::bump() {
     return this->n;
 }
 
-// def __init__(self, x: T = T()) -> None:
-//     self.v = x  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Keep<T>::Keep(::tpy::param_val_or_ref_t<T> x) : v(::tpy::param_consume<T>(x)) {}
+// def __init__(self, x: T | None = None) -> None:
+//     if x is None:
+//         self.v = make_default()  # tpyc: ok
+//     else:
+//         # CPython stores the caller's object; a reference `T` is copied.
+//         self.v = x  # tpyc: warning(/may copy T into field/)
+template<::tpy::Default __tpy_tp_T>
+inline Keep<__tpy_tp_T>::Keep(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
+    if ((!::tpy::opt_has_value(x))) {
+        this->v = ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{};
+    } else {
+        this->v = ::tpy::param_to_storage<__tpy_tp_T>((*x));
+    }
+}
 
-// def bump_default[T: Bumps](c: T = T()) -> int32:
-//     # The callee writes through the defaulted parameter.
-//     return c.bump()  # tpyc: ok
-template<::tpyapp::part_reference_t::Bumps T>
-int32_t bump_default(::tpy::param_val_or_ref_t<T> c) {
-    return c.bump();
+// def bump_default[T: Bumps](c: T | None = None) -> int32:
+//     if c is None:
+//         # The defaulted call's own object.
+//         fresh: T = make_default()  # tpyc: ok
+//         return fresh.bump()
+//     held = c
+//     return held.bump()
+template<::tpyapp::part_reference_t::Bumps __tpy_tp_T>
+int32_t bump_default(::tpy::opt_val_or_ptr_t<__tpy_tp_T> c) {
+    if ((!::tpy::opt_has_value(c))) {
+        ::tpy::storage_t<__tpy_tp_T> fresh = ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{};
+        return fresh.bump();
+    }
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* held = ::tpy::init_result<__tpy_tp_T>(__slot_1, (*c));
+    return held->bump();
 }
 
 void __tpy_init();

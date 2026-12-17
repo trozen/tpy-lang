@@ -49,27 +49,27 @@ struct PeekEx {
 };
 
 // class Reader[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Reader = requires(::tpy::storage_t<T>& t) {
-    { t.read(std::declval<::tpy::param_val_or_cref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.read(std::declval<::tpy::param_val_or_cref_t<__tpy_tp_T>>()) } -> std::convertible_to<int32_t>;
 };
 
 // class Source[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Source = requires(const ::tpy::storage_t<T>& t) {
-    { t.get(std::declval<::tpy::param_val_or_cref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.get(std::declval<::tpy::param_val_or_cref_t<__tpy_tp_T>>()) } -> std::convertible_to<int32_t>;
 };
 
 // class Target[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Target = requires(const ::tpy::storage_t<T>& t) {
-    { t.get(std::declval<::tpy::param_val_or_cref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.get(std::declval<::tpy::param_val_or_cref_t<__tpy_tp_T>>()) } -> std::convertible_to<int32_t>;
 };
 
 // class Sends[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Sends = requires(const ::tpy::storage_t<T>& t) {
-    { t.send(std::declval<::tpy::param_val_or_cref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.send(std::declval<::tpy::param_val_or_cref_t<__tpy_tp_T>>()) } -> std::convertible_to<int32_t>;
 };
 
 // class Keeps(Protocol):
@@ -104,7 +104,7 @@ struct Lk;
 struct Both;
 struct BoxReader;
 struct Getter;
-template<typename T> struct Sender;
+template<typename __tpy_tp_T> struct Sender;
 struct Holder;
 struct IntOwner;
 
@@ -118,14 +118,14 @@ int32_t peek_ro(PeekRo& p, Box& b);
 // def peek_ex(p: PeekEx, b: Box) -> int32:
 int32_t peek_ex(PeekEx& p, Box& b);
 // def read_with[T](r: Reader[T], b: readonly[T]) -> int32:
-template<typename T, ::tpyapp::part_requirements::Reader<T> T_r>
-int32_t read_with(T_r&& r, ::tpy::param_val_or_cref_t<T> b);
+template<typename __tpy_tp_T, ::tpyapp::part_requirements::Reader<__tpy_tp_T> T_r>
+int32_t read_with(T_r&& r, ::tpy::param_val_or_cref_t<__tpy_tp_T> b);
 // def reader_arity[T](r: Reader[T]) -> int32:
-template<typename T, ::tpyapp::part_requirements::Reader<T> T_r>
+template<typename __tpy_tp_T, ::tpyapp::part_requirements::Reader<__tpy_tp_T> T_r>
 int32_t reader_arity(T_r&& r);
 // def use_target[T](s: Target[T], x: T) -> int32:
-template<typename T, ::tpyapp::part_requirements::Target<T> T_s>
-int32_t use_target(T_s&& s, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T, ::tpyapp::part_requirements::Target<__tpy_tp_T> T_s>
+int32_t use_target(T_s&& s, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def via_source(s: Source[Box], x: Box) -> int32:
 template<::tpyapp::part_requirements::Source<Box> T_s>
 int32_t via_source(T_s&& s, Box& x);
@@ -234,19 +234,19 @@ inline std::ostream& operator<<(std::ostream& os, const Getter& obj) {
 }
 
 // class Sender[T](Sends[T]):
-template<typename T>
+template<typename __tpy_tp_T>
 struct Sender {
 
     Sender() = default;
 
     // def send(self: readonly[Self], x: Send[readonly[T]]) -> int32:  # tpyc: ok
-    int32_t send(const ::tpy::storage_t<T>& x) const;
+    int32_t send(const ::tpy::storage_t<__tpy_tp_T>& x) const;
     static constexpr std::string_view __tpy_class_name__ = "part_requirements.Sender";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Sender<T>& obj) {
-    ::tpy::print_object_default(os, Sender<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Sender<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Sender<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -391,29 +391,29 @@ inline int32_t IntOwner::see(int32_t x) const {
 
 // def send(self: readonly[Self], x: Send[readonly[T]]) -> int32:  # tpyc: ok
 //     return 7
-template<typename T>
-inline int32_t Sender<T>::send(const ::tpy::storage_t<T>& x) const {
+template<typename __tpy_tp_T>
+inline int32_t Sender<__tpy_tp_T>::send(const ::tpy::storage_t<__tpy_tp_T>& x) const {
     return 7;
 }
 
 // def read_with[T](r: Reader[T], b: readonly[T]) -> int32:
 //     return r.read(b)
-template<typename T, ::tpyapp::part_requirements::Reader<T> T_r>
-int32_t read_with(T_r&& r, ::tpy::param_val_or_cref_t<T> b) {
-    return r.read(::tpy::param_pass_last<T>(b));
+template<typename __tpy_tp_T, ::tpyapp::part_requirements::Reader<__tpy_tp_T> T_r>
+int32_t read_with(T_r&& r, ::tpy::param_val_or_cref_t<__tpy_tp_T> b) {
+    return r.read(::tpy::param_pass_last<__tpy_tp_T>(b));
 }
 // # T bound from the conformer alone.
 // def reader_arity[T](r: Reader[T]) -> int32:
 //     return 1
-template<typename T, ::tpyapp::part_requirements::Reader<T> T_r>
+template<typename __tpy_tp_T, ::tpyapp::part_requirements::Reader<__tpy_tp_T> T_r>
 int32_t reader_arity(T_r&& r) {
     return 1;
 }
 // def use_target[T](s: Target[T], x: T) -> int32:
 //     return s.get(x)
-template<typename T, ::tpyapp::part_requirements::Target<T> T_s>
-int32_t use_target(T_s&& s, ::tpy::param_val_or_ref_t<T> x) {
-    return s.get(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T, ::tpyapp::part_requirements::Target<__tpy_tp_T> T_s>
+int32_t use_target(T_s&& s, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return s.get(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def via_source(s: Source[Box], x: Box) -> int32:
 //     return use_target(s, x)  # tpyc: ok

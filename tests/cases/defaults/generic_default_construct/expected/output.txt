@@ -9,3 +9,4 @@ noisy init 7
 ref default 1 1 0
 ref explicit 1 2 2
 ref ctor default 0
+ref ctor copy 0 1

@@ -12,9 +12,9 @@ namespace tpyapp::main {
 
 struct Box;
 struct Holder;
-template<typename T> struct Cell;
+template<typename __tpy_tp_T> struct Cell;
 struct Sub;
-template<::tpy::ValueType T> struct V;
+template<::tpy::ValueType __tpy_tp_T> struct V;
 struct Flag;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -29,13 +29,13 @@ struct __coro_empty;
 struct __coro_repeated;
 struct __coro_big;
 struct __coro_poked;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_ident;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_unwrap;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_indexed;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_nested_open;
 struct __coro_tup_finally;
 struct __coro_tup_finally_await;
@@ -78,26 +78,26 @@ __coro_big big();
 // async def poked(n: int32) -> int32:
 __coro_poked poked(int32_t n);
 // async def ident[T](x: T) -> T:
-template <typename T>
-__coro_ident<T> ident(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_ident<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def same[T](v: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> same(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // async def unwrap[T](c: Cell[T]) -> T:
-template <typename T>
-__coro_unwrap<T> unwrap(Cell<T>& c);
+template <typename __tpy_tp_T>
+__coro_unwrap<__tpy_tp_T> unwrap(Cell<__tpy_tp_T>& c);
 // async def indexed[T](c: Cell[T]) -> T:
-template <typename T>
-__coro_indexed<T> indexed(Cell<T>& c);
+template <typename __tpy_tp_T>
+__coro_indexed<__tpy_tp_T> indexed(Cell<__tpy_tp_T>& c);
 // async def nested_open[T](c: Cell[T]) -> T:
-template <typename T>
-__coro_nested_open<T> nested_open(Cell<T>& c);
+template <typename __tpy_tp_T>
+__coro_nested_open<__tpy_tp_T> nested_open(Cell<__tpy_tp_T>& c);
 // def sync_indexed[T](c: Cell[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> sync_indexed(Cell<T>& c);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> sync_indexed(Cell<__tpy_tp_T>& c);
 // def sync_nested_open[T](c: Cell[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> sync_nested_open(Cell<T>& c);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> sync_nested_open(Cell<__tpy_tp_T>& c);
 // async def tup_finally() -> tuple[Own[Box], int32]:
 __coro_tup_finally tup_finally();
 // async def tup_finally_await() -> tuple[Own[Box], int32]:
@@ -194,43 +194,43 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // x: T
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[T]) -> None:
     Cell() = default;
-    explicit Cell(::tpy::own_param_t<T> x);
+    explicit Cell(::tpy::own_param_t<__tpy_tp_T> x);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def at(self, index: int32) -> T:
-    ::tpy::val_or_ref_t<T> at(int32_t index);
+    ::tpy::val_or_ref_t<__tpy_tp_T> at(int32_t index);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class V[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct V {
 
     V() = default;
 
     // def f(self, x: Own[T]) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> f(::tpy::storage_t<T> x);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> f(::tpy::storage_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.V";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const V<T>& obj) {
-    ::tpy::print_object_default(os, V<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const V<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, V<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -596,41 +596,41 @@ struct __coro_poked {
 };
 
 // async def ident[T](x: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_ident {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_ident(::tpy::param_val_or_ref_t<T> x_)
+    __coro_ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_ident<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_ident<__tpy_tp_T>&) {
         return os << "<coroutine ident>";
     }
 };
 // # free fn: an open T parameter, instantiated at a value and a reference type
 // async def ident[T](x: T) -> T:
 //     return x  # tpyc: ok
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_ident<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_ident<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -639,47 +639,47 @@ template <typename T>
 
 
 // async def ident[T](x: T) -> T:
-template <typename T>
-__coro_ident<T> ident(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_ident<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_ident<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_ident<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def unwrap[T](c: Cell[T]) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_unwrap {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Cell<T>& c;
+    Cell<__tpy_tp_T>& c;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_unwrap(Cell<T>& c)
+    __coro_unwrap(Cell<__tpy_tp_T>& c)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_unwrap<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_unwrap<__tpy_tp_T>&) {
         return os << "<coroutine unwrap>";
     }
 };
 // # open T: a call result lending its parameter receiver aliases it
 // async def unwrap[T](c: Cell[T]) -> T:
 //     return c.get()  # tpyc: ok
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_unwrap<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_unwrap<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(c.get());
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(c.get());
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -688,47 +688,47 @@ template <typename T>
 
 
 // async def unwrap[T](c: Cell[T]) -> T:
-template <typename T>
-__coro_unwrap<T> unwrap(Cell<T>& c) {
-    return __coro_unwrap<T>(c);
+template <typename __tpy_tp_T>
+__coro_unwrap<__tpy_tp_T> unwrap(Cell<__tpy_tp_T>& c) {
+    return __coro_unwrap<__tpy_tp_T>(c);
 }
 
 // async def indexed[T](c: Cell[T]) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_indexed {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Cell<T>& c;
+    Cell<__tpy_tp_T>& c;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_indexed(Cell<T>& c)
+    __coro_indexed(Cell<__tpy_tp_T>& c)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_indexed<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_indexed<__tpy_tp_T>&) {
         return os << "<coroutine indexed>";
     }
 };
 // # open T: a literal argument the result does not lend from
 // async def indexed[T](c: Cell[T]) -> T:
 //     return c.at(0)  # tpyc: ok
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_indexed<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_indexed<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(c.at(0));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(c.at(0));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -737,48 +737,48 @@ template <typename T>
 
 
 // async def indexed[T](c: Cell[T]) -> T:
-template <typename T>
-__coro_indexed<T> indexed(Cell<T>& c) {
-    return __coro_indexed<T>(c);
+template <typename __tpy_tp_T>
+__coro_indexed<__tpy_tp_T> indexed(Cell<__tpy_tp_T>& c) {
+    return __coro_indexed<__tpy_tp_T>(c);
 }
 
 // async def nested_open[T](c: Cell[T]) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_nested_open {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Cell<T>& c;
-    ::tpy::frame_slot<::tpy::val_or_ref_t<T>> __head_arg_0;
+    Cell<__tpy_tp_T>& c;
+    ::tpy::frame_slot<::tpy::val_or_ref_t<__tpy_tp_T>> __head_arg_0;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_nested_open(Cell<T>& c)
+    __coro_nested_open(Cell<__tpy_tp_T>& c)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_nested_open<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_nested_open<__tpy_tp_T>&) {
         return os << "<coroutine nested_open>";
     }
 };
 // # open T: an open-T call over an open-T call over the parameter
 // async def nested_open[T](c: Cell[T]) -> T:
 //     return same(c.get())  # tpyc: ok
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_nested_open<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_nested_open<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpyapp::main::same<::tpy::unowned_t<T>>(__head_arg_0.emplace(c.get())));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpyapp::main::same<::tpy::unowned_t<__tpy_tp_T>>(__head_arg_0.emplace(c.get())));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -787,9 +787,9 @@ template <typename T>
 
 
 // async def nested_open[T](c: Cell[T]) -> T:
-template <typename T>
-__coro_nested_open<T> nested_open(Cell<T>& c) {
-    return __coro_nested_open<T>(c);
+template <typename __tpy_tp_T>
+__coro_nested_open<__tpy_tp_T> nested_open(Cell<__tpy_tp_T>& c) {
+    return __coro_nested_open<__tpy_tp_T>(c);
 }
 
 // async def tup_finally() -> tuple[Own[Box], int32]:
@@ -1293,20 +1293,20 @@ inline Sub::Sub(int32_t v) : Box(v) {}
 
 // def __init__(self, x: Own[T]) -> None:
 //     self.x = x
-template<typename T>
-inline Cell<T>::Cell(::tpy::own_param_t<T> x) : x(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::own_param_t<__tpy_tp_T> x) : x(std::move(x)) {}
 
 // def get(self) -> T:
 //     return self.x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::get() {
     return this->x;
 }
 
 // def at(self, index: int32) -> T:
 //     return self.x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::at(int32_t index) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::at(int32_t index) {
     return this->x;
 }
 
@@ -1316,8 +1316,8 @@ inline ::tpy::val_or_ref_t<T> Cell<T>::at(int32_t index) {
 //         return x  # tpyc: ok
 //     finally:
 //         print("V.f finally", x)
-template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> V<T>::f(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> V<__tpy_tp_T>::f(::tpy::storage_t<__tpy_tp_T> x) {
     {
         bool __fin_ran_2 = false;
         try {
@@ -1336,23 +1336,23 @@ inline ::tpy::opt_val_or_ptr_t<T> V<T>::f(::tpy::storage_t<T> x) {
 
 // def same[T](v: T) -> T:
 //     return v
-template<typename T>
-::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> same(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 // # open T (sync twin): a literal argument the result does not lend from
 // def sync_indexed[T](c: Cell[T]) -> T:
 //     return c.at(0)  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> sync_indexed(Cell<T>& c) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> sync_indexed(Cell<__tpy_tp_T>& c) {
     return c.at(0);
 }
 // # open T (sync twin): an open-T call over an open-T call over the parameter
 // def sync_nested_open[T](c: Cell[T]) -> T:
 //     return same(c.get())  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> sync_nested_open(Cell<T>& c) {
-    return ::tpyapp::main::same<::tpy::unowned_t<T>>(::tpy::as_mut_lvalue(::tpy::val_or_ref_t<T>(c.get())));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> sync_nested_open(Cell<__tpy_tp_T>& c) {
+    return ::tpyapp::main::same<::tpy::unowned_t<__tpy_tp_T>>(::tpy::as_mut_lvalue(::tpy::val_or_ref_t<__tpy_tp_T>(c.get())));
 }
 
 void __tpy_init();

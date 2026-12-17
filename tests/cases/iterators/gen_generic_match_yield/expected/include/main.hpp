@@ -9,21 +9,21 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen;
 
 // def gen[T](a: T, b: T, tag: int) -> Iterator[T]:
-template <typename T>
-__gen_gen<T> gen(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, ::tpy::BigInt tag);
+template <typename __tpy_tp_T>
+__gen_gen<__tpy_tp_T> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, ::tpy::BigInt tag);
 // def main() -> None:
 void main();
 
 // def gen[T](a: T, b: T, tag: int) -> Iterator[T]:
-template <typename T>
-struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::val_or_ref_t<T> b;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::val_or_ref_t<__tpy_tp_T> b;
     ::tpy::BigInt tag;
 
     enum : int32_t {
@@ -35,16 +35,16 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::yield_slot
         S_DONE = 5,
     };
 
-    __gen_gen(::tpy::param_val_or_ref_t<T> a_, ::tpy::param_val_or_ref_t<T> b_, ::tpy::BigInt tag_)
+    __gen_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> a_, ::tpy::param_val_or_ref_t<__tpy_tp_T> b_, ::tpy::BigInt tag_)
         : __state(S_INITIAL),
-          a(::tpy::param_handoff<T>(a_)),
-          b(::tpy::param_handoff<T>(b_)),
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)),
+          b(::tpy::param_handoff<__tpy_tp_T>(b_)),
           tag(std::move(tag_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen<__tpy_tp_T>&) {
         return os << "<generator gen>";
     }
 };
@@ -55,25 +55,25 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::yield_slot
 //             yield b                               # -> S_RESUME_1
 //         case _:
 //             yield a                               # -> S_RESUME_2
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto& __match_subject_1 = tag;
         if (__match_subject_1 == 0) {
             __state = S_RESUME_0;
-            return ::tpy::yield_from_local<T>(a);
+            return ::tpy::yield_from_local<__tpy_tp_T>(a);
         } else {
             __state = S_RESUME_2;
-            return ::tpy::yield_from_local<T>(a);
+            return ::tpy::yield_from_local<__tpy_tp_T>(a);
         }
         __state = S_JOIN_0;
         continue;
     }
     case S_RESUME_0: {  // after: yield a
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>(b);
+        return ::tpy::yield_from_local<__tpy_tp_T>(b);
     }
     case S_RESUME_1:  // after: yield b
     case S_RESUME_2:  // after: yield a
@@ -88,9 +88,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen<T>::__next
 
 
 // def gen[T](a: T, b: T, tag: int) -> Iterator[T]:
-template <typename T>
-__gen_gen<T> gen(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, ::tpy::BigInt tag) {
-    return __gen_gen<T>(::tpy::param_pass_last<T>(a), ::tpy::param_pass_last<T>(b), tag);
+template <typename __tpy_tp_T>
+__gen_gen<__tpy_tp_T> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, ::tpy::BigInt tag) {
+    return __gen_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(a), ::tpy::param_pass_last<__tpy_tp_T>(b), tag);
 }
 
 void __tpy_init();

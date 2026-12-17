@@ -9,7 +9,7 @@
 namespace tpyapp::part_shadow {
 
 struct Tree;
-template<typename T> struct GTree;
+template<typename __tpy_tp_T> struct GTree;
 struct Cell;
 struct new_;
 struct Box;
@@ -63,20 +63,20 @@ int32_t show_list(::tpy::Union<Cell*, std::vector<int32_t>*> u);
 // def show_none(u: Cell | new_ | None) -> int32:
 int32_t show_none(::tpy::Union<std::monostate, Cell*, new_*> u);
 // def std_param[std](x: std) -> int32:
-template<typename std>
-int32_t std_param(::tpy::param_val_or_ref_t<std> x);
+template<typename __tpy_tp_std>
+int32_t std_param(::tpy::param_val_or_ref_t<__tpy_tp_std> x);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct GTree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<GTree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<GTree<__tpy_tp_T>>>;
     variant_type value;
 
     GTree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    GTree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    GTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const GTree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -148,9 +148,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -190,8 +190,8 @@ using Item = ::tpy::Union<Cell, int32_t>;
 //     # A type parameter named `std`: the target roots every standard type
 //     # at the global namespace (`::std::vector`, `::std::monostate`).
 //     return show_list(std_ls[0]) + show_none(std_ns[0])
-template<typename std>
-int32_t std_param(::tpy::param_val_or_ref_t<std> x) {
+template<typename __tpy_tp_std>
+int32_t std_param(::tpy::param_val_or_ref_t<__tpy_tp_std> x) {
     return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_list(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(::tpy::__getitem__((*std_ls), 0))), ::tpyapp::part_shadow::show_none(::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::part_shadow::Cell*, ::tpyapp::part_shadow::new_*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(::tpy::__getitem__((*std_ns), 0)))));
 }
 

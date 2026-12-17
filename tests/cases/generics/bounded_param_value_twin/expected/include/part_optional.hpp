@@ -7,83 +7,83 @@
 
 namespace tpyapp::part_optional {
 
-template<::tpy::ValueType T> struct P;
-template<::tpy::ValueType T> struct Show;
+template<::tpy::ValueType __tpy_tp_T> struct P;
+template<::tpy::ValueType __tpy_tp_T> struct Show;
 
 inline constexpr std::string_view __name__ = "part_optional";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_some;
 
 // def pick[T: ValueType](x: T | None, d: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> pick(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> pick(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> d);
 // def some[T: ValueType](x: T | None) -> Iterator[T]:
-template <typename T>
-__gen_some<T> some(std::optional<::tpy::storage_t<T>> x);
+template <typename __tpy_tp_T>
+__gen_some<__tpy_tp_T> some(std::optional<::tpy::storage_t<__tpy_tp_T>> x);
 // def idt[T: ValueType](x: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> idt(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> idt(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def reassigned_backing() -> None:
 void reassigned_backing();
 // def describe[T: ValueType](x: T | None, d: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> describe(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> describe(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> d);
 // def first[T: ValueType](*xs: T) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> first(::tpy::varargs<T> xs);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(::tpy::varargs<__tpy_tp_T> xs);
 // def via[T: ValueType](x: T) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> via(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> via(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def locals_into_optional() -> None:
 void locals_into_optional();
 // def main() -> None:
 void main();
 
 // class P[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct P {
 
     // def __init__(self) -> None:
     P();
 
     // def m(self, x: T | None, d: T) -> T:
-    ::tpy::storage_t<T> m(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d);
+    ::tpy::storage_t<__tpy_tp_T> m(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> d);
 
     // def opt(self, x: T) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_optional.P";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const P<T>& obj) {
-    ::tpy::print_object_default(os, P<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const P<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, P<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Show[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Show {
 
     // def __init__(self) -> None:
     Show();
 
     // def show(self, x: T | None) -> None:
-    void show(::tpy::opt_val_or_ptr_t<T> x);
+    void show(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_optional.Show";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Show<T>& obj) {
-    ::tpy::print_object_default(os, Show<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Show<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Show<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // def some[T: ValueType](x: T | None) -> Iterator[T]:
-template <typename T>
-struct __gen_some : public ::tpy::next_iter_mixin<__gen_some<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_some : public ::tpy::next_iter_mixin<__gen_some<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    std::optional<::tpy::storage_t<T>> x;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -92,14 +92,14 @@ struct __gen_some : public ::tpy::next_iter_mixin<__gen_some<T>, ::tpy::storage_
         S_DONE = 3,
     };
 
-    __gen_some(std::optional<::tpy::storage_t<T>> x_)
+    __gen_some(std::optional<::tpy::storage_t<__tpy_tp_T>> x_)
         : __state(S_INITIAL),
           x(std::move(x_)) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_some& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_some<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_some<__tpy_tp_T>&) {
         return os << "<generator some>";
     }
 };
@@ -107,8 +107,8 @@ struct __gen_some : public ::tpy::next_iter_mixin<__gen_some<T>, ::tpy::storage_
 // def some[T: ValueType](x: T | None) -> Iterator[T]:
 //     if x is not None:  # tpyc: ok
 //         yield x                                      # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_some<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_some<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -132,49 +132,49 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_some<T>::__next__
 
 
 // def some[T: ValueType](x: T | None) -> Iterator[T]:
-template <typename T>
-__gen_some<T> some(std::optional<::tpy::storage_t<T>> x) {
-    return __gen_some<T>(x);
+template <typename __tpy_tp_T>
+__gen_some<__tpy_tp_T> some(std::optional<::tpy::storage_t<__tpy_tp_T>> x) {
+    return __gen_some<__tpy_tp_T>(x);
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<::tpy::ValueType T>
-inline P<T>::P() {
+template<::tpy::ValueType __tpy_tp_T>
+inline P<__tpy_tp_T>::P() {
 }
 
 // def m(self, x: T | None, d: T) -> T:
 //     if x is None:  # tpyc: ok
 //         return d
 //     return x
-template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> P<T>::m(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d) {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::storage_t<__tpy_tp_T> P<__tpy_tp_T>::m(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> d) {
     if ((!::tpy::opt_has_value(x))) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(d));
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(d));
     }
-    ::tpy::fresh_return<T>();
+    ::tpy::fresh_return<__tpy_tp_T>();
     return (*x);
 }
 
 // def opt(self, x: T) -> T | None:
 //     return x
-template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> P<T>::opt(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> P<__tpy_tp_T>::opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // def __init__(self) -> None:
 //     pass
-template<::tpy::ValueType T>
-inline Show<T>::Show() {
+template<::tpy::ValueType __tpy_tp_T>
+inline Show<__tpy_tp_T>::Show() {
 }
 
 // def show(self, x: T | None) -> None:
 //     print("show", x)  # tpyc: ok
-template<::tpy::ValueType T>
-inline void Show<T>::show(::tpy::opt_val_or_ptr_t<T> x) {
-    std::cout << "show" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
+template<::tpy::ValueType __tpy_tp_T>
+inline void Show<__tpy_tp_T>::show(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
+    std::cout << "show" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(x) << "\n" << ::tpy::check_signals;
 }
 
 // # free function: `is None` on the parameter
@@ -182,20 +182,20 @@ inline void Show<T>::show(::tpy::opt_val_or_ptr_t<T> x) {
 //     if x is None:  # tpyc: ok
 //         return d
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> pick(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> pick(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> d) {
     if ((!::tpy::opt_has_value(x))) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(d));
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(d));
     }
-    ::tpy::fresh_return<T>();
+    ::tpy::fresh_return<__tpy_tp_T>();
     return (*x);
 }
 // # the bare twin of a view argument whose backing is reassigned: the local owns
 // def idt[T: ValueType](x: T) -> T:
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> idt(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> idt(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // # `match` on the parameter
 // def describe[T: ValueType](x: T | None, d: T) -> T:
@@ -204,15 +204,15 @@ template<::tpy::ValueType T>
 //             return d
 //         case _:
 //             return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> describe(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> describe(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> d) {
     auto& __match_subject_1 = x;
     if (!::tpy::opt_has_value(__match_subject_1)) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(d));
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(d));
     } else {
         auto& __match_inner_1 = (*__match_subject_1);
         {
-            ::tpy::fresh_return<T>();
+            ::tpy::fresh_return<__tpy_tp_T>();
             return (*x);
         }
     }
@@ -223,23 +223,23 @@ template<::tpy::ValueType T>
 //     for x in xs:
 //         return x  # tpyc: ok
 //     return None
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> first(::tpy::varargs<T> xs) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(::tpy::varargs<__tpy_tp_T> xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        return ::tpy::param_to_storage<T>(x);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        return ::tpy::param_to_storage<__tpy_tp_T>(x);
     }
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
 }
 // # a plain `T` parameter into a `T | None` return, with a live argument
 // def via[T: ValueType](x: T) -> T | None:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> via(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> via(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

@@ -19,20 +19,20 @@ using ::tpyapp::fixtures::V;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def mk[T](x: T) -> Callable[[str], None]:
-template<typename T>
-std::function<void(std::string_view)> mk(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<void(std::string_view)> mk(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mkv[T: ValueType](x: T) -> Callable[[str], None]:
-template<::tpy::ValueType T>
-std::function<void(std::string_view)> mkv(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+std::function<void(std::string_view)> mkv(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mkp[T: HasGet](x: T) -> Callable[[str], None]:
-template<::tpyapp::fixtures::HasGet T>
-std::function<void(std::string_view)> mkp(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::fixtures::HasGet __tpy_tp_T>
+std::function<void(std::string_view)> mkp(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mkr[T](x: readonly[T]) -> Callable[[str], None]:
-template<typename T>
-std::function<void(std::string_view)> mkr(::tpy::param_val_or_cref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<void(std::string_view)> mkr(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // def nonesc[T](x: T, c: C) -> None:
-template<typename T>
-void nonesc(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::C& c);
+template<typename __tpy_tp_T>
+void nonesc(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::C& c);
 // def scope_v() -> Callable[[str], None]:
 std::function<void(std::string_view)> scope_v();
 // def main() -> None:
@@ -42,9 +42,9 @@ void main();
 //     def g(tag: str) -> None:  # tpyc: ok
 //         print(tag, x)  # the capture under test: unbounded T
 //     return g
-template<typename T>
-std::function<void(std::string_view)> mk(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))](std::string_view tag) mutable {
+template<typename __tpy_tp_T>
+std::function<void(std::string_view)> mk(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))](std::string_view tag) mutable {
         auto& x = __cap_x.v;
         std::cout << tag << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };
@@ -54,9 +54,9 @@ std::function<void(std::string_view)> mk(::tpy::param_val_or_ref_t<T> x) {
 //     def g(tag: str) -> None:  # tpyc: ok
 //         print(tag, x)  # ValueType-bounded T
 //     return g
-template<::tpy::ValueType T>
-std::function<void(std::string_view)> mkv(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))](std::string_view tag) mutable {
+template<::tpy::ValueType __tpy_tp_T>
+std::function<void(std::string_view)> mkv(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))](std::string_view tag) mutable {
         auto& x = __cap_x.v;
         std::cout << tag << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };
@@ -66,9 +66,9 @@ std::function<void(std::string_view)> mkv(::tpy::param_val_or_ref_t<T> x) {
 //     def g(tag: str) -> None:  # tpyc: ok
 //         print(tag, x.get())  # protocol-bounded T
 //     return g
-template<::tpyapp::fixtures::HasGet T>
-std::function<void(std::string_view)> mkp(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))](std::string_view tag) mutable {
+template<::tpyapp::fixtures::HasGet __tpy_tp_T>
+std::function<void(std::string_view)> mkp(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))](std::string_view tag) mutable {
         auto& x = __cap_x.v;
         std::cout << tag << " " << x.get() << "\n" << ::tpy::check_signals;
     };
@@ -78,9 +78,9 @@ std::function<void(std::string_view)> mkp(::tpy::param_val_or_ref_t<T> x) {
 //     def g(tag: str) -> None:  # tpyc: ok
 //         print(tag, x)  # readonly[T]
 //     return g
-template<typename T>
-std::function<void(std::string_view)> mkr(::tpy::param_val_or_cref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))](std::string_view tag) mutable {
+template<typename __tpy_tp_T>
+std::function<void(std::string_view)> mkr(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))](std::string_view tag) mutable {
         auto& x = __cap_x.v;
         std::cout << tag << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };
@@ -91,8 +91,8 @@ std::function<void(std::string_view)> mkr(::tpy::param_val_or_cref_t<T> x) {
 //         print("nonesc", x)  # non-escaping: still reads the caller's object
 //     c.n = 77
 //     g()
-template<typename T>
-void nonesc(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::C& c) {
+template<typename __tpy_tp_T>
+void nonesc(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::C& c) {
     auto g = [&x]() {
         std::cout << "nonesc" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };

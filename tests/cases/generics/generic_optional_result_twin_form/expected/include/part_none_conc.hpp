@@ -25,7 +25,7 @@ struct Bo;
 
 inline constexpr std::string_view __name__ = "part_none_conc";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_ro_walrus;
 
 // def concrete_rows(x: readonly[C], c: C) -> None:
@@ -35,37 +35,37 @@ void concrete_ro_value(int32_t ri, bool rb, ::tpyapp::fixtures::C& c);
 // def main() -> None:
 void main();
 // def from_ptr[T](p: Ptr[T]) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> from_ptr(::tpy::storage_t<T>* p);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> from_ptr(::tpy::storage_t<__tpy_tp_T>* p);
 // def ptr() -> None:
 void ptr();
 // def ro_opt[T](x: readonly[T]) -> readonly[T] | None:
-template<typename T>
-::tpy::opt_val_or_cptr_t<T> ro_opt(::tpy::param_val_or_cref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_cptr_t<__tpy_tp_T> ro_opt(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // def show_ro[T](x: readonly[T] | None) -> bool:
-template<typename T>
-bool show_ro(::tpy::opt_val_or_cptr_t<T> x);
+template<typename __tpy_tp_T>
+bool show_ro(::tpy::opt_val_or_cptr_t<__tpy_tp_T> x);
 // def ro_walrus[T](xs: readonly[list[T]]) -> Iterator[bool]:
-template <typename T>
-__gen_ro_walrus<T> ro_walrus(const std::vector<::tpy::storage_t<T>>& xs);
+template <typename __tpy_tp_T>
+__gen_ro_walrus<__tpy_tp_T> ro_walrus(const std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def narrowed_arm[T](o: T | None, c: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> narrowed_arm(::tpy::opt_val_or_ptr_t<T> o, bool c);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> narrowed_arm(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o, bool c);
 // def none_first[T](x: T, c: bool) -> bool:
-template<typename T>
-bool none_first(::tpy::param_val_or_ref_t<T> x, bool c);
+template<typename __tpy_tp_T>
+bool none_first(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def two_blocks[T](x: T, c: bool) -> bool:
-template<typename T>
-bool two_blocks(::tpy::param_val_or_ref_t<T> x, bool c);
+template<typename __tpy_tp_T>
+bool two_blocks(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def check_ro(x: Optional[readonly[C]]) -> bool:
 bool check_ro(const ::tpyapp::fixtures::C* x);
 // def call_ro[T](cb: Fn[[Optional[readonly[T]]], bool],
 //                x: Optional[readonly[T]]) -> bool:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::opt_val_or_cptr_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<bool>;
   }
-bool call_ro(__F0&& cb, ::tpy::opt_val_or_cptr_t<T> x);
+bool call_ro(__F0&& cb, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x);
 // def main_sources() -> None:
 void main_sources();
 
@@ -122,11 +122,11 @@ namespace tpyapp::part_none_conc {
 
 
 // def ro_walrus[T](xs: readonly[list[T]]) -> Iterator[bool]:
-template <typename T>
-struct __gen_ro_walrus : public ::tpy::next_iter_mixin<__gen_ro_walrus<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_ro_walrus : public ::tpy::next_iter_mixin<__gen_ro_walrus<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::storage_t<T>>& xs;
-    ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>> p{};
+    const std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
+    ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<__tpy_tp_T>> p{};
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -135,14 +135,14 @@ struct __gen_ro_walrus : public ::tpy::next_iter_mixin<__gen_ro_walrus<T>, bool>
         S_DONE = 3,
     };
 
-    __gen_ro_walrus(const std::vector<::tpy::storage_t<T>>& xs)
+    __gen_ro_walrus(const std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_ro_walrus& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_ro_walrus<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_ro_walrus<__tpy_tp_T>&) {
         return os << "<generator ro_walrus>";
     }
 };
@@ -152,14 +152,14 @@ struct __gen_ro_walrus : public ::tpy::next_iter_mixin<__gen_ro_walrus<T>, bool>
 //     p = ro_opt(xs[0])
 //     yield show_ro(p := ro_opt(xs[0]))  # tpyc: ok                            # -> S_RESUME_0
 //     yield p is not None                                                      # -> S_RESUME_1
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_ro_walrus<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_ro_walrus<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = ::tpyapp::part_none_conc::ro_opt<::tpy::unowned_t<T>>(::tpy::__getitem__(xs, 0));
+        p = ::tpyapp::part_none_conc::ro_opt<::tpy::unowned_t<__tpy_tp_T>>(::tpy::__getitem__(xs, 0));
         __state = S_RESUME_0;
-        return ::tpyapp::part_none_conc::show_ro<::tpy::readonly_arg_t<::tpy::unowned_t<T>>>((p = ::tpyapp::part_none_conc::ro_opt<::tpy::unowned_t<T>>(::tpy::__getitem__(xs, 0))));
+        return ::tpyapp::part_none_conc::show_ro<::tpy::readonly_arg_t<::tpy::unowned_t<__tpy_tp_T>>>((p = ::tpyapp::part_none_conc::ro_opt<::tpy::unowned_t<__tpy_tp_T>>(::tpy::__getitem__(xs, 0))));
     }
     case S_RESUME_0: {  // after: yield show_ro(p := ro_opt(xs[0]))  # tpyc: ok
         __state = S_RESUME_1;
@@ -176,9 +176,9 @@ std::expected<bool, ::tpy::StopIteration> __gen_ro_walrus<T>::__next__() {
 
 
 // def ro_walrus[T](xs: readonly[list[T]]) -> Iterator[bool]:
-template <typename T>
-__gen_ro_walrus<T> ro_walrus(const std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_ro_walrus<T>(xs);
+template <typename __tpy_tp_T>
+__gen_ro_walrus<__tpy_tp_T> ro_walrus(const std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_ro_walrus<__tpy_tp_T>(xs);
 }
 
 
@@ -209,32 +209,32 @@ inline bool Bo::__bool__() const {
 }
 // def from_ptr[T](p: Ptr[T]) -> T | None:
 //     return p  # the pointer at a class, a copy of the pointee at a value  # tpyc: ok
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> from_ptr(::tpy::storage_t<T>* p) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(p);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> from_ptr(::tpy::storage_t<__tpy_tp_T>* p) {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(p);
 }
 // def ro_opt[T](x: readonly[T]) -> readonly[T] | None:
 //     return x
-template<typename T>
-::tpy::opt_val_or_cptr_t<T> ro_opt(::tpy::param_val_or_cref_t<T> x) {
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<T>>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_cptr_t<__tpy_tp_T> ro_opt(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def show_ro[T](x: readonly[T] | None) -> bool:
 //     return x is not None
-template<typename T>
-bool show_ro(::tpy::opt_val_or_cptr_t<T> x) {
+template<typename __tpy_tp_T>
+bool show_ro(::tpy::opt_val_or_cptr_t<__tpy_tp_T> x) {
     return (::tpy::opt_has_value(x));
 }
 // def narrowed_arm[T](o: T | None, c: bool) -> T | None:
 //     if o is not None:
 //         return o if c else None  # the parameter whole, not its payload  # tpyc: ok
 //     return None
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> narrowed_arm(::tpy::opt_val_or_ptr_t<T> o, bool c) {
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> narrowed_arm(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o, bool c) {
     if ((::tpy::opt_has_value(o))) {
-        return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (std::move(o)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+        return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (std::move(o)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
     }
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
 }
 // def none_first[T](x: T, c: bool) -> bool:
 //     if c:
@@ -244,13 +244,13 @@ template<typename T>
 //         if p is None:
 //             return True
 //     return False
-template<typename T>
-bool none_first(::tpy::param_val_or_ref_t<T> x, bool c) {
-    ::tpy::opt_val_or_ptr_t<T> p{};
+template<typename __tpy_tp_T>
+bool none_first(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p{};
     if (c) {
-        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     } else {
-        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
+        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
         if ((!::tpy::opt_has_value(p))) {
             return true;
         }
@@ -267,16 +267,16 @@ bool none_first(::tpy::param_val_or_ref_t<T> x, bool c) {
 //         if p is None:
 //             return True
 //     return False
-template<typename T>
-bool two_blocks(::tpy::param_val_or_ref_t<T> x, bool c) {
+template<typename __tpy_tp_T>
+bool two_blocks(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
     if (c) {
-        ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x);
+        ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<__tpy_tp_T>>(x);
         if ((!::tpy::opt_has_value(p))) {
             return true;
         }
     }
     if ((!(c))) {
-        ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x);
+        ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<__tpy_tp_T>>(x);
         if ((!::tpy::opt_has_value(p))) {
             return true;
         }
@@ -286,11 +286,11 @@ bool two_blocks(::tpy::param_val_or_ref_t<T> x, bool c) {
 // def call_ro[T](cb: Fn[[Optional[readonly[T]]], bool],
 //                x: Optional[readonly[T]]) -> bool:
 //     return cb(x)  # the const form at a callback spelling it `Optional[...]`  # tpyc: ok
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::opt_val_or_cptr_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<bool>;
   }
-bool call_ro(__F0&& cb, ::tpy::opt_val_or_cptr_t<T> x) {
+bool call_ro(__F0&& cb, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x) {
     return cb(x);
 }
 

@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct IntBox;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -16,23 +16,23 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> item);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -68,13 +68,13 @@ inline int32_t IntBox::fetch() {
 
 // def __init__(self, item: T) -> None:
 //     self.item = item
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> item) : item(::tpy::param_consume<T>(item)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> item) : item(::tpy::param_consume<__tpy_tp_T>(item)) {}
 
 // def get(self) -> T:
 //     return self.item
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::get() {
     return this->item;
 }
 

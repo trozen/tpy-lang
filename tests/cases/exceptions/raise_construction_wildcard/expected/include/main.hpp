@@ -27,7 +27,7 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Shows> : std::true_typ
 namespace tpyapp::main {
 
 struct Carrier;
-template<typename T, typename U> struct Pair;
+template<typename __tpy_tp_T, typename __tpy_tp_U> struct Pair;
 struct Outer;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -62,16 +62,16 @@ inline std::ostream& operator<<(std::ostream& os, const Carrier& obj) {
 // class Outer:
 struct Outer {
     // class Pair[T, U](Carrier):
-    template<typename T, typename U>
+    template<typename __tpy_tp_T, typename __tpy_tp_U>
     struct Pair : ::tpyapp::main::Carrier {
         // self.a = a
-        ::tpy::storage_t<T> a;
+        ::tpy::storage_t<__tpy_tp_T> a;
         // self.b = b
-        ::tpy::storage_t<U> b;
+        ::tpy::storage_t<__tpy_tp_U> b;
 
         // def __init__(self, a: Own[T], b: Own[U]) -> None:
         Pair() = default;
-        explicit Pair(::tpy::own_param_t<T> a, ::tpy::own_param_t<U> b);
+        explicit Pair(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_U> b);
 
         // @readonly
         // def show(self) -> str:
@@ -93,23 +93,23 @@ inline std::ostream& operator<<(std::ostream& os, const Outer& obj) {
     return os;
 }
 
-template<typename T, typename U>
-inline std::ostream& operator<<(std::ostream& os, const Outer::Pair<T, U>& obj) {
-    ::tpy::print_object_default(os, Outer::Pair<T, U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Outer::Pair<__tpy_tp_T, __tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Outer::Pair<__tpy_tp_T, __tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Pair[T, U](Carrier):
-template<typename T, typename U>
+template<typename __tpy_tp_T, typename __tpy_tp_U>
 struct Pair : Carrier {
     // self.a = a
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
     // self.b = b
-    ::tpy::storage_t<U> b;
+    ::tpy::storage_t<__tpy_tp_U> b;
 
     // def __init__(self, a: Own[T], b: Own[U]) -> None:
     Pair() = default;
-    explicit Pair(::tpy::own_param_t<T> a, ::tpy::own_param_t<U> b);
+    explicit Pair(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_U> b);
 
     // @readonly
     // def show(self) -> str:
@@ -121,9 +121,9 @@ struct Pair : Carrier {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T, typename U>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T, U>& obj) {
-    ::tpy::print_object_default(os, Pair<T, U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T, __tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T, __tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -158,8 +158,8 @@ inline std::string Carrier::show() const {
 //     super().__init__("outer-pair")
 //     self.a = a
 //     self.b = b
-template<typename T, typename U>
-inline Outer::Pair<T, U>::Pair(::tpy::own_param_t<T> a, ::tpy::own_param_t<U> b)
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline Outer::Pair<__tpy_tp_T, __tpy_tp_U>::Pair(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_U> b)
     : Carrier("outer-pair"),
       a(std::move(a)),
       b(std::move(b)) {}
@@ -167,8 +167,8 @@ inline Outer::Pair<T, U>::Pair(::tpy::own_param_t<T> a, ::tpy::own_param_t<U> b)
 // @readonly
 // def show(self) -> str:
 //     return str(self.a) + " " + str(self.b)
-template<typename T, typename U>
-inline std::string Outer::Pair<T, U>::show() const {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline std::string Outer::Pair<__tpy_tp_T, __tpy_tp_U>::show() const {
     return (::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(this->a)), " ")), std::string(::tpy::__str__(this->b))));
 }
 
@@ -176,8 +176,8 @@ inline std::string Outer::Pair<T, U>::show() const {
 //     super().__init__("pair")
 //     self.a = a
 //     self.b = b
-template<typename T, typename U>
-inline Pair<T, U>::Pair(::tpy::own_param_t<T> a, ::tpy::own_param_t<U> b)
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline Pair<__tpy_tp_T, __tpy_tp_U>::Pair(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_U> b)
     : Carrier("pair"),
       a(std::move(a)),
       b(std::move(b)) {}
@@ -185,8 +185,8 @@ inline Pair<T, U>::Pair(::tpy::own_param_t<T> a, ::tpy::own_param_t<U> b)
 // @readonly
 // def show(self) -> str:
 //     return str(self.a) + " " + str(self.b)
-template<typename T, typename U>
-inline std::string Pair<T, U>::show() const {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline std::string Pair<__tpy_tp_T, __tpy_tp_U>::show() const {
     return (::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(this->a)), " ")), std::string(::tpy::__str__(this->b))));
 }
 

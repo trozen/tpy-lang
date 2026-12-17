@@ -18,8 +18,8 @@ struct Counter;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def trigger[T: Bumpable](x: T) -> None:
-template<Bumpable T>
-void trigger(::tpy::param_val_or_ref_t<T> x);
+template<Bumpable __tpy_tp_T>
+void trigger(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -62,8 +62,8 @@ inline void Counter::step() {
 }
 // def trigger[T: Bumpable](x: T) -> None:
 //     x.bump()
-template<Bumpable T>
-void trigger(::tpy::param_val_or_ref_t<T> x) {
+template<Bumpable __tpy_tp_T>
+void trigger(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     x.bump();
 }
 

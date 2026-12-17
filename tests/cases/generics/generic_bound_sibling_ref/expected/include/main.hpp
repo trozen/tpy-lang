@@ -8,9 +8,9 @@
 namespace tpyapp::main {
 
 // class Container[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Container = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 struct IntBox;
@@ -19,8 +19,8 @@ struct StrBox;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick[R, T: Container[R]](x: T) -> R:   # tpyc: ok
-template<typename R, Container<R> T>
-::tpy::val_or_ref_t<R> pick(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_R, Container<__tpy_tp_R> __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_R> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -84,8 +84,8 @@ inline std::string_view StrBox::get() {
 }
 // def pick[R, T: Container[R]](x: T) -> R:   # tpyc: ok
 //     return x.get()
-template<typename R, Container<R> T>
-::tpy::val_or_ref_t<R> pick(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_R, Container<__tpy_tp_R> __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_R> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.get();
 }
 

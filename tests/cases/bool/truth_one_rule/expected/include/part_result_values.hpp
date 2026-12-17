@@ -73,8 +73,8 @@ inline constexpr std::string_view __name__ = "part_result_values";
 // def mixed_readonly(m: readonly[Mixed]) -> str:
 std::string mixed_readonly(const Mixed& m);
 // def type_error[T](tag: str, name: str, x: T) -> None:
-template<typename T>
-void type_error(std::string_view tag, std::string_view name, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void type_error(std::string_view tag, std::string_view name, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def by_value() -> None:
 void by_value();
 // def index_results() -> None:
@@ -506,8 +506,8 @@ inline size_t DefaultLen::size() const {
 //         print(tag, r)
 //     except TypeError as e:
 //         print(tag, "TypeError", name in str(e))
-template<typename T>
-void type_error(std::string_view tag, std::string_view name, ::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+void type_error(std::string_view tag, std::string_view name, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     {
         try {
             bool r = ::tpy::truthy(x);

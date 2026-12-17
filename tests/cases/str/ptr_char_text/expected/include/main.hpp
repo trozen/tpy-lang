@@ -20,17 +20,17 @@ void free_spec(char* p);
 // def free_spec_s(p: Ptr[char]) -> None:
 void free_spec_s(char* p);
 // def gen_text[T](tag: str, x: T) -> None:
-template<typename T>
-void gen_text(std::string_view tag, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void gen_text(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def gen_ptr[T](tag: str, p: Ptr[T]) -> None:
-template<typename T>
-void gen_ptr(std::string_view tag, ::tpy::storage_t<T>* p);
+template<typename __tpy_tp_T>
+void gen_ptr(std::string_view tag, ::tpy::storage_t<__tpy_tp_T>* p);
 // def gen_print[T](tag: str, x: T) -> None:
-template<typename T>
-void gen_print(std::string_view tag, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void gen_print(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def gen_key[T](p: T) -> None:
-template<typename T>
-void gen_key(::tpy::param_val_or_ref_t<T> p);
+template<typename __tpy_tp_T>
+void gen_key(::tpy::param_val_or_ref_t<__tpy_tp_T> p);
 // def stext(v: Stringable) -> str:
 template<::tpystd::tpy::Stringable T_v>
 std::string stext(T_v&& v);
@@ -130,8 +130,8 @@ inline void Holder::show(char* p) {
 // def gen_text[T](tag: str, x: T) -> None:
 //     print(tag, str(x), repr(x), f"{x}", f"{x!r}")  # tpyc: ok
 //     print(tag, x)  # tpyc: ok
-template<typename T>
-void gen_text(std::string_view tag, ::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+void gen_text(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     std::cout << tag << " " << std::string(::tpy::__str__(x)) << " " << std::string(::tpy::repr_of(x)) << " " << std::format("{}", ::tpy::__str__(x)) << " " << std::format("{}", ::tpy::repr_of(x)) << "\n" << ::tpy::check_signals;
     std::cout << tag << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
 }
@@ -139,16 +139,16 @@ void gen_text(std::string_view tag, ::tpy::param_val_or_ref_t<T> x) {
 // def gen_ptr[T](tag: str, p: Ptr[T]) -> None:
 //     print(tag, f"{p}", f"{p!r}")  # tpyc: ok
 //     print(tag, str(p), repr(p))  # tpyc: ok
-template<typename T>
-void gen_ptr(std::string_view tag, ::tpy::storage_t<T>* p) {
+template<typename __tpy_tp_T>
+void gen_ptr(std::string_view tag, ::tpy::storage_t<__tpy_tp_T>* p) {
     std::cout << tag << " " << std::format("{}", ::tpy::__str__(p)) << " " << std::format("{}", ::tpy::repr_of(p)) << "\n" << ::tpy::check_signals;
     std::cout << tag << " " << std::string(::tpy::__str__(p)) << " " << std::string(::tpy::repr_of(p)) << "\n" << ::tpy::check_signals;
 }
 // # generic body: print of an open T streams the value's own text
 // def gen_print[T](tag: str, x: T) -> None:
 //     print(tag, x)  # tpyc: ok
-template<typename T>
-void gen_print(std::string_view tag, ::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+void gen_print(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     std::cout << tag << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
 }
 // # generic body: a Ptr[char] keys a dict at T
@@ -156,9 +156,9 @@ void gen_print(std::string_view tag, ::tpy::param_val_or_ref_t<T> x) {
 //     d: dict[T, int32] = {}
 //     d[p] = 7  # tpyc: ok
 //     print("gen-key", d[p])
-template<typename T>
-void gen_key(::tpy::param_val_or_ref_t<T> p) {
-    ::tpy::ordered_map<::tpy::storage_t<T>, int32_t> d = ::tpy::ordered_map<::tpy::storage_t<T>, int32_t>();
+template<typename __tpy_tp_T>
+void gen_key(::tpy::param_val_or_ref_t<__tpy_tp_T> p) {
+    ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_T>, int32_t> d = ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_T>, int32_t>();
     ::tpy::__setitem__(d, p, 7);
     std::cout << "gen-key" << " " << ::tpy::__getitem__(d, p) << "\n" << ::tpy::check_signals;
 }

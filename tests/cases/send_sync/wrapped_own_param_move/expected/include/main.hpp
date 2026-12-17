@@ -18,11 +18,11 @@ struct Token;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read_and_keep[T: Counted](item: Own[T]) -> Own[T]:
-template<Counted T>
-::tpy::own_return_t<T> read_and_keep(::tpy::own_param_t<T> item);
+template<Counted __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> read_and_keep(::tpy::own_param_t<__tpy_tp_T> item);
 // def dispatch[T: Counted](item: Send[Own[T]]) -> Own[T]:
-template<Counted T>
-::tpy::own_return_t<T> dispatch(::tpy::own_param_t<T> item);
+template<Counted __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> dispatch(::tpy::own_param_t<__tpy_tp_T> item);
 // def main() -> None:
 void main();
 
@@ -63,17 +63,17 @@ inline int32_t Token::value() {
 }
 // def read_and_keep[T: Counted](item: Own[T]) -> Own[T]:
 //     return item
-template<Counted T>
-::tpy::own_return_t<T> read_and_keep(::tpy::own_param_t<T> item) {
+template<Counted __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> read_and_keep(::tpy::own_param_t<__tpy_tp_T> item) {
     return item;
 }
 // def dispatch[T: Counted](item: Send[Own[T]]) -> Own[T]:
 //     print("dispatching:", item.value())      # borrow (not last use) -- must not move
 //     return read_and_keep[T](item)             # tpyc: ok -- last use, moves
-template<Counted T>
-::tpy::own_return_t<T> dispatch(::tpy::own_param_t<T> item) {
+template<Counted __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> dispatch(::tpy::own_param_t<__tpy_tp_T> item) {
     std::cout << "dispatching:" << " " << item.value() << "\n" << ::tpy::check_signals;
-    return ::tpyapp::main::read_and_keep<T>(std::move(item));
+    return ::tpyapp::main::read_and_keep<__tpy_tp_T>(std::move(item));
 }
 
 void __tpy_init();

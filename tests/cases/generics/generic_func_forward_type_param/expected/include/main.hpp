@@ -8,25 +8,25 @@
 namespace tpyapp::main {
 
 struct Box;
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def sink[T](x: Own[T]) -> None:
-template<typename T>
-void sink(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+void sink(::tpy::own_param_t<__tpy_tp_T> x);
 // def identity[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def wrapper[T](x: Own[T]) -> None:
-template<typename T>
-void wrapper(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+void wrapper(::tpy::own_param_t<__tpy_tp_T> x);
 // def wrap_list[T](items: list[T]) -> list[T]:
-template<typename T>
-std::vector<::tpy::storage_t<T>>& wrap_list(std::vector<::tpy::storage_t<T>>& items);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>>& wrap_list(std::vector<::tpy::storage_t<__tpy_tp_T>>& items);
 // def multi[A, B](a: A, b: B) -> A:
-template<typename A, typename B>
-::tpy::val_or_ref_t<A> multi(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+::tpy::val_or_ref_t<__tpy_tp_A> multi(::tpy::param_val_or_ref_t<__tpy_tp_A> a, ::tpy::param_val_or_ref_t<__tpy_tp_B> b);
 // def main():
 void main();
 
@@ -45,63 +45,63 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 }
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     Container() = default;
 
     // def forward_val(self) -> T:
-    ::tpy::val_or_ref_t<T> forward_val();
+    ::tpy::val_or_ref_t<__tpy_tp_T> forward_val();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def forward_val(self) -> T:
 //     return identity[T](self.val)  # tpyc: ok
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Container<T>::forward_val() {
-    return ::tpyapp::main::identity<T>(::tpy::param_pass<T>(this->val));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Container<__tpy_tp_T>::forward_val() {
+    return ::tpyapp::main::identity<__tpy_tp_T>(::tpy::param_pass<__tpy_tp_T>(this->val));
 }
 
 // def sink[T](x: Own[T]) -> None:
 //     pass
-template<typename T>
-void sink(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+void sink(::tpy::own_param_t<__tpy_tp_T> x) {
 }
 // def identity[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // # Forward T as explicit type arg
 // def wrapper[T](x: Own[T]) -> None:
 //     sink[T](x)  # tpyc: ok
-template<typename T>
-void wrapper(::tpy::own_param_t<T> x) {
-    ::tpyapp::main::sink<T>(std::move(x));
+template<typename __tpy_tp_T>
+void wrapper(::tpy::own_param_t<__tpy_tp_T> x) {
+    ::tpyapp::main::sink<__tpy_tp_T>(std::move(x));
 }
 // # Forward as compound type arg: list[T]
 // def wrap_list[T](items: list[T]) -> list[T]:
 //     return identity[list[T]](items)  # tpyc: ok
-template<typename T>
-std::vector<::tpy::storage_t<T>>& wrap_list(std::vector<::tpy::storage_t<T>>& items) {
-    return ::tpyapp::main::identity<std::vector<::tpy::storage_t<T>>>(items);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>>& wrap_list(std::vector<::tpy::storage_t<__tpy_tp_T>>& items) {
+    return ::tpyapp::main::identity<std::vector<::tpy::storage_t<__tpy_tp_T>>>(items);
 }
 // # Multi-param forward
 // def multi[A, B](a: A, b: B) -> A:
 //     return identity[A](a)  # tpyc: ok
-template<typename A, typename B>
-::tpy::val_or_ref_t<A> multi(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b) {
-    return ::tpyapp::main::identity<A>(::tpy::param_pass_last<A>(a));
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+::tpy::val_or_ref_t<__tpy_tp_A> multi(::tpy::param_val_or_ref_t<__tpy_tp_A> a, ::tpy::param_val_or_ref_t<__tpy_tp_B> b) {
+    return ::tpyapp::main::identity<__tpy_tp_A>(::tpy::param_pass_last<__tpy_tp_A>(a));
 }
 
 void __tpy_init();

@@ -10,17 +10,17 @@ namespace tpyapp::gencontainer {
 inline constexpr std::string_view __name__ = "gencontainer";
 
 // def cross_slot[T](v: T) -> int32:
-template<typename T>
-int32_t cross_slot(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+int32_t cross_slot(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
 // def cross_slot[T](v: T) -> int32:
 //     xs: list[T] = []
 //     xs.append(v)  # tpyc: warning(/may copy T into owned storage/)
 //     return len(xs)
-template<typename T>
-int32_t cross_slot(::tpy::param_val_or_ref_t<T> v) {
-    std::vector<::tpy::storage_t<T>> xs = std::vector<::tpy::storage_t<T>>{};
-    xs.push_back(::tpy::param_consume<T>(v));
+template<typename __tpy_tp_T>
+int32_t cross_slot(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
+    xs.push_back(::tpy::param_consume<__tpy_tp_T>(v));
     return ::tpy::__len__(xs);
 }
 

@@ -34,7 +34,7 @@ inline std::ostream& operator<<(std::ostream& __os, Color __e) {
 
 struct Tick;
 struct Wrap;
-template<typename T> struct Cell;
+template<typename __tpy_tp_T> struct Cell;
 struct Point;
 struct Outer;
 struct Scope;
@@ -96,18 +96,18 @@ inline std::ostream& operator<<(std::ostream& os, const Wrap& obj) {
 }
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_ref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -317,8 +317,8 @@ inline void Holder::method() {
 
 // def __init__(self, v: T) -> None:
 //     print("  cell", v)
-template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     std::cout << "  cell" << " " << ::tpy::ValuePrinter(v) << "\n" << ::tpy::check_signals;
 }
 

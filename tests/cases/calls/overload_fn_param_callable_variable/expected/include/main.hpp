@@ -11,40 +11,40 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @dispatch
 // def apply[T](f: Fn[[T], T], x: T) -> T:  # tpyc: ok
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> apply__Fn_T_T__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+::tpy::val_or_ref_t<__tpy_tp_T> apply__Fn_T_T__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def apply[T](f: Fn[[T, T], T], x: T) -> T:  # tpyc: ok
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> apply__Fn_T_T_T__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+::tpy::val_or_ref_t<__tpy_tp_T> apply__Fn_T_T_T__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // @dispatch
 // def apply[T](f: Fn[[T], T], x: T) -> T:  # tpyc: ok
 //     return f(x)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> apply__Fn_T_T__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass_last<T>(x));
+::tpy::val_or_ref_t<__tpy_tp_T> apply__Fn_T_T__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // @dispatch
 // def apply[T](f: Fn[[T, T], T], x: T) -> T:  # tpyc: ok
 //     return f(x, x)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> apply__Fn_T_T_T__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass<T>(x), ::tpy::param_pass<T>(x));
+::tpy::val_or_ref_t<__tpy_tp_T> apply__Fn_T_T_T__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass<__tpy_tp_T>(x), ::tpy::param_pass<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

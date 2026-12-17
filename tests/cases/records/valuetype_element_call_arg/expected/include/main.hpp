@@ -15,7 +15,7 @@ struct Palette;
 struct P;
 struct A;
 struct Slot;
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 struct Mixer;
 
 } // namespace tpyapp::main
@@ -185,30 +185,30 @@ inline std::ostream& operator<<(std::ostream& os, const Slot& obj) {
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, items: Own[list[T]]) -> None:
     Bag() = default;
-    explicit Bag(std::vector<::tpy::storage_t<T>>&& items);
+    explicit Bag(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
 
     // def __getitem__(self, i: int32) -> T:
-    ::tpy::val_or_ref_t<T> __getitem__(int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> __getitem__(int32_t i);
 
     // def __getitem__(self, i: int32) -> T:
-    ::tpy::val_or_cref_t<T> __getitem__(int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __getitem__(int32_t i) const;
 
-    ::tpy::val_or_cref_t<T> operator[](int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> operator[](int32_t i) const;
 
-    ::tpy::val_or_ref_t<T> operator[](int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> operator[](int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -347,30 +347,30 @@ inline int32_t Mixer::run() {
 
 // def __init__(self, items: Own[list[T]]) -> None:
 //     self.items = items
-template<typename T>
-inline Bag<T>::Bag(std::vector<::tpy::storage_t<T>>&& items) : items(std::move(items)) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) : items(std::move(items)) {}
 
 // def __getitem__(self, i: int32) -> T:
 //     return self.items[i]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Bag<T>::__getitem__(int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Bag<__tpy_tp_T>::__getitem__(int32_t i) {
     return ::tpy::__getitem__(this->items, i);
 }
 
 // def __getitem__(self, i: int32) -> T:
 //     return self.items[i]
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Bag<T>::__getitem__(int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Bag<__tpy_tp_T>::__getitem__(int32_t i) const {
     return ::tpy::__getitem__(this->items, i);
 }
 
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Bag<T>::operator[](int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Bag<__tpy_tp_T>::operator[](int32_t i) const {
     return __getitem__(i);
 }
 
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Bag<T>::operator[](int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Bag<__tpy_tp_T>::operator[](int32_t i) {
     return __getitem__(i);
 }
 

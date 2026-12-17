@@ -7,9 +7,9 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Label;
-template<typename U> struct Container;
+template<typename __tpy_tp_U> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -17,18 +17,18 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     Box() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -47,21 +47,21 @@ inline std::ostream& operator<<(std::ostream& os, const Label& obj) {
 }
 
 // class Container[U](Box[U], Label):
-template<typename U>
-struct Container : Box<U>, Label {
+template<typename __tpy_tp_U>
+struct Container : Box<__tpy_tp_U>, Label {
 
     // def __init__(self, v: U, label: str) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_ref_t<U> v, std::string_view label);
+    explicit Container(::tpy::param_val_or_ref_t<__tpy_tp_U> v, std::string_view label);
 
     // def tagged(self) -> str:
     std::string tagged();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const Container<U>& obj) {
-    ::tpy::print_object_default(os, Container<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -69,19 +69,19 @@ inline std::ostream& operator<<(std::ostream& os, const Container<U>& obj) {
 // def __init__(self, v: U, label: str) -> None:
 //     Box.value = v
 //     Label.value = label
-template<typename U>
-inline Container<U>::Container(::tpy::param_val_or_ref_t<U> v, std::string_view label)
-    : Box<U>(),
+template<typename __tpy_tp_U>
+inline Container<__tpy_tp_U>::Container(::tpy::param_val_or_ref_t<__tpy_tp_U> v, std::string_view label)
+    : Box<__tpy_tp_U>(),
       Label() {
-    this->Box<U>::value = ::tpy::param_consume<U>(v);
+    this->Box<__tpy_tp_U>::value = ::tpy::param_consume<__tpy_tp_U>(v);
     this->Label::value = label;
 }
 
 // def tagged(self) -> str:
 //     return Label.value + "=" + str(Box.value)
-template<typename U>
-inline std::string Container<U>::tagged() {
-    return (::tpy::str_concat((::tpy::str_concat(this->Label::value, "=")), std::string(::tpy::__str__(this->Box<U>::value))));
+template<typename __tpy_tp_U>
+inline std::string Container<__tpy_tp_U>::tagged() {
+    return (::tpy::str_concat((::tpy::str_concat(this->Label::value, "=")), std::string(::tpy::__str__(this->Box<__tpy_tp_U>::value))));
 }
 
 void __tpy_init();

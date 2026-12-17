@@ -52,8 +52,8 @@ int32_t one();
 template<::tpystd::typing::Iterable<::tpyapp::fixtures::P> T_xs>
 int32_t total(T_xs&& xs);
 // def gname[T: Named](x: T) -> StrView:
-template<::tpyapp::part_inverse::Named T>
-std::string_view gname(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_inverse::Named __tpy_tp_T>
+std::string_view gname(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def aptr_name(p: Ptr[V]) -> StrView:
 __coro_aptr_name aptr_name(::tpyapp::fixtures::V* p);
 // async def aopt_name(p: Ptr[V] | None) -> StrView:  # tpyc: warning(/`Ptr\[V\] \| None` is redundant/)
@@ -187,8 +187,8 @@ int32_t total(T_xs&& xs) {
 // def gname[T: Named](x: T) -> StrView:
 //     # A generic parameter is the caller's object at every instantiation.
 //     return x.get()  # tpyc: ok
-template<::tpyapp::part_inverse::Named T>
-std::string_view gname(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::part_inverse::Named __tpy_tp_T>
+std::string_view gname(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.get();
 }
 

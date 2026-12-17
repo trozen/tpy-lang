@@ -284,11 +284,8 @@ class TpyExpr:
     default_decl: 'DefaultDecl | None' = field(default=None, kw_only=True,
                                                compare=False)
 
-    # A `T()` default (`TpyTypeParamConstruct`): asked by the default rule
-    # in `typesys`, which the parse nodes import.
-    constructs_type_param: ClassVar[bool] = False
     # The `None` literal: a default building no recursive alias's wrapper,
-    # asked by the same rule.
+    # asked by the default rule in `typesys`, which the parse nodes import.
     spells_none: ClassVar[bool] = False
 
     def children(self) -> list['TpyExpr']:
@@ -638,9 +635,9 @@ class TpyUnaryOp(TpyExpr):
 
 @dataclass
 class TpyTypeParamConstruct(TpyExpr):
-    """Default-construction of a type parameter: T() in a default value."""
+    """Default-construction of a type parameter: `T()` as a default value.
+    The parser builds none; the THIR lowering's arms still name it."""
     param_name: str
-    constructs_type_param: ClassVar[bool] = True
 
 
 @dataclass
@@ -2571,8 +2568,7 @@ class RunStatement:
     decorated def or class starts at its first decorator) and the node the
     parser built for it -- an `ImportRecord`, a record / function /
     protocol / enum, a type alias's name, an `AllUpdate`, the statement's
-    `TpyStmt`s, or None for one that binds nothing (a docstring, `__tpy__`,
-    a `__future__` import)."""
+    `TpyStmt`s, or None for one that binds nothing (a docstring, `__tpy__`)."""
     loc: SourceLocation
     end: SourceLocation
     node: RunNode
@@ -4102,6 +4098,24 @@ TpyFunction.LEXICAL = {"name": LEX_BIND, "params": LEX_PARAMS,
 TpyCall.LEXICAL = {"kwargs": LEX_LABELS}
 TpyImport.LEXICAL = {"alias": LEX_BIND}
 TpyMethodCall.LEXICAL = {"kwargs": LEX_LABELS}
+
+
+def visible_type_params(*decls: object) -> 'dict[str, TypeParamKind] | None':
+    """The type parameters visible in the body of the last of `decls` (a
+    class, a function -- anything carrying `type_params` and
+    `type_param_kinds` --, or a name-to-kind map already merged; None
+    skipped), each with its kind, an inner one shadowing an outer of the
+    same name. None when there are none."""
+    scope: dict[str, TypeParamKind] = {}
+    for decl in decls:
+        if isinstance(decl, dict):
+            scope.update(decl)
+        elif decl is not None:
+            kinds = getattr(decl, "type_param_kinds", None) or ()
+            for i, name in enumerate(getattr(decl, "type_params", None) or ()):
+                scope[name] = (kinds[i] if i < len(kinds)
+                               else TypeParamKind.TYPE)
+    return scope or None
 
 
 def lexical_fields(node: object) -> dict[str, str]:

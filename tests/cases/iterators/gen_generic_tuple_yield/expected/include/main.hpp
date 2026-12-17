@@ -9,21 +9,21 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename K, typename V>
+template <typename __tpy_tp_K, typename __tpy_tp_V>
 struct __gen_zip_pairs;
 
 // def zip_pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:  # tpyc: ok
-template <typename K, typename V>
-__gen_zip_pairs<K, V> zip_pairs(std::vector<::tpy::storage_t<K>>& ks, std::vector<::tpy::storage_t<V>>& vs);
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+__gen_zip_pairs<__tpy_tp_K, __tpy_tp_V> zip_pairs(std::vector<::tpy::storage_t<__tpy_tp_K>>& ks, std::vector<::tpy::storage_t<__tpy_tp_V>>& vs);
 // def main() -> None:
 void main();
 
 // def zip_pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:  # tpyc: ok
-template <typename K, typename V>
-struct __gen_zip_pairs : public ::tpy::next_iter_mixin<__gen_zip_pairs<K, V>, std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>>> {
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+struct __gen_zip_pairs : public ::tpy::next_iter_mixin<__gen_zip_pairs<__tpy_tp_K, __tpy_tp_V>, std::tuple<::tpy::val_or_ptr_t<__tpy_tp_K>, ::tpy::val_or_ptr_t<__tpy_tp_V>>> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<K>>& ks;
-    std::vector<::tpy::storage_t<V>>& vs;
+    std::vector<::tpy::storage_t<__tpy_tp_K>>& ks;
+    std::vector<::tpy::storage_t<__tpy_tp_V>>& vs;
     int32_t i;
 
     enum : int32_t {
@@ -35,7 +35,7 @@ struct __gen_zip_pairs : public ::tpy::next_iter_mixin<__gen_zip_pairs<K, V>, st
         S_DONE = 5,
     };
 
-    __gen_zip_pairs(std::vector<::tpy::storage_t<K>>& ks, std::vector<::tpy::storage_t<V>>& vs)
+    __gen_zip_pairs(std::vector<::tpy::storage_t<__tpy_tp_K>>& ks, std::vector<::tpy::storage_t<__tpy_tp_V>>& vs)
         : __state(S_INITIAL),
           ks(ks),
           vs(vs) {}
@@ -55,11 +55,11 @@ struct __gen_zip_pairs : public ::tpy::next_iter_mixin<__gen_zip_pairs<K, V>, st
         }
     }
 
-    std::expected<std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>>, ::tpy::StopIteration> __next__();
+    std::expected<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_K>, ::tpy::val_or_ptr_t<__tpy_tp_V>>, ::tpy::StopIteration> __next__();
     __gen_zip_pairs& __iter__() { return *this; }
     void __finally_0();
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_zip_pairs<K, V>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_zip_pairs<__tpy_tp_K, __tpy_tp_V>&) {
         return os << "<generator zip_pairs>";
     }
 };
@@ -71,8 +71,8 @@ struct __gen_zip_pairs : public ::tpy::next_iter_mixin<__gen_zip_pairs<K, V>, st
 //             i += 1
 //     finally:
 //         print("zip done")
-template <typename K, typename V>
-std::expected<std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>>, ::tpy::StopIteration> __gen_zip_pairs<K, V>::__next__() {
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+std::expected<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_K>, ::tpy::val_or_ptr_t<__tpy_tp_V>>, ::tpy::StopIteration> __gen_zip_pairs<__tpy_tp_K, __tpy_tp_V>::__next__() {
     try {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
@@ -97,7 +97,7 @@ std::expected<std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>>, ::tpy:
         try {
             if (((i < ::tpy::__len__(ks)) && (i < ::tpy::__len__(vs)))) {
                 __state = S_RESUME_0;
-                return std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<K>>(::tpy::__getitem__(ks, i)), ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<V>>(::tpy::__getitem__(vs, i))};
+                return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_K>, ::tpy::val_or_ptr_t<__tpy_tp_V>>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_K>>(::tpy::__getitem__(ks, i)), ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_V>>(::tpy::__getitem__(vs, i))};
             } else {
                 __fin_ran_2 = true;
                 this->__finally_0();
@@ -124,15 +124,15 @@ std::expected<std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>>, ::tpy:
     __builtin_unreachable();
 }
 
-template <typename K, typename V>
-void __gen_zip_pairs<K, V>::__finally_0() {
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+void __gen_zip_pairs<__tpy_tp_K, __tpy_tp_V>::__finally_0() {
     std::cout << "zip done" << "\n" << ::tpy::check_signals;
 }
 
 // def zip_pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:  # tpyc: ok
-template <typename K, typename V>
-__gen_zip_pairs<K, V> zip_pairs(std::vector<::tpy::storage_t<K>>& ks, std::vector<::tpy::storage_t<V>>& vs) {
-    return __gen_zip_pairs<K, V>(ks, vs);
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+__gen_zip_pairs<__tpy_tp_K, __tpy_tp_V> zip_pairs(std::vector<::tpy::storage_t<__tpy_tp_K>>& ks, std::vector<::tpy::storage_t<__tpy_tp_V>>& vs) {
+    return __gen_zip_pairs<__tpy_tp_K, __tpy_tp_V>(ks, vs);
 }
 
 void __tpy_init();

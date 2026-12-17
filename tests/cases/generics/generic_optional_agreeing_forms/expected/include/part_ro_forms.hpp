@@ -7,7 +7,7 @@
 
 namespace tpyapp::part_ro_forms {
 
-template<typename T> struct Tree;
+template<typename __tpy_tp_T> struct Tree;
 
 // class Sized(Protocol):
 template<typename T>
@@ -17,67 +17,67 @@ concept Sized = requires(::tpy::storage_t<T>& t) {
 
 struct C;
 struct Bad;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Lens;
 
 inline constexpr std::string_view __name__ = "part_ro_forms";
 
 // @error_return(Bad)
 // def chk[T](x: T, bad: bool) -> T:
-template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, Bad> chk(::tpy::param_val_or_ref_t<T> x, bool bad);
+template<typename __tpy_tp_T>
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_T>>, Bad> chk(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool bad);
 // def error_return_ro(c: readonly[C], m: C) -> None:
 void error_return_ro(const C& c, C& m);
 // def alloc[T](x: T) -> int32:
-template<typename T>
-int32_t alloc(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t alloc(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def alloc_ro[T](x: T) -> int32:
-template<typename T>
-int32_t alloc_ro(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t alloc_ro(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def alloc_ro_n[T](x: T) -> str:
-template<typename T>
-std::string alloc_ro_n(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string alloc_ro_n(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def template_ro_n(c: readonly[C], m: C) -> None:
 void template_ro_n(const C& c, C& m);
 // def template_ro(c: readonly[C]) -> None:
 void template_ro(const C& c);
 // def total[T](xs: Span[T]) -> int32:
-template<typename T>
-int32_t total(std::span<::tpy::unowned_t<T>> xs);
+template<typename __tpy_tp_T>
+int32_t total(std::span<::tpy::unowned_t<__tpy_tp_T>> xs);
 // def total_ro[T](xs: Span[readonly[T]]) -> int32:
-template<typename T>
-int32_t total_ro(std::span<const ::tpy::unowned_t<T>> xs);
+template<typename __tpy_tp_T>
+int32_t total_ro(std::span<const ::tpy::unowned_t<__tpy_tp_T>> xs);
 // def span_ro(xs: Span[readonly[C]], m: C) -> None:
 void span_ro(std::span<const C> xs, C& m);
 // def span_int(xs: Span[int32]) -> None:
 void span_int(std::span<int32_t> xs);
 // def pick[T](a: T, b: T, k: bool) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, bool k);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, bool k);
 // def acc_local[T](x: T, y: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> acc_local(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> acc_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def reseat_ro(r: readonly[C], s: readonly[C], m: C) -> None:
 void reseat_ro(const C& r, const C& s, C& m);
 // def alias_ro() -> None:
 void alias_ro();
 // def tlen[T](xs: list[T]) -> int32:
-template<typename T>
-int32_t tlen(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+int32_t tlen(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def nested_ro(c: readonly[C]) -> None:
 void nested_ro(const C& c);
 // def cb_direct[T](x: T) -> bool:
-template<typename T>
-bool cb_direct(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool cb_direct(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def cb_bound[T](x: T) -> bool:
-template<typename T>
-bool cb_bound(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool cb_bound(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def make[T](x: T) -> Callable[[], T | None]:
-template<typename T>
-std::function<::tpy::opt_val_or_ptr_t<T>()> make(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<::tpy::opt_val_or_ptr_t<__tpy_tp_T>()> make(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def cb_ident[T](x: T, f: Callable[[T], T]) -> bool:
-template<typename T>
-bool cb_ident(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+bool cb_ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def callable_ro(c: readonly[C]) -> None:
 void callable_ro(const C& c);
 // def ident_ro(c: C) -> readonly[C]:
@@ -87,8 +87,8 @@ C& ident(C& c);
 // def map_ro(cs: list[C]) -> None:
 void map_ro(std::vector<C>& cs);
 // def walk[T: Sized](xs: list[T], f: Callable[[T], T]) -> int32:
-template<::tpyapp::part_ro_forms::Sized T>
-int32_t walk(std::vector<::tpy::storage_t<T>>& xs, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
+template<::tpyapp::part_ro_forms::Sized __tpy_tp_T>
+int32_t walk(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def ident_ro_ro(c: readonly[C]) -> readonly[C]:
 const C& ident_ro_ro(const C& c);
 // def map_open() -> None:
@@ -96,15 +96,15 @@ void map_open();
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -158,19 +158,19 @@ inline std::ostream& operator<<(std::ostream& os, const Bad& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // ts: list[Tree[T]]
-    std::vector<Tree<T>> ts;
+    std::vector<Tree<__tpy_tp_T>> ts;
 
     // def __init__(self) -> None:
     Box();
     static constexpr std::string_view __tpy_class_name__ = "part_ro_forms.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -180,8 +180,8 @@ struct Lens {
     Lens() = default;
 
     // def tlen[T](self, xs: list[T]) -> int32:
-    template<typename T>
-    int32_t tlen(std::vector<::tpy::storage_t<T>>& xs);
+    template<typename __tpy_tp_T>
+    int32_t tlen(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_forms.Lens";
 };
 
@@ -216,13 +216,13 @@ inline int32_t C::size() const {
 
 // def __init__(self) -> None:
 //     self.ts = []
-template<typename T>
-inline Box<T>::Box() : ts(std::vector<Tree<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box() : ts(std::vector<Tree<__tpy_tp_T>>{}) {}
 
 // def tlen[T](self, xs: list[T]) -> int32:
 //     return len(xs)
-template<typename T>
-inline int32_t Lens::tlen(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+inline int32_t Lens::tlen(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -231,12 +231,12 @@ inline int32_t Lens::tlen(std::vector<::tpy::storage_t<T>>& xs) {
 //     if bad:
 //         raise Bad()
 //     return x
-template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, Bad> chk(::tpy::param_val_or_ref_t<T> x, bool bad) {
+template<typename __tpy_tp_T>
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_T>>, Bad> chk(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool bad) {
     if (bad) {
         return ::tpy::make_unexpected(Bad{});
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def alloc[T](x: T) -> int32:
 //     p = unsafe_alloc[T]()  # an explicit `{T}`: `storage_t<T>`'s `C`  # tpyc: ok
@@ -244,22 +244,22 @@ std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, Bad> chk(::tpy::param_val_
 //     n = 1
 //     unsafe_free(p)
 //     return n
-template<typename T>
-int32_t alloc(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::storage_t<T>* p = static_cast<::tpy::storage_t<T>*>(::operator new(sizeof(::tpy::storage_t<T>), std::align_val_t(alignof(::tpy::storage_t<T>))));
-    ::new(static_cast<void*>(p)) ::tpy::storage_t<::tpy::unowned_t<T>>(::tpy::param_consume<::tpy::unowned_t<T>>(x));
+template<typename __tpy_tp_T>
+int32_t alloc(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::storage_t<__tpy_tp_T>* p = static_cast<::tpy::storage_t<__tpy_tp_T>*>(::operator new(sizeof(::tpy::storage_t<__tpy_tp_T>), std::align_val_t(alignof(::tpy::storage_t<__tpy_tp_T>))));
+    ::new(static_cast<void*>(p)) ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>(::tpy::param_consume<::tpy::unowned_t<__tpy_tp_T>>(x));
     int32_t n = 1;
-    ::operator delete(p, std::align_val_t(alignof(::tpy::storage_t<::tpy::unowned_t<T>>)));
+    ::operator delete(p, std::align_val_t(alignof(::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>)));
     return n;
 }
 // def alloc_ro[T](x: T) -> int32:
 //     p = unsafe_alloc[readonly[T]]()  # `{T}` at an open `readonly[T]`: `C`  # tpyc: ok
 //     unsafe_free(unsafe_const_cast(p))
 //     return 2
-template<typename T>
-int32_t alloc_ro(::tpy::param_val_or_ref_t<T> x) {
-    const ::tpy::storage_t<T>* p = static_cast<::tpy::storage_t<::tpy::readonly_arg_t<T>>*>(::operator new(sizeof(::tpy::storage_t<::tpy::readonly_arg_t<T>>), std::align_val_t(alignof(::tpy::storage_t<::tpy::readonly_arg_t<T>>))));
-    ::operator delete(const_cast<::tpy::storage_t<::tpy::unowned_t<T>>*>(p), std::align_val_t(alignof(::tpy::storage_t<::tpy::unowned_t<T>>)));
+template<typename __tpy_tp_T>
+int32_t alloc_ro(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    const ::tpy::storage_t<__tpy_tp_T>* p = static_cast<::tpy::storage_t<::tpy::readonly_arg_t<__tpy_tp_T>>*>(::operator new(sizeof(::tpy::storage_t<::tpy::readonly_arg_t<__tpy_tp_T>>), std::align_val_t(alignof(::tpy::storage_t<::tpy::readonly_arg_t<__tpy_tp_T>>))));
+    ::operator delete(const_cast<::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>*>(p), std::align_val_t(alignof(::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>)));
     return 2;
 }
 // def alloc_ro_n[T](x: T) -> str:
@@ -270,89 +270,89 @@ int32_t alloc_ro(::tpy::param_val_or_ref_t<T> x) {
 //     unsafe_drop(q)
 //     unsafe_free(q)
 //     return s
-template<typename T>
-std::string alloc_ro_n(::tpy::param_val_or_ref_t<T> x) {
-    const ::tpy::storage_t<T>* p = static_cast<::tpy::storage_t<::tpy::readonly_arg_t<T>>*>(::operator new(sizeof(::tpy::storage_t<::tpy::readonly_arg_t<T>>) * 2, std::align_val_t(alignof(::tpy::storage_t<::tpy::readonly_arg_t<T>>))));
-    ::tpy::storage_t<T>* q = const_cast<::tpy::storage_t<::tpy::unowned_t<T>>*>(p);
-    ::new(static_cast<void*>(q)) ::tpy::storage_t<::tpy::unowned_t<T>>(::tpy::storage_t<T>(x));
+template<typename __tpy_tp_T>
+std::string alloc_ro_n(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    const ::tpy::storage_t<__tpy_tp_T>* p = static_cast<::tpy::storage_t<::tpy::readonly_arg_t<__tpy_tp_T>>*>(::operator new(sizeof(::tpy::storage_t<::tpy::readonly_arg_t<__tpy_tp_T>>) * 2, std::align_val_t(alignof(::tpy::storage_t<::tpy::readonly_arg_t<__tpy_tp_T>>))));
+    ::tpy::storage_t<__tpy_tp_T>* q = const_cast<::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>*>(p);
+    ::new(static_cast<void*>(q)) ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>(::tpy::storage_t<__tpy_tp_T>(x));
     std::string s = std::string(::tpy::__str__(p[0]));
     ::tpy::destroy_at(q);
-    ::operator delete(q, std::align_val_t(alignof(::tpy::storage_t<::tpy::unowned_t<T>>)));
+    ::operator delete(q, std::align_val_t(alignof(::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>)));
     return s;
 }
 // def total[T](xs: Span[T]) -> int32:
 //     kept: list[T] = []
 //     return len(xs) + len(kept)
-template<typename T>
-int32_t total(std::span<::tpy::unowned_t<T>> xs) {
-    std::vector<::tpy::storage_t<T>> kept = std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+int32_t total(std::span<::tpy::unowned_t<__tpy_tp_T>> xs) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> kept = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
     return (::tpy::add_check<int32_t>(::tpy::__len__(xs), ::tpy::__len__(kept)));
 }
 // def total_ro[T](xs: Span[readonly[T]]) -> int32:
 //     return len(xs)
-template<typename T>
-int32_t total_ro(std::span<const ::tpy::unowned_t<T>> xs) {
+template<typename __tpy_tp_T>
+int32_t total_ro(std::span<const ::tpy::unowned_t<__tpy_tp_T>> xs) {
     return ::tpy::__len__(xs);
 }
 // def pick[T](a: T, b: T, k: bool) -> T:
 //     if k:
 //         return a
 //     return b
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, bool k) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, bool k) {
     if (k) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(a));
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(b));
 }
 // def acc_local[T](x: T, y: T) -> T:
 //     acc = pick(x, y, True)  # an open-result pointer local: `const C*`  # tpyc: ok
 //     acc = pick(acc, y, False)
 //     return acc
-template<typename T>
-::tpy::val_or_ref_t<T> acc_local(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<::tpy::unowned_t<T>>(__slot_1, ::tpyapp::part_ro_forms::pick<::tpy::unowned_t<T>>(x, y, true));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<::tpy::unowned_t<T>>(acc, __slot_2, ::tpyapp::part_ro_forms::pick<::tpy::unowned_t<T>>((*acc), y, false));
-    return ::tpy::param_to_return<::tpy::unowned_t<T>>(::tpy::open_local_handoff<::tpy::unowned_t<T>>((*acc)));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> acc_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<::tpy::unowned_t<__tpy_tp_T>>(__slot_1, ::tpyapp::part_ro_forms::pick<::tpy::unowned_t<__tpy_tp_T>>(x, y, true));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<::tpy::unowned_t<__tpy_tp_T>>(acc, __slot_2, ::tpyapp::part_ro_forms::pick<::tpy::unowned_t<__tpy_tp_T>>((*acc), y, false));
+    return ::tpy::param_to_return<::tpy::unowned_t<__tpy_tp_T>>(::tpy::open_local_handoff<::tpy::unowned_t<__tpy_tp_T>>((*acc)));
 }
 // def tlen[T](xs: list[T]) -> int32:
 //     return len(xs)
-template<typename T>
-int32_t tlen(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+int32_t tlen(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__len__(xs);
 }
 // def cb_direct[T](x: T) -> bool:
 //     f: Callable[[], Own[T | None]] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
 //     return f() is None  # the callable's own Optional, read in place  # tpyc: ok
-template<typename T>
-bool cb_direct(::tpy::param_val_or_ref_t<T> x) {
-    std::function<std::optional<::tpy::storage_t<T>>()> f = [x]() mutable -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); };
+template<typename __tpy_tp_T>
+bool cb_direct(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    std::function<std::optional<::tpy::storage_t<__tpy_tp_T>>()> f = [x]() mutable -> std::optional<::tpy::storage_t<__tpy_tp_T>> { return ::tpy::param_to_storage<__tpy_tp_T>(x); };
     return (!::tpy::opt_has_value(f()));
 }
 // def cb_bound[T](x: T) -> bool:
 //     f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/)
 //     g: T | None = f()  # a value `T`: the trait form is the Optional  # tpyc: ok
 //     return g is None
-template<typename T>
-bool cb_bound(::tpy::param_val_or_ref_t<T> x) {
-    std::function<::tpy::opt_val_or_ptr_t<T>()> f = [x]() mutable -> ::tpy::opt_val_or_ptr_t<T> { return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x); };
-    ::tpy::opt_val_or_ptr_t<T> g = f();
+template<typename __tpy_tp_T>
+bool cb_bound(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    std::function<::tpy::opt_val_or_ptr_t<__tpy_tp_T>()> f = [x]() mutable -> ::tpy::opt_val_or_ptr_t<__tpy_tp_T> { return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(x); };
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> g = f();
     return (!::tpy::opt_has_value(g));
 }
 // def make[T](x: T) -> Callable[[], T | None]:
 //     return lambda: x  # tpyc: warning(/lambda at line \d+ may keep/)
-template<typename T>
-std::function<::tpy::opt_val_or_ptr_t<T>()> make(::tpy::param_val_or_ref_t<T> x) {
-    return [x]() mutable -> ::tpy::opt_val_or_ptr_t<T> { return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x); };
+template<typename __tpy_tp_T>
+std::function<::tpy::opt_val_or_ptr_t<__tpy_tp_T>()> make(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return [x]() mutable -> ::tpy::opt_val_or_ptr_t<__tpy_tp_T> { return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(x); };
 }
 // def cb_ident[T](x: T, f: Callable[[T], T]) -> bool:
 //     g: T | None = f(x)  # the callable returns `T`, which the trait form holds  # tpyc: ok
 //     return g is None
-template<typename T>
-bool cb_ident(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
-    ::tpy::opt_val_or_ptr_t<T> g = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(f(::tpy::param_pass_last<T>(x)));
+template<typename __tpy_tp_T>
+bool cb_ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> g = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(f(::tpy::param_pass_last<__tpy_tp_T>(x)));
     return (!::tpy::opt_has_value(g));
 }
 // def walk[T: Sized](xs: list[T], f: Callable[[T], T]) -> int32:
@@ -360,16 +360,16 @@ bool cb_ident(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_
 //     for y in map(f, xs):  # `{U}` at an open `T := readonly[C]`  # tpyc: ok
 //         n += y.size()
 //     return n
-template<::tpyapp::part_ro_forms::Sized T>
-int32_t walk(std::vector<::tpy::storage_t<T>>& xs, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
+template<::tpyapp::part_ro_forms::Sized __tpy_tp_T>
+int32_t walk(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
     int32_t n = 0;
     {
-        auto __src_0 = ::tpy::builtin_map<T>(f, xs);
+        auto __src_0 = ::tpy::builtin_map<__tpy_tp_T>(f, xs);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> y = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> y = ::tpy::unwrap_ref(*__r_1);
             n = ::tpy::add_check<int32_t>(n, y.size());
         }
     }

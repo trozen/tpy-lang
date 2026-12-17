@@ -1,5 +1,5 @@
-# Only a bare `T()` constructs a type parameter's value as a default; a call
-# unpacking `**` keywords is no constant.
+# A default calling the def's type parameter with `**` keywords is no
+# constant: refused by its shape before any name in it resolves.
 from tpy import int32
 
 

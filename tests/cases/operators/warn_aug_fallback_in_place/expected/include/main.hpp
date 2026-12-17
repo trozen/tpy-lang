@@ -12,7 +12,7 @@ namespace tpyapp::main {
 
 struct V;
 struct W;
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 struct E;
 struct Cm;
 struct C;
@@ -110,7 +110,7 @@ inline std::ostream& operator<<(std::ostream& os, const W& obj) {
 }
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // self.n = n
     int32_t n;
@@ -120,7 +120,7 @@ struct G {
     explicit G(int32_t n);
 
     // def __add__(self, k: int32) -> "Own[G[T]]":
-    G<T> __add__(int32_t k) const;
+    G<__tpy_tp_T> __add__(int32_t k) const;
 
     friend decltype(auto) operator+(const G& lhs, int32_t k) {
         return lhs.__add__(k);
@@ -128,9 +128,9 @@ struct G {
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -304,14 +304,14 @@ inline void C::run() {
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
-template<typename T>
-inline G<T>::G(int32_t n) : n(n) {}
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T>::G(int32_t n) : n(n) {}
 
 // def __add__(self, k: int32) -> "Own[G[T]]":
 //     return G[T](self.n + k)
-template<typename T>
-inline G<T> G<T>::__add__(int32_t k) const {
-    return G<T>((::tpy::add_check<int32_t>(this->n, k)));
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T> G<__tpy_tp_T>::__add__(int32_t k) const {
+    return G<__tpy_tp_T>((::tpy::add_check<int32_t>(this->n, k)));
 }
 
 void __tpy_init();

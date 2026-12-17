@@ -53,9 +53,9 @@ concept RoSize = requires(const ::tpy::storage_t<T>& t) {
 };
 
 // class Step[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Step = requires(::tpy::storage_t<T>& t) {
-    { t.step() } -> ::tpy::proto_result<_T0>;
+    { t.step() } -> ::tpy::proto_result<__tpy_tp_T>;
     ::tpy::handover_iter<T>(t);
 };
 

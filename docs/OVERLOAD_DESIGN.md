@@ -493,11 +493,11 @@ neither is registered.
   short copy that does not declare the parameter
   matches as written, its local holding the default (stubs `f(x: int32)` /
   `f(x: str, y: int32 = 7)`: `f(1)` runs the `int32` copy). A parameter
-  whose declared type names a type parameter (`y: T = T()`,
-  `y: T = 0`) takes no ranked cell: its default's type is the parameter's
-  own, known once the call infers `T`. After resolution the call is laid
+  whose declared type names a type parameter (`y: T = 0`) takes no
+  ranked cell: its default's type is the parameter's own, known once the
+  call infers `T`. After resolution the call is laid
   out as any other: the copy keeps the default as its C++ default where
-  `default_emittable_at` holds (`y = T{}` included), and the call passes it
+  `default_emittable_at` holds, and the call passes it
   explicitly otherwise. A "No matching overload" diagnostic lists the
   written arguments only. A stub's own default only marks its parameter
   omittable, and is type-checked against the stub's parameter. A stub

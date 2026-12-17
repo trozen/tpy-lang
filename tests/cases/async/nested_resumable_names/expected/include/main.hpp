@@ -22,13 +22,13 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __coro_Outer_Inner_echo;
 struct __gen_delegated;
 struct __coro_nested_compute;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_nested_echo;
 struct __coro_async_sections;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_2_5_Outer_3_Box_3_get;
 struct __coro_2_5_Outer_5_Inner_7_compute;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_2_5_Outer_5_Inner_4_echo;
 struct __coro_2_5_Outer_5_Inner_7_cleanup;
 struct __gen_2_5_Outer_5_Inner_6_values;
@@ -50,16 +50,16 @@ void main();
 // class Outer:
 struct Outer {
     // class Box[T]:
-    template<typename T>
+    template<typename __tpy_tp_T>
     struct Box {
         // value: T
-        ::tpy::storage_t<T> value;
+        ::tpy::storage_t<__tpy_tp_T> value;
 
         // def __init__(self, value: T) -> None:
         Box() = default;
-        explicit Box(::tpy::param_val_or_ref_t<T> value);
+        explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
-        __coro_2_5_Outer_3_Box_3_get<T> get();
+        __coro_2_5_Outer_3_Box_3_get<__tpy_tp_T> get();
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Box";
     };
 
@@ -74,8 +74,8 @@ struct Outer {
 
         __coro_2_5_Outer_5_Inner_7_compute compute(::tpy::BigInt delta);
 
-        template <typename T>
-        __coro_2_5_Outer_5_Inner_4_echo<T> echo(::tpy::param_val_or_ref_t<T> value);
+        template <typename __tpy_tp_T>
+        __coro_2_5_Outer_5_Inner_4_echo<__tpy_tp_T> echo(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
         __coro_2_5_Outer_5_Inner_7_cleanup cleanup();
 
@@ -134,9 +134,9 @@ inline std::ostream& operator<<(std::ostream& os, const Outer& obj) {
     return os;
 }
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Outer::Box<T>& obj) {
-    ::tpy::print_object_default(os, Outer::Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Outer::Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Outer::Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -170,8 +170,8 @@ __gen_delegated delegated(Outer::Inner& inner);
 // async def nested_compute(inner: Outer.Inner, delta: int = 1) -> int:
 __coro_nested_compute nested_compute(Outer::Inner& inner, ::tpy::BigInt delta = ::tpy::BigInt(1));
 // async def nested_echo[T](inner: Outer.Inner, value: T, delta: int = 1) -> T:
-template <typename T>
-__coro_nested_echo<T> nested_echo(Outer::Inner& inner, ::tpy::param_val_or_ref_t<T> value, ::tpy::BigInt delta = ::tpy::BigInt(1));
+template <typename __tpy_tp_T>
+__coro_nested_echo<__tpy_tp_T> nested_echo(Outer::Inner& inner, ::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::tpy::BigInt delta = ::tpy::BigInt(1));
 
 // class Outer_Layer:
 struct Outer_Layer {
@@ -214,11 +214,11 @@ inline std::ostream& operator<<(std::ostream& os, const Outer_Layer_Deep& obj) {
 }
 
 // async def get(self) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_2_5_Outer_3_Box_3_get {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Outer::Box<T>& __self;
+    Outer::Box<__tpy_tp_T>& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -227,15 +227,15 @@ struct __coro_2_5_Outer_3_Box_3_get {
         S_DONE = 2,
     };
 
-    __coro_2_5_Outer_3_Box_3_get(Outer::Box<T>& __self)
+    __coro_2_5_Outer_3_Box_3_get(Outer::Box<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_2_5_Outer_3_Box_3_get<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_2_5_Outer_3_Box_3_get<__tpy_tp_T>&) {
         return os << "<coroutine Outer.Box.get>";
     }
 };
@@ -243,8 +243,8 @@ struct __coro_2_5_Outer_3_Box_3_get {
 // async def get(self) -> T:
 //     await asyncio.sleep(0)  # -> S_RESUME_0
 //     return self.value
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_2_5_Outer_3_Box_3_get<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_2_5_Outer_3_Box_3_get<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -254,12 +254,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(__self.value);
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(__self.value);
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -267,9 +267,9 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_2_5_Outer_3_Box_3_get<T> Outer::Box<T>::get() {
-    return __coro_2_5_Outer_3_Box_3_get<T>(*this);
+template <typename __tpy_tp_T>
+inline __coro_2_5_Outer_3_Box_3_get<__tpy_tp_T> Outer::Box<__tpy_tp_T>::get() {
+    return __coro_2_5_Outer_3_Box_3_get<__tpy_tp_T>(*this);
 }
 
 // async def compute(self, delta: int) -> int:
@@ -305,12 +305,12 @@ inline __coro_2_5_Outer_5_Inner_7_compute Outer::Inner::compute(::tpy::BigInt de
 }
 
 // async def echo[T](self, value: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_2_5_Outer_5_Inner_4_echo {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     Outer::Inner& __self;
-    ::tpy::val_or_ref_t<T> value;
+    ::tpy::val_or_ref_t<__tpy_tp_T> value;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -319,16 +319,16 @@ struct __coro_2_5_Outer_5_Inner_4_echo {
         S_DONE = 2,
     };
 
-    __coro_2_5_Outer_5_Inner_4_echo(Outer::Inner& __self, ::tpy::param_val_or_ref_t<T> value_)
+    __coro_2_5_Outer_5_Inner_4_echo(Outer::Inner& __self, ::tpy::param_val_or_ref_t<__tpy_tp_T> value_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
-          value(::tpy::param_handoff<T>(value_)) {}
+          value(::tpy::param_handoff<__tpy_tp_T>(value_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_2_5_Outer_5_Inner_4_echo<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_2_5_Outer_5_Inner_4_echo<__tpy_tp_T>&) {
         return os << "<coroutine Outer.Inner.echo>";
     }
 };
@@ -336,8 +336,8 @@ struct __coro_2_5_Outer_5_Inner_4_echo {
 // async def echo[T](self, value: T) -> T:
 //     await asyncio.sleep(0)               # -> S_RESUME_0
 //     return value
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_2_5_Outer_5_Inner_4_echo<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_2_5_Outer_5_Inner_4_echo<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -347,12 +347,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(value));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(value));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -360,9 +360,9 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_2_5_Outer_5_Inner_4_echo<T> Outer::Inner::echo(::tpy::param_val_or_ref_t<T> value) {
-    return __coro_2_5_Outer_5_Inner_4_echo<T>(*this, ::tpy::param_pass_last<T>(value));
+template <typename __tpy_tp_T>
+inline __coro_2_5_Outer_5_Inner_4_echo<__tpy_tp_T> Outer::Inner::echo(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    return __coro_2_5_Outer_5_Inner_4_echo<__tpy_tp_T>(*this, ::tpy::param_pass_last<__tpy_tp_T>(value));
 }
 
 // async def cleanup(self) -> int:
@@ -641,12 +641,12 @@ struct __coro_nested_compute {
 };
 
 // async def nested_echo[T](inner: Outer.Inner, value: T, delta: int = 1) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_nested_echo {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     Outer::Inner& inner;
-    ::tpy::val_or_ref_t<T> value;
+    ::tpy::val_or_ref_t<__tpy_tp_T> value;
     ::tpy::BigInt delta;
     std::optional<__coro_2_5_Outer_5_Inner_7_compute> __sub_0;
 
@@ -656,17 +656,17 @@ struct __coro_nested_echo {
         S_DONE = 2,
     };
 
-    __coro_nested_echo(Outer::Inner& inner, ::tpy::param_val_or_ref_t<T> value_, ::tpy::BigInt delta_ = ::tpy::BigInt(1))
+    __coro_nested_echo(Outer::Inner& inner, ::tpy::param_val_or_ref_t<__tpy_tp_T> value_, ::tpy::BigInt delta_ = ::tpy::BigInt(1))
         : __state(S_INITIAL),
           __cancel_pending(false),
           inner(inner),
-          value(::tpy::param_handoff<T>(value_)),
+          value(::tpy::param_handoff<__tpy_tp_T>(value_)),
           delta(std::move(delta_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_nested_echo<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_nested_echo<__tpy_tp_T>&) {
         return os << "<coroutine nested_echo>";
     }
 };
@@ -674,8 +674,8 @@ struct __coro_nested_echo {
 //     # The generic twin must retain its template header and default argument.
 //     await inner.compute(delta)  # tpyc: ok                                    # -> S_RESUME_0
 //     return value
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_nested_echo<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_nested_echo<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -685,12 +685,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await inner.compute(delta)  # tpyc: ok
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(value));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(value));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -699,9 +699,9 @@ template <typename T>
 
 
 // async def nested_echo[T](inner: Outer.Inner, value: T, delta: int = 1) -> T:
-template <typename T>
-__coro_nested_echo<T> nested_echo(Outer::Inner& inner, ::tpy::param_val_or_ref_t<T> value, ::tpy::BigInt delta) {
-    return __coro_nested_echo<T>(inner, ::tpy::param_pass_last<T>(value), delta);
+template <typename __tpy_tp_T>
+__coro_nested_echo<__tpy_tp_T> nested_echo(Outer::Inner& inner, ::tpy::param_val_or_ref_t<__tpy_tp_T> value, ::tpy::BigInt delta) {
+    return __coro_nested_echo<__tpy_tp_T>(inner, ::tpy::param_pass_last<__tpy_tp_T>(value), delta);
 }
 
 // def values(self) -> Iterator[int]:
@@ -917,8 +917,8 @@ inline Outer::Gate::Gate() : value(::tpy::BigInt(0)) {}
 // def __init__(self, value: T) -> None:
 //     # Unconstrained T may require a copy into inline field storage.
 //     self.value = value  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Outer::Box<T>::Box(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T>
+inline Outer::Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

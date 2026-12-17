@@ -109,8 +109,8 @@ std::string_view static_recv_call();
 // def static_temp() -> StrView:
 std::string_view static_temp();
 // def static_temp_generic[T](v: T) -> StrView:
-template<typename T>
-std::string_view static_temp_generic(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+std::string_view static_temp_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def relay(xs: Iterator[defs.C]) -> Iterator[StrView]:
 template <::tpystd::typing::Iterator<::tpyapp::defs::C> T_xs>
 __gen_relay<T_xs> relay(T_xs&& xs);
@@ -382,9 +382,9 @@ int32_t through_protocol(T_p&& p) {
 }
 // def static_temp_generic[T](v: T) -> StrView:
 //     return defs.Box(v).F  # tpyc: ok
-template<typename T>
-std::string_view static_temp_generic(::tpy::param_val_or_ref_t<T> v) {
-    return ({ static_cast<void>(::tpyapp::defs::Box<::tpy::unowned_t<T>>(v)); ::tpyapp::defs::Box<::tpy::unowned_t<T>>::F; });
+template<typename __tpy_tp_T>
+std::string_view static_temp_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ({ static_cast<void>(::tpyapp::defs::Box<::tpy::unowned_t<__tpy_tp_T>>(v)); ::tpyapp::defs::Box<::tpy::unowned_t<__tpy_tp_T>>::F; });
 }
 
 void __tpy_init();

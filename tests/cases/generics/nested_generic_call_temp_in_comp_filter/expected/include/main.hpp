@@ -7,13 +7,13 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def wrap[T](v: T) -> Own[Box[T]]:
-template<typename T>
-Box<T> wrap(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+Box<__tpy_tp_T> wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def ok(b: Box[int32]) -> bool:
 bool ok(Box<int32_t>& b);
 // def f(xs: list[int32]) -> int32:
@@ -22,34 +22,34 @@ int32_t f(std::vector<int32_t>& xs);
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, val: Own[T]) -> None:
     Box() = default;
-    explicit Box(::tpy::own_param_t<T> val);
+    explicit Box(::tpy::own_param_t<__tpy_tp_T> val);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, val: Own[T]) -> None:
 //     self.val = val
-template<typename T>
-inline Box<T>::Box(::tpy::own_param_t<T> val) : val(std::move(val)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::own_param_t<__tpy_tp_T> val) : val(std::move(val)) {}
 
 // def wrap[T](v: T) -> Own[Box[T]]:
 //     return Box[T](v)
-template<typename T>
-Box<T> wrap(::tpy::param_val_or_ref_t<T> v) {
-    return Box<T>(::tpy::param_consume<T>(v));
+template<typename __tpy_tp_T>
+Box<__tpy_tp_T> wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return Box<__tpy_tp_T>(::tpy::param_consume<__tpy_tp_T>(v));
 }
 
 void __tpy_init();

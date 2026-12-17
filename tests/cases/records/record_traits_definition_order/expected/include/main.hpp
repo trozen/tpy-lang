@@ -27,11 +27,11 @@ struct Mid;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def need_send[T: Send](tag: str, v: T) -> None:
-template<typename T>
-void need_send(std::string_view tag, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+void need_send(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def need_sync[T: Sync](tag: str, v: T) -> None:
-template<typename T>
-void need_sync(std::string_view tag, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+void need_sync(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def peek(h: Holder) -> int:
 ::tpy::BigInt peek(Holder& h);
 // def make(v: int) -> Own[Holder]:
@@ -197,14 +197,14 @@ inline Mid::Mid(Res&& r) : r(std::move(r)) {}
 inline Holder::Holder(Mid&& m) : m(std::move(m)) {}
 // def need_send[T: Send](tag: str, v: T) -> None:
 //     print(tag, "ok")
-template<typename T>
-void need_send(std::string_view tag, ::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+void need_send(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     std::cout << tag << " " << "ok" << "\n" << ::tpy::check_signals;
 }
 // def need_sync[T: Sync](tag: str, v: T) -> None:
 //     print(tag, "ok")
-template<typename T>
-void need_sync(std::string_view tag, ::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+void need_sync(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     std::cout << tag << " " << "ok" << "\n" << ::tpy::check_signals;
 }
 

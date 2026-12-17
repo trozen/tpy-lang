@@ -11,40 +11,40 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @dispatch
 // def g[T](f: Fn[[T], int32], xs: list[T]) -> int32:  # tpyc: ok
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t g__Fn_T_int32__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+int32_t g__Fn_T_int32__list_T(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // @dispatch
 // def g[T](f: Fn[[T, T], int32], xs: list[T]) -> int32:  # tpyc: ok
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
       { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> std::convertible_to<int32_t>;
   }
-int32_t g__Fn_T_T_int32__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+int32_t g__Fn_T_T_int32__list_T(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def main() -> None:
 void main();
 
 // @dispatch
 // def g[T](f: Fn[[T], int32], xs: list[T]) -> int32:  # tpyc: ok
 //     return f(xs[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t g__Fn_T_int32__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
-    return f(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
+int32_t g__Fn_T_int32__list_T(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return f(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, 0)));
 }
 // @dispatch
 // def g[T](f: Fn[[T, T], int32], xs: list[T]) -> int32:  # tpyc: ok
 //     return f(xs[0], xs[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
       { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> std::convertible_to<int32_t>;
   }
-int32_t g__Fn_T_T_int32__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
-    return f(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)), ::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
+int32_t g__Fn_T_T_int32__list_T(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return f(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, 0)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, 0)));
 }
 
 void __tpy_init();

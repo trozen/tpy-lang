@@ -8,7 +8,7 @@
 namespace tpystd::tplib::fix_str {
 
 struct FixStrIter;
-template<std::size_t N> struct FixStr;
+template<std::size_t __tpy_tp_N> struct FixStr;
 
 inline constexpr std::string_view __name__ = "tplib.fix_str";
 
@@ -38,10 +38,10 @@ inline std::ostream& operator<<(std::ostream& os, const FixStrIter& obj) {
 }
 
 // class FixStr[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct FixStr {
     // _storage: UninitArrayStorage[char, N]
-    ::tpy::UninitArrayStorage<char, N> _storage;
+    ::tpy::UninitArrayStorage<char, __tpy_tp_N> _storage;
     // _size: int32
     int32_t _size;
     bool __tpy_owned_ = true;
@@ -58,7 +58,7 @@ struct FixStr {
     ~FixStr();
 
     // def __copy__(self) -> Own[FixStr[N]]:
-    FixStr<N> __copy__() const;
+    FixStr<__tpy_tp_N> __copy__() const;
 
     // def append(self, c: char) -> None:
     void append(char c);
@@ -91,8 +91,8 @@ struct FixStr {
     static constexpr std::string_view __tpy_class_name__ = "tplib.fix_str.FixStr";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const FixStr<N>& obj) {
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const FixStr<__tpy_tp_N>& obj) {
     os << obj.__str__();
     return os;
 }
@@ -125,21 +125,21 @@ inline std::expected<char, ::tpy::StopIteration> FixStrIter::__next__() {
 // def __init__(self) -> None:
 //     self._storage = UninitArrayStorage[char, N]()
 //     self._size = 0
-template<std::size_t N>
-inline FixStr<N>::FixStr()
-    : _storage(::tpy::UninitArrayStorage<char, N>()),
+template<std::size_t __tpy_tp_N>
+inline FixStr<__tpy_tp_N>::FixStr()
+    : _storage(::tpy::UninitArrayStorage<char, __tpy_tp_N>()),
       _size(0) {}
 
-template<std::size_t N>
-inline FixStr<N>::FixStr(const FixStr& other) : FixStr(other.__copy__()) {}
-template<std::size_t N>
-inline FixStr<N>& FixStr<N>::operator=(const FixStr& other) {
+template<std::size_t __tpy_tp_N>
+inline FixStr<__tpy_tp_N>::FixStr(const FixStr& other) : FixStr(other.__copy__()) {}
+template<std::size_t __tpy_tp_N>
+inline FixStr<__tpy_tp_N>& FixStr<__tpy_tp_N>::operator=(const FixStr& other) {
     if (this != &other) { *this = other.__copy__(); }
     return *this;
 }
 
-template<std::size_t N>
-inline FixStr<N>::FixStr(FixStr&& other) noexcept
+template<std::size_t __tpy_tp_N>
+inline FixStr<__tpy_tp_N>::FixStr(FixStr&& other) noexcept
     : _storage(),
       _size() {
     ::tpy::DeferSignals __tpy_defer_signals;
@@ -147,8 +147,8 @@ inline FixStr<N>::FixStr(FixStr&& other) noexcept
     this->_size = other._size;
     other.__tpy_owned_ = false;
 }
-template<std::size_t N>
-inline FixStr<N>& FixStr<N>::operator=(FixStr&& other) noexcept {
+template<std::size_t __tpy_tp_N>
+inline FixStr<__tpy_tp_N>& FixStr<__tpy_tp_N>::operator=(FixStr&& other) noexcept {
     if (this != &other) {
         this->~FixStr();
         new (this) FixStr(std::move(other));
@@ -159,8 +159,8 @@ inline FixStr<N>& FixStr<N>::operator=(FixStr&& other) noexcept {
 // def __del__(self) -> None:
 //     for i in range(self._size):
 //         self._storage.drop(uint32(i))
-template<std::size_t N>
-inline FixStr<N>::~FixStr() {
+template<std::size_t __tpy_tp_N>
+inline FixStr<__tpy_tp_N>::~FixStr() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     int32_t __stop_0 = this->_size;
@@ -174,9 +174,9 @@ inline FixStr<N>::~FixStr() {
 //     for i in range(self._size):
 //         result.append(self._storage.load(uint32(i)))
 //     return result
-template<std::size_t N>
-inline FixStr<N> FixStr<N>::__copy__() const {
-    FixStr<N> result = FixStr<N>();
+template<std::size_t __tpy_tp_N>
+inline FixStr<__tpy_tp_N> FixStr<__tpy_tp_N>::__copy__() const {
+    FixStr<__tpy_tp_N> result = FixStr<__tpy_tp_N>();
     int32_t __stop_0 = this->_size;
     for (int32_t i = 0; i < __stop_0; ++i) {
         result.append(this->_storage.load(static_cast<uint32_t>(i)));
@@ -187,8 +187,8 @@ inline FixStr<N> FixStr<N>::__copy__() const {
 // def append(self, c: char) -> None:
 //     self._storage.init(uint32(self._size), c)
 //     self._size += 1
-template<std::size_t N>
-inline void FixStr<N>::append(char c) {
+template<std::size_t __tpy_tp_N>
+inline void FixStr<__tpy_tp_N>::append(char c) {
     this->_storage.init(::tpy::int_cast_check<uint32_t>(this->_size), c);
     this->_size = ::tpy::add_check<int32_t>(this->_size, 1);
 }
@@ -196,47 +196,47 @@ inline void FixStr<N>::append(char c) {
 // def pop(self) -> char:
 //     self._size -= 1
 //     return self._storage.take(uint32(self._size))
-template<std::size_t N>
-inline char FixStr<N>::pop() {
+template<std::size_t __tpy_tp_N>
+inline char FixStr<__tpy_tp_N>::pop() {
     this->_size = ::tpy::sub_check<int32_t>(this->_size, 1);
     return this->_storage.take(::tpy::int_cast_check<uint32_t>(this->_size));
 }
 
 // def __len__(self) -> int32:
 //     return self._size
-template<std::size_t N>
-inline int32_t FixStr<N>::__len__() const {
+template<std::size_t __tpy_tp_N>
+inline int32_t FixStr<__tpy_tp_N>::__len__() const {
     return this->_size;
 }
 
 // def __getitem__(self, index: int32) -> char:
 //     return self._storage.load(uint32(index))
-template<std::size_t N>
-inline char FixStr<N>::__getitem__(int32_t index) const {
+template<std::size_t __tpy_tp_N>
+inline char FixStr<__tpy_tp_N>::__getitem__(int32_t index) const {
     return this->_storage.load(::tpy::int_cast_check<uint32_t>(index));
 }
 
 // def __setitem__(self, index: int32, value: char) -> None:
 //     self._storage.drop(uint32(index))
 //     self._storage.init(uint32(index), value)
-template<std::size_t N>
-inline void FixStr<N>::__setitem__(int32_t index, char value) {
+template<std::size_t __tpy_tp_N>
+inline void FixStr<__tpy_tp_N>::__setitem__(int32_t index, char value) {
     this->_storage.drop(::tpy::int_cast_check<uint32_t>(index));
     this->_storage.init(::tpy::int_cast_check<uint32_t>(index), value);
 }
 
 // def __str__(self) -> StrView:
 //     return unsafe_str_view(self._storage.ptr(), uint32(self._size))
-template<std::size_t N>
-inline std::string_view FixStr<N>::__str__() const {
+template<std::size_t __tpy_tp_N>
+inline std::string_view FixStr<__tpy_tp_N>::__str__() const {
     return std::string_view(this->_storage.ptr(), ::tpy::int_cast_check<uint32_t>(this->_size));
 }
 
 // @readonly
 // def __iter__(self) -> Own[FixStrIter]:
 //     return FixStrIter(self._storage.ptr(), self._size)
-template<std::size_t N>
-inline FixStrIter FixStr<N>::__iter__() const {
+template<std::size_t __tpy_tp_N>
+inline FixStrIter FixStr<__tpy_tp_N>::__iter__() const {
     return FixStrIter(this->_storage.ptr(), this->_size);
 }
 
@@ -244,8 +244,8 @@ inline FixStrIter FixStr<N>::__iter__() const {
 //     for i in range(self._size):
 //         self._storage.drop(uint32(i))
 //     self._size = 0
-template<std::size_t N>
-inline void FixStr<N>::clear() {
+template<std::size_t __tpy_tp_N>
+inline void FixStr<__tpy_tp_N>::clear() {
     int32_t __stop_0 = this->_size;
     for (int32_t i = 0; i < __stop_0; ++i) {
         this->_storage.drop(static_cast<uint32_t>(i));
@@ -253,13 +253,13 @@ inline void FixStr<N>::clear() {
     this->_size = 0;
 }
 
-template<std::size_t N>
-inline char FixStr<N>::operator[](int32_t index) const {
+template<std::size_t __tpy_tp_N>
+inline char FixStr<__tpy_tp_N>::operator[](int32_t index) const {
     return __getitem__(index);
 }
 
-template<std::size_t N>
-inline size_t FixStr<N>::size() const {
+template<std::size_t __tpy_tp_N>
+inline size_t FixStr<__tpy_tp_N>::size() const {
     auto len = __len__();
     if (len < 0) ::tpy::raise<::tpy::ValueError>("__len__() should return >= 0");
     return static_cast<size_t>(len);

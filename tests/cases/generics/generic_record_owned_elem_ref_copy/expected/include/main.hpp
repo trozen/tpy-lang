@@ -8,13 +8,13 @@
 namespace tpyapp::main {
 
 struct R;
-template<typename T> struct Owned;
+template<typename __tpy_tp_T> struct Owned;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def grab[T](src: list[T]) -> Own[Owned[T]]:
-template<typename T>
-Owned<T> grab(std::vector<::tpy::storage_t<T>>& src);
+template<typename __tpy_tp_T>
+Owned<__tpy_tp_T> grab(std::vector<::tpy::storage_t<__tpy_tp_T>>& src);
 // def main() -> None:
 void main();
 
@@ -35,20 +35,20 @@ inline std::ostream& operator<<(std::ostream& os, const R& obj) {
 }
 
 // class Owned[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Owned {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Owned() = default;
-    explicit Owned(::tpy::own_param_t<T> v);
+    explicit Owned(::tpy::own_param_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Owned";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Owned<T>& obj) {
-    ::tpy::print_object_default(os, Owned<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Owned<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Owned<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -59,15 +59,15 @@ inline R::R(const ::tpy::BigInt& n) : n(n) {}
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Owned<T>::Owned(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Owned<__tpy_tp_T>::Owned(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def grab[T](src: list[T]) -> Own[Owned[T]]:
 //     o = Owned(copy(src[0]))  # tpyc: type(/Owned\[T\]/)
 //     return o
-template<typename T>
-Owned<T> grab(std::vector<::tpy::storage_t<T>>& src) {
-    Owned<::tpy::unowned_t<T>> o = Owned<::tpy::unowned_t<T>>(::tpy::storage_t<T>(::tpy::__getitem__(src, 0)));
+template<typename __tpy_tp_T>
+Owned<__tpy_tp_T> grab(std::vector<::tpy::storage_t<__tpy_tp_T>>& src) {
+    Owned<::tpy::unowned_t<__tpy_tp_T>> o = Owned<::tpy::unowned_t<__tpy_tp_T>>(::tpy::storage_t<__tpy_tp_T>(::tpy::__getitem__(src, 0)));
     return o;
 }
 

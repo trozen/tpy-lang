@@ -8,13 +8,13 @@
 namespace tpyapp::main {
 
 struct Leaf;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def make[T, U: T, V: U](value: Own[V]) -> Own[Holder[T]]:
-template<typename T, typename U, typename V>
-Holder<T> make(::tpy::own_param_t<V> value);
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __tpy_tp_V>
+Holder<__tpy_tp_T> make(::tpy::own_param_t<__tpy_tp_V> value);
 // def main() -> None:
 void main();
 
@@ -38,14 +38,14 @@ inline std::ostream& operator<<(std::ostream& os, const Leaf& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // _payload: Ptr[T]
-    ::tpy::storage_t<T>* _payload;
+    ::tpy::storage_t<__tpy_tp_T>* _payload;
     bool __tpy_owned_ = true;
 
     // def __init__(self, payload: Ptr[T]) -> None:
-    explicit Holder(::tpy::storage_t<T>* payload);
+    explicit Holder(::tpy::storage_t<__tpy_tp_T>* payload);
     Holder(const Holder&) = delete;
     Holder& operator=(const Holder&) = delete;
     Holder(Holder&& other) noexcept;
@@ -55,13 +55,13 @@ struct Holder {
     ~Holder();
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -78,15 +78,15 @@ inline std::string Leaf::kind() {
 
 // def __init__(self, payload: Ptr[T]) -> None:
 //     self._payload = payload
-template<typename T>
-inline Holder<T>::Holder(::tpy::storage_t<T>* payload) : _payload(payload) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::storage_t<__tpy_tp_T>* payload) : _payload(payload) {}
 
-template<typename T>
-inline Holder<T>::Holder(Holder&& other) noexcept : _payload(std::move(other._payload)) {
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(Holder&& other) noexcept : _payload(std::move(other._payload)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline Holder<T>& Holder<T>::operator=(Holder&& other) noexcept {
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>& Holder<__tpy_tp_T>::operator=(Holder&& other) noexcept {
     if (this != &other) {
         this->~Holder();
         new (this) Holder(std::move(other));
@@ -96,24 +96,24 @@ inline Holder<T>& Holder<T>::operator=(Holder&& other) noexcept {
 
 // def __del__(self) -> None:
 //     unsafe_release(self._payload)
-template<typename T>
-inline Holder<T>::~Holder() {
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::~Holder() {
     if (!this->__tpy_owned_) return;
     ::tpy::heap_release(this->_payload);
 }
 
 // def get(self) -> T:
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Holder<__tpy_tp_T>::get() {
     return ::tpy::deref_check(this->_payload);
 }
 
 // def make[T, U: T, V: U](value: Own[V]) -> Own[Holder[T]]:
 //     return Holder[T](unsafe_take(value))
-template<typename T, typename U, typename V>
-Holder<T> make(::tpy::own_param_t<V> value) {
-    return Holder<T>(::tpy::heap_take(std::move(value)));
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __tpy_tp_V>
+Holder<__tpy_tp_T> make(::tpy::own_param_t<__tpy_tp_V> value) {
+    return Holder<__tpy_tp_T>(::tpy::heap_take(std::move(value)));
 }
 
 void __tpy_init();

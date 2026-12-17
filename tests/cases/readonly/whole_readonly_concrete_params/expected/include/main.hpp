@@ -37,8 +37,8 @@ const ::tpyapp::fixtures::P& keep(const ::tpyapp::fixtures::P& p);
 int32_t report_kw(const ::tpyapp::fixtures::P& p);
 // @readonly
 // def area_with[T](p: P, x: T) -> int32:
-template<typename T>
-int32_t area_with(const ::tpyapp::fixtures::P& p, ::tpy::param_val_or_cref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t area_with(const ::tpyapp::fixtures::P& p, ::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // @readonly
 // def report_generic(p: P) -> int32:
 int32_t report_generic(const ::tpyapp::fixtures::P& p);
@@ -183,8 +183,8 @@ inline A::A(const ::tpyapp::fixtures::P& p) : n(::tpyapp::fixtures::area(p)) {}
 // @readonly
 // def area_with[T](p: P, x: T) -> int32:
 //     return area(p)
-template<typename T>
-int32_t area_with(const ::tpyapp::fixtures::P& p, ::tpy::param_val_or_cref_t<T> x) {
+template<typename __tpy_tp_T>
+int32_t area_with(const ::tpyapp::fixtures::P& p, ::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
     return ::tpyapp::fixtures::area(p);
 }
 

@@ -36,7 +36,7 @@ struct SupL;
 struct SupD;
 struct SupM;
 struct SupU;
-template<typename T> struct SupBag;
+template<typename __tpy_tp_T> struct SupBag;
 struct SupP;
 struct SupQ;
 struct SupVBase;
@@ -152,17 +152,17 @@ inline std::ostream& operator<<(std::ostream& os, const SupU& obj) {
 }
 
 // class SupBag[T](list[T]):  # tpyc: warning(/'SupBag.append' hides/)
-template<typename T>
-struct SupBag : std::vector<::tpy::storage_t<T>> {
+template<typename __tpy_tp_T>
+struct SupBag : std::vector<::tpy::storage_t<__tpy_tp_T>> {
 
-    using std::vector<::tpy::storage_t<T>>::vector;
-    explicit SupBag(std::vector<::tpy::storage_t<T>> __base) : std::vector<::tpy::storage_t<T>>(std::move(__base)) {}
+    using std::vector<::tpy::storage_t<__tpy_tp_T>>::vector;
+    explicit SupBag(std::vector<::tpy::storage_t<__tpy_tp_T>> __base) : std::vector<::tpy::storage_t<__tpy_tp_T>>(std::move(__base)) {}
 
     // def append(self, x: T) -> None:
-    void append(::tpy::param_val_or_ref_t<T> x);
+    void append(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     void __repr_into__(std::ostream& os) const {
-        ::tpy::print_base_of<std::vector<::tpy::storage_t<T>>>(os, "SupBag", *this);
+        ::tpy::print_base_of<std::vector<::tpy::storage_t<__tpy_tp_T>>>(os, "SupBag", *this);
     }
 
     std::string __repr__() const {
@@ -173,8 +173,8 @@ struct SupBag : std::vector<::tpy::storage_t<T>> {
     static constexpr std::string_view __tpy_class_name__ = "part_super.SupBag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const SupBag<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const SupBag<__tpy_tp_T>& obj) {
     obj.__repr_into__(os);
     return os;
 }
@@ -674,9 +674,9 @@ inline int32_t SupVChild::__add__(int32_t o) const {
 
 // def append(self, x: T) -> None:
 //     super().append(x)  # tpyc: warning(/may copy T/)
-template<typename T>
-inline void SupBag<T>::append(::tpy::param_val_or_ref_t<T> x) {
-    static_cast<std::vector<::tpy::storage_t<T>>&>((*this)).push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+inline void SupBag<__tpy_tp_T>::append(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    static_cast<std::vector<::tpy::storage_t<__tpy_tp_T>>&>((*this)).push_back(::tpy::param_consume<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

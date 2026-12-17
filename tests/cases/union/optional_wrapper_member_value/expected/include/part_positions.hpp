@@ -81,9 +81,9 @@ struct W {
     variant_type value;
 
     W() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    W(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    W(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const W&) const = default;
 

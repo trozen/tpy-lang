@@ -12,7 +12,7 @@ namespace tpyapp::part_class_args {
 using ::tpystd::tplib::box::Box;
 
 struct P;
-template<typename T> struct C;
+template<typename __tpy_tp_T> struct C;
 
 inline constexpr std::string_view __name__ = "part_class_args";
 
@@ -40,28 +40,28 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class C[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct C {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     C();
 
     // def put(self, x: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> x);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def fill(self, f: Callable[[int32], Own[T]], k: int32) -> None:
-    void fill(const std::function<::tpy::storage_t<T>(int32_t)>& f, int32_t k);
+    void fill(const std::function<::tpy::storage_t<__tpy_tp_T>(int32_t)>& f, int32_t k);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "part_class_args.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -72,29 +72,29 @@ inline P::P(int32_t x) : x(x) {}
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline C<T>::C() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline C<__tpy_tp_T>::C() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def put(self, x: T) -> None:
 //     # the hedge every generic append of a borrowed `T` carries: at a
 //     # class `T` the element is copied in
 //     self.items.append(x)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-inline void C<T>::put(::tpy::param_val_or_ref_t<T> x) {
-    this->items.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+inline void C<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(x));
 }
 
 // def fill(self, f: Callable[[int32], Own[T]], k: int32) -> None:
 //     self.items.append(f(k))
-template<typename T>
-inline void C<T>::fill(const std::function<::tpy::storage_t<T>(int32_t)>& f, int32_t k) {
+template<typename __tpy_tp_T>
+inline void C<__tpy_tp_T>::fill(const std::function<::tpy::storage_t<__tpy_tp_T>(int32_t)>& f, int32_t k) {
     this->items.push_back(f(k));
 }
 
 // def get(self) -> T:
 //     return self.items[0]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> C<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> C<__tpy_tp_T>::get() {
     return ::tpy::__getitem__(this->items, 0);
 }
 

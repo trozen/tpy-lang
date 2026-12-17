@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct Box;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -19,27 +19,27 @@ std::string other(Box<int32_t, 8>& b);
 void main();
 
 // class Box[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Box {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Box();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Box<T, N>& obj) {
-    ::tpy::print_object_default(os, Box<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T, std::size_t N>
-inline Box<T, N>::Box() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Box<__tpy_tp_T, __tpy_tp_N>::Box() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

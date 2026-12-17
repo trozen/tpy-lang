@@ -17,12 +17,12 @@ std::string report__int32__int32__str(int32_t a, int32_t b = 0, std::string_view
 int32_t report__int32__int32__int32(int32_t a, int32_t b = 0, int32_t count = 1);
 // @dispatch
 // def pick[T](x: T, y: list[T]) -> str:
-template<typename T>
-std::string pick__T__list_T(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& y);
+template<typename __tpy_tp_T>
+std::string pick__T__list_T(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& y);
 // @dispatch
 // def pick[T](y: T, x: str) -> str:
-template<typename T>
-std::string pick__T__str(::tpy::param_val_or_ref_t<T> y, std::string_view x);
+template<typename __tpy_tp_T>
+std::string pick__T__str(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::string_view x);
 // def main() -> None:
 void main();
 
@@ -32,15 +32,15 @@ void main();
 // @dispatch
 // def pick[T](x: T, y: list[T]) -> str:
 //     return "list"
-template<typename T>
-std::string pick__T__list_T(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& y) {
+template<typename __tpy_tp_T>
+std::string pick__T__list_T(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& y) {
     return "list";
 }
 // @dispatch
 // def pick[T](y: T, x: str) -> str:
 //     return "str"
-template<typename T>
-std::string pick__T__str(::tpy::param_val_or_ref_t<T> y, std::string_view x) {
+template<typename __tpy_tp_T>
+std::string pick__T__str(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::string_view x) {
     return "str";
 }
 

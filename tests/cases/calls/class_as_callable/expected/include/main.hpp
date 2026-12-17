@@ -40,7 +40,7 @@ inline std::ostream& operator<<(std::ostream& __os, Color __e) {
 
 struct Pt;
 struct Q;
-template<::tpy::ValueType T> struct Box;
+template<::tpy::ValueType __tpy_tp_T> struct Box;
 struct Appender;
 struct Registry;
 struct Counter;
@@ -141,20 +141,20 @@ inline std::ostream& operator<<(std::ostream& os, const Q& obj) {
 }
 
 // class Box[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Box {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -288,8 +288,8 @@ inline Counter::Counter(const std::function<::tpy::BigInt()>& f) : n(((f()) + (:
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
-template<::tpy::ValueType T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def apply(f: Fn[[str], int], s: str) -> int:
 //     return f(s)

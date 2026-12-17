@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Opt;
-template<typename T> struct C;
+template<typename __tpy_tp_T> struct C;
 struct D;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -36,18 +36,18 @@ inline std::ostream& operator<<(std::ostream& os, const Opt& obj) {
 }
 
 // class C[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct C {
 
     // def __init__(self, v: T, **kw: Unpack[Opt]) -> None:
     C() = default;
-    explicit C(::tpy::param_val_or_ref_t<T> v, Opt& kw);
+    explicit C(::tpy::param_val_or_ref_t<__tpy_tp_T> v, Opt& kw);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -77,8 +77,8 @@ inline D::D(int32_t v, Opt& kw) {
 // def __init__(self, v: T, **kw: Unpack[Opt]) -> None:
 //     kw["n"] += 1
 //     print("C kw:", kw["n"])
-template<typename T>
-inline C<T>::C(::tpy::param_val_or_ref_t<T> v, Opt& kw) {
+template<typename __tpy_tp_T>
+inline C<__tpy_tp_T>::C(::tpy::param_val_or_ref_t<__tpy_tp_T> v, Opt& kw) {
     kw.n = ::tpy::add_check<int32_t>(kw.n, 1);
     std::cout << "C kw:" << " " << kw.n << "\n" << ::tpy::check_signals;
 }

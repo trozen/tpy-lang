@@ -35,8 +35,8 @@ struct Counter;
 inline constexpr std::string_view __name__ = "part_hedge";
 
 // def keep_t[T](xs: list[T]) -> Callable[[], int32]:
-template<typename T>
-std::function<int32_t()> keep_t(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+std::function<int32_t()> keep_t(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def cost(k: int) -> Callable[[], int]:
 std::function<::tpy::BigInt()> cost(const ::tpy::BigInt& k);
 // def rebound_param(p: Own[P], c: bool) -> None:  # tpyc: warning(/never consumed/)
@@ -135,8 +135,8 @@ inline int32_t Counter::operator()(std::vector<int32_t>& xs) {
 // # generic: a type holding an open T is not settled here, so the wording hedges
 // def keep_t[T](xs: list[T]) -> Callable[[], int32]:
 //     return lambda: len(xs)  # tpyc: warning(/may keep its own copy of 'xs'/)
-template<typename T>
-std::function<int32_t()> keep_t(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+std::function<int32_t()> keep_t(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return [xs]() mutable -> int32_t { return ::tpy::__len__(xs); };
 }
 

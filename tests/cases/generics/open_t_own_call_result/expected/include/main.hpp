@@ -20,14 +20,14 @@ std::string mk_s(int32_t n);
 // def mk_l(n: int32) -> Own[list[int32]]:
 std::vector<int32_t> mk_l(int32_t n);
 // def put[V](out: list[V], v: Own[V]) -> None:
-template<typename V>
-void put(std::vector<::tpy::storage_t<V>>& out, ::tpy::own_param_t<V> v);
+template<typename __tpy_tp_V>
+void put(std::vector<::tpy::storage_t<__tpy_tp_V>>& out, ::tpy::own_param_t<__tpy_tp_V> v);
 // def fill[T, U](f: Fn[[T], U], x: T, out: list[U]) -> None:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void fill(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out);
+void fill(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_U>>& out);
 // def fill_fresh(f: Fn[[int32], Own[P]], x: int32, out: list[P]) -> None:
 template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
@@ -50,17 +50,17 @@ template<typename __F0>
   }
 void generic_borrow(__F0&& f, std::vector<P>& x, std::vector<P>& out);
 // def front[T, U](f: Fn[[T], U], x: T, out: list[U]) -> None:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void front(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out);
+void front(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_U>>& out);
 // def keep[T, U](f: Fn[[T], U], x: T, d: dict[str, U]) -> None:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void keep(__F0&& f, ::tpy::param_val_or_ref_t<T> x, ::tpy::ordered_map<std::string, ::tpy::storage_t<U>>& d);
+void keep(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::ordered_map<std::string, ::tpy::storage_t<__tpy_tp_U>>& d);
 // def keep_s(f: Fn[[int32], str], x: int32, d: dict[str, str]) -> None:
 template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
@@ -97,21 +97,21 @@ inline P::P(int32_t n)
       arr(std::array<int32_t, 64>()) {}
 // def put[V](out: list[V], v: Own[V]) -> None:
 //     out.append(v)
-template<typename V>
-void put(std::vector<::tpy::storage_t<V>>& out, ::tpy::own_param_t<V> v) {
+template<typename __tpy_tp_V>
+void put(std::vector<::tpy::storage_t<__tpy_tp_V>>& out, ::tpy::own_param_t<__tpy_tp_V> v) {
     out.push_back(std::move(v));
 }
 // def fill[T, U](f: Fn[[T], U], x: T, out: list[U]) -> None:
 //     # The subject: a call result at the binding's and the TPy callee's `Own[U]`.
 //     out.append(f(x))  # tpyc: warning(/may copy U/)
 //     put(out, f(x))  # tpyc: warning(/may copy U/)
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void fill(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out) {
-    out.push_back(auto(f(::tpy::param_pass<T>(x))));
-    ::tpyapp::main::put<::tpy::unowned_t<U>>(out, auto(f(::tpy::param_pass_last<T>(x))));
+void fill(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_U>>& out) {
+    out.push_back(auto(f(::tpy::param_pass<__tpy_tp_T>(x))));
+    ::tpyapp::main::put<::tpy::unowned_t<__tpy_tp_U>>(out, auto(f(::tpy::param_pass_last<__tpy_tp_T>(x))));
 }
 // def fill_fresh(f: Fn[[int32], Own[P]], x: int32, out: list[P]) -> None:
 //     # Concrete twin of `fill` at `U = Own[P]`.
@@ -154,22 +154,22 @@ void generic_borrow(__F0&& f, std::vector<P>& x, std::vector<P>& out) {
 // def front[T, U](f: Fn[[T], U], x: T, out: list[U]) -> None:
 //     # The same call result at `insert`'s owned element.
 //     out.insert(0, f(x))  # tpyc: warning(/may copy U/)
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void front(__F0&& f, ::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<U>>& out) {
-    ::tpy::list_insert(out, 0, auto(f(::tpy::param_pass_last<T>(x))));
+void front(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_U>>& out) {
+    ::tpy::list_insert(out, 0, auto(f(::tpy::param_pass_last<__tpy_tp_T>(x))));
 }
 // def keep[T, U](f: Fn[[T], U], x: T, d: dict[str, U]) -> None:
 //     # The same call result at `setdefault`'s owned default.
 //     d.setdefault(str(len(d)), f(x))  # tpyc: warning(/may copy U/)
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-void keep(__F0&& f, ::tpy::param_val_or_ref_t<T> x, ::tpy::ordered_map<std::string, ::tpy::storage_t<U>>& d) {
-    ::tpy::dict_setdefault(d, std::string(::tpy::__str__(::tpy::__len__(d))), auto(f(::tpy::param_pass_last<T>(x))));
+void keep(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::ordered_map<std::string, ::tpy::storage_t<__tpy_tp_U>>& d) {
+    ::tpy::dict_setdefault(d, std::string(::tpy::__str__(::tpy::__len__(d))), auto(f(::tpy::param_pass_last<__tpy_tp_T>(x))));
 }
 // def keep_s(f: Fn[[int32], str], x: int32, d: dict[str, str]) -> None:
 //     # Concrete twin of `keep` at `U = str`.

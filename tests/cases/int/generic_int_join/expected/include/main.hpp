@@ -18,18 +18,18 @@ struct __gen_gen;
 struct __coro_coro;
 
 // def pick[T](x: T, y: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def last3[T](x: T, y: T, z: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> last3(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, ::tpy::param_val_or_ref_t<T> z);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> last3(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::param_val_or_ref_t<__tpy_tp_T> z);
 // @dispatch
 // def which(x: int64, y: int64) -> str:
 std::string which__int64__int64(int64_t x, int64_t y);
 // @dispatch
 // def which[T](x: T, y: T) -> str:
-template<typename T>
-std::string which__T__T(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+std::string which__T__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // @dispatch
 // def width(x: int8) -> str:
 std::string width__int8(int8_t x);
@@ -67,8 +67,8 @@ struct Meter {
     explicit Meter(int64_t base);
 
     // def either[T](self, x: T, y: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> either(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> either(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 
     // def top(self, v: int32) -> int64:
     int64_t top(int32_t v);
@@ -148,28 +148,28 @@ inline int64_t Meter::top(int32_t v) {
 
 // def either[T](self, x: T, y: T) -> T:
 //     return y
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Meter::either(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Meter::either(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(y));
 }
 
 // def pick[T](x: T, y: T) -> T:
 //     return y
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(y));
 }
 // def last3[T](x: T, y: T, z: T) -> T:
 //     return z
-template<typename T>
-::tpy::val_or_ref_t<T> last3(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, ::tpy::param_val_or_ref_t<T> z) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(z));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> last3(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::param_val_or_ref_t<__tpy_tp_T> z) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(z));
 }
 // @dispatch
 // def which[T](x: T, y: T) -> str:
 //     return "generic"
-template<typename T>
-std::string which__T__T(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y) {
+template<typename __tpy_tp_T>
+std::string which__T__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
     return "generic";
 }
 

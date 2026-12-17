@@ -14,8 +14,8 @@ inline constexpr std::string_view __name__ = "__main__";
 // def total(*xs: int32) -> int32:
 int32_t total(::tpy::varargs<int32_t> xs);
 // def count[T](*xs: T) -> int32:
-template<typename T>
-int32_t count(::tpy::varargs<T> xs);
+template<typename __tpy_tp_T>
+int32_t count(::tpy::varargs<__tpy_tp_T> xs);
 // def main() -> None:
 void main();
 
@@ -50,8 +50,8 @@ inline B B::take() && {
 }
 // def count[T](*xs: T) -> int32:
 //     return len(xs)
-template<typename T>
-int32_t count(::tpy::varargs<T> xs) {
+template<typename __tpy_tp_T>
+int32_t count(::tpy::varargs<__tpy_tp_T> xs) {
     return ::tpy::__len__(xs);
 }
 

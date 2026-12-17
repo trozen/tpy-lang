@@ -7,30 +7,30 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 struct LabeledContainer;
 
 extern LabeledContainer* lc;
 inline constexpr std::string_view __name__ = "__main__";
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_ref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -69,13 +69,13 @@ inline std::string LabeledContainer::describe() {
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
-template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def get(self) -> T:
 //     return self.value
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Container<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Container<__tpy_tp_T>::get() {
     return this->value;
 }
 

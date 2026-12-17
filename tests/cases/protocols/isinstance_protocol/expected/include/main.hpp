@@ -8,9 +8,9 @@
 namespace tpyapp::main {
 
 // class Keyed[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Keyed = requires(const ::tpy::storage_t<T>& t) {
-    { ::tpy::__hash__(t) } -> ::tpy::proto_result<_T0>;
+    { ::tpy::__hash__(t) } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 // class Sized32(Protocol):
@@ -53,7 +53,7 @@ void check_not(T_items&& items);
 template<::tpystd::typing::Iterable<int32_t> T_items>
 void scalar_check(T_items&& items);
 // def open_check[T](items: Iterable[T]) -> None:
-template<typename T, ::tpystd::typing::Iterable<T> T_items>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
 void open_check(T_items&& items);
 // def float_check(items: Iterable[int32]) -> None:
 template<::tpystd::typing::Iterable<int32_t> T_items>
@@ -155,7 +155,7 @@ void scalar_check(T_items&& items) {
 //         print("open: bool")
 //     else:
 //         print("open: iterable")
-template<typename T, ::tpystd::typing::Iterable<T> T_items>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
 void open_check(T_items&& items) {
     if (false) {
     } else {

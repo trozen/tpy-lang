@@ -9,34 +9,34 @@ namespace tpyapp::ovlib {
 
 inline constexpr std::string_view __name__ = "ovlib";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_rep__T;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_rep__T__int32;
 
 // @dispatch
 // def ident[T](o: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> ident__T(::tpy::param_val_or_ref_t<T> o);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident__T(::tpy::param_val_or_ref_t<__tpy_tp_T> o);
 // @dispatch
 // def ident[T](o: T, n: int32) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> ident__T__int32(::tpy::param_val_or_ref_t<T> o, int32_t n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> o, int32_t n);
 // @dispatch
 // def rep[T](o: T) -> Iterator[T]:
-template <typename T>
-__gen_rep__T<T> rep__T(::tpy::param_val_or_ref_t<T> o);
+template <typename __tpy_tp_T>
+__gen_rep__T<__tpy_tp_T> rep__T(::tpy::param_val_or_ref_t<__tpy_tp_T> o);
 // @dispatch
 // def rep[T](o: T, n: int32) -> Iterator[T]:
-template <typename T>
-__gen_rep__T__int32<T> rep__T__int32(::tpy::param_val_or_ref_t<T> o, int32_t n);
+template <typename __tpy_tp_T>
+__gen_rep__T__int32<__tpy_tp_T> rep__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> o, int32_t n);
 
 // @dispatch
 // def rep[T](o: T) -> Iterator[T]:
-template <typename T>
-struct __gen_rep__T : public ::tpy::next_iter_mixin<__gen_rep__T<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_rep__T : public ::tpy::next_iter_mixin<__gen_rep__T<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> o;
+    ::tpy::val_or_ref_t<__tpy_tp_T> o;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -44,27 +44,27 @@ struct __gen_rep__T : public ::tpy::next_iter_mixin<__gen_rep__T<T>, ::tpy::yiel
         S_DONE = 2,
     };
 
-    __gen_rep__T(::tpy::param_val_or_ref_t<T> o_)
+    __gen_rep__T(::tpy::param_val_or_ref_t<__tpy_tp_T> o_)
         : __state(S_INITIAL),
-          o(::tpy::param_handoff<T>(o_)) {}
+          o(::tpy::param_handoff<__tpy_tp_T>(o_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_rep__T& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_rep__T<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_rep__T<__tpy_tp_T>&) {
         return os << "<generator rep>";
     }
 };
 // @dispatch
 // def rep[T](o: T) -> Iterator[T]:
 //     yield o                       # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_rep__T<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_rep__T<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(o);
+        return ::tpy::yield_from_local<__tpy_tp_T>(o);
     }
     case S_RESUME_0: {  // after: yield o
         __state = S_DONE;
@@ -78,17 +78,17 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_rep__T<T>::__n
 
 // @dispatch
 // def rep[T](o: T) -> Iterator[T]:
-template <typename T>
-__gen_rep__T<T> rep__T(::tpy::param_val_or_ref_t<T> o) {
-    return __gen_rep__T<T>(::tpy::param_pass_last<T>(o));
+template <typename __tpy_tp_T>
+__gen_rep__T<__tpy_tp_T> rep__T(::tpy::param_val_or_ref_t<__tpy_tp_T> o) {
+    return __gen_rep__T<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(o));
 }
 
 // @dispatch
 // def rep[T](o: T, n: int32) -> Iterator[T]:
-template <typename T>
-struct __gen_rep__T__int32 : public ::tpy::next_iter_mixin<__gen_rep__T__int32<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_rep__T__int32 : public ::tpy::next_iter_mixin<__gen_rep__T__int32<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> o;
+    ::tpy::val_or_ref_t<__tpy_tp_T> o;
     int32_t n;
     int32_t _;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
@@ -101,15 +101,15 @@ struct __gen_rep__T__int32 : public ::tpy::next_iter_mixin<__gen_rep__T__int32<T
         S_DONE = 3,
     };
 
-    __gen_rep__T__int32(::tpy::param_val_or_ref_t<T> o_, int32_t n_)
+    __gen_rep__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> o_, int32_t n_)
         : __state(S_INITIAL),
-          o(::tpy::param_handoff<T>(o_)),
+          o(::tpy::param_handoff<__tpy_tp_T>(o_)),
           n(std::move(n_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_rep__T__int32& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_rep__T__int32<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_rep__T__int32<__tpy_tp_T>&) {
         return os << "<generator rep>";
     }
 };
@@ -117,8 +117,8 @@ struct __gen_rep__T__int32 : public ::tpy::next_iter_mixin<__gen_rep__T__int32<T
 // def rep[T](o: T, n: int32) -> Iterator[T]:
 //     for _ in range(n):
 //         yield o                             # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_rep__T__int32<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_rep__T__int32<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -145,24 +145,24 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_rep__T__int32<
 
 // @dispatch
 // def rep[T](o: T, n: int32) -> Iterator[T]:
-template <typename T>
-__gen_rep__T__int32<T> rep__T__int32(::tpy::param_val_or_ref_t<T> o, int32_t n) {
-    return __gen_rep__T__int32<T>(::tpy::param_pass_last<T>(o), n);
+template <typename __tpy_tp_T>
+__gen_rep__T__int32<__tpy_tp_T> rep__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> o, int32_t n) {
+    return __gen_rep__T__int32<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(o), n);
 }
 
 // @dispatch
 // def ident[T](o: T) -> T:
 //     return o
-template<typename T>
-::tpy::val_or_ref_t<T> ident__T(::tpy::param_val_or_ref_t<T> o) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(o));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident__T(::tpy::param_val_or_ref_t<__tpy_tp_T> o) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(o));
 }
 // @dispatch
 // def ident[T](o: T, n: int32) -> T:
 //     return o
-template<typename T>
-::tpy::val_or_ref_t<T> ident__T__int32(::tpy::param_val_or_ref_t<T> o, int32_t n) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(o));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> o, int32_t n) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(o));
 }
 
 void __tpy_init();

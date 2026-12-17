@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 struct Handle;
 struct Holder;
-template<typename T> struct GenericHolder;
+template<typename __tpy_tp_T> struct GenericHolder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -59,23 +59,23 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class GenericHolder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GenericHolder {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]):
     GenericHolder() = default;
-    explicit GenericHolder(::tpy::own_param_t<T> item);
+    explicit GenericHolder(::tpy::own_param_t<__tpy_tp_T> item);
 
     // def replace(self, item: Own[T]) -> None:
-    void replace(::tpy::own_param_t<T> item);
+    void replace(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenericHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GenericHolder<T>& obj) {
-    ::tpy::print_object_default(os, GenericHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GenericHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GenericHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -88,13 +88,13 @@ inline void Holder::take(Handle&& h) {
 
 // def __init__(self, item: Own[T]):
 //     self.item = item
-template<typename T>
-inline GenericHolder<T>::GenericHolder(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline GenericHolder<__tpy_tp_T>::GenericHolder(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 // def replace(self, item: Own[T]) -> None:
 //     self.item = item
-template<typename T>
-inline void GenericHolder<T>::replace(::tpy::own_param_t<T> item) {
+template<typename __tpy_tp_T>
+inline void GenericHolder<__tpy_tp_T>::replace(::tpy::own_param_t<__tpy_tp_T> item) {
     this->item = std::move(item);
 }
 

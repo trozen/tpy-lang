@@ -12,7 +12,7 @@ inline auto& PAIR = ::tpyapp::tuple_mod::PAIR;
 
 struct Scope;
 struct OptNar;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Plain;
 
 inline constexpr std::string_view __name__ = "part_scope";
@@ -30,8 +30,8 @@ std::string opt_nar(std::optional<int32_t> x = ::tpy::int_cast_check<int32_t>(::
 // def un_nar(x: int16 | int8 = int(4), y: int32 = 0) -> str:  # tpyc: ok
 std::string un_nar(const ::tpy::Union<int16_t, int8_t>& x = ::tpy::Union<int16_t, int8_t>((::tpy::BigInt(4)).to_fixed_check<int16_t>()), int32_t y = 0);
 // def gopt[T](a: T, x: T | None = KN) -> str:  # tpyc: ok
-template<typename T>
-std::string gopt(::tpy::param_val_or_ref_t<T> a, ::tpy::opt_val_or_ptr_t<T> x = ::tpyapp::part_scope::KN);
+template<typename __tpy_tp_T>
+std::string gopt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> x = ::tpyapp::part_scope::KN);
 // def plain_nar(x: int32 = KN) -> int32:  # tpyc: ok
 int32_t plain_nar(int32_t x = ::tpy::int_cast_check<int32_t>(::tpyapp::part_scope::KN));
 // def main() -> None:
@@ -75,10 +75,10 @@ inline std::ostream& operator<<(std::ostream& os, const OptNar& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // v: int32 = K  # tpyc: ok
-    int32_t v{::tpyapp::part_scope::Box<T>::K};
+    int32_t v{::tpyapp::part_scope::Box<__tpy_tp_T>::K};
     // K: Final[int32] = 4
     static constexpr int32_t K = 4;
 
@@ -86,16 +86,16 @@ struct Box {
     Box();
 
     // def get(self, v: int32 = K) -> int32:  # tpyc: ok
-    int32_t get(int32_t v = ::tpyapp::part_scope::Box<T>::K);
+    int32_t get(int32_t v = ::tpyapp::part_scope::Box<__tpy_tp_T>::K);
 
     // def same(self, K: int32 = K) -> int32:  # tpyc: ok
-    int32_t same(int32_t K = ::tpyapp::part_scope::Box<T>::K);
+    int32_t same(int32_t K = ::tpyapp::part_scope::Box<__tpy_tp_T>::K);
     static constexpr std::string_view __tpy_class_name__ = "part_scope.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -148,30 +148,30 @@ inline int32_t Plain::get(int32_t v) {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Box<T>::Box() {
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box() {
 }
 
 // def get(self, v: int32 = K) -> int32:  # tpyc: ok
 //     return v
-template<typename T>
-inline int32_t Box<T>::get(int32_t v) {
+template<typename __tpy_tp_T>
+inline int32_t Box<__tpy_tp_T>::get(int32_t v) {
     return v;
 }
 
 // # A parameter named like the constant: its default is the constant.
 // def same(self, K: int32 = K) -> int32:  # tpyc: ok
 //     return K
-template<typename T>
-inline int32_t Box<T>::same(int32_t K) {
+template<typename __tpy_tp_T>
+inline int32_t Box<__tpy_tp_T>::same(int32_t K) {
     return K;
 }
 
 // # A type parameter's slot, bound at the call, is judged as the landed one.
 // def gopt[T](a: T, x: T | None = KN) -> str:  # tpyc: ok
 //     return f"{x}"
-template<typename T>
-std::string gopt(::tpy::param_val_or_ref_t<T> a, ::tpy::opt_val_or_ptr_t<T> x) {
+template<typename __tpy_tp_T>
+std::string gopt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     return std::format("{}", ::tpy::__str__(x));
 }
 

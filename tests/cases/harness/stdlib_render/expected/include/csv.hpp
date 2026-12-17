@@ -7,17 +7,17 @@
 
 namespace tpystd::csv {
 
-template<::tpystd::tpy::Writable W> struct _Writer;
-template<::tpystd::tpy::Readable W> struct DictReader;
-template<::tpystd::tpy::Writable W> struct DictWriter;
+template<::tpystd::tpy::Writable __tpy_tp_W> struct _Writer;
+template<::tpystd::tpy::Readable __tpy_tp_W> struct DictReader;
+template<::tpystd::tpy::Writable __tpy_tp_W> struct DictWriter;
 
 inline constexpr std::string_view __name__ = "csv";
 
-template <typename R>
+template <typename __tpy_tp_R>
 struct __gen__parse_rows;
 template <::tpystd::tpy::Readable T_fp>
 struct __gen_reader;
-template <::tpystd::tpy::Readable W>
+template <::tpystd::tpy::Readable __tpy_tp_W>
 struct __gen_DictReader___iter__;
 
 // def _parse_rows[R: Readable](
@@ -27,8 +27,8 @@ struct __gen_DictReader___iter__;
 //     doublequote: bool,
 //     skipinitialspace: bool,
 // ) -> Iterator[Own[list[str]]]:
-template <typename R>
-__gen__parse_rows<R> _parse_rows(::tpy::storage_t<R>* fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, bool skipinitialspace);
+template <typename __tpy_tp_R>
+__gen__parse_rows<__tpy_tp_R> _parse_rows(::tpy::storage_t<__tpy_tp_R>* fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, bool skipinitialspace);
 // def reader(
 //     fp: Readable,
 //     *,
@@ -57,14 +57,14 @@ std::string _format_row(std::vector<std::string>& row, std::string_view delimite
 //     doublequote: bool = True,
 //     lineterminator: str = "\r\n",
 // ) -> Own[_Writer[W]]:
-template<::tpystd::tpy::Writable W>
-_Writer<W> writer(::tpy::param_val_or_ref_t<W> fp, std::string_view delimiter = ",", std::string_view quotechar = "\"", bool doublequote = true, std::string_view lineterminator = "\r\n");
+template<::tpystd::tpy::Writable __tpy_tp_W>
+_Writer<__tpy_tp_W> writer(::tpy::param_val_or_ref_t<__tpy_tp_W> fp, std::string_view delimiter = ",", std::string_view quotechar = "\"", bool doublequote = true, std::string_view lineterminator = "\r\n");
 
 // class _Writer[W: Writable]:
-template<::tpystd::tpy::Writable W>
+template<::tpystd::tpy::Writable __tpy_tp_W>
 struct _Writer {
     // _fp: Ptr[W]
-    ::tpy::storage_t<W>* _fp;
+    ::tpy::storage_t<__tpy_tp_W>* _fp;
     // _delimiter: str
     std::string _delimiter;
     // _quotechar: str
@@ -83,7 +83,7 @@ struct _Writer {
     //     lineterminator: str,
     // ) -> None:
     _Writer() = default;
-    explicit _Writer(::tpy::param_val_or_ref_t<W> fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator);
+    explicit _Writer(::tpy::param_val_or_ref_t<__tpy_tp_W> fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator);
 
     // def writerow(self: readonly[Self], row: list[str]) -> None:
     void writerow(std::vector<std::string>& row) const;
@@ -93,17 +93,17 @@ struct _Writer {
     static constexpr std::string_view __tpy_class_name__ = "csv._Writer";
 };
 
-template<typename W>
-inline std::ostream& operator<<(std::ostream& os, const _Writer<W>& obj) {
-    ::tpy::print_object_default(os, _Writer<W>::__tpy_class_name__, obj);
+template<typename __tpy_tp_W>
+inline std::ostream& operator<<(std::ostream& os, const _Writer<__tpy_tp_W>& obj) {
+    ::tpy::print_object_default(os, _Writer<__tpy_tp_W>::__tpy_class_name__, obj);
     return os;
 }
 
 // class DictReader[W: Readable]:
-template<::tpystd::tpy::Readable W>
+template<::tpystd::tpy::Readable __tpy_tp_W>
 struct DictReader {
     // _fp: Ptr[W]
-    ::tpy::storage_t<W>* _fp;
+    ::tpy::storage_t<__tpy_tp_W>* _fp;
     // _delimiter: str
     std::string _delimiter;
     // _quotechar: str
@@ -126,23 +126,23 @@ struct DictReader {
     //     skipinitialspace: bool = False,
     // ) -> None:
     DictReader() = default;
-    explicit DictReader(::tpy::param_val_or_ref_t<W> fp, std::optional<std::vector<std::string>> fieldnames = std::nullopt, std::string_view delimiter = ",", std::string_view quotechar = "\"", bool doublequote = true, bool skipinitialspace = false);
+    explicit DictReader(::tpy::param_val_or_ref_t<__tpy_tp_W> fp, std::optional<std::vector<std::string>> fieldnames = std::nullopt, std::string_view delimiter = ",", std::string_view quotechar = "\"", bool doublequote = true, bool skipinitialspace = false);
 
-    __gen_DictReader___iter__<W> __iter__();
+    __gen_DictReader___iter__<__tpy_tp_W> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "csv.DictReader";
 };
 
-template<typename W>
-inline std::ostream& operator<<(std::ostream& os, const DictReader<W>& obj) {
-    ::tpy::print_object_default(os, DictReader<W>::__tpy_class_name__, obj);
+template<typename __tpy_tp_W>
+inline std::ostream& operator<<(std::ostream& os, const DictReader<__tpy_tp_W>& obj) {
+    ::tpy::print_object_default(os, DictReader<__tpy_tp_W>::__tpy_class_name__, obj);
     return os;
 }
 
 // class DictWriter[W: Writable]:
-template<::tpystd::tpy::Writable W>
+template<::tpystd::tpy::Writable __tpy_tp_W>
 struct DictWriter {
     // _w: _Writer[W]
-    _Writer<W> _w;
+    _Writer<__tpy_tp_W> _w;
     // fieldnames: list[str]
     std::vector<std::string> fieldnames;
     // _restval: str
@@ -160,7 +160,7 @@ struct DictWriter {
     //     lineterminator: str = "\r\n",
     // ) -> None:
     DictWriter() = default;
-    explicit DictWriter(::tpy::param_val_or_ref_t<W> fp, std::vector<std::string>&& fieldnames, std::string_view restval = "", std::string_view delimiter = ",", std::string_view quotechar = "\"", bool doublequote = true, std::string_view lineterminator = "\r\n");
+    explicit DictWriter(::tpy::param_val_or_ref_t<__tpy_tp_W> fp, std::vector<std::string>&& fieldnames, std::string_view restval = "", std::string_view delimiter = ",", std::string_view quotechar = "\"", bool doublequote = true, std::string_view lineterminator = "\r\n");
 
     // def writeheader(self) -> None:
     void writeheader();
@@ -174,9 +174,9 @@ struct DictWriter {
     static constexpr std::string_view __tpy_class_name__ = "csv.DictWriter";
 };
 
-template<typename W>
-inline std::ostream& operator<<(std::ostream& os, const DictWriter<W>& obj) {
-    ::tpy::print_object_default(os, DictWriter<W>::__tpy_class_name__, obj);
+template<typename __tpy_tp_W>
+inline std::ostream& operator<<(std::ostream& os, const DictWriter<__tpy_tp_W>& obj) {
+    ::tpy::print_object_default(os, DictWriter<__tpy_tp_W>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -187,10 +187,10 @@ inline std::ostream& operator<<(std::ostream& os, const DictWriter<W>& obj) {
 //     doublequote: bool,
 //     skipinitialspace: bool,
 // ) -> Iterator[Own[list[str]]]:
-template <typename R>
-struct __gen__parse_rows : public ::tpy::next_iter_mixin<__gen__parse_rows<R>, std::vector<std::string>> {
+template <typename __tpy_tp_R>
+struct __gen__parse_rows : public ::tpy::next_iter_mixin<__gen__parse_rows<__tpy_tp_R>, std::vector<std::string>> {
     ::tpy::frame_state __state;
-    ::tpy::storage_t<R>* fp;
+    ::tpy::storage_t<__tpy_tp_R>* fp;
     std::string delimiter;
     std::string quotechar;
     bool doublequote;
@@ -215,7 +215,7 @@ struct __gen__parse_rows : public ::tpy::next_iter_mixin<__gen__parse_rows<R>, s
         S_DONE = 3,
     };
 
-    __gen__parse_rows(::tpy::storage_t<R>* fp_, std::string_view delimiter_, std::string_view quotechar_, bool doublequote_, bool skipinitialspace_)
+    __gen__parse_rows(::tpy::storage_t<__tpy_tp_R>* fp_, std::string_view delimiter_, std::string_view quotechar_, bool doublequote_, bool skipinitialspace_)
         : __state(S_INITIAL),
           fp(std::move(fp_)),
           delimiter(std::string(delimiter_)),
@@ -226,7 +226,7 @@ struct __gen__parse_rows : public ::tpy::next_iter_mixin<__gen__parse_rows<R>, s
     std::expected<std::vector<std::string>, ::tpy::StopIteration> __next__();
     __gen__parse_rows& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen__parse_rows<R>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen__parse_rows<__tpy_tp_R>&) {
         return os << "<generator _parse_rows>";
     }
 };
@@ -309,8 +309,8 @@ struct __gen__parse_rows : public ::tpy::next_iter_mixin<__gen__parse_rows<R>, s
 //         if not blank:
 //             row.append("".join(parts))
 //         yield row                                                                     # -> S_RESUME_0
-template <typename R>
-std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen__parse_rows<R>::__next__() {
+template <typename __tpy_tp_R>
+std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen__parse_rows<__tpy_tp_R>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL:  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -414,9 +414,9 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen__parse_rows<
 //     doublequote: bool,
 //     skipinitialspace: bool,
 // ) -> Iterator[Own[list[str]]]:
-template <typename R>
-__gen__parse_rows<R> _parse_rows(::tpy::storage_t<R>* fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, bool skipinitialspace) {
-    return __gen__parse_rows<R>(fp, delimiter, quotechar, doublequote, skipinitialspace);
+template <typename __tpy_tp_R>
+__gen__parse_rows<__tpy_tp_R> _parse_rows(::tpy::storage_t<__tpy_tp_R>* fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, bool skipinitialspace) {
+    return __gen__parse_rows<__tpy_tp_R>(fp, delimiter, quotechar, doublequote, skipinitialspace);
 }
 
 // def reader(
@@ -657,10 +657,10 @@ __gen_reader<T_fp> reader(T_fp&& fp, std::string_view delimiter, std::string_vie
 }
 
 // def __iter__(self) -> Iterator[Own[dict[str, str]]]:
-template <::tpystd::tpy::Readable W>
-struct __gen_DictReader___iter__ : public ::tpy::next_iter_mixin<__gen_DictReader___iter__<W>, ::tpy::ordered_map<std::string, std::string>> {
+template <::tpystd::tpy::Readable __tpy_tp_W>
+struct __gen_DictReader___iter__ : public ::tpy::next_iter_mixin<__gen_DictReader___iter__<__tpy_tp_W>, ::tpy::ordered_map<std::string, std::string>> {
     ::tpy::frame_state __state;
-    DictReader<W>& __self;
+    DictReader<__tpy_tp_W>& __self;
     bool first;
     std::string name;
     ::tpy::frame_slot<std::vector<std::string>> row;
@@ -669,7 +669,7 @@ struct __gen_DictReader___iter__ : public ::tpy::next_iter_mixin<__gen_DictReade
     ::tpy::frame_slot<::tpy::ordered_map<std::string, std::string>> out;
     int32_t i;
     int32_t m;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpystd::csv::_parse_rows<::tpy::unowned_t<W>>(__self._fp, __self._delimiter, __self._quotechar, __self._doublequote, __self._skipinitialspace)))>;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpystd::csv::_parse_rows<::tpy::unowned_t<__tpy_tp_W>>(__self._fp, __self._delimiter, __self._quotechar, __self._doublequote, __self._skipinitialspace)))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
@@ -680,14 +680,14 @@ struct __gen_DictReader___iter__ : public ::tpy::next_iter_mixin<__gen_DictReade
         S_DONE = 3,
     };
 
-    __gen_DictReader___iter__(DictReader<W>& __self)
+    __gen_DictReader___iter__(DictReader<__tpy_tp_W>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
     std::expected<::tpy::ordered_map<std::string, std::string>, ::tpy::StopIteration> __next__();
     __gen_DictReader___iter__& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_DictReader___iter__<W>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_DictReader___iter__<__tpy_tp_W>&) {
         return os << "<generator DictReader.__iter__>";
     }
 };
@@ -721,13 +721,13 @@ struct __gen_DictReader___iter__ : public ::tpy::next_iter_mixin<__gen_DictReade
 //             out[name] = row[i] if i < len(row) else ""
 //             i += 1
 //         yield out                                                            # -> S_RESUME_0
-template <::tpystd::tpy::Readable W>
-std::expected<::tpy::ordered_map<std::string, std::string>, ::tpy::StopIteration> __gen_DictReader___iter__<W>::__next__() {
+template <::tpystd::tpy::Readable __tpy_tp_W>
+std::expected<::tpy::ordered_map<std::string, std::string>, ::tpy::StopIteration> __gen_DictReader___iter__<__tpy_tp_W>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         first = true;
-        __for_src_0.emplace(::tpystd::csv::_parse_rows<::tpy::unowned_t<W>>(__self._fp, __self._delimiter, __self._quotechar, __self._doublequote, __self._skipinitialspace));
+        __for_src_0.emplace(::tpystd::csv::_parse_rows<::tpy::unowned_t<__tpy_tp_W>>(__self._fp, __self._delimiter, __self._quotechar, __self._doublequote, __self._skipinitialspace));
         __state = S_JOIN_0;
         continue;
     }
@@ -769,9 +769,9 @@ std::expected<::tpy::ordered_map<std::string, std::string>, ::tpy::StopIteration
 }
 
 
-template <::tpystd::tpy::Readable W>
-inline __gen_DictReader___iter__<W> DictReader<W>::__iter__() {
-    return __gen_DictReader___iter__<W>(*this);
+template <::tpystd::tpy::Readable __tpy_tp_W>
+inline __gen_DictReader___iter__<__tpy_tp_W> DictReader<__tpy_tp_W>::__iter__() {
+    return __gen_DictReader___iter__<__tpy_tp_W>(*this);
 }
 
 
@@ -788,8 +788,8 @@ inline __gen_DictReader___iter__<W> DictReader<W>::__iter__() {
 //     self._quotechar = quotechar
 //     self._doublequote = doublequote
 //     self._lineterminator = lineterminator
-template<::tpystd::tpy::Writable W>
-inline _Writer<W>::_Writer(::tpy::param_val_or_ref_t<W> fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator)
+template<::tpystd::tpy::Writable __tpy_tp_W>
+inline _Writer<__tpy_tp_W>::_Writer(::tpy::param_val_or_ref_t<__tpy_tp_W> fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator)
     : _fp(&fp),
       _delimiter(delimiter),
       _quotechar(quotechar),
@@ -800,16 +800,16 @@ inline _Writer<W>::_Writer(::tpy::param_val_or_ref_t<W> fp, std::string_view del
 //     self._fp.write(_format_row(
 //         row, self._delimiter, self._quotechar,
 //         self._doublequote, self._lineterminator))
-template<::tpystd::tpy::Writable W>
-inline void _Writer<W>::writerow(std::vector<std::string>& row) const {
+template<::tpystd::tpy::Writable __tpy_tp_W>
+inline void _Writer<__tpy_tp_W>::writerow(std::vector<std::string>& row) const {
     ::tpy::none_attr(this->_fp, "write").write(::tpystd::csv::_format_row(row, this->_delimiter, this->_quotechar, this->_doublequote, this->_lineterminator));
 }
 
 // def writerows(self: readonly[Self], rows: list[list[str]]) -> None:
 //     for row in rows:
 //         self.writerow(row)
-template<::tpystd::tpy::Writable W>
-inline void _Writer<W>::writerows(std::vector<std::vector<std::string>>& rows) const {
+template<::tpystd::tpy::Writable __tpy_tp_W>
+inline void _Writer<__tpy_tp_W>::writerows(std::vector<std::vector<std::string>>& rows) const {
     auto& __obj_0 = rows;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -839,8 +839,8 @@ inline void _Writer<W>::writerows(std::vector<std::vector<std::string>>& rows) c
 //     self.fieldnames = []
 //     if fieldnames is not None:
 //         self.fieldnames = fieldnames
-template<::tpystd::tpy::Readable W>
-inline DictReader<W>::DictReader(::tpy::param_val_or_ref_t<W> fp, std::optional<std::vector<std::string>> fieldnames, std::string_view delimiter, std::string_view quotechar, bool doublequote, bool skipinitialspace)
+template<::tpystd::tpy::Readable __tpy_tp_W>
+inline DictReader<__tpy_tp_W>::DictReader(::tpy::param_val_or_ref_t<__tpy_tp_W> fp, std::optional<std::vector<std::string>> fieldnames, std::string_view delimiter, std::string_view quotechar, bool doublequote, bool skipinitialspace)
     : _fp(&fp),
       _delimiter(delimiter),
       _quotechar(quotechar),
@@ -866,16 +866,16 @@ inline DictReader<W>::DictReader(::tpy::param_val_or_ref_t<W> fp, std::optional<
 //     self._w = _Writer(fp, delimiter, quotechar, doublequote, lineterminator)
 //     self.fieldnames = fieldnames
 //     self._restval = restval
-template<::tpystd::tpy::Writable W>
-inline DictWriter<W>::DictWriter(::tpy::param_val_or_ref_t<W> fp, std::vector<std::string>&& fieldnames, std::string_view restval, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator)
-    : _w(_Writer<W>(::tpy::param_pass_last<W>(fp), delimiter, quotechar, doublequote, lineterminator)),
+template<::tpystd::tpy::Writable __tpy_tp_W>
+inline DictWriter<__tpy_tp_W>::DictWriter(::tpy::param_val_or_ref_t<__tpy_tp_W> fp, std::vector<std::string>&& fieldnames, std::string_view restval, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator)
+    : _w(_Writer<__tpy_tp_W>(::tpy::param_pass_last<__tpy_tp_W>(fp), delimiter, quotechar, doublequote, lineterminator)),
       fieldnames(std::move(fieldnames)),
       _restval(restval) {}
 
 // def writeheader(self) -> None:
 //     self._w.writerow(self.fieldnames)
-template<::tpystd::tpy::Writable W>
-inline void DictWriter<W>::writeheader() {
+template<::tpystd::tpy::Writable __tpy_tp_W>
+inline void DictWriter<__tpy_tp_W>::writeheader() {
     this->_w.writerow(this->fieldnames);
 }
 
@@ -902,8 +902,8 @@ inline void DictWriter<W>::writeheader() {
 //     if matched < len(row):
 //         raise ValueError("dict contains fields not in fieldnames")
 //     self._w.writerow(ordered)
-template<::tpystd::tpy::Writable W>
-inline void DictWriter<W>::writerow(const ::tpy::ordered_map<std::string, std::string>& row) const {
+template<::tpystd::tpy::Writable __tpy_tp_W>
+inline void DictWriter<__tpy_tp_W>::writerow(const ::tpy::ordered_map<std::string, std::string>& row) const {
     std::vector<std::string> ordered = std::vector<std::string>{};
     int32_t matched = 0;
     int32_t i = 0;
@@ -925,8 +925,8 @@ inline void DictWriter<W>::writerow(const ::tpy::ordered_map<std::string, std::s
 // def writerows(self: readonly[Self], rows: list[dict[str, str]]) -> None:
 //     for row in rows:
 //         self.writerow(row)
-template<::tpystd::tpy::Writable W>
-inline void DictWriter<W>::writerows(std::vector<::tpy::ordered_map<std::string, std::string>>& rows) const {
+template<::tpystd::tpy::Writable __tpy_tp_W>
+inline void DictWriter<__tpy_tp_W>::writerows(std::vector<::tpy::ordered_map<std::string, std::string>>& rows) const {
     auto& __obj_0 = rows;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -945,9 +945,9 @@ inline void DictWriter<W>::writerows(std::vector<::tpy::ordered_map<std::string,
 //     lineterminator: str = "\r\n",
 // ) -> Own[_Writer[W]]:
 //     return _Writer(fp, delimiter, quotechar, doublequote, lineterminator)
-template<::tpystd::tpy::Writable W>
-_Writer<W> writer(::tpy::param_val_or_ref_t<W> fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator) {
-    return _Writer<W>(::tpy::param_pass_last<W>(fp), delimiter, quotechar, doublequote, lineterminator);
+template<::tpystd::tpy::Writable __tpy_tp_W>
+_Writer<__tpy_tp_W> writer(::tpy::param_val_or_ref_t<__tpy_tp_W> fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator) {
+    return _Writer<__tpy_tp_W>(::tpy::param_pass_last<__tpy_tp_W>(fp), delimiter, quotechar, doublequote, lineterminator);
 }
 
 void __tpy_init();

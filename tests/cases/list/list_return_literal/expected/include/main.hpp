@@ -10,11 +10,11 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def make_empty[T]() -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> make_empty();
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make_empty();
 // def make_single[T](x: T) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> make_single(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make_single(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def make_list(x: int32) -> Own[list[int32]]:
 std::vector<int32_t> make_list(int32_t x);
 // def main():
@@ -22,16 +22,16 @@ void main();
 
 // def make_empty[T]() -> Own[list[T]]:
 //     return []
-template<typename T>
-std::vector<::tpy::storage_t<T>> make_empty() {
-    return std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make_empty() {
+    return std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 // def make_single[T](x: T) -> Own[list[T]]:
 //     # The element is an open `T`, so the body states its copy contract here.
 //     return [x]  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-std::vector<::tpy::storage_t<T>> make_single(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(x));
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make_single(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(::tpy::param_to_storage<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

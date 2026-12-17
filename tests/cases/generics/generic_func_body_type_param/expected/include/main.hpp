@@ -12,8 +12,8 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def collect[T](a: T, b: T) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> collect(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> collect(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def main() -> None:
 void main();
 
@@ -42,11 +42,11 @@ inline Box::Box(int32_t value) : value(value) {}
 //     result.append(a)
 //     result.append(b)
 //     return result
-template<typename T>
-std::vector<::tpy::storage_t<T>> collect(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    std::vector<::tpy::storage_t<T>> result = std::vector<::tpy::storage_t<T>>{};
-    result.push_back(::tpy::param_consume<T>(a));
-    result.push_back(::tpy::param_consume<T>(b));
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> collect(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> result = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
+    result.push_back(::tpy::param_consume<__tpy_tp_T>(a));
+    result.push_back(::tpy::param_consume<__tpy_tp_T>(b));
     return result;
 }
 

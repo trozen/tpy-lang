@@ -17,8 +17,8 @@ struct NamedMid;
 struct Opt;
 struct OptMid;
 struct OptLeaf;
-template<typename U> struct Holder;
-template<typename T> struct ListHolder;
+template<typename __tpy_tp_U> struct Holder;
+template<typename __tpy_tp_T> struct ListHolder;
 struct ViaSuper;
 struct ViaName;
 struct AppError;
@@ -64,20 +64,20 @@ inline std::ostream& operator<<(std::ostream& os, const Opt& obj) {
 }
 
 // class Holder[U]:
-template<typename U>
+template<typename __tpy_tp_U>
 struct Holder {
     // item: U
-    ::tpy::storage_t<U> item;
+    ::tpy::storage_t<__tpy_tp_U> item;
 
     // def __init__(self, item: U) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<U> item);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_U> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const Holder<U>& obj) {
-    ::tpy::print_object_default(os, Holder<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -136,16 +136,16 @@ inline std::ostream& operator<<(std::ostream& os, const OptMid& obj) {
 }
 
 // class ListHolder[T](Holder[list[T]]):
-template<typename T>
-struct ListHolder : Holder<std::vector<::tpy::storage_t<T>>> {
+template<typename __tpy_tp_T>
+struct ListHolder : Holder<std::vector<::tpy::storage_t<__tpy_tp_T>>> {
 
-    using Holder<std::vector<::tpy::storage_t<T>>>::Holder;
+    using Holder<std::vector<::tpy::storage_t<__tpy_tp_T>>>::Holder;
     static constexpr std::string_view __tpy_class_name__ = "__main__.ListHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const ListHolder<T>& obj) {
-    ::tpy::print_object_default(os, ListHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const ListHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, ListHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -321,8 +321,8 @@ inline NamedMid::NamedMid(int32_t n) : TaggedBox((::tpy::add_check<int32_t>(n, 2
 // def __init__(self, item: U) -> None:
 //     # The copy is unobservable here: every caller passes a fresh literal.
 //     self.item = item  # tpyc: warning(/may copy U into field/)
-template<typename U>
-inline Holder<U>::Holder(::tpy::param_val_or_ref_t<U> item) : item(::tpy::param_consume<U>(item)) {}
+template<typename __tpy_tp_U>
+inline Holder<__tpy_tp_U>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_U> item) : item(::tpy::param_consume<__tpy_tp_U>(item)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

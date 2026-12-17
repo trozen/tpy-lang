@@ -10,7 +10,7 @@ namespace tpyapp::part_generic {
 
 inline constexpr std::string_view __name__ = "part_generic";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_cnt;
 struct __gen_cntc;
 struct __gen_gen;
@@ -18,13 +18,13 @@ struct __gen_gen;
 // def same_num() -> int32:
 int32_t same_num();
 // def cnt[T](a: T, b: T) -> Iterator[T]:
-template <typename T>
-__gen_cnt<T> cnt(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template <typename __tpy_tp_T>
+__gen_cnt<__tpy_tp_T> cnt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def cntc(a: int32, b: int32) -> Iterator[int32]:
 __gen_cntc cntc(int32_t a, int32_t b);
 // def pick[T](a: T, b: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def mk(v: int32) -> Own[Node]:
 ::Node mk(int32_t v);
 // def gen(n: Node) -> Iterator[int32]:
@@ -33,11 +33,11 @@ __gen_gen gen(::Node& n);
 void main();
 
 // def cnt[T](a: T, b: T) -> Iterator[T]:
-template <typename T>
-struct __gen_cnt : public ::tpy::next_iter_mixin<__gen_cnt<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_cnt : public ::tpy::next_iter_mixin<__gen_cnt<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::val_or_ref_t<T> b;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::val_or_ref_t<__tpy_tp_T> b;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -46,32 +46,32 @@ struct __gen_cnt : public ::tpy::next_iter_mixin<__gen_cnt<T>, ::tpy::yield_slot
         S_DONE = 3,
     };
 
-    __gen_cnt(::tpy::param_val_or_ref_t<T> a_, ::tpy::param_val_or_ref_t<T> b_)
+    __gen_cnt(::tpy::param_val_or_ref_t<__tpy_tp_T> a_, ::tpy::param_val_or_ref_t<__tpy_tp_T> b_)
         : __state(S_INITIAL),
-          a(::tpy::param_handoff<T>(a_)),
-          b(::tpy::param_handoff<T>(b_)) {}
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)),
+          b(::tpy::param_handoff<__tpy_tp_T>(b_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_cnt& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_cnt<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_cnt<__tpy_tp_T>&) {
         return os << "<generator cnt>";
     }
 };
 // def cnt[T](a: T, b: T) -> Iterator[T]:
 //     yield a                             # -> S_RESUME_0
 //     yield b                             # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_cnt<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_cnt<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(a);
+        return ::tpy::yield_from_local<__tpy_tp_T>(a);
     }
     case S_RESUME_0: {  // after: yield a
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>(b);
+        return ::tpy::yield_from_local<__tpy_tp_T>(b);
     }
     case S_RESUME_1: {  // after: yield b
         __state = S_DONE;
@@ -84,9 +84,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_cnt<T>::__next
 
 
 // def cnt[T](a: T, b: T) -> Iterator[T]:
-template <typename T>
-__gen_cnt<T> cnt(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return __gen_cnt<T>(::tpy::param_pass_last<T>(a), ::tpy::param_pass_last<T>(b));
+template <typename __tpy_tp_T>
+__gen_cnt<__tpy_tp_T> cnt(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return __gen_cnt<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(a), ::tpy::param_pass_last<__tpy_tp_T>(b));
 }
 
 // def cntc(a: int32, b: int32) -> Iterator[int32]:
@@ -142,9 +142,9 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 
 // def pick[T](a: T, b: T) -> T:
 //     return b
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(b));
 }
 
 void __tpy_init();

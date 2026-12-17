@@ -8,9 +8,9 @@
 namespace tpyapp::main {
 
 // class Container[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Container = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 struct IntBox;
@@ -46,8 +46,8 @@ struct Runner {
     Runner() = default;
 
     // def pick[R, T: Container[R]](self, x: T) -> R:
-    template<typename R, Container<R> T>
-    ::tpy::val_or_ref_t<R> pick(::tpy::param_val_or_ref_t<T> x);
+    template<typename __tpy_tp_R, Container<__tpy_tp_R> __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_R> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -69,8 +69,8 @@ inline int32_t IntBox::get() {
 
 // def pick[R, T: Container[R]](self, x: T) -> R:
 //     return x.get()
-template<typename R, Container<R> T>
-inline ::tpy::val_or_ref_t<R> Runner::pick(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_R, Container<__tpy_tp_R> __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_R> Runner::pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.get();
 }
 

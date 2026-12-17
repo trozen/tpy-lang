@@ -18,7 +18,7 @@ namespace tpyapp::part_value_fields {
 
 } // namespace tpyapp::part_value_fields
 
-template<typename T> struct tpy::is_value_type<::NHold<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::NHold<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::part_value_fields {
 
@@ -30,7 +30,7 @@ static_assert(std::is_default_constructible_v<::NPt>, "@native ValueType 'NPt' n
 namespace tpyapp::part_value_fields {
 
 struct TSpan;
-template<::tpy::ValueType T> struct OwnHold;
+template<::tpy::ValueType __tpy_tp_T> struct OwnHold;
 
 inline constexpr std::string_view __name__ = "part_value_fields";
 
@@ -70,25 +70,25 @@ namespace tpyapp::part_value_fields {
 
 
 // class OwnHold[T: ValueType](ValueType):
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct OwnHold {
     // s: T
-    ::tpy::storage_t<T> s;
+    ::tpy::storage_t<__tpy_tp_T> s;
 
     // def __init__(self, s: T) -> None:
     OwnHold() = default;
-    explicit OwnHold(::tpy::param_val_or_ref_t<T> s);
+    explicit OwnHold(::tpy::param_val_or_ref_t<__tpy_tp_T> s);
     static constexpr std::string_view __tpy_class_name__ = "part_value_fields.OwnHold";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const OwnHold<T>& obj) {
-    ::tpy::print_object_default(os, OwnHold<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const OwnHold<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, OwnHold<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::part_value_fields
 
-template<typename T> struct tpy::is_value_type<::tpyapp::part_value_fields::OwnHold<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::part_value_fields::OwnHold<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::part_value_fields {
 
@@ -100,8 +100,8 @@ inline TSpan::TSpan(std::span<int32_t> s) : s(s) {}
 
 // def __init__(self, s: T) -> None:
 //     self.s = s
-template<::tpy::ValueType T>
-inline OwnHold<T>::OwnHold(::tpy::param_val_or_ref_t<T> s) : s(::tpy::param_consume<T>(s)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline OwnHold<__tpy_tp_T>::OwnHold(::tpy::param_val_or_ref_t<__tpy_tp_T> s) : s(::tpy::param_consume<__tpy_tp_T>(s)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_value_fields

@@ -16,8 +16,8 @@ void bump_first(const std::tuple<Item*, int32_t>& p);
 // def read_pair(p: tuple[Item, int32]) -> int32:
 int32_t read_pair(const std::tuple<Item*, int32_t>& p);
 // def relay[T](p: tuple[T, int32]) -> int32:
-template<typename T>
-int32_t relay(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& p);
+template<typename __tpy_tp_T>
+int32_t relay(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& p);
 // def main() -> None:
 void main();
 
@@ -43,8 +43,8 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 inline Item::Item(int32_t n) : n(n) {}
 // def relay[T](p: tuple[T, int32]) -> int32:
 //     return p[1]
-template<typename T>
-int32_t relay(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& p) {
+template<typename __tpy_tp_T>
+int32_t relay(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& p) {
     return std::get<1>(p);
 }
 

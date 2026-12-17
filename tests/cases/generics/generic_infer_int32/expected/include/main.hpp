@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Same;
+template<typename __tpy_tp_T> struct Same;
 
 extern int32_t x;
 extern Same<int32_t>* same1;
@@ -15,22 +15,22 @@ extern Same<int32_t>* same2;
 inline constexpr std::string_view __name__ = "__main__";
 
 // class Same[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Same {
     // a: T
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
     // b: T
-    ::tpy::storage_t<T> b;
+    ::tpy::storage_t<__tpy_tp_T> b;
 
     // def __init__(self, a: T, b: T) -> None:
     Same() = default;
-    explicit Same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+    explicit Same(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Same";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Same<T>& obj) {
-    ::tpy::print_object_default(os, Same<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Same<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Same<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -38,10 +38,10 @@ inline std::ostream& operator<<(std::ostream& os, const Same<T>& obj) {
 // def __init__(self, a: T, b: T) -> None:
 //     self.a = a
 //     self.b = b
-template<typename T>
-inline Same<T>::Same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b)
-    : a(::tpy::param_consume<T>(a)),
-      b(::tpy::param_consume<T>(b)) {}
+template<typename __tpy_tp_T>
+inline Same<__tpy_tp_T>::Same(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b)
+    : a(::tpy::param_consume<__tpy_tp_T>(a)),
+      b(::tpy::param_consume<__tpy_tp_T>(b)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

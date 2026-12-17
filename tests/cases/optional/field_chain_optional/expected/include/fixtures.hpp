@@ -12,7 +12,7 @@ struct Mid;
 struct Holder;
 struct Top;
 struct Root;
-template<typename T> struct GMid;
+template<typename __tpy_tp_T> struct GMid;
 struct GHolder;
 
 inline constexpr std::string_view __name__ = "fixtures";
@@ -112,10 +112,10 @@ inline std::ostream& operator<<(std::ostream& os, const Root& obj) {
 }
 
 // class GMid[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GMid {
     // n: T | None
-    std::optional<::tpy::storage_t<T>> n;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> n;
     // q: Inner | None
     std::optional<Inner> q;
 
@@ -125,9 +125,9 @@ struct GMid {
     static constexpr std::string_view __tpy_class_name__ = "fixtures.GMid";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GMid<T>& obj) {
-    ::tpy::print_object_default(os, GMid<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GMid<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GMid<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -190,8 +190,8 @@ inline GHolder::GHolder() : g(GMid<int32_t>(3)) {}
 // def __init__(self, v: int32) -> None:
 //     self.n = None
 //     self.q = Inner(v)
-template<typename T>
-inline GMid<T>::GMid(int32_t v)
+template<typename __tpy_tp_T>
+inline GMid<__tpy_tp_T>::GMid(int32_t v)
     : n(std::nullopt),
       q(Inner(v)) {}
 

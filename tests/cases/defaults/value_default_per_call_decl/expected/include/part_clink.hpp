@@ -14,7 +14,7 @@ concept Readable = requires(::tpy::storage_t<T>& t) {
 };
 
 struct Src;
-template<::tpyapp::part_clink::Readable T> struct Holder;
+template<::tpyapp::part_clink::Readable __tpy_tp_T> struct Holder;
 struct Mark;
 struct Wrapped;
 
@@ -56,7 +56,7 @@ inline std::ostream& operator<<(std::ostream& os, const Src& obj) {
 }
 
 // class Holder[T: Readable]:
-template<::tpyapp::part_clink::Readable T>
+template<::tpyapp::part_clink::Readable __tpy_tp_T>
 struct Holder {
 
     // def __init__(self) -> None:
@@ -64,9 +64,9 @@ struct Holder {
     static constexpr std::string_view __tpy_class_name__ = "part_clink.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -138,8 +138,8 @@ inline Wrapped::Wrapped(Mark m) : m(m) {}
 
 // def __init__(self) -> None:
 //     pass
-template<::tpyapp::part_clink::Readable T>
-inline Holder<T>::Holder() {
+template<::tpyapp::part_clink::Readable __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder() {
 }
 
 void __tpy_init();

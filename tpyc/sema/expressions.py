@@ -47,7 +47,7 @@ from ..parse.nodes import (
     TpyTruthRaise, TpyTruthResult, TpyUnionTruth,
     GENEXPR_FUNC_PREFIX, NoneUse, NoneUseKind, SelectUse, TpyVarDecl,
     comp_scope,
-    op_spelling,
+    op_spelling, visible_type_params,
     name_path, walk_expr_tree, walrus_binding_read, walrus_binding_statement,
 )
 from ..parse import (
@@ -58,7 +58,7 @@ from ..parse import (
     TpyFStringValue, TpyFString, FSTRING_CONV_NONE, FSTRING_CONV_REPR, FSTRING_CONV_STR,
     FormatSpecFields,
     TpyBoolLiteral,
-    TpyNoneLiteral, TpyName, TpyBinOp, TpyChainedCompare, TpyUnaryOp, TpyTypeParamConstruct,
+    TpyNoneLiteral, TpyName, TpyBinOp, TpyChainedCompare, TpyUnaryOp,
     TpyCall, TpyMethodCall, TpyFieldAccess, TpyFunction,
     is_stable_address_lvalue, is_property_getter_read, become_method_call,
     walk_body_stmts,
@@ -79,7 +79,7 @@ from ..type_def_registry import (
     is_basic_slice_type, is_slice_type,
     int_traits_of,
     is_enum_type, is_int_enum_type, enum_info_of, is_value_text_enum_type,
-    find_factory_by_simple_name, protocol_getitem, protocol_info_of,
+    protocol_getitem, protocol_info_of,
     type_def_of, is_borrowing_view_type,
 )
 from ..namespace import BindingKind, Blocked, NameBinding
@@ -94,7 +94,7 @@ from ..prescan import (
     walrus_names_of)
 from ..diagnostics import Scope, SemanticError, OPTIONAL_NONE_ACCESS_WARNING, not_assigned_message
 from .. import qnames
-from .context import AnalysisRecord, ConsumeCause, ProbeSlot, GenericCallRoute, CompClauseRoute, CompTarget, CompCandidate, GenericCtorRoute, GenericMethodRoute, StepRoute, GenexprCreation, PENDING_CONTAINER_TYPES, is_body_like_scope, contains_pending_leaf, holds_frame_object, frame_binding_fact, record_frame_binding_roots, call_param_args, CallOperands, binding_source, LambdaResultCheck, LambdaWrites, ClosureWrites
+from .context import AnalysisRecord, ConsumeCause, ProbeSlot, GenericCallRoute, CompClauseRoute, CompTarget, CompCandidate, GenericCtorRoute, GenericMethodRoute, StepRoute, GenexprCreation, PENDING_CONTAINER_TYPES, is_body_like_scope, contains_pending_leaf, holds_frame_object, frame_binding_fact, record_frame_binding_roots, call_param_args, CallOperands, binding_source, LambdaResultCheck, LambdaWrites, ClosureWrites, type_param_kind
 from .arg_binding import peel_coercions, source_view
 from ..value_category import (frame_factory_callee, peel_coerce, is_rvalue_source, binds_owned_value, async_result_aliases,
                              return_type_is_cpp_ref, peel_value_wrappers,
@@ -329,7 +329,7 @@ def generic_constructor_factory(ctx: 'SemanticContext',
     context can give; None for any other expression. The factory is the
     one the callee name's binding builds through (`callee_binding`), as
     `analyze_call` dispatches the call -- never a builtin of the same
-    spelling, except for a type parameter's name (below)."""
+    spelling."""
     # The empty container's own analysis spells its record as the call's
     # type; met again at a slot, it is still the factory.
     if not (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
@@ -337,16 +337,8 @@ def generic_constructor_factory(ctx: 'SemanticContext',
             and (expr.call_type is None
                  or isinstance(expr.call_type, PENDING_CONTAINER_TYPES))):
         return None
-    if (expr.func.default_referent is None
-            and expr.func_name in ctx.type_params_in_scope()
-            and not ctx.binds_below_module(expr.func_name)):
-        # Stopgap: a type parameter is not a binding, so where its name
-        # reaches no binding nearer than the module this site looks the
-        # name up by spelling (BUGS.md#type-param-not-a-binding).
-        td = find_factory_by_simple_name(expr.func_name)
-    else:
-        binding = ctx.callee_binding(expr, query=True)
-        td = ctx.factory_of_binding(binding) if binding is not None else None
+    binding = ctx.callee_binding(expr, query=True)
+    td = ctx.factory_of_binding(binding) if binding is not None else None
     return td if td is not None and td.param_kinds else None
 
 
@@ -677,11 +669,11 @@ CONTAINER_KINDS: tuple[type, ...] = (
 
 # The expressions whose analysis reads the slot they are analyzed for even
 # when it has no hint: with none they take a default (a container's open
-# element, the type parameter itself for `T()`, an error for a lambda). An
+# element, an error for a lambda). An
 # argument-less generic constructor (`generic_constructor_factory`) is one
 # too. An f-string is not: it is a `str` at every slot.
 SLOT_READER_KINDS: tuple[type, ...] = (
-    *CONTAINER_KINDS, TpyTypeParamConstruct, TpyLambda)
+    *CONTAINER_KINDS, TpyLambda)
 
 # The other shapes `_analyze_hinted_shape` types from a hint: unhinted,
 # their analysis consults nothing (a name or dotted path is a function or
@@ -1843,11 +1835,6 @@ class ExpressionAnalyzer:
             typ = self._analyze_subscript(expr)
         elif isinstance(expr, TpyFString):
             typ = self._analyze_fstring(expr)
-        elif isinstance(expr, TpyTypeParamConstruct):
-            self.ctx.warning(
-                "T() default-construction syntax is not supported in CPython; "
-                "use make_default() from tpy instead", expr)
-            typ = TypeParamRef(expr.param_name)
         elif isinstance(expr, TpyIfExpr):
             typ = self._analyze_if_expr(expr)
         elif isinstance(expr, TpyNamedExpr):
@@ -2441,14 +2428,6 @@ class ExpressionAnalyzer:
             self.ctx.set_expr_type(expr, typ)
             return typ
 
-        # T() default-construction: resolves to whatever T maps to
-        if isinstance(expr, TpyTypeParamConstruct) and not open_hint:
-            self.ctx.warning(
-                "T() default-construction syntax is not supported in CPython; "
-                "use make_default() from tpy instead", expr)
-            self.ctx.set_expr_type(expr, type_hint)
-            return type_hint
-
         # Tuple literal with TupleType hint: pass per-element hints
         tuple_slot = slot.map(unwrap_own)
         tuple_hint = tuple_slot.shape
@@ -2632,9 +2611,9 @@ class ExpressionAnalyzer:
     def _name_read_type(self, expr: TpyName) -> TpyType:
         """The type of name read `expr`, diagnosing a read that no binding
         reaches."""
-        read = self.ctx.name_read(expr.name)
-        if read.comp is not None:
-            self.ctx.comp_var_reads[expr] = read.comp
+        comp = self.ctx.comp_binding(expr.name)
+        if comp is not None:
+            self.ctx.comp_var_reads[expr] = comp
         # A comprehension variable is not the consumed enclosing binding.
         else:
             self.ctx.check_read_not_consumed(expr)
@@ -2661,7 +2640,7 @@ class ExpressionAnalyzer:
         # A value read of an INT type param is a default-int value; the
         # body-end rewrite puts the conversion of the raw constant in the
         # name's place (`PendingNums.settle_all`).
-        if read.int_type_param:
+        if comp is None and type_param_kind(binding) is TypeParamKind.INT:
             return self._int_type_param_read(expr)
 
         # Use namespace for unified lookup (includes builtins)
@@ -6728,28 +6707,18 @@ class ExpressionAnalyzer:
                                      if src_expr.loc is not None}
         func.genexpr_step_handover = gen.step_handover
         self.ctx.genexpr_roots[func] = self.ctx.func.body_root
-        # Every type param in scope where the expression is written is one of
-        # the function's own: the enclosing record's, then the enclosing
-        # function's.
-        rec = self.ctx.record_ctx
-        if rec is not None and rec.type_params:
-            func.type_params = list(rec.type_params)
-            func.type_param_kinds = list(rec.type_param_kinds or [])
-            func.type_param_bounds = dict(rec.type_param_bounds or {})
-        if outer is not None:
-            # A nested genexpr's outer function already holds the record's
-            # params; a duplicate would be a redeclared template param.
-            kinds = list(func.type_param_kinds)
-            params = list(func.type_params)
-            for tp, kind in zip(outer.type_params, outer.type_param_kinds,
-                                strict=True):
-                if tp in params:
-                    continue
-                params.append(tp)
-                kinds.append(kind)
-            func.type_params = params
-            func.type_param_kinds = kinds
-            func.type_param_bounds = {**func.type_param_bounds, **outer.type_param_bounds}
+        # The frame is generic over every type parameter visible where it is
+        # written: the class's, the function's, and those of each generic a
+        # nested def is written in.
+        ns = self.ctx.func.current_ns
+        carriers = [lv.type_params_of
+                    for lv in (ns.type_param_levels() if ns else ())][::-1]
+        carried = visible_type_params(*carriers) or {}
+        func.type_params = list(carried)
+        func.type_param_kinds = list(carried.values())
+        func.type_param_bounds = {
+            name: bound for d in carriers
+            for name, bound in (d.type_param_bounds or {}).items()}
         # Inside a nested def the names it captured from ITS enclosing function
         # are capturable too: the frame takes a reference either way.
         assigned = (self.ctx.func.definitely_assigned
@@ -6835,7 +6804,7 @@ class ExpressionAnalyzer:
                 lambda name: bool(self.stmts._stmt_stack)
                 and self.stmts._declaration_in_scope(
                     name, self.stmts._stmt_stack[-1])),
-            self._genexpr_scope_owner(), expr.frame_func)
+            self._genexpr_scope_owner(), expr.frame_func, tuple(carriers))
         # The frame's stores reach the enclosing variables from its creation
         # on: a consumer in this statement pulls it here.
         for name in written + sorted(written_globals):
@@ -9015,33 +8984,17 @@ class ExpressionAnalyzer:
         """
         hint = slot.shape
         assert isinstance(hint, CallableType)
-        matched_data = None
-        nested_def = False
-        # Look up in namespace -- variables shadow functions
-        if self.ctx.func.current_ns:
-            binding = self.ctx.func.current_ns.lookup(expr.name)
-            if isinstance(binding, Blocked):
-                # A local bound later: the read is the name's own analysis.
-                return None
-            if binding:
-                # The read's reach checks (a def bound in a block it does
-                # not outlive, one not bound on every path).
-                binding = self.ctx.resolve_name(expr.name, expr)
-            if binding:
-                if binding.kind == BindingKind.VARIABLE:
-                    return None  # local variable shadows any function
-                if binding.kind == BindingKind.FUNCTION and binding.func_infos:
-                    matched_data = self._match_function_to_hint_data(
-                        binding.func_infos, slot, expr.name, expr)
-                    nested_def = (matched_data is not None
-                                  and expr.name in self.ctx.func.nested_def_nodes)
-
-        # Check registry (covers imported functions not yet in namespace)
-        if matched_data is None:
-            func_infos = self.ctx.registry.get_function(expr.name)
-            if func_infos:
-                matched_data = self._match_function_to_hint_data(
-                    func_infos, slot, expr.name, expr)
+        # Blocked and missing names fall through to ordinary name analysis.
+        if self.ctx.bound_name(expr.name) is None:
+            return None
+        # The read's reach checks (a def bound in a block it does not
+        # outlive, one not bound on every path).
+        binding = self.ctx.resolve_name(expr.name, expr)
+        infos = self.ctx.function_infos_of_binding(binding)
+        if not infos:
+            return None
+        matched_data = self._match_function_to_hint_data(
+            infos, slot, expr.name, expr)
         if matched_data is None:
             return None
 
@@ -9055,7 +9008,7 @@ class ExpressionAnalyzer:
         if use is not None:
             self.ctx.call_expander.publish(use, expr.loc)
         expr.function_ref_info = matched
-        if nested_def:
+        if expr.name in self.ctx.func.nested_def_nodes:
             # Frame members have no value form -- reject any
             # value use in a resumable body (Callable AND Fn).
             self.ctx.reject_resumable_nested_def_escape(expr.name, expr)

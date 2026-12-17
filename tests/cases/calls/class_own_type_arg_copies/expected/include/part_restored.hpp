@@ -11,9 +11,9 @@ namespace tpyapp::part_restored {
 using ::tpyapp::fixtures::C;
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct Tree;
+template<typename __tpy_tp_T> struct Tree;
 struct User;
-template<typename T> struct Later;
+template<typename __tpy_tp_T> struct Later;
 
 inline constexpr std::string_view __name__ = "part_restored";
 
@@ -30,15 +30,15 @@ int32_t by_param(::tpyapp::fixtures::C<::tpy::own_arg<::tpyapp::fixtures::P>>& c
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpyapp::fixtures::C<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpyapp::fixtures::C<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -55,25 +55,25 @@ struct Tree {
 };
 
 // class Later[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Later {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Later();
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def peek_own(self, other: Later[Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Later.get' \(part_restored.py:24\)/)
     int32_t peek_own(Later<::tpy::own_arg<::tpyapp::fixtures::P>>& other);
     static constexpr std::string_view __tpy_class_name__ = "part_restored.Later";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Later<T>& obj) {
-    ::tpy::print_object_default(os, Later<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Later<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Later<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -102,13 +102,13 @@ using CP = ::tpyapp::fixtures::C<::tpy::own_arg<::tpyapp::fixtures::P>>;
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Later<T>::Later() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Later<__tpy_tp_T>::Later() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def get(self) -> T:
 //     return self.items[0]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Later<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Later<__tpy_tp_T>::get() {
     return ::tpy::__getitem__(this->items, 0);
 }
 
@@ -117,8 +117,8 @@ inline ::tpy::val_or_ref_t<T> Later<T>::get() {
 //     h = other.get()
 //     h.n = 9
 //     return other.items[0].n
-template<typename T>
-inline int32_t Later<T>::peek_own(Later<::tpy::own_arg<::tpyapp::fixtures::P>>& other) {
+template<typename __tpy_tp_T>
+inline int32_t Later<__tpy_tp_T>::peek_own(Later<::tpy::own_arg<::tpyapp::fixtures::P>>& other) {
     ::tpyapp::fixtures::P h = other.get();
     h.n = 9;
     return ::tpy::__getitem__(other.items, 0).n;

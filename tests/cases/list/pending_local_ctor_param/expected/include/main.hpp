@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Holder;
-template<typename T> struct Wrap;
+template<typename __tpy_tp_T> struct Wrap;
 struct DictHolder;
 struct SetHolder;
 struct DataError;
@@ -35,20 +35,20 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class Wrap[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wrap {
     // self.xs = xs
-    std::vector<::tpy::storage_t<T>> xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs;
 
     // def __init__(self, xs: Own[list[T]]):
     Wrap() = default;
-    explicit Wrap(std::vector<::tpy::storage_t<T>>&& xs);
+    explicit Wrap(std::vector<::tpy::storage_t<__tpy_tp_T>>&& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrap";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrap<T>& obj) {
-    ::tpy::print_object_default(os, Wrap<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrap<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrap<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -126,8 +126,8 @@ inline DataError::DataError(std::vector<int32_t>& xs)
 
 // def __init__(self, xs: Own[list[T]]):
 //     self.xs = xs
-template<typename T>
-inline Wrap<T>::Wrap(std::vector<::tpy::storage_t<T>>&& xs) : xs(std::move(xs)) {}
+template<typename __tpy_tp_T>
+inline Wrap<__tpy_tp_T>::Wrap(std::vector<::tpy::storage_t<__tpy_tp_T>>&& xs) : xs(std::move(xs)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

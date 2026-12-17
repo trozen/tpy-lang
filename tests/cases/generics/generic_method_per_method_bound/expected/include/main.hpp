@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,40 +15,40 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self):
     Container();
 
     // def add(self, item: T) -> None:
-    void add(::tpy::param_val_or_ref_t<T> item);
+    void add(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 
     // def is_sorted[T: Comparable](self) -> bool:
     bool is_sorted()
-      requires ::tpystd::tpy::Comparable<T>;
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self):
 //     self.items = []
-template<typename T>
-inline Container<T>::Container() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def add(self, item: T) -> None:
 //     self.items.append(item)
-template<typename T>
-inline void Container<T>::add(::tpy::param_val_or_ref_t<T> item) {
-    this->items.push_back(::tpy::param_consume<T>(item));
+template<typename __tpy_tp_T>
+inline void Container<__tpy_tp_T>::add(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(item));
 }
 
 // def is_sorted[T: Comparable](self) -> bool:
@@ -58,12 +58,12 @@ inline void Container<T>::add(::tpy::param_val_or_ref_t<T> item) {
 //             return False
 //         i = i + int32(1)
 //     return True
-template<typename T>
-inline bool Container<T>::is_sorted()
-  requires ::tpystd::tpy::Comparable<T> {
+template<typename __tpy_tp_T>
+inline bool Container<__tpy_tp_T>::is_sorted()
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
     int32_t i = 1;
     while ((i < ::tpy::__len__(this->items))) {
-        if (::tpy::value_lt<T, T>(::tpy::__getitem__(this->items, i), ::tpy::__getitem__(this->items, (::tpy::sub_check<int32_t>(i, 1))))) {
+        if (::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(::tpy::__getitem__(this->items, i), ::tpy::__getitem__(this->items, (::tpy::sub_check<int32_t>(i, 1))))) {
             return false;
         }
         i = (::tpy::add_check<int32_t>(i, 1));

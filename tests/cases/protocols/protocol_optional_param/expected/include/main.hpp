@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 struct Container;
 struct MixedContainer;
-template<typename T> struct GenericContainer;
+template<typename __tpy_tp_T> struct GenericContainer;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -70,7 +70,7 @@ inline std::ostream& operator<<(std::ostream& os, const MixedContainer& obj) {
 }
 
 // class GenericContainer[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GenericContainer {
     // count: int
     ::tpy::BigInt count;
@@ -83,9 +83,9 @@ struct GenericContainer {
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenericContainer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GenericContainer<T>& obj) {
-    ::tpy::print_object_default(os, GenericContainer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GenericContainer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GenericContainer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -132,18 +132,18 @@ inline MixedContainer::MixedContainer(T_items&& items, T_extra* extra) : count(:
     }
 }
 
-template<typename T>
-inline GenericContainer<T>::GenericContainer() : GenericContainer(static_cast<std::nullptr_t*>(nullptr)) {}
+template<typename __tpy_tp_T>
+inline GenericContainer<__tpy_tp_T>::GenericContainer() : GenericContainer(static_cast<std::nullptr_t*>(nullptr)) {}
 
 // def __init__(self, items: Optional[Sized] = None) -> None:
 //     if items is not None:
 //         self.count = len(items)
 //     else:
 //         self.count = 0
-template<typename T>
+template<typename __tpy_tp_T>
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-inline GenericContainer<T>::GenericContainer(T_items* items) {
+inline GenericContainer<__tpy_tp_T>::GenericContainer(T_items* items) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         this->count = ::tpy::BigInt(::tpy::__len__((*items)));
     } else {

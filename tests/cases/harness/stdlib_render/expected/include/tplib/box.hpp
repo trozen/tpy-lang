@@ -7,20 +7,20 @@
 
 namespace tpystd::tplib::box {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "tplib.box";
 
 // @nocopy
 // class Box[T](Deref[T], Covariant[T]):
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // _ptr: Ptr[T]
-    ::tpy::storage_t<T>* _ptr;
+    ::tpy::storage_t<__tpy_tp_T>* _ptr;
     bool __tpy_owned_ = true;
 
     // def __init__(self, value: Own[T]):
-    explicit Box(::tpy::own_param_t<T> value);
+    explicit Box(::tpy::own_param_t<__tpy_tp_T> value);
     // non-copyable (@nocopy)
     Box(const Box&) = delete;
     Box& operator=(const Box&) = delete;
@@ -31,36 +31,36 @@ struct Box {
     ~Box();
 
     template<typename __CovU_T>
-        requires (std::is_base_of_v<T, __CovU_T>)
+        requires (std::is_base_of_v<__tpy_tp_T, __CovU_T>)
     Box(Box<__CovU_T>&& __other) noexcept : _ptr(std::move(__other._ptr)) {
         __other.__tpy_owned_ = false;
     }
     template<typename> friend struct Box;
 
     // def __deref__(self) -> T:
-    ::tpy::val_or_ref_t<T> __deref__();
+    ::tpy::val_or_ref_t<__tpy_tp_T> __deref__();
 
     // def __deref__(self) -> T:
-    ::tpy::val_or_cref_t<T> __deref__() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __deref__() const;
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_cref_t<T> get() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> get() const;
 
     // def set(self, value: Own[T]) -> None:
-    void set(::tpy::own_param_t<T> value);
+    void set(::tpy::own_param_t<__tpy_tp_T> value);
 
     // @readonly
     // def clone[T: Copyable](self) -> Own[Box[T]]:
-    Box<T> clone() const
-      requires ::tpy::Copyable<T>;
+    Box<__tpy_tp_T> clone() const
+      requires ::tpy::Copyable<__tpy_tp_T>;
 
     // def take(self: Own[Self]) -> Own[T]:
-    ::tpy::own_return_t<T> take() &&;
+    ::tpy::own_return_t<__tpy_tp_T> take() &&;
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -69,46 +69,46 @@ struct Box {
     std::string __repr__() const;
 
     // def __eq__[T: Equatable](self, other: Box[T]) -> bool:
-    bool __eq__(const Box<T>& other) const
-      requires ::tpystd::tpy::Equatable<T>;
+    bool __eq__(const Box<__tpy_tp_T>& other) const
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
 
     // def __lt__[T: Comparable](self, other: Box[T]) -> bool:
-    bool __lt__(const Box<T>& other) const
-      requires ::tpystd::tpy::Comparable<T>;
+    bool __lt__(const Box<__tpy_tp_T>& other) const
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
 
     // def __le__[T: Comparable](self, other: Box[T]) -> bool:
-    bool __le__(const Box<T>& other) const
-      requires ::tpystd::tpy::Comparable<T>;
+    bool __le__(const Box<__tpy_tp_T>& other) const
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
 
     // def __gt__[T: Comparable](self, other: Box[T]) -> bool:
-    bool __gt__(const Box<T>& other) const
-      requires ::tpystd::tpy::Comparable<T>;
+    bool __gt__(const Box<__tpy_tp_T>& other) const
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
 
     // def __ge__[T: Comparable](self, other: Box[T]) -> bool:
-    bool __ge__(const Box<T>& other) const
-      requires ::tpystd::tpy::Comparable<T>;
+    bool __ge__(const Box<__tpy_tp_T>& other) const
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
 
     // def __hash__[T: Hashable](self) -> uint64:
     uint64_t __hash__() const
-      requires ::tpystd::tpy::Hashable<T>;
+      requires ::tpystd::tpy::Hashable<__tpy_tp_T>;
 
-    friend decltype(auto) operator==(const Box& lhs, const Box<T>& other) {
+    friend decltype(auto) operator==(const Box& lhs, const Box<__tpy_tp_T>& other) {
         return lhs.__eq__(other);
     }
 
-    friend decltype(auto) operator<(const Box& lhs, const Box<T>& other) {
+    friend decltype(auto) operator<(const Box& lhs, const Box<__tpy_tp_T>& other) {
         return lhs.__lt__(other);
     }
 
-    friend decltype(auto) operator<=(const Box& lhs, const Box<T>& other) {
+    friend decltype(auto) operator<=(const Box& lhs, const Box<__tpy_tp_T>& other) {
         return lhs.__le__(other);
     }
 
-    friend decltype(auto) operator>(const Box& lhs, const Box<T>& other) {
+    friend decltype(auto) operator>(const Box& lhs, const Box<__tpy_tp_T>& other) {
         return lhs.__gt__(other);
     }
 
-    friend decltype(auto) operator>=(const Box& lhs, const Box<T>& other) {
+    friend decltype(auto) operator>=(const Box& lhs, const Box<__tpy_tp_T>& other) {
         return lhs.__ge__(other);
     }
 
@@ -118,8 +118,8 @@ struct Box {
     static constexpr std::string_view __tpy_class_name__ = "tplib.box.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
     os << obj.__str__();
     return os;
 }
@@ -127,15 +127,15 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 
 // def __init__(self, value: Own[T]):
 //     self._ptr = unsafe_take(value)
-template<typename T>
-inline Box<T>::Box(::tpy::own_param_t<T> value) : _ptr(::tpy::heap_take(std::move(value))) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::own_param_t<__tpy_tp_T> value) : _ptr(::tpy::heap_take(std::move(value))) {}
 
-template<typename T>
-inline Box<T>::Box(Box&& other) noexcept : _ptr(std::move(other._ptr)) {
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(Box&& other) noexcept : _ptr(std::move(other._ptr)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline Box<T>& Box<T>::operator=(Box&& other) noexcept {
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>& Box<__tpy_tp_T>::operator=(Box&& other) noexcept {
     if (this != &other) {
         this->~Box();
         new (this) Box(std::move(other));
@@ -145,8 +145,8 @@ inline Box<T>& Box<T>::operator=(Box&& other) noexcept {
 
 // def __del__(self):
 //     unsafe_release(self._ptr)
-template<typename T>
-inline Box<T>::~Box() {
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::~Box() {
     if (!this->__tpy_owned_) return;
     ::tpy::heap_release(this->_ptr);
 }
@@ -156,8 +156,8 @@ inline Box<T>::~Box() {
 // # needed.
 // def __deref__(self) -> T:
 //     return self.get()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::__deref__() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::__deref__() {
     return this->get();
 }
 
@@ -166,31 +166,31 @@ inline ::tpy::val_or_ref_t<T> Box<T>::__deref__() {
 // # needed.
 // def __deref__(self) -> T:
 //     return self.get()
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::__deref__() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::__deref__() const {
     return this->get();
 }
 
 // @auto_readonly
 // def get(self) -> auto_readonly[T]:
 //     return self._ptr
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::get() {
     return ::tpy::deref_check(this->_ptr);
 }
 
 // @auto_readonly
 // def get(self) -> auto_readonly[T]:
 //     return self._ptr
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::get() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::get() const {
     return ::tpy::deref_check(this->_ptr);
 }
 
 // def set(self, value: Own[T]) -> None:
 //     self._ptr = unsafe_replace(self._ptr, value)
-template<typename T>
-inline void Box<T>::set(::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T>
+inline void Box<__tpy_tp_T>::set(::tpy::own_param_t<__tpy_tp_T> value) {
     this->_ptr = ::tpy::heap_replace(this->_ptr, std::move(value));
 }
 
@@ -199,89 +199,89 @@ inline void Box<T>::set(::tpy::own_param_t<T> value) {
 //     # copy(): the new Box owns its own payload, so the duplication is
 //     # spelled rather than left implicit at the owning slot.
 //     return Box(copy(self.get()))
-template<typename T>
-inline Box<T> Box<T>::clone() const
-  requires ::tpy::Copyable<T> {
-    return Box<T>(::tpy::storage_t<T>(this->get()));
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T> Box<__tpy_tp_T>::clone() const
+  requires ::tpy::Copyable<__tpy_tp_T> {
+    return Box<__tpy_tp_T>(::tpy::storage_t<__tpy_tp_T>(this->get()));
 }
 
 // def take(self: Own[Self]) -> Own[T]:
 //     return unsafe_transfer_ownership(self._ptr)
-template<typename T>
-inline ::tpy::own_return_t<T> Box<T>::take() && {
+template<typename __tpy_tp_T>
+inline ::tpy::own_return_t<__tpy_tp_T> Box<__tpy_tp_T>::take() && {
     this->__tpy_owned_ = false;
     return ::tpy::transfer_ownership(this->_ptr);
 }
 
 // def __str__(self) -> str:
 //     return f"Box({self.get()})"
-template<typename T>
-inline std::string Box<T>::__str__() const {
+template<typename __tpy_tp_T>
+inline std::string Box<__tpy_tp_T>::__str__() const {
     return std::format("Box({})", ::tpy::__str__(this->get()));
 }
 
 // def __repr__(self) -> str:
 //     return f"Box({self.get()!r})"
-template<typename T>
-inline std::string Box<T>::__repr__() const {
+template<typename __tpy_tp_T>
+inline std::string Box<__tpy_tp_T>::__repr__() const {
     return std::format("Box({})", ::tpy::repr_of(this->get()));
 }
 
 // def __eq__[T: Equatable](self, other: Box[T]) -> bool:
 //     return self.get() == other.get()
-template<typename T>
-inline bool Box<T>::__eq__(const Box<T>& other) const
-  requires ::tpystd::tpy::Equatable<T> {
-    return ::tpy::value_eq<T, T>(this->get(), other.get());
+template<typename __tpy_tp_T>
+inline bool Box<__tpy_tp_T>::__eq__(const Box<__tpy_tp_T>& other) const
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
+    return ::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(this->get(), other.get());
 }
 
 // def __lt__[T: Comparable](self, other: Box[T]) -> bool:
 //     return self.get() < other.get()
-template<typename T>
-inline bool Box<T>::__lt__(const Box<T>& other) const
-  requires ::tpystd::tpy::Comparable<T> {
-    return ::tpy::value_lt<T, T>(this->get(), other.get());
+template<typename __tpy_tp_T>
+inline bool Box<__tpy_tp_T>::__lt__(const Box<__tpy_tp_T>& other) const
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(this->get(), other.get());
 }
 
 // def __le__[T: Comparable](self, other: Box[T]) -> bool:
 //     return not other.get() < self.get()
-template<typename T>
-inline bool Box<T>::__le__(const Box<T>& other) const
-  requires ::tpystd::tpy::Comparable<T> {
-    return (!(::tpy::value_lt<T, T>(other.get(), this->get())));
+template<typename __tpy_tp_T>
+inline bool Box<__tpy_tp_T>::__le__(const Box<__tpy_tp_T>& other) const
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
+    return (!(::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(other.get(), this->get())));
 }
 
 // def __gt__[T: Comparable](self, other: Box[T]) -> bool:
 //     return other.get() < self.get()
-template<typename T>
-inline bool Box<T>::__gt__(const Box<T>& other) const
-  requires ::tpystd::tpy::Comparable<T> {
-    return ::tpy::value_lt<T, T>(other.get(), this->get());
+template<typename __tpy_tp_T>
+inline bool Box<__tpy_tp_T>::__gt__(const Box<__tpy_tp_T>& other) const
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(other.get(), this->get());
 }
 
 // def __ge__[T: Comparable](self, other: Box[T]) -> bool:
 //     return not self.get() < other.get()
-template<typename T>
-inline bool Box<T>::__ge__(const Box<T>& other) const
-  requires ::tpystd::tpy::Comparable<T> {
-    return (!(::tpy::value_lt<T, T>(this->get(), other.get())));
+template<typename __tpy_tp_T>
+inline bool Box<__tpy_tp_T>::__ge__(const Box<__tpy_tp_T>& other) const
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
+    return (!(::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(this->get(), other.get())));
 }
 
 // def __hash__[T: Hashable](self) -> uint64:
 //     return hash(self.get())
-template<typename T>
-inline uint64_t Box<T>::__hash__() const
-  requires ::tpystd::tpy::Hashable<T> {
+template<typename __tpy_tp_T>
+inline uint64_t Box<__tpy_tp_T>::__hash__() const
+  requires ::tpystd::tpy::Hashable<__tpy_tp_T> {
     return ::tpy::__hash__(this->get());
 }
 
-template<typename T>
-inline auto Box<T>::operator*() -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto Box<__tpy_tp_T>::operator*() -> decltype(__deref__()) {
     return __deref__();
 }
 
-template<typename T>
-inline auto Box<T>::operator*() const -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto Box<__tpy_tp_T>::operator*() const -> decltype(__deref__()) {
     return __deref__();
 }
 

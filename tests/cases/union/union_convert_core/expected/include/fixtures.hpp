@@ -8,7 +8,7 @@
 namespace tpyapp::fixtures {
 
 struct Json;
-template<typename T> struct MaybeTree;
+template<typename __tpy_tp_T> struct MaybeTree;
 struct Node;
 struct Holder;
 struct Leaf;
@@ -26,15 +26,15 @@ int32_t val(::tpy::Union<Leaf*, Node*> u);
 // def mk(n: int32) -> Own[Json]:
 Json mk(int32_t n);
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct MaybeTree {
-    using variant_type = ::tpy::Union<std::monostate, ::tpy::storage_t<T>, std::vector<MaybeTree<T>>>;
+    using variant_type = ::tpy::Union<std::monostate, ::tpy::storage_t<__tpy_tp_T>, std::vector<MaybeTree<__tpy_tp_T>>>;
     variant_type value;
 
     MaybeTree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    MaybeTree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    MaybeTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const MaybeTree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -106,9 +106,9 @@ struct Json {
     variant_type value;
 
     Json() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Json(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Json(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Json&) const = default;
 

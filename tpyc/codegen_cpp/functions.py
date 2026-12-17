@@ -26,6 +26,8 @@ from io import StringIO
 #   are emitted.
 MethodEmitMode = Literal["inline", "decl", "def_hpp", "def_cpp"]
 
+from ..cpp_names import (protocol_param_template_name, type_param_cpp_args,
+                         type_param_cpp_name)
 from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access, result_lends, varargs_as_const, vararg_pack_is_const
 from ..typesys import (
     default_emittable_at, emits_cpp_defaults, none_default_cpp_spelling,
@@ -45,7 +47,7 @@ from ..parse import TpyFunction, TpyVarDecl, VarLinkage
 from ..modules.type_resolution import owning_element_slot
 from ..type_def_registry import ParamPassing, record_info_of, is_varargs, is_str_type, protocol_info_of
 from ..parse.nodes import (
-    TpyExpr, TpyTypeParamConstruct,
+    TpyExpr,
     TpyCall, TpyName, TpyStmt,
 )
 from .context import INDENT, module_to_cpp_namespace, escape_cpp_name, forward_param, qualified_cpp_name, expand_cpp_template, module_variable_cpp, CodeGenError, module_init_function, module_init_namespace, native_init_namespace
@@ -92,7 +94,6 @@ def default_emittable(defaults: list, i: int, n_params: int,
         for j in range(n_params)]
     emits = func is None or emits_cpp_defaults(func)
     return (default_emittable_at(slots, i, is_member, emits,
-                                 initializes=func is None or func.is_initializer,
                                  module=module,
                                  frame=func is not None
                                  and (func.is_async or func.is_generator))
@@ -146,7 +147,6 @@ def empty_variadic_default(func: 'TpyFunction | None', params: list,
               else (defaults[j] if defaults and j < len(defaults) else None))
              for j, (_n, t) in enumerate(params)]
     return default_emittable_at(slots, i, is_member, True,
-                                initializes=func.is_initializer,
                                 module=module,
                                 frame=func.is_async or func.is_generator)
 
@@ -235,8 +235,7 @@ class DefaultUse:
 @dataclass(frozen=True)
 class LoweredDefault:
     """A default lowered for one use: its value -- None for an open `None`
-    whose slot's type spells it itself, and for a `T()` default, which each
-    instantiation spells."""
+    whose slot's type spells it itself."""
     value: 'LoweredConstant | None'
 
 
@@ -286,13 +285,13 @@ def lower_default_use(ctx: 'CodeGenContext', use: DefaultUse, *,
     (`DefaultJudge.land_*`) through THIR (`thir.constants.lower_default_node`);
     a `None` at a slot whose C++ type depends on a type parameter, the open
     slot's None at the use's own slot spelling
-    (`thir.constants.open_none_node`). A `T()` default is spelled per
-    instantiation and a `default_factory` filling a default computed at
-    each call by its class: neither lowers anything. A use at a site with
+    (`thir.constants.open_none_node`). A `default_factory` filling a
+    default computed at each call is spelled by its class: it lowers
+    nothing. A use at a site with
     no expression form for it (`DefaultSite.fallible`) is refused with that
     site's message (`no_expression_form`)."""
     landing = use.landing
-    if landing.constructs or landing.factory_class is not None:
+    if landing.factory_class is not None:
         return LoweredDefault(None)
     # Imported here: `thir.constants` reaches this module back through the
     # THIR lowering.
@@ -346,21 +345,15 @@ def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
     at `site`: the twin sema analyzed at that slot, stored with it -- `role`
     with `owner` and `key` name it (`DefaultLandings`) -- lowered ahead of
     printing (`lower_default_use`). `slot_cpp` is the C++ type the printer
-    wrote for the slot, which an open `None` is the None of. A `T()`
-    default is spelled per instantiation, a `default_factory` filling a
-    default computed at each call by its class (`render_type`)."""
+    wrote for the slot, which an open `None` is the None of. A
+    `default_factory` filling a default computed at each call is spelled by
+    its class (`render_type`)."""
     landing = _printed_landing(ctx, expr, ptype, role, owner, key)
     lowered = ctx.lowered.default(landing, site)
     if lowered is None:
         raise CodeGenError(
             f"internal error: a default at '{ptype}' printed with no "
             f"lowered value", expr.loc)
-    if landing.constructs:
-        assert isinstance(expr, TpyTypeParamConstruct), expr
-        # Only a constructor declares one (`default_emittable_at`); the
-        # instantiation's parameter form decides: a mutable reference is
-        # lent the temporary, any other form takes it as it is.
-        return f"::tpy::param_pass<{expr.param_name}>({expr.param_name}{{}})"
     if landing.factory_class is not None:
         # The class's zero-argument constructor computes those defaults
         # (`delegating_default_ctor`), out of line, after
@@ -724,7 +717,7 @@ class FunctionGenerator:
                 owning = owning_element_slot(unwrapped, self.ctx.analyzer.registry)
                 if info and info.has_none:
                     const_kw = "const " if _declared_const(decls, i) else ""
-                    decl_cpp = f"{const_kw}T_{pname}*"
+                    decl_cpp = f"{const_kw}{protocol_param_template_name(pname)}*"
                 elif (is_own_protocol or owning
                       or not _const_ref(decls[i].passing)):
                     # A deduced parameter the callee writes binds what its
@@ -732,9 +725,9 @@ class FunctionGenerator:
                     # caller's object for a reference twin -- as a frame
                     # factory's deduced parameter does: a `T&` binds no
                     # prvalue.
-                    decl_cpp = f"T_{pname}&&"
+                    decl_cpp = f"{protocol_param_template_name(pname)}&&"
                 else:
-                    decl_cpp = f"const T_{pname}&"
+                    decl_cpp = f"const {protocol_param_template_name(pname)}&"
             else:
                 if (resolved := dynamic_protocol_param(ptype)) is not None:
                     base_type = self.protocols.get_dynamic_base_name(resolved)
@@ -1277,7 +1270,8 @@ class FunctionGenerator:
         requires_clause = ""
         if class_param_bounds:
             req_parts = []
-            for tp, bound in class_param_bounds.items():
+            for py_tp, bound in class_param_bounds.items():
+                tp = type_param_cpp_name(py_tp)
                 concept_name = self.protocols.get_concept_name(bound)
                 if bound.type_args:
                     type_args_cpp = ", ".join(t.to_cpp_tag() for t in bound.type_args)
@@ -1367,7 +1361,8 @@ class FunctionGenerator:
         parameter may share its name), a consuming receiver moved."""
         args = ", ".join(forward_param(escape_cpp_name(n), t)
                          for n, t in method.params)
-        targs = f"<{', '.join(own_type_params)}>" if own_type_params else ""
+        targs = (f"<{', '.join(type_param_cpp_args(own_type_params))}>"
+                 if own_type_params else "")
         keyword = "template " if targs else ""
         if method.is_staticmethod:
             q = self.protocols.record_cpp_qualifier(record_name)

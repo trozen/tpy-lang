@@ -8,13 +8,13 @@
 namespace tpyapp::main {
 
 struct P;
-template<typename T> struct Keep;
+template<typename __tpy_tp_T> struct Keep;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def local_field[T](o: T | None) -> bool:
-template<typename T>
-bool local_field(::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+bool local_field(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def main() -> None:
 void main();
 
@@ -35,20 +35,20 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class Keep[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Keep {
     // v: T | None
-    std::optional<::tpy::storage_t<T>> v;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> v;
 
     // def __init__(self, v: T | None) -> None:
     Keep() = default;
-    explicit Keep(::tpy::opt_val_or_ptr_t<T> v);
+    explicit Keep(::tpy::opt_val_or_ptr_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keep";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Keep<T>& obj) {
-    ::tpy::print_object_default(os, Keep<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Keep<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Keep<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -59,16 +59,16 @@ inline P::P(int32_t n) : n(n) {}
 
 // def __init__(self, v: T | None) -> None:
 //     self.v = v  # tpyc: warning(/may copy T \| None into field/)
-template<typename T>
-inline Keep<T>::Keep(::tpy::opt_val_or_ptr_t<T> v) : v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
+template<typename __tpy_tp_T>
+inline Keep<__tpy_tp_T>::Keep(::tpy::opt_val_or_ptr_t<__tpy_tp_T> v) : v(::tpy::to_opt_form<std::optional<::tpy::storage_t<__tpy_tp_T>>>(v)) {}
 
 // def local_field[T](o: T | None) -> bool:
 //     p: T | None = Keep[T](o).v  # the field read of a temporary  # tpyc: ok
 //     return p is None
-template<typename T>
-bool local_field(::tpy::opt_val_or_ptr_t<T> o) {
-    std::optional<::tpy::storage_t<T>> __slot_1 = Keep<T>(o).v;
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<T>>(__slot_1);
+template<typename __tpy_tp_T>
+bool local_field(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1 = Keep<__tpy_tp_T>(o).v;
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(__slot_1);
     return (!::tpy::opt_has_value(p));
 }
 

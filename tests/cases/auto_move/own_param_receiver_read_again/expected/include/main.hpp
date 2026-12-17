@@ -29,8 +29,8 @@ inline constexpr std::string_view __name__ = "__main__";
 // def fd(x: str) -> int:
 ::tpy::BigInt fd__str(std::string_view x);
 // def bump_g[T: Bumps](x: Own[T]) -> int:  # tpyc: warning(/Own\[T\] param 'x' is never consumed/)
-template<Bumps T>
-::tpy::BigInt bump_g(::tpy::own_param_t<T> x);
+template<Bumps __tpy_tp_T>
+::tpy::BigInt bump_g(::tpy::own_param_t<__tpy_tp_T> x);
 // def same_call(b: Own[B]) -> None:  # tpyc: warning(/Own\[B\] param 'b' is never consumed/)
 void same_call(B&& b);
 // def dispatch_method(b: Own[B]) -> None:  # tpyc: warning(/Own\[B\] param 'b' is never consumed/)
@@ -143,8 +143,8 @@ inline ::tpy::BigInt O::g(B& a, B& x, std::string_view k) {
 // # calls a method on `x` only: never consumed (true)
 // def bump_g[T: Bumps](x: Own[T]) -> int:  # tpyc: warning(/Own\[T\] param 'x' is never consumed/)
 //     return x.bump()
-template<Bumps T>
-::tpy::BigInt bump_g(::tpy::own_param_t<T> x) {
+template<Bumps __tpy_tp_T>
+::tpy::BigInt bump_g(::tpy::own_param_t<__tpy_tp_T> x) {
     return x.bump();
 }
 

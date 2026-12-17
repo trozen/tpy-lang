@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Builder;
-template<typename T> struct Stack;
+template<typename __tpy_tp_T> struct Stack;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -53,10 +53,10 @@ inline std::ostream& operator<<(std::ostream& os, const Builder& obj) {
 }
 
 // class Stack[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Stack {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
     // label: str
     std::string label;
 
@@ -65,7 +65,7 @@ struct Stack {
     explicit Stack(std::string_view label);
 
     // def push(self, item: T) -> Self:
-    Stack<T>& push(::tpy::param_val_or_ref_t<T> item);
+    Stack<__tpy_tp_T>& push(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 
     // @readonly
     // def describe(self) -> str:
@@ -73,9 +73,9 @@ struct Stack {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stack";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Stack<T>& obj) {
-    ::tpy::print_object_default(os, Stack<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Stack<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Stack<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -136,25 +136,25 @@ inline const Builder* Builder::find_match(int32_t target) const {
 // def __init__(self, label: str) -> None:
 //     self.items = []
 //     self.label = label
-template<typename T>
-inline Stack<T>::Stack(std::string_view label)
-    : items(std::vector<::tpy::storage_t<T>>{}),
+template<typename __tpy_tp_T>
+inline Stack<__tpy_tp_T>::Stack(std::string_view label)
+    : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}),
       label(label) {}
 
 // def push(self, item: T) -> Self:
 //     self.items.append(item)
 //     return self
-template<typename T>
-inline Stack<T>& Stack<T>::push(::tpy::param_val_or_ref_t<T> item) {
-    this->items.push_back(::tpy::param_consume<T>(item));
+template<typename __tpy_tp_T>
+inline Stack<__tpy_tp_T>& Stack<__tpy_tp_T>::push(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(item));
     return (*this);
 }
 
 // @readonly
 // def describe(self) -> str:
 //     return self.label
-template<typename T>
-inline std::string Stack<T>::describe() const {
+template<typename __tpy_tp_T>
+inline std::string Stack<__tpy_tp_T>::describe() const {
     return this->label;
 }
 

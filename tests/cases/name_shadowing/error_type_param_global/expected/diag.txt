@@ -1,0 +1,1 @@
+main.py:8: error: 'T' is a type parameter of 'go' here; `global T` cannot rebind it to the module's `T`

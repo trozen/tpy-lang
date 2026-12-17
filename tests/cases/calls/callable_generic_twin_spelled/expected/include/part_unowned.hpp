@@ -11,18 +11,18 @@ struct Q;
 
 inline constexpr std::string_view __name__ = "part_unowned";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen;
 
 // def store1[T](x: T, out: list[T]) -> None:
-template<typename T>
-void store1(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void store1(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def gen[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_gen<__tpy_tp_T> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def both[T](x: T, out: list[T]) -> None:
-template<typename T>
-void both(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void both(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def main() -> None:
 void main();
 
@@ -43,10 +43,10 @@ inline std::ostream& operator<<(std::ostream& os, const Q& obj) {
 }
 
 // def gen[T](x: T) -> Iterator[T]:
-template <typename T>
-struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -54,26 +54,26 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T>, ::tpy::yield_slot
         S_DONE = 2,
     };
 
-    __gen_gen(::tpy::param_val_or_ref_t<T> x_)
+    __gen_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen<__tpy_tp_T>&) {
         return os << "<generator gen>";
     }
 };
 // def gen[T](x: T) -> Iterator[T]:
 //     yield x                       # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(x);
+        return ::tpy::yield_from_local<__tpy_tp_T>(x);
     }
     case S_RESUME_0: {  // after: yield x
         __state = S_DONE;
@@ -86,9 +86,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen<T>::__next
 
 
 // def gen[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_gen<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_gen<__tpy_tp_T> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 
@@ -97,9 +97,9 @@ __gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x) {
 inline Q::Q(int32_t n) : n(n) {}
 // def store1[T](x: T, out: list[T]) -> None:
 //     out.append(x)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-void store1(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out) {
-    out.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+void store1(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    out.push_back(::tpy::param_consume<__tpy_tp_T>(x));
 }
 // def both[T](x: T, out: list[T]) -> None:
 //     store1(x, out)  # tpyc: ok
@@ -108,28 +108,28 @@ void store1(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& ou
 //         out.append(y)  # tpyc: warning(/may copy T into owned storage/)
 //     for y in gen[T](x):
 //         out.append(y)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-void both(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out) {
-    ::tpyapp::part_unowned::store1<::tpy::unowned_t<T>>(x, out);
-    ::tpyapp::part_unowned::store1<T>(::tpy::param_pass<T>(x), out);
+template<typename __tpy_tp_T>
+void both(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    ::tpyapp::part_unowned::store1<::tpy::unowned_t<__tpy_tp_T>>(x, out);
+    ::tpyapp::part_unowned::store1<__tpy_tp_T>(::tpy::param_pass<__tpy_tp_T>(x), out);
     {
-        auto __src_0 = ::tpyapp::part_unowned::gen<::tpy::unowned_t<T>>(x);
+        auto __src_0 = ::tpyapp::part_unowned::gen<::tpy::unowned_t<__tpy_tp_T>>(x);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> y = ::tpy::unwrap_ref(*__r_1);
-            out.push_back(::tpy::param_to_storage<T>(y));
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> y = ::tpy::unwrap_ref(*__r_1);
+            out.push_back(::tpy::param_to_storage<__tpy_tp_T>(y));
         }
     }
     {
-        auto __src_2 = ::tpyapp::part_unowned::gen<T>(::tpy::param_pass_last<T>(x));
+        auto __src_2 = ::tpyapp::part_unowned::gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_3)))&&> y = ::tpy::unwrap_ref(*__r_3);
-            out.push_back(::tpy::param_to_storage<T>(y));
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_3)))&&> y = ::tpy::unwrap_ref(*__r_3);
+            out.push_back(::tpy::param_to_storage<__tpy_tp_T>(y));
         }
     }
 }

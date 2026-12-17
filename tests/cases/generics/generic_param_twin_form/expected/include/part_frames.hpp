@@ -14,59 +14,59 @@ namespace tpyapp::part_frames {
 using ::tpyapp::fixtures::C;
 using ::tpyapp::fixtures::V;
 
-template<typename T> struct Hold;
+template<typename __tpy_tp_T> struct Hold;
 
 inline constexpr std::string_view __name__ = "part_frames";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_ro_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_ro_co;
 struct __coro_co_main;
 
 // def ro_gen[T](x: readonly[T]) -> Iterator[readonly[T]]:
-template <typename T>
-__gen_ro_gen<T> ro_gen(::tpy::param_val_or_cref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_ro_gen<__tpy_tp_T> ro_gen(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // async def ro_co[T](x: readonly[T]) -> readonly[T]:
-template <typename T>
-__coro_ro_co<T> ro_co(::tpy::param_val_or_cref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_ro_co<__tpy_tp_T> ro_co(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // def rebind[T: ValueType](x: T, y: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> rebind(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> rebind(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def eat(v: V) -> bool:
 bool eat(::tpyapp::fixtures::V v);
 // def view[T: Named](x: T, g: Callable[[T], bool]) -> None:
-template<::tpyapp::fixtures::Named T>
-void view(::tpy::param_val_or_ref_t<T> x, const std::function<bool(::tpy::param_val_or_ref_t<T>)>& g);
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+void view(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<bool(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& g);
 // async def co_main() -> None:
 __coro_co_main co_main();
 // def main() -> None:
 void main();
 
 // class Hold[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Hold {
     // self.v = v  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Hold() = default;
-    explicit Hold(::tpy::param_val_or_ref_t<T> v);
+    explicit Hold(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_frames.Hold";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Hold<T>& obj) {
-    ::tpy::print_object_default(os, Hold<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Hold<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Hold<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def ro_co[T](x: readonly[T]) -> readonly[T]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_ro_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_cref_t<T> x;
+    ::tpy::val_or_cref_t<__tpy_tp_T> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -75,23 +75,23 @@ struct __coro_ro_co {
         S_DONE = 2,
     };
 
-    __coro_ro_co(::tpy::param_val_or_cref_t<T> x_)
+    __coro_ro_co(::tpy::param_val_or_cref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_ro_co<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_ro_co<__tpy_tp_T>&) {
         return os << "<coroutine ro_co>";
     }
 };
 // async def ro_co[T](x: readonly[T]) -> readonly[T]:
 //     await asyncio.sleep(0)                          # -> S_RESUME_0
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>> __coro_ro_co<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>> __coro_ro_co<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -101,12 +101,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_cptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_cptr_t<T>>(::tpy::param_pass_last<T>(x));
-        return ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_cptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_cptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+        return ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -115,9 +115,9 @@ template <typename T>
 
 
 // async def ro_co[T](x: readonly[T]) -> readonly[T]:
-template <typename T>
-__coro_ro_co<T> ro_co(::tpy::param_val_or_cref_t<T> x) {
-    return __coro_ro_co<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_ro_co<__tpy_tp_T> ro_co(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
+    return __coro_ro_co<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def co_main() -> None:
@@ -150,10 +150,10 @@ struct __coro_co_main {
 };
 
 // def ro_gen[T](x: readonly[T]) -> Iterator[readonly[T]]:
-template <typename T>
-struct __gen_ro_gen : public ::tpy::next_iter_mixin<__gen_ro_gen<T>, ::tpy::yield_slot_t<const T>> {
+template <typename __tpy_tp_T>
+struct __gen_ro_gen : public ::tpy::next_iter_mixin<__gen_ro_gen<__tpy_tp_T>, ::tpy::yield_slot_t<const __tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_cref_t<T> x;
+    ::tpy::val_or_cref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -161,26 +161,26 @@ struct __gen_ro_gen : public ::tpy::next_iter_mixin<__gen_ro_gen<T>, ::tpy::yiel
         S_DONE = 2,
     };
 
-    __gen_ro_gen(::tpy::param_val_or_cref_t<T> x_)
+    __gen_ro_gen(::tpy::param_val_or_cref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<const T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<const __tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_ro_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_ro_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_ro_gen<__tpy_tp_T>&) {
         return os << "<generator ro_gen>";
     }
 };
 // def ro_gen[T](x: readonly[T]) -> Iterator[readonly[T]]:
 //     yield x                                              # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<const T>, ::tpy::StopIteration> __gen_ro_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<const __tpy_tp_T>, ::tpy::StopIteration> __gen_ro_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<const T>(x);
+        return ::tpy::yield_from_local<const __tpy_tp_T>(x);
     }
     case S_RESUME_0: {  // after: yield x
         __state = S_DONE;
@@ -193,36 +193,36 @@ std::expected<::tpy::yield_slot_t<const T>, ::tpy::StopIteration> __gen_ro_gen<T
 
 
 // def ro_gen[T](x: readonly[T]) -> Iterator[readonly[T]]:
-template <typename T>
-__gen_ro_gen<T> ro_gen(::tpy::param_val_or_cref_t<T> x) {
-    return __gen_ro_gen<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_ro_gen<__tpy_tp_T> ro_gen(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
+    return __gen_ro_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 
 // def __init__(self, v: T) -> None:
 //     # the member-init copies, as the twin's `: v(v)`; moves at `Own[X]`
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Hold<T>::Hold(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Hold<__tpy_tp_T>::Hold(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def rebind[T: ValueType](x: T, y: T) -> T:
 //     x = y
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> rebind(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y) {
-    ::tpy::storage_t<T> x = ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(__param_x));
-    x = ::tpy::param_consume<T>(y);
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> rebind(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    ::tpy::storage_t<__tpy_tp_T> x = ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(__param_x));
+    x = ::tpy::param_consume<__tpy_tp_T>(y);
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def view[T: Named](x: T, g: Callable[[T], bool]) -> None:
 //     w: StrView = x.get()
 //     # the call copies `x` (as the twin's `g(x)`), so `w` still reads it below
 //     g(x)  # tpyc: ok
 //     print("view live", w)
-template<::tpyapp::fixtures::Named T>
-void view(::tpy::param_val_or_ref_t<T> x, const std::function<bool(::tpy::param_val_or_ref_t<T>)>& g) {
+template<::tpyapp::fixtures::Named __tpy_tp_T>
+void view(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<bool(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& g) {
     std::string_view w = x.get();
-    g(::tpy::param_pass_last<T>(x));
+    g(::tpy::param_pass_last<__tpy_tp_T>(x));
     std::cout << "view live" << " " << w << "\n" << ::tpy::check_signals;
 }
 

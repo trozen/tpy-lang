@@ -11,13 +11,13 @@
 
 namespace tpyapp::main {
 
-template<typename T>
-using HBox = ::tpystd::tplib::box::Box<T>;
+template<typename __tpy_tp_T>
+using HBox = ::tpystd::tplib::box::Box<__tpy_tp_T>;
 using ::tpystd::tplib::rc::Rc;
 
 struct Box;
 struct Inner;
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 struct Poker;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -81,32 +81,32 @@ inline std::ostream& operator<<(std::ostream& os, const Inner& obj) {
 }
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // _v: T
-    ::tpy::storage_t<T> _v;
+    ::tpy::storage_t<__tpy_tp_T> _v;
 
     // def __init__(self, v: T) -> None:
     G() = default;
-    explicit G(::tpy::param_val_or_ref_t<T> v);
+    explicit G(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // @property
     // def v(self) -> T:
-    ::tpy::val_or_ref_t<T> v();
+    ::tpy::val_or_ref_t<__tpy_tp_T> v();
 
     // @property
     // def v(self) -> T:
-    ::tpy::val_or_cref_t<T> v() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> v() const;
 
     // @v.setter
     // def v(self, value: T) -> None:
-    void set_v(::tpy::own_param_t<T> value);
+    void set_v(::tpy::own_param_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -189,30 +189,30 @@ inline void Poker::poke(Box* p) {
 // def __init__(self, v: T) -> None:
 //     # expected: a generic T stored into a field may be a reference type
 //     self._v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline G<T>::G(::tpy::param_val_or_ref_t<T> v) : _v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T>::G(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : _v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // @property
 // def v(self) -> T:
 //     return self._v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> G<T>::v() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> G<__tpy_tp_T>::v() {
     return this->_v;
 }
 
 // @property
 // def v(self) -> T:
 //     return self._v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> G<T>::v() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> G<__tpy_tp_T>::v() const {
     return this->_v;
 }
 
 // @v.setter
 // def v(self, value: T) -> None:
 //     self._v = value
-template<typename T>
-inline void G<T>::set_v(::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T>
+inline void G<__tpy_tp_T>::set_v(::tpy::own_param_t<__tpy_tp_T> value) {
     this->_v = std::move(value);
 }
 

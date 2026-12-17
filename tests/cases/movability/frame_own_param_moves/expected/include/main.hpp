@@ -14,23 +14,23 @@ struct Mover;
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __gen_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_g;
 struct __coro_co;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_g;
 struct __coro_run;
 
 // def gen(m: Own[Mover]) -> Iterator[int32]:  # tpyc: warning(/never consumed/)
 __gen_gen gen(Mover m);
 // def gen_g[T](x: Own[T]) -> Iterator[Own[T]]:
-template <typename T>
-__gen_gen_g<T> gen_g(::tpy::storage_t<T> x);
+template <typename __tpy_tp_T>
+__gen_gen_g<__tpy_tp_T> gen_g(::tpy::storage_t<__tpy_tp_T> x);
 // async def co(m: Own[Mover]) -> int32:  # tpyc: warning(/never consumed/)
 __coro_co co(Mover m);
 // async def co_g[T](x: Own[T]) -> Own[T]:
-template <typename T>
-__coro_co_g<T> co_g(::tpy::storage_t<T> x);
+template <typename __tpy_tp_T>
+__coro_co_g<__tpy_tp_T> co_g(::tpy::storage_t<__tpy_tp_T> x);
 // async def run() -> None:
 __coro_run run();
 // def main() -> None:
@@ -84,40 +84,40 @@ struct __coro_co {
 };
 
 // async def co_g[T](x: Own[T]) -> Own[T]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_g {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_co_g(::tpy::storage_t<T>&& x_)
+    __coro_co_g(::tpy::storage_t<__tpy_tp_T>&& x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           x(std::move(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::storage_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_co_g<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_co_g<__tpy_tp_T>&) {
         return os << "<coroutine co_g>";
     }
 };
 // async def co_g[T](x: Own[T]) -> Own[T]:
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::storage_t<T>> __coro_co_g<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __coro_co_g<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::storage_t<T> __tpy_async_ret = std::move(x);
-        return ::tpystd::tpy::Poll<::tpy::storage_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::storage_t<__tpy_tp_T> __tpy_async_ret = std::move(x);
+        return ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -126,9 +126,9 @@ template <typename T>
 
 
 // async def co_g[T](x: Own[T]) -> Own[T]:
-template <typename T>
-__coro_co_g<T> co_g(::tpy::storage_t<T> x) {
-    return __coro_co_g<T>(std::move(x));
+template <typename __tpy_tp_T>
+__coro_co_g<__tpy_tp_T> co_g(::tpy::storage_t<__tpy_tp_T> x) {
+    return __coro_co_g<__tpy_tp_T>(std::move(x));
 }
 
 // async def run() -> None:
@@ -186,10 +186,10 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 };
 
 // def gen_g[T](x: Own[T]) -> Iterator[Own[T]]:
-template <typename T>
-struct __gen_gen_g : public ::tpy::next_iter_mixin<__gen_gen_g<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_g : public ::tpy::next_iter_mixin<__gen_gen_g<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -197,21 +197,21 @@ struct __gen_gen_g : public ::tpy::next_iter_mixin<__gen_gen_g<T>, ::tpy::storag
         S_DONE = 2,
     };
 
-    __gen_gen_g(::tpy::storage_t<T>&& x_)
+    __gen_gen_g(::tpy::storage_t<__tpy_tp_T>&& x_)
         : __state(S_INITIAL),
           x(std::move(x_)) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_g& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_g<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_g<__tpy_tp_T>&) {
         return os << "<generator gen_g>";
     }
 };
 // def gen_g[T](x: Own[T]) -> Iterator[Own[T]]:
 //     yield x                                   # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_gen_g<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_g<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -229,9 +229,9 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_gen_g<T>::__next_
 
 
 // def gen_g[T](x: Own[T]) -> Iterator[Own[T]]:
-template <typename T>
-__gen_gen_g<T> gen_g(::tpy::storage_t<T> x) {
-    return __gen_gen_g<T>(std::move(x));
+template <typename __tpy_tp_T>
+__gen_gen_g<__tpy_tp_T> gen_g(::tpy::storage_t<__tpy_tp_T> x) {
+    return __gen_gen_g<__tpy_tp_T>(std::move(x));
 }
 
 

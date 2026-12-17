@@ -27,7 +27,7 @@ concept DerivedValued = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Walk[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Walk = requires(::tpy::storage_t<T>& t) {
     ::tpy::__iter__(t);
     t.__next__();

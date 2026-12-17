@@ -10,9 +10,9 @@
 namespace tpyapp::main {
 
 struct S;
-template<typename T, std::size_t N> struct Inline;
-template<std::size_t N> struct Ring;
-template<std::size_t N> struct Holder;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Inline;
+template<std::size_t __tpy_tp_N> struct Ring;
+template<std::size_t __tpy_tp_N> struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -36,39 +36,39 @@ inline std::ostream& operator<<(std::ostream& os, const S& obj) {
 }
 
 // class Inline[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Inline {
     // items: Array[T, N]
-    std::array<::tpy::storage_t<T>, N> items;
+    std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> items;
 
     Inline() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Inline";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Inline<T, N>& obj) {
-    ::tpy::print_object_default(os, Inline<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Inline<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Inline<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Ring[N: int](Send):  # tpyc: ok
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Ring {
     // items: Array[int32, N]
-    std::array<int32_t, N> items;
+    std::array<int32_t, __tpy_tp_N> items;
 
     Ring() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ring";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Ring<N>& obj) {
-    ::tpy::print_object_default(os, Ring<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Ring<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Ring<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Holder[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Holder {
 
     Holder() = default;
@@ -78,9 +78,9 @@ struct Holder {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Holder<N>& obj) {
-    ::tpy::print_object_default(os, Holder<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -92,8 +92,8 @@ inline S::S(int32_t n) : n(n) {}
 // def check(self) -> None:
 //     assert_send[Inline[S, N]]()  # tpyc: ok
 //     print("open extent: send ok")
-template<std::size_t N>
-inline void Holder<N>::check() {
+template<std::size_t __tpy_tp_N>
+inline void Holder<__tpy_tp_N>::check() {
     std::cout << "open extent: send ok" << "\n" << ::tpy::check_signals;
 }
 

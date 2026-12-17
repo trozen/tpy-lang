@@ -28,7 +28,7 @@ For current feature status, see `LANGUAGE_FEATURES.md`.
 | A4 | String ownership (context-dependent str) | M | Done | [I](#string-ownership) |
 | A5 | Enums | M | Done | [I](#enums) |
 | A6 | Keyword args + default values | M | Done | [VII](#keyword-arguments-and-default-values) |
-| A6b | Generic default values (`T()`, instantiation validation) | S | Done | [VII](#generic-default-values) |
+| A6b | Generic default values (instantiation validation; `T()` defaults withdrawn) | S | Done (validation only) | [VII](#generic-default-values) |
 | A7 | `__bool__` protocol | S | Done | [VII](#__bool__-protocol) |
 | A8 | Constructor init-list: warn/error on branching field assignment | S | Done | [II](#constructor-init-list-for-branching-init) |
 | A9 | Iterable[T] protocol | M | Done | [I](#iterablet-protocol) |
@@ -2596,25 +2596,29 @@ functions. Overloaded builtins (e.g., `range`, `len`) reject kwargs with a clear
 ### Generic Default Values
 
 ```python
-def first_or[T](items: list[T], fallback: T = T()) -> T:
+def first_or[T: Default](items: list[T], fallback: T | None = None) -> T:
     if len(items) > 0:
         return items[0]
+    if fallback is None:
+        return make_default()
     return fallback
 ```
 
 Two related improvements to defaults on generic type parameters:
 
-1. **`T()` default-construction syntax**: Allow `T()` as a default value when `T` is a type
-   parameter. Maps to `T{}` in C++ (value-initialization). Works for functions and methods
-   with class-level or method-level type params. Also works with kwargs gap-filling.
+1. **`T()` default-construction syntax** (withdrawn): a default `T()` naming a type
+   parameter is refused, since CPython evaluates it at the def, where `T` is no call's type
+   argument; a default-constructed generic parameter defaults to `None` and builds the
+   value in the body, as above.
 
 2. **Instantiation-time validation**: When a generic function with defaults (e.g.,
    `fallback: T = 0`) is instantiated with a concrete type, the compiler validates that the
    default expression is compatible with that type. `f[str]()` with `= 0` produces a clear
    sema error instead of a cryptic C++ compilation failure.
 
-**Current state**: Done. Both features implemented: `TpyTypeParamConstruct` AST node for
-`T()` defaults, and `_validate_generic_defaults` in sema for instantiation-time checking.
+**Current state**: (2) is done (`validate_generic_defaults` in sema). (1) is refused
+(2026-12-16); a spelling that runs under CPython too is TODO.md "A portable spelling for a
+default-constructed generic parameter".
 
 **Dependencies**: A6 (defaults done).
 

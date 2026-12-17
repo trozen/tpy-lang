@@ -113,8 +113,8 @@ std::string text(T_v&& v);
 template<::tpystd::tpy::Representable T_v>
 std::string rtext(T_v&& v);
 // def gtext[T: Stringable](v: T) -> str:
-template<::tpystd::tpy::Stringable T>
-std::string gtext(::tpy::param_val_or_ref_t<T> v);
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+std::string gtext(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def bump_it(b: Bumpable) -> None:
 template<Bumpable T_b>
 void bump_it(T_b&& b);
@@ -859,9 +859,9 @@ struct J {
     variant_type value;
 
     J() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    J(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    J(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const J&) const = default;
 
@@ -1023,8 +1023,8 @@ std::string rtext(T_v&& v) {
 }
 // def gtext[T: Stringable](v: T) -> str:
 //     return f"{v}"
-template<::tpystd::tpy::Stringable T>
-std::string gtext(::tpy::param_val_or_ref_t<T> v) {
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+std::string gtext(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return std::format("{}", ::tpy::__str__(v));
 }
 // def bump_it(b: Bumpable) -> None:

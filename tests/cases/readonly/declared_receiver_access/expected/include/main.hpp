@@ -60,20 +60,20 @@ template<Tagged T_x>
 int32_t select__Tagged__float(T_x&& x, double v);
 // @dispatch
 // def select_bound[T: Reader](x: T, v: int32) -> int32:
-template<Reader T>
-int32_t select_bound__T__int32(::tpy::param_val_or_ref_t<T> x, int32_t v);
+template<Reader __tpy_tp_T>
+int32_t select_bound__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t v);
 // @dispatch
 // def select_bound(x: Tagged, v: float) -> int32:
 template<Tagged T_x>
 int32_t select_bound__Tagged__float(T_x&& x, double v);
 // @dispatch
 // def tie_pick[U: Tagged](x: U, y: int32 = 0) -> int32:
-template<Tagged U>
-int32_t tie_pick__U__int32(::tpy::param_val_or_ref_t<U> x, int32_t y = 0);
+template<Tagged __tpy_tp_U>
+int32_t tie_pick__U__int32(::tpy::param_val_or_ref_t<__tpy_tp_U> x, int32_t y = 0);
 // @dispatch
 // def tie_pick[T: Reader](x: T) -> int32:
-template<Reader T>
-int32_t tie_pick__T(::tpy::param_val_or_ref_t<T> x);
+template<Reader __tpy_tp_T>
+int32_t tie_pick__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def mutate_after(g: Gauge) -> None:
 void mutate_after(::tpyapp::provider::Gauge& g);
 // def main() -> None:
@@ -299,8 +299,8 @@ int32_t select__Tagged__float(T_x&& x, double v) {
 // @dispatch
 // def select_bound[T: Reader](x: T, v: int32) -> int32:
 //     return 1
-template<Reader T>
-int32_t select_bound__T__int32(::tpy::param_val_or_ref_t<T> x, int32_t v) {
+template<Reader __tpy_tp_T>
+int32_t select_bound__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t v) {
     return 1;
 }
 // @dispatch
@@ -314,15 +314,15 @@ int32_t select_bound__Tagged__float(T_x&& x, double v) {
 // @dispatch
 // def tie_pick[U: Tagged](x: U, y: int32 = 0) -> int32:
 //     return 2
-template<Tagged U>
-int32_t tie_pick__U__int32(::tpy::param_val_or_ref_t<U> x, int32_t y) {
+template<Tagged __tpy_tp_U>
+int32_t tie_pick__U__int32(::tpy::param_val_or_ref_t<__tpy_tp_U> x, int32_t y) {
     return 2;
 }
 // @dispatch
 // def tie_pick[T: Reader](x: T) -> int32:
 //     return 1
-template<Reader T>
-int32_t tie_pick__T(::tpy::param_val_or_ref_t<T> x) {
+template<Reader __tpy_tp_T>
+int32_t tie_pick__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return 1;
 }
 

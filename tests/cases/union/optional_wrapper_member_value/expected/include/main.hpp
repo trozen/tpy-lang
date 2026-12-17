@@ -25,10 +25,10 @@ inline auto& rebind_main = ::tpyapp::part_rebind::main;
 
 struct Here;
 struct Expr2;
-template<typename T> struct Tree;
+template<typename __tpy_tp_T> struct Tree;
 struct C;
 struct D;
-template<typename T> struct Host;
+template<typename __tpy_tp_T> struct Host;
 struct Node;
 struct Holder;
 struct K;
@@ -78,15 +78,15 @@ void returns();
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -122,19 +122,19 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 }
 
 // class Host[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Host {
 
     Host() = default;
 
     // def m(self, x: T | None) -> int32:
-    int32_t m(::tpy::opt_val_or_ptr_t<T> x);
+    int32_t m(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Host";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Host<T>& obj) {
-    ::tpy::print_object_default(os, Host<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Host<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Host<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -205,9 +205,9 @@ struct Expr2 {
     variant_type value;
 
     Expr2() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Expr2(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Expr2(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Expr2&) const = default;
 
@@ -227,9 +227,9 @@ struct Here {
     variant_type value;
 
     Here() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Here(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Here(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Here&) const = default;
 
@@ -277,8 +277,8 @@ inline D::D() : C(&::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(0))) {}
 
 // def m(self, x: T | None) -> int32:
 //     return 8 if x is None else 11
-template<typename T>
-inline int32_t Host<T>::m(::tpy::opt_val_or_ptr_t<T> x) {
+template<typename __tpy_tp_T>
+inline int32_t Host<__tpy_tp_T>::m(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     return (((!::tpy::opt_has_value(x))) ? (8) : (11));
 }
 

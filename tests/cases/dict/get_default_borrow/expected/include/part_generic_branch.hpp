@@ -13,8 +13,8 @@ inline constexpr std::string_view __name__ = "part_generic_branch";
 
 // def generic_both[V](d: dict[str, V | None], k: str, fk: str,
 //                     read: Callable[[V], int32]) -> int32:
-template<typename V>
-int32_t generic_both(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read);
+template<typename __tpy_tp_V>
+int32_t generic_both(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<__tpy_tp_V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_V>)>& read);
 // def read_int(v: int32) -> int32:
 int32_t read_int(int32_t v);
 // def read_p(p: P) -> int32:
@@ -53,12 +53,12 @@ inline P::P(int32_t n) : n(n) {}
 //     if m is None:
 //         return -1
 //     return read(m)
-template<typename V>
-int32_t generic_both(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
-    ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
-    std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
-    std::optional<::tpy::opt_fresh_slot_t<V>> __slot_2;
-    ::tpy::opt_val_or_ptr_t<V> m{};
+template<typename __tpy_tp_V>
+int32_t generic_both(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<__tpy_tp_V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_V>)>& read) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>(::tpy::__getitem__(d, fk));
+    std::optional<::tpy::opt_fresh_slot_t<__tpy_tp_V>> __slot_1;
+    std::optional<::tpy::opt_fresh_slot_t<__tpy_tp_V>> __slot_2;
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> m{};
     if ((k == "a")) {
         ::tpy::opt_write_fresh(m, __slot_1, ::tpy::dict_get_default(d, k, dflt));
     } else {
@@ -67,7 +67,7 @@ int32_t generic_both(::tpy::ordered_map<std::string, std::optional<::tpy::storag
     if ((!::tpy::opt_has_value(m))) {
         return -1;
     }
-    return read(::tpy::param_pass_last<V>((*m)));
+    return read(::tpy::param_pass_last<__tpy_tp_V>((*m)));
 }
 
 void __tpy_init();

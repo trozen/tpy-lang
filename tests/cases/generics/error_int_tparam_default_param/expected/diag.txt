@@ -1,1 +1,1 @@
-main.py:8: error: Default parameter value 'N' must be a module-level Final constant
+main.py:8: error: 'N' is a type parameter of 'Fixed' here; a default must be a module-level Final constant

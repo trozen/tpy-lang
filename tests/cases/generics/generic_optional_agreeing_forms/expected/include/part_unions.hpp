@@ -13,54 +13,54 @@ struct D;
 
 inline constexpr std::string_view __name__ = "part_unions";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_for;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_loop_decl;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_decl;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_decl_bump;
 
 // def first[T](xs: list[T]) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def held[T](xs: list[T]) -> bool:
-template<typename T>
-bool held(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+bool held(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def opt[T](x: T) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def held_ref[T](xs: list[T]) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> held_ref(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> held_ref(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def nested_copy[T](v: T, o: T | None) -> bool:
-template<typename T>
-bool nested_copy(::tpy::param_val_or_ref_t<T> v, ::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+bool nested_copy(::tpy::param_val_or_ref_t<__tpy_tp_T> v, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def none_first[T](x: T) -> bool:
-template<typename T>
-bool none_first(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool none_first(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def none_first_ref[T](x: T) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> none_first_ref(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> none_first_ref(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def gen_for[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
-template <typename T>
-__gen_gen_for<T> gen_for(std::vector<std::optional<::tpy::storage_t<T>>>& xs);
+template <typename __tpy_tp_T>
+__gen_gen_for<__tpy_tp_T> gen_for(std::vector<std::optional<::tpy::storage_t<__tpy_tp_T>>>& xs);
 // def gen_loop_decl[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
-template <typename T>
-__gen_gen_loop_decl<T> gen_loop_decl(std::vector<std::optional<::tpy::storage_t<T>>>& xs);
+template <typename __tpy_tp_T>
+__gen_gen_loop_decl<__tpy_tp_T> gen_loop_decl(std::vector<std::optional<::tpy::storage_t<__tpy_tp_T>>>& xs);
 // def gen_decl[T](o: T | None) -> Iterator[bool]:
-template <typename T>
-__gen_gen_decl<T> gen_decl(::tpy::opt_val_or_ptr_t<T> o);
+template <typename __tpy_tp_T>
+__gen_gen_decl<__tpy_tp_T> gen_decl(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def gen_decl_bump[T](o: T | None, bump: Callable[[T], None]
 //                      ) -> Iterator[bool]:
-template <typename T>
-__gen_gen_decl_bump<T> gen_decl_bump(::tpy::opt_val_or_ptr_t<T> o, std::function<void(::tpy::param_val_or_ref_t<T>)> bump);
+template <typename __tpy_tp_T>
+__gen_gen_decl_bump<__tpy_tp_T> gen_decl_bump(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o, std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)> bump);
 // def bump(c: C) -> None:
 void bump(C& c);
 // def capture[T: ValueType](o: T | None) -> bool:
-template<::tpy::ValueType T>
-bool capture(::tpy::opt_val_or_ptr_t<T> o);
+template<::tpy::ValueType __tpy_tp_T>
+bool capture(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def main() -> None:
 void main();
 
@@ -97,11 +97,11 @@ inline std::ostream& operator<<(std::ostream& os, const D& obj) {
 }
 
 // def gen_for[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
-template <typename T>
-struct __gen_gen_for : public ::tpy::next_iter_mixin<__gen_gen_for<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_gen_for : public ::tpy::next_iter_mixin<__gen_gen_for<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    std::vector<std::optional<::tpy::storage_t<T>>>& xs;
-    std::optional<::tpy::storage_t<T>> x;
+    std::vector<std::optional<::tpy::storage_t<__tpy_tp_T>>>& xs;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
@@ -113,22 +113,22 @@ struct __gen_gen_for : public ::tpy::next_iter_mixin<__gen_gen_for<T>, bool> {
         S_DONE = 3,
     };
 
-    __gen_gen_for(std::vector<std::optional<::tpy::storage_t<T>>>& xs)
+    __gen_gen_for(std::vector<std::optional<::tpy::storage_t<__tpy_tp_T>>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_gen_for& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_for<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_for<__tpy_tp_T>&) {
         return os << "<generator gen_for>";
     }
 };
 // def gen_for[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
 //     for x in xs:  # a frame loop target at a bound, the value form  # tpyc: ok
 //         yield x is None                                                         # -> S_RESUME_0
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_gen_for<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_gen_for<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -155,17 +155,17 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_for<T>::__next__() {
 
 
 // def gen_for[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
-template <typename T>
-__gen_gen_for<T> gen_for(std::vector<std::optional<::tpy::storage_t<T>>>& xs) {
-    return __gen_gen_for<T>(xs);
+template <typename __tpy_tp_T>
+__gen_gen_for<__tpy_tp_T> gen_for(std::vector<std::optional<::tpy::storage_t<__tpy_tp_T>>>& xs) {
+    return __gen_gen_for<__tpy_tp_T>(xs);
 }
 
 // def gen_loop_decl[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
-template <typename T>
-struct __gen_gen_loop_decl : public ::tpy::next_iter_mixin<__gen_gen_loop_decl<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_gen_loop_decl : public ::tpy::next_iter_mixin<__gen_gen_loop_decl<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    std::vector<std::optional<::tpy::storage_t<T>>>& xs;
-    std::optional<::tpy::storage_t<T>> p;
+    std::vector<std::optional<::tpy::storage_t<__tpy_tp_T>>>& xs;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> p;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
@@ -178,14 +178,14 @@ struct __gen_gen_loop_decl : public ::tpy::next_iter_mixin<__gen_gen_loop_decl<T
         S_DONE = 4,
     };
 
-    __gen_gen_loop_decl(std::vector<std::optional<::tpy::storage_t<T>>>& xs)
+    __gen_gen_loop_decl(std::vector<std::optional<::tpy::storage_t<__tpy_tp_T>>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_gen_loop_decl& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_loop_decl<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_loop_decl<__tpy_tp_T>&) {
         return os << "<generator gen_loop_decl>";
     }
 };
@@ -194,8 +194,8 @@ struct __gen_gen_loop_decl : public ::tpy::next_iter_mixin<__gen_gen_loop_decl<T
 //         yield p is None                                                               # -> S_RESUME_0
 //     p = xs[0]
 //     yield p is None                                                                   # -> S_RESUME_1
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_gen_loop_decl<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_gen_loop_decl<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -227,17 +227,17 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_loop_decl<T>::__next__() {
 
 
 // def gen_loop_decl[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
-template <typename T>
-__gen_gen_loop_decl<T> gen_loop_decl(std::vector<std::optional<::tpy::storage_t<T>>>& xs) {
-    return __gen_gen_loop_decl<T>(xs);
+template <typename __tpy_tp_T>
+__gen_gen_loop_decl<__tpy_tp_T> gen_loop_decl(std::vector<std::optional<::tpy::storage_t<__tpy_tp_T>>>& xs) {
+    return __gen_gen_loop_decl<__tpy_tp_T>(xs);
 }
 
 // def gen_decl[T](o: T | None) -> Iterator[bool]:
-template <typename T>
-struct __gen_gen_decl : public ::tpy::next_iter_mixin<__gen_gen_decl<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_gen_decl : public ::tpy::next_iter_mixin<__gen_gen_decl<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::opt_val_or_ptr_t<T> o;
-    ::tpy::opt_val_or_ptr_t<T> p{};
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o;
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p{};
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -245,22 +245,22 @@ struct __gen_gen_decl : public ::tpy::next_iter_mixin<__gen_gen_decl<T>, bool> {
         S_DONE = 2,
     };
 
-    __gen_gen_decl(::tpy::opt_val_or_ptr_t<T> o_)
+    __gen_gen_decl(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o_)
         : __state(S_INITIAL),
           o(o_) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_gen_decl& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_decl<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_decl<__tpy_tp_T>&) {
         return os << "<generator gen_decl>";
     }
 };
 // def gen_decl[T](o: T | None) -> Iterator[bool]:
 //     p: T | None = o  # a frame local, the trait form  # tpyc: ok
 //     yield p is None                                               # -> S_RESUME_0
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_gen_decl<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_gen_decl<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -279,19 +279,19 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_decl<T>::__next__() {
 
 
 // def gen_decl[T](o: T | None) -> Iterator[bool]:
-template <typename T>
-__gen_gen_decl<T> gen_decl(::tpy::opt_val_or_ptr_t<T> o) {
-    return __gen_gen_decl<T>(o);
+template <typename __tpy_tp_T>
+__gen_gen_decl<__tpy_tp_T> gen_decl(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
+    return __gen_gen_decl<__tpy_tp_T>(o);
 }
 
 // def gen_decl_bump[T](o: T | None, bump: Callable[[T], None]
 //                      ) -> Iterator[bool]:
-template <typename T>
-struct __gen_gen_decl_bump : public ::tpy::next_iter_mixin<__gen_gen_decl_bump<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_gen_decl_bump : public ::tpy::next_iter_mixin<__gen_gen_decl_bump<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::opt_val_or_ptr_t<T> o;
-    std::function<void(::tpy::param_val_or_ref_t<T>)> bump;
-    ::tpy::opt_val_or_ptr_t<T> p{};
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o;
+    std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)> bump;
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p{};
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -299,7 +299,7 @@ struct __gen_gen_decl_bump : public ::tpy::next_iter_mixin<__gen_gen_decl_bump<T
         S_DONE = 2,
     };
 
-    __gen_gen_decl_bump(::tpy::opt_val_or_ptr_t<T> o_, std::function<void(::tpy::param_val_or_ref_t<T>)> bump_)
+    __gen_gen_decl_bump(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o_, std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)> bump_)
         : __state(S_INITIAL),
           o(o_),
           bump(std::move(bump_)) {}
@@ -307,7 +307,7 @@ struct __gen_gen_decl_bump : public ::tpy::next_iter_mixin<__gen_gen_decl_bump<T
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_gen_decl_bump& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_decl_bump<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_decl_bump<__tpy_tp_T>&) {
         return os << "<generator gen_decl_bump>";
     }
 };
@@ -317,14 +317,14 @@ struct __gen_gen_decl_bump : public ::tpy::next_iter_mixin<__gen_gen_decl_bump<T
 //     if p is not None:
 //         bump(p)  # writes through the frame local
 //     yield p is None                                          # -> S_RESUME_0
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_gen_decl_bump<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_gen_decl_bump<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         p = o;
         if ((::tpy::opt_has_value(p))) {
-            bump(::tpy::param_pass<T>((*p)));
+            bump(::tpy::param_pass<__tpy_tp_T>((*p)));
         }
         __state = S_RESUME_0;
         return (!::tpy::opt_has_value(p));
@@ -341,9 +341,9 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_decl_bump<T>::__next__() {
 
 // def gen_decl_bump[T](o: T | None, bump: Callable[[T], None]
 //                      ) -> Iterator[bool]:
-template <typename T>
-__gen_gen_decl_bump<T> gen_decl_bump(::tpy::opt_val_or_ptr_t<T> o, std::function<void(::tpy::param_val_or_ref_t<T>)> bump) {
-    return __gen_gen_decl_bump<T>(o, bump);
+template <typename __tpy_tp_T>
+__gen_gen_decl_bump<__tpy_tp_T> gen_decl_bump(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o, std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)> bump) {
+    return __gen_gen_decl_bump<__tpy_tp_T>(o, bump);
 }
 
 struct Tree {
@@ -351,9 +351,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -381,42 +381,42 @@ inline D::D(int32_t n) : n(n) {}
 //     if len(xs) == 0:
 //         return None
 //     return xs[0]
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     if ((::tpy::__len__(xs) == 0)) {
-        return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+        return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     }
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::__getitem__(xs, 0));
 }
 // def held[T](xs: list[T]) -> bool:
 //     p: T | None = None
 //     if len(xs) > 0:
 //         p = xs[0]
 //     return p is None
-template<typename T>
-bool held(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<typename __tpy_tp_T>
+bool held(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     if ((::tpy::__len__(xs) > 0)) {
-        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
+        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::__getitem__(xs, 0));
     }
     return (!::tpy::opt_has_value(p));
 }
 // def opt[T](x: T) -> T | None:
 //     return x
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def held_ref[T](xs: list[T]) -> T | None:
 //     p: T | None = None
 //     if len(xs) > 0:
 //         p = xs[0]
 //     return p
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> held_ref(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> held_ref(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     if ((::tpy::__len__(xs) > 0)) {
-        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
+        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::__getitem__(xs, 0));
     }
     return p;
 }
@@ -425,10 +425,10 @@ template<typename T>
 //         p: T | None = o  # a nested def's local from a const parameter  # tpyc: ok
 //         return p is None
 //     return g()
-template<typename T>
-bool nested_copy(::tpy::param_val_or_ref_t<T> v, ::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+bool nested_copy(::tpy::param_val_or_ref_t<__tpy_tp_T> v, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     auto g = [&o]() -> bool {
-        ::tpy::opt_val_or_ptr_t<T> p = o;
+        ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = o;
         return (!::tpy::opt_has_value(p));
     };
     return g();
@@ -437,20 +437,20 @@ bool nested_copy(::tpy::param_val_or_ref_t<T> v, ::tpy::opt_val_or_ptr_t<T> o) {
 //     p = None
 //     p = x  # a None-seeded local takes `x`'s own type  # tpyc: ok
 //     return p is None
-template<typename T>
-bool none_first(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
-    p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+bool none_first(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
+    p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
     return (!::tpy::opt_has_value(p));
 }
 // def none_first_ref[T](x: T) -> T | None:
 //     p = None
 //     p = x
 //     return p
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> none_first_ref(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
-    p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> none_first_ref(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
+    p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
     return p;
 }
 // def capture[T: ValueType](o: T | None) -> bool:
@@ -458,8 +458,8 @@ template<typename T>
 //         case p if True:  # a match capture at a bound  # tpyc: ok
 //             return p is None
 //     return False
-template<::tpy::ValueType T>
-bool capture(::tpy::opt_val_or_ptr_t<T> o) {
+template<::tpy::ValueType __tpy_tp_T>
+bool capture(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     auto& __match_subject_1 = o;
     {
         auto& p = __match_subject_1;

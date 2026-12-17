@@ -19,53 +19,53 @@ struct Relay;
 inline constexpr std::string_view __name__ = "part_paths";
 
 // def mixed[T](f: Fn[[T], T], a: T) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> mixed(__F0&& f, ::tpy::param_val_or_ref_t<T> a);
+::tpy::val_or_ref_t<__tpy_tp_T> mixed(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def branch[T](f: Fn[[T], T], a: T, c: bool) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> branch(__F0&& f, ::tpy::param_val_or_ref_t<T> a, bool c);
+::tpy::val_or_ref_t<__tpy_tp_T> branch(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, bool c);
 // def tried[T](f: Fn[[T], T], a: T, c: bool) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> tried(__F0&& f, ::tpy::param_val_or_ref_t<T> a, bool c);
+::tpy::val_or_ref_t<__tpy_tp_T> tried(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, bool c);
 // def walrus[T](f: Fn[[T], T], a: T) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> walrus(__F0&& f, ::tpy::param_val_or_ref_t<T> a);
+::tpy::val_or_ref_t<__tpy_tp_T> walrus(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def walrus_once[T](f: Fn[[T], T], a: T) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> walrus_once(__F0&& f, ::tpy::param_val_or_ref_t<T> a);
+::tpy::val_or_ref_t<__tpy_tp_T> walrus_once(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def unpacked[T](f: Fn[[T], T], a: T) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> unpacked(__F0&& f, ::tpy::param_val_or_ref_t<T> a);
+::tpy::val_or_ref_t<__tpy_tp_T> unpacked(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def via_method[T](r: Relay, f: Fn[[T], T], a: T) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> via_method(Relay& r, __F0&& f, ::tpy::param_val_or_ref_t<T> a);
+::tpy::val_or_ref_t<__tpy_tp_T> via_method(Relay& r, __F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def lit[T](f: Fn[[T], T], a: T) -> Own[list[T]]:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-std::vector<::tpy::storage_t<T>> lit(__F0&& f, ::tpy::param_val_or_ref_t<T> a);
+std::vector<::tpy::storage_t<__tpy_tp_T>> lit(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def show(tag: str, q: Q, out: Q) -> None:
 void show(std::string_view tag, ::tpyapp::fixtures_q::Q& q, ::tpyapp::fixtures_q::Q& out);
 // def own(tag: str, out: Q) -> None:
@@ -79,11 +79,11 @@ struct Relay {
     Relay() = default;
 
     // def relay[T](self, f: Fn[[T], T], a: T) -> T:
-    template<typename T, typename __F0>
-      requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-          { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+    template<typename __tpy_tp_T, typename __F0>
+      requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+          { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
       }
-    ::tpy::val_or_ref_t<T> relay(__F0&& f, ::tpy::param_val_or_ref_t<T> a);
+    ::tpy::val_or_ref_t<__tpy_tp_T> relay(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
     static constexpr std::string_view __tpy_class_name__ = "part_paths.Relay";
 };
 
@@ -95,12 +95,12 @@ inline std::ostream& operator<<(std::ostream& os, const Relay& obj) {
 
 // def relay[T](self, f: Fn[[T], T], a: T) -> T:
 //     return f(a)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-inline ::tpy::val_or_ref_t<T> Relay::relay(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
-    return f(::tpy::param_pass_last<T>(a));
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Relay::relay(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(a));
 }
 
 // # first declaration borrowing `a`, then a rebind to a result
@@ -108,16 +108,16 @@ inline ::tpy::val_or_ref_t<T> Relay::relay(__F0&& f, ::tpy::param_val_or_ref_t<T
 //     y = a
 //     y = f(y)  # tpyc: ok
 //     return y
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> mixed(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* y = ::tpy::init_result<T>(__slot_1, a);
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<T>(y, __slot_2, f(::tpy::param_pass<T>((*y))));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*y)));
+::tpy::val_or_ref_t<__tpy_tp_T> mixed(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* y = ::tpy::init_result<__tpy_tp_T>(__slot_1, a);
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<__tpy_tp_T>(y, __slot_2, f(::tpy::param_pass<__tpy_tp_T>((*y))));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*y)));
 }
 // # a branch-first binding: one arm a result, the other `a` itself
 // def branch[T](f: Fn[[T], T], a: T, c: bool) -> T:
@@ -126,20 +126,20 @@ template<typename T, typename __F0>
 //     else:
 //         y = a
 //     return y
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> branch(__F0&& f, ::tpy::param_val_or_ref_t<T> a, bool c) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* y;
+::tpy::val_or_ref_t<__tpy_tp_T> branch(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, bool c) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* y;
     if (c) {
-        ::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass_last<T>(a)));
+        ::tpy::reseat_result<__tpy_tp_T>(y, __slot_1, f(::tpy::param_pass_last<__tpy_tp_T>(a)));
     } else {
-        ::tpy::reseat_result<T>(y, __slot_2, a);
+        ::tpy::reseat_result<__tpy_tp_T>(y, __slot_2, a);
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*y)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*y)));
 }
 // # a `try` body and a handler each binding it
 // def tried[T](f: Fn[[T], T], a: T, c: bool) -> T:
@@ -150,85 +150,85 @@ template<typename T, typename __F0>
 //     except ValueError:
 //         y = a
 //     return y
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> tried(__F0&& f, ::tpy::param_val_or_ref_t<T> a, bool c) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* y;
+::tpy::val_or_ref_t<__tpy_tp_T> tried(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, bool c) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* y;
     {
         try {
             if (c) {
                 throw ::tpy::ValueError("x");
             }
-            ::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass<T>(a)));
+            ::tpy::reseat_result<__tpy_tp_T>(y, __slot_1, f(::tpy::param_pass<__tpy_tp_T>(a)));
         } catch (const ::tpy::ValueError&) {
-            ::tpy::reseat_result<T>(y, __slot_2, a);
+            ::tpy::reseat_result<__tpy_tp_T>(y, __slot_2, a);
         }
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*y)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*y)));
 }
 // # a walrus binding, then a rebind
 // def walrus[T](f: Fn[[T], T], a: T) -> T:
 //     (y := f(a))  # tpyc: ok
 //     y = f(y)
 //     return y
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> walrus(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* y = nullptr;
-    (void)((::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass_last<T>(a))), *y));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<T>(y, __slot_2, f(::tpy::param_pass<T>((*y))));
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(::tpy::open_local_handoff<T>((*y))));
+::tpy::val_or_ref_t<__tpy_tp_T> walrus(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* y = nullptr;
+    (void)((::tpy::reseat_result<__tpy_tp_T>(y, __slot_1, f(::tpy::param_pass_last<__tpy_tp_T>(a))), *y));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<__tpy_tp_T>(y, __slot_2, f(::tpy::param_pass<__tpy_tp_T>((*y))));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*y))));
 }
 // # a walrus as the only binding, read once at the return
 // def walrus_once[T](f: Fn[[T], T], a: T) -> T:
 //     (y := f(a))  # tpyc: ok
 //     return y
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> walrus_once(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* y = nullptr;
-    (void)((::tpy::reseat_result<T>(y, __slot_1, f(::tpy::param_pass_last<T>(a))), *y));
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(::tpy::open_local_handoff<T>((*y))));
+::tpy::val_or_ref_t<__tpy_tp_T> walrus_once(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* y = nullptr;
+    (void)((::tpy::reseat_result<__tpy_tp_T>(y, __slot_1, f(::tpy::param_pass_last<__tpy_tp_T>(a))), *y));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*y))));
 }
 // # a tuple-unpack target, then a rebind
 // def unpacked[T](f: Fn[[T], T], a: T) -> T:
 //     y, k = f(a), 1  # tpyc: ok
 //     y = f(y)
 //     return y
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> unpacked(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
-    ::tpy::val_or_ref_t<T> __unpack_0_0 = f(::tpy::param_pass_last<T>(a));
+::tpy::val_or_ref_t<__tpy_tp_T> unpacked(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> __unpack_0_0 = f(::tpy::param_pass_last<__tpy_tp_T>(a));
     int32_t __unpack_0_1 = 1;
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* y = ::tpy::init_result<T>(__slot_1, __unpack_0_0);
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* y = ::tpy::init_result<__tpy_tp_T>(__slot_1, __unpack_0_0);
     int32_t k = __unpack_0_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<T>(y, __slot_2, f(::tpy::param_pass<T>((*y))));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*y)));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<__tpy_tp_T>(y, __slot_2, f(::tpy::param_pass<__tpy_tp_T>((*y))));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*y)));
 }
 // # a read handed to a generic METHOD's open `T` (OPEN_SAME_T)
 // def via_method[T](r: Relay, f: Fn[[T], T], a: T) -> T:
 //     return r.relay(f, a)  # tpyc: ok
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> via_method(Relay& r, __F0&& f, ::tpy::param_val_or_ref_t<T> a) {
-    return r.relay<T>(f, ::tpy::param_pass_last<T>(a));
+::tpy::val_or_ref_t<__tpy_tp_T> via_method(Relay& r, __F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return r.relay<__tpy_tp_T>(f, ::tpy::param_pass_last<__tpy_tp_T>(a));
 }
 // # a single-assignment local of a call's open result (`val_or_ref_t<T>`,
 // # not the rebound open-result local) as a list-literal element at its
@@ -237,13 +237,13 @@ template<typename T, typename __F0>
 // def lit[T](f: Fn[[T], T], a: T) -> Own[list[T]]:
 //     y = f(a)
 //     return [y]  # tpyc: warning(/may copy T into owned storage/)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-std::vector<::tpy::storage_t<T>> lit(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
-    ::tpy::val_or_ref_t<T> y = f(::tpy::param_pass_last<T>(a));
-    return std::vector<::tpy::storage_t<T>>{y};
+std::vector<::tpy::storage_t<__tpy_tp_T>> lit(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> y = f(::tpy::param_pass_last<__tpy_tp_T>(a));
+    return std::vector<::tpy::storage_t<__tpy_tp_T>>{y};
 }
 
 void __tpy_init();

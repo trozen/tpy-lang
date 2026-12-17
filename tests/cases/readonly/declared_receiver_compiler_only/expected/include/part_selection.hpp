@@ -41,7 +41,7 @@ namespace tpyapp::part_selection {
 struct Plain;
 struct Declared;
 struct Left;
-template<typename T> struct Service;
+template<typename __tpy_tp_T> struct Service;
 struct Task;
 struct DeclaredTask;
 
@@ -72,18 +72,18 @@ void run_task(const Task& t);
 void run_declared_task(const DeclaredTask& t);
 // @dispatch
 // def outer[T](f: Fn[[int32], T], v: int32) -> T:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer__Fn_int32_T__int32(__F0&& f, int32_t v);
+::tpy::val_or_ref_t<__tpy_tp_T> outer__Fn_int32_T__int32(__F0&& f, int32_t v);
 // @dispatch
 // def outer[T](f: Fn[[float], T], v: float) -> T:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, double __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer__Fn_float_T__float(__F0&& f, double v);
+::tpy::val_or_ref_t<__tpy_tp_T> outer__Fn_float_T__float(__F0&& f, double v);
 // def main() -> None:
 void main();
 
@@ -151,7 +151,7 @@ inline std::ostream& operator<<(std::ostream& os, const Left& obj) {
 }
 
 // class Service[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Service {
 
     // def __init__(self) -> None:
@@ -160,9 +160,9 @@ struct Service {
     // @dispatch
     // def __add__[T: Reader](self, n: int32) -> int32:
     int32_t __add____int32(int32_t n) const
-      requires ::tpyapp::part_selection::Reader<T>;
+      requires ::tpyapp::part_selection::Reader<__tpy_tp_T>;
     int32_t __add__(int32_t n) const
-      requires ::tpyapp::part_selection::Reader<T>;
+      requires ::tpyapp::part_selection::Reader<__tpy_tp_T>;
 
     // @dispatch
     // def __add__(self, n: float) -> int32:
@@ -172,9 +172,9 @@ struct Service {
     // @dispatch
     // def __contains__[T: Reader](self, n: int32) -> bool:
     bool __contains____int32(int32_t n) const
-      requires ::tpyapp::part_selection::Reader<T>;
+      requires ::tpyapp::part_selection::Reader<__tpy_tp_T>;
     bool __contains__(int32_t n) const
-      requires ::tpyapp::part_selection::Reader<T>;
+      requires ::tpyapp::part_selection::Reader<__tpy_tp_T>;
 
     // @dispatch
     // def __contains__(self, n: float) -> bool:
@@ -191,9 +191,9 @@ struct Service {
     static constexpr std::string_view __tpy_class_name__ = "part_selection.Service";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Service<T>& obj) {
-    ::tpy::print_object_default(os, Service<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Service<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Service<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -330,63 +330,63 @@ inline int32_t DeclaredTask::operator()(int32_t n) const {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Service<T>::Service() {
+template<typename __tpy_tp_T>
+inline Service<__tpy_tp_T>::Service() {
 }
 
 // @dispatch
 // def __add__[T: Reader](self, n: int32) -> int32:
 //     return 1
-template<typename T>
-inline int32_t Service<T>::__add____int32(int32_t n) const
-  requires ::tpyapp::part_selection::Reader<T> {
+template<typename __tpy_tp_T>
+inline int32_t Service<__tpy_tp_T>::__add____int32(int32_t n) const
+  requires ::tpyapp::part_selection::Reader<__tpy_tp_T> {
     return 1;
 }
 
-template<typename T>
-inline int32_t Service<T>::__add__(int32_t n) const
-  requires ::tpyapp::part_selection::Reader<T> {
+template<typename __tpy_tp_T>
+inline int32_t Service<__tpy_tp_T>::__add__(int32_t n) const
+  requires ::tpyapp::part_selection::Reader<__tpy_tp_T> {
     return this->__add____int32(n);
 }
 
 // @dispatch
 // def __add__(self, n: float) -> int32:
 //     return 2
-template<typename T>
-inline int32_t Service<T>::__add____float(double n) const {
+template<typename __tpy_tp_T>
+inline int32_t Service<__tpy_tp_T>::__add____float(double n) const {
     return 2;
 }
 
-template<typename T>
-inline int32_t Service<T>::__add__(double n) const {
+template<typename __tpy_tp_T>
+inline int32_t Service<__tpy_tp_T>::__add__(double n) const {
     return this->__add____float(n);
 }
 
 // @dispatch
 // def __contains__[T: Reader](self, n: int32) -> bool:
 //     return True
-template<typename T>
-inline bool Service<T>::__contains____int32(int32_t n) const
-  requires ::tpyapp::part_selection::Reader<T> {
+template<typename __tpy_tp_T>
+inline bool Service<__tpy_tp_T>::__contains____int32(int32_t n) const
+  requires ::tpyapp::part_selection::Reader<__tpy_tp_T> {
     return true;
 }
 
-template<typename T>
-inline bool Service<T>::__contains__(int32_t n) const
-  requires ::tpyapp::part_selection::Reader<T> {
+template<typename __tpy_tp_T>
+inline bool Service<__tpy_tp_T>::__contains__(int32_t n) const
+  requires ::tpyapp::part_selection::Reader<__tpy_tp_T> {
     return this->__contains____int32(n);
 }
 
 // @dispatch
 // def __contains__(self, n: float) -> bool:
 //     return False
-template<typename T>
-inline bool Service<T>::__contains____float(double n) const {
+template<typename __tpy_tp_T>
+inline bool Service<__tpy_tp_T>::__contains____float(double n) const {
     return false;
 }
 
-template<typename T>
-inline bool Service<T>::__contains__(double n) const {
+template<typename __tpy_tp_T>
+inline bool Service<__tpy_tp_T>::__contains__(double n) const {
     return this->__contains____float(n);
 }
 
@@ -425,11 +425,11 @@ int32_t call_pick__Tagged__float(const T_f& f, double v) {
 // def outer[T](f: Fn[[int32], T], v: int32) -> T:
 //     print("selection outer int")
 //     return f(v)
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer__Fn_int32_T__int32(__F0&& f, int32_t v) {
+::tpy::val_or_ref_t<__tpy_tp_T> outer__Fn_int32_T__int32(__F0&& f, int32_t v) {
     std::cout << "selection outer int" << "\n" << ::tpy::check_signals;
     return f(v);
 }
@@ -437,11 +437,11 @@ template<typename T, typename __F0>
 // def outer[T](f: Fn[[float], T], v: float) -> T:
 //     print("selection outer float")
 //     return f(v)
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, double __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer__Fn_float_T__float(__F0&& f, double v) {
+::tpy::val_or_ref_t<__tpy_tp_T> outer__Fn_float_T__float(__F0&& f, double v) {
     std::cout << "selection outer float" << "\n" << ::tpy::check_signals;
     return f(v);
 }

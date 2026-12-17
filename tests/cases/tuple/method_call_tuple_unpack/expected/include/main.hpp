@@ -52,8 +52,8 @@ void static_method();
 // def module_qualified() -> None:
 void module_qualified();
 // def protocol_generic[T: PairMaker](maker: T) -> None:
-template<PairMaker T>
-void protocol_generic(::tpy::param_val_or_ref_t<T> maker);
+template<PairMaker __tpy_tp_T>
+void protocol_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> maker);
 // def record_elem() -> None:
 void record_elem();
 // def nocopy_elem() -> None:
@@ -191,8 +191,8 @@ inline void Stack::drain() {
 //     a, n = maker.pair()  # tpyc: ok
 //     a.append("y")
 //     print("protocol_generic", a, n)
-template<PairMaker T>
-void protocol_generic(::tpy::param_val_or_ref_t<T> maker) {
+template<PairMaker __tpy_tp_T>
+void protocol_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> maker) {
     auto __tup_1 = maker.pair();
     auto&& a = std::move(std::get<0>(__tup_1));
     int32_t n = std::get<1>(__tup_1);

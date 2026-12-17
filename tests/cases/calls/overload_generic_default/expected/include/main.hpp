@@ -7,26 +7,16 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Bin;
-
 inline constexpr std::string_view __name__ = "__main__";
 
 // @overload
-// def pick[T](x: T, y: T = T()) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> pick__T__T(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
+// def pick[T](x: T, y: T | None = None) -> T: ...
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick__T__T_None(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> y = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 // @overload
-// def pick[T](x: T, y: T, z: int32) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> pick__T__T__int32(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, int32_t z);
-// @overload
-// def posonly[T](x: T, y: T = T(), z: int32 = 5, /) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> posonly__T__T__int32(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, int32_t z = 5);
-// @overload
-// def posonly[T](x: T, y: T, z: str, /) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> posonly__T__T__str(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, std::string_view z);
+// def pick[T](x: T, y: T | None, z: int32) -> T: ...
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick__T__T_None__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> y, int32_t z);
 // @overload
 // def lit0(x: Literal[0]) -> str: ...
 std::string lit0__lit_0(int32_t x);
@@ -42,92 +32,24 @@ void address_taken();
 // def main() -> None:
 void main();
 
-// class Bin[T]:
-template<typename T>
-struct Bin {
-
-    Bin() = default;
-
-    // @overload
-    // def take(self, x: int32, y: T = T()) -> T: ...
-    ::tpy::val_or_ref_t<T> take__int32__T(int32_t x, ::tpy::param_val_or_ref_t<T> y);
-    ::tpy::val_or_ref_t<T> take(int32_t x, ::tpy::param_val_or_ref_t<T> y);
-
-    // @overload
-    // def take(self, x: str, y: T = T()) -> T: ...
-    ::tpy::val_or_ref_t<T> take__str__T(std::string_view x, ::tpy::param_val_or_ref_t<T> y);
-    ::tpy::val_or_ref_t<T> take(std::string_view x, ::tpy::param_val_or_ref_t<T> y);
-    static constexpr std::string_view __tpy_class_name__ = "__main__.Bin";
-};
-
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bin<T>& obj) {
-    ::tpy::print_object_default(os, Bin<T>::__tpy_class_name__, obj);
-    return os;
-}
-
-
 // @overload
-// def take(self, x: int32, y: T = T()) -> T: ...
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Bin<T>::take__int32__T(int32_t x, ::tpy::param_val_or_ref_t<T> y) {
-    if (false) {
-    }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
-}
-
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Bin<T>::take(int32_t x, ::tpy::param_val_or_ref_t<T> y) {
-    return this->take__int32__T(x, ::tpy::param_handoff<T>(y));
-}
-
-// @overload
-// def take(self, x: str, y: T = T()) -> T: ...
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Bin<T>::take__str__T(std::string_view x, ::tpy::param_val_or_ref_t<T> y) {
-    if (true) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
-    }
-}
-
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Bin<T>::take(std::string_view x, ::tpy::param_val_or_ref_t<T> y) {
-    return this->take__str__T(x, ::tpy::param_handoff<T>(y));
-}
-
-// @overload
-// def pick[T](x: T, y: T = T()) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> pick__T__T(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y) {
+// def pick[T](x: T, y: T | None = None) -> T: ...
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick__T__T_None(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> y) {
     int32_t z = 0;
-    if ((z > 0)) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    if (((z > 0) || (!::tpy::opt_has_value(y)))) {
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
+    return (*y);
 }
 // @overload
-// def pick[T](x: T, y: T, z: int32) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> pick__T__T__int32(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, int32_t z) {
-    if ((z > 0)) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+// def pick[T](x: T, y: T | None, z: int32) -> T: ...
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick__T__T_None__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> y, int32_t z) {
+    if (((z > 0) || (!::tpy::opt_has_value(y)))) {
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
-}
-// # posonly: a later parameter's default ranks the call, `T()` stays C++'s
-// @overload
-// def posonly[T](x: T, y: T = T(), z: int32 = 5, /) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> posonly__T__T__int32(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, int32_t z) {
-    std::cout << "posonly z" << " " << z << "\n" << ::tpy::check_signals;
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
-}
-// @overload
-// def posonly[T](x: T, y: T, z: str, /) -> T: ...
-template<typename T>
-::tpy::val_or_ref_t<T> posonly__T__T__str(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, std::string_view z) {
-    std::cout << "posonly z" << " " << z << "\n" << ::tpy::check_signals;
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
+    return (*y);
 }
 
 void __tpy_init();

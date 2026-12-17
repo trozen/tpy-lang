@@ -25,9 +25,9 @@ struct Shrub {
     variant_type value;
 
     Shrub() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Shrub(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Shrub(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Shrub&) const = default;
 

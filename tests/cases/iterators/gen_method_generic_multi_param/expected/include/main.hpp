@@ -7,43 +7,43 @@
 
 namespace tpyapp::main {
 
-template<typename K, typename V> struct Pair;
+template<typename __tpy_tp_K, typename __tpy_tp_V> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename K, typename V>
+template <typename __tpy_tp_K, typename __tpy_tp_V>
 struct __gen_Pair_stream;
 
 // def main() -> None:
 void main();
 
 // class Pair[K, V]:
-template<typename K, typename V>
+template<typename __tpy_tp_K, typename __tpy_tp_V>
 struct Pair {
     // k: K
-    ::tpy::storage_t<K> k;
+    ::tpy::storage_t<__tpy_tp_K> k;
     // v: V
-    ::tpy::storage_t<V> v;
+    ::tpy::storage_t<__tpy_tp_V> v;
 
     // def __init__(self, k: K, v: V) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
 
-    __gen_Pair_stream<K, V> stream(::tpy::BigInt n);
+    __gen_Pair_stream<__tpy_tp_K, __tpy_tp_V> stream(::tpy::BigInt n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const Pair<K, V>& obj) {
-    ::tpy::print_object_default(os, Pair<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
 // def stream(self, n: int) -> Iterator[V]:  # tpyc: ok
-template <typename K, typename V>
-struct __gen_Pair_stream : public ::tpy::next_iter_mixin<__gen_Pair_stream<K, V>, ::tpy::yield_slot_t<V>> {
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+struct __gen_Pair_stream : public ::tpy::next_iter_mixin<__gen_Pair_stream<__tpy_tp_K, __tpy_tp_V>, ::tpy::yield_slot_t<__tpy_tp_V>> {
     ::tpy::frame_state __state;
-    Pair<K, V>& __self;
+    Pair<__tpy_tp_K, __tpy_tp_V>& __self;
     ::tpy::BigInt n;
     int32_t i;
 
@@ -54,15 +54,15 @@ struct __gen_Pair_stream : public ::tpy::next_iter_mixin<__gen_Pair_stream<K, V>
         S_DONE = 3,
     };
 
-    __gen_Pair_stream(Pair<K, V>& __self, ::tpy::BigInt n_)
+    __gen_Pair_stream(Pair<__tpy_tp_K, __tpy_tp_V>& __self, ::tpy::BigInt n_)
         : __state(S_INITIAL),
           __self(__self),
           n(std::move(n_)) {}
 
-    std::expected<::tpy::yield_slot_t<V>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_V>, ::tpy::StopIteration> __next__();
     __gen_Pair_stream& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Pair_stream<K, V>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Pair_stream<__tpy_tp_K, __tpy_tp_V>&) {
         return os << "<generator Pair.stream>";
     }
 };
@@ -72,8 +72,8 @@ struct __gen_Pair_stream : public ::tpy::next_iter_mixin<__gen_Pair_stream<K, V>
 //     while i < n:
 //         yield self.v                                  # -> S_RESUME_0
 //         i += 1
-template <typename K, typename V>
-std::expected<::tpy::yield_slot_t<V>, ::tpy::StopIteration> __gen_Pair_stream<K, V>::__next__() {
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+std::expected<::tpy::yield_slot_t<__tpy_tp_V>, ::tpy::StopIteration> __gen_Pair_stream<__tpy_tp_K, __tpy_tp_V>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -101,19 +101,19 @@ std::expected<::tpy::yield_slot_t<V>, ::tpy::StopIteration> __gen_Pair_stream<K,
 }
 
 
-template <typename K, typename V>
-inline __gen_Pair_stream<K, V> Pair<K, V>::stream(::tpy::BigInt n) {
-    return __gen_Pair_stream<K, V>(*this, n);
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+inline __gen_Pair_stream<__tpy_tp_K, __tpy_tp_V> Pair<__tpy_tp_K, __tpy_tp_V>::stream(::tpy::BigInt n) {
+    return __gen_Pair_stream<__tpy_tp_K, __tpy_tp_V>(*this, n);
 }
 
 
 // def __init__(self, k: K, v: V) -> None:
 //     self.k = k
 //     self.v = v
-template<typename K, typename V>
-inline Pair<K, V>::Pair(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v)
-    : k(::tpy::param_consume<K>(k)),
-      v(::tpy::param_consume<V>(v)) {}
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline Pair<__tpy_tp_K, __tpy_tp_V>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v)
+    : k(::tpy::param_consume<__tpy_tp_K>(k)),
+      v(::tpy::param_consume<__tpy_tp_V>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

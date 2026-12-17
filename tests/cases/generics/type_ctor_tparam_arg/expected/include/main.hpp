@@ -7,72 +7,72 @@
 
 namespace tpyapp::main {
 
-template<::tpy::AnyFixedInt T> struct Counter;
+template<::tpy::AnyFixedInt __tpy_tp_T> struct Counter;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def narrow[T: AnyFixedInt](x: T) -> int32:
-template<::tpy::AnyFixedInt T>
-int32_t narrow(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::AnyFixedInt __tpy_tp_T>
+int32_t narrow(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def widen[T: AnyFixedInt](x: T) -> int64:
-template<::tpy::AnyFixedInt T>
-int64_t widen(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::AnyFixedInt __tpy_tp_T>
+int64_t widen(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def narrow_signed[T: AnyFixedSigned](x: T) -> int32:
-template<::tpy::AnyFixedSigned T>
-int32_t narrow_signed(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::AnyFixedSigned __tpy_tp_T>
+int32_t narrow_signed(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def narrow_unsigned[T: AnyFixedUnsigned](x: T) -> int32:
-template<::tpy::AnyFixedUnsigned T>
-int32_t narrow_unsigned(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::AnyFixedUnsigned __tpy_tp_T>
+int32_t narrow_unsigned(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // class Counter[T: AnyFixedInt]:
-template<::tpy::AnyFixedInt T>
+template<::tpy::AnyFixedInt __tpy_tp_T>
 struct Counter {
     // n: T
-    ::tpy::storage_t<T> n;
+    ::tpy::storage_t<__tpy_tp_T> n;
 
     // def __init__(self, n: T) -> None:
     Counter() = default;
-    explicit Counter(::tpy::param_val_or_ref_t<T> n);
+    explicit Counter(::tpy::param_val_or_ref_t<__tpy_tp_T> n);
 
     // def as_int32(self) -> int32:
     int32_t as_int32();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Counter<T>& obj) {
-    ::tpy::print_object_default(os, Counter<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Counter<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Counter<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, n: T) -> None:
 //     self.n = n  # tpyc: warning(/may copy T into field/)
-template<::tpy::AnyFixedInt T>
-inline Counter<T>::Counter(::tpy::param_val_or_ref_t<T> n) : n(::tpy::param_consume<T>(n)) {}
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline Counter<__tpy_tp_T>::Counter(::tpy::param_val_or_ref_t<__tpy_tp_T> n) : n(::tpy::param_consume<__tpy_tp_T>(n)) {}
 
 // # method: the same conversion off a T-typed FIELD read.
 // def as_int32(self) -> int32:
 //     return int32(self.n)  # tpyc: ok
-template<::tpy::AnyFixedInt T>
-inline int32_t Counter<T>::as_int32() {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+inline int32_t Counter<__tpy_tp_T>::as_int32() {
     return ::tpy::int_cast_check<int32_t>(this->n);
 }
 
 // # free function: narrowing the type param to a fixed width.
 // def narrow[T: AnyFixedInt](x: T) -> int32:
 //     return int32(x)  # tpyc: ok
-template<::tpy::AnyFixedInt T>
-int32_t narrow(::tpy::param_val_or_ref_t<T> x) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+int32_t narrow(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::int_cast_check<int32_t>(x);
 }
 // # free function: widening it.
 // def widen[T: AnyFixedInt](x: T) -> int64:
 //     return int64(x)  # tpyc: ok
-template<::tpy::AnyFixedInt T>
-int64_t widen(::tpy::param_val_or_ref_t<T> x) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+int64_t widen(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::int_cast_check<int64_t>(x);
 }
 // # free function: a bound that NARROWS AnyFixedInt admits the same conversion --
@@ -80,14 +80,14 @@ int64_t widen(::tpy::param_val_or_ref_t<T> x) {
 // # way the C++ concepts subsume it.
 // def narrow_signed[T: AnyFixedSigned](x: T) -> int32:
 //     return int32(x)  # tpyc: ok
-template<::tpy::AnyFixedSigned T>
-int32_t narrow_signed(::tpy::param_val_or_ref_t<T> x) {
+template<::tpy::AnyFixedSigned __tpy_tp_T>
+int32_t narrow_signed(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::int_cast_check<int32_t>(x);
 }
 // def narrow_unsigned[T: AnyFixedUnsigned](x: T) -> int32:
 //     return int32(x)  # tpyc: ok
-template<::tpy::AnyFixedUnsigned T>
-int32_t narrow_unsigned(::tpy::param_val_or_ref_t<T> x) {
+template<::tpy::AnyFixedUnsigned __tpy_tp_T>
+int32_t narrow_unsigned(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::int_cast_check<int32_t>(x);
 }
 

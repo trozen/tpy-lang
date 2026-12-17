@@ -80,8 +80,8 @@ void payloads(std::optional<::tpy::String> s, const ::tpy::Union<A*, int32_t>& u
 // def held_format(o: F | None, p: Ptr[F], u: F | int32) -> None:
 void held_format(F* o, F* p, ::tpy::Union<F*, int32_t*> u);
 // def generic_print[T](p: Ptr[T], o: T | None) -> None:
-template<typename T>
-void generic_print(::tpy::storage_t<T>* p, ::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+void generic_print(::tpy::storage_t<__tpy_tp_T>* p, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def ptr_forms(s: Ptr[str], v: Ptr[StrView], u: Ptr[A | B],
 //               o: Ptr[int32 | None], r: Ptr[A | None], pp: Ptr[Ptr[int32]],
 //               a: Ptr[A], xs: Ptr[list[int32]]) -> None:
@@ -104,8 +104,8 @@ std::expected<std::string, Negative> checked(std::optional<int32_t> x);
 // def misc(c: Color | None, tree: Tree, anything: Any) -> None:
 void misc(std::optional<Color> c, Tree& tree, ::tpy::Any anything);
 // def generic[T](v: T) -> str:
-template<typename T>
-std::string generic(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+std::string generic(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def main() -> None:
 void main();
 
@@ -294,9 +294,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -379,14 +379,14 @@ inline void Holder::show() {
 // def generic_print[T](p: Ptr[T], o: T | None) -> None:
 //     # A generic Ptr / Optional prints its payload as Python does.
 //     print("generic print:", p, o)  # tpyc: ok
-template<typename T>
-void generic_print(::tpy::storage_t<T>* p, ::tpy::opt_val_or_ptr_t<T> o) {
-    std::cout << "generic print:" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(p) << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(o) << "\n" << ::tpy::check_signals;
+template<typename __tpy_tp_T>
+void generic_print(::tpy::storage_t<__tpy_tp_T>* p, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
+    std::cout << "generic print:" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(p) << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(o) << "\n" << ::tpy::check_signals;
 }
 // def generic[T](v: T) -> str:
 //     return f"{v}"
-template<typename T>
-std::string generic(::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+std::string generic(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return std::format("{}", ::tpy::__str__(v));
 }
 

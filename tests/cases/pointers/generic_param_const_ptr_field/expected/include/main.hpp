@@ -14,8 +14,8 @@ concept Reads = requires(const ::tpy::storage_t<T>& t) {
 };
 
 struct Counter;
-template<Reads W> struct RWView;
-template<Reads W> struct ROView;
+template<Reads __tpy_tp_W> struct RWView;
+template<Reads __tpy_tp_W> struct ROView;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -43,44 +43,44 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 }
 
 // class RWView[W: Reads]:
-template<Reads W>
+template<Reads __tpy_tp_W>
 struct RWView {
     // _src: Ptr[readonly[W]]
-    const ::tpy::storage_t<W>* _src;
+    const ::tpy::storage_t<__tpy_tp_W>* _src;
 
     // def __init__(self, src: W) -> None:
     RWView() = default;
-    explicit RWView(::tpy::param_val_or_ref_t<W> src);
+    explicit RWView(::tpy::param_val_or_ref_t<__tpy_tp_W> src);
 
     // def read(self) -> int32:
     int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "__main__.RWView";
 };
 
-template<typename W>
-inline std::ostream& operator<<(std::ostream& os, const RWView<W>& obj) {
-    ::tpy::print_object_default(os, RWView<W>::__tpy_class_name__, obj);
+template<typename __tpy_tp_W>
+inline std::ostream& operator<<(std::ostream& os, const RWView<__tpy_tp_W>& obj) {
+    ::tpy::print_object_default(os, RWView<__tpy_tp_W>::__tpy_class_name__, obj);
     return os;
 }
 
 // class ROView[W: Reads]:
-template<Reads W>
+template<Reads __tpy_tp_W>
 struct ROView {
     // _src: Ptr[readonly[W]]
-    const ::tpy::storage_t<W>* _src;
+    const ::tpy::storage_t<__tpy_tp_W>* _src;
 
     // def __init__(self, src: readonly[W]) -> None:
     ROView() = default;
-    explicit ROView(::tpy::param_val_or_cref_t<W> src);
+    explicit ROView(::tpy::param_val_or_cref_t<__tpy_tp_W> src);
 
     // def read(self) -> int32:
     int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "__main__.ROView";
 };
 
-template<typename W>
-inline std::ostream& operator<<(std::ostream& os, const ROView<W>& obj) {
-    ::tpy::print_object_default(os, ROView<W>::__tpy_class_name__, obj);
+template<typename __tpy_tp_W>
+inline std::ostream& operator<<(std::ostream& os, const ROView<__tpy_tp_W>& obj) {
+    ::tpy::print_object_default(os, ROView<__tpy_tp_W>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -98,25 +98,25 @@ inline int32_t Counter::value() const {
 
 // def __init__(self, src: W) -> None:
 //     self._src = src
-template<Reads W>
-inline RWView<W>::RWView(::tpy::param_val_or_ref_t<W> src) : _src(&src) {}
+template<Reads __tpy_tp_W>
+inline RWView<__tpy_tp_W>::RWView(::tpy::param_val_or_ref_t<__tpy_tp_W> src) : _src(&src) {}
 
 // def read(self) -> int32:
 //     return self._src.value()
-template<Reads W>
-inline int32_t RWView<W>::read() {
+template<Reads __tpy_tp_W>
+inline int32_t RWView<__tpy_tp_W>::read() {
     return ::tpy::none_attr(this->_src, "value").value();
 }
 
 // def __init__(self, src: readonly[W]) -> None:
 //     self._src = src
-template<Reads W>
-inline ROView<W>::ROView(::tpy::param_val_or_cref_t<W> src) : _src(&src) {}
+template<Reads __tpy_tp_W>
+inline ROView<__tpy_tp_W>::ROView(::tpy::param_val_or_cref_t<__tpy_tp_W> src) : _src(&src) {}
 
 // def read(self) -> int32:
 //     return self._src.value()
-template<Reads W>
-inline int32_t ROView<W>::read() {
+template<Reads __tpy_tp_W>
+inline int32_t ROView<__tpy_tp_W>::read() {
     return ::tpy::none_attr(this->_src, "value").value();
 }
 

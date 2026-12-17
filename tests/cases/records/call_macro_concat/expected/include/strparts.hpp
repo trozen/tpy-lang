@@ -17,8 +17,8 @@ std::string_view part__str(std::string_view s);
 std::string_view part__String(const ::tpy::String& s);
 // @dispatch
 // def part[T](x: T) -> String:
-template<typename T>
-::tpy::String part__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::String part__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def quoted(s: str) -> String:
 ::tpy::String quoted__str(std::string_view s);
@@ -27,21 +27,21 @@ template<typename T>
 ::tpy::String quoted__String(const ::tpy::String& s);
 // @dispatch
 // def quoted[T](x: T) -> String:
-template<typename T>
-::tpy::String quoted__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::String quoted__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
 // @dispatch
 // def part[T](x: T) -> String:
 //     return str(x)
-template<typename T>
-::tpy::String part__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::String part__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return std::string(::tpy::__str__(x));
 }
 // @dispatch
 // def quoted[T](x: T) -> String:
 //     return str(x)
-template<typename T>
-::tpy::String quoted__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::String quoted__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return std::string(::tpy::__str__(x));
 }
 

@@ -7,23 +7,23 @@
 
 namespace tpyapp::wrap {
 
-template<typename T> struct Wrap;
+template<typename __tpy_tp_T> struct Wrap;
 
 inline constexpr std::string_view __name__ = "wrap";
 
 // class Wrap[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wrap {
     // xs: list[tuple[T, int32] | bool]
-    std::vector<::tpy::Union<bool, std::tuple<::tpy::storage_t<T>, int32_t>>> xs;
+    std::vector<::tpy::Union<bool, std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>> xs;
 
     Wrap() = default;
     static constexpr std::string_view __tpy_class_name__ = "wrap.Wrap";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrap<T>& obj) {
-    ::tpy::print_object_default(os, Wrap<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrap<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrap<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 

@@ -18,9 +18,9 @@ struct P;
 struct Early;
 struct Late;
 struct LatePoint;
-template<::tpy::ValueType T> struct Holder;
-template<::tpy::ValueType T> struct Either;
-template<::tpy::ValueType T> struct Rebound;
+template<::tpy::ValueType __tpy_tp_T> struct Holder;
+template<::tpy::ValueType __tpy_tp_T> struct Either;
+template<::tpy::ValueType __tpy_tp_T> struct Rebound;
 struct Pt;
 struct Args;
 
@@ -28,21 +28,21 @@ inline constexpr std::string_view __name__ = "part_overload_values";
 
 // @overload
 // def own_bound[T: ValueType](x: T) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T>
-int32_t own_bound__T(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+int32_t own_bound__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @overload
 // @readonly
 // def own_bound[T](x: T, k: int32) -> int32: ...
-template<typename T>
-int32_t own_bound__T__int32(::tpy::param_val_or_cref_t<T> x, int32_t k);
+template<typename __tpy_tp_T>
+int32_t own_bound__T__int32(::tpy::param_val_or_cref_t<__tpy_tp_T> x, int32_t k);
 // @overload
 // def chain[T: ValueType, U: T](x: readonly[U]) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T, typename U>
-int32_t chain__U(::tpy::param_val_or_cref_t<U> x);
+template<::tpy::ValueType __tpy_tp_T, typename __tpy_tp_U>
+int32_t chain__U(::tpy::param_val_or_cref_t<__tpy_tp_U> x);
 // @overload
 // def chain[T: ValueType, U: T](x: readonly[U], k: int32) -> int32: ...
-template<::tpy::ValueType T, typename U>
-int32_t chain__U__int32(::tpy::param_val_or_cref_t<U> x, int32_t k);
+template<::tpy::ValueType __tpy_tp_T, typename __tpy_tp_U>
+int32_t chain__U__int32(::tpy::param_val_or_cref_t<__tpy_tp_U> x, int32_t k);
 // @overload
 // def tag(x: ValueType) -> int32: ...  # tpyc: ok
 template<::tpy::ValueType T_x>
@@ -63,20 +63,20 @@ template<typename T_x = std::nullptr_t>
 int32_t score__ValueType_None__int32(T_x* x, int32_t k);
 // @overload
 // def score_g[T: ValueType](x: T | None) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T>
-int32_t score_g__T_None(::tpy::opt_val_or_ptr_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+int32_t score_g__T_None(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // @overload
 // def score_g[T: ValueType](x: T | None, k: int32) -> int32: ...
-template<::tpy::ValueType T>
-int32_t score_g__T_None__int32(::tpy::opt_val_or_ptr_t<T> x, int32_t k);
+template<::tpy::ValueType __tpy_tp_T>
+int32_t score_g__T_None__int32(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, int32_t k);
 // @overload
 // def sub_proto[T: MyVal](x: readonly[T]) -> int32: ...  # tpyc: ok
-template<::tpyapp::part_overload_values::MyVal T>
-int32_t sub_proto__T(::tpy::param_val_or_cref_t<T> x);
+template<::tpyapp::part_overload_values::MyVal __tpy_tp_T>
+int32_t sub_proto__T(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // @overload
 // def sub_proto[T: MyVal](x: readonly[T], k: int32) -> int32: ...
-template<::tpyapp::part_overload_values::MyVal T>
-int32_t sub_proto__T__int32(::tpy::param_val_or_cref_t<T> x, int32_t k);
+template<::tpyapp::part_overload_values::MyVal __tpy_tp_T>
+int32_t sub_proto__T__int32(::tpy::param_val_or_cref_t<__tpy_tp_T> x, int32_t k);
 // @overload
 // @readonly
 // def pack(k: int32, **kw: Unpack[Args]) -> int32: ...  # tpyc: ok
@@ -193,15 +193,15 @@ namespace tpyapp::part_overload_values {
 
 
 // class Holder[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Holder {
 
     Holder() = default;
 
     // @overload
     // def pick(self, x: T) -> int32: ...  # tpyc: ok
-    int32_t pick__T(::tpy::param_val_or_ref_t<T> x);
-    int32_t pick(::tpy::param_val_or_ref_t<T> x);
+    int32_t pick__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
+    int32_t pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // @overload
     // @readonly
@@ -211,52 +211,52 @@ struct Holder {
     static constexpr std::string_view __tpy_class_name__ = "part_overload_values.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Either[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Either {
 
     Either() = default;
 
     // @overload
     // def read(self, x: T | int32) -> int32: ...  # tpyc: ok
-    int32_t read__T_int32(const ::tpy::Union<::tpy::storage_t<T>, int32_t>& x);
-    int32_t read(const ::tpy::Union<::tpy::storage_t<T>, int32_t>& x);
+    int32_t read__T_int32(const ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, int32_t>& x);
+    int32_t read(const ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, int32_t>& x);
 
     // @overload
     // def read(self, x: T | int32, k: int32) -> int32: ...
-    int32_t read__T_int32__int32(const ::tpy::Union<::tpy::storage_t<T>, int32_t>& x, int32_t k);
-    int32_t read(const ::tpy::Union<::tpy::storage_t<T>, int32_t>& x, int32_t k);
+    int32_t read__T_int32__int32(const ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, int32_t>& x, int32_t k);
+    int32_t read(const ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, int32_t>& x, int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "part_overload_values.Either";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Either<T>& obj) {
-    ::tpy::print_object_default(os, Either<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Either<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Either<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Rebound[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Rebound {
 
     Rebound() = default;
 
     // @overload
     // def f[T: Equatable](self, x: T) -> int32: ...  # tpyc: ok
-    int32_t f(::tpy::param_val_or_ref_t<T> x)
-      requires ::tpystd::tpy::Equatable<T>;
+    int32_t f(::tpy::param_val_or_ref_t<__tpy_tp_T> x)
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
     static constexpr std::string_view __tpy_class_name__ = "part_overload_values.Rebound";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Rebound<T>& obj) {
-    ::tpy::print_object_default(os, Rebound<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Rebound<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Rebound<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -367,59 +367,59 @@ inline int32_t Pt::get() const {
 
 // @overload
 // def pick(self, x: T) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T>
-inline int32_t Holder<T>::pick__T(::tpy::param_val_or_ref_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Holder<__tpy_tp_T>::pick__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return 1;
 }
 
-template<::tpy::ValueType T>
-inline int32_t Holder<T>::pick(::tpy::param_val_or_ref_t<T> x) {
-    return this->pick__T(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Holder<__tpy_tp_T>::pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return this->pick__T(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // @overload
 // @readonly
 // def pick(self, x: P) -> int32: ...
-template<::tpy::ValueType T>
-inline int32_t Holder<T>::pick__P(const P& x) const {
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Holder<__tpy_tp_T>::pick__P(const P& x) const {
     return 1;
 }
 
-template<::tpy::ValueType T>
-inline int32_t Holder<T>::pick(const P& x) const {
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Holder<__tpy_tp_T>::pick(const P& x) const {
     return this->pick__P(x);
 }
 
 // @overload
 // def read(self, x: T | int32) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T>
-inline int32_t Either<T>::read__T_int32(const ::tpy::Union<::tpy::storage_t<T>, int32_t>& x) {
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Either<__tpy_tp_T>::read__T_int32(const ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, int32_t>& x) {
     int32_t k = 0;
     return k;
 }
 
-template<::tpy::ValueType T>
-inline int32_t Either<T>::read(const ::tpy::Union<::tpy::storage_t<T>, int32_t>& x) {
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Either<__tpy_tp_T>::read(const ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, int32_t>& x) {
     return this->read__T_int32(x);
 }
 
 // @overload
 // def read(self, x: T | int32, k: int32) -> int32: ...
-template<::tpy::ValueType T>
-inline int32_t Either<T>::read__T_int32__int32(const ::tpy::Union<::tpy::storage_t<T>, int32_t>& x, int32_t k) {
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Either<__tpy_tp_T>::read__T_int32__int32(const ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, int32_t>& x, int32_t k) {
     return k;
 }
 
-template<::tpy::ValueType T>
-inline int32_t Either<T>::read(const ::tpy::Union<::tpy::storage_t<T>, int32_t>& x, int32_t k) {
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Either<__tpy_tp_T>::read(const ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, int32_t>& x, int32_t k) {
     return this->read__T_int32__int32(x, k);
 }
 
 // @overload
 // def f[T: Equatable](self, x: T) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T>
-inline int32_t Rebound<T>::f(::tpy::param_val_or_ref_t<T> x)
-  requires ::tpystd::tpy::Equatable<T> {
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Rebound<__tpy_tp_T>::f(::tpy::param_val_or_ref_t<__tpy_tp_T> x)
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
     int32_t k = 0;
     return k;
 }
@@ -428,16 +428,16 @@ inline int32_t Rebound<T>::f(::tpy::param_val_or_ref_t<T> x)
 // # `T` is unbounded.
 // @overload
 // def own_bound[T: ValueType](x: T) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T>
-int32_t own_bound__T(::tpy::param_val_or_ref_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+int32_t own_bound__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     int32_t k = 0;
     return k;
 }
 // @overload
 // @readonly
 // def own_bound[T](x: T, k: int32) -> int32: ...
-template<typename T>
-int32_t own_bound__T__int32(::tpy::param_val_or_cref_t<T> x, int32_t k) {
+template<typename __tpy_tp_T>
+int32_t own_bound__T__int32(::tpy::param_val_or_cref_t<__tpy_tp_T> x, int32_t k) {
     return k;
 }
 // # `U: T` with `T: ValueType` is no value bound: `T` may be a value class
@@ -445,15 +445,15 @@ int32_t own_bound__T__int32(::tpy::param_val_or_cref_t<T> x, int32_t k) {
 // # (BUGS.md#overload-impl-readonly-unchecked).
 // @overload
 // def chain[T: ValueType, U: T](x: readonly[U]) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T, typename U>
-int32_t chain__U(::tpy::param_val_or_cref_t<U> x) {
+template<::tpy::ValueType __tpy_tp_T, typename __tpy_tp_U>
+int32_t chain__U(::tpy::param_val_or_cref_t<__tpy_tp_U> x) {
     int32_t k = 0;
     return k;
 }
 // @overload
 // def chain[T: ValueType, U: T](x: readonly[U], k: int32) -> int32: ...
-template<::tpy::ValueType T, typename U>
-int32_t chain__U__int32(::tpy::param_val_or_cref_t<U> x, int32_t k) {
+template<::tpy::ValueType __tpy_tp_T, typename __tpy_tp_U>
+int32_t chain__U__int32(::tpy::param_val_or_cref_t<__tpy_tp_U> x, int32_t k) {
     return k;
 }
 // # A parameter annotated `ValueType` is a value by declaration.
@@ -495,8 +495,8 @@ int32_t score__ValueType_None__int32(T_x* x, int32_t k) {
 }
 // @overload
 // def score_g[T: ValueType](x: T | None) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T>
-int32_t score_g__T_None(::tpy::opt_val_or_ptr_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+int32_t score_g__T_None(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     int32_t k = 0;
     if ((::tpy::opt_has_value(x))) {
         return (::tpy::add_check<int32_t>(1, k));
@@ -505,8 +505,8 @@ int32_t score_g__T_None(::tpy::opt_val_or_ptr_t<T> x) {
 }
 // @overload
 // def score_g[T: ValueType](x: T | None, k: int32) -> int32: ...
-template<::tpy::ValueType T>
-int32_t score_g__T_None__int32(::tpy::opt_val_or_ptr_t<T> x, int32_t k) {
+template<::tpy::ValueType __tpy_tp_T>
+int32_t score_g__T_None__int32(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, int32_t k) {
     if ((::tpy::opt_has_value(x))) {
         return (::tpy::add_check<int32_t>(1, k));
     }
@@ -514,15 +514,15 @@ int32_t score_g__T_None__int32(::tpy::opt_val_or_ptr_t<T> x, int32_t k) {
 }
 // @overload
 // def sub_proto[T: MyVal](x: readonly[T]) -> int32: ...  # tpyc: ok
-template<::tpyapp::part_overload_values::MyVal T>
-int32_t sub_proto__T(::tpy::param_val_or_cref_t<T> x) {
+template<::tpyapp::part_overload_values::MyVal __tpy_tp_T>
+int32_t sub_proto__T(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
     int32_t k = 0;
     return (::tpy::add_check<int32_t>(x.get(), k));
 }
 // @overload
 // def sub_proto[T: MyVal](x: readonly[T], k: int32) -> int32: ...
-template<::tpyapp::part_overload_values::MyVal T>
-int32_t sub_proto__T__int32(::tpy::param_val_or_cref_t<T> x, int32_t k) {
+template<::tpyapp::part_overload_values::MyVal __tpy_tp_T>
+int32_t sub_proto__T__int32(::tpy::param_val_or_cref_t<__tpy_tp_T> x, int32_t k) {
     return (::tpy::add_check<int32_t>(x.get(), k));
 }
 

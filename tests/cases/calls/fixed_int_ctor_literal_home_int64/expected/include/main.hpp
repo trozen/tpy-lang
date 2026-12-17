@@ -20,28 +20,28 @@ int64_t ret_lit();
 // def defaults(a: int8 = int8(-5), b: int32 = 1, c: uint32 = uint32(0xbb67ae85)) -> str:  # tpyc: ok
 std::string defaults(int8_t a = -5, int32_t b = 1, uint32_t c = static_cast<uint32_t>(3144134277));
 // def contextual[T, U](f: Fn[[T], U], x: T) -> U:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> contextual(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+::tpy::val_or_ref_t<__tpy_tp_U> contextual(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def twin[T, U](f: Fn[[T], U], x: T) -> U:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> twin__Fn_T_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+::tpy::val_or_ref_t<__tpy_tp_U> twin__Fn_T_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def twin[T, U](f: Fn[[T, T], U], x: T) -> U:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> twin__Fn_T_T_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+::tpy::val_or_ref_t<__tpy_tp_U> twin__Fn_T_T_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def plain[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> plain(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> plain(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -69,8 +69,8 @@ struct C {
     C();
 
     // def m[T](self, x: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> m(::tpy::param_val_or_ref_t<T> x);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> m(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -94,45 +94,45 @@ inline C::C() {
 
 // def m[T](self, x: T) -> T:
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> C::m(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> C::m(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // def contextual[T, U](f: Fn[[T], U], x: T) -> U:
 //     return f(x)
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> contextual(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass_last<T>(x));
+::tpy::val_or_ref_t<__tpy_tp_U> contextual(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // @dispatch
 // def twin[T, U](f: Fn[[T], U], x: T) -> U:
 //     return f(x)
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> twin__Fn_T_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass_last<T>(x));
+::tpy::val_or_ref_t<__tpy_tp_U> twin__Fn_T_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // @dispatch
 // def twin[T, U](f: Fn[[T, T], U], x: T) -> U:
 //     return f(x, x)
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> twin__Fn_T_T_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass<T>(x), ::tpy::param_pass<T>(x));
+::tpy::val_or_ref_t<__tpy_tp_U> twin__Fn_T_T_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass<__tpy_tp_T>(x), ::tpy::param_pass<__tpy_tp_T>(x));
 }
 // def plain[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> plain(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> plain(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

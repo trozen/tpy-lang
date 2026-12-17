@@ -11,22 +11,22 @@ namespace tpyapp::part_walk {
 using ::tpyapp::fixtures::Box;
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct Tree;
-template<typename T> struct ByPtr;
-template<typename T> struct ByFn;
-template<typename T> struct Node;
-template<typename A, typename B, typename C, typename D, typename E> struct Rot;
-template<typename A, typename B, typename C, typename D, typename E, typename F> struct Perm;
-template<typename T> struct Gen;
+template<typename __tpy_tp_T> struct Tree;
+template<typename __tpy_tp_T> struct ByPtr;
+template<typename __tpy_tp_T> struct ByFn;
+template<typename __tpy_tp_T> struct Node;
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, typename __tpy_tp_D, typename __tpy_tp_E> struct Rot;
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, typename __tpy_tp_D, typename __tpy_tp_E, typename __tpy_tp_F> struct Perm;
+template<typename __tpy_tp_T> struct Gen;
 
 inline constexpr std::string_view __name__ = "part_walk";
 
-template <typename T, typename U, typename F_self>
+template <typename __tpy_tp_T, typename __tpy_tp_U, typename F_self>
 struct __genexpr_via_u_1_frame;
 
 // def peek[T](p: Ptr[Box[T]]) -> int32:
-template<typename T>
-int32_t peek(::tpyapp::fixtures::Box<T>* p);
+template<typename __tpy_tp_T>
+int32_t peek(::tpyapp::fixtures::Box<__tpy_tp_T>* p);
 // def mkbox() -> Own[Box[Own[P]]]:  # tpyc: warning(/'Box.get'/) warning(/'Box.push_v'/) warning(/'Box.__iter__'/)
 ::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>> mkbox();
 // def by_ptr(o: ByPtr[Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Box.get' \(fixtures.py:25\)/)
@@ -52,18 +52,18 @@ void genexpr_u();
 // def main() -> None:
 void main();
 // return sum(self.one(self.v) for _ in range(2))
-template <typename T, typename U, typename F_self>
-__genexpr_via_u_1_frame<T, U, F_self> __genexpr_via_u_1(int32_t __r0, F_self&& self);
+template <typename __tpy_tp_T, typename __tpy_tp_U, typename F_self>
+__genexpr_via_u_1_frame<__tpy_tp_T, __tpy_tp_U, F_self> __genexpr_via_u_1(int32_t __r0, F_self&& self);
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpyapp::fixtures::Box<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpyapp::fixtures::Box<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -80,141 +80,141 @@ struct Tree {
 };
 
 // class ByPtr[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct ByPtr {
     // p: Ptr[Box[T]]
-    ::tpyapp::fixtures::Box<T>* p;
+    ::tpyapp::fixtures::Box<__tpy_tp_T>* p;
 
     // def __init__(self) -> None:
     ByPtr();
     static constexpr std::string_view __tpy_class_name__ = "part_walk.ByPtr";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const ByPtr<T>& obj) {
-    ::tpy::print_object_default(os, ByPtr<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const ByPtr<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, ByPtr<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class ByFn[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct ByFn {
     // f: Callable[[], Own[Box[T]]]
-    std::function<::tpyapp::fixtures::Box<T>()> f;
+    std::function<::tpyapp::fixtures::Box<__tpy_tp_T>()> f;
 
     // def __init__(self, f: Callable[[], Own[Box[T]]]) -> None:
     ByFn() = default;
-    explicit ByFn(const std::function<::tpyapp::fixtures::Box<T>()>& f);
+    explicit ByFn(const std::function<::tpyapp::fixtures::Box<__tpy_tp_T>()>& f);
     static constexpr std::string_view __tpy_class_name__ = "part_walk.ByFn";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const ByFn<T>& obj) {
-    ::tpy::print_object_default(os, ByFn<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const ByFn<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, ByFn<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Node[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Node {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
     // kids: list[Node[Own[T]]]
-    std::vector<Node<::tpy::own_arg<::tpy::storage_t<T>>>> kids;
+    std::vector<Node<::tpy::own_arg<::tpy::storage_t<__tpy_tp_T>>>> kids;
 
     // def __init__(self, v: T) -> None:
     Node() = default;
-    explicit Node(::tpy::param_val_or_ref_t<T> v);
+    explicit Node(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "part_walk.Node";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Node<T>& obj) {
-    ::tpy::print_object_default(os, Node<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Node<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Node<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Rot[A, B, C, D, E]:
-template<typename A, typename B, typename C, typename D, typename E>
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, typename __tpy_tp_D, typename __tpy_tp_E>
 struct Rot {
     // v: A
-    ::tpy::storage_t<A> v;
+    ::tpy::storage_t<__tpy_tp_A> v;
     // kids: list[Rot[B, C, D, E, A]]
-    std::vector<Rot<B, C, D, E, A>> kids;
+    std::vector<Rot<__tpy_tp_B, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E, __tpy_tp_A>> kids;
 
     // def __init__(self, v: A) -> None:
     Rot() = default;
-    explicit Rot(::tpy::param_val_or_ref_t<A> v);
+    explicit Rot(::tpy::param_val_or_ref_t<__tpy_tp_A> v);
 
     // def get(self) -> A:
-    ::tpy::val_or_ref_t<A> get();
+    ::tpy::val_or_ref_t<__tpy_tp_A> get();
     static constexpr std::string_view __tpy_class_name__ = "part_walk.Rot";
 };
 
-template<typename A, typename B, typename C, typename D, typename E>
-inline std::ostream& operator<<(std::ostream& os, const Rot<A, B, C, D, E>& obj) {
-    ::tpy::print_object_default(os, Rot<A, B, C, D, E>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, typename __tpy_tp_D, typename __tpy_tp_E>
+inline std::ostream& operator<<(std::ostream& os, const Rot<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E>& obj) {
+    ::tpy::print_object_default(os, Rot<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Perm[A, B, C, D, E, F]:
-template<typename A, typename B, typename C, typename D, typename E, typename F>
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, typename __tpy_tp_D, typename __tpy_tp_E, typename __tpy_tp_F>
 struct Perm {
     // v: A
-    ::tpy::storage_t<A> v;
+    ::tpy::storage_t<__tpy_tp_A> v;
     // p: Ptr[int32]
     int32_t* p;
     // left: list[Perm[B, C, D, E, F, A]]
-    std::vector<Perm<B, C, D, E, F, A>> left;
+    std::vector<Perm<__tpy_tp_B, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E, __tpy_tp_F, __tpy_tp_A>> left;
     // right: list[Perm[B, A, C, D, E, F]]
-    std::vector<Perm<B, A, C, D, E, F>> right;
+    std::vector<Perm<__tpy_tp_B, __tpy_tp_A, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E, __tpy_tp_F>> right;
 
     Perm() = default;
 
     // def get(self) -> A:
-    ::tpy::val_or_ref_t<A> get();
+    ::tpy::val_or_ref_t<__tpy_tp_A> get();
     static constexpr std::string_view __tpy_class_name__ = "part_walk.Perm";
 };
 
-template<typename A, typename B, typename C, typename D, typename E, typename F>
-inline std::ostream& operator<<(std::ostream& os, const Perm<A, B, C, D, E, F>& obj) {
-    ::tpy::print_object_default(os, Perm<A, B, C, D, E, F>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, typename __tpy_tp_D, typename __tpy_tp_E, typename __tpy_tp_F>
+inline std::ostream& operator<<(std::ostream& os, const Perm<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E, __tpy_tp_F>& obj) {
+    ::tpy::print_object_default(os, Perm<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E, __tpy_tp_F>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Gen[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Gen {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, v: T) -> None:
     Gen() = default;
-    explicit Gen(::tpy::param_val_or_ref_t<T> v);
+    explicit Gen(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def one(self, x: T) -> int32:
-    int32_t one(::tpy::param_val_or_ref_t<T> x);
+    int32_t one(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def via_u[U](self, u: U) -> int32:
-    template<typename U>
-    int32_t via_u(::tpy::param_val_or_ref_t<U> u);
+    template<typename __tpy_tp_U>
+    int32_t via_u(::tpy::param_val_or_ref_t<__tpy_tp_U> u);
     static constexpr std::string_view __tpy_class_name__ = "part_walk.Gen";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Gen<T>& obj) {
-    ::tpy::print_object_default(os, Gen<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Gen<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Gen<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // return sum(self.one(self.v) for _ in range(2))
-template <typename T, typename U, typename F_self>
-struct __genexpr_via_u_1_frame : public ::tpy::next_iter_mixin<__genexpr_via_u_1_frame<T, U, F_self>, int32_t> {
+template <typename __tpy_tp_T, typename __tpy_tp_U, typename F_self>
+struct __genexpr_via_u_1_frame : public ::tpy::next_iter_mixin<__genexpr_via_u_1_frame<__tpy_tp_T, __tpy_tp_U, F_self>, int32_t> {
     ::tpy::frame_state __state;
     int32_t __r0;
     F_self self;
@@ -237,14 +237,14 @@ struct __genexpr_via_u_1_frame : public ::tpy::next_iter_mixin<__genexpr_via_u_1
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_via_u_1_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_via_u_1_frame<T, U, F_self>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_via_u_1_frame<__tpy_tp_T, __tpy_tp_U, F_self>&) {
         return os << "<generator __genexpr_via_u_1>";
     }
 };
 // # the frame's copy is the class's: reported once, where it is formed
 // return sum(self.one(self.v) for _ in range(2))  # -> S_RESUME_0
-template <typename T, typename U, typename F_self>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_via_u_1_frame<T, U, F_self>::__next__() {
+template <typename __tpy_tp_T, typename __tpy_tp_U, typename F_self>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_via_u_1_frame<__tpy_tp_T, __tpy_tp_U, F_self>::__next__() {
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
         __state = S_DONE;  // until the seed completes
@@ -254,96 +254,96 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_via_u_1_frame<T, U, F_sel
     }
     while ((*__for_i_0) < (*__for_stop_0)) {
         _ = ((*__for_i_0))++;
-        return self.one(::tpy::param_pass<T>(self.v));
+        return self.one(::tpy::param_pass<__tpy_tp_T>(self.v));
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
 
 // return sum(self.one(self.v) for _ in range(2))
-template <typename T, typename U, typename F_self>
-__genexpr_via_u_1_frame<T, U, F_self> __genexpr_via_u_1(int32_t __r0, F_self&& self) {
-    return __genexpr_via_u_1_frame<T, U, F_self>(__r0, std::forward<F_self>(self));
+template <typename __tpy_tp_T, typename __tpy_tp_U, typename F_self>
+__genexpr_via_u_1_frame<__tpy_tp_T, __tpy_tp_U, F_self> __genexpr_via_u_1(int32_t __r0, F_self&& self) {
+    return __genexpr_via_u_1_frame<__tpy_tp_T, __tpy_tp_U, F_self>(__r0, std::forward<F_self>(self));
 }
 
 
 // def __init__(self) -> None:
 //     self.p = Ptr()
-template<typename T>
-inline ByPtr<T>::ByPtr() : p(static_cast<::tpyapp::fixtures::Box<T>*>(nullptr)) {}
+template<typename __tpy_tp_T>
+inline ByPtr<__tpy_tp_T>::ByPtr() : p(static_cast<::tpyapp::fixtures::Box<__tpy_tp_T>*>(nullptr)) {}
 
 // def __init__(self, f: Callable[[], Own[Box[T]]]) -> None:
 //     self.f = f
-template<typename T>
-inline ByFn<T>::ByFn(const std::function<::tpyapp::fixtures::Box<T>()>& f) : f(f) {}
+template<typename __tpy_tp_T>
+inline ByFn<__tpy_tp_T>::ByFn(const std::function<::tpyapp::fixtures::Box<__tpy_tp_T>()>& f) : f(f) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.kids = []
-template<typename T>
-inline Node<T>::Node(::tpy::param_val_or_ref_t<T> v)
-    : v(::tpy::param_consume<T>(v)),
-      kids(std::vector<Node<::tpy::own_arg<::tpy::storage_t<T>>>>{}) {}
+template<typename __tpy_tp_T>
+inline Node<__tpy_tp_T>::Node(::tpy::param_val_or_ref_t<__tpy_tp_T> v)
+    : v(::tpy::param_consume<__tpy_tp_T>(v)),
+      kids(std::vector<Node<::tpy::own_arg<::tpy::storage_t<__tpy_tp_T>>>>{}) {}
 
 // def get(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Node<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Node<__tpy_tp_T>::get() {
     return this->v;
 }
 
 // def __init__(self, v: A) -> None:
 //     self.v = v  # tpyc: warning(/may copy A into field/)
 //     self.kids = []
-template<typename A, typename B, typename C, typename D, typename E>
-inline Rot<A, B, C, D, E>::Rot(::tpy::param_val_or_ref_t<A> v)
-    : v(::tpy::param_consume<A>(v)),
-      kids(std::vector<Rot<B, C, D, E, A>>{}) {}
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, typename __tpy_tp_D, typename __tpy_tp_E>
+inline Rot<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E>::Rot(::tpy::param_val_or_ref_t<__tpy_tp_A> v)
+    : v(::tpy::param_consume<__tpy_tp_A>(v)),
+      kids(std::vector<Rot<__tpy_tp_B, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E, __tpy_tp_A>>{}) {}
 
 // def get(self) -> A:
 //     return self.v
-template<typename A, typename B, typename C, typename D, typename E>
-inline ::tpy::val_or_ref_t<A> Rot<A, B, C, D, E>::get() {
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, typename __tpy_tp_D, typename __tpy_tp_E>
+inline ::tpy::val_or_ref_t<__tpy_tp_A> Rot<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E>::get() {
     return this->v;
 }
 
 // def get(self) -> A:
 //     return self.v
-template<typename A, typename B, typename C, typename D, typename E, typename F>
-inline ::tpy::val_or_ref_t<A> Perm<A, B, C, D, E, F>::get() {
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, typename __tpy_tp_D, typename __tpy_tp_E, typename __tpy_tp_F>
+inline ::tpy::val_or_ref_t<__tpy_tp_A> Perm<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C, __tpy_tp_D, __tpy_tp_E, __tpy_tp_F>::get() {
     return this->v;
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.items = []
-template<typename T>
-inline Gen<T>::Gen(::tpy::param_val_or_ref_t<T> v)
-    : v(::tpy::param_consume<T>(v)),
-      items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Gen<__tpy_tp_T>::Gen(::tpy::param_val_or_ref_t<__tpy_tp_T> v)
+    : v(::tpy::param_consume<__tpy_tp_T>(v)),
+      items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def one(self, x: T) -> int32:
 //     self.items.append(x)  # tpyc: warning(/may copy T into owned storage/)
 //     return 1
-template<typename T>
-inline int32_t Gen<T>::one(::tpy::param_val_or_ref_t<T> x) {
-    this->items.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+inline int32_t Gen<__tpy_tp_T>::one(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(x));
     return 1;
 }
 
 // def via_u[U](self, u: U) -> int32:
 //     # the frame's copy is the class's: reported once, where it is formed
 //     return sum(self.one(self.v) for _ in range(2))
-template<typename T>
-template<typename U>
-inline int32_t Gen<T>::via_u(::tpy::param_val_or_ref_t<U> u) {
-    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_walk::__genexpr_via_u_1<T, U>(2, (*this)));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline int32_t Gen<__tpy_tp_T>::via_u(::tpy::param_val_or_ref_t<__tpy_tp_U> u) {
+    return ::tpy::builtin_sum<int32_t>(::tpyapp::part_walk::__genexpr_via_u_1<__tpy_tp_T, __tpy_tp_U>(2, (*this)));
 }
 
 // def peek[T](p: Ptr[Box[T]]) -> int32:
 //     return 1
-template<typename T>
-int32_t peek(::tpyapp::fixtures::Box<T>* p) {
+template<typename __tpy_tp_T>
+int32_t peek(::tpyapp::fixtures::Box<__tpy_tp_T>* p) {
     return 1;
 }
 

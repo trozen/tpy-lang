@@ -12,7 +12,7 @@ namespace tpyapp::main {
 using ::tpystd::tplib::box::Box;
 
 struct Value;
-template<typename T> struct Tree;
+template<typename __tpy_tp_T> struct Tree;
 
 struct Shape;
 // @dynamic
@@ -51,11 +51,11 @@ bool sized(std::string_view tag, std::vector<int32_t>& xs);
 // def shaped(tag: str, b: Box[Shape]) -> bool:
 bool shaped(std::string_view tag, ::tpystd::tplib::box::Box<Shape>& b);
 // def anyslot[T](tag: str, v: T) -> bool:
-template<typename T>
-bool anyslot(std::string_view tag, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+bool anyslot(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def listslot[T](tag: str, v: list[T]) -> bool:
-template<typename T>
-bool listslot(std::string_view tag, std::vector<::tpy::storage_t<T>>& v);
+template<typename __tpy_tp_T>
+bool listslot(std::string_view tag, std::vector<::tpy::storage_t<__tpy_tp_T>>& v);
 // def show(tag: str, t: Value) -> int32:
 int32_t show(std::string_view tag, Value& t);
 // def leaf_count(tag: str, t: Tree[int32]) -> int32:
@@ -97,15 +97,15 @@ bool deref_ternary(Ref& r, bool flag);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -324,9 +324,9 @@ struct Value {
     variant_type value;
 
     Value() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Value(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Value(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Value&) const = default;
 
@@ -434,16 +434,16 @@ inline auto Ref::operator*() const -> decltype(__deref__()) {
 // def anyslot[T](tag: str, v: T) -> bool:
 //     print(tag, "took")
 //     return True
-template<typename T>
-bool anyslot(std::string_view tag, ::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+bool anyslot(std::string_view tag, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     std::cout << tag << " " << "took" << "\n" << ::tpy::check_signals;
     return true;
 }
 // def listslot[T](tag: str, v: list[T]) -> bool:
 //     print(tag, len(v))
 //     return True
-template<typename T>
-bool listslot(std::string_view tag, std::vector<::tpy::storage_t<T>>& v) {
+template<typename __tpy_tp_T>
+bool listslot(std::string_view tag, std::vector<::tpy::storage_t<__tpy_tp_T>>& v) {
     std::cout << tag << " " << ::tpy::__len__(v) << "\n" << ::tpy::check_signals;
     return true;
 }

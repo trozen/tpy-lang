@@ -1,0 +1,9 @@
+ctor 3
+method 15
+nested 3
+generator [3]
+nested genexpr 6
+module 99
+inherited 41 7
+keyword 5
+generated 4 2 3

@@ -9,15 +9,15 @@ namespace tpyapp::main {
 
 struct Sink;
 struct Filler;
-template<typename T> struct GR;
+template<typename __tpy_tp_T> struct GR;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take(xs: list[int32]) -> None:
 void take(std::vector<int32_t>& xs);
 // def gen_take[T](x: T, xs: list[int32]) -> None:
-template<typename T>
-void gen_take(::tpy::param_val_or_ref_t<T> x, std::vector<int32_t>& xs);
+template<typename __tpy_tp_T>
+void gen_take(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<int32_t>& xs);
 // def free_fn() -> None:
 void free_fn();
 // def method() -> None:
@@ -73,23 +73,23 @@ inline std::ostream& operator<<(std::ostream& os, const Filler& obj) {
 }
 
 // class GR[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GR {
     // t: T
-    ::tpy::storage_t<T> t;
+    ::tpy::storage_t<__tpy_tp_T> t;
 
     // def __init__(self, t: Own[T]) -> None:
     GR() = default;
-    explicit GR(::tpy::own_param_t<T> t);
+    explicit GR(::tpy::own_param_t<__tpy_tp_T> t);
 
     // def absorb(self, xs: list[int32]) -> None:
     void absorb(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GR";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GR<T>& obj) {
-    ::tpy::print_object_default(os, GR<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GR<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GR<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -121,21 +121,21 @@ inline Filler::Filler(std::vector<int32_t>& xs) {
 
 // def __init__(self, t: Own[T]) -> None:
 //     self.t = t
-template<typename T>
-inline GR<T>::GR(::tpy::own_param_t<T> t) : t(std::move(t)) {}
+template<typename __tpy_tp_T>
+inline GR<__tpy_tp_T>::GR(::tpy::own_param_t<__tpy_tp_T> t) : t(std::move(t)) {}
 
 // def absorb(self, xs: list[int32]) -> None:
 //     xs.append(7)
-template<typename T>
-inline void GR<T>::absorb(std::vector<int32_t>& xs) {
+template<typename __tpy_tp_T>
+inline void GR<__tpy_tp_T>::absorb(std::vector<int32_t>& xs) {
     xs.push_back(7);
 }
 
 // def gen_take[T](x: T, xs: list[int32]) -> None:
 //     print(x)
 //     xs.append(6)
-template<typename T>
-void gen_take(::tpy::param_val_or_ref_t<T> x, std::vector<int32_t>& xs) {
+template<typename __tpy_tp_T>
+void gen_take(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<int32_t>& xs) {
     std::cout << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     xs.push_back(6);
 }

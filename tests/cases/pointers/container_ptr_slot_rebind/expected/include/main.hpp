@@ -34,8 +34,8 @@ std::vector<int32_t>& longer(std::vector<int32_t>& a, std::vector<int32_t>& b);
 // def rebound_borrow(other: list[int32]) -> None:
 void rebound_borrow(std::vector<int32_t>& other);
 // def identity[T: Sized](x: T) -> T:
-template<::tpystd::typing::Sized T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::typing::Sized __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def rebound_generic_borrow(other: list[int32]) -> None:
 void rebound_generic_borrow(std::vector<int32_t>& other);
 // def hoisted() -> int32:
@@ -45,9 +45,9 @@ void main();
 
 // def identity[T: Sized](x: T) -> T:
 //     return x
-template<::tpystd::typing::Sized T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<::tpystd::typing::Sized __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

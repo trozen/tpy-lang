@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Cell;
+template<typename __tpy_tp_T> struct Cell;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,34 +15,34 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
     // other: T
-    ::tpy::storage_t<T> other;
+    ::tpy::storage_t<__tpy_tp_T> other;
 
     // def __init__(self, v: Own[T], o: Own[T]) -> None:
     Cell() = default;
-    explicit Cell(::tpy::own_param_t<T> v, ::tpy::own_param_t<T> o);
+    explicit Cell(::tpy::own_param_t<__tpy_tp_T> v, ::tpy::own_param_t<__tpy_tp_T> o);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def pick(self) -> T:
-    ::tpy::val_or_ref_t<T> pick();
+    ::tpy::val_or_ref_t<__tpy_tp_T> pick();
 
     // def echo(self, v: T) -> T:
-    ::tpy::val_or_ref_t<T> echo(::tpy::param_val_or_ref_t<T> v);
+    ::tpy::val_or_ref_t<__tpy_tp_T> echo(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def store(self, v: T) -> None:
-    void store(::tpy::param_val_or_ref_t<T> v);
+    void store(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -50,37 +50,37 @@ inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
 // def __init__(self, v: Own[T], o: Own[T]) -> None:
 //     self.value = v
 //     self.other = o
-template<typename T>
-inline Cell<T>::Cell(::tpy::own_param_t<T> v, ::tpy::own_param_t<T> o)
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::own_param_t<__tpy_tp_T> v, ::tpy::own_param_t<__tpy_tp_T> o)
     : value(std::move(v)),
       other(std::move(o)) {}
 
 // def get(self) -> T:
 //     return self.value
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::get() {
     return this->value;
 }
 
 // def pick(self) -> T:
 //     return self.other
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::pick() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::pick() {
     return this->other;
 }
 
 // def echo(self, v: T) -> T:
 //     return v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::echo(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::echo(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 
 // def store(self, v: T) -> None:
 //     self.value = v
-template<typename T>
-inline void Cell<T>::store(::tpy::param_val_or_ref_t<T> v) {
-    this->value = ::tpy::param_consume<T>(v);
+template<typename __tpy_tp_T>
+inline void Cell<__tpy_tp_T>::store(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->value = ::tpy::param_consume<__tpy_tp_T>(v);
 }
 
 void __tpy_init();

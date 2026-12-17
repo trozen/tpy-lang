@@ -26,7 +26,7 @@ concept Clonable = requires(::tpy::storage_t<T>& t) {
     { t.clone() } -> std::convertible_to<::tpy::storage_t<std::remove_cvref_t<T>>>;
 };
 
-template<Stringable T> struct Printer;
+template<Stringable __tpy_tp_T> struct Printer;
 struct MyValue;
 struct Point;
 struct Widget;
@@ -35,46 +35,46 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def get_length[T: Sized](item: T) -> int32:
-template<::tpystd::typing::Sized T>
-int32_t get_length(::tpy::param_val_or_ref_t<T> item);
+template<::tpystd::typing::Sized __tpy_tp_T>
+int32_t get_length(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 // def stringify[T: Stringable](item: T) -> str:
-template<Stringable T>
-std::string stringify(::tpy::param_val_or_ref_t<T> item);
+template<Stringable __tpy_tp_T>
+std::string stringify(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 // def process_both[T: Sized, U: Stringable](a: T, b: U) -> int32:
-template<::tpystd::typing::Sized T, Stringable U>
-int32_t process_both(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b);
+template<::tpystd::typing::Sized __tpy_tp_T, Stringable __tpy_tp_U>
+int32_t process_both(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b);
 // def use_multi[T: MultiMethod](item: T) -> None:
-template<MultiMethod T>
-void use_multi(::tpy::param_val_or_ref_t<T> item);
+template<MultiMethod __tpy_tp_T>
+void use_multi(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 // def inner_len[T: Sized](x: T) -> int32:
-template<::tpystd::typing::Sized T>
-int32_t inner_len(::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::typing::Sized __tpy_tp_T>
+int32_t inner_len(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def outer_len[T: Sized](x: T) -> int32:
-template<::tpystd::typing::Sized T>
-int32_t outer_len(::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::typing::Sized __tpy_tp_T>
+int32_t outer_len(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def clone_it[T: Clonable](item: T) -> Own[T]:
-template<Clonable T>
-::tpy::own_return_t<T> clone_it(::tpy::param_val_or_ref_t<T> item);
+template<Clonable __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> clone_it(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 // def is_less[T: Comparable](a: T, b: T) -> bool:
-template<::tpystd::tpy::Comparable T>
-bool is_less(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool is_less(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def main() -> None:
 void main();
 
 // class Printer[T: Stringable]:
-template<Stringable T>
+template<Stringable __tpy_tp_T>
 struct Printer {
 
     Printer() = default;
 
     // def get_str(self, item: T) -> str:
-    std::string get_str(::tpy::param_val_or_ref_t<T> item);
+    std::string get_str(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Printer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Printer<T>& obj) {
-    ::tpy::print_object_default(os, Printer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Printer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Printer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -234,67 +234,67 @@ inline Box Box::clone() {
 // def get_str(self, item: T) -> str:
 //     # Call protocol method on bounded type parameter inside generic class method
 //     return item.to_str()
-template<Stringable T>
-inline std::string Printer<T>::get_str(::tpy::param_val_or_ref_t<T> item) {
+template<Stringable __tpy_tp_T>
+inline std::string Printer<__tpy_tp_T>::get_str(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
     return item.to_str();
 }
 
 // # Test 1: Builtin protocol (Sized) method call inside generic function
 // def get_length[T: Sized](item: T) -> int32:
 //     return len(item)
-template<::tpystd::typing::Sized T>
-int32_t get_length(::tpy::param_val_or_ref_t<T> item) {
+template<::tpystd::typing::Sized __tpy_tp_T>
+int32_t get_length(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
     return ::tpy::__len__(item);
 }
 // # Test 3: Generic function with user protocol bound
 // def stringify[T: Stringable](item: T) -> str:
 //     return item.to_str()
-template<Stringable T>
-std::string stringify(::tpy::param_val_or_ref_t<T> item) {
+template<Stringable __tpy_tp_T>
+std::string stringify(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
     return item.to_str();
 }
 // # Test 6: Multiple type params with different bounds
 // def process_both[T: Sized, U: Stringable](a: T, b: U) -> int32:
 //     print(b.to_str())
 //     return len(a)
-template<::tpystd::typing::Sized T, Stringable U>
-int32_t process_both(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b) {
+template<::tpystd::typing::Sized __tpy_tp_T, Stringable __tpy_tp_U>
+int32_t process_both(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b) {
     std::cout << b.to_str() << "\n" << ::tpy::check_signals;
     return ::tpy::__len__(a);
 }
 // def use_multi[T: MultiMethod](item: T) -> None:
 //     print(item.get_name())
 //     print(item.get_value())
-template<MultiMethod T>
-void use_multi(::tpy::param_val_or_ref_t<T> item) {
+template<MultiMethod __tpy_tp_T>
+void use_multi(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
     std::cout << item.get_name() << "\n" << ::tpy::check_signals;
     std::cout << item.get_value() << "\n" << ::tpy::check_signals;
 }
 // # Test 8: Nested bounded calls (passing bounded param to another bounded function)
 // def inner_len[T: Sized](x: T) -> int32:
 //     return len(x)
-template<::tpystd::typing::Sized T>
-int32_t inner_len(::tpy::param_val_or_ref_t<T> x) {
+template<::tpystd::typing::Sized __tpy_tp_T>
+int32_t inner_len(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::__len__(x);
 }
 // def outer_len[T: Sized](x: T) -> int32:
 //     return inner_len(x)
-template<::tpystd::typing::Sized T>
-int32_t outer_len(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::main::inner_len<::tpy::unowned_t<T>>(x);
+template<::tpystd::typing::Sized __tpy_tp_T>
+int32_t outer_len(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpyapp::main::inner_len<::tpy::unowned_t<__tpy_tp_T>>(x);
 }
 // def clone_it[T: Clonable](item: T) -> Own[T]:
 //     return item.clone()  # Return type should be Own[T], not Own[Clonable]
-template<Clonable T>
-::tpy::own_return_t<T> clone_it(::tpy::param_val_or_ref_t<T> item) {
+template<Clonable __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> clone_it(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
     return item.clone();
 }
 // # Test 10: Builtin protocol with Self (Comparable has __lt__(Self) -> bool)
 // def is_less[T: Comparable](a: T, b: T) -> bool:
 //     return a < b  # Uses __lt__ which takes Self parameter
-template<::tpystd::tpy::Comparable T>
-bool is_less(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_lt<T, T>(a, b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool is_less(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 
 void __tpy_init();

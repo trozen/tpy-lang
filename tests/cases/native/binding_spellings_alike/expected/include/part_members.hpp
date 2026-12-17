@@ -36,10 +36,10 @@ namespace tpyapp::part_members {
 struct AppError;
 struct PeekList;
 struct W;
-template<::tpy::ValueType T> struct Parent;
-template<typename T> struct Child;
-template<::tpy::ValueType T> struct OW;
-template<typename T> struct GBox;
+template<::tpy::ValueType __tpy_tp_T> struct Parent;
+template<typename __tpy_tp_T> struct Child;
+template<::tpy::ValueType __tpy_tp_T> struct OW;
+template<typename __tpy_tp_T> struct GBox;
 struct CellBox;
 
 inline constexpr std::string_view __name__ = "part_members";
@@ -131,82 +131,82 @@ namespace tpyapp::part_members {
 
 
 // class Parent[T: ValueType](ValueType):
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Parent {
     // data: T
-    ::tpy::storage_t<T> data;
+    ::tpy::storage_t<__tpy_tp_T> data;
 
     // def __init__(self, data: T) -> None:
     Parent() = default;
-    explicit Parent(::tpy::param_val_or_ref_t<T> data);
+    explicit Parent(::tpy::param_val_or_ref_t<__tpy_tp_T> data);
     static constexpr std::string_view __tpy_class_name__ = "part_members.Parent";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Parent<T>& obj) {
-    ::tpy::print_object_default(os, Parent<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Parent<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Parent<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::part_members
 
-template<typename T> struct tpy::is_value_type<::tpyapp::part_members::Parent<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::part_members::Parent<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::part_members {
 
 
 // class OW[T: ValueType](ValueType):
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct OW {
     // s: T
-    ::tpy::storage_t<T> s;
+    ::tpy::storage_t<__tpy_tp_T> s;
 
     // def __init__(self, s: T) -> None:
     OW() = default;
-    explicit OW(::tpy::param_val_or_ref_t<T> s);
+    explicit OW(::tpy::param_val_or_ref_t<__tpy_tp_T> s);
     static constexpr std::string_view __tpy_class_name__ = "part_members.OW";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const OW<T>& obj) {
-    ::tpy::print_object_default(os, OW<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const OW<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, OW<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::part_members
 
-template<typename T> struct tpy::is_value_type<::tpyapp::part_members::OW<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::part_members::OW<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::part_members {
 
 
 // class GBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GBox {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]) -> None:
     GBox() = default;
-    explicit GBox(::tpy::own_param_t<T> item);
+    explicit GBox(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "part_members.GBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GBox<T>& obj) {
-    ::tpy::print_object_default(os, GBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Child[T](Parent[Span[T]]):
-template<typename T>
-struct Child : Parent<std::span<::tpy::unowned_t<T>>> {
+template<typename __tpy_tp_T>
+struct Child : Parent<std::span<::tpy::unowned_t<__tpy_tp_T>>> {
 
-    using Parent<std::span<::tpy::unowned_t<T>>>::Parent;
+    using Parent<std::span<::tpy::unowned_t<__tpy_tp_T>>>::Parent;
     static constexpr std::string_view __tpy_class_name__ = "part_members.Child";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Child<T>& obj) {
-    ::tpy::print_object_default(os, Child<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Child<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Child<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -236,18 +236,18 @@ inline W::W(std::span<int32_t> s) : s(s) {}
 
 // def __init__(self, data: T) -> None:
 //     self.data = data
-template<::tpy::ValueType T>
-inline Parent<T>::Parent(::tpy::param_val_or_ref_t<T> data) : data(::tpy::param_consume<T>(data)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Parent<__tpy_tp_T>::Parent(::tpy::param_val_or_ref_t<__tpy_tp_T> data) : data(::tpy::param_consume<__tpy_tp_T>(data)) {}
 
 // def __init__(self, s: T) -> None:
 //     self.s = s
-template<::tpy::ValueType T>
-inline OW<T>::OW(::tpy::param_val_or_ref_t<T> s) : s(::tpy::param_consume<T>(s)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline OW<__tpy_tp_T>::OW(::tpy::param_val_or_ref_t<__tpy_tp_T> s) : s(::tpy::param_consume<__tpy_tp_T>(s)) {}
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item
-template<typename T>
-inline GBox<T>::GBox(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline GBox<__tpy_tp_T>::GBox(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_members

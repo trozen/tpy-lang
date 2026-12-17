@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Wrapper;
+template<typename __tpy_tp_T> struct Wrapper;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,14 +15,14 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Wrapper[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wrapper {
     // _storage: UninitHeapStorage[T]
-    ::tpy::UninitHeapStorage<::tpy::storage_t<T>> _storage;
+    ::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>> _storage;
     bool __tpy_owned_ = true;
 
     // def __init__(self, val: Own[T]):
-    explicit Wrapper(::tpy::own_param_t<T> val);
+    explicit Wrapper(::tpy::own_param_t<__tpy_tp_T> val);
     // non-copyable (field '_storage')
     Wrapper(const Wrapper&) = delete;
     Wrapper& operator=(const Wrapper&) = delete;
@@ -33,13 +33,13 @@ struct Wrapper {
     ~Wrapper();
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrapper<T>& obj) {
-    ::tpy::print_object_default(os, Wrapper<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrapper<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrapper<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -48,17 +48,17 @@ inline std::ostream& operator<<(std::ostream& os, const Wrapper<T>& obj) {
 //     # T inferred from self._storage: UninitHeapStorage[T]
 //     self._storage = UninitHeapStorage(1)  # tpyc: ok
 //     self._storage.init0(val)
-template<typename T>
-inline Wrapper<T>::Wrapper(::tpy::own_param_t<T> val) : _storage(::tpy::UninitHeapStorage<::tpy::storage_t<T>>(1)) {
+template<typename __tpy_tp_T>
+inline Wrapper<__tpy_tp_T>::Wrapper(::tpy::own_param_t<__tpy_tp_T> val) : _storage(::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>>(1)) {
     this->_storage.init0(std::move(val));
 }
 
-template<typename T>
-inline Wrapper<T>::Wrapper(Wrapper&& other) noexcept : _storage(std::move(other._storage)) {
+template<typename __tpy_tp_T>
+inline Wrapper<__tpy_tp_T>::Wrapper(Wrapper&& other) noexcept : _storage(std::move(other._storage)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline Wrapper<T>& Wrapper<T>::operator=(Wrapper&& other) noexcept {
+template<typename __tpy_tp_T>
+inline Wrapper<__tpy_tp_T>& Wrapper<__tpy_tp_T>::operator=(Wrapper&& other) noexcept {
     if (this != &other) {
         this->~Wrapper();
         new (this) Wrapper(std::move(other));
@@ -68,8 +68,8 @@ inline Wrapper<T>& Wrapper<T>::operator=(Wrapper&& other) noexcept {
 
 // def __del__(self):
 //     self._storage.drop0()
-template<typename T>
-inline Wrapper<T>::~Wrapper() {
+template<typename __tpy_tp_T>
+inline Wrapper<__tpy_tp_T>::~Wrapper() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     this->_storage.drop0();
@@ -77,8 +77,8 @@ inline Wrapper<T>::~Wrapper() {
 
 // def get(self) -> T:
 //     return self._storage.load0()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Wrapper<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Wrapper<__tpy_tp_T>::get() {
     return this->_storage.load0();
 }
 

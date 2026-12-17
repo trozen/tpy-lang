@@ -1,0 +1,36 @@
+free 5
+ctor/method True 6
+nested 1
+lambda/comprehension 4
+module 100
+generator [3]
+async 4
+genexpr 2
+genexpr nested free 6
+genexpr nested 3
+module 100
+match 5
+finally
+try 6
+error_return 7
+global/nonlocal 3
+bound catcatcat
+default_factory 1
+module 0
+kinds True
+method body 7
+dispatch body 7
+overload body 3 4 5 6
+module 5 0
+param 2 [3] 4
+frame cast 2
+frame captured 0
+frame pending list 0
+frame list repeat 0
+frame list 2
+frame class and method 5
+frame generator [2]
+frame async 3
+frame error_return 4
+frame comprehension 6
+frame reference elements 31 32

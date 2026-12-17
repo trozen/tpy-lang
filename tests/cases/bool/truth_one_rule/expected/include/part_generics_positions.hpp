@@ -25,7 +25,7 @@ inline constexpr bool TRUE_ONE = ::tpy::truthy(1);
 
 struct __gen_gen;
 struct __coro_coro;
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 struct __gen_my_filter;
 
 // def gen(xs: list[Bag]) -> Iterator[bool]:
@@ -42,27 +42,27 @@ bool apply(const std::function<bool(int32_t)>& fn, int32_t v);
 // def callables() -> None:
 void callables();
 // def my_all[T](xs: Iterable[T]) -> bool:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 bool my_all(T_xs&& xs);
 // def my_any[T](xs: Iterable[T]) -> bool:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 bool my_any(T_xs&& xs);
 // def open_forms[T](x: T, y: T) -> str:
-template<typename T>
-std::string open_forms(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+std::string open_forms(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def my_filter[T](xs: Iterable[T]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-__gen_my_filter<T, T_xs> my_filter(T_xs&& xs);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+__gen_my_filter<__tpy_tp_T, T_xs> my_filter(T_xs&& xs);
 // def lazy_twins() -> None:
 void lazy_twins();
 // def is_some[T](x: T | None) -> bool:
-template<typename T>
-bool is_some(::tpy::opt_val_or_ptr_t<T> x);
+template<typename __tpy_tp_T>
+bool is_some(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // def ptr_twins() -> None:
 void ptr_twins();
 // def truth_of[T](x: T) -> bool:
-template<typename T>
-bool truth_of(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool truth_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def twins() -> None:
 void twins();
 // def main() -> None:
@@ -90,8 +90,8 @@ struct Probe {
     explicit Probe(::tpyapp::fixtures::Flag& f);
 
     // def test[T](self, x: T) -> bool:
-    template<typename T>
-    bool test(::tpy::param_val_or_ref_t<T> x);
+    template<typename __tpy_tp_T>
+    bool test(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_generics_positions.Probe";
 };
 
@@ -173,15 +173,15 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, bool> {
 };
 
 // def my_filter[T](xs: Iterable[T]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-struct __gen_my_filter : public ::tpy::next_iter_mixin<__gen_my_filter<T, T_xs>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+struct __gen_my_filter : public ::tpy::next_iter_mixin<__gen_my_filter<__tpy_tp_T, T_xs>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     T_xs xs;
     using __for_src_0_t = decltype((xs));
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -195,10 +195,10 @@ struct __gen_my_filter : public ::tpy::next_iter_mixin<__gen_my_filter<T, T_xs>,
         : __state(S_INITIAL),
           xs(std::forward<T_xs>(xs_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_my_filter& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_my_filter<T, T_xs>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_my_filter<__tpy_tp_T, T_xs>&) {
         return os << "<generator my_filter>";
     }
 };
@@ -206,8 +206,8 @@ struct __gen_my_filter : public ::tpy::next_iter_mixin<__gen_my_filter<T, T_xs>,
 //     for x in xs:
 //         if x:
 //             yield x                                # -> S_RESUME_0
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_my_filter<T, T_xs>::__next__() {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_my_filter<__tpy_tp_T, T_xs>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -239,9 +239,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_my_filter<T, T
 
 
 // def my_filter[T](xs: Iterable[T]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-__gen_my_filter<T, T_xs> my_filter(T_xs&& xs) {
-    return __gen_my_filter<T, T_xs>(std::forward<T_xs>(xs));
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+__gen_my_filter<__tpy_tp_T, T_xs> my_filter(T_xs&& xs) {
+    return __gen_my_filter<__tpy_tp_T, T_xs>(std::forward<T_xs>(xs));
 }
 
 
@@ -264,8 +264,8 @@ inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_v
 // def test[T](self, x: T) -> bool:
 //     # a generic method
 //     return bool(x)  # tpyc: ok
-template<typename T>
-inline bool Probe::test(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+inline bool Probe::test(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::truthy(x);
 }
 
@@ -275,14 +275,14 @@ inline bool Probe::test(::tpy::param_val_or_ref_t<T> x) {
 //         if not x:  # tpyc: ok
 //             return False
 //     return True
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 bool my_all(T_xs&& xs) {
     auto& __src_0 = xs;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         if ((!(::tpy::truthy(x)))) {
             return false;
         }
@@ -294,14 +294,14 @@ bool my_all(T_xs&& xs) {
 //         if x:  # tpyc: ok
 //             return True
 //     return False
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 bool my_any(T_xs&& xs) {
     auto& __src_0 = xs;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         if (::tpy::truthy(x)) {
             return true;
         }
@@ -318,8 +318,8 @@ bool my_any(T_xs&& xs) {
 //     while x and n < 1:  # tpyc: ok
 //         n += 1
 //     return a + b + c + str(n)
-template<typename T>
-std::string open_forms(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y) {
+template<typename __tpy_tp_T>
+std::string open_forms(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
     std::string_view a = ((::tpy::truthy(x)) ? (std::string_view("t")) : (std::string_view("f")));
     std::string_view b = (((::tpy::truthy(x) && ::tpy::truthy(y))) ? (std::string_view("t")) : (std::string_view("f")));
     std::string_view c = (((::tpy::truthy(x) || ::tpy::truthy(y))) ? (std::string_view("t")) : (std::string_view("f")));
@@ -331,14 +331,14 @@ std::string open_forms(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t
 }
 // def is_some[T](x: T | None) -> bool:
 //     return x is not None
-template<typename T>
-bool is_some(::tpy::opt_val_or_ptr_t<T> x) {
+template<typename __tpy_tp_T>
+bool is_some(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     return (::tpy::opt_has_value(x));
 }
 // def truth_of[T](x: T) -> bool:
 //     return bool(x)
-template<typename T>
-bool truth_of(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+bool truth_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::truthy(x);
 }
 

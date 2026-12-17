@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Bounded;
+template<typename __tpy_tp_T> struct Bounded;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Bounded[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bounded {
     // LIMIT: Final[int32] = 7
     static constexpr int32_t LIMIT = 7;
@@ -28,24 +28,24 @@ struct Bounded {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bounded";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bounded<T>& obj) {
-    ::tpy::print_object_default(os, Bounded<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bounded<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bounded<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Bounded<T>::Bounded() {
+template<typename __tpy_tp_T>
+inline Bounded<__tpy_tp_T>::Bounded() {
 }
 
 // def at_limit(self, n: int32) -> bool:
 //     return n >= self.LIMIT
-template<typename T>
-inline bool Bounded<T>::at_limit(int32_t n) {
-    return (n >= Bounded<T>::LIMIT);
+template<typename __tpy_tp_T>
+inline bool Bounded<__tpy_tp_T>::at_limit(int32_t n) {
+    return (n >= Bounded<__tpy_tp_T>::LIMIT);
 }
 
 void __tpy_init();

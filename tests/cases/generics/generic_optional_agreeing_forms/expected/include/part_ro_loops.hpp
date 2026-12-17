@@ -17,69 +17,69 @@ concept Get = requires(::tpy::storage_t<T>& t) {
 };
 
 struct C;
-template<typename T> struct Lend;
+template<typename __tpy_tp_T> struct Lend;
 struct Walk;
 
 inline constexpr std::string_view __name__ = "part_ro_loops";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_enum;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_rev;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_zip;
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 struct __gen_gen_iter;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_with;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_rev;
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 struct __coro_co_iter;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_with;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_sync_loop;
 
 // def rev[T: Get](xs: list[T], m: C) -> int32:
-template<::tpyapp::part_ro_loops::Get T>
-int32_t rev(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template<::tpyapp::part_ro_loops::Get __tpy_tp_T>
+int32_t rev(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def zipped[T: Get](xs: list[T], m: C) -> int32:
-template<::tpyapp::part_ro_loops::Get T>
-int32_t zipped(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template<::tpyapp::part_ro_loops::Get __tpy_tp_T>
+int32_t zipped(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def gen_enum[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_gen_enum<T> gen_enum(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template <typename __tpy_tp_T>
+__gen_gen_enum<__tpy_tp_T> gen_enum(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def gen_rev[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_gen_rev<T> gen_rev(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template <typename __tpy_tp_T>
+__gen_gen_rev<__tpy_tp_T> gen_rev(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def gen_zip[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_gen_zip<T> gen_zip(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template <typename __tpy_tp_T>
+__gen_gen_zip<__tpy_tp_T> gen_zip(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def gen_iter[T: Get](xs: Iterable[T], m: C) -> Iterator[int32]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-__gen_gen_iter<T, T_xs> gen_iter(T_xs&& xs, C& m);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+__gen_gen_iter<__tpy_tp_T, T_xs> gen_iter(T_xs&& xs, C& m);
 // def gen_with[T: Get](x: T) -> Iterator[int32]:
-template <typename T>
-__gen_gen_with<T> gen_with(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_gen_with<__tpy_tp_T> gen_with(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def co_rev[T: Get](xs: list[T], m: C) -> int32:
-template <typename T>
-__coro_co_rev<T> co_rev(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template <typename __tpy_tp_T>
+__coro_co_rev<__tpy_tp_T> co_rev(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // async def co_iter[T: Get](xs: Iterable[T], m: C) -> int32:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-__coro_co_iter<T, T_xs> co_iter(T_xs&& xs, C& m);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+__coro_co_iter<__tpy_tp_T, T_xs> co_iter(T_xs&& xs, C& m);
 // def iter_loop[T: Get](xs: Iterable[T], m: C) -> int32:
-template<::tpyapp::part_ro_loops::Get T, ::tpystd::typing::Iterable<T> T_xs>
+template<::tpyapp::part_ro_loops::Get __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 int32_t iter_loop(T_xs&& xs, C& m);
 // async def co_with[T: Get](x: T, m: C) -> int32:
-template <typename T>
-__coro_co_with<T> co_with(::tpy::param_val_or_ref_t<T> x, C& m);
+template <typename __tpy_tp_T>
+__coro_co_with<__tpy_tp_T> co_with(::tpy::param_val_or_ref_t<__tpy_tp_T> x, C& m);
 // def send_loop[T: Get](xs: list[Send[T]], m: C) -> int32:
-template<::tpyapp::part_ro_loops::Get T>
-int32_t send_loop(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template<::tpyapp::part_ro_loops::Get __tpy_tp_T>
+int32_t send_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def gen_sync_loop[T: Get](xs: list[Sync[T]], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_gen_sync_loop<T> gen_sync_loop(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template <typename __tpy_tp_T>
+__gen_gen_sync_loop<__tpy_tp_T> gen_sync_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def run(xs: list[readonly[C]], m: C) -> None:
 void run(std::vector<C>& xs, C& m);
 // def main() -> None:
@@ -106,26 +106,26 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 }
 
 // class Lend[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Lend {
     // x: T
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: T) -> None:
     Lend() = default;
-    explicit Lend(::tpy::param_val_or_ref_t<T> x);
+    explicit Lend(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def __enter__(self) -> T:
-    ::tpy::val_or_ref_t<T> __enter__();
+    ::tpy::val_or_ref_t<__tpy_tp_T> __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
     void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_loops.Lend";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Lend<T>& obj) {
-    ::tpy::print_object_default(os, Lend<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Lend<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Lend<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -135,8 +135,8 @@ struct Walk {
     Walk() = default;
 
     // def enum[T: Get](self, xs: list[T], m: C) -> int32:
-    template<::tpyapp::part_ro_loops::Get T>
-    int32_t enum_(std::vector<::tpy::storage_t<T>>& xs, C& m);
+    template<::tpyapp::part_ro_loops::Get __tpy_tp_T>
+    int32_t enum_(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_loops.Walk";
 };
 
@@ -146,15 +146,15 @@ inline std::ostream& operator<<(std::ostream& os, const Walk& obj) {
 }
 
 // async def co_rev[T: Get](xs: list[T], m: C) -> int32:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_rev {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     C& m;
     int32_t s;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_reversed(xs)))>;
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* x = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -166,7 +166,7 @@ struct __coro_co_rev {
         S_DONE = 3,
     };
 
-    __coro_co_rev(std::vector<::tpy::storage_t<T>>& xs, C& m)
+    __coro_co_rev(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs),
@@ -175,7 +175,7 @@ struct __coro_co_rev {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_co_rev<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_co_rev<__tpy_tp_T>&) {
         return os << "<coroutine co_rev>";
     }
 };
@@ -186,8 +186,8 @@ struct __coro_co_rev {
 //         m.n += 100
 //         s = s * 1000 + x.get()
 //     return s
-template <typename T>
-::tpystd::tpy::Poll<int32_t> __coro_co_rev<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<int32_t> __coro_co_rev<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -225,13 +225,13 @@ template <typename T>
 
 
 // async def co_rev[T: Get](xs: list[T], m: C) -> int32:
-template <typename T>
-__coro_co_rev<T> co_rev(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    return __coro_co_rev<T>(xs, m);
+template <typename __tpy_tp_T>
+__coro_co_rev<__tpy_tp_T> co_rev(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
+    return __coro_co_rev<__tpy_tp_T>(xs, m);
 }
 
 // async def co_iter[T: Get](xs: Iterable[T], m: C) -> int32:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 struct __coro_co_iter {
     ::tpy::frame_state __state;
     bool __cancel_pending;
@@ -242,7 +242,7 @@ struct __coro_co_iter {
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -261,7 +261,7 @@ struct __coro_co_iter {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_co_iter<T, T_xs>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_co_iter<__tpy_tp_T, T_xs>&) {
         return os << "<coroutine co_iter>";
     }
 };
@@ -272,8 +272,8 @@ struct __coro_co_iter {
 //         m.n += 100
 //         s = s * 1000 + x.get()
 //     return s
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-::tpystd::tpy::Poll<int32_t> __coro_co_iter<T, T_xs>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+::tpystd::tpy::Poll<int32_t> __coro_co_iter<__tpy_tp_T, T_xs>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -311,20 +311,20 @@ template <typename T, ::tpystd::typing::Iterable<T> T_xs>
 
 
 // async def co_iter[T: Get](xs: Iterable[T], m: C) -> int32:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-__coro_co_iter<T, T_xs> co_iter(T_xs&& xs, C& m) {
-    return __coro_co_iter<T, T_xs>(std::forward<T_xs>(xs), m);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+__coro_co_iter<__tpy_tp_T, T_xs> co_iter(T_xs&& xs, C& m) {
+    return __coro_co_iter<__tpy_tp_T, T_xs>(std::forward<T_xs>(xs), m);
 }
 
 // async def co_with[T: Get](x: T, m: C) -> int32:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_with {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     C& m;
-    ::tpy::frame_slot<Lend<T>> __with_ctx_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::with_enter_t<Lend<T>>>> t;
+    ::tpy::frame_slot<Lend<__tpy_tp_T>> __with_ctx_0;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::with_enter_t<Lend<__tpy_tp_T>>>> t;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -334,10 +334,10 @@ struct __coro_co_with {
         S_DONE = 3,
     };
 
-    __coro_co_with(::tpy::param_val_or_ref_t<T> x_, C& m)
+    __coro_co_with(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, C& m)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           m(m) {}
 
     __coro_co_with(__coro_co_with&&) = default;
@@ -358,7 +358,7 @@ struct __coro_co_with {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_co_with<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_co_with<__tpy_tp_T>&) {
         return os << "<coroutine co_with>";
     }
 };
@@ -367,13 +367,13 @@ struct __coro_co_with {
 //         await asyncio.sleep(0)                                                       # -> S_RESUME_0
 //         m.n += 100  # the manager's own copy does not see it
 //         return t.get()
-template <typename T>
-::tpystd::tpy::Poll<int32_t> __coro_co_with<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<int32_t> __coro_co_with<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     try {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __with_ctx_0.emplace(Lend<T>(::tpy::param_pass<T>(x)));
+        __with_ctx_0.emplace(Lend<__tpy_tp_T>(::tpy::param_pass<__tpy_tp_T>(x)));
         t.emplace((*__with_ctx_0).__enter__());
         __state = S_JOIN_0;
         continue;
@@ -418,21 +418,21 @@ template <typename T>
 
 
 // async def co_with[T: Get](x: T, m: C) -> int32:
-template <typename T>
-__coro_co_with<T> co_with(::tpy::param_val_or_ref_t<T> x, C& m) {
-    return __coro_co_with<T>(::tpy::param_pass_last<T>(x), m);
+template <typename __tpy_tp_T>
+__coro_co_with<__tpy_tp_T> co_with(::tpy::param_val_or_ref_t<__tpy_tp_T> x, C& m) {
+    return __coro_co_with<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), m);
 }
 
 // def gen_enum[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-struct __gen_gen_enum : public ::tpy::next_iter_mixin<__gen_gen_enum<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_gen_enum : public ::tpy::next_iter_mixin<__gen_gen_enum<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     C& m;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_enumerate(xs)))>;
     ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* __for_tup_2 = nullptr;
     int32_t i;
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_member_t<1, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::step_elem_member_t<1, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>>* x = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
@@ -443,7 +443,7 @@ struct __gen_gen_enum : public ::tpy::next_iter_mixin<__gen_gen_enum<T>, int32_t
         S_DONE = 3,
     };
 
-    __gen_gen_enum(std::vector<::tpy::storage_t<T>>& xs, C& m)
+    __gen_gen_enum(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m)
         : __state(S_INITIAL),
           xs(xs),
           m(m) {}
@@ -451,7 +451,7 @@ struct __gen_gen_enum : public ::tpy::next_iter_mixin<__gen_gen_enum<T>, int32_t
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_gen_enum& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_enum<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_enum<__tpy_tp_T>&) {
         return os << "<generator gen_enum>";
     }
 };
@@ -459,8 +459,8 @@ struct __gen_gen_enum : public ::tpy::next_iter_mixin<__gen_gen_enum<T>, int32_t
 //     for i, x in enumerate(xs):  # a generator frame's enumerate member  # tpyc: ok
 //         m.n += 100
 //         yield (i + 1) * x.get()                                                     # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_gen_enum<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen_enum<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -489,19 +489,19 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_enum<T>::__next__() {
 
 
 // def gen_enum[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_gen_enum<T> gen_enum(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    return __gen_gen_enum<T>(xs, m);
+template <typename __tpy_tp_T>
+__gen_gen_enum<__tpy_tp_T> gen_enum(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
+    return __gen_gen_enum<__tpy_tp_T>(xs, m);
 }
 
 // def gen_rev[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-struct __gen_gen_rev : public ::tpy::next_iter_mixin<__gen_gen_rev<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_gen_rev : public ::tpy::next_iter_mixin<__gen_gen_rev<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     C& m;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_reversed(xs)))>;
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* x = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
@@ -512,7 +512,7 @@ struct __gen_gen_rev : public ::tpy::next_iter_mixin<__gen_gen_rev<T>, int32_t> 
         S_DONE = 3,
     };
 
-    __gen_gen_rev(std::vector<::tpy::storage_t<T>>& xs, C& m)
+    __gen_gen_rev(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m)
         : __state(S_INITIAL),
           xs(xs),
           m(m) {}
@@ -520,7 +520,7 @@ struct __gen_gen_rev : public ::tpy::next_iter_mixin<__gen_gen_rev<T>, int32_t> 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_gen_rev& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_rev<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_rev<__tpy_tp_T>&) {
         return os << "<generator gen_rev>";
     }
 };
@@ -528,8 +528,8 @@ struct __gen_gen_rev : public ::tpy::next_iter_mixin<__gen_gen_rev<T>, int32_t> 
 //     for x in reversed(xs):  # a generator frame's step pointer  # tpyc: ok
 //         m.n += 100
 //         yield x.get()                                                       # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rev<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rev<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -556,21 +556,21 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rev<T>::__next__() {
 
 
 // def gen_rev[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_gen_rev<T> gen_rev(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    return __gen_gen_rev<T>(xs, m);
+template <typename __tpy_tp_T>
+__gen_gen_rev<__tpy_tp_T> gen_rev(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
+    return __gen_gen_rev<__tpy_tp_T>(xs, m);
 }
 
 // def gen_zip[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-struct __gen_gen_zip : public ::tpy::next_iter_mixin<__gen_gen_zip<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_gen_zip : public ::tpy::next_iter_mixin<__gen_gen_zip<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     C& m;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_zip(xs, xs)))>;
     ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* __for_tup_3 = nullptr;
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_member_t<0, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>>* x = nullptr;
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_member_t<1, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>>* y = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::step_elem_member_t<0, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::step_elem_member_t<1, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>>* y = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
@@ -581,7 +581,7 @@ struct __gen_gen_zip : public ::tpy::next_iter_mixin<__gen_gen_zip<T>, int32_t> 
         S_DONE = 3,
     };
 
-    __gen_gen_zip(std::vector<::tpy::storage_t<T>>& xs, C& m)
+    __gen_gen_zip(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m)
         : __state(S_INITIAL),
           xs(xs),
           m(m) {}
@@ -589,7 +589,7 @@ struct __gen_gen_zip : public ::tpy::next_iter_mixin<__gen_gen_zip<T>, int32_t> 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_gen_zip& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_zip<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_zip<__tpy_tp_T>&) {
         return os << "<generator gen_zip>";
     }
 };
@@ -597,8 +597,8 @@ struct __gen_gen_zip : public ::tpy::next_iter_mixin<__gen_gen_zip<T>, int32_t> 
 //     for x, y in zip(xs, xs):  # a generator frame's `zip` members  # tpyc: ok
 //         m.n += 100
 //         yield x.get() + y.get()                                                # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_gen_zip<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen_zip<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -627,14 +627,14 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_zip<T>::__next__() {
 
 
 // def gen_zip[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_gen_zip<T> gen_zip(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    return __gen_gen_zip<T>(xs, m);
+template <typename __tpy_tp_T>
+__gen_gen_zip<__tpy_tp_T> gen_zip(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
+    return __gen_gen_zip<__tpy_tp_T>(xs, m);
 }
 
 // def gen_iter[T: Get](xs: Iterable[T], m: C) -> Iterator[int32]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-struct __gen_gen_iter : public ::tpy::next_iter_mixin<__gen_gen_iter<T, T_xs>, int32_t> {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+struct __gen_gen_iter : public ::tpy::next_iter_mixin<__gen_gen_iter<__tpy_tp_T, T_xs>, int32_t> {
     ::tpy::frame_state __state;
     T_xs xs;
     C& m;
@@ -642,7 +642,7 @@ struct __gen_gen_iter : public ::tpy::next_iter_mixin<__gen_gen_iter<T, T_xs>, i
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -659,7 +659,7 @@ struct __gen_gen_iter : public ::tpy::next_iter_mixin<__gen_gen_iter<T, T_xs>, i
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_gen_iter& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_iter<T, T_xs>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_iter<__tpy_tp_T, T_xs>&) {
         return os << "<generator gen_iter>";
     }
 };
@@ -667,8 +667,8 @@ struct __gen_gen_iter : public ::tpy::next_iter_mixin<__gen_gen_iter<T, T_xs>, i
 //     for x in xs:  # a generator frame's `next_elem_t` loop variable  # tpyc: ok
 //         m.n += 100
 //         yield x.get()                                                            # -> S_RESUME_0
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::expected<int32_t, ::tpy::StopIteration> __gen_gen_iter<T, T_xs>::__next__() {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen_iter<__tpy_tp_T, T_xs>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -695,18 +695,18 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_iter<T, T_xs>::__next__()
 
 
 // def gen_iter[T: Get](xs: Iterable[T], m: C) -> Iterator[int32]:
-template <typename T, ::tpystd::typing::Iterable<T> T_xs>
-__gen_gen_iter<T, T_xs> gen_iter(T_xs&& xs, C& m) {
-    return __gen_gen_iter<T, T_xs>(std::forward<T_xs>(xs), m);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+__gen_gen_iter<__tpy_tp_T, T_xs> gen_iter(T_xs&& xs, C& m) {
+    return __gen_gen_iter<__tpy_tp_T, T_xs>(std::forward<T_xs>(xs), m);
 }
 
 // def gen_with[T: Get](x: T) -> Iterator[int32]:
-template <typename T>
-struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
-    ::tpy::frame_slot<Lend<T>> __with_ctx_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::with_enter_t<Lend<T>>>> t;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
+    ::tpy::frame_slot<Lend<__tpy_tp_T>> __with_ctx_0;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::with_enter_t<Lend<__tpy_tp_T>>>> t;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -717,9 +717,9 @@ struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with<T>, int32_t
         S_DONE = 5,
     };
 
-    __gen_gen_with(::tpy::param_val_or_ref_t<T> x_)
+    __gen_gen_with(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
     __gen_gen_with(__gen_gen_with&&) = default;
     ~__gen_gen_with() {
@@ -740,7 +740,7 @@ struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with<T>, int32_t
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_gen_with& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_with<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_with<__tpy_tp_T>&) {
         return os << "<generator gen_with>";
     }
 };
@@ -748,13 +748,13 @@ struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with<T>, int32_t
 //     with Lend[T](x) as t:  # a frame `with` target over an open `T`  # tpyc: ok
 //         yield 0                                                                  # -> S_RESUME_0
 //         yield t.get()                                                            # -> S_RESUME_1
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_gen_with<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen_with<__tpy_tp_T>::__next__() {
     try {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __with_ctx_0.emplace(Lend<T>(::tpy::param_pass<T>(x)));
+        __with_ctx_0.emplace(Lend<__tpy_tp_T>(::tpy::param_pass<__tpy_tp_T>(x)));
         t.emplace((*__with_ctx_0).__enter__());
         __state = S_JOIN_1;
         continue;
@@ -800,19 +800,19 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_with<T>::__next__() {
 
 
 // def gen_with[T: Get](x: T) -> Iterator[int32]:
-template <typename T>
-__gen_gen_with<T> gen_with(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_gen_with<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_gen_with<__tpy_tp_T> gen_with(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_gen_with<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // def gen_sync_loop[T: Get](xs: list[Sync[T]], m: C) -> Iterator[int32]:
-template <typename T>
-struct __gen_gen_sync_loop : public ::tpy::next_iter_mixin<__gen_gen_sync_loop<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_gen_sync_loop : public ::tpy::next_iter_mixin<__gen_gen_sync_loop<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     C& m;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -823,7 +823,7 @@ struct __gen_gen_sync_loop : public ::tpy::next_iter_mixin<__gen_gen_sync_loop<T
         S_DONE = 3,
     };
 
-    __gen_gen_sync_loop(std::vector<::tpy::storage_t<T>>& xs, C& m)
+    __gen_gen_sync_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m)
         : __state(S_INITIAL),
           xs(xs),
           m(m) {}
@@ -831,7 +831,7 @@ struct __gen_gen_sync_loop : public ::tpy::next_iter_mixin<__gen_gen_sync_loop<T
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_gen_sync_loop& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_sync_loop<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_sync_loop<__tpy_tp_T>&) {
         return os << "<generator gen_sync_loop>";
     }
 };
@@ -839,8 +839,8 @@ struct __gen_gen_sync_loop : public ::tpy::next_iter_mixin<__gen_gen_sync_loop<T
 //     for x in xs:  # a generator frame's loop over `Sync[T]`  # tpyc: ok
 //         m.n += 100
 //         yield x.get()                                                    # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_gen_sync_loop<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen_sync_loop<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -868,9 +868,9 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_sync_loop<T>::__next__() 
 
 
 // def gen_sync_loop[T: Get](xs: list[Sync[T]], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_gen_sync_loop<T> gen_sync_loop(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    return __gen_gen_sync_loop<T>(xs, m);
+template <typename __tpy_tp_T>
+__gen_gen_sync_loop<__tpy_tp_T> gen_sync_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
+    return __gen_gen_sync_loop<__tpy_tp_T>(xs, m);
 }
 
 
@@ -887,20 +887,20 @@ inline int32_t C::get() const {
 
 // def __init__(self, x: T) -> None:
 //     self.x = copy(x)
-template<typename T>
-inline Lend<T>::Lend(::tpy::param_val_or_ref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
+template<typename __tpy_tp_T>
+inline Lend<__tpy_tp_T>::Lend(::tpy::param_val_or_ref_t<__tpy_tp_T> x) : x(::tpy::param_consume<__tpy_tp_T>(x)) {}
 
 // def __enter__(self) -> T:
 //     return self.x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Lend<T>::__enter__() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Lend<__tpy_tp_T>::__enter__() {
     return this->x;
 }
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     pass
-template<typename T>
-inline void Lend<T>::__exit__(std::monostate a, std::monostate b, std::monostate c) {
+template<typename __tpy_tp_T>
+inline void Lend<__tpy_tp_T>::__exit__(std::monostate a, std::monostate b, std::monostate c) {
 }
 
 // def enum[T: Get](self, xs: list[T], m: C) -> int32:
@@ -909,8 +909,8 @@ inline void Lend<T>::__exit__(std::monostate a, std::monostate b, std::monostate
 //         m.n += 100
 //         s += (i + 1) * x.get()
 //     return s
-template<::tpyapp::part_ro_loops::Get T>
-inline int32_t Walk::enum_(std::vector<::tpy::storage_t<T>>& xs, C& m) {
+template<::tpyapp::part_ro_loops::Get __tpy_tp_T>
+inline int32_t Walk::enum_(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
     int32_t s = 0;
     {
         auto __src_0 = ::tpy::builtin_enumerate(xs);
@@ -920,7 +920,7 @@ inline int32_t Walk::enum_(std::vector<::tpy::storage_t<T>>& xs, C& m) {
             if (!__r_1.has_value()) break;
             auto&& __for_tup_1 = ::tpy::unwrap_ref(*__r_1);
             int32_t i = std::get<0>(__for_tup_1);
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<1>(__for_tup_1)))&&> x = std::get<1>(__for_tup_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((std::get<1>(__for_tup_1)))&&> x = std::get<1>(__for_tup_1);
             m.n = ::tpy::add_check<int32_t>(m.n, 100);
             s = ::tpy::add_check<int32_t>(s, (::tpy::mul_check<int32_t>((::tpy::add_check<int32_t>(i, 1)), x.get())));
         }
@@ -934,8 +934,8 @@ inline int32_t Walk::enum_(std::vector<::tpy::storage_t<T>>& xs, C& m) {
 //         m.n += 100
 //         s = s * 1000 + x.get()
 //     return s
-template<::tpyapp::part_ro_loops::Get T>
-int32_t rev(std::vector<::tpy::storage_t<T>>& xs, C& m) {
+template<::tpyapp::part_ro_loops::Get __tpy_tp_T>
+int32_t rev(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
     int32_t s = 0;
     {
         auto __src_0 = ::tpy::builtin_reversed(xs);
@@ -943,7 +943,7 @@ int32_t rev(std::vector<::tpy::storage_t<T>>& xs, C& m) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
             m.n = ::tpy::add_check<int32_t>(m.n, 100);
             s = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(s, 1000)), x.get()));
         }
@@ -956,8 +956,8 @@ int32_t rev(std::vector<::tpy::storage_t<T>>& xs, C& m) {
 //         m.n += 100
 //         s += x.get() + y.get()
 //     return s
-template<::tpyapp::part_ro_loops::Get T>
-int32_t zipped(std::vector<::tpy::storage_t<T>>& xs, C& m) {
+template<::tpyapp::part_ro_loops::Get __tpy_tp_T>
+int32_t zipped(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
     int32_t s = 0;
     {
         auto __src_0 = ::tpy::builtin_zip(xs, xs);
@@ -966,8 +966,8 @@ int32_t zipped(std::vector<::tpy::storage_t<T>>& xs, C& m) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
             auto&& __for_tup_0 = ::tpy::unwrap_ref(*__r_1);
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<0>(__for_tup_0)))&&> x = std::get<0>(__for_tup_0);
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<1>(__for_tup_0)))&&> y = std::get<1>(__for_tup_0);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((std::get<0>(__for_tup_0)))&&> x = std::get<0>(__for_tup_0);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((std::get<1>(__for_tup_0)))&&> y = std::get<1>(__for_tup_0);
             m.n = ::tpy::add_check<int32_t>(m.n, 100);
             s = ::tpy::add_check<int32_t>(s, (::tpy::add_check<int32_t>(x.get(), y.get())));
         }
@@ -980,7 +980,7 @@ int32_t zipped(std::vector<::tpy::storage_t<T>>& xs, C& m) {
 //         m.n += 100
 //         s = s * 1000 + x.get()
 //     return s
-template<::tpyapp::part_ro_loops::Get T, ::tpystd::typing::Iterable<T> T_xs>
+template<::tpyapp::part_ro_loops::Get __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 int32_t iter_loop(T_xs&& xs, C& m) {
     int32_t s = 0;
     auto& __src_0 = xs;
@@ -988,7 +988,7 @@ int32_t iter_loop(T_xs&& xs, C& m) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         m.n = ::tpy::add_check<int32_t>(m.n, 100);
         s = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(s, 1000)), x.get()));
     }
@@ -1000,14 +1000,14 @@ int32_t iter_loop(T_xs&& xs, C& m) {
 //         m.n += 100
 //         s = s * 1000 + x.get()
 //     return s
-template<::tpyapp::part_ro_loops::Get T>
-int32_t send_loop(std::vector<::tpy::storage_t<T>>& xs, C& m) {
+template<::tpyapp::part_ro_loops::Get __tpy_tp_T>
+int32_t send_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
     int32_t s = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
         m.n = ::tpy::add_check<int32_t>(m.n, 100);
         s = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(s, 1000)), x.get()));
     }

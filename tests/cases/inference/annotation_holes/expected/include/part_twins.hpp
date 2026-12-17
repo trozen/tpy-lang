@@ -46,8 +46,8 @@ void borrow(std::vector<::tpy::BigInt>& xs, ::tpy::ordered_map<std::string, ::tp
 // def size(xs: readonly[list[int]]) -> int:
 ::tpy::BigInt size(const std::vector<::tpy::BigInt>& xs);
 // def keyed[T](v: T) -> int:
-template<typename T>
-::tpy::BigInt keyed(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+::tpy::BigInt keyed(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def nested() -> None:
 void nested();
 // def hinted() -> None:
@@ -298,10 +298,10 @@ inline std::string MarkedRecord::__repr__() const {
 //     d: dict[_, T] = {"k": v}  # tpyc: type(/dict\[str, T\]/) warning(/may copy T/)
 //     d_t: dict[str, T] = {"k": v}  # tpyc: warning(/may copy T/)
 //     return len(d) + len(d_t)
-template<typename T>
-::tpy::BigInt keyed(::tpy::param_val_or_ref_t<T> v) {
-    ::tpy::ordered_map<std::string, ::tpy::storage_t<T>> d = ::tpy::make_ordered_map<std::string, ::tpy::storage_t<T>>("k", ::tpy::param_to_storage<T>(v));
-    ::tpy::ordered_map<std::string, ::tpy::storage_t<T>> d_t = ::tpy::make_ordered_map<std::string, ::tpy::storage_t<T>>("k", ::tpy::param_to_storage<T>(v));
+template<typename __tpy_tp_T>
+::tpy::BigInt keyed(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    ::tpy::ordered_map<std::string, ::tpy::storage_t<__tpy_tp_T>> d = ::tpy::make_ordered_map<std::string, ::tpy::storage_t<__tpy_tp_T>>("k", ::tpy::param_to_storage<__tpy_tp_T>(v));
+    ::tpy::ordered_map<std::string, ::tpy::storage_t<__tpy_tp_T>> d_t = ::tpy::make_ordered_map<std::string, ::tpy::storage_t<__tpy_tp_T>>("k", ::tpy::param_to_storage<__tpy_tp_T>(v));
     return ::tpy::BigInt((::tpy::add_check<int32_t>(::tpy::__len__(d), ::tpy::__len__(d_t))));
 }
 

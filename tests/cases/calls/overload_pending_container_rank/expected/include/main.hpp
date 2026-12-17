@@ -50,24 +50,24 @@ std::string to_big__Iterable_int64(T_xs&& xs);
 std::string tiers__list_int64(std::vector<int64_t>& xs);
 // @dispatch
 // def tiers[T](xs: list[T]) -> str:
-template<typename T>
-std::string tiers__list_T(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+std::string tiers__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // @dispatch
 // def tiers(xs: Iterable[int32]) -> str:
 template<::tpystd::typing::Iterable<int32_t> T_xs>
 std::string tiers__Iterable_int32(T_xs&& xs);
 // @dispatch
 // def twin_generic_first[T](xs: Iterable[T], v: T) -> str:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::string twin_generic_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+std::string twin_generic_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // @dispatch
 // def twin_generic_first(xs: Iterable[int64], v: int64) -> str:
 template<::tpystd::typing::Iterable<int64_t> T_xs>
 std::string twin_generic_first__Iterable_int64__int64(T_xs&& xs, int64_t v);
 // @dispatch
 // def gv[T](xs: Iterable[int64], t: T) -> str:
-template<typename T, ::tpystd::typing::Iterable<int64_t> T_xs>
-std::string gv__Iterable_int64__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> t);
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<int64_t> T_xs>
+std::string gv__Iterable_int64__T(T_xs&& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> t);
 // @dispatch
 // def gv(xs: list[int64], t: int32) -> str:
 std::string gv__list_int64__int32(std::vector<int64_t>& xs, int32_t t);
@@ -106,9 +106,9 @@ std::string to_big__Iterable_int64(T_xs&& xs) {
 // def tiers[T](xs: list[T]) -> str:
 //     xs.append(xs[0])
 //     return "generic"
-template<typename T>
-std::string tiers__list_T(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::storage_t<T> __tmp_1 = ::tpy::__getitem__(xs, 0);
+template<typename __tpy_tp_T>
+std::string tiers__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    ::tpy::storage_t<__tpy_tp_T> __tmp_1 = ::tpy::__getitem__(xs, 0);
     xs.push_back(std::move(__tmp_1));
     return "generic";
 }
@@ -125,8 +125,8 @@ std::string tiers__Iterable_int32(T_xs&& xs) {
 // @dispatch
 // def twin_generic_first[T](xs: Iterable[T], v: T) -> str:
 //     return "generic"
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::string twin_generic_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+std::string twin_generic_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return "generic";
 }
 // @dispatch
@@ -142,8 +142,8 @@ std::string twin_generic_first__Iterable_int64__int64(T_xs&& xs, int64_t v) {
 // @dispatch
 // def gv[T](xs: Iterable[int64], t: T) -> str:
 //     return "gen-view"
-template<typename T, ::tpystd::typing::Iterable<int64_t> T_xs>
-std::string gv__Iterable_int64__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> t) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<int64_t> T_xs>
+std::string gv__Iterable_int64__T(T_xs&& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> t) {
     return "gen-view";
 }
 

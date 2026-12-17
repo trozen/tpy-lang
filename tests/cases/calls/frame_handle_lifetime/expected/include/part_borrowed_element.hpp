@@ -17,7 +17,7 @@ struct OwnBag;
 struct MultiEcho;
 struct ViewHolder;
 struct HolderBag;
-template<typename T> struct ViewCell;
+template<typename __tpy_tp_T> struct ViewCell;
 
 inline constexpr std::string_view __name__ = "part_borrowed_element";
 
@@ -232,30 +232,30 @@ inline std::ostream& operator<<(std::ostream& os, const HolderBag& obj) {
 }
 
 // class ViewCell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct ViewCell {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     ViewCell() = default;
-    explicit ViewCell(::tpy::param_val_or_ref_t<T> v);
+    explicit ViewCell(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def __getitem__(self, i: int32) -> T:
-    ::tpy::val_or_ref_t<T> __getitem__(int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> __getitem__(int32_t i);
 
     // def __getitem__(self, i: int32) -> T:
-    ::tpy::val_or_cref_t<T> __getitem__(int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __getitem__(int32_t i) const;
 
-    ::tpy::val_or_cref_t<T> operator[](int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> operator[](int32_t i) const;
 
-    ::tpy::val_or_ref_t<T> operator[](int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> operator[](int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "part_borrowed_element.ViewCell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const ViewCell<T>& obj) {
-    ::tpy::print_object_default(os, ViewCell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const ViewCell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, ViewCell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -641,30 +641,30 @@ inline ViewHolder HolderBag::operator[](int32_t i) const {
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
-template<typename T>
-inline ViewCell<T>::ViewCell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline ViewCell<__tpy_tp_T>::ViewCell(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def __getitem__(self, i: int32) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> ViewCell<T>::__getitem__(int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> ViewCell<__tpy_tp_T>::__getitem__(int32_t i) {
     return this->v;
 }
 
 // def __getitem__(self, i: int32) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> ViewCell<T>::__getitem__(int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> ViewCell<__tpy_tp_T>::__getitem__(int32_t i) const {
     return this->v;
 }
 
-template<typename T>
-inline ::tpy::val_or_cref_t<T> ViewCell<T>::operator[](int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> ViewCell<__tpy_tp_T>::operator[](int32_t i) const {
     return __getitem__(i);
 }
 
-template<typename T>
-inline ::tpy::val_or_ref_t<T> ViewCell<T>::operator[](int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> ViewCell<__tpy_tp_T>::operator[](int32_t i) {
     return __getitem__(i);
 }
 

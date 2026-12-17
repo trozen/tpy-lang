@@ -37,7 +37,7 @@ inline std::ostream& operator<<(std::ostream& __os, Color __e) {
 
 struct Pt;
 struct Outer;
-template<::tpy::ValueType T> struct Pair;
+template<::tpy::ValueType __tpy_tp_T> struct Pair;
 struct Wrapped;
 struct Site;
 struct Pt2;
@@ -134,25 +134,25 @@ namespace tpyapp::part_bind {
 int64_t by_nested(Outer::Inner a, int64_t k = 0);
 
 // class Pair[T: ValueType](ValueType):
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Pair {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<T> v);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_bind.Pair";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T>& obj) {
-    ::tpy::print_object_default(os, Pair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::part_bind
 
-template<typename T> struct tpy::is_value_type<::tpyapp::part_bind::Pair<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::part_bind::Pair<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::part_bind {
 
@@ -358,8 +358,8 @@ inline int64_t Body::s(::tpyapp::part_bind::Pt x) {
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
-template<::tpy::ValueType T>
-inline Pair<T>::Pair(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Pair<__tpy_tp_T>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_bind

@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Point;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -36,22 +36,22 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // _value: T
-    ::tpy::storage_t<T> _value;
+    ::tpy::storage_t<__tpy_tp_T> _value;
 
     // def __init__(self, value: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> value);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // @auto_readonly
     // def __deref__(self) -> T:
-    ::tpy::val_or_ref_t<T> __deref__();
+    ::tpy::val_or_ref_t<__tpy_tp_T> __deref__();
 
     // @auto_readonly
     // def __deref__(self) -> T:
-    ::tpy::val_or_cref_t<T> __deref__() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __deref__() const;
 
     auto operator*() -> decltype(__deref__());
 
@@ -59,9 +59,9 @@ struct Box {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -75,32 +75,32 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def __init__(self, value: T) -> None:
 //     self._value = copy(value)
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> value) : _value(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : _value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // @auto_readonly
 // def __deref__(self) -> T:
 //     return self._value
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::__deref__() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::__deref__() {
     return this->_value;
 }
 
 // @auto_readonly
 // def __deref__(self) -> T:
 //     return self._value
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Box<T>::__deref__() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Box<__tpy_tp_T>::__deref__() const {
     return this->_value;
 }
 
-template<typename T>
-inline auto Box<T>::operator*() -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto Box<__tpy_tp_T>::operator*() -> decltype(__deref__()) {
     return __deref__();
 }
 
-template<typename T>
-inline auto Box<T>::operator*() const -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto Box<__tpy_tp_T>::operator*() const -> decltype(__deref__()) {
     return __deref__();
 }
 

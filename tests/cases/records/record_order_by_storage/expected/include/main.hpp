@@ -9,9 +9,9 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct TreeInline;
-template<typename T> struct TreeHeap;
-template<typename T> struct TreePtr;
+template<typename __tpy_tp_T> struct TreeInline;
+template<typename __tpy_tp_T> struct TreeHeap;
+template<typename __tpy_tp_T> struct TreePtr;
 struct PlainHolder;
 struct PlainB;
 struct OptHolder;
@@ -25,7 +25,7 @@ struct UniHolder;
 struct UniB;
 struct UniC;
 struct GenHolder;
-template<typename T> struct GenBox;
+template<typename __tpy_tp_T> struct GenBox;
 struct GenB;
 struct DcHolder;
 struct DcB;
@@ -46,14 +46,14 @@ struct CycB;
 struct HcHolder;
 struct HcKey;
 struct ProtoBase;
-template<typename T> struct ProtoDerived;
+template<typename __tpy_tp_T> struct ProtoDerived;
 struct ProtoConst;
 struct ParamUser;
 struct ParamOuter;
 struct RetUser;
 struct RetOuter;
 struct DedFirst;
-template<typename T> struct DedCaller;
+template<typename __tpy_tp_T> struct DedCaller;
 struct DedOuter;
 struct OvlHolder;
 struct OvlOuter;
@@ -71,9 +71,9 @@ struct HeapLast;
 struct NkHolder;
 struct NkOuter;
 struct InlFirst;
-template<typename T> struct InlCaller;
+template<typename __tpy_tp_T> struct InlCaller;
 struct InlOuter;
-template<typename T> struct HbCaller;
+template<typename __tpy_tp_T> struct HbCaller;
 struct HbConst;
 struct HbKey;
 
@@ -106,15 +106,15 @@ __coro_async_section async_section();
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct TreeHeap {
-    using variant_type = ::tpy::Union<int32_t, std::vector<::tpy::storage_t<T>>, std::vector<TreeHeap<T>>>;
+    using variant_type = ::tpy::Union<int32_t, std::vector<::tpy::storage_t<__tpy_tp_T>>, std::vector<TreeHeap<__tpy_tp_T>>>;
     variant_type value;
 
     TreeHeap() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    TreeHeap(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    TreeHeap(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const TreeHeap&) const requires std::equality_comparable<variant_type> = default;
 
@@ -129,15 +129,15 @@ struct TreeHeap {
         return os << v.__str__();
     }
 };
-template<typename T>
+template<typename __tpy_tp_T>
 struct TreeInline {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<TreeInline<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<TreeInline<__tpy_tp_T>>>;
     variant_type value;
 
     TreeInline() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    TreeInline(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    TreeInline(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const TreeInline&) const requires std::equality_comparable<variant_type> = default;
 
@@ -152,15 +152,15 @@ struct TreeInline {
         return os << v.__str__();
     }
 };
-template<typename T>
+template<typename __tpy_tp_T>
 struct TreePtr {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>*, int32_t, std::vector<TreePtr<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>*, int32_t, std::vector<TreePtr<__tpy_tp_T>>>;
     variant_type value;
 
     TreePtr() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    TreePtr(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    TreePtr(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const TreePtr&) const requires std::equality_comparable<variant_type> = default;
 
@@ -333,20 +333,20 @@ inline std::ostream& operator<<(std::ostream& os, const UniHolder& obj) {
 }
 
 // class GenBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GenBox {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     GenBox() = default;
-    explicit GenBox(::tpy::own_param_t<T> v);
+    explicit GenBox(::tpy::own_param_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GenBox<T>& obj) {
-    ::tpy::print_object_default(os, GenBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GenBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GenBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -887,7 +887,7 @@ inline std::ostream& operator<<(std::ostream& os, const DedFirst& obj) {
 int32_t ded_number(int32_t n = ::tpyapp::main::DedFirst::N);
 
 // class DedCaller[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct DedCaller {
     // items: list[int32]
     std::vector<int32_t> items;
@@ -905,9 +905,9 @@ struct DedCaller {
     static constexpr std::string_view __tpy_class_name__ = "__main__.DedCaller";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const DedCaller<T>& obj) {
-    ::tpy::print_object_default(os, DedCaller<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const DedCaller<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, DedCaller<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1284,7 +1284,7 @@ inline std::ostream& operator<<(std::ostream& os, const InlFirst& obj) {
 int32_t inl_number(int32_t n = ::tpyapp::main::InlFirst::N);
 
 // class InlCaller[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct InlCaller {
     // items: list[int32]
     std::vector<int32_t> items;
@@ -1302,9 +1302,9 @@ struct InlCaller {
     static constexpr std::string_view __tpy_class_name__ = "__main__.InlCaller";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const InlCaller<T>& obj) {
-    ::tpy::print_object_default(os, InlCaller<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const InlCaller<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, InlCaller<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1447,7 +1447,7 @@ inline std::ostream& operator<<(std::ostream& os, const HcHolder& obj) {
 }
 
 // class ProtoDerived[T](ProtoBase):
-template<typename T>
+template<typename __tpy_tp_T>
 struct ProtoDerived : ProtoBase {
     // items: list[int32]
     std::vector<int32_t> items;
@@ -1465,14 +1465,14 @@ struct ProtoDerived : ProtoBase {
     static constexpr std::string_view __tpy_class_name__ = "__main__.ProtoDerived";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const ProtoDerived<T>& obj) {
-    ::tpy::print_object_default(os, ProtoDerived<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const ProtoDerived<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, ProtoDerived<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class HbCaller[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct HbCaller {
     // keys: set[HbKey]  # tpyc: ok
     ::tpy::ordered_set<HbKey> keys;
@@ -1492,9 +1492,9 @@ struct HbCaller {
     static constexpr std::string_view __tpy_class_name__ = "__main__.HbCaller";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const HbCaller<T>& obj) {
-    ::tpy::print_object_default(os, HbCaller<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const HbCaller<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, HbCaller<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1883,31 +1883,31 @@ inline HcHolder::HcHolder() : keys(::tpy::ordered_set<HcKey>({HcKey(1)})) {}
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline GenBox<T>::GenBox(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline GenBox<__tpy_tp_T>::GenBox(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def __init__(self) -> None:
 //     self.items = [5]
-template<typename T>
-inline DedCaller<T>::DedCaller() : items(std::vector<int32_t>{5}) {}
+template<typename __tpy_tp_T>
+inline DedCaller<__tpy_tp_T>::DedCaller() : items(std::vector<int32_t>{5}) {}
 
 // def __init__(self) -> None:
 //     self.items = [5]
-template<typename T>
-inline InlCaller<T>::InlCaller() : items(std::vector<int32_t>{5}) {}
+template<typename __tpy_tp_T>
+inline InlCaller<__tpy_tp_T>::InlCaller() : items(std::vector<int32_t>{5}) {}
 
 // def __init__(self) -> None:
 //     self.items = [5]
-template<typename T>
-inline ProtoDerived<T>::ProtoDerived()
+template<typename __tpy_tp_T>
+inline ProtoDerived<__tpy_tp_T>::ProtoDerived()
     : ProtoBase(),
       items(std::vector<int32_t>{5}) {}
 
 // def __init__(self) -> None:
 //     self.keys = set()
 //     self.items = [5]
-template<typename T>
-inline HbCaller<T>::HbCaller()
+template<typename __tpy_tp_T>
+inline HbCaller<__tpy_tp_T>::HbCaller()
     : keys(::tpy::ordered_set<HbKey>()),
       items(std::vector<int32_t>{5}) {}
 

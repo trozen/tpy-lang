@@ -16,8 +16,8 @@ void fstring(const ::tpy::String& s);
 // def container_element(s: String) -> None:
 void container_element(const ::tpy::String& s);
 // def show[T](v: T) -> None:
-template<typename T>
-void show(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+void show(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def dict_key(s: String) -> None:
 void dict_key(const ::tpy::String& s);
 // def main() -> None:
@@ -27,8 +27,8 @@ void main();
 //     # ValuePrinter inside a generic body: a String is a range, so without its
 //     # own arm it would print as a char list
 //     print("generic", v)
-template<typename T>
-void show(::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+void show(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     std::cout << "generic" << " " << ::tpy::ValuePrinter(v) << "\n" << ::tpy::check_signals;
 }
 

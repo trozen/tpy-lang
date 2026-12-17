@@ -9,9 +9,9 @@ namespace tpyapp::main {
 
 struct B;
 struct E;
-template<typename T> struct Holder;
-template<typename T> struct Bag;
-template<typename K, typename T> struct Tagged;
+template<typename __tpy_tp_T> struct Holder;
+template<typename __tpy_tp_T> struct Bag;
+template<typename __tpy_tp_K, typename __tpy_tp_T> struct Tagged;
 struct Shelf;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -81,57 +81,57 @@ inline std::ostream& operator<<(std::ostream& os, const E& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<T> item);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Bag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Tagged[K, T]:
-template<typename K, typename T>
+template<typename __tpy_tp_K, typename __tpy_tp_T>
 struct Tagged {
     // key: K
-    ::tpy::storage_t<K> key;
+    ::tpy::storage_t<__tpy_tp_K> key;
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, key: Own[K]) -> None:
     Tagged() = default;
-    explicit Tagged(::tpy::own_param_t<K> key);
+    explicit Tagged(::tpy::own_param_t<__tpy_tp_K> key);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tagged";
 };
 
-template<typename K, typename T>
-inline std::ostream& operator<<(std::ostream& os, const Tagged<K, T>& obj) {
-    ::tpy::print_object_default(os, Tagged<K, T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Tagged<__tpy_tp_K, __tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Tagged<__tpy_tp_K, __tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -201,21 +201,21 @@ inline std::string Shelf::put(std::string_view x) {
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item
-template<typename T>
-inline Holder<T>::Holder(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Bag<T>::Bag() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def __init__(self, key: Own[K]) -> None:
 //     self.key = key
 //     self.items = []
-template<typename K, typename T>
-inline Tagged<K, T>::Tagged(::tpy::own_param_t<K> key)
+template<typename __tpy_tp_K, typename __tpy_tp_T>
+inline Tagged<__tpy_tp_K, __tpy_tp_T>::Tagged(::tpy::own_param_t<__tpy_tp_K> key)
     : key(std::move(key)),
-      items(std::vector<::tpy::storage_t<T>>{}) {}
+      items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

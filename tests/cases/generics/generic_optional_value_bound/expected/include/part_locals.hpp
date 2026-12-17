@@ -13,38 +13,38 @@ struct V;
 
 inline constexpr std::string_view __name__ = "part_locals";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_frame_local;
 struct __coro_tick;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_across_await;
 
 // def is_none[T: ValueType](x: T | None) -> bool:
-template<::tpy::ValueType T>
-bool is_none(::tpy::opt_val_or_ptr_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+bool is_none(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // def mk_opt[T: ValueType](x: T, c: bool) -> Own[T | None]:
-template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> mk_opt(::tpy::param_val_or_ref_t<T> x, bool c);
+template<::tpy::ValueType __tpy_tp_T>
+std::optional<::tpy::storage_t<__tpy_tp_T>> mk_opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def walrus_param[T: ValueType](c: bool, o: T | None) -> bool:
-template<::tpy::ValueType T>
-bool walrus_param(bool c, ::tpy::opt_val_or_ptr_t<T> o);
+template<::tpy::ValueType __tpy_tp_T>
+bool walrus_param(bool c, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def walrus_fresh[T: ValueType](c: bool, x: T) -> bool:
-template<::tpy::ValueType T>
-bool walrus_fresh(bool c, ::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+bool walrus_fresh(bool c, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def sync_local[T: ValueType](x: T, o: T | None) -> tuple[bool, bool]:
-template<::tpy::ValueType T>
-std::tuple<bool, bool> sync_local(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o);
+template<::tpy::ValueType __tpy_tp_T>
+std::tuple<bool, bool> sync_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def frame_local[T: ValueType](x: T, o: T | None) -> Iterator[bool]:
-template <typename T>
-__gen_frame_local<T> frame_local(::tpy::param_val_or_ref_t<T> x, std::optional<::tpy::storage_t<T>> o);
+template <typename __tpy_tp_T>
+__gen_frame_local<__tpy_tp_T> frame_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::optional<::tpy::storage_t<__tpy_tp_T>> o);
 // def decl_only[T: ValueType](x: T, c: bool) -> bool:
-template<::tpy::ValueType T>
-bool decl_only(::tpy::param_val_or_ref_t<T> x, bool c);
+template<::tpy::ValueType __tpy_tp_T>
+bool decl_only(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // async def tick() -> int32:
 __coro_tick tick();
 // async def across_await[T: ValueType](x: T) -> str:
-template <typename T>
-__coro_across_await<T> across_await(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_across_await<__tpy_tp_T> across_await(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -93,12 +93,12 @@ struct __coro_tick {
 };
 
 // async def across_await[T: ValueType](x: T) -> str:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_across_await {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::storage_t<T> x;
-    std::optional<::tpy::storage_t<T>> m;
+    ::tpy::storage_t<__tpy_tp_T> x;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> m;
     bool first;
     std::optional<__coro_tick> __sub_0;
     std::optional<__coro_tick> __sub_1;
@@ -110,15 +110,15 @@ struct __coro_across_await {
         S_DONE = 3,
     };
 
-    __coro_across_await(::tpy::param_val_or_ref_t<T> x_)
+    __coro_across_await(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
     ::tpystd::tpy::Poll<std::string> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_across_await<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_across_await<__tpy_tp_T>&) {
         return os << "<coroutine across_await>";
     }
 };
@@ -130,12 +130,12 @@ struct __coro_across_await {
 //     m = None
 //     await tick()                                    # -> S_RESUME_1
 //     return f"{first} {m is None}"
-template <typename T>
-::tpystd::tpy::Poll<std::string> __coro_across_await<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::string> __coro_across_await<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        m = ::tpyapp::part_locals::mk_opt<::tpy::unowned_t<T>>(x, true);
+        m = ::tpyapp::part_locals::mk_opt<::tpy::unowned_t<__tpy_tp_T>>(x, true);
         __sub_0.emplace();
         __state = S_RESUME_0;
         continue;
@@ -167,18 +167,18 @@ template <typename T>
 
 
 // async def across_await[T: ValueType](x: T) -> str:
-template <typename T>
-__coro_across_await<T> across_await(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_across_await<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_across_await<__tpy_tp_T> across_await(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_across_await<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // def frame_local[T: ValueType](x: T, o: T | None) -> Iterator[bool]:
-template <typename T>
-struct __gen_frame_local : public ::tpy::next_iter_mixin<__gen_frame_local<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_frame_local : public ::tpy::next_iter_mixin<__gen_frame_local<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::storage_t<T> x;
-    std::optional<::tpy::storage_t<T>> o;
-    std::optional<::tpy::storage_t<T>> m;
+    ::tpy::storage_t<__tpy_tp_T> x;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> o;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> m;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -187,15 +187,15 @@ struct __gen_frame_local : public ::tpy::next_iter_mixin<__gen_frame_local<T>, b
         S_DONE = 3,
     };
 
-    __gen_frame_local(::tpy::param_val_or_ref_t<T> x_, std::optional<::tpy::storage_t<T>> o_)
+    __gen_frame_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, std::optional<::tpy::storage_t<__tpy_tp_T>> o_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           o(std::move(o_)) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_frame_local& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_frame_local<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_frame_local<__tpy_tp_T>&) {
         return os << "<generator frame_local>";
     }
 };
@@ -205,12 +205,12 @@ struct __gen_frame_local : public ::tpy::next_iter_mixin<__gen_frame_local<T>, b
 //     yield m is None                                                   # -> S_RESUME_0
 //     m = o  # tpyc: ok
 //     yield m is None                                                   # -> S_RESUME_1
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_frame_local<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_frame_local<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        m = ::tpyapp::part_locals::mk_opt<::tpy::unowned_t<T>>(x, true);
+        m = ::tpyapp::part_locals::mk_opt<::tpy::unowned_t<__tpy_tp_T>>(x, true);
         __state = S_RESUME_0;
         return (!::tpy::opt_has_value(m));
     }
@@ -230,9 +230,9 @@ std::expected<bool, ::tpy::StopIteration> __gen_frame_local<T>::__next__() {
 
 
 // def frame_local[T: ValueType](x: T, o: T | None) -> Iterator[bool]:
-template <typename T>
-__gen_frame_local<T> frame_local(::tpy::param_val_or_ref_t<T> x, std::optional<::tpy::storage_t<T>> o) {
-    return __gen_frame_local<T>(::tpy::param_pass_last<T>(x), o);
+template <typename __tpy_tp_T>
+__gen_frame_local<__tpy_tp_T> frame_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::optional<::tpy::storage_t<__tpy_tp_T>> o) {
+    return __gen_frame_local<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), o);
 }
 
 
@@ -241,20 +241,20 @@ __gen_frame_local<T> frame_local(::tpy::param_val_or_ref_t<T> x, std::optional<:
 inline V::V(int32_t n) : n(n) {}
 // def is_none[T: ValueType](x: T | None) -> bool:
 //     return x is None
-template<::tpy::ValueType T>
-bool is_none(::tpy::opt_val_or_ptr_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+bool is_none(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     return (!::tpy::opt_has_value(x));
 }
 // def mk_opt[T: ValueType](x: T, c: bool) -> Own[T | None]:
 //     if c:
 //         return x
 //     return None
-template<::tpy::ValueType T>
-std::optional<::tpy::storage_t<T>> mk_opt(::tpy::param_val_or_ref_t<T> x, bool c) {
+template<::tpy::ValueType __tpy_tp_T>
+std::optional<::tpy::storage_t<__tpy_tp_T>> mk_opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
     if (c) {
-        return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+        return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
     }
-    return ::tpy::none_of<std::optional<::tpy::storage_t<T>>>();
+    return ::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>();
 }
 // # A walrus hoisted out of its branch, bound to a parameter.
 // def walrus_param[T: ValueType](c: bool, o: T | None) -> bool:
@@ -264,12 +264,12 @@ std::optional<::tpy::storage_t<T>> mk_opt(::tpy::param_val_or_ref_t<T> x, bool c
 //         m = None
 //         r = True
 //     return r and (m is None)
-template<::tpy::ValueType T>
-bool walrus_param(bool c, ::tpy::opt_val_or_ptr_t<T> o) {
-    std::optional<::tpy::storage_t<T>> m;
+template<::tpy::ValueType __tpy_tp_T>
+bool walrus_param(bool c, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> m;
     bool r;
     if (c) {
-        r = ::tpyapp::part_locals::is_none<::tpy::unowned_t<T>>((m = o));
+        r = ::tpyapp::part_locals::is_none<::tpy::unowned_t<__tpy_tp_T>>((m = o));
     } else {
         m = std::nullopt;
         r = true;
@@ -284,12 +284,12 @@ bool walrus_param(bool c, ::tpy::opt_val_or_ptr_t<T> o) {
 //         m = None
 //         r = True
 //     return r and (m is None)
-template<::tpy::ValueType T>
-bool walrus_fresh(bool c, ::tpy::param_val_or_ref_t<T> x) {
-    std::optional<::tpy::storage_t<T>> m;
+template<::tpy::ValueType __tpy_tp_T>
+bool walrus_fresh(bool c, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> m;
     bool r;
     if (c) {
-        r = ::tpyapp::part_locals::is_none<::tpy::unowned_t<T>>((m = ::tpyapp::part_locals::mk_opt<::tpy::unowned_t<T>>(x, false)));
+        r = ::tpyapp::part_locals::is_none<::tpy::unowned_t<__tpy_tp_T>>((m = ::tpyapp::part_locals::mk_opt<::tpy::unowned_t<__tpy_tp_T>>(x, false)));
     } else {
         m = std::nullopt;
         r = true;
@@ -302,9 +302,9 @@ bool walrus_fresh(bool c, ::tpy::param_val_or_ref_t<T> x) {
 //     first = m is None
 //     m = o  # tpyc: ok
 //     return first, m is None
-template<::tpy::ValueType T>
-std::tuple<bool, bool> sync_local(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) {
-    std::optional<::tpy::storage_t<T>> m = ::tpyapp::part_locals::mk_opt<::tpy::unowned_t<T>>(x, true);
+template<::tpy::ValueType __tpy_tp_T>
+std::tuple<bool, bool> sync_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> m = ::tpyapp::part_locals::mk_opt<::tpy::unowned_t<__tpy_tp_T>>(x, true);
     bool first = (!::tpy::opt_has_value(m));
     m = o;
     return std::tuple<bool, bool>{first, (!::tpy::opt_has_value(m))};
@@ -317,13 +317,13 @@ std::tuple<bool, bool> sync_local(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val
 //     else:
 //         m = None
 //     return m is None
-template<::tpy::ValueType T>
-bool decl_only(::tpy::param_val_or_ref_t<T> x, bool c) {
-    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<::tpy::ValueType __tpy_tp_T>
+bool decl_only(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     if (c) {
-        m = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
+        m = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
     } else {
-        m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+        m = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     }
     return (!::tpy::opt_has_value(m));
 }

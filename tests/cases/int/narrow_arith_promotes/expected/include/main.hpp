@@ -15,7 +15,7 @@ struct Failed;
 struct Ctx;
 struct Counter;
 struct Acc;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct S;
 struct Prop;
 struct Consts;
@@ -72,18 +72,18 @@ uint64_t take64(uint64_t x);
 int32_t w32(int32_t v);
 // @dispatch
 // def apply_one[T, U](f: Fn[[int32], U], x: T) -> int32:
-template<typename T, typename U, typename __F0>
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t apply_one__Fn_int32_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+int32_t apply_one__Fn_int32_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def apply_one[T, U](f: Fn[[str], U], x: T) -> int32:
-template<typename T, typename U, typename __F0>
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, std::string_view __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t apply_one__Fn_str_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+int32_t apply_one__Fn_str_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def pick(f: bool) -> Literal[300, 5]:
 int32_t pick(bool f);
 // def converts(a32: int32, a64: int64, wide: int64) -> None:
@@ -184,22 +184,22 @@ inline std::ostream& operator<<(std::ostream& os, const Acc& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self) -> None:
     Box();
 
     // def set(self, val: T) -> None:
-    void set(::tpy::param_val_or_ref_t<T> val);
+    void set(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -489,35 +489,35 @@ inline void Prop::set_v(int8_t x) {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Box<T>::Box() {
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box() {
 }
 
 // def set(self, val: T) -> None:
 //     self.val = val
-template<typename T>
-inline void Box<T>::set(::tpy::param_val_or_ref_t<T> val) {
-    this->val = ::tpy::param_consume<T>(val);
+template<typename __tpy_tp_T>
+inline void Box<__tpy_tp_T>::set(::tpy::param_val_or_ref_t<__tpy_tp_T> val) {
+    this->val = ::tpy::param_consume<__tpy_tp_T>(val);
 }
 
 // @dispatch
 // def apply_one[T, U](f: Fn[[int32], U], x: T) -> int32:
 //     return 1
-template<typename T, typename U, typename __F0>
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t apply_one__Fn_int32_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
+int32_t apply_one__Fn_int32_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return 1;
 }
 // @dispatch
 // def apply_one[T, U](f: Fn[[str], U], x: T) -> int32:
 //     return 1
-template<typename T, typename U, typename __F0>
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, std::string_view __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t apply_one__Fn_str_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
+int32_t apply_one__Fn_str_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return 1;
 }
 

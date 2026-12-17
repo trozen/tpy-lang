@@ -12,7 +12,7 @@ struct Der;
 struct IBase;
 struct IDer;
 struct HDer;
-template<typename T> struct GDer;
+template<typename __tpy_tp_T> struct GDer;
 struct Ctx;
 struct Fail;
 struct Owner;
@@ -181,14 +181,14 @@ inline std::ostream& operator<<(std::ostream& os, const HDer& obj) {
 }
 
 // class GDer[T](Base):
-template<typename T>
+template<typename __tpy_tp_T>
 struct GDer : Base {
     // self.extra = extra
-    ::tpy::storage_t<T> extra;
+    ::tpy::storage_t<__tpy_tp_T> extra;
 
     // def __init__(self, n: int32, extra: T) -> None:
     GDer() = default;
-    explicit GDer(int32_t n, ::tpy::param_val_or_ref_t<T> extra);
+    explicit GDer(int32_t n, ::tpy::param_val_or_ref_t<__tpy_tp_T> extra);
     // copyable via __copy__
     GDer(const GDer& other);
     GDer& operator=(const GDer& other);
@@ -196,13 +196,13 @@ struct GDer : Base {
     GDer& operator=(GDer&&) = default;
 
     // def __copy__(self) -> Own["GDer[T]"]:
-    GDer<T> __copy__() const;
+    GDer<__tpy_tp_T> __copy__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GDer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GDer<T>& obj) {
-    ::tpy::print_object_default(os, GDer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GDer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GDer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -304,15 +304,15 @@ inline IDer::IDer(int32_t n) : IBase() {
 // def __init__(self, n: int32, extra: T) -> None:
 //     super().__init__(n)
 //     self.extra = extra
-template<typename T>
-inline GDer<T>::GDer(int32_t n, ::tpy::param_val_or_ref_t<T> extra)
+template<typename __tpy_tp_T>
+inline GDer<__tpy_tp_T>::GDer(int32_t n, ::tpy::param_val_or_ref_t<__tpy_tp_T> extra)
     : Base(n),
-      extra(::tpy::param_consume<T>(extra)) {}
+      extra(::tpy::param_consume<__tpy_tp_T>(extra)) {}
 
-template<typename T>
-inline GDer<T>::GDer(const GDer& other) : GDer(other.__copy__()) {}
-template<typename T>
-inline GDer<T>& GDer<T>::operator=(const GDer& other) {
+template<typename __tpy_tp_T>
+inline GDer<__tpy_tp_T>::GDer(const GDer& other) : GDer(other.__copy__()) {}
+template<typename __tpy_tp_T>
+inline GDer<__tpy_tp_T>& GDer<__tpy_tp_T>::operator=(const GDer& other) {
     if (this != &other) { *this = other.__copy__(); }
     return *this;
 }
@@ -320,10 +320,10 @@ inline GDer<T>& GDer<T>::operator=(const GDer& other) {
 // def __copy__(self) -> Own["GDer[T]"]:
 //     print("generic copy hook")
 //     return GDer(self.n + 100, copy(self.extra))
-template<typename T>
-inline GDer<T> GDer<T>::__copy__() const {
+template<typename __tpy_tp_T>
+inline GDer<__tpy_tp_T> GDer<__tpy_tp_T>::__copy__() const {
     std::cout << "generic copy hook" << "\n" << ::tpy::check_signals;
-    return GDer<T>((::tpy::add_check<int32_t>(this->n, 100)), ::tpy::param_pass<T>(::tpy::storage_t<T>(this->extra)));
+    return GDer<__tpy_tp_T>((::tpy::add_check<int32_t>(this->n, 100)), ::tpy::param_pass<__tpy_tp_T>(::tpy::storage_t<__tpy_tp_T>(this->extra)));
 }
 
 void __tpy_init();

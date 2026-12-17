@@ -12,7 +12,7 @@ using ::tpyapp::shapes::Cell;
 using ::tpyapp::shapes::Shape;
 
 struct Square;
-template<typename T> struct Tagged;
+template<typename __tpy_tp_T> struct Tagged;
 
 inline constexpr std::string_view __name__ = "part_cross";
 
@@ -38,29 +38,29 @@ inline std::ostream& operator<<(std::ostream& os, const Square& obj) {
 }
 
 // class Tagged[T](Cell[T]):  # tpyc: warning(/Method 'Tagged.get' hides 'Cell.get'/)  # expected static-dispatch warning
-template<typename T>
-struct Tagged : ::tpyapp::shapes::Cell<T> {
+template<typename __tpy_tp_T>
+struct Tagged : ::tpyapp::shapes::Cell<__tpy_tp_T> {
     // self.alt = alt  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> alt;
+    ::tpy::storage_t<__tpy_tp_T> alt;
 
     // def __init__(self, v: T, alt: T) -> None:
     Tagged() = default;
-    explicit Tagged(::tpy::param_val_or_ref_t<T> v, ::tpy::param_val_or_ref_t<T> alt);
+    explicit Tagged(::tpy::param_val_or_ref_t<__tpy_tp_T> v, ::tpy::param_val_or_ref_t<__tpy_tp_T> alt);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def super_get(self) -> T:  # tpyc: mir(uncovered /generic body/)
-    ::tpy::val_or_ref_t<T> super_get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> super_get();
 
     // def base_get(self) -> T:  # tpyc: mir(uncovered /generic body/)
-    ::tpy::val_or_ref_t<T> base_get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> base_get();
     static constexpr std::string_view __tpy_class_name__ = "part_cross.Tagged";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Tagged<T>& obj) {
-    ::tpy::print_object_default(os, Tagged<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Tagged<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Tagged<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -82,32 +82,32 @@ inline ::tpy::BigInt Square::both() {
 //     super().__init__(v)
 //     # storing a type parameter may copy, which TPy shows
 //     self.alt = alt  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Tagged<T>::Tagged(::tpy::param_val_or_ref_t<T> v, ::tpy::param_val_or_ref_t<T> alt)
-    : ::tpyapp::shapes::Cell<T>(::tpy::param_pass_last<T>(v)),
-      alt(::tpy::param_consume<T>(alt)) {}
+template<typename __tpy_tp_T>
+inline Tagged<__tpy_tp_T>::Tagged(::tpy::param_val_or_ref_t<__tpy_tp_T> v, ::tpy::param_val_or_ref_t<__tpy_tp_T> alt)
+    : ::tpyapp::shapes::Cell<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v)),
+      alt(::tpy::param_consume<__tpy_tp_T>(alt)) {}
 
 // # the override answers its own field, so a base call that reached it would print `alt`
 // def get(self) -> T:
 //     return self.alt
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Tagged<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Tagged<__tpy_tp_T>::get() {
     return this->alt;
 }
 
 // # cross-module generic base
 // def super_get(self) -> T:  # tpyc: mir(uncovered /generic body/)
 //     return super().get()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Tagged<T>::super_get() {
-    return this->::tpyapp::shapes::Cell<T>::get();
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Tagged<__tpy_tp_T>::super_get() {
+    return this->::tpyapp::shapes::Cell<__tpy_tp_T>::get();
 }
 
 // def base_get(self) -> T:  # tpyc: mir(uncovered /generic body/)
 //     return Cell.get(self)
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Tagged<T>::base_get() {
-    return this->::tpyapp::shapes::Cell<T>::get();
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Tagged<__tpy_tp_T>::base_get() {
+    return this->::tpyapp::shapes::Cell<__tpy_tp_T>::get();
 }
 
 void __tpy_init();

@@ -11,8 +11,8 @@
 
 namespace tpyapp::main {
 
-template<typename T>
-using HBox = ::tpystd::tplib::box::Box<T>;
+template<typename __tpy_tp_T>
+using HBox = ::tpystd::tplib::box::Box<__tpy_tp_T>;
 
 extern ::NBox* BOX;
 inline constexpr std::string_view __name__ = "__main__";

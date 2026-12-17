@@ -33,8 +33,8 @@ void bytearray_reads(::tpy::Union<::tpy::ByteArray*, int32_t*> x, const ::tpy::B
 // def capture_reads(x: str | int32, allowed: bool) -> None:
 void capture_reads(const ::tpy::Union<int32_t, std::string>& x, bool allowed);
 // def generic_read[T](marker: T) -> None:
-template<typename T>
-void generic_read(::tpy::param_val_or_ref_t<T> marker);
+template<typename __tpy_tp_T>
+void generic_read(::tpy::param_val_or_ref_t<__tpy_tp_T> marker);
 // def monomorphic_read(marker: int32) -> None:
 void monomorphic_read(int32_t marker);
 // def tuple_reads(x: bytearray | int32) -> None:
@@ -289,8 +289,8 @@ inline int32_t Counter::index() {
 //             print("generic", x[0], marker)  # tpyc: ok
 //         case _:
 //             pass
-template<typename T>
-void generic_read(::tpy::param_val_or_ref_t<T> marker) {
+template<typename __tpy_tp_T>
+void generic_read(::tpy::param_val_or_ref_t<__tpy_tp_T> marker) {
     ::tpy::Union<int32_t, std::string> x = ::tpyapp::main::union_text(true);
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {

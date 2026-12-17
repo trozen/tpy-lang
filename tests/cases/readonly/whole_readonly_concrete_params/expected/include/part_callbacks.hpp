@@ -19,45 +19,45 @@ inline constexpr std::string_view __name__ = "part_callbacks";
 // def big(p: P) -> bool:
 bool big(const ::tpyapp::fixtures::P& p);
 // def apply[T](f: Callable[[T], int32], x: T) -> int32:
-template<typename T>
-int32_t apply(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t apply(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def apply_fn[T](f: Fn[[T], int32], x: T) -> int32:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t apply_fn(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+int32_t apply_fn(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @readonly
 // def height(p: P) -> int32:
 int32_t height(const ::tpyapp::fixtures::P& p);
 // def bump(p: P) -> int32:
 int32_t bump(::tpyapp::fixtures::P& p);
 // def both[T](r: Callable[[T], int32], w: Callable[[T], int32], x: T) -> int32:
-template<typename T>
-int32_t both(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& r, const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& w, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t both(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& r, const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& w, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // def apply[T](f: Callable[[T], int32], x: T) -> int32:
 //     return f(x)
-template<typename T>
-int32_t apply(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+int32_t apply(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def apply_fn[T](f: Fn[[T], int32], x: T) -> int32:
 //     return f(x)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t apply_fn(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass_last<T>(x));
+int32_t apply_fn(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def both[T](r: Callable[[T], int32], w: Callable[[T], int32], x: T) -> int32:
 //     return r(x) + w(x)
-template<typename T>
-int32_t both(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& r, const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& w, ::tpy::param_val_or_ref_t<T> x) {
-    return (::tpy::add_check<int32_t>(r(::tpy::param_pass<T>(x)), w(::tpy::param_pass<T>(x))));
+template<typename __tpy_tp_T>
+int32_t both(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& r, const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& w, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return (::tpy::add_check<int32_t>(r(::tpy::param_pass<__tpy_tp_T>(x)), w(::tpy::param_pass<__tpy_tp_T>(x))));
 }
 
 void __tpy_init();

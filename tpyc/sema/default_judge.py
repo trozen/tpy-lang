@@ -457,9 +457,6 @@ class DefaultJudge:
         type `slot`, as the same value passed as an explicit argument
         there, and keep the analyzed argument with the slot
         (`DefaultLandings`, keyed by the callee's body)."""
-        if self._landed_constructs(default, slot, SlotKind.PARAM,
-                                   param_owner(callee), index):
-            return
         with self._slot_analysis():
             node = self._materialized(default)
             init = self._as_argument(node, slot, f"{noun} '{name}'")
@@ -519,8 +516,6 @@ class DefaultJudge:
         ctx = self.ctx
         info = ctx.registry.get_record(record.name)
         assert info is not None, record.name
-        if self._landed_constructs(default, slot, SlotKind.FIELD, info, name):
-            return
         judged = judged_of(default)
         if (judged is not None and judged.type is not None
                 and judged.ref is None and isinstance(judged.value, str)
@@ -545,7 +540,7 @@ class DefaultJudge:
             ctx.func.current_function = carrier
             ctx.func.body_root = carrier
             scope = Scope(parent=ctx.global_scope)
-            ns = Namespace(parent=ctx.global_ns)
+            ns = Namespace(parent=ctx.type_param_levels(ctx.global_ns, record))
             ctx.func.current_scope = scope
             ctx.func.current_ns = ns
             self.analyzer.bind_receiver(carrier, record, scope, ns)
@@ -587,9 +582,6 @@ class DefaultJudge:
         a bodiless constructor's class) -- as the value of the glue's owned
         boundary local of type `local`, and keep the analyzed declaration
         with the glue slot."""
-        if self._landed_constructs(default, local, SlotKind.GLUE, owner,
-                                   index):
-            return
         with self._slot_analysis():
             node = self._materialized(default)
             # Named by no identifier: the local binds nothing the default's
@@ -607,19 +599,6 @@ class DefaultJudge:
         self._store(SlotKind.GLUE, owner, index, DefaultLanding(
             SlotKind.GLUE, local, decl, node, self.ctx.module_name, default))
 
-    def _landed_constructs(self, default: TpyExpr, slot: TpyType,
-                           role: SlotKind, owner: object, key: object) -> bool:
-        """Keep the slot of a `T()` default, and say whether `default` is
-        one: each instantiation constructs its own, no twin analyzed
-        here."""
-        judged = judged_of(default)
-        if judged is None or not judged.constructs:
-            return False
-        self._store(role, owner, key, DefaultLanding(
-            role, slot, None, default, self.ctx.module_name, default,
-            constructs=True))
-        return True
-
     def check_at(self, default: TpyExpr, slot: TpyType, what: str, *,
                  unheld: str) -> None:
         """Whether default `default` takes a slot of type `slot` it is not
@@ -630,7 +609,7 @@ class DefaultJudge:
         `what`, and `unheld` for a constant read whose value the slot does
         not hold. The verdict is kept per default and slot."""
         judged = judged_of(default)
-        if judged is None or judged.type is None or judged.constructs:
+        if judged is None or judged.type is None:
             return
         key = (default.default_decl, slot, what, unheld)
         refusal = self._verdicts.get(key, _UNASKED)

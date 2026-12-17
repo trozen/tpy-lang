@@ -27,7 +27,7 @@ int32_t make();
 // class Outer:
 struct Outer {
     // class G[T]:
-    template<typename T>
+    template<typename __tpy_tp_T>
     struct G {
         // x: int32
         int32_t x;
@@ -50,23 +50,23 @@ inline std::ostream& operator<<(std::ostream& os, const Outer& obj) {
     return os;
 }
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Outer::G<T>& obj) {
-    ::tpy::print_object_default(os, Outer::G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Outer::G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Outer::G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
-template<typename T>
-inline Outer::G<T>::G() : G(static_cast<std::nullptr_t*>(nullptr)) {}
+template<typename __tpy_tp_T>
+inline Outer::G<__tpy_tp_T>::G() : G(static_cast<std::nullptr_t*>(nullptr)) {}
 
 // # The zero-argument constructor passes the protocol's null.
 // def __init__(self, p: P | None = None) -> None:  # tpyc: ok
 //     self.x = 7
-template<typename T>
+template<typename __tpy_tp_T>
 template<typename T_p>
   requires (std::same_as<T_p, std::nullptr_t> || ::tpyapp::ga::P<T_p>)
-inline Outer::G<T>::G(T_p* p) : x(7) {}
+inline Outer::G<__tpy_tp_T>::G(T_p* p) : x(7) {}
 
 void __tpy_init();
 } // namespace tpyapp::ga

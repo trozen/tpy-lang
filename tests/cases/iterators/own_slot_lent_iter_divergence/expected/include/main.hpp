@@ -28,7 +28,7 @@ using ::tpyapp::fixtures::Tag;
 
 struct View;
 struct Child;
-template<typename T> struct GV;
+template<typename __tpy_tp_T> struct GV;
 struct Cursor;
 struct It;
 struct Separate;
@@ -55,12 +55,12 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_gen;
 struct __gen_nth;
 struct __gen_gen_l;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_gt;
 struct __gen_gen_body;
 struct __coro_async_body;
 struct __gen_View___iter__;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_GV___iter__;
 struct __gen_PtView___iter__;
 struct __gen_KeyView___iter__;
@@ -74,8 +74,8 @@ __gen_nth nth(int32_t i);
 // def gen_l(xs: list[int32]) -> Iterator[list[int32]]:
 __gen_gen_l gen_l(std::vector<int32_t>& xs);
 // def gen_gt[T](t: T) -> Iterator[list[int32]]:
-template <typename T>
-__gen_gen_gt<T> gen_gt(::tpy::param_val_or_ref_t<T> t);
+template <typename __tpy_tp_T>
+__gen_gen_gt<__tpy_tp_T> gen_gt(::tpy::param_val_or_ref_t<__tpy_tp_T> t);
 // def free_function(c: bool) -> None:
 void free_function(bool c);
 // def gen_body() -> Iterator[int32]:
@@ -100,18 +100,18 @@ inline std::ostream& operator<<(std::ostream& os, const View& obj) {
 }
 
 // class GV[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GV {
 
     GV() = default;
 
-    __gen_GV___iter__<T> __iter__();
+    __gen_GV___iter__<__tpy_tp_T> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.GV";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GV<T>& obj) {
-    ::tpy::print_object_default(os, GV<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GV<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GV<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -376,10 +376,10 @@ struct __gen_gen_l : public ::tpy::next_iter_mixin<__gen_gen_l, ::tpy::val_or_re
 };
 
 // def gen_gt[T](t: T) -> Iterator[list[int32]]:
-template <typename T>
-struct __gen_gen_gt : public ::tpy::next_iter_mixin<__gen_gen_gt<T>, ::tpy::val_or_ref<std::vector<int32_t>>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_gt : public ::tpy::next_iter_mixin<__gen_gen_gt<__tpy_tp_T>, ::tpy::val_or_ref<std::vector<int32_t>>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> t;
+    ::tpy::val_or_ref_t<__tpy_tp_T> t;
     using __for_src_0_t = decltype(((*G)));
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -392,22 +392,22 @@ struct __gen_gen_gt : public ::tpy::next_iter_mixin<__gen_gen_gt<T>, ::tpy::val_
         S_DONE = 3,
     };
 
-    __gen_gen_gt(::tpy::param_val_or_ref_t<T> t_)
+    __gen_gen_gt(::tpy::param_val_or_ref_t<__tpy_tp_T> t_)
         : __state(S_INITIAL),
-          t(::tpy::param_handoff<T>(t_)) {}
+          t(::tpy::param_handoff<__tpy_tp_T>(t_)) {}
 
     std::expected<::tpy::val_or_ref<std::vector<int32_t>>, ::tpy::StopIteration> __next__();
     __gen_gen_gt& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_gt<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_gt<__tpy_tp_T>&) {
         return os << "<generator gen_gt>";
     }
 };
 // def gen_gt[T](t: T) -> Iterator[list[int32]]:
 //     for x in G:
 //         yield x                                # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::val_or_ref<std::vector<int32_t>>, ::tpy::StopIteration> __gen_gen_gt<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::val_or_ref<std::vector<int32_t>>, ::tpy::StopIteration> __gen_gen_gt<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -434,9 +434,9 @@ std::expected<::tpy::val_or_ref<std::vector<int32_t>>, ::tpy::StopIteration> __g
 
 
 // def gen_gt[T](t: T) -> Iterator[list[int32]]:
-template <typename T>
-__gen_gen_gt<T> gen_gt(::tpy::param_val_or_ref_t<T> t) {
-    return __gen_gen_gt<T>(::tpy::param_pass_last<T>(t));
+template <typename __tpy_tp_T>
+__gen_gen_gt<__tpy_tp_T> gen_gt(::tpy::param_val_or_ref_t<__tpy_tp_T> t) {
+    return __gen_gen_gt<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(t));
 }
 
 // def gen_body() -> Iterator[int32]:
@@ -492,10 +492,10 @@ inline __gen_View___iter__ View::__iter__() {
 }
 
 // def __iter__(self) -> Iterator[list[int32]]:
-template <typename T>
-struct __gen_GV___iter__ : public ::tpy::next_iter_mixin<__gen_GV___iter__<T>, ::tpy::val_or_ref<std::vector<int32_t>>> {
+template <typename __tpy_tp_T>
+struct __gen_GV___iter__ : public ::tpy::next_iter_mixin<__gen_GV___iter__<__tpy_tp_T>, ::tpy::val_or_ref<std::vector<int32_t>>> {
     ::tpy::frame_state __state;
-    GV<T>& __self;
+    GV<__tpy_tp_T>& __self;
     using __for_src_0_t = decltype(((*G)));
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -508,14 +508,14 @@ struct __gen_GV___iter__ : public ::tpy::next_iter_mixin<__gen_GV___iter__<T>, :
         S_DONE = 3,
     };
 
-    __gen_GV___iter__(GV<T>& __self)
+    __gen_GV___iter__(GV<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
     std::expected<::tpy::val_or_ref<std::vector<int32_t>>, ::tpy::StopIteration> __next__();
     __gen_GV___iter__& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_GV___iter__<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_GV___iter__<__tpy_tp_T>&) {
         return os << "<generator GV.__iter__>";
     }
 };
@@ -523,8 +523,8 @@ struct __gen_GV___iter__ : public ::tpy::next_iter_mixin<__gen_GV___iter__<T>, :
 // def __iter__(self) -> Iterator[list[int32]]:
 //     for x in G:
 //         yield x                               # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::val_or_ref<std::vector<int32_t>>, ::tpy::StopIteration> __gen_GV___iter__<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::val_or_ref<std::vector<int32_t>>, ::tpy::StopIteration> __gen_GV___iter__<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -550,9 +550,9 @@ std::expected<::tpy::val_or_ref<std::vector<int32_t>>, ::tpy::StopIteration> __g
 }
 
 
-template <typename T>
-inline __gen_GV___iter__<T> GV<T>::__iter__() {
-    return __gen_GV___iter__<T>(*this);
+template <typename __tpy_tp_T>
+inline __gen_GV___iter__<__tpy_tp_T> GV<__tpy_tp_T>::__iter__() {
+    return __gen_GV___iter__<__tpy_tp_T>(*this);
 }
 
 // def __iter__(self) -> Iterator[Pt]:

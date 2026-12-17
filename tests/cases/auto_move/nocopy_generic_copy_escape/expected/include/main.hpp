@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Handle;
-template<typename T> struct TaggedValue;
+template<typename __tpy_tp_T> struct TaggedValue;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -38,7 +38,7 @@ inline std::ostream& operator<<(std::ostream& os, const Handle& obj) {
 }
 
 // class TaggedValue[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct TaggedValue {
     // data: int32
     int32_t data;
@@ -53,13 +53,13 @@ struct TaggedValue {
     TaggedValue& operator=(TaggedValue&&) = default;
 
     // def __copy__(self) -> Own[TaggedValue[T]]:
-    TaggedValue<T> __copy__() const;
+    TaggedValue<__tpy_tp_T> __copy__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.TaggedValue";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const TaggedValue<T>& obj) {
-    ::tpy::print_object_default(os, TaggedValue<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const TaggedValue<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, TaggedValue<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -70,22 +70,22 @@ inline Handle::Handle(int32_t fd) : fd(fd) {}
 
 // def __init__(self, data: int32):
 //     self.data = data
-template<typename T>
-inline TaggedValue<T>::TaggedValue(int32_t data) : data(data) {}
+template<typename __tpy_tp_T>
+inline TaggedValue<__tpy_tp_T>::TaggedValue(int32_t data) : data(data) {}
 
-template<typename T>
-inline TaggedValue<T>::TaggedValue(const TaggedValue& other) : TaggedValue(other.__copy__()) {}
-template<typename T>
-inline TaggedValue<T>& TaggedValue<T>::operator=(const TaggedValue& other) {
+template<typename __tpy_tp_T>
+inline TaggedValue<__tpy_tp_T>::TaggedValue(const TaggedValue& other) : TaggedValue(other.__copy__()) {}
+template<typename __tpy_tp_T>
+inline TaggedValue<__tpy_tp_T>& TaggedValue<__tpy_tp_T>::operator=(const TaggedValue& other) {
     if (this != &other) { *this = other.__copy__(); }
     return *this;
 }
 
 // def __copy__(self) -> Own[TaggedValue[T]]:
 //     return TaggedValue[T](self.data)
-template<typename T>
-inline TaggedValue<T> TaggedValue<T>::__copy__() const {
-    return TaggedValue<T>(this->data);
+template<typename __tpy_tp_T>
+inline TaggedValue<__tpy_tp_T> TaggedValue<__tpy_tp_T>::__copy__() const {
+    return TaggedValue<__tpy_tp_T>(this->data);
 }
 
 void __tpy_init();

@@ -20,10 +20,10 @@ struct HolderDirect;
 struct P;
 struct Grower;
 struct FieldWriter;
-template<typename T> struct Relay;
+template<typename __tpy_tp_T> struct Relay;
 struct ViewRunner;
 struct Viewer;
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 struct Keeper;
 
 extern HolderDirect* G;
@@ -40,11 +40,11 @@ void grow(std::vector<P>& xs);
 // def bump_all(ps: list[P]) -> None:
 void bump_all(std::vector<P>& ps);
 // def drop_last[T](xs: list[T]) -> None:
-template<typename T>
-void drop_last(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+void drop_last(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def via[T](xs: list[T]) -> None:
-template<typename T>
-void via(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+void via(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def forward_put(xs: list[Item]) -> None:
 void forward_put(std::vector<::tpyapp::imported::Item>& xs);
 // def keep(xs: Own[list[P]]) -> Own[list[P]]:
@@ -62,8 +62,8 @@ void silent_sections();
 // def later_sections() -> None:
 void later_sections();
 // def first_late[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first_late(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_late(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 
 // class Inner:
 struct Inner {
@@ -189,7 +189,7 @@ inline std::ostream& operator<<(std::ostream& os, const FieldWriter& obj) {
 }
 
 // class Relay[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Relay {
     // k: int
     ::tpy::BigInt k;
@@ -198,13 +198,13 @@ struct Relay {
     Relay();
 
     // def via(self, xs: list[T]) -> None:
-    void via(std::vector<::tpy::storage_t<T>>& xs);
+    void via(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Relay";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Relay<T>& obj) {
-    ::tpy::print_object_default(os, Relay<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Relay<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Relay<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -248,7 +248,7 @@ inline std::ostream& operator<<(std::ostream& os, const Viewer& obj) {
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // name: str
     std::string name;
@@ -261,9 +261,9 @@ struct Bag {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -395,44 +395,44 @@ inline Keeper::Keeper(Bag<::tpy::BigInt>&& bag) : bag(std::move(bag)) {}
 
 // def __init__(self) -> None:
 //     self.k = 0
-template<typename T>
-inline Relay<T>::Relay() : k(::tpy::BigInt(0)) {}
+template<typename __tpy_tp_T>
+inline Relay<__tpy_tp_T>::Relay() : k(::tpy::BigInt(0)) {}
 
 // def via(self, xs: list[T]) -> None:
 //     drop_last(xs)
-template<typename T>
-inline void Relay<T>::via(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpyapp::main::drop_last<::tpy::unowned_t<T>>(xs);
+template<typename __tpy_tp_T>
+inline void Relay<__tpy_tp_T>::via(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    ::tpyapp::main::drop_last<::tpy::unowned_t<__tpy_tp_T>>(xs);
 }
 
 // def __init__(self) -> None:
 //     self.name = "a long enough name to live on the heap"
-template<typename T>
-inline Bag<T>::Bag() : name("a long enough name to live on the heap") {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag() : name("a long enough name to live on the heap") {}
 
 // def tag(self) -> StrView:
 //     return self.name
-template<typename T>
-inline std::string_view Bag<T>::tag() {
+template<typename __tpy_tp_T>
+inline std::string_view Bag<__tpy_tp_T>::tag() {
     return this->name;
 }
 
 // def drop_last[T](xs: list[T]) -> None:
 //     xs.pop()
-template<typename T>
-void drop_last(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+void drop_last(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     ::tpy::pop_back(xs);
 }
 // def via[T](xs: list[T]) -> None:
 //     drop_last(xs)
-template<typename T>
-void via(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpyapp::main::drop_last<::tpy::unowned_t<T>>(xs);
+template<typename __tpy_tp_T>
+void via(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    ::tpyapp::main::drop_last<::tpy::unowned_t<__tpy_tp_T>>(xs);
 }
 // def first_late[T](xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first_late(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_late(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 

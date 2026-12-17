@@ -8,27 +8,27 @@
 namespace tpyapp::main {
 
 struct Point;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first[T](items: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& items);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& items);
 // def test_borrow_warn() -> None:
 void test_borrow_warn();
 // def get_first_concrete(items: list[Point]) -> Point:
 Point& get_first_concrete(std::vector<Point>& items);
 // def get_first_generic[T](items: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> get_first_generic(std::vector<::tpy::storage_t<T>>& items);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> get_first_generic(std::vector<::tpy::storage_t<__tpy_tp_T>>& items);
 // def test_return_through_local() -> None:
 void test_return_through_local();
 // def test_method_ref_semantics() -> None:
 void test_method_ref_semantics();
 // def get_first_from_box[T](box: Box[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> get_first_from_box(Box<T>& box);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> get_first_from_box(Box<__tpy_tp_T>& box);
 // def test_method_return_through_local() -> None:
 void test_method_return_through_local();
 // def main() -> None:
@@ -53,23 +53,23 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // _items: list[T]
-    std::vector<::tpy::storage_t<T>> _items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> _items;
 
     // def __init__(self, items: list[T]) -> None:
     Box() = default;
-    explicit Box(std::vector<::tpy::storage_t<T>>& items);
+    explicit Box(std::vector<::tpy::storage_t<__tpy_tp_T>>& items);
 
     // def first(self) -> T:
-    ::tpy::val_or_ref_t<T> first();
+    ::tpy::val_or_ref_t<__tpy_tp_T> first();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -83,38 +83,38 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def __init__(self, items: list[T]) -> None:
 //     self._items = items
-template<typename T>
-inline Box<T>::Box(std::vector<::tpy::storage_t<T>>& items) : _items(items) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(std::vector<::tpy::storage_t<__tpy_tp_T>>& items) : _items(items) {}
 
 // def first(self) -> T:
 //     return self._items[0]  # borrows from self
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::first() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::first() {
     return ::tpy::__getitem__(this->_items, 0);
 }
 
 // def first[T](items: list[T]) -> T:
 //     return items[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& items) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& items) {
     return ::tpy::__getitem__(items, 0);
 }
 // # (c) Return-through-local: generic caller -- p is val_or_ref_t<T>, param-derived.
 // def get_first_generic[T](items: list[T]) -> T:
 //     p = first(items)
 //     return p  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> get_first_generic(std::vector<::tpy::storage_t<T>>& items) {
-    ::tpy::val_or_ref_t<::tpy::unowned_t<T>> p = ::tpyapp::main::first<::tpy::unowned_t<T>>(items);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> get_first_generic(std::vector<::tpy::storage_t<__tpy_tp_T>>& items) {
+    ::tpy::val_or_ref_t<::tpy::unowned_t<__tpy_tp_T>> p = ::tpyapp::main::first<::tpy::unowned_t<__tpy_tp_T>>(items);
     return p;
 }
 // # (d2) Return-through-local: generic method caller (TpyMethodCall in is_param_derived_expr).
 // def get_first_from_box[T](box: Box[T]) -> T:
 //     p = box.first()
 //     return p  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> get_first_from_box(Box<T>& box) {
-    ::tpy::val_or_ref_t<T> p = box.first();
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> get_first_from_box(Box<__tpy_tp_T>& box) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> p = box.first();
     return p;
 }
 

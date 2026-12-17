@@ -20,16 +20,16 @@ inline constexpr int32_t B = 3;
 
 struct __gen_gen;
 struct __coro_coro;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_gval;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_ggen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_ggen_d;
 struct __gen_gen_d;
 struct __gen_gen_w;
 struct __coro_co_w;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_gval_d;
 struct __coro_run;
 struct __coro_Cm___aenter__;
@@ -42,14 +42,14 @@ __gen_gen gen(int32_t b);
 // async def coro(b: Own[int32]) -> int32:
 __coro_coro coro(int32_t b);
 // async def gval[T](hint: T, x: Own[T]) -> Own[T]:
-template <typename T>
-__coro_gval<T> gval(::tpy::param_val_or_ref_t<T> hint, ::tpy::storage_t<T> x);
+template <typename __tpy_tp_T>
+__coro_gval<__tpy_tp_T> gval(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::storage_t<__tpy_tp_T> x);
 // def ggen[T](hint: T, x: Own[T]) -> Iterator[Own[T]]:
-template <typename T>
-__gen_ggen<T> ggen(::tpy::param_val_or_ref_t<T> hint, ::tpy::storage_t<T> x);
+template <typename __tpy_tp_T>
+__gen_ggen<__tpy_tp_T> ggen(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::storage_t<__tpy_tp_T> x);
 // def ggen_d[T](hint: T, x: Own[T] = B) -> Iterator[Own[T]]:  # tpyc: ok
-template <typename T>
-__gen_ggen_d<T> ggen_d(::tpy::param_val_or_ref_t<T> hint, ::tpy::storage_t<T> x = auto(::tpyapp::part_frames::B));
+template <typename __tpy_tp_T>
+__gen_ggen_d<__tpy_tp_T> ggen_d(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::storage_t<__tpy_tp_T> x = auto(::tpyapp::part_frames::B));
 // def gen_d(x: Own[int32] = B) -> Iterator[int32]:  # tpyc: ok
 __gen_gen_d gen_d(int32_t x = auto(::tpyapp::part_frames::B));
 // def gen_w(x: Own[int64] = B) -> Iterator[int64]:  # tpyc: ok
@@ -57,8 +57,8 @@ __gen_gen_w gen_w(int64_t x = auto(static_cast<int64_t>(::tpyapp::part_frames::B
 // async def co_w(x: Own[int64] = B) -> int64:  # tpyc: ok
 __coro_co_w co_w(int64_t x = auto(static_cast<int64_t>(::tpyapp::part_frames::B)));
 // async def gval_d[T](hint: T, x: Own[T] = B) -> Own[T]:  # tpyc: ok
-template <typename T>
-__coro_gval_d<T> gval_d(::tpy::param_val_or_ref_t<T> hint, ::tpy::storage_t<T> x = auto(::tpyapp::part_frames::B));
+template <typename __tpy_tp_T>
+__coro_gval_d<__tpy_tp_T> gval_d(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::storage_t<__tpy_tp_T> x = auto(::tpyapp::part_frames::B));
 // async def run() -> None:
 __coro_run run();
 // def main() -> None:
@@ -248,42 +248,42 @@ struct __coro_coro {
 };
 
 // async def gval[T](hint: T, x: Own[T]) -> Own[T]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_gval {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> hint;
-    ::tpy::storage_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> hint;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_gval(::tpy::param_val_or_ref_t<T> hint_, ::tpy::storage_t<T>&& x_)
+    __coro_gval(::tpy::param_val_or_ref_t<__tpy_tp_T> hint_, ::tpy::storage_t<__tpy_tp_T>&& x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          hint(::tpy::param_handoff<T>(hint_)),
+          hint(::tpy::param_handoff<__tpy_tp_T>(hint_)),
           x(std::move(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::storage_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_gval<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_gval<__tpy_tp_T>&) {
         return os << "<coroutine gval>";
     }
 };
 // async def gval[T](hint: T, x: Own[T]) -> Own[T]:
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::storage_t<T>> __coro_gval<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __coro_gval<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::storage_t<T> __tpy_async_ret = std::move(x);
-        return ::tpystd::tpy::Poll<::tpy::storage_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::storage_t<__tpy_tp_T> __tpy_async_ret = std::move(x);
+        return ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -292,9 +292,9 @@ template <typename T>
 
 
 // async def gval[T](hint: T, x: Own[T]) -> Own[T]:
-template <typename T>
-__coro_gval<T> gval(::tpy::param_val_or_ref_t<T> hint, ::tpy::storage_t<T> x) {
-    return __coro_gval<T>(::tpy::param_pass_last<T>(hint), std::move(x));
+template <typename __tpy_tp_T>
+__coro_gval<__tpy_tp_T> gval(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::storage_t<__tpy_tp_T> x) {
+    return __coro_gval<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(hint), std::move(x));
 }
 
 // async def co_w(x: Own[int64] = B) -> int64:  # tpyc: ok
@@ -322,43 +322,43 @@ struct __coro_co_w {
 };
 
 // async def gval_d[T](hint: T, x: Own[T] = B) -> Own[T]:  # tpyc: ok
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_gval_d {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> hint;
-    ::tpy::storage_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> hint;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_gval_d(::tpy::param_val_or_ref_t<T> hint_, ::tpy::storage_t<T>&& x_ = auto(::tpyapp::part_frames::B))
+    __coro_gval_d(::tpy::param_val_or_ref_t<__tpy_tp_T> hint_, ::tpy::storage_t<__tpy_tp_T>&& x_ = auto(::tpyapp::part_frames::B))
         : __state(S_INITIAL),
           __cancel_pending(false),
-          hint(::tpy::param_handoff<T>(hint_)),
+          hint(::tpy::param_handoff<__tpy_tp_T>(hint_)),
           x(std::move(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::storage_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_gval_d<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_gval_d<__tpy_tp_T>&) {
         return os << "<coroutine gval_d>";
     }
 };
 // # Generic coroutine, awaited inline: the frame constructor takes the default.
 // async def gval_d[T](hint: T, x: Own[T] = B) -> Own[T]:  # tpyc: ok
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::storage_t<T>> __coro_gval_d<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __coro_gval_d<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::storage_t<T> __tpy_async_ret = std::move(x);
-        return ::tpystd::tpy::Poll<::tpy::storage_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::storage_t<__tpy_tp_T> __tpy_async_ret = std::move(x);
+        return ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -367,9 +367,9 @@ template <typename T>
 
 
 // async def gval_d[T](hint: T, x: Own[T] = B) -> Own[T]:  # tpyc: ok
-template <typename T>
-__coro_gval_d<T> gval_d(::tpy::param_val_or_ref_t<T> hint, ::tpy::storage_t<T> x) {
-    return __coro_gval_d<T>(::tpy::param_pass_last<T>(hint), std::move(x));
+template <typename __tpy_tp_T>
+__coro_gval_d<__tpy_tp_T> gval_d(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::storage_t<__tpy_tp_T> x) {
+    return __coro_gval_d<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(hint), std::move(x));
 }
 
 // async def run() -> None:
@@ -447,11 +447,11 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 };
 
 // def ggen[T](hint: T, x: Own[T]) -> Iterator[Own[T]]:
-template <typename T>
-struct __gen_ggen : public ::tpy::next_iter_mixin<__gen_ggen<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_ggen : public ::tpy::next_iter_mixin<__gen_ggen<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> hint;
-    ::tpy::storage_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> hint;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -459,22 +459,22 @@ struct __gen_ggen : public ::tpy::next_iter_mixin<__gen_ggen<T>, ::tpy::storage_
         S_DONE = 2,
     };
 
-    __gen_ggen(::tpy::param_val_or_ref_t<T> hint_, ::tpy::storage_t<T>&& x_)
+    __gen_ggen(::tpy::param_val_or_ref_t<__tpy_tp_T> hint_, ::tpy::storage_t<__tpy_tp_T>&& x_)
         : __state(S_INITIAL),
-          hint(::tpy::param_handoff<T>(hint_)),
+          hint(::tpy::param_handoff<__tpy_tp_T>(hint_)),
           x(std::move(x_)) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_ggen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_ggen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_ggen<__tpy_tp_T>&) {
         return os << "<generator ggen>";
     }
 };
 // def ggen[T](hint: T, x: Own[T]) -> Iterator[Own[T]]:
 //     yield x                                           # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_ggen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_ggen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -492,17 +492,17 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_ggen<T>::__next__
 
 
 // def ggen[T](hint: T, x: Own[T]) -> Iterator[Own[T]]:
-template <typename T>
-__gen_ggen<T> ggen(::tpy::param_val_or_ref_t<T> hint, ::tpy::storage_t<T> x) {
-    return __gen_ggen<T>(::tpy::param_pass_last<T>(hint), std::move(x));
+template <typename __tpy_tp_T>
+__gen_ggen<__tpy_tp_T> ggen(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::storage_t<__tpy_tp_T> x) {
+    return __gen_ggen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(hint), std::move(x));
 }
 
 // def ggen_d[T](hint: T, x: Own[T] = B) -> Iterator[Own[T]]:  # tpyc: ok
-template <typename T>
-struct __gen_ggen_d : public ::tpy::next_iter_mixin<__gen_ggen_d<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_ggen_d : public ::tpy::next_iter_mixin<__gen_ggen_d<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> hint;
-    ::tpy::storage_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> hint;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -510,23 +510,23 @@ struct __gen_ggen_d : public ::tpy::next_iter_mixin<__gen_ggen_d<T>, ::tpy::stor
         S_DONE = 2,
     };
 
-    __gen_ggen_d(::tpy::param_val_or_ref_t<T> hint_, ::tpy::storage_t<T>&& x_ = auto(::tpyapp::part_frames::B))
+    __gen_ggen_d(::tpy::param_val_or_ref_t<__tpy_tp_T> hint_, ::tpy::storage_t<__tpy_tp_T>&& x_ = auto(::tpyapp::part_frames::B))
         : __state(S_INITIAL),
-          hint(::tpy::param_handoff<T>(hint_)),
+          hint(::tpy::param_handoff<__tpy_tp_T>(hint_)),
           x(std::move(x_)) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_ggen_d& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_ggen_d<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_ggen_d<__tpy_tp_T>&) {
         return os << "<generator ggen_d>";
     }
 };
 // # Generic generator: the default is the Final itself.
 // def ggen_d[T](hint: T, x: Own[T] = B) -> Iterator[Own[T]]:  # tpyc: ok
 //     yield x                                                             # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_ggen_d<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_ggen_d<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -544,9 +544,9 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_ggen_d<T>::__next
 
 
 // def ggen_d[T](hint: T, x: Own[T] = B) -> Iterator[Own[T]]:  # tpyc: ok
-template <typename T>
-__gen_ggen_d<T> ggen_d(::tpy::param_val_or_ref_t<T> hint, ::tpy::storage_t<T> x) {
-    return __gen_ggen_d<T>(::tpy::param_pass_last<T>(hint), std::move(x));
+template <typename __tpy_tp_T>
+__gen_ggen_d<__tpy_tp_T> ggen_d(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::storage_t<__tpy_tp_T> x) {
+    return __gen_ggen_d<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(hint), std::move(x));
 }
 
 // def gen_d(x: Own[int32] = B) -> Iterator[int32]:  # tpyc: ok

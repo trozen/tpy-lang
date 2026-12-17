@@ -7,127 +7,127 @@
 
 namespace tpyapp::main {
 
-template<typename U> struct Bare;
-template<typename T> struct Owned;
-template<typename A, typename B> struct Pair;
+template<typename __tpy_tp_U> struct Bare;
+template<typename __tpy_tp_T> struct Owned;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def use_bare[T](src: list[T]) -> Own[Bare[T]]:
-template<typename T>
-Bare<T> use_bare(std::vector<::tpy::storage_t<T>>& src);
+template<typename __tpy_tp_T>
+Bare<__tpy_tp_T> use_bare(std::vector<::tpy::storage_t<__tpy_tp_T>>& src);
 // def use_owned[T](src: list[T]) -> Own[Owned[T]]:
-template<typename T>
-Owned<T> use_owned(std::vector<::tpy::storage_t<T>>& src);
+template<typename __tpy_tp_T>
+Owned<__tpy_tp_T> use_owned(std::vector<::tpy::storage_t<__tpy_tp_T>>& src);
 // def use_pair[T](src: list[tuple[T, int]]) -> Own[Pair[T, int]]:
-template<typename T>
-Pair<T, ::tpy::BigInt> use_pair(std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>>& src);
+template<typename __tpy_tp_T>
+Pair<__tpy_tp_T, ::tpy::BigInt> use_pair(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>>& src);
 // def use_dict[K, V](src: dict[K, V], k: K) -> Own[Owned[V]]:
-template<typename K, typename V>
-Owned<V> use_dict(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& src, ::tpy::param_val_or_ref_t<K> k);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+Owned<__tpy_tp_V> use_dict(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>& src, ::tpy::param_val_or_ref_t<__tpy_tp_K> k);
 // def main() -> None:
 void main();
 
 // class Bare[U]:
-template<typename U>
+template<typename __tpy_tp_U>
 struct Bare {
     // x: U
-    ::tpy::storage_t<U> x;
+    ::tpy::storage_t<__tpy_tp_U> x;
 
     // def __init__(self, x: U) -> None:
     Bare() = default;
-    explicit Bare(::tpy::param_val_or_ref_t<U> x);
+    explicit Bare(::tpy::param_val_or_ref_t<__tpy_tp_U> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bare";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const Bare<U>& obj) {
-    ::tpy::print_object_default(os, Bare<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Bare<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Bare<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Owned[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Owned {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Owned() = default;
-    explicit Owned(::tpy::own_param_t<T> v);
+    explicit Owned(::tpy::own_param_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Owned";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Owned<T>& obj) {
-    ::tpy::print_object_default(os, Owned<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Owned<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Owned<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Pair[A, B]:
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Pair {
     // p: tuple[A, B]
-    std::tuple<::tpy::storage_t<A>, ::tpy::storage_t<B>> p;
+    std::tuple<::tpy::storage_t<__tpy_tp_A>, ::tpy::storage_t<__tpy_tp_B>> p;
 
     // def __init__(self, p: Own[tuple[A, B]]) -> None:
     Pair() = default;
-    explicit Pair(std::tuple<::tpy::storage_t<A>, ::tpy::storage_t<B>> p);
+    explicit Pair(std::tuple<::tpy::storage_t<__tpy_tp_A>, ::tpy::storage_t<__tpy_tp_B>> p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename A, typename B>
-inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
-    ::tpy::print_object_default(os, Pair<A, B>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_A, __tpy_tp_B>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_A, __tpy_tp_B>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, x: U) -> None:
 //     self.x = x
-template<typename U>
-inline Bare<U>::Bare(::tpy::param_val_or_ref_t<U> x) : x(::tpy::param_consume<U>(x)) {}
+template<typename __tpy_tp_U>
+inline Bare<__tpy_tp_U>::Bare(::tpy::param_val_or_ref_t<__tpy_tp_U> x) : x(::tpy::param_consume<__tpy_tp_U>(x)) {}
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Owned<T>::Owned(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Owned<__tpy_tp_T>::Owned(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def __init__(self, p: Own[tuple[A, B]]) -> None:
 //     self.p = p
-template<typename A, typename B>
-inline Pair<A, B>::Pair(std::tuple<::tpy::storage_t<A>, ::tpy::storage_t<B>> p) : p(std::move(p)) {}
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline Pair<__tpy_tp_A, __tpy_tp_B>::Pair(std::tuple<::tpy::storage_t<__tpy_tp_A>, ::tpy::storage_t<__tpy_tp_B>> p) : p(std::move(p)) {}
 
 // def use_bare[T](src: list[T]) -> Own[Bare[T]]:
 //     b = Bare(src[0])  # tpyc: type(/Bare\[T\]/)
 //     return b
-template<typename T>
-Bare<T> use_bare(std::vector<::tpy::storage_t<T>>& src) {
-    Bare<::tpy::unowned_t<T>> b = Bare<::tpy::unowned_t<T>>(::tpy::__getitem__(src, 0));
+template<typename __tpy_tp_T>
+Bare<__tpy_tp_T> use_bare(std::vector<::tpy::storage_t<__tpy_tp_T>>& src) {
+    Bare<::tpy::unowned_t<__tpy_tp_T>> b = Bare<::tpy::unowned_t<__tpy_tp_T>>(::tpy::__getitem__(src, 0));
     return b;
 }
 // def use_owned[T](src: list[T]) -> Own[Owned[T]]:
 //     o = Owned(copy(src[0]))  # tpyc: type(/Owned\[T\]/)
 //     return o
-template<typename T>
-Owned<T> use_owned(std::vector<::tpy::storage_t<T>>& src) {
-    Owned<::tpy::unowned_t<T>> o = Owned<::tpy::unowned_t<T>>(::tpy::storage_t<T>(::tpy::__getitem__(src, 0)));
+template<typename __tpy_tp_T>
+Owned<__tpy_tp_T> use_owned(std::vector<::tpy::storage_t<__tpy_tp_T>>& src) {
+    Owned<::tpy::unowned_t<__tpy_tp_T>> o = Owned<::tpy::unowned_t<__tpy_tp_T>>(::tpy::storage_t<__tpy_tp_T>(::tpy::__getitem__(src, 0)));
     return o;
 }
 // def use_pair[T](src: list[tuple[T, int]]) -> Own[Pair[T, int]]:
 //     p = Pair(copy(src[0]))  # tpyc: type(/Pair\[T, int\]/)
 //     return p
-template<typename T>
-Pair<T, ::tpy::BigInt> use_pair(std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>>& src) {
-    Pair<::tpy::unowned_t<T>, ::tpy::BigInt> p = Pair<::tpy::unowned_t<T>, ::tpy::BigInt>(std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>(::tpy::__getitem__(src, 0)));
+template<typename __tpy_tp_T>
+Pair<__tpy_tp_T, ::tpy::BigInt> use_pair(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>>& src) {
+    Pair<::tpy::unowned_t<__tpy_tp_T>, ::tpy::BigInt> p = Pair<::tpy::unowned_t<__tpy_tp_T>, ::tpy::BigInt>(std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>(::tpy::__getitem__(src, 0)));
     return p;
 }
 // def use_dict[K, V](src: dict[K, V], k: K) -> Own[Owned[V]]:
 //     o = Owned(copy(src[k]))  # tpyc: type(/Owned\[V\]/)
 //     return o
-template<typename K, typename V>
-Owned<V> use_dict(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& src, ::tpy::param_val_or_ref_t<K> k) {
-    Owned<::tpy::unowned_t<V>> o = Owned<::tpy::unowned_t<V>>(::tpy::storage_t<V>(::tpy::__getitem__(src, k)));
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+Owned<__tpy_tp_V> use_dict(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>& src, ::tpy::param_val_or_ref_t<__tpy_tp_K> k) {
+    Owned<::tpy::unowned_t<__tpy_tp_V>> o = Owned<::tpy::unowned_t<__tpy_tp_V>>(::tpy::storage_t<__tpy_tp_V>(::tpy::__getitem__(src, k)));
     return o;
 }
 

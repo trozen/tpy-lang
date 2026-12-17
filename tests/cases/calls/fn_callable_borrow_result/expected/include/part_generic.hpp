@@ -12,25 +12,25 @@ using ::tpyapp::fixtures::pick;
 
 using ::tpyapp::fixtures::Rec;
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "part_generic";
 
 // def apply[T](f: Fn[[T], T | None], x: T) -> T | None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<::tpy::opt_val_or_ptr_t<T>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>;
   }
-::tpy::opt_val_or_ptr_t<T> apply(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> apply(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def take_first[T](f: Fn[[Rec], T | None], r: Rec) -> T | None:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, ::tpyapp::fixtures::Rec& __a0) {
-      { __fn(__a0) } -> std::convertible_to<::tpy::opt_val_or_ptr_t<T>>;
+      { __fn(__a0) } -> std::convertible_to<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>;
   }
-::tpy::opt_val_or_ptr_t<T> take_first(__F0&& f, ::tpyapp::fixtures::Rec& r);
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> take_first(__F0&& f, ::tpyapp::fixtures::Rec& r);
 // def via_lambda[T](x: T, r: Rec) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> via_lambda(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Rec& r);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> via_lambda(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Rec& r);
 // def sec_generic_fn() -> None:
 void sec_generic_fn();
 // def sec_generic_field() -> None:
@@ -41,62 +41,62 @@ void sec_generic_lambda();
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // self.f = f
-    std::function<::tpy::opt_val_or_ptr_t<T>(::tpy::param_val_or_ref_t<T>)> f;
+    std::function<::tpy::opt_val_or_ptr_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)> f;
 
     // def __init__(self, f: Callable[[T], T | None]) -> None:
     Box() = default;
-    explicit Box(const std::function<::tpy::opt_val_or_ptr_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
+    explicit Box(const std::function<::tpy::opt_val_or_ptr_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 
     // def run(self, x: T) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> run(::tpy::param_val_or_ref_t<T> x);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> run(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_generic.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, f: Callable[[T], T | None]) -> None:
 //     self.f = f
-template<typename T>
-inline Box<T>::Box(const std::function<::tpy::opt_val_or_ptr_t<T>(::tpy::param_val_or_ref_t<T>)>& f) : f(f) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(const std::function<::tpy::opt_val_or_ptr_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) : f(f) {}
 
 // def run(self, x: T) -> T | None:
 //     return self.f(x)
-template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> Box<T>::run(::tpy::param_val_or_ref_t<T> x) {
-    return (*this).f(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> Box<__tpy_tp_T>::run(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return (*this).f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // def apply[T](f: Fn[[T], T | None], x: T) -> T | None:
 //     return f(x)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<::tpy::opt_val_or_ptr_t<T>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>;
   }
-::tpy::opt_val_or_ptr_t<T> apply(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass_last<T>(x));
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> apply(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 // def take_first[T](f: Fn[[Rec], T | None], r: Rec) -> T | None:
 //     return f(r)
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, ::tpyapp::fixtures::Rec& __a0) {
-      { __fn(__a0) } -> std::convertible_to<::tpy::opt_val_or_ptr_t<T>>;
+      { __fn(__a0) } -> std::convertible_to<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>;
   }
-::tpy::opt_val_or_ptr_t<T> take_first(__F0&& f, ::tpyapp::fixtures::Rec& r) {
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> take_first(__F0&& f, ::tpyapp::fixtures::Rec& r) {
     return f(r);
 }
 // def via_lambda[T](x: T, r: Rec) -> T | None:
 //     return take_first(lambda q: x, r)
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> via_lambda(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Rec& r) {
-    return ::tpyapp::part_generic::take_first<T>([&x](::tpyapp::fixtures::Rec& q) -> ::tpy::opt_val_or_ptr_t<T> { return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x); }, r);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> via_lambda(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Rec& r) {
+    return ::tpyapp::part_generic::take_first<__tpy_tp_T>([&x](::tpyapp::fixtures::Rec& q) -> ::tpy::opt_val_or_ptr_t<__tpy_tp_T> { return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(x); }, r);
 }
 
 void __tpy_init();

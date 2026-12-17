@@ -71,8 +71,8 @@ template<::tpystd::tpy::Truthy T_x>
 std::string kind2__Truthy(T_x&& x);
 // @dispatch
 // def kind2[T](x: T) -> str:
-template<typename T>
-std::string kind2__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string kind2__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def boundaries() -> None:
 void boundaries();
 // def dispatched() -> None:
@@ -293,8 +293,8 @@ std::string kind2__Truthy(T_x&& x) {
 // @dispatch
 // def kind2[T](x: T) -> str:
 //     return "other"
-template<typename T>
-std::string kind2__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string kind2__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "other";
 }
 

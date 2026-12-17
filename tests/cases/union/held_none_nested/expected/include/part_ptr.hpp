@@ -7,7 +7,7 @@
 
 namespace tpyapp::part_ptr {
 
-template<typename T> struct PTree;
+template<typename __tpy_tp_T> struct PTree;
 struct PT;
 struct A;
 struct B;
@@ -29,15 +29,15 @@ std::string dispatch_guarded(::tpy::Union<A*, B*, int32_t**> x);
 // def ptr_main() -> None:
 void ptr_main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct PTree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<PTree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<PTree<__tpy_tp_T>>>;
     variant_type value;
 
     PTree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    PTree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    PTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const PTree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -84,9 +84,9 @@ struct PT {
     variant_type value;
 
     PT() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    PT(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    PT(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const PT&) const = default;
 

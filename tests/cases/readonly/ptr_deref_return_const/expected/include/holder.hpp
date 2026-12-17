@@ -9,7 +9,7 @@ namespace tpyapp::holder {
 
 struct A;
 struct M;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "holder";
 
@@ -65,24 +65,24 @@ inline std::ostream& operator<<(std::ostream& os, const M& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // _payload: Ptr[T]
-    ::tpy::storage_t<T>* _payload;
+    ::tpy::storage_t<__tpy_tp_T>* _payload;
 
     // def __init__(self, payload: Ptr[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::storage_t<T>* payload);
+    explicit Holder(::tpy::storage_t<__tpy_tp_T>* payload);
 
     // @readonly
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get() const;
+    ::tpy::val_or_ref_t<__tpy_tp_T> get() const;
     static constexpr std::string_view __tpy_class_name__ = "holder.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -133,14 +133,14 @@ inline A& M::mine() {
 
 // def __init__(self, payload: Ptr[T]) -> None:
 //     self._payload = payload
-template<typename T>
-inline Holder<T>::Holder(::tpy::storage_t<T>* payload) : _payload(payload) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::storage_t<__tpy_tp_T>* payload) : _payload(payload) {}
 
 // @readonly
 // def get(self) -> T:
 //     return self._payload  # tpyc: ok
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::get() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Holder<__tpy_tp_T>::get() const {
     return ::tpy::deref_check(this->_payload);
 }
 

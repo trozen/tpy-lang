@@ -7,8 +7,8 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct G;
-template<typename W> struct H;
+template<typename __tpy_tp_T> struct G;
+template<typename __tpy_tp_W> struct H;
 struct Mixin;
 struct K;
 struct M;
@@ -19,39 +19,39 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
     // tag: str
     std::string tag;
 
     // def __init__(self, item: T) -> None:
     G() = default;
-    explicit G(::tpy::param_val_or_ref_t<T> item);
+    explicit G(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def put(self, item: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> item);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 
     // @property
     // def first(self) -> T:
-    ::tpy::val_or_ref_t<T> first();
+    ::tpy::val_or_ref_t<__tpy_tp_T> first();
 
     // @property
     // def first(self) -> T:
-    ::tpy::val_or_cref_t<T> first() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> first() const;
 
     // def describe(self) -> str:
     std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -71,18 +71,18 @@ inline std::ostream& operator<<(std::ostream& os, const Mixin& obj) {
 }
 
 // class H[W](G[list[W]]):
-template<typename W>
-struct H : G<std::vector<::tpy::storage_t<W>>> {
+template<typename __tpy_tp_W>
+struct H : G<std::vector<::tpy::storage_t<__tpy_tp_W>>> {
 
     // def __init__(self, item: list[W]) -> None:
     H() = default;
-    explicit H(std::vector<::tpy::storage_t<W>>& item);
+    explicit H(std::vector<::tpy::storage_t<__tpy_tp_W>>& item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
-template<typename W>
-inline std::ostream& operator<<(std::ostream& os, const H<W>& obj) {
-    ::tpy::print_object_default(os, H<W>::__tpy_class_name__, obj);
+template<typename __tpy_tp_W>
+inline std::ostream& operator<<(std::ostream& os, const H<__tpy_tp_W>& obj) {
+    ::tpy::print_object_default(os, H<__tpy_tp_W>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -158,53 +158,53 @@ inline int32_t M::size() {
 //     # a T that is a reference type is copied into the field here
 //     self.item = item  # tpyc: warning(/may copy T into field/)
 //     self.tag = "g"
-template<typename T>
-inline G<T>::G(::tpy::param_val_or_ref_t<T> item)
-    : item(::tpy::param_consume<T>(item)),
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T>::G(::tpy::param_val_or_ref_t<__tpy_tp_T> item)
+    : item(::tpy::param_consume<__tpy_tp_T>(item)),
       tag("g") {}
 
 // def get(self) -> T:
 //     return self.item
-template<typename T>
-inline ::tpy::val_or_ref_t<T> G<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> G<__tpy_tp_T>::get() {
     return this->item;
 }
 
 // def put(self, item: T) -> None:
 //     # the same copy as the constructor's, at a method
 //     self.item = item  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline void G<T>::put(::tpy::param_val_or_ref_t<T> item) {
-    this->item = ::tpy::param_consume<T>(item);
+template<typename __tpy_tp_T>
+inline void G<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
+    this->item = ::tpy::param_consume<__tpy_tp_T>(item);
 }
 
 // @property
 // def first(self) -> T:
 //     return self.item
-template<typename T>
-inline ::tpy::val_or_ref_t<T> G<T>::first() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> G<__tpy_tp_T>::first() {
     return this->item;
 }
 
 // @property
 // def first(self) -> T:
 //     return self.item
-template<typename T>
-inline ::tpy::val_or_cref_t<T> G<T>::first() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> G<__tpy_tp_T>::first() const {
     return this->item;
 }
 
 // def describe(self) -> str:
 //     return "G.describe"
-template<typename T>
-inline std::string G<T>::describe() {
+template<typename __tpy_tp_T>
+inline std::string G<__tpy_tp_T>::describe() {
     return "G.describe";
 }
 
 // def __init__(self, item: list[W]) -> None:
 //     super().__init__(item)
-template<typename W>
-inline H<W>::H(std::vector<::tpy::storage_t<W>>& item) : G<std::vector<::tpy::storage_t<W>>>(item) {}
+template<typename __tpy_tp_W>
+inline H<__tpy_tp_W>::H(std::vector<::tpy::storage_t<__tpy_tp_W>>& item) : G<std::vector<::tpy::storage_t<__tpy_tp_W>>>(item) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

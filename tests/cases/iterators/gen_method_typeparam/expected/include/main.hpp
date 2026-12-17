@@ -11,7 +11,7 @@ struct Foo;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename U>
+template <typename __tpy_tp_U>
 struct __gen_Foo_items;
 
 // def main() -> None:
@@ -22,8 +22,8 @@ struct Foo {
 
     Foo() = default;
 
-    template <typename U>
-    __gen_Foo_items<U> items(::tpy::param_val_or_ref_t<U> x);
+    template <typename __tpy_tp_U>
+    __gen_Foo_items<__tpy_tp_U> items(::tpy::param_val_or_ref_t<__tpy_tp_U> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Foo";
 };
 
@@ -33,11 +33,11 @@ inline std::ostream& operator<<(std::ostream& os, const Foo& obj) {
 }
 
 // def items[U](self, x: U) -> Iterator[U]:
-template <typename U>
-struct __gen_Foo_items : public ::tpy::next_iter_mixin<__gen_Foo_items<U>, ::tpy::yield_slot_t<U>> {
+template <typename __tpy_tp_U>
+struct __gen_Foo_items : public ::tpy::next_iter_mixin<__gen_Foo_items<__tpy_tp_U>, ::tpy::yield_slot_t<__tpy_tp_U>> {
     ::tpy::frame_state __state;
     Foo& __self;
-    ::tpy::val_or_ref_t<U> x;
+    ::tpy::val_or_ref_t<__tpy_tp_U> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -46,15 +46,15 @@ struct __gen_Foo_items : public ::tpy::next_iter_mixin<__gen_Foo_items<U>, ::tpy
         S_DONE = 3,
     };
 
-    __gen_Foo_items(Foo& __self, ::tpy::param_val_or_ref_t<U> x_)
+    __gen_Foo_items(Foo& __self, ::tpy::param_val_or_ref_t<__tpy_tp_U> x_)
         : __state(S_INITIAL),
           __self(__self),
-          x(::tpy::param_handoff<U>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_U>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_U>, ::tpy::StopIteration> __next__();
     __gen_Foo_items& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Foo_items<U>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Foo_items<__tpy_tp_U>&) {
         return os << "<generator Foo.items>";
     }
 };
@@ -62,8 +62,8 @@ struct __gen_Foo_items : public ::tpy::next_iter_mixin<__gen_Foo_items<U>, ::tpy
 // def items[U](self, x: U) -> Iterator[U]:
 //     yield x                               # -> S_RESUME_0
 //     yield x                               # -> S_RESUME_1
-template <typename U>
-std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __gen_Foo_items<U>::__next__() {
+template <typename __tpy_tp_U>
+std::expected<::tpy::yield_slot_t<__tpy_tp_U>, ::tpy::StopIteration> __gen_Foo_items<__tpy_tp_U>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -72,7 +72,7 @@ std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __gen_Foo_items<U>::
     }
     case S_RESUME_0: {  // after: yield x
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<U>(x);
+        return ::tpy::yield_from_local<__tpy_tp_U>(x);
     }
     case S_RESUME_1: {  // after: yield x
         __state = S_DONE;
@@ -84,9 +84,9 @@ std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __gen_Foo_items<U>::
 }
 
 
-template <typename U>
-inline __gen_Foo_items<U> Foo::items(::tpy::param_val_or_ref_t<U> x) {
-    return __gen_Foo_items<U>(*this, ::tpy::param_pass_last<U>(x));
+template <typename __tpy_tp_U>
+inline __gen_Foo_items<__tpy_tp_U> Foo::items(::tpy::param_val_or_ref_t<__tpy_tp_U> x) {
+    return __gen_Foo_items<__tpy_tp_U>(*this, ::tpy::param_pass_last<__tpy_tp_U>(x));
 }
 
 void __tpy_init();

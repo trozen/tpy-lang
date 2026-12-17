@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Handle;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -40,20 +40,20 @@ inline std::ostream& operator<<(std::ostream& os, const Handle& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]):
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<T> item);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -64,8 +64,8 @@ inline Handle::Handle(int32_t fd) : fd(fd) {}
 
 // def __init__(self, item: Own[T]):
 //     self.item = item
-template<typename T>
-inline Holder<T>::Holder(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

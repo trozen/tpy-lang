@@ -22,8 +22,8 @@ void bump_renamed(::tpyapp::leaf::Item& x);
 // def through_bridge(a: bridge.Item, c: bridge.Color, n: leaf.Num) -> int32:  # tpyc: ok
 int32_t through_bridge(::tpyapp::leaf::Item& a, ::tpyapp::leaf::Color c, int32_t n);
 // def bound[T: leaf.HasV](h: T) -> int32:
-template<::tpyapp::leaf::HasV T>
-int32_t bound(::tpy::param_val_or_ref_t<T> h);
+template<::tpyapp::leaf::HasV __tpy_tp_T>
+int32_t bound(::tpy::param_val_or_ref_t<__tpy_tp_T> h);
 // def main() -> None:
 void main();
 
@@ -57,8 +57,8 @@ inline int32_t Item::val() {
 }
 // def bound[T: leaf.HasV](h: T) -> int32:
 //     return h.v
-template<::tpyapp::leaf::HasV T>
-int32_t bound(::tpy::param_val_or_ref_t<T> h) {
+template<::tpyapp::leaf::HasV __tpy_tp_T>
+int32_t bound(::tpy::param_val_or_ref_t<__tpy_tp_T> h) {
     return h.v;
 }
 

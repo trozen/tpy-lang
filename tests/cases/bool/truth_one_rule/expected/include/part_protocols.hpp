@@ -87,14 +87,14 @@ bool sized_truthy(T_x&& x);
 template<::tpystd::tpy::Equatable T_x>
 bool eq_truthy(T_x&& x);
 // def needs[T: Truthy](x: T) -> bool:
-template<::tpystd::tpy::Truthy T>
-bool needs(::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Truthy __tpy_tp_T>
+bool needs(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def user_param(x: UserTruthy) -> bool:
 template<::tpyapp::part_protocols::UserTruthy T_x>
 bool user_param(T_x&& x);
 // def user_bound[T: UserTruthy](x: T) -> bool:
-template<::tpyapp::part_protocols::UserTruthy T>
-bool user_bound(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_protocols::UserTruthy __tpy_tp_T>
+bool user_bound(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def lit(x: Lit) -> bool:
 bool lit(Lit& x);
 // def ro_not(xs: readonly[list[int32]], d: readonly[dict[str, int32]], f: readonly[Flag]) -> str:
@@ -221,9 +221,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -312,8 +312,8 @@ bool eq_truthy(T_x&& x) {
 }
 // def needs[T: Truthy](x: T) -> bool:
 //     return x.__bool__()
-template<::tpystd::tpy::Truthy T>
-bool needs(::tpy::param_val_or_ref_t<T> x) {
+template<::tpystd::tpy::Truthy __tpy_tp_T>
+bool needs(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::__bool__(x);
 }
 // def user_param(x: UserTruthy) -> bool:
@@ -324,8 +324,8 @@ bool user_param(T_x&& x) {
 }
 // def user_bound[T: UserTruthy](x: T) -> bool:
 //     return x.__bool__()
-template<::tpyapp::part_protocols::UserTruthy T>
-bool user_bound(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::part_protocols::UserTruthy __tpy_tp_T>
+bool user_bound(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::__bool__(x);
 }
 // def not_admits(x: Sized, t: tuple[int32, int32], o: readonly[Flag | None]) -> str:

@@ -11,7 +11,7 @@ namespace tpyapp::part_fields {
 using ::tpyapp::fixtures::Box;
 
 struct Q;
-template<typename T> struct Base;
+template<typename __tpy_tp_T> struct Base;
 struct Kid;
 
 inline constexpr std::string_view __name__ = "part_fields";
@@ -40,20 +40,20 @@ inline std::ostream& operator<<(std::ostream& os, const Q& obj) {
 }
 
 // class Base[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Base {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Base() = default;
-    explicit Base(::tpy::param_val_or_ref_t<T> v);
+    explicit Base(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_fields.Base";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Base<T>& obj) {
-    ::tpy::print_object_default(os, Base<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -89,8 +89,8 @@ inline void Kid::bump() {
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Base<T>::Base(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Base<__tpy_tp_T>::Base(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_fields

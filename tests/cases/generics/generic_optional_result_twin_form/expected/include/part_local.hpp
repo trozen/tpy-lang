@@ -22,59 +22,59 @@ concept Named = requires(::tpy::storage_t<T>& t) {
 };
 
 struct N;
-template<::tpy::ValueType T> struct SyncHolder;
-template<::tpy::ValueType T> struct VBox;
+template<::tpy::ValueType __tpy_tp_T> struct SyncHolder;
+template<::tpy::ValueType __tpy_tp_T> struct VBox;
 
 inline constexpr std::string_view __name__ = "part_local";
 
 // def local_of[T](x: T, keep: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> local_of(::tpy::param_val_or_ref_t<T> x, bool keep);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> local_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool keep);
 // def local_noinit[T](x: T, keep: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> local_noinit(::tpy::param_val_or_ref_t<T> x, bool keep);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> local_noinit(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool keep);
 // def local_bound[T: ValueType](x: T, keep: bool) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> local_bound(::tpy::param_val_or_ref_t<T> x, bool keep);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> local_bound(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool keep);
 // def local_branch[T](x: T, keep: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> local_branch(::tpy::param_val_or_ref_t<T> x, bool keep);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> local_branch(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool keep);
 // def local_call[T](x: T) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> local_call(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> local_call(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def lent_select[T](x: T, take: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> lent_select(::tpy::param_val_or_ref_t<T> x, bool take);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> lent_select(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool take);
 // def get_select[T](d: dict[str, T], take: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> get_select(::tpy::ordered_map<std::string, ::tpy::storage_t<T>>& d, bool take);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> get_select(::tpy::ordered_map<std::string, ::tpy::storage_t<__tpy_tp_T>>& d, bool take);
 // def bound_opt[T: Named](x: T) -> T | None:
-template<::tpyapp::part_local::Named T>
-::tpy::opt_val_or_ptr_t<T> bound_opt(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_local::Named __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> bound_opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def ro_opt[T](x: readonly[T]) -> readonly[T] | None:
-template<typename T>
-::tpy::opt_val_or_cptr_t<T> ro_opt(::tpy::param_val_or_cref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_cptr_t<__tpy_tp_T> ro_opt(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // def ro_none[T](x: readonly[T]) -> readonly[T] | None:
-template<typename T>
-::tpy::opt_val_or_cptr_t<T> ro_none(::tpy::param_val_or_cref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_cptr_t<__tpy_tp_T> ro_none(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // def send_none[T](x: Send[T]) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> send_none(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> send_none(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def send_opt[T](x: Send[T]) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> send_opt(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> send_opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def sync_opt[T](x: Sync[T]) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> sync_opt(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> sync_opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def vsend[T: ValueType](x: Send[T]) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> vsend(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> vsend(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def wrap_send[T: ValueType](x: Send[T]) -> Send[T] | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> wrap_send(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> wrap_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def wrap_sro[T: ValueType](x: Send[readonly[T]]) -> Send[readonly[T]] | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_cptr_t<T> wrap_sro(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_cptr_t<__tpy_tp_T> wrap_sro(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def local() -> None:
 void local();
 // def qualified() -> None:
@@ -102,47 +102,47 @@ inline std::ostream& operator<<(std::ostream& os, const N& obj) {
 }
 
 // class SyncHolder[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct SyncHolder {
     // _v: Sync[T] | None
-    std::optional<::tpy::storage_t<T>> _v;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> _v;
 
     // def __init__(self, v: Sync[T]) -> None:
     SyncHolder() = default;
-    explicit SyncHolder(::tpy::param_val_or_ref_t<T> v);
+    explicit SyncHolder(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def get(self) -> Sync[T] | None:
-    ::tpy::opt_val_or_ptr_t<T> get();
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "part_local.SyncHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const SyncHolder<T>& obj) {
-    ::tpy::print_object_default(os, SyncHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const SyncHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, SyncHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class VBox[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct VBox {
     // v: T | None
-    std::optional<::tpy::storage_t<T>> v;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> v;
 
     // def __init__(self, v: Send[T]) -> None:
     VBox() = default;
-    explicit VBox(::tpy::param_val_or_ref_t<T> v);
+    explicit VBox(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def get(self) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> get();
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> get();
 
     // def clear(self) -> None:
     void clear();
     static constexpr std::string_view __tpy_class_name__ = "part_local.VBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const VBox<T>& obj) {
-    ::tpy::print_object_default(os, VBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const VBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, VBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -159,32 +159,32 @@ inline std::string N::name() {
 
 // def __init__(self, v: Sync[T]) -> None:
 //     self._v = v  # a qualified ctor store  # tpyc: ok
-template<::tpy::ValueType T>
-inline SyncHolder<T>::SyncHolder(::tpy::param_val_or_ref_t<T> v) : _v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline SyncHolder<__tpy_tp_T>::SyncHolder(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : _v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def get(self) -> Sync[T] | None:
 //     return self._v
-template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> SyncHolder<T>::get() {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> SyncHolder<__tpy_tp_T>::get() {
     return this->_v;
 }
 
 // def __init__(self, v: Send[T]) -> None:
 //     self.v = v
-template<::tpy::ValueType T>
-inline VBox<T>::VBox(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline VBox<__tpy_tp_T>::VBox(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def get(self) -> T | None:
 //     return self.v
-template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> VBox<T>::get() {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> VBox<__tpy_tp_T>::get() {
     return this->v;
 }
 
 // def clear(self) -> None:
 //     self.v = None
-template<::tpy::ValueType T>
-inline void VBox<T>::clear() {
+template<::tpy::ValueType __tpy_tp_T>
+inline void VBox<__tpy_tp_T>::clear() {
     this->v = std::nullopt;
 }
 
@@ -193,11 +193,11 @@ inline void VBox<T>::clear() {
 //     if keep:
 //         p = x  # converted into the local's form  # tpyc: ok
 //     return p
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> local_of(::tpy::param_val_or_ref_t<T> x, bool keep) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> local_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool keep) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     if (keep) {
-        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
+        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
     }
     return p;
 }
@@ -208,13 +208,13 @@ template<typename T>
 //     else:
 //         p = None
 //     return p
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> local_noinit(::tpy::param_val_or_ref_t<T> x, bool keep) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> local_noinit(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool keep) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     if (keep) {
-        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
+        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
     } else {
-        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     }
     return p;
 }
@@ -223,11 +223,11 @@ template<typename T>
 //     if keep:
 //         p = x
 //     return p
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> local_bound(::tpy::param_val_or_ref_t<T> x, bool keep) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> local_bound(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool keep) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     if (keep) {
-        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
+        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
     }
     return p;
 }
@@ -237,13 +237,13 @@ template<::tpy::ValueType T>
 //     else:
 //         p = nothing(x)
 //     return p
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> local_branch(::tpy::param_val_or_ref_t<T> x, bool keep) {
-    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>> p{};
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> local_branch(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool keep) {
+    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>> p{};
     if (keep) {
-        p = ::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x);
+        p = ::tpyapp::fixtures::opt<::tpy::unowned_t<__tpy_tp_T>>(x);
     } else {
-        p = ::tpyapp::fixtures::nothing<::tpy::unowned_t<T>>(x);
+        p = ::tpyapp::fixtures::nothing<::tpy::unowned_t<__tpy_tp_T>>(x);
     }
     return p;
 }
@@ -254,11 +254,11 @@ template<typename T>
 //     if q is not None:
 //         return q
 //     return p
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> local_call(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x);
-    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>> q = p;
-    p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>();
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> local_call(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<__tpy_tp_T>>(x);
+    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>> q = p;
+    p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>>>();
     if ((::tpy::opt_has_value(q))) {
         return q;
     }
@@ -269,72 +269,72 @@ template<typename T>
 //     # local's own: it converts into the form as a plain read does.
 //     m: T | None = opt(x) if take else None  # tpyc: ok
 //     return m
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> lent_select(::tpy::param_val_or_ref_t<T> x, bool take) {
-    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((take) ? (::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>())));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> lent_select(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool take) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> m = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((take) ? (::tpyapp::fixtures::opt<::tpy::unowned_t<__tpy_tp_T>>(x)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>>>())));
     return m;
 }
 // def get_select[T](d: dict[str, T], take: bool) -> T | None:
 //     m: T | None = d.get("k") if take else None  # a borrowed lookup arm  # tpyc: ok
 //     return m
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> get_select(::tpy::ordered_map<std::string, ::tpy::storage_t<T>>& d, bool take) {
-    ::tpy::opt_val_or_ptr_t<T> m = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((take) ? (::tpy::dict_get(d, std::string_view("k"))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> get_select(::tpy::ordered_map<std::string, ::tpy::storage_t<__tpy_tp_T>>& d, bool take) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> m = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((take) ? (::tpy::dict_get(d, std::string_view("k"))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
     return m;
 }
 // def bound_opt[T: Named](x: T) -> T | None:
 //     return x
-template<::tpyapp::part_local::Named T>
-::tpy::opt_val_or_ptr_t<T> bound_opt(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_handoff<T>(x));
+template<::tpyapp::part_local::Named __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> bound_opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def ro_opt[T](x: readonly[T]) -> readonly[T] | None:
 //     return x
-template<typename T>
-::tpy::opt_val_or_cptr_t<T> ro_opt(::tpy::param_val_or_cref_t<T> x) {
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<T>>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_cptr_t<__tpy_tp_T> ro_opt(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def ro_none[T](x: readonly[T]) -> readonly[T] | None:
 //     return None
-template<typename T>
-::tpy::opt_val_or_cptr_t<T> ro_none(::tpy::param_val_or_cref_t<T> x) {
-    return ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>();
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_cptr_t<__tpy_tp_T> ro_none(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
+    return ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>();
 }
 // def send_none[T](x: Send[T]) -> T | None:
 //     return None
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> send_none(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> send_none(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
 }
 // def send_opt[T](x: Send[T]) -> T | None:
 //     return x
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> send_opt(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> send_opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def sync_opt[T](x: Sync[T]) -> T | None:
 //     return x
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> sync_opt(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> sync_opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def vsend[T: ValueType](x: Send[T]) -> T | None:
 //     return x  # a ValueType-bounded qualified parameter  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> vsend(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> vsend(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def wrap_send[T: ValueType](x: Send[T]) -> Send[T] | None:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> wrap_send(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> wrap_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def wrap_sro[T: ValueType](x: Send[readonly[T]]) -> Send[readonly[T]] | None:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::opt_val_or_cptr_t<T> wrap_sro(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_cptr_t<__tpy_tp_T> wrap_sro(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

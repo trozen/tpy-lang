@@ -34,8 +34,8 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::part_lib::Sized> : std::true
 
 namespace tpyapp::part_lib {
 
-template<typename T> struct Lazy;
-template<typename T> struct Bin;
+template<typename __tpy_tp_T> struct Lazy;
+template<typename __tpy_tp_T> struct Bin;
 
 inline constexpr std::string_view __name__ = "part_lib";
 
@@ -51,31 +51,31 @@ void dyn_base();
 void main();
 
 // class Lazy[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Lazy {
     // f: Callable[[], T]
-    std::function<::tpy::val_or_ref_t<T>()> f;
+    std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> f;
 
     // def __init__(self, f: Callable[[], T]) -> None:
     Lazy() = default;
-    explicit Lazy(const std::function<::tpy::val_or_ref_t<T>()>& f);
+    explicit Lazy(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f);
 
     // def make(self) -> T:
-    ::tpy::val_or_ref_t<T> make();
+    ::tpy::val_or_ref_t<__tpy_tp_T> make();
     static constexpr std::string_view __tpy_class_name__ = "part_lib.Lazy";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Lazy<T>& obj) {
-    ::tpy::print_object_default(os, Lazy<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Lazy<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Lazy<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Bin[T](Sized):
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bin : Sized {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Bin();
@@ -85,9 +85,9 @@ struct Bin : Sized {
     static constexpr std::string_view __tpy_class_name__ = "part_lib.Bin";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bin<T>& obj) {
-    ::tpy::print_object_default(os, Bin<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bin<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bin<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -113,25 +113,25 @@ namespace tpyapp::part_lib {
 
 // def __init__(self, f: Callable[[], T]) -> None:
 //     self.f = f
-template<typename T>
-inline Lazy<T>::Lazy(const std::function<::tpy::val_or_ref_t<T>()>& f) : f(f) {}
+template<typename __tpy_tp_T>
+inline Lazy<__tpy_tp_T>::Lazy(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f) : f(f) {}
 
 // def make(self) -> T:
 //     return self.f()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Lazy<T>::make() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Lazy<__tpy_tp_T>::make() {
     return (*this).f();
 }
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Bin<T>::Bin() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Bin<__tpy_tp_T>::Bin() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def size(self) -> int32:
 //     return len(self.items)
-template<typename T>
-inline int32_t Bin<T>::size() {
+template<typename __tpy_tp_T>
+inline int32_t Bin<__tpy_tp_T>::size() {
     return ::tpy::__len__(this->items);
 }
 

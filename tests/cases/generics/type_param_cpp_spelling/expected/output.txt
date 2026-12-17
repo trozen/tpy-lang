@@ -1,0 +1,17 @@
+int32_t True
+int32_t nested True
+rate True
+dynamic impl 5
+target 3
+local 1
+walrus 4
+nested def 6
+state 3
+waker 5
+double 1.5
+auto 1
+std 2
+class std 4
+capture 12
+user 4
+alias T 2

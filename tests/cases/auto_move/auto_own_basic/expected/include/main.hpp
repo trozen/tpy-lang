@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Node;
-template<typename T> struct Pair;
+template<typename __tpy_tp_T> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -34,28 +34,28 @@ inline std::ostream& operator<<(std::ostream& os, const Node& obj) {
 }
 
 // class Pair[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Pair {
     // first_val: T
-    ::tpy::storage_t<T> first_val;
+    ::tpy::storage_t<__tpy_tp_T> first_val;
     // second_val: T
-    ::tpy::storage_t<T> second_val;
+    ::tpy::storage_t<__tpy_tp_T> second_val;
 
     // def __init__(self, a: T, b: T) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 
     // def first(self: auto_own[Self]) -> auto_own[T]:
-    ::tpy::val_or_ref_t<T> first() &;
+    ::tpy::val_or_ref_t<__tpy_tp_T> first() &;
 
     // def first(self: auto_own[Self]) -> auto_own[T]:
-    ::tpy::own_return_t<T> first() &&;
+    ::tpy::own_return_t<__tpy_tp_T> first() &&;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T>& obj) {
-    ::tpy::print_object_default(os, Pair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -67,22 +67,22 @@ inline Node::Node(int32_t val) : val(val) {}
 // def __init__(self, a: T, b: T) -> None:
 //     self.first_val = copy(a)
 //     self.second_val = copy(b)
-template<typename T>
-inline Pair<T>::Pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b)
-    : first_val(::tpy::param_consume<T>(a)),
-      second_val(::tpy::param_consume<T>(b)) {}
+template<typename __tpy_tp_T>
+inline Pair<__tpy_tp_T>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b)
+    : first_val(::tpy::param_consume<__tpy_tp_T>(a)),
+      second_val(::tpy::param_consume<__tpy_tp_T>(b)) {}
 
 // def first(self: auto_own[Self]) -> auto_own[T]:
 //     return self.first_val
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Pair<T>::first() & {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Pair<__tpy_tp_T>::first() & {
     return this->first_val;
 }
 
 // def first(self: auto_own[Self]) -> auto_own[T]:
 //     return self.first_val
-template<typename T>
-inline ::tpy::own_return_t<T> Pair<T>::first() && {
+template<typename __tpy_tp_T>
+inline ::tpy::own_return_t<__tpy_tp_T> Pair<__tpy_tp_T>::first() && {
     return std::move(this->first_val);
 }
 

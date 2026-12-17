@@ -11,21 +11,21 @@ struct Maker;
 
 inline constexpr std::string_view __name__ = "part_comprehension";
 
-template <::tpystd::typing::Iterable<Maker> T___src>
+template <typename __tpy_tp_list, ::tpystd::typing::Iterable<Maker> T___src>
 struct __genexpr_inner_1_frame;
 
 // def size(xs: list[int32]) -> int32:
 int32_t size(std::vector<int32_t>& xs);
 // def go[list](x: list) -> int32:
-template<typename list>
-int32_t go(::tpy::param_val_or_ref_t<list> x);
+template<typename __tpy_tp_list>
+int32_t go(::tpy::param_val_or_ref_t<__tpy_tp_list> x);
 // def main() -> None:
 void main();
 // return sum(size(list()) for list in [Maker()])  # tpyc: ok
-template <::tpystd::typing::Iterable<Maker> T___src>
-__genexpr_inner_1_frame<T___src> __genexpr_inner_1(T___src&& __src);
-template <typename F_make>
-__genexpr_inner_1_frame<std::invoke_result_t<F_make>> __genexpr_inner_1(std::in_place_t, F_make&& make);
+template <typename __tpy_tp_list, ::tpystd::typing::Iterable<Maker> T___src>
+__genexpr_inner_1_frame<__tpy_tp_list, T___src> __genexpr_inner_1(T___src&& __src);
+template <typename __tpy_tp_list, typename F_make>
+__genexpr_inner_1_frame<__tpy_tp_list, std::invoke_result_t<F_make>> __genexpr_inner_1(std::in_place_t, F_make&& make);
 
 // class Maker:
 struct Maker {
@@ -45,8 +45,8 @@ inline std::ostream& operator<<(std::ostream& os, const Maker& obj) {
 }
 
 // return sum(size(list()) for list in [Maker()])  # tpyc: ok
-template <::tpystd::typing::Iterable<Maker> T___src>
-struct __genexpr_inner_1_frame : public ::tpy::next_iter_mixin<__genexpr_inner_1_frame<T___src>, int32_t> {
+template <typename __tpy_tp_list, ::tpystd::typing::Iterable<Maker> T___src>
+struct __genexpr_inner_1_frame : public ::tpy::next_iter_mixin<__genexpr_inner_1_frame<__tpy_tp_list, T___src>, int32_t> {
     ::tpy::frame_state __state;
     T___src __src;
     using __for_src_0_t = decltype((__src));
@@ -74,15 +74,15 @@ struct __genexpr_inner_1_frame : public ::tpy::next_iter_mixin<__genexpr_inner_1
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_inner_1_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_inner_1_frame<T___src>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_inner_1_frame<__tpy_tp_list, T___src>&) {
         return os << "<generator __genexpr_inner_1>";
     }
 };
 // # Generator in a nested def of a generic: its target `list` binds
 // # nearer than go's type parameter `list`, so `list()` calls it.
 // return sum(size(list()) for list in [Maker()])  # tpyc: ok  # -> S_RESUME_0
-template <::tpystd::typing::Iterable<Maker> T___src>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_inner_1_frame<T___src>::__next__() {
+template <typename __tpy_tp_list, ::tpystd::typing::Iterable<Maker> T___src>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_inner_1_frame<__tpy_tp_list, T___src>::__next__() {
     if (__state == S_DONE) return ::tpy::make_unexpected(::tpy::StopIteration{});
     if (__state != S_JOIN_0) {
         if (__state != S_INITIAL) return ::tpy::make_unexpected(::tpy::StopIteration{});
@@ -104,13 +104,13 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_inner_1_frame<T___src>::_
 
 
 // return sum(size(list()) for list in [Maker()])  # tpyc: ok
-template <::tpystd::typing::Iterable<Maker> T___src>
-__genexpr_inner_1_frame<T___src> __genexpr_inner_1(T___src&& __src) {
-    return __genexpr_inner_1_frame<T___src>(std::forward<T___src>(__src));
+template <typename __tpy_tp_list, ::tpystd::typing::Iterable<Maker> T___src>
+__genexpr_inner_1_frame<__tpy_tp_list, T___src> __genexpr_inner_1(T___src&& __src) {
+    return __genexpr_inner_1_frame<__tpy_tp_list, T___src>(std::forward<T___src>(__src));
 }
-template <typename F_make>
-__genexpr_inner_1_frame<std::invoke_result_t<F_make>> __genexpr_inner_1(std::in_place_t, F_make&& make) {
-    return __genexpr_inner_1_frame<std::invoke_result_t<F_make>>(std::in_place, std::forward<F_make>(make));
+template <typename __tpy_tp_list, typename F_make>
+__genexpr_inner_1_frame<__tpy_tp_list, std::invoke_result_t<F_make>> __genexpr_inner_1(std::in_place_t, F_make&& make) {
+    return __genexpr_inner_1_frame<__tpy_tp_list, std::invoke_result_t<F_make>>(std::in_place, std::forward<F_make>(make));
 }
 
 
@@ -129,10 +129,10 @@ inline std::vector<int32_t> Maker::operator()() {
 //         # nearer than go's type parameter `list`, so `list()` calls it.
 //         return sum(size(list()) for list in [Maker()])  # tpyc: ok
 //     return inner()
-template<typename list>
-int32_t go(::tpy::param_val_or_ref_t<list> x) {
+template<typename __tpy_tp_list>
+int32_t go(::tpy::param_val_or_ref_t<__tpy_tp_list> x) {
     auto inner = []() -> int32_t {
-        return ::tpy::builtin_sum<int32_t>(::tpyapp::part_comprehension::__genexpr_inner_1(std::in_place, [&]() { return std::array<Maker, 1>{Maker()}; }));
+        return ::tpy::builtin_sum<int32_t>(::tpyapp::part_comprehension::__genexpr_inner_1<__tpy_tp_list>(std::in_place, [&]() { return std::array<Maker, 1>{Maker()}; }));
     };
     return inner();
 }

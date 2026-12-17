@@ -76,16 +76,16 @@ struct A;
 struct H;
 struct E;
 struct K;
-template<typename T> struct Keep;
+template<typename __tpy_tp_T> struct Keep;
 struct Cell;
 struct Holder;
-template<typename T> struct Inner;
-template<typename T> struct Outer;
+template<typename __tpy_tp_T> struct Inner;
+template<typename __tpy_tp_T> struct Outer;
 struct Point;
 struct PHolder;
 struct Big;
-template<typename T> struct Bag;
-template<std::size_t N> struct CBox;
+template<typename __tpy_tp_T> struct Bag;
+template<std::size_t __tpy_tp_N> struct CBox;
 struct Sink;
 struct Vec;
 struct W;
@@ -112,7 +112,7 @@ struct PtrSink;
 struct Pet;
 struct Dog;
 struct PetProbe;
-template<typename T> struct Crate;
+template<typename __tpy_tp_T> struct Crate;
 struct Viewer;
 struct FreshViewChild;
 struct TaggedError;
@@ -155,8 +155,8 @@ int32_t eats(std::string x);
 // def mkstr(n: int32) -> str:
 std::string mkstr(int32_t n);
 // def poke[T: Bump](v: T) -> None:
-template<Bump T>
-void poke(::tpy::param_val_or_ref_t<T> v);
+template<Bump __tpy_tp_T>
+void poke(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def view_set_add(k: BytesView) -> None:
 void view_set_add(::tpy::BytesView k);
 // def maybe_make(x: int32) -> Own[Point] | None:
@@ -169,8 +169,8 @@ int32_t take(int32_t x);
 void narrowed(std::optional<::tpy::BigInt> v);
 // @dispatch
 // def g[T](x: T) -> str:
-template<typename T>
-std::string g__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string g__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def g(x: int64) -> str:
 std::string g__int64(int64_t x);
@@ -191,8 +191,8 @@ int32_t grow(std::vector<int32_t>& xs);
 // def mk_gh() -> Own[GH]:
 GH mk_gh();
 // def take_dict[T](w: T, d: dict[str, int32]) -> int32:
-template<typename T>
-int32_t take_dict(::tpy::param_val_or_ref_t<T> w, ::tpy::ordered_map<std::string, int32_t>& d);
+template<typename __tpy_tp_T>
+int32_t take_dict(::tpy::param_val_or_ref_t<__tpy_tp_T> w, ::tpy::ordered_map<std::string, int32_t>& d);
 // @dispatch
 // def tot3(d: dict[str, float]) -> float:
 double tot3__dict_str_float(::tpy::ordered_map<std::string, double>& d);
@@ -208,8 +208,8 @@ int32_t use_union(::tpy::Union<A*, UB*> u);
 // def reference_args(c: bool) -> None:
 void reference_args(bool c);
 // def poke_gen[U](o: U | None, f: Callable[[U], None]) -> bool:
-template<typename U>
-bool poke_gen(::tpy::opt_val_or_ptr_t<U> o, const std::function<void(::tpy::param_val_or_ref_t<U>)>& f);
+template<typename __tpy_tp_U>
+bool poke_gen(::tpy::opt_val_or_ptr_t<__tpy_tp_U> o, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_U>)>& f);
 // def inc_pod(p: Pod) -> None:
 void inc_pod(Pod& p);
 // def more_reference_args() -> None:
@@ -231,8 +231,8 @@ bool is_str_vu(const ::tpy::Union<int32_t, std::string>& v);
 // def mk_dog() -> Own[Dog]:
 Dog mk_dog();
 // def wrap_crate[T](v: Own[T] | None) -> Own[Crate[T]] | None:
-template<typename T>
-std::optional<Crate<T>> wrap_crate(std::optional<::tpy::storage_t<T>> v);
+template<typename __tpy_tp_T>
+std::optional<Crate<__tpy_tp_T>> wrap_crate(std::optional<::tpy::storage_t<__tpy_tp_T>> v);
 // def has_crate(c: Crate[int32] | None) -> bool:
 bool has_crate(Crate<int32_t>* c);
 // def pointer_args() -> None:
@@ -258,11 +258,11 @@ void scalar_order();
 // def use_ab(x: A | UB) -> int32:
 int32_t use_ab(::tpy::Union<A*, UB*> x);
 // def some[T](x: T | None) -> bool:
-template<typename T>
-bool some(::tpy::opt_val_or_ptr_t<T> x);
+template<typename __tpy_tp_T>
+bool some(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // def wrap[T](xs: list[T]) -> bool:
-template<typename T>
-bool wrap(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+bool wrap(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def opt_view(o: str | None) -> bool:
 bool opt_view(std::optional<std::string_view> o);
 // def opt_view_b(o: bytes | None) -> bool:
@@ -381,20 +381,20 @@ inline std::ostream& operator<<(std::ostream& os, const K& obj) {
 }
 
 // class Keep[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Keep {
     // first: T
-    ::tpy::storage_t<T> first;
+    ::tpy::storage_t<__tpy_tp_T> first;
 
     // def __init__(self, first: Own[T]) -> None:
     Keep() = default;
-    explicit Keep(::tpy::own_param_t<T> first);
+    explicit Keep(::tpy::own_param_t<__tpy_tp_T> first);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keep";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Keep<T>& obj) {
-    ::tpy::print_object_default(os, Keep<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Keep<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Keep<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -436,44 +436,44 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class Inner[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Inner {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Inner() = default;
-    explicit Inner(::tpy::param_val_or_ref_t<T> v);
+    explicit Inner(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def put(self, value: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> value);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Inner";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Inner<T>& obj) {
-    ::tpy::print_object_default(os, Inner<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Inner<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Inner<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Outer[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Outer {
     // _in: Inner[T]
-    Inner<T> _in;
+    Inner<__tpy_tp_T> _in;
 
     // def __init__(self, v: T) -> None:
     Outer() = default;
-    explicit Outer(::tpy::param_val_or_ref_t<T> v);
+    explicit Outer(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def put_own(self, value: Own[T]) -> None:  # tpyc: warning(/param 'value' is never consumed/)
-    void put_own(::tpy::own_param_t<T> value);
+    void put_own(::tpy::own_param_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Outer<T>& obj) {
-    ::tpy::print_object_default(os, Outer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Outer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Outer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -526,30 +526,30 @@ inline std::ostream& operator<<(std::ostream& os, const Big& obj) {
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // held: list[T]
-    std::vector<::tpy::storage_t<T>> held;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> held;
 
     // def __init__(self) -> None:
     Bag();
 
     // def push(self, x: Own[T]) -> None:
-    void push(::tpy::own_param_t<T> x);
+    void push(::tpy::own_param_t<__tpy_tp_T> x);
 
     // def echo(self, src: list[T], i: int32) -> None:
-    void echo(std::vector<::tpy::storage_t<T>>& src, int32_t i);
+    void echo(std::vector<::tpy::storage_t<__tpy_tp_T>>& src, int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class CBox[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct CBox {
 
     CBox() = default;
@@ -559,9 +559,9 @@ struct CBox {
     static constexpr std::string_view __tpy_class_name__ = "__main__.CBox";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const CBox<N>& obj) {
-    ::tpy::print_object_default(os, CBox<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const CBox<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, CBox<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -973,20 +973,20 @@ inline std::ostream& operator<<(std::ostream& os, const PetProbe& obj) {
 }
 
 // class Crate[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Crate {
     // self.value = value
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: Own[T]) -> None:
     Crate() = default;
-    explicit Crate(::tpy::own_param_t<T> value);
+    explicit Crate(::tpy::own_param_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Crate";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Crate<T>& obj) {
-    ::tpy::print_object_default(os, Crate<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Crate<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Crate<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1401,9 +1401,9 @@ struct RTree {
     variant_type value;
 
     RTree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    RTree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    RTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const RTree&) const = default;
 
@@ -1878,86 +1878,86 @@ inline FreshBufChild::FreshBufChild() : BufBase(::tpy::as_mut_lvalue(::tpy::Byte
 
 // def __init__(self, first: Own[T]) -> None:
 //     self.first = first
-template<typename T>
-inline Keep<T>::Keep(::tpy::own_param_t<T> first) : first(std::move(first)) {}
+template<typename __tpy_tp_T>
+inline Keep<__tpy_tp_T>::Keep(::tpy::own_param_t<__tpy_tp_T> first) : first(std::move(first)) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field if not a value type/)
-template<typename T>
-inline Inner<T>::Inner(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Inner<__tpy_tp_T>::Inner(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def put(self, value: T) -> None:
 //     self.v = value  # tpyc: warning(/may copy T into field if not a value type/)
-template<typename T>
-inline void Inner<T>::put(::tpy::param_val_or_ref_t<T> value) {
-    this->v = ::tpy::param_consume<T>(value);
+template<typename __tpy_tp_T>
+inline void Inner<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->v = ::tpy::param_consume<__tpy_tp_T>(value);
 }
 
 // def __init__(self, v: T) -> None:
 //     self._in = Inner[T](v)
-template<typename T>
-inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : _in(Inner<T>(::tpy::param_pass_last<T>(v))) {}
+template<typename __tpy_tp_T>
+inline Outer<__tpy_tp_T>::Outer(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : _in(Inner<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v))) {}
 
 // def put_own(self, value: Own[T]) -> None:  # tpyc: warning(/param 'value' is never consumed/)
 //     # own_tparam_fwd: an `Own[T]` parameter at a bare `T` method slot
 //     self._in.put(value)  # tpyc: ok
-template<typename T>
-inline void Outer<T>::put_own(::tpy::own_param_t<T> value) {
-    this->_in.put(::tpy::param_pass_last<T>(value));
+template<typename __tpy_tp_T>
+inline void Outer<__tpy_tp_T>::put_own(::tpy::own_param_t<__tpy_tp_T> value) {
+    this->_in.put(::tpy::param_pass_last<__tpy_tp_T>(value));
 }
 
 // def __init__(self) -> None:
 //     self.held = []
-template<typename T>
-inline Bag<T>::Bag() : held(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag() : held(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def push(self, x: Own[T]) -> None:
 //     self.held.append(x)
-template<typename T>
-inline void Bag<T>::push(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+inline void Bag<__tpy_tp_T>::push(::tpy::own_param_t<__tpy_tp_T> x) {
     this->held.push_back(std::move(x));
 }
 
 // def echo(self, src: list[T], i: int32) -> None:
 //     # own_elem: an element read at a record method's `Own[T]` slot
 //     self.push(src[i])  # tpyc: warning(/may copy T into owned storage if not a value type/)
-template<typename T>
-inline void Bag<T>::echo(std::vector<::tpy::storage_t<T>>& src, int32_t i) {
-    ::tpy::storage_t<T> __tmp_1 = ::tpy::__getitem__(src, i);
+template<typename __tpy_tp_T>
+inline void Bag<__tpy_tp_T>::echo(std::vector<::tpy::storage_t<__tpy_tp_T>>& src, int32_t i) {
+    ::tpy::storage_t<__tpy_tp_T> __tmp_1 = ::tpy::__getitem__(src, i);
     this->push(std::move(__tmp_1));
 }
 
 // def run(self) -> None:
 //     # const_generic: an integer constant generic at the winning `T` slot
 //     print("const_generic", g(N))  # tpyc: ok
-template<std::size_t N>
-inline void CBox<N>::run() {
-    std::cout << "const_generic" << " " << ::tpyapp::main::g__T<int32_t>(::tpy::int_cast_check<int32_t>(N)) << "\n" << ::tpy::check_signals;
+template<std::size_t __tpy_tp_N>
+inline void CBox<__tpy_tp_N>::run() {
+    std::cout << "const_generic" << " " << ::tpyapp::main::g__T<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N)) << "\n" << ::tpy::check_signals;
 }
 
 // def __init__(self, value: Own[T]) -> None:
 //     self.value = value
-template<typename T>
-inline Crate<T>::Crate(::tpy::own_param_t<T> value) : value(std::move(value)) {}
+template<typename __tpy_tp_T>
+inline Crate<__tpy_tp_T>::Crate(::tpy::own_param_t<__tpy_tp_T> value) : value(std::move(value)) {}
 
 // def poke[T: Bump](v: T) -> None:
 //     v.bump()
-template<Bump T>
-void poke(::tpy::param_val_or_ref_t<T> v) {
+template<Bump __tpy_tp_T>
+void poke(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     v.bump();
 }
 // @dispatch
 // def g[T](x: T) -> str:
 //     return "generic"
-template<typename T>
-std::string g__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string g__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "generic";
 }
 // def take_dict[T](w: T, d: dict[str, int32]) -> int32:
 //     d["z"] = 9
 //     return len(d)
-template<typename T>
-int32_t take_dict(::tpy::param_val_or_ref_t<T> w, ::tpy::ordered_map<std::string, int32_t>& d) {
+template<typename __tpy_tp_T>
+int32_t take_dict(::tpy::param_val_or_ref_t<__tpy_tp_T> w, ::tpy::ordered_map<std::string, int32_t>& d) {
     ::tpy::__setitem__(d, "z", 9);
     return ::tpy::__len__(d);
 }
@@ -1965,10 +1965,10 @@ int32_t take_dict(::tpy::param_val_or_ref_t<T> w, ::tpy::ordered_map<std::string
 //     if o is not None:
 //         f(o)
 //     return o is not None
-template<typename U>
-bool poke_gen(::tpy::opt_val_or_ptr_t<U> o, const std::function<void(::tpy::param_val_or_ref_t<U>)>& f) {
+template<typename __tpy_tp_U>
+bool poke_gen(::tpy::opt_val_or_ptr_t<__tpy_tp_U> o, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_U>)>& f) {
     if ((::tpy::opt_has_value(o))) {
-        f(::tpy::param_pass<U>((*o)));
+        f(::tpy::param_pass<__tpy_tp_U>((*o)));
     }
     return (::tpy::opt_has_value(o));
 }
@@ -1976,26 +1976,26 @@ bool poke_gen(::tpy::opt_val_or_ptr_t<U> o, const std::function<void(::tpy::para
 //     if v is not None:
 //         return Crate(v)
 //     return None
-template<typename T>
-std::optional<Crate<T>> wrap_crate(std::optional<::tpy::storage_t<T>> v) {
+template<typename __tpy_tp_T>
+std::optional<Crate<__tpy_tp_T>> wrap_crate(std::optional<::tpy::storage_t<__tpy_tp_T>> v) {
     if ((::tpy::opt_has_value(v))) {
-        return Crate<::tpy::unowned_t<T>>(std::move((*v)));
+        return Crate<::tpy::unowned_t<__tpy_tp_T>>(std::move((*v)));
     }
     return std::nullopt;
 }
 // def some[T](x: T | None) -> bool:
 //     return x is not None
-template<typename T>
-bool some(::tpy::opt_val_or_ptr_t<T> x) {
+template<typename __tpy_tp_T>
+bool some(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     return (::tpy::opt_has_value(x));
 }
 // def wrap[T](xs: list[T]) -> bool:
 //     # open_optional: an open `T` element at an open `T | None` parameter,
 //     # at a record, a scalar and the view-family str / bytes instantiations
 //     return some(xs[0])  # tpyc: ok
-template<typename T>
-bool wrap(std::vector<::tpy::storage_t<T>>& xs) {
-    return ::tpyapp::main::some<::tpy::unowned_t<T>>(::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>(::tpy::__getitem__(xs, 0)));
+template<typename __tpy_tp_T>
+bool wrap(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return ::tpyapp::main::some<::tpy::unowned_t<__tpy_tp_T>>(::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>>>(::tpy::__getitem__(xs, 0)));
 }
 // def measure(s: Shape) -> int32:
 //     return s.area()

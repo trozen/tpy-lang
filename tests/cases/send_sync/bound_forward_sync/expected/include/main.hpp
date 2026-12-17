@@ -10,25 +10,25 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def sink[T: Sync](x: Own[T]) -> None:
-template<typename T>
-void sink(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+void sink(::tpy::own_param_t<__tpy_tp_T> x);
 // def forward[T: Sync](x: Own[T]) -> None:
-template<typename T>
-void forward(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+void forward(::tpy::own_param_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // def sink[T: Sync](x: Own[T]) -> None:
 //     print("sync sink")
-template<typename T>
-void sink(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+void sink(::tpy::own_param_t<__tpy_tp_T> x) {
     std::cout << "sync sink" << "\n" << ::tpy::check_signals;
 }
 // def forward[T: Sync](x: Own[T]) -> None:
 //     sink(x)
-template<typename T>
-void forward(::tpy::own_param_t<T> x) {
-    ::tpyapp::main::sink<::tpy::unowned_t<T>>(std::move(x));
+template<typename __tpy_tp_T>
+void forward(::tpy::own_param_t<__tpy_tp_T> x) {
+    ::tpyapp::main::sink<::tpy::unowned_t<__tpy_tp_T>>(std::move(x));
 }
 
 void __tpy_init();

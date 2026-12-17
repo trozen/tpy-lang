@@ -19,7 +19,7 @@ struct PtrMgr;
 
 inline constexpr std::string_view __name__ = "part_keep_fields";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_t;
 struct __gen_gen_src;
 struct __gen_gen_sv;
@@ -32,8 +32,8 @@ struct __gen_heads;
 struct __coro_awaits;
 
 // def gen_t[T](s: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_t<T> gen_t(::tpy::param_val_or_ref_t<T> s);
+template <typename __tpy_tp_T>
+__gen_gen_t<__tpy_tp_T> gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> s);
 // def gen_src(s: Src) -> Iterator[Src]:
 __gen_gen_src gen_src(Src& s);
 // def gen_sv(s: StrView) -> Iterator[str]:
@@ -255,10 +255,10 @@ struct __coro_awaits {
 };
 
 // def gen_t[T](s: T) -> Iterator[T]:
-template <typename T>
-struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> s;
+    ::tpy::val_or_ref_t<__tpy_tp_T> s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -266,26 +266,26 @@ struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<T>, ::tpy::yield_
         S_DONE = 2,
     };
 
-    __gen_gen_t(::tpy::param_val_or_ref_t<T> s_)
+    __gen_gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> s_)
         : __state(S_INITIAL),
-          s(::tpy::param_handoff<T>(s_)) {}
+          s(::tpy::param_handoff<__tpy_tp_T>(s_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_t& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_t<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_t<__tpy_tp_T>&) {
         return os << "<generator gen_t>";
     }
 };
 // def gen_t[T](s: T) -> Iterator[T]:
 //     yield s                         # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_t<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_t<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(s);
+        return ::tpy::yield_from_local<__tpy_tp_T>(s);
     }
     case S_RESUME_0: {  // after: yield s
         __state = S_DONE;
@@ -298,9 +298,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_t<T>::__ne
 
 
 // def gen_t[T](s: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_t<T> gen_t(::tpy::param_val_or_ref_t<T> s) {
-    return __gen_gen_t<T>(::tpy::param_pass_last<T>(s));
+template <typename __tpy_tp_T>
+__gen_gen_t<__tpy_tp_T> gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> s) {
+    return __gen_gen_t<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(s));
 }
 
 // def gen_src(s: Src) -> Iterator[Src]:

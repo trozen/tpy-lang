@@ -11,9 +11,9 @@ struct Q;
 
 inline constexpr std::string_view __name__ = "part_last";
 
-template <typename T, typename F_f>
+template <typename __tpy_tp_T, typename F_f>
 struct __gen_gen_again;
-template <typename T, typename F_f>
+template <typename __tpy_tp_T, typename F_f>
 struct __gen_gen_twice;
 
 // def ident(q: Q) -> Q:
@@ -23,17 +23,17 @@ std::string sid(std::string_view s);
 // def own_id(q: Own[Q]) -> Own[Q]:
 Q own_id(Q&& q);
 // def twice[T](f: Fn[[T], T], a: T, out: list[T]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-void twice(__F0&& f, ::tpy::param_val_or_ref_t<T> a, std::vector<::tpy::storage_t<T>>& out);
+void twice(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def gen_again[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-__gen_gen_again<T, F_f> gen_again(F_f&& f, ::tpy::param_val_or_ref_t<T> a);
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen_again<__tpy_tp_T, F_f> gen_again(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def gen_twice[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-__gen_gen_twice<T, F_f> gen_twice(F_f&& f, ::tpy::param_val_or_ref_t<T> a);
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen_twice<__tpy_tp_T, F_f> gen_twice(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def main() -> None:
 void main();
 
@@ -54,14 +54,14 @@ inline std::ostream& operator<<(std::ostream& os, const Q& obj) {
 }
 
 // def gen_again[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-struct __gen_gen_again : public ::tpy::next_iter_mixin<__gen_gen_again<T, F_f>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T, typename F_f>
+struct __gen_gen_again : public ::tpy::next_iter_mixin<__gen_gen_again<__tpy_tp_T, F_f>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     F_f f;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::unowned_t<T>* y = nullptr;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::unowned_t<__tpy_tp_T>* y = nullptr;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f0;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f1;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -70,15 +70,15 @@ struct __gen_gen_again : public ::tpy::next_iter_mixin<__gen_gen_again<T, F_f>, 
         S_DONE = 3,
     };
 
-    __gen_gen_again(F_f&& f_, ::tpy::param_val_or_ref_t<T> a_)
+    __gen_gen_again(F_f&& f_, ::tpy::param_val_or_ref_t<__tpy_tp_T> a_)
         : __state(S_INITIAL),
           f(std::forward<F_f>(f_)),
-          a(::tpy::param_handoff<T>(a_)) {}
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_again& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_again<T, F_f>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_again<__tpy_tp_T, F_f>&) {
         return os << "<generator gen_again>";
     }
 };
@@ -88,19 +88,19 @@ struct __gen_gen_again : public ::tpy::next_iter_mixin<__gen_gen_again<T, F_f>, 
 //     yield y                                            # -> S_RESUME_0
 //     y = f(y)
 //     yield y                                            # -> S_RESUME_1
-template <typename T, typename F_f>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_again<T, F_f>::__next__() {
+template <typename __tpy_tp_T, typename F_f>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_again<__tpy_tp_T, F_f>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        ::tpy::reseat_result<T>(y, __ptr_slot_f0, f(::tpy::param_pass_last<T>(a)));
+        ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f0, f(::tpy::param_pass_last<__tpy_tp_T>(a)));
         __state = S_RESUME_0;
         return (*y);
     }
     case S_RESUME_0: {  // after: yield y
-        ::tpy::reseat_result<T>(y, __ptr_slot_f1, f(::tpy::param_pass<T>((*y))));
+        ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f1, f(::tpy::param_pass<__tpy_tp_T>((*y))));
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>((*y));
+        return ::tpy::yield_from_local<__tpy_tp_T>((*y));
     }
     case S_RESUME_1: {  // after: yield y
         __state = S_DONE;
@@ -113,18 +113,18 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_again<T, F
 
 
 // def gen_again[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-__gen_gen_again<T, F_f> gen_again(F_f&& f, ::tpy::param_val_or_ref_t<T> a) {
-    return __gen_gen_again<T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<T>(a));
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen_again<__tpy_tp_T, F_f> gen_again(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return __gen_gen_again<__tpy_tp_T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<__tpy_tp_T>(a));
 }
 
 // def gen_twice[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-struct __gen_gen_twice : public ::tpy::next_iter_mixin<__gen_gen_twice<T, F_f>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T, typename F_f>
+struct __gen_gen_twice : public ::tpy::next_iter_mixin<__gen_gen_twice<__tpy_tp_T, F_f>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     F_f f;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::frame_slot<::tpy::val_or_ref_t<T>> y;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::frame_slot<::tpy::val_or_ref_t<__tpy_tp_T>> y;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -133,15 +133,15 @@ struct __gen_gen_twice : public ::tpy::next_iter_mixin<__gen_gen_twice<T, F_f>, 
         S_DONE = 3,
     };
 
-    __gen_gen_twice(F_f&& f_, ::tpy::param_val_or_ref_t<T> a_)
+    __gen_gen_twice(F_f&& f_, ::tpy::param_val_or_ref_t<__tpy_tp_T> a_)
         : __state(S_INITIAL),
           f(std::forward<F_f>(f_)),
-          a(::tpy::param_handoff<T>(a_)) {}
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_twice& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_twice<T, F_f>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_twice<__tpy_tp_T, F_f>&) {
         return os << "<generator gen_twice>";
     }
 };
@@ -151,18 +151,18 @@ struct __gen_gen_twice : public ::tpy::next_iter_mixin<__gen_gen_twice<T, F_f>, 
 //     y = f(a)
 //     yield y                                            # -> S_RESUME_0
 //     yield y                                            # -> S_RESUME_1
-template <typename T, typename F_f>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_twice<T, F_f>::__next__() {
+template <typename __tpy_tp_T, typename F_f>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_twice<__tpy_tp_T, F_f>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        y.emplace(f(::tpy::param_pass_last<T>(a)));
+        y.emplace(f(::tpy::param_pass_last<__tpy_tp_T>(a)));
         __state = S_RESUME_0;
         return (*y);
     }
     case S_RESUME_0: {  // after: yield y
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>((*y));
+        return ::tpy::yield_from_local<__tpy_tp_T>((*y));
     }
     case S_RESUME_1: {  // after: yield y
         __state = S_DONE;
@@ -175,9 +175,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_twice<T, F
 
 
 // def gen_twice[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-__gen_gen_twice<T, F_f> gen_twice(F_f&& f, ::tpy::param_val_or_ref_t<T> a) {
-    return __gen_gen_twice<T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<T>(a));
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen_twice<__tpy_tp_T, F_f> gen_twice(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return __gen_gen_twice<__tpy_tp_T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<__tpy_tp_T>(a));
 }
 
 
@@ -189,14 +189,14 @@ inline Q::Q(int32_t n) : items(std::vector<int32_t>{n}) {}
 //     y = f(a)
 //     out.append(y)  # tpyc: warning(/may copy T into owned storage/)
 //     out.append(y)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-void twice(__F0&& f, ::tpy::param_val_or_ref_t<T> a, std::vector<::tpy::storage_t<T>>& out) {
-    ::tpy::val_or_ref_t<T> y = f(::tpy::param_pass_last<T>(a));
-    out.push_back(::tpy::param_to_storage<T>(y));
-    out.push_back(::tpy::param_consume<T>(::tpy::open_local_last<T>(y)));
+void twice(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> y = f(::tpy::param_pass_last<__tpy_tp_T>(a));
+    out.push_back(::tpy::param_to_storage<__tpy_tp_T>(y));
+    out.push_back(::tpy::param_consume<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>(y)));
 }
 
 void __tpy_init();

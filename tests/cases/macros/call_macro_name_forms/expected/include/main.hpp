@@ -41,8 +41,8 @@ int32_t text_like_names();
 // def pasted(x: int32, xs: list[int32]) -> None:
 void pasted(int32_t x, std::vector<int32_t>& xs);
 // def size[T]() -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> size();
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> size();
 // def subscripts(o: Store) -> None:
 void subscripts(Store& o);
 // def target(v: int32) -> int32:
@@ -107,9 +107,9 @@ inline Store::Store() : callbacks(std::vector<std::function<int32_t(int32_t)>>{i
 // def size[T]() -> Own[list[T]]:
 //     xs: list[T] = []
 //     return xs
-template<typename T>
-std::vector<::tpy::storage_t<T>> size() {
-    std::vector<::tpy::storage_t<T>> xs = std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> size() {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
     return xs;
 }
 

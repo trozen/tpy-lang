@@ -54,8 +54,8 @@ __gen_to_call to_call(A& p);
 // def mixed_fin_yield(b: B) -> Iterator[tuple[Own[A], B]]:
 __gen_mixed_fin_yield mixed_fin_yield(B& b);
 // def g_mixed[T](p: T, q: A) -> tuple[Own[T], A]:
-template<typename T>
-std::tuple<::tpy::own_return_t<T>, A*> g_mixed(::tpy::param_val_or_ref_t<T> p, A& q);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*> g_mixed(::tpy::param_val_or_ref_t<__tpy_tp_T> p, A& q);
 // def main() -> None:
 void main();
 
@@ -405,10 +405,10 @@ inline A& Holds::borrow() {
 //     # a generic tuple local returned at a mixed slot: the open T leaf it
 //     # holds by value is a hedged copy, as its scalar twin's is
 //     return t  # tpyc: warning(/may copy T into owned storage \(tuple element 0\) if not a value type/)
-template<typename T>
-std::tuple<::tpy::own_return_t<T>, A*> g_mixed(::tpy::param_val_or_ref_t<T> p, A& q) {
-    auto t = std::tuple<::tpy::storage_t<T>, A*>{::tpy::param_to_storage<T>(p), &(q)};
-    return std::tuple<::tpy::own_return_t<T>, A*>{::tpy::param_to_storage<T>(::tpy::tuple_elem_ref(std::get<0>(t))), std::get<1>(t)};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*> g_mixed(::tpy::param_val_or_ref_t<__tpy_tp_T> p, A& q) {
+    auto t = std::tuple<::tpy::storage_t<__tpy_tp_T>, A*>{::tpy::param_to_storage<__tpy_tp_T>(p), &(q)};
+    return std::tuple<::tpy::own_return_t<__tpy_tp_T>, A*>{::tpy::param_to_storage<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(t))), std::get<1>(t)};
 }
 
 void __tpy_init();

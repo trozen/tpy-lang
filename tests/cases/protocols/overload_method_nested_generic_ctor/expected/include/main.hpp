@@ -33,7 +33,7 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Pet> : std::true_type 
 namespace tpyapp::main {
 
 struct Dog;
-template<typename T> struct Wrapper;
+template<typename __tpy_tp_T> struct Wrapper;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -60,7 +60,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 }
 
 // class Wrapper[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wrapper {
 
     // def __init__(self) -> None:
@@ -68,8 +68,8 @@ struct Wrapper {
 
     // @dispatch
     // def wrap(self, x: Own[Box[T]]) -> Own[Rc[Box[T]]]:
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<T>&& x);
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> wrap(::tpystd::tplib::box::Box<T>&& x);
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<__tpy_tp_T>&& x);
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>> wrap(::tpystd::tplib::box::Box<__tpy_tp_T>&& x);
 
     // @dispatch
     // def wrap(self, x: str) -> Own[Rc[Box[str]]]:
@@ -78,9 +78,9 @@ struct Wrapper {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrapper<T>& obj) {
-    ::tpy::print_object_default(os, Wrapper<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrapper<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrapper<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -116,33 +116,33 @@ inline std::string_view Dog::name() {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Wrapper<T>::Wrapper() {
+template<typename __tpy_tp_T>
+inline Wrapper<__tpy_tp_T>::Wrapper() {
 }
 
 // @dispatch
 // def wrap(self, x: Own[Box[T]]) -> Own[Rc[Box[T]]]:
 //     return Rc.new(x)
-template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> Wrapper<T>::wrap__Own_Box_T(::tpystd::tplib::box::Box<T>&& x) {
-    return Rc<::tpystd::tplib::box::Box<T>>::template new_<::tpystd::tplib::box::Box<T>>(std::move(x));
+template<typename __tpy_tp_T>
+inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>> Wrapper<__tpy_tp_T>::wrap__Own_Box_T(::tpystd::tplib::box::Box<__tpy_tp_T>&& x) {
+    return Rc<::tpystd::tplib::box::Box<__tpy_tp_T>>::template new_<::tpystd::tplib::box::Box<__tpy_tp_T>>(std::move(x));
 }
 
-template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> Wrapper<T>::wrap(::tpystd::tplib::box::Box<T>&& x) {
+template<typename __tpy_tp_T>
+inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<__tpy_tp_T>> Wrapper<__tpy_tp_T>::wrap(::tpystd::tplib::box::Box<__tpy_tp_T>&& x) {
     return this->wrap__Own_Box_T(std::move(x));
 }
 
 // @dispatch
 // def wrap(self, x: str) -> Own[Rc[Box[str]]]:
 //     return Rc.new(Box(x))
-template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> Wrapper<T>::wrap__str(std::string_view x) {
+template<typename __tpy_tp_T>
+inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> Wrapper<__tpy_tp_T>::wrap__str(std::string_view x) {
     return Rc<::tpystd::tplib::box::Box<std::string>>::new_<::tpystd::tplib::box::Box<std::string>>(::tpystd::tplib::box::Box<std::string>(std::string(x)));
 }
 
-template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> Wrapper<T>::wrap(std::string_view x) {
+template<typename __tpy_tp_T>
+inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> Wrapper<__tpy_tp_T>::wrap(std::string_view x) {
     return this->wrap__str(x);
 }
 

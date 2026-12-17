@@ -10,19 +10,19 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def rebind[T: ValueType](x: T, y: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> rebind(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> rebind(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def main() -> None:
 void main();
 
 // def rebind[T: ValueType](x: T, y: T) -> T:
 //     x = y  # tpyc: ok
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> rebind(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y) {
-    ::tpy::storage_t<T> x = ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(__param_x));
-    x = ::tpy::param_consume<T>(y);
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> rebind(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    ::tpy::storage_t<__tpy_tp_T> x = ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(__param_x));
+    x = ::tpy::param_consume<__tpy_tp_T>(y);
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

@@ -28,7 +28,7 @@ namespace tpyapp::frame_subclasses {
 
 struct Base;
 struct Sub;
-template<typename T> struct GenSub;
+template<typename __tpy_tp_T> struct GenSub;
 
 inline constexpr std::string_view __name__ = "frame_subclasses";
 
@@ -76,7 +76,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sub& obj) {
 }
 
 // class GenSub[T](Base):
-template<typename T>
+template<typename __tpy_tp_T>
 struct GenSub : Base {
 
     // def __init__(self, n: int32) -> None:
@@ -84,16 +84,16 @@ struct GenSub : Base {
     explicit GenSub(int32_t n);
 
     // def echo(self, v: T) -> T:
-    ::tpy::val_or_ref_t<T> echo(::tpy::param_val_or_ref_t<T> v);
+    ::tpy::val_or_ref_t<__tpy_tp_T> echo(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def speak(self) -> int32:
     int32_t speak() override;
     static constexpr std::string_view __tpy_class_name__ = "frame_subclasses.GenSub";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GenSub<T>& obj) {
-    ::tpy::print_object_default(os, GenSub<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GenSub<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GenSub<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -142,20 +142,20 @@ inline int32_t Sub::speak() {
 
 // def __init__(self, n: int32) -> None:
 //     super().__init__(n)
-template<typename T>
-inline GenSub<T>::GenSub(int32_t n) : Base(n) {}
+template<typename __tpy_tp_T>
+inline GenSub<__tpy_tp_T>::GenSub(int32_t n) : Base(n) {}
 
 // def echo(self, v: T) -> T:
 //     return v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> GenSub<T>::echo(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> GenSub<__tpy_tp_T>::echo(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 
 // def speak(self) -> int32:
 //     return self.n + 1
-template<typename T>
-inline int32_t GenSub<T>::speak() {
+template<typename __tpy_tp_T>
+inline int32_t GenSub<__tpy_tp_T>::speak() {
     return (::tpy::add_check<int32_t>(this->n, 1));
 }
 

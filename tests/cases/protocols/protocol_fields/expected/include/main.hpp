@@ -28,31 +28,31 @@ concept Container = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Holder[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Holder = requires(::tpy::storage_t<T>& t) {
-    { t.item } -> std::convertible_to<_T0>;
+    { t.item } -> std::convertible_to<__tpy_tp_T>;
 };
 
 struct Point;
 struct Vec2;
 struct Box;
 struct IntHolder;
-template<HasValue T> struct Wrapper;
+template<HasValue __tpy_tp_T> struct Wrapper;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def get_value[T: HasValue](item: T) -> int32:
-template<HasValue T>
-int32_t get_value(::tpy::param_val_or_ref_t<T> item);
+template<HasValue __tpy_tp_T>
+int32_t get_value(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 // def sum_xy[T: HasXY](item: T) -> int32:
-template<HasXY T>
-int32_t sum_xy(::tpy::param_val_or_ref_t<T> item);
+template<HasXY __tpy_tp_T>
+int32_t sum_xy(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 // def describe[T: Container](item: T) -> int32:
-template<Container T>
-int32_t describe(::tpy::param_val_or_ref_t<T> item);
+template<Container __tpy_tp_T>
+int32_t describe(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 // def get_item[T: Holder[int32]](holder: T) -> int32:
-template<Holder<int32_t> T>
-int32_t get_item(::tpy::param_val_or_ref_t<T> holder);
+template<Holder<int32_t> __tpy_tp_T>
+int32_t get_item(::tpy::param_val_or_ref_t<__tpy_tp_T> holder);
 // def main() -> None:
 void main();
 
@@ -126,23 +126,23 @@ inline std::ostream& operator<<(std::ostream& os, const IntHolder& obj) {
 }
 
 // class Wrapper[T: HasValue]:
-template<HasValue T>
+template<HasValue __tpy_tp_T>
 struct Wrapper {
     // inner: T
-    ::tpy::storage_t<T> inner;
+    ::tpy::storage_t<__tpy_tp_T> inner;
 
     // def __init__(self, val: T):
     Wrapper() = default;
-    explicit Wrapper(::tpy::param_val_or_ref_t<T> val);
+    explicit Wrapper(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def get_inner_value(self) -> int32:
     int32_t get_inner_value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrapper<T>& obj) {
-    ::tpy::print_object_default(os, Wrapper<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrapper<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrapper<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -174,28 +174,28 @@ inline IntHolder::IntHolder(int32_t v) : item(v) {}
 
 // def __init__(self, val: T):
 //     self.inner = val
-template<HasValue T>
-inline Wrapper<T>::Wrapper(::tpy::param_val_or_ref_t<T> val) : inner(::tpy::param_consume<T>(val)) {}
+template<HasValue __tpy_tp_T>
+inline Wrapper<__tpy_tp_T>::Wrapper(::tpy::param_val_or_ref_t<__tpy_tp_T> val) : inner(::tpy::param_consume<__tpy_tp_T>(val)) {}
 
 // def get_inner_value(self) -> int32:
 //     return self.inner.value
-template<HasValue T>
-inline int32_t Wrapper<T>::get_inner_value() {
+template<HasValue __tpy_tp_T>
+inline int32_t Wrapper<__tpy_tp_T>::get_inner_value() {
     return this->inner.value;
 }
 
 // # Function using protocol field
 // def get_value[T: HasValue](item: T) -> int32:
 //     return item.value
-template<HasValue T>
-int32_t get_value(::tpy::param_val_or_ref_t<T> item) {
+template<HasValue __tpy_tp_T>
+int32_t get_value(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
     return item.value;
 }
 // # Function using protocol with multiple fields
 // def sum_xy[T: HasXY](item: T) -> int32:
 //     return item.x + item.y
-template<HasXY T>
-int32_t sum_xy(::tpy::param_val_or_ref_t<T> item) {
+template<HasXY __tpy_tp_T>
+int32_t sum_xy(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
     return (::tpy::add_check<int32_t>(item.x, item.y));
 }
 // # Function using protocol with field and method
@@ -203,8 +203,8 @@ int32_t sum_xy(::tpy::param_val_or_ref_t<T> item) {
 //     if item.is_empty():
 //         return 0
 //     return item.count
-template<Container T>
-int32_t describe(::tpy::param_val_or_ref_t<T> item) {
+template<Container __tpy_tp_T>
+int32_t describe(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
     if (item.is_empty()) {
         return 0;
     }
@@ -213,8 +213,8 @@ int32_t describe(::tpy::param_val_or_ref_t<T> item) {
 // # Function using generic protocol with field
 // def get_item[T: Holder[int32]](holder: T) -> int32:
 //     return holder.item
-template<Holder<int32_t> T>
-int32_t get_item(::tpy::param_val_or_ref_t<T> holder) {
+template<Holder<int32_t> __tpy_tp_T>
+int32_t get_item(::tpy::param_val_or_ref_t<__tpy_tp_T> holder) {
     return holder.item;
 }
 

@@ -21,17 +21,17 @@ inline constexpr std::string_view __name__ = "part_handover";
 struct __gen_pairs;
 
 // def identity[T](v: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def keep_tokens(xs: Iterable[Own[Token]]) -> Own[list[Token]]:
 template<::tpystd::typing::Iterable<Token> T_xs>
 std::vector<Token> keep_tokens(T_xs&& xs);
 // def collect[I: Iterable[Own[Token]]](p: I) -> Own[list[Token]]:
-template<::tpystd::typing::Iterable<Token> I>
-std::vector<Token> collect(::tpy::param_val_or_ref_t<I> p);
+template<::tpystd::typing::Iterable<Token> __tpy_tp_I>
+std::vector<Token> collect(::tpy::param_val_or_ref_t<__tpy_tp_I> p);
 // def grab[I: Iterable[Own[Cell]]](p: I) -> Own[list[Cell]]:
-template<::tpystd::typing::Iterable<::tpyapp::fixtures::Cell> I>
-std::vector<::tpyapp::fixtures::Cell> grab(::tpy::param_val_or_ref_t<I> p);
+template<::tpystd::typing::Iterable<::tpyapp::fixtures::Cell> __tpy_tp_I>
+std::vector<::tpyapp::fixtures::Cell> grab(::tpy::param_val_or_ref_t<__tpy_tp_I> p);
 // def pairs(xs: list[Cell]) -> Iterator[tuple[Own[Cell], int32]]:
 __gen_pairs pairs(std::vector<::tpyapp::fixtures::Cell>& xs);
 // def count_pairs(src: Iterable[tuple[Own[Cell], int32]]) -> int32:
@@ -188,9 +188,9 @@ inline std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> CellCursor:
 }
 // def identity[T](v: T) -> T:
 //     return v
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 // def keep_tokens(xs: Iterable[Own[Token]]) -> Own[list[Token]]:
 //     out: list[Token] = []
@@ -216,8 +216,8 @@ std::vector<Token> keep_tokens(T_xs&& xs) {
 //         # the bound's `Own[Token]` steps move in, as in keep_tokens
 //         out.append(t)  # tpyc: ok
 //     return out
-template<::tpystd::typing::Iterable<Token> I>
-std::vector<Token> collect(::tpy::param_val_or_ref_t<I> p) {
+template<::tpystd::typing::Iterable<Token> __tpy_tp_I>
+std::vector<Token> collect(::tpy::param_val_or_ref_t<__tpy_tp_I> p) {
     std::vector<Token> out = std::vector<Token>{};
     auto& __src_0 = p;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -235,8 +235,8 @@ std::vector<Token> collect(::tpy::param_val_or_ref_t<I> p) {
 //         # the bound's `Own[Cell]` steps move in, as in take
 //         out.append(c)  # tpyc: ok
 //     return out
-template<::tpystd::typing::Iterable<::tpyapp::fixtures::Cell> I>
-std::vector<::tpyapp::fixtures::Cell> grab(::tpy::param_val_or_ref_t<I> p) {
+template<::tpystd::typing::Iterable<::tpyapp::fixtures::Cell> __tpy_tp_I>
+std::vector<::tpyapp::fixtures::Cell> grab(::tpy::param_val_or_ref_t<__tpy_tp_I> p) {
     std::vector<::tpyapp::fixtures::Cell> out = std::vector<::tpyapp::fixtures::Cell>{};
     auto& __src_0 = p;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

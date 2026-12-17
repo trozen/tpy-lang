@@ -230,7 +230,8 @@ class ScopeTracker:
             outer_function=self.ctx.func.current_function,
             outer_globals=frozenset(self.ctx.func.global_declarations),
             outer_bound=self.ctx.func.body_bound_names)
-        inner_ns = Namespace(parent=outer_ns) if outer_ns else None
+        inner_ns = (Namespace(parent=self.ctx.type_param_levels(outer_ns, func_node))
+                    if outer_ns else None)
 
         self.ctx.reset_function_tracking()
         self.ctx.func.current_scope = inner_scope

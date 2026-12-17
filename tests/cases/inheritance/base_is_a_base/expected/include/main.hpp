@@ -24,15 +24,15 @@ using ::tpyapp::fixtures::DSub;
 using ::tpyapp::fixtures::LSub;
 using ::tpyapp::fixtures::SSub;
 
-template<::tpystd::tpy::Hashable K, typename V> struct Base;
-template<::tpystd::tpy::Hashable K, typename V> struct GSub;
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V> struct Base;
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V> struct GSub;
 struct CSub;
 struct CSub2;
-template<::tpystd::tpy::Hashable K, typename V> struct GDict;
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V> struct GDict;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <::tpystd::tpy::Hashable K, typename V>
+template <::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
 struct __gen_Base___iter__;
 
 // def as_base(s: CSub) -> Base[str, int32]:
@@ -68,11 +68,11 @@ void optional();
 // def union_member(v: CSub | int32) -> None:
 void union_member(::tpy::Union<CSub*, int32_t*> v);
 // def bounded[T: Base[str, int32]](m: T) -> int32:
-template<typename T>
-int32_t bounded(::tpy::param_val_or_ref_t<T> m);
+template<typename __tpy_tp_T>
+int32_t bounded(::tpy::param_val_or_ref_t<__tpy_tp_T> m);
 // def bounded_dict[T: dict[str, int32]](m: T) -> int32:
-template<typename T>
-int32_t bounded_dict(::tpy::param_val_or_ref_t<T> m);
+template<typename __tpy_tp_T>
+int32_t bounded_dict(::tpy::param_val_or_ref_t<__tpy_tp_T> m);
 // def ro_len(m: readonly[dict[str, int32]]) -> int32:
 int32_t ro_len(const ::tpy::ordered_map<std::string, int32_t>& m);
 // def bounds() -> None:
@@ -83,54 +83,54 @@ void generic_builtin();
 void main();
 
 // class Base[K: Hashable, V]:
-template<::tpystd::tpy::Hashable K, typename V>
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
 struct Base {
     // _d: dict[K, V]
-    ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>> _d;
+    ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>> _d;
 
     // def __init__(self) -> None:
     Base();
 
-    __gen_Base___iter__<K, V> __iter__();
+    __gen_Base___iter__<__tpy_tp_K, __tpy_tp_V> __iter__();
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
 
     // def __setitem__(self, k: K, v: V) -> None:
-    void __setitem__(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v);
+    void __setitem__(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
 
     // def __getitem__(self, k: K) -> V:
-    ::tpy::val_or_ref_t<V> __getitem__(::tpy::param_val_or_ref_t<K> k);
+    ::tpy::val_or_ref_t<__tpy_tp_V> __getitem__(::tpy::param_val_or_ref_t<__tpy_tp_K> k);
 
     // def __getitem__(self, k: K) -> V:
-    ::tpy::val_or_cref_t<V> __getitem__(::tpy::param_val_or_cref_t<K> k) const;
+    ::tpy::val_or_cref_t<__tpy_tp_V> __getitem__(::tpy::param_val_or_cref_t<__tpy_tp_K> k) const;
 
-    ::tpy::val_or_cref_t<V> operator[](::tpy::param_val_or_cref_t<K> k) const;
+    ::tpy::val_or_cref_t<__tpy_tp_V> operator[](::tpy::param_val_or_cref_t<__tpy_tp_K> k) const;
 
-    ::tpy::val_or_ref_t<V> operator[](::tpy::param_val_or_ref_t<K> k);
+    ::tpy::val_or_ref_t<__tpy_tp_V> operator[](::tpy::param_val_or_ref_t<__tpy_tp_K> k);
 
     size_t size() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const Base<K, V>& obj) {
-    ::tpy::print_object_default(os, Base<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
 // class GDict[K: Hashable, V](dict[K, V]):
-template<::tpystd::tpy::Hashable K, typename V>
-struct GDict : ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>> {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+struct GDict : ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>> {
 
     // def __init__(self) -> None:
     GDict();
 
     // def put(self, k: K, v: V) -> bool:
-    bool put(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v);
+    bool put(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
 
     void __repr_into__(std::ostream& os) const {
-        ::tpy::print_base_of<::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>>(os, "GDict", *this);
+        ::tpy::print_base_of<::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>>(os, "GDict", *this);
     }
 
     std::string __repr__() const {
@@ -141,27 +141,27 @@ struct GDict : ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>> {
     static constexpr std::string_view __tpy_class_name__ = "__main__.GDict";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const GDict<K, V>& obj) {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const GDict<__tpy_tp_K, __tpy_tp_V>& obj) {
     obj.__repr_into__(os);
     return os;
 }
 
 // class GSub[K: Hashable, V](Base[K, V]):
-template<::tpystd::tpy::Hashable K, typename V>
-struct GSub : Base<K, V> {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+struct GSub : Base<__tpy_tp_K, __tpy_tp_V> {
 
     // def __init__(self) -> None:
     GSub();
 
     // def put(self, k: K, v: V) -> None:
-    void put(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GSub";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const GSub<K, V>& obj) {
-    ::tpy::print_object_default(os, GSub<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const GSub<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, GSub<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -192,12 +192,12 @@ inline std::ostream& operator<<(std::ostream& os, const CSub2& obj) {
 }
 
 // def __iter__(self) -> Iterator[K]:
-template <::tpystd::tpy::Hashable K, typename V>
-struct __gen_Base___iter__ : public ::tpy::next_iter_mixin<__gen_Base___iter__<K, V>, ::tpy::yield_slot_t<K>> {
+template <::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+struct __gen_Base___iter__ : public ::tpy::next_iter_mixin<__gen_Base___iter__<__tpy_tp_K, __tpy_tp_V>, ::tpy::yield_slot_t<__tpy_tp_K>> {
     ::tpy::frame_state __state;
-    Base<K, V>& __self;
+    Base<__tpy_tp_K, __tpy_tp_V>& __self;
     using __for_src_0_t = decltype((__self._d));
-    ::tpy::borrow_like_t<::tpy::unowned_t<K>, ::tpy::begin_elem_t<__for_src_0_t>>* k = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_K>, ::tpy::begin_elem_t<__for_src_0_t>>* k = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -208,14 +208,14 @@ struct __gen_Base___iter__ : public ::tpy::next_iter_mixin<__gen_Base___iter__<K
         S_DONE = 3,
     };
 
-    __gen_Base___iter__(Base<K, V>& __self)
+    __gen_Base___iter__(Base<__tpy_tp_K, __tpy_tp_V>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
-    std::expected<::tpy::yield_slot_t<K>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_K>, ::tpy::StopIteration> __next__();
     __gen_Base___iter__& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Base___iter__<K, V>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Base___iter__<__tpy_tp_K, __tpy_tp_V>&) {
         return os << "<generator Base.__iter__>";
     }
 };
@@ -223,8 +223,8 @@ struct __gen_Base___iter__ : public ::tpy::next_iter_mixin<__gen_Base___iter__<K
 // def __iter__(self) -> Iterator[K]:
 //     for k in self._d:
 //         yield k                     # -> S_RESUME_0
-template <::tpystd::tpy::Hashable K, typename V>
-std::expected<::tpy::yield_slot_t<K>, ::tpy::StopIteration> __gen_Base___iter__<K, V>::__next__() {
+template <::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+std::expected<::tpy::yield_slot_t<__tpy_tp_K>, ::tpy::StopIteration> __gen_Base___iter__<__tpy_tp_K, __tpy_tp_V>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -250,9 +250,9 @@ std::expected<::tpy::yield_slot_t<K>, ::tpy::StopIteration> __gen_Base___iter__<
 }
 
 
-template <::tpystd::tpy::Hashable K, typename V>
-inline __gen_Base___iter__<K, V> Base<K, V>::__iter__() {
-    return __gen_Base___iter__<K, V>(*this);
+template <::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline __gen_Base___iter__<__tpy_tp_K, __tpy_tp_V> Base<__tpy_tp_K, __tpy_tp_V>::__iter__() {
+    return __gen_Base___iter__<__tpy_tp_K, __tpy_tp_V>(*this);
 }
 
 
@@ -266,50 +266,50 @@ inline CSub2::CSub2() : CSub() {}
 
 // def __init__(self) -> None:
 //     self._d = {}
-template<::tpystd::tpy::Hashable K, typename V>
-inline Base<K, V>::Base() : _d(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>()) {}
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline Base<__tpy_tp_K, __tpy_tp_V>::Base() : _d(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>()) {}
 
 // def __len__(self) -> int32:
 //     return len(self._d)
-template<::tpystd::tpy::Hashable K, typename V>
-inline int32_t Base<K, V>::__len__() const {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline int32_t Base<__tpy_tp_K, __tpy_tp_V>::__len__() const {
     return ::tpy::__len__(this->_d);
 }
 
 // def __setitem__(self, k: K, v: V) -> None:
 //     # A generic V may be a reference type, whose store copies.
 //     self._d[k] = v  # tpyc: warning(/may copy V/)
-template<::tpystd::tpy::Hashable K, typename V>
-inline void Base<K, V>::__setitem__(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v) {
-    ::tpy::__setitem__(this->_d, k, ::tpy::param_consume<V>(v));
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline void Base<__tpy_tp_K, __tpy_tp_V>::__setitem__(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v) {
+    ::tpy::__setitem__(this->_d, k, ::tpy::param_consume<__tpy_tp_V>(v));
 }
 
 // def __getitem__(self, k: K) -> V:
 //     return self._d[k]
-template<::tpystd::tpy::Hashable K, typename V>
-inline ::tpy::val_or_ref_t<V> Base<K, V>::__getitem__(::tpy::param_val_or_ref_t<K> k) {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Base<__tpy_tp_K, __tpy_tp_V>::__getitem__(::tpy::param_val_or_ref_t<__tpy_tp_K> k) {
     return ::tpy::__getitem__(this->_d, k);
 }
 
 // def __getitem__(self, k: K) -> V:
 //     return self._d[k]
-template<::tpystd::tpy::Hashable K, typename V>
-inline ::tpy::val_or_cref_t<V> Base<K, V>::__getitem__(::tpy::param_val_or_cref_t<K> k) const {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_cref_t<__tpy_tp_V> Base<__tpy_tp_K, __tpy_tp_V>::__getitem__(::tpy::param_val_or_cref_t<__tpy_tp_K> k) const {
     return ::tpy::__getitem__(this->_d, k);
 }
 
-template<::tpystd::tpy::Hashable K, typename V>
-inline ::tpy::val_or_cref_t<V> Base<K, V>::operator[](::tpy::param_val_or_cref_t<K> k) const {
-    return __getitem__(::tpy::param_handoff<K>(k));
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_cref_t<__tpy_tp_V> Base<__tpy_tp_K, __tpy_tp_V>::operator[](::tpy::param_val_or_cref_t<__tpy_tp_K> k) const {
+    return __getitem__(::tpy::param_handoff<__tpy_tp_K>(k));
 }
 
-template<::tpystd::tpy::Hashable K, typename V>
-inline ::tpy::val_or_ref_t<V> Base<K, V>::operator[](::tpy::param_val_or_ref_t<K> k) {
-    return __getitem__(::tpy::param_handoff<K>(k));
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Base<__tpy_tp_K, __tpy_tp_V>::operator[](::tpy::param_val_or_ref_t<__tpy_tp_K> k) {
+    return __getitem__(::tpy::param_handoff<__tpy_tp_K>(k));
 }
 
-template<::tpystd::tpy::Hashable K, typename V>
-inline size_t Base<K, V>::size() const {
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline size_t Base<__tpy_tp_K, __tpy_tp_V>::size() const {
     auto len = __len__();
     if (len < 0) ::tpy::raise<::tpy::ValueError>("__len__() should return >= 0");
     return static_cast<size_t>(len);
@@ -317,42 +317,42 @@ inline size_t Base<K, V>::size() const {
 
 // def __init__(self) -> None:
 //     super().__init__()
-template<::tpystd::tpy::Hashable K, typename V>
-inline GDict<K, V>::GDict() : ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>() {}
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline GDict<__tpy_tp_K, __tpy_tp_V>::GDict() : ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>() {}
 
 // def put(self, k: K, v: V) -> bool:
 //     self[k] = v  # tpyc: warning(/may copy V/)
 //     return k in self  # tpyc: ok
-template<::tpystd::tpy::Hashable K, typename V>
-inline bool GDict<K, V>::put(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v) {
-    ::tpy::__setitem__((*this), ::tpy::param_pass<K>(k), ::tpy::param_consume<V>(v));
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline bool GDict<__tpy_tp_K, __tpy_tp_V>::put(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v) {
+    ::tpy::__setitem__((*this), ::tpy::param_pass<__tpy_tp_K>(k), ::tpy::param_consume<__tpy_tp_V>(v));
     return ((*this).contains(k));
 }
 
 // def __init__(self) -> None:
 //     super().__init__()
-template<::tpystd::tpy::Hashable K, typename V>
-inline GSub<K, V>::GSub() : Base<K, V>() {}
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline GSub<__tpy_tp_K, __tpy_tp_V>::GSub() : Base<__tpy_tp_K, __tpy_tp_V>() {}
 
 // def put(self, k: K, v: V) -> None:
 //     self[k] = v  # tpyc: warning(/may copy V/)
-template<::tpystd::tpy::Hashable K, typename V>
-inline void GSub<K, V>::put(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v) {
-    (*this).__setitem__(::tpy::param_pass_last<K>(k), v);
+template<::tpystd::tpy::Hashable __tpy_tp_K, typename __tpy_tp_V>
+inline void GSub<__tpy_tp_K, __tpy_tp_V>::put(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v) {
+    (*this).__setitem__(::tpy::param_pass_last<__tpy_tp_K>(k), v);
 }
 
 // # A class bound gives the body no members (as for any class bound); the
 // # call site checks it.
 // def bounded[T: Base[str, int32]](m: T) -> int32:
 //     return 1
-template<typename T>
-int32_t bounded(::tpy::param_val_or_ref_t<T> m) {
+template<typename __tpy_tp_T>
+int32_t bounded(::tpy::param_val_or_ref_t<__tpy_tp_T> m) {
     return 1;
 }
 // def bounded_dict[T: dict[str, int32]](m: T) -> int32:
 //     return 2
-template<typename T>
-int32_t bounded_dict(::tpy::param_val_or_ref_t<T> m) {
+template<typename __tpy_tp_T>
+int32_t bounded_dict(::tpy::param_val_or_ref_t<__tpy_tp_T> m) {
     return 2;
 }
 

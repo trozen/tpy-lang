@@ -12,106 +12,106 @@ namespace tpyapp::part_none_forms {
 
 using ::tpyapp::fixtures::Rec;
 
-template<typename T> struct RoBox;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct RoBox;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "part_none_forms";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_vt_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_vt_async;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_vt_pick;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_ro_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_ro_async;
 struct __coro_amain;
 
 // def vt_gen[T: ValueType](y: T, x: T | None = None) -> Iterator[bool]:  # tpyc: ok
-template <typename T>
-__gen_vt_gen<T> vt_gen(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t<T>> x = ::tpy::none_of<std::optional<::tpy::storage_t<T>>>());
+template <typename __tpy_tp_T>
+__gen_vt_gen<__tpy_tp_T> vt_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::optional<::tpy::storage_t<__tpy_tp_T>> x = ::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>());
 // async def vt_async[T: ValueType](y: T, x: T | None = None) -> bool:  # tpyc: ok
-template <typename T>
-__coro_vt_async<T> vt_async(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t<T>> x = ::tpy::none_of<std::optional<::tpy::storage_t<T>>>());
+template <typename __tpy_tp_T>
+__coro_vt_async<__tpy_tp_T> vt_async(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::optional<::tpy::storage_t<__tpy_tp_T>> x = ::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>());
 // def vt_ret[T: ValueType](x: T, c: bool) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> vt_ret(::tpy::param_val_or_ref_t<T> x, bool c);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> vt_ret(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def vt_rebind[T: ValueType](y: T, x: T | None = None) -> bool:
-template<::tpy::ValueType T>
-bool vt_rebind(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_ptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
+template<::tpy::ValueType __tpy_tp_T>
+bool vt_rebind(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 // async def vt_pick[T: ValueType](x: T, c: bool) -> T | None:
-template <typename T>
-__coro_vt_pick<T> vt_pick(::tpy::param_val_or_ref_t<T> x, bool c);
+template <typename __tpy_tp_T>
+__coro_vt_pick<__tpy_tp_T> vt_pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def ro_fn[T](y: T, x: readonly[T | None] = None) -> bool:  # tpyc: ok
-template<typename T>
-bool ro_fn(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>());
+template<typename __tpy_tp_T>
+bool ro_fn(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>());
 // def ro_kw[T](y: T, *, x: readonly[T] | None = None) -> bool:  # tpyc: ok
-template<typename T>
-bool ro_kw(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>());
+template<typename __tpy_tp_T>
+bool ro_kw(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>());
 // @pure
 // def pure_fn[T](y: T, x: T | None = None) -> bool:  # tpyc: ok
-template<typename T>
-bool pure_fn(::tpy::param_val_or_cref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>());
+template<typename __tpy_tp_T>
+bool pure_fn(::tpy::param_val_or_cref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>());
 // def ro_gen[T](y: T, x: readonly[T | None] = None) -> Iterator[bool]:  # tpyc: ok
-template <typename T>
-__gen_ro_gen<T> ro_gen(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>());
+template <typename __tpy_tp_T>
+__gen_ro_gen<__tpy_tp_T> ro_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>());
 // async def ro_async[T](y: T, x: readonly[T | None] = None) -> bool:  # tpyc: ok
-template <typename T>
-__coro_ro_async<T> ro_async(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>());
+template <typename __tpy_tp_T>
+__coro_ro_async<__tpy_tp_T> ro_async(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>());
 // def own_default[T](y: T, x: Own[T] | None = None) -> bool:  # tpyc: ok
-template<typename T>
-bool own_default(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t<T>> x = std::nullopt);
+template<typename __tpy_tp_T>
+bool own_default(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::optional<::tpy::storage_t<__tpy_tp_T>> x = std::nullopt);
 // def own_rebind[T](x: Own[T] | None) -> bool:
-template<typename T>
-bool own_rebind(std::optional<::tpy::storage_t<T>> x);
+template<typename __tpy_tp_T>
+bool own_rebind(std::optional<::tpy::storage_t<__tpy_tp_T>> x);
 // def own_match[T](y: T, x: Own[T] | None) -> int32:
-template<typename T>
-int32_t own_match(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t<T>> x);
+template<typename __tpy_tp_T>
+int32_t own_match(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::optional<::tpy::storage_t<__tpy_tp_T>> x);
 // def own_take[T](y: T, x: Own[T] | None) -> bool:
-template<typename T>
-bool own_take(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t<T>> x);
+template<typename __tpy_tp_T>
+bool own_take(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::optional<::tpy::storage_t<__tpy_tp_T>> x);
 // def own_pass[T](y: T) -> bool:
-template<typename T>
-bool own_pass(::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+bool own_pass(::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // async def amain(u: int32 | str) -> None:
 __coro_amain amain(::tpy::Union<int32_t, std::string> u);
 // def main() -> None:
 void main();
 
 // class RoBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct RoBox {
     // seen: bool
     bool seen;
 
     // def __init__(self, y: T, x: readonly[T | None] = None) -> None:  # tpyc: ok
     RoBox() = default;
-    explicit RoBox(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>());
+    explicit RoBox(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>());
 
     // def given(self, x: readonly[T | None] = None) -> bool:  # tpyc: ok
-    bool given(::tpy::opt_val_or_cptr_t<T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>());
+    bool given(::tpy::opt_val_or_cptr_t<__tpy_tp_T> x = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>());
     static constexpr std::string_view __tpy_class_name__ = "part_none_forms.RoBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const RoBox<T>& obj) {
-    ::tpy::print_object_default(os, RoBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const RoBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, RoBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // v: T | None = None
-    std::optional<::tpy::storage_t<T>> v = std::nullopt;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> v = std::nullopt;
 
     // def __init__(self) -> None:
     Holder();
 
     // def put(self, x: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> x);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def empty(self) -> bool:
     bool empty();
@@ -121,43 +121,43 @@ struct Holder {
     static constexpr std::string_view __tpy_class_name__ = "part_none_forms.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def vt_async[T: ValueType](y: T, x: T | None = None) -> bool:  # tpyc: ok
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_vt_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::storage_t<T> y;
-    std::optional<::tpy::storage_t<T>> x;
+    ::tpy::storage_t<__tpy_tp_T> y;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_vt_async(::tpy::param_val_or_ref_t<T> y_, std::optional<::tpy::storage_t<T>> x_ = ::tpy::none_of<std::optional<::tpy::storage_t<T>>>())
+    __coro_vt_async(::tpy::param_val_or_ref_t<__tpy_tp_T> y_, std::optional<::tpy::storage_t<__tpy_tp_T>> x_ = ::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>())
         : __state(S_INITIAL),
           __cancel_pending(false),
-          y(::tpy::param_handoff<T>(y_)),
+          y(::tpy::param_handoff<__tpy_tp_T>(y_)),
           x(std::move(x_)) {}
 
     ::tpystd::tpy::Poll<bool> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_vt_async<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_vt_async<__tpy_tp_T>&) {
         return os << "<coroutine vt_async>";
     }
 };
 // # vt_default/<form>/async
 // async def vt_async[T: ValueType](y: T, x: T | None = None) -> bool:  # tpyc: ok
 //     return x is None
-template <typename T>
-::tpystd::tpy::Poll<bool> __coro_vt_async<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<bool> __coro_vt_async<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
@@ -173,17 +173,17 @@ template <typename T>
 
 
 // async def vt_async[T: ValueType](y: T, x: T | None = None) -> bool:  # tpyc: ok
-template <typename T>
-__coro_vt_async<T> vt_async(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t<T>> x) {
-    return __coro_vt_async<T>(::tpy::param_pass_last<T>(y), x);
+template <typename __tpy_tp_T>
+__coro_vt_async<__tpy_tp_T> vt_async(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::optional<::tpy::storage_t<__tpy_tp_T>> x) {
+    return __coro_vt_async<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(y), x);
 }
 
 // async def vt_pick[T: ValueType](x: T, c: bool) -> T | None:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_vt_pick {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
     bool c;
 
     enum : int32_t {
@@ -191,16 +191,16 @@ struct __coro_vt_pick {
         S_DONE = 1,
     };
 
-    __coro_vt_pick(::tpy::param_val_or_ref_t<T> x_, bool c_)
+    __coro_vt_pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, bool c_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           c(std::move(c_)) {}
 
-    ::tpystd::tpy::Poll<std::optional<::tpy::storage_t<T>>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::optional<::tpy::storage_t<__tpy_tp_T>>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_vt_pick<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_vt_pick<__tpy_tp_T>&) {
         return os << "<coroutine vt_pick>";
     }
 };
@@ -210,15 +210,15 @@ struct __coro_vt_pick {
 // # `str` is the other value form whose trait and storage spellings differ.
 // async def vt_pick[T: ValueType](x: T, c: bool) -> T | None:
 //     return x if c else None  # tpyc: ok
-template <typename T>
-::tpystd::tpy::Poll<std::optional<::tpy::storage_t<T>>> __coro_vt_pick<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::optional<::tpy::storage_t<__tpy_tp_T>>> __coro_vt_pick<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        std::optional<::tpy::storage_t<T>> __tpy_async_ret = ((c) ? (x) : (::tpy::none_of<std::optional<::tpy::storage_t<T>>>()));
-        return ::tpystd::tpy::Poll<std::optional<::tpy::storage_t<T>>>::ready(std::move(__tpy_async_ret));
+        std::optional<::tpy::storage_t<__tpy_tp_T>> __tpy_async_ret = ((c) ? (x) : (::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>()));
+        return ::tpystd::tpy::Poll<std::optional<::tpy::storage_t<__tpy_tp_T>>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -227,41 +227,41 @@ template <typename T>
 
 
 // async def vt_pick[T: ValueType](x: T, c: bool) -> T | None:
-template <typename T>
-__coro_vt_pick<T> vt_pick(::tpy::param_val_or_ref_t<T> x, bool c) {
-    return __coro_vt_pick<T>(::tpy::param_pass_last<T>(x), c);
+template <typename __tpy_tp_T>
+__coro_vt_pick<__tpy_tp_T> vt_pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    return __coro_vt_pick<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), c);
 }
 
 // async def ro_async[T](y: T, x: readonly[T | None] = None) -> bool:  # tpyc: ok
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_ro_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> y;
-    ::tpy::opt_val_or_cptr_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> y;
+    ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_ro_async(::tpy::param_val_or_ref_t<T> y_, ::tpy::opt_val_or_cptr_t<T> x_ = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>())
+    __coro_ro_async(::tpy::param_val_or_ref_t<__tpy_tp_T> y_, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x_ = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>())
         : __state(S_INITIAL),
           __cancel_pending(false),
-          y(::tpy::param_handoff<T>(y_)),
+          y(::tpy::param_handoff<__tpy_tp_T>(y_)),
           x(x_) {}
 
     ::tpystd::tpy::Poll<bool> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_ro_async<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_ro_async<__tpy_tp_T>&) {
         return os << "<coroutine ro_async>";
     }
 };
 // async def ro_async[T](y: T, x: readonly[T | None] = None) -> bool:  # tpyc: ok
 //     return x is None
-template <typename T>
-::tpystd::tpy::Poll<bool> __coro_ro_async<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<bool> __coro_ro_async<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
@@ -277,9 +277,9 @@ template <typename T>
 
 
 // async def ro_async[T](y: T, x: readonly[T | None] = None) -> bool:  # tpyc: ok
-template <typename T>
-__coro_ro_async<T> ro_async(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x) {
-    return __coro_ro_async<T>(::tpy::param_pass_last<T>(y), x);
+template <typename __tpy_tp_T>
+__coro_ro_async<__tpy_tp_T> ro_async(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x) {
+    return __coro_ro_async<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(y), x);
 }
 
 // async def amain(u: int32 | str) -> None:
@@ -326,11 +326,11 @@ struct __coro_amain {
 };
 
 // def vt_gen[T: ValueType](y: T, x: T | None = None) -> Iterator[bool]:  # tpyc: ok
-template <typename T>
-struct __gen_vt_gen : public ::tpy::next_iter_mixin<__gen_vt_gen<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_vt_gen : public ::tpy::next_iter_mixin<__gen_vt_gen<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::storage_t<T> y;
-    std::optional<::tpy::storage_t<T>> x;
+    ::tpy::storage_t<__tpy_tp_T> y;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -338,23 +338,23 @@ struct __gen_vt_gen : public ::tpy::next_iter_mixin<__gen_vt_gen<T>, bool> {
         S_DONE = 2,
     };
 
-    __gen_vt_gen(::tpy::param_val_or_ref_t<T> y_, std::optional<::tpy::storage_t<T>> x_ = ::tpy::none_of<std::optional<::tpy::storage_t<T>>>())
+    __gen_vt_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> y_, std::optional<::tpy::storage_t<__tpy_tp_T>> x_ = ::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>())
         : __state(S_INITIAL),
-          y(::tpy::param_handoff<T>(y_)),
+          y(::tpy::param_handoff<__tpy_tp_T>(y_)),
           x(std::move(x_)) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_vt_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_vt_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_vt_gen<__tpy_tp_T>&) {
         return os << "<generator vt_gen>";
     }
 };
 // # vt_default/<form>/gen: the frame parameter holds its storage form
 // def vt_gen[T: ValueType](y: T, x: T | None = None) -> Iterator[bool]:  # tpyc: ok
 //     yield x is None                                                                # -> S_RESUME_0
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_vt_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_vt_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -372,17 +372,17 @@ std::expected<bool, ::tpy::StopIteration> __gen_vt_gen<T>::__next__() {
 
 
 // def vt_gen[T: ValueType](y: T, x: T | None = None) -> Iterator[bool]:  # tpyc: ok
-template <typename T>
-__gen_vt_gen<T> vt_gen(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t<T>> x) {
-    return __gen_vt_gen<T>(::tpy::param_pass_last<T>(y), x);
+template <typename __tpy_tp_T>
+__gen_vt_gen<__tpy_tp_T> vt_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::optional<::tpy::storage_t<__tpy_tp_T>> x) {
+    return __gen_vt_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(y), x);
 }
 
 // def ro_gen[T](y: T, x: readonly[T | None] = None) -> Iterator[bool]:  # tpyc: ok
-template <typename T>
-struct __gen_ro_gen : public ::tpy::next_iter_mixin<__gen_ro_gen<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_ro_gen : public ::tpy::next_iter_mixin<__gen_ro_gen<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> y;
-    ::tpy::opt_val_or_cptr_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> y;
+    ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -390,22 +390,22 @@ struct __gen_ro_gen : public ::tpy::next_iter_mixin<__gen_ro_gen<T>, bool> {
         S_DONE = 2,
     };
 
-    __gen_ro_gen(::tpy::param_val_or_ref_t<T> y_, ::tpy::opt_val_or_cptr_t<T> x_ = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>())
+    __gen_ro_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> y_, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x_ = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>())
         : __state(S_INITIAL),
-          y(::tpy::param_handoff<T>(y_)),
+          y(::tpy::param_handoff<__tpy_tp_T>(y_)),
           x(x_) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_ro_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_ro_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_ro_gen<__tpy_tp_T>&) {
         return os << "<generator ro_gen>";
     }
 };
 // def ro_gen[T](y: T, x: readonly[T | None] = None) -> Iterator[bool]:  # tpyc: ok
 //     yield x is None                                                               # -> S_RESUME_0
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_ro_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_ro_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -423,37 +423,37 @@ std::expected<bool, ::tpy::StopIteration> __gen_ro_gen<T>::__next__() {
 
 
 // def ro_gen[T](y: T, x: readonly[T | None] = None) -> Iterator[bool]:  # tpyc: ok
-template <typename T>
-__gen_ro_gen<T> ro_gen(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x) {
-    return __gen_ro_gen<T>(::tpy::param_pass_last<T>(y), x);
+template <typename __tpy_tp_T>
+__gen_ro_gen<__tpy_tp_T> ro_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x) {
+    return __gen_ro_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(y), x);
 }
 
 
 // def __init__(self, y: T, x: readonly[T | None] = None) -> None:  # tpyc: ok
 //     self.seen = x is None
-template<typename T>
-inline RoBox<T>::RoBox(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x) : seen((!::tpy::opt_has_value(x))) {}
+template<typename __tpy_tp_T>
+inline RoBox<__tpy_tp_T>::RoBox(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x) : seen((!::tpy::opt_has_value(x))) {}
 
 // def given(self, x: readonly[T | None] = None) -> bool:  # tpyc: ok
 //     return x is None
-template<typename T>
-inline bool RoBox<T>::given(::tpy::opt_val_or_cptr_t<T> x) {
+template<typename __tpy_tp_T>
+inline bool RoBox<__tpy_tp_T>::given(::tpy::opt_val_or_cptr_t<__tpy_tp_T> x) {
     return (!::tpy::opt_has_value(x));
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Holder<T>::Holder() {
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder() {
 }
 
 // # The sections read only whether the field holds a value, so the
 // # store's warned copy is not observed.
 // def put(self, x: T) -> None:
 //     self.v = x  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline void Holder<T>::put(::tpy::param_val_or_ref_t<T> x) {
-    this->v = ::tpy::param_consume<T>(x);
+template<typename __tpy_tp_T>
+inline void Holder<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    this->v = ::tpy::param_consume<__tpy_tp_T>(x);
 }
 
 // # pattern/<form>/method: a class pattern's `v=None`
@@ -463,8 +463,8 @@ inline void Holder<T>::put(::tpy::param_val_or_ref_t<T> x) {
 //             return True
 //         case _:
 //             return False
-template<typename T>
-inline bool Holder<T>::empty() {
+template<typename __tpy_tp_T>
+inline bool Holder<__tpy_tp_T>::empty() {
     auto& __match_subject_1 = (*this);
     if (!::tpy::opt_has_value(__match_subject_1.v)) {
         return true;
@@ -479,8 +479,8 @@ inline bool Holder<T>::empty() {
 //     if self.v is not None:
 //         return self.v is None  # tpyc: ok
 //     return True
-template<typename T>
-inline bool Holder<T>::retest() {
+template<typename __tpy_tp_T>
+inline bool Holder<__tpy_tp_T>::retest() {
     if ((::tpy::opt_has_value(this->v))) {
         return (!::tpy::opt_has_value(this->v));
     }
@@ -492,54 +492,54 @@ inline bool Holder<T>::retest() {
 //     if c:
 //         return None  # tpyc: ok
 //     return x
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> vt_ret(::tpy::param_val_or_ref_t<T> x, bool c) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> vt_ret(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
     if (c) {
-        return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+        return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     }
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // # vt_rebind/<form>/fn: a parameter spelled through the trait
 // def vt_rebind[T: ValueType](y: T, x: T | None = None) -> bool:
 //     x = None  # tpyc: ok
 //     return x is None
-template<::tpy::ValueType T>
-bool vt_rebind(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_ptr_t<T> x) {
-    x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<::tpy::ValueType __tpy_tp_T>
+bool vt_rebind(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
+    x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     return (!::tpy::opt_has_value(x));
 }
 // # ro_default/<form>/<pos>: the const form at every parameter position
 // def ro_fn[T](y: T, x: readonly[T | None] = None) -> bool:  # tpyc: ok
 //     return x is None
-template<typename T>
-bool ro_fn(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x) {
+template<typename __tpy_tp_T>
+bool ro_fn(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x) {
     return (!::tpy::opt_has_value(x));
 }
 // def ro_kw[T](y: T, *, x: readonly[T] | None = None) -> bool:  # tpyc: ok
 //     return x is None
-template<typename T>
-bool ro_kw(::tpy::param_val_or_ref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x) {
+template<typename __tpy_tp_T>
+bool ro_kw(::tpy::param_val_or_ref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x) {
     return (!::tpy::opt_has_value(x));
 }
 // @pure
 // def pure_fn[T](y: T, x: T | None = None) -> bool:  # tpyc: ok
 //     return x is None
-template<typename T>
-bool pure_fn(::tpy::param_val_or_cref_t<T> y, ::tpy::opt_val_or_cptr_t<T> x) {
+template<typename __tpy_tp_T>
+bool pure_fn(::tpy::param_val_or_cref_t<__tpy_tp_T> y, ::tpy::opt_val_or_cptr_t<__tpy_tp_T> x) {
     return (!::tpy::opt_has_value(x));
 }
 // # own/<form>/fn: an owned parameter's default, rebind, test and match
 // def own_default[T](y: T, x: Own[T] | None = None) -> bool:  # tpyc: ok
 //     return x is None  # tpyc: ok
-template<typename T>
-bool own_default(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t<T>> x) {
+template<typename __tpy_tp_T>
+bool own_default(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::optional<::tpy::storage_t<__tpy_tp_T>> x) {
     return (!::tpy::opt_has_value(x));
 }
 // def own_rebind[T](x: Own[T] | None) -> bool:
 //     x = None  # tpyc: ok
 //     return x is None
-template<typename T>
-bool own_rebind(std::optional<::tpy::storage_t<T>> x) {
+template<typename __tpy_tp_T>
+bool own_rebind(std::optional<::tpy::storage_t<__tpy_tp_T>> x) {
     x = std::nullopt;
     return (!::tpy::opt_has_value(x));
 }
@@ -549,8 +549,8 @@ bool own_rebind(std::optional<::tpy::storage_t<T>> x) {
 //             return 0
 //         case _:
 //             return 1
-template<typename T>
-int32_t own_match(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t<T>> x) {
+template<typename __tpy_tp_T>
+int32_t own_match(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::optional<::tpy::storage_t<__tpy_tp_T>> x) {
     auto& __match_subject_1 = x;
     if (!::tpy::opt_has_value(__match_subject_1)) {
         return 0;
@@ -564,15 +564,15 @@ int32_t own_match(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t
 }
 // def own_take[T](y: T, x: Own[T] | None) -> bool:
 //     return x is None
-template<typename T>
-bool own_take(::tpy::param_val_or_ref_t<T> y, std::optional<::tpy::storage_t<T>> x) {
+template<typename __tpy_tp_T>
+bool own_take(::tpy::param_val_or_ref_t<__tpy_tp_T> y, std::optional<::tpy::storage_t<__tpy_tp_T>> x) {
     return (!::tpy::opt_has_value(x));
 }
 // def own_pass[T](y: T) -> bool:
 //     return own_take(y, None)  # tpyc: ok
-template<typename T>
-bool own_pass(::tpy::param_val_or_ref_t<T> y) {
-    return ::tpyapp::part_none_forms::own_take<::tpy::unowned_t<T>>(y, std::nullopt);
+template<typename __tpy_tp_T>
+bool own_pass(::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    return ::tpyapp::part_none_forms::own_take<::tpy::unowned_t<__tpy_tp_T>>(y, std::nullopt);
 }
 
 void __tpy_init();

@@ -15,64 +15,64 @@ using ::tpystd::functools::reduce__Fn_T_T_Own_T__list_T;
 
 struct R;
 struct P;
-template<typename T> struct Runner;
+template<typename __tpy_tp_T> struct Runner;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T, typename F_f>
+template <typename __tpy_tp_T, typename F_f>
 struct __gen_gen;
 
 // def red[T](func: Fn[[T, T], Own[T]], a: list[T]) -> Own[T]:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<T>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_T>>;
   }
-::tpy::own_return_t<T> red(__F0&& func, std::vector<::tpy::storage_t<T>>& a);
+::tpy::own_return_t<__tpy_tp_T> red(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a);
 // def app[T, U](f: Fn[[T], U], xs: list[T]) -> U:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> app(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+::tpy::val_or_ref_t<__tpy_tp_U> app(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def each[T](f: Fn[[T], None], xs: list[T]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void each(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+void each(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def on_values[K, V](f: Fn[[V], None], d: dict[K, V]) -> None:
-template<typename K, typename V, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<V> __a0) {
+template<typename __tpy_tp_K, typename __tpy_tp_V, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_V> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void on_values(__F0&& f, ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d);
+void on_values(__F0&& f, ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>& d);
 // def on_iter[T](f: Fn[[T], None], it: Iterable[T]) -> None:
-template<typename T, ::tpystd::typing::Iterable<T> T_it, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
 void on_iter(__F0&& f, T_it&& it);
 // def gen[T](f: Fn[[T], None], xs: list[T]) -> Iterator[int32]:
-template <typename T, typename F_f>
-__gen_gen<T, F_f> gen(F_f&& f, std::vector<::tpy::storage_t<T>>& xs);
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen<__tpy_tp_T, F_f> gen(F_f&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def inner[T](f: Fn[[T], None], xs: list[T]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void inner(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+void inner(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def outer[T](f: Fn[[T], None], xs: list[T]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void outer(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+void outer(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def via_local[T](xs: list[T], f: Fn[[T], None]) -> None:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void via_local(std::vector<::tpy::storage_t<T>>& xs, __F0&& f);
+void via_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, __F0&& f);
 // def combine(a: R, b: R) -> Own[R]:
 R combine(R& a, R& b);
 // def bump(r: R) -> None:
@@ -117,44 +117,44 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class Runner[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Runner {
     // self.cb = cb
-    std::function<void(::tpy::param_val_or_ref_t<T>)> cb;
+    std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)> cb;
     // cbs: list[Callable[[T], None]]
-    std::vector<std::function<void(::tpy::param_val_or_ref_t<T>)>> cbs;
+    std::vector<std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>> cbs;
 
     // def __init__(self, cb: Callable[[T], None]) -> None:
     Runner() = default;
-    explicit Runner(const std::function<void(::tpy::param_val_or_ref_t<T>)>& cb);
+    explicit Runner(const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& cb);
 
     // def run(self, f: Fn[[T], None], xs: list[T]) -> None:
     template<typename __F0>
-      requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+      requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
           __fn(static_cast<decltype(__a0)&&>(__a0));
       }
-    void run(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+    void run(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 
     // def invoke(self, x: T) -> None:
-    void invoke(::tpy::param_val_or_ref_t<T> x);
+    void invoke(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def invoke_at(self, x: T) -> None:
-    void invoke_at(::tpy::param_val_or_ref_t<T> x);
+    void invoke_at(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Runner<T>& obj) {
-    ::tpy::print_object_default(os, Runner<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Runner<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Runner<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // def gen[T](f: Fn[[T], None], xs: list[T]) -> Iterator[int32]:
-template <typename T, typename F_f>
-struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T, F_f>, int32_t> {
+template <typename __tpy_tp_T, typename F_f>
+struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<__tpy_tp_T, F_f>, int32_t> {
     ::tpy::frame_state __state;
     F_f f;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -166,7 +166,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T, F_f>, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(F_f&& f_, std::vector<::tpy::storage_t<T>>& xs)
+    __gen_gen(F_f&& f_, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           f(std::forward<F_f>(f_)),
           xs(xs) {}
@@ -174,7 +174,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T, F_f>, int32_t> {
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen<T, F_f>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen<__tpy_tp_T, F_f>&) {
         return os << "<generator gen>";
     }
 };
@@ -182,8 +182,8 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen<T, F_f>, int32_t> {
 //     for i in range(len(xs)):
 //         f(xs[i])
 //         yield i                                                # -> S_RESUME_0
-template <typename T, typename F_f>
-std::expected<int32_t, ::tpy::StopIteration> __gen_gen<T, F_f>::__next__() {
+template <typename __tpy_tp_T, typename F_f>
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen<__tpy_tp_T, F_f>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -199,7 +199,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen<T, F_f>::__next__() {
             return ::tpy::make_unexpected(::tpy::StopIteration{});
         }
         i = ((*__for_i_0))++;
-        f(::tpy::param_pass<T>(xs[static_cast<std::size_t>(i)]));
+        f(::tpy::param_pass<__tpy_tp_T>(xs[static_cast<std::size_t>(i)]));
         __state = S_RESUME_0;
         return i;
     }
@@ -210,9 +210,9 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen<T, F_f>::__next__() {
 
 
 // def gen[T](f: Fn[[T], None], xs: list[T]) -> Iterator[int32]:
-template <typename T, typename F_f>
-__gen_gen<T, F_f> gen(F_f&& f, std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_gen<T, F_f>(std::forward<F_f>(f), xs);
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen<__tpy_tp_T, F_f> gen(F_f&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_gen<__tpy_tp_T, F_f>(std::forward<F_f>(f), xs);
 }
 
 
@@ -227,34 +227,34 @@ inline P::P(int32_t x) : x(x) {}
 // def __init__(self, cb: Callable[[T], None]) -> None:
 //     self.cb = cb
 //     self.cbs = [cb]
-template<typename T>
-inline Runner<T>::Runner(const std::function<void(::tpy::param_val_or_ref_t<T>)>& cb)
+template<typename __tpy_tp_T>
+inline Runner<__tpy_tp_T>::Runner(const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& cb)
     : cb(cb),
-      cbs(std::vector<std::function<void(::tpy::param_val_or_ref_t<T>)>>{cb}) {}
+      cbs(std::vector<std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>>{cb}) {}
 
 // def run(self, f: Fn[[T], None], xs: list[T]) -> None:
 //     f(xs[0])
-template<typename T>
+template<typename __tpy_tp_T>
 template<typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-inline void Runner<T>::run(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
-    f(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
+inline void Runner<__tpy_tp_T>::run(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, 0)));
 }
 
 // def invoke(self, x: T) -> None:
 //     self.cb(x)
-template<typename T>
-inline void Runner<T>::invoke(::tpy::param_val_or_ref_t<T> x) {
-    (*this).cb(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+inline void Runner<__tpy_tp_T>::invoke(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    (*this).cb(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // def invoke_at(self, x: T) -> None:
 //     self.cbs[0](x)
-template<typename T>
-inline void Runner<T>::invoke_at(::tpy::param_val_or_ref_t<T> x) {
-    (::tpy::__getitem__(this->cbs, 0))(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+inline void Runner<__tpy_tp_T>::invoke_at(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    (::tpy::__getitem__(this->cbs, 0))(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // def red[T](func: Fn[[T, T], Own[T]], a: list[T]) -> Own[T]:
@@ -262,66 +262,66 @@ inline void Runner<T>::invoke_at(::tpy::param_val_or_ref_t<T> x) {
 //     for i in range(1, len(a)):
 //         acc = func(acc, a[i])
 //     return acc
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<T>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_T>>;
   }
-::tpy::own_return_t<T> red(__F0&& func, std::vector<::tpy::storage_t<T>>& a) {
-    ::tpy::storage_t<T> __slot_1 = ::tpy::storage_t<T>(::tpy::__getitem__(a, 0));
-    ::tpy::storage_t<T>* acc = &__slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
+::tpy::own_return_t<__tpy_tp_T> red(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a) {
+    ::tpy::storage_t<__tpy_tp_T> __slot_1 = ::tpy::storage_t<__tpy_tp_T>(::tpy::__getitem__(a, 0));
+    ::tpy::storage_t<__tpy_tp_T>* acc = &__slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        acc = &*(__slot_2 = func(::tpy::param_pass<T>((*acc)), ::tpy::param_pass<T>(::tpy::__getitem__(a, i))));
+        acc = &*(__slot_2 = func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, i))));
     }
     return std::move((*acc));
 }
 // def app[T, U](f: Fn[[T], U], xs: list[T]) -> U:
 //     return f(xs[0])
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> app(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
-    return f(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
+::tpy::val_or_ref_t<__tpy_tp_U> app(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return f(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, 0)));
 }
 // def each[T](f: Fn[[T], None], xs: list[T]) -> None:
 //     for x in xs:
 //         f(x)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void each(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
+void each(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        f(::tpy::param_pass<T>(x));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        f(::tpy::param_pass<__tpy_tp_T>(x));
     }
 }
 // def on_values[K, V](f: Fn[[V], None], d: dict[K, V]) -> None:
 //     for k in d:
 //         f(d[k])
-template<typename K, typename V, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<V> __a0) {
+template<typename __tpy_tp_K, typename __tpy_tp_V, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_V> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void on_values(__F0&& f, ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d) {
+void on_values(__F0&& f, ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>& d) {
     auto& __obj_0 = d;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<K>, decltype((*__beg_0))&&> k = *__beg_0;
-        f(::tpy::param_pass<V>(::tpy::__getitem__(d, k)));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_K>, decltype((*__beg_0))&&> k = *__beg_0;
+        f(::tpy::param_pass<__tpy_tp_V>(::tpy::__getitem__(d, k)));
     }
 }
 // def on_iter[T](f: Fn[[T], None], it: Iterable[T]) -> None:
 //     for x in it:
 //         f(x)
-template<typename T, ::tpystd::typing::Iterable<T> T_it, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
 void on_iter(__F0&& f, T_it&& it) {
@@ -330,38 +330,38 @@ void on_iter(__F0&& f, T_it&& it) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        f(::tpy::param_pass<T>(x));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        f(::tpy::param_pass<__tpy_tp_T>(x));
     }
 }
 // def inner[T](f: Fn[[T], None], xs: list[T]) -> None:
 //     f(xs[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void inner(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
-    f(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
+void inner(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, 0)));
 }
 // def outer[T](f: Fn[[T], None], xs: list[T]) -> None:
 //     inner(f, xs)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void outer(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpyapp::main::inner<T>(f, xs);
+void outer(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    ::tpyapp::main::inner<__tpy_tp_T>(f, xs);
 }
 // def via_local[T](xs: list[T], f: Fn[[T], None]) -> None:
 //     g: Callable[[T], None] = f
 //     g(xs[0])
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-void via_local(std::vector<::tpy::storage_t<T>>& xs, __F0&& f) {
-    std::function<void(::tpy::param_val_or_ref_t<T>)> g = f;
-    g(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
+void via_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, __F0&& f) {
+    std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)> g = f;
+    g(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, 0)));
 }
 
 void __tpy_init();

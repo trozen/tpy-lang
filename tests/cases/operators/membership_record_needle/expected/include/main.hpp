@@ -37,8 +37,8 @@ __coro_async_holds async_holds(std::vector<Pt>& pts, Pt& p);
 // def via_closure(tags: list[Tag], t: Tag) -> bool:
 bool via_closure(std::vector<Tag>& tags, Tag& t);
 // def has[T: Equatable](xs: list[T], x: readonly[T]) -> bool:
-template<::tpystd::tpy::Equatable T>
-bool has(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> x);
+template<::tpystd::tpy::Equatable __tpy_tp_T>
+bool has(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // def comp_flags(tags: list[Tag], probes: list[Tag]) -> Own[list[bool]]:
 std::vector<bool> comp_flags(std::vector<Tag>& tags, std::vector<Tag>& probes);
 // def main() -> None:
@@ -202,8 +202,8 @@ inline bool Bag::has(Tag& t) {
 // # read-only caller can bind (BUGS.md#generic-ref-param-drops-const).
 // def has[T: Equatable](xs: list[T], x: readonly[T]) -> bool:
 //     return x in xs  # tpyc: ok
-template<::tpystd::tpy::Equatable T>
-bool has(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> x) {
+template<::tpystd::tpy::Equatable __tpy_tp_T>
+bool has(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
     return ::tpy::seq_contains(xs, x);
 }
 

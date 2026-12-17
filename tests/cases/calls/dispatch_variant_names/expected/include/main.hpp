@@ -96,18 +96,18 @@ std::string flag__bool(bool x);
 void guard_section();
 // @dispatch
 // def wrap[T](xs: list[T]) -> str:
-template<typename T>
-std::string wrap__list_T(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+std::string wrap__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // @dispatch
 // def wrap[T](x: T) -> str:
-template<typename T>
-std::string wrap__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string wrap__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def shape_section() -> None:
 void shape_section();
 // @dispatch
 // def head[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> head__list_T(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> head__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // @dispatch
 // def head(x: HasLen) -> int32:
 template<HasLen T_x>
@@ -227,22 +227,22 @@ inline const ::tpyapp::variant_lib::Box& Shelf::first() const {
 // @dispatch
 // def wrap[T](xs: list[T]) -> str:
 //     return "shape " + str(len(xs))
-template<typename T>
-std::string wrap__list_T(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+std::string wrap__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return (::tpy::str_concat("shape ", std::string(::tpy::__str__(::tpy::__len__(xs)))));
 }
 // @dispatch
 // def wrap[T](x: T) -> str:
 //     return "bare"
-template<typename T>
-std::string wrap__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string wrap__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "bare";
 }
 // @dispatch
 // def head[T](xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-::tpy::val_or_ref_t<T> head__list_T(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> head__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 // @dispatch

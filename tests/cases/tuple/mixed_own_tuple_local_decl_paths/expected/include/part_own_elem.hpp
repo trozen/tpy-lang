@@ -14,8 +14,8 @@ inline constexpr std::string_view __name__ = "part_own_elem";
 // def first_o(t: tuple[Own[Node], int32]) -> Node:  # tpyc: warning(/owned tuple param 't' is never consumed/)
 Node& first_o(std::tuple<Node, int32_t>&& t);
 // def first_go[T](t: tuple[Own[T], int32]) -> T:  # tpyc: warning(/owned tuple param 't' is never consumed/)
-template<typename T>
-::tpy::val_or_ref_t<T> first_go(std::tuple<::tpy::own_return_t<T>, int32_t>&& t);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_go(std::tuple<::tpy::own_return_t<__tpy_tp_T>, int32_t>&& t);
 // def main() -> None:
 void main();
 
@@ -41,8 +41,8 @@ inline std::ostream& operator<<(std::ostream& os, const Node& obj) {
 inline Node::Node(int32_t v) : v(v) {}
 // def first_go[T](t: tuple[Own[T], int32]) -> T:  # tpyc: warning(/owned tuple param 't' is never consumed/)
 //     return t[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first_go(std::tuple<::tpy::own_return_t<T>, int32_t>&& t) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_go(std::tuple<::tpy::own_return_t<__tpy_tp_T>, int32_t>&& t) {
     return std::get<0>(t);
 }
 

@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<::tpystd::tpy::Comparable T> struct SortedPair;
+template<::tpystd::tpy::Comparable __tpy_tp_T> struct SortedPair;
 
 // class PairFactory(Protocol):
 template<typename T>
@@ -20,28 +20,28 @@ struct DefaultPairFactory;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def create_pair[T: PairFactory](factory: T, a: int32, b: int32) -> Own[SortedPair[int32]]:
-template<PairFactory T>
-SortedPair<int32_t> create_pair(::tpy::param_val_or_ref_t<T> factory, int32_t a, int32_t b);
+template<PairFactory __tpy_tp_T>
+SortedPair<int32_t> create_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> factory, int32_t a, int32_t b);
 // def main() -> None:
 void main();
 
 // class SortedPair[T: Comparable]:
-template<::tpystd::tpy::Comparable T>
+template<::tpystd::tpy::Comparable __tpy_tp_T>
 struct SortedPair {
     // first: T
-    ::tpy::storage_t<T> first;
+    ::tpy::storage_t<__tpy_tp_T> first;
     // second: T
-    ::tpy::storage_t<T> second;
+    ::tpy::storage_t<__tpy_tp_T> second;
 
     // def __init__(self, a: T, b: T) -> None:
     SortedPair() = default;
-    explicit SortedPair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+    explicit SortedPair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SortedPair";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const SortedPair<T>& obj) {
-    ::tpy::print_object_default(os, SortedPair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const SortedPair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, SortedPair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -74,21 +74,21 @@ inline SortedPair<int32_t> DefaultPairFactory::make_pair(int32_t a, int32_t b) {
 //     else:
 //         self.first = b
 //         self.second = a
-template<::tpystd::tpy::Comparable T>
-inline SortedPair<T>::SortedPair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    if (::tpy::value_lt<T, T>(a, b)) {
-        this->first = ::tpy::param_consume<T>(a);
-        this->second = ::tpy::param_consume<T>(b);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+inline SortedPair<__tpy_tp_T>::SortedPair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    if (::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(a, b)) {
+        this->first = ::tpy::param_consume<__tpy_tp_T>(a);
+        this->second = ::tpy::param_consume<__tpy_tp_T>(b);
     } else {
-        this->first = ::tpy::param_consume<T>(b);
-        this->second = ::tpy::param_consume<T>(a);
+        this->first = ::tpy::param_consume<__tpy_tp_T>(b);
+        this->second = ::tpy::param_consume<__tpy_tp_T>(a);
     }
 }
 
 // def create_pair[T: PairFactory](factory: T, a: int32, b: int32) -> Own[SortedPair[int32]]:
 //     return factory.make_pair(a, b)
-template<PairFactory T>
-SortedPair<int32_t> create_pair(::tpy::param_val_or_ref_t<T> factory, int32_t a, int32_t b) {
+template<PairFactory __tpy_tp_T>
+SortedPair<int32_t> create_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> factory, int32_t a, int32_t b) {
     return factory.make_pair(a, b);
 }
 

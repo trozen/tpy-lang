@@ -14,20 +14,20 @@ namespace tpyapp::main {
 
 using ::tpyapp::bags::Bag;
 using ::tpyapp::bags::Cell;
-template<typename T>
-using Cell2 = ::tpyapp::bags::Cell<T>;
-template<typename T>
-using K2 = ::tpyapp::bags::Keyed<T>;
-template<typename T, std::size_t N>
-using M = ::tpyapp::bags::Mat<T, N>;
-template<typename T>
-using Sack = ::tpyapp::bags::Bag<T>;
+template<typename __tpy_tp_T>
+using Cell2 = ::tpyapp::bags::Cell<__tpy_tp_T>;
+template<typename __tpy_tp_T>
+using K2 = ::tpyapp::bags::Keyed<__tpy_tp_T>;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+using M = ::tpyapp::bags::Mat<__tpy_tp_T, __tpy_tp_N>;
+template<typename __tpy_tp_T>
+using Sack = ::tpyapp::bags::Bag<__tpy_tp_T>;
 using ::tpyapp::tmod::TUser;
 
-template<typename T> struct Wipe;
+template<typename __tpy_tp_T> struct Wipe;
 struct Sink;
-template<typename T> struct Clear;
-template<typename T> struct Self2;
+template<typename __tpy_tp_T> struct Clear;
+template<typename __tpy_tp_T> struct Self2;
 struct Plain;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -45,17 +45,17 @@ int32_t tw__str(std::string_view w);
 void main();
 
 // class Wipe[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wipe {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, xs: list[int32]) -> None:
     Wipe() = default;
     explicit Wipe(std::vector<int32_t>& xs);
 
     // def put(self, v: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // @classmethod
     // def local_cls(cls, xs: list[int32]) -> int32:
@@ -67,9 +67,9 @@ struct Wipe {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wipe";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wipe<T>& obj) {
-    ::tpy::print_object_default(os, Wipe<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wipe<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wipe<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -90,46 +90,46 @@ inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
 }
 
 // class Clear[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Clear {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, xs: list[Sink]) -> None:
     Clear() = default;
     explicit Clear(std::vector<Sink>& xs);
 
     // def put(self, v: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Clear";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Clear<T>& obj) {
-    ::tpy::print_object_default(os, Clear<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Clear<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Clear<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Self2[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Self2 {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Self2();
 
     // def put(self, v: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def fresh(self) -> int32:
     int32_t fresh();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Self2";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Self2<T>& obj) {
-    ::tpy::print_object_default(os, Self2<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Self2<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Self2<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -147,8 +147,8 @@ struct Plain {
     void method();
 
     // def gen[U](self, u: U) -> None:
-    template<typename U>
-    void gen(::tpy::param_val_or_ref_t<U> u);
+    template<typename __tpy_tp_U>
+    void gen(::tpy::param_val_or_ref_t<__tpy_tp_U> u);
 
     // @staticmethod
     // def stat() -> None:
@@ -522,17 +522,17 @@ inline void Plain::explicit_() {
 // def __init__(self, xs: list[int32]) -> None:
 //     xs.append(7)
 //     self.items = []
-template<typename T>
-inline Wipe<T>::Wipe(std::vector<int32_t>& xs) {
+template<typename __tpy_tp_T>
+inline Wipe<__tpy_tp_T>::Wipe(std::vector<int32_t>& xs) {
     xs.push_back(7);
-    this->items = std::vector<::tpy::storage_t<T>>{};
+    this->items = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 
 // def put(self, v: T) -> None:
 //     self.items.append(copy(v))
-template<typename T>
-inline void Wipe<T>::put(::tpy::param_val_or_ref_t<T> v) {
-    this->items.push_back(::tpy::storage_t<T>(v));
+template<typename __tpy_tp_T>
+inline void Wipe<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->items.push_back(::tpy::storage_t<__tpy_tp_T>(v));
 }
 
 // # classmethod: `cls(xs)` bound to a local and completed by a later use
@@ -541,8 +541,8 @@ inline void Wipe<T>::put(::tpy::param_val_or_ref_t<T> v) {
 //     w = cls(xs)  # tpyc: ok
 //     w.put(1)
 //     return len(w.items)
-template<typename T>
-inline int32_t Wipe<T>::local_cls(std::vector<int32_t>& xs) {
+template<typename __tpy_tp_T>
+inline int32_t Wipe<__tpy_tp_T>::local_cls(std::vector<int32_t>& xs) {
     Wipe<int32_t> w = Wipe<int32_t>(xs);
     w.put(1);
     return ::tpy::__len__(w.items);
@@ -552,37 +552,37 @@ inline int32_t Wipe<T>::local_cls(std::vector<int32_t>& xs) {
 // @classmethod
 // def ranked_cls(cls, xs: list[int32]) -> int32:
 //     return tw(cls(xs))  # tpyc: ok
-template<typename T>
-inline int32_t Wipe<T>::ranked_cls(std::vector<int32_t>& xs) {
+template<typename __tpy_tp_T>
+inline int32_t Wipe<__tpy_tp_T>::ranked_cls(std::vector<int32_t>& xs) {
     return ::tpyapp::main::tw__Wipe_int32(::tpy::as_mut_lvalue(Wipe<int32_t>(xs)));
 }
 
 // def __init__(self, xs: list[Sink]) -> None:
 //     xs.clear()
 //     self.items = []
-template<typename T>
-inline Clear<T>::Clear(std::vector<Sink>& xs) {
+template<typename __tpy_tp_T>
+inline Clear<__tpy_tp_T>::Clear(std::vector<Sink>& xs) {
     xs.clear();
-    this->items = std::vector<::tpy::storage_t<T>>{};
+    this->items = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 
 // def put(self, v: T) -> None:
 //     self.items.append(copy(v))
-template<typename T>
-inline void Clear<T>::put(::tpy::param_val_or_ref_t<T> v) {
-    this->items.push_back(::tpy::storage_t<T>(v));
+template<typename __tpy_tp_T>
+inline void Clear<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->items.push_back(::tpy::storage_t<__tpy_tp_T>(v));
 }
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Self2<T>::Self2() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Self2<__tpy_tp_T>::Self2() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def put(self, v: T) -> None:
 //     self.items.append(copy(v))
-template<typename T>
-inline void Self2<T>::put(::tpy::param_val_or_ref_t<T> v) {
-    this->items.push_back(::tpy::storage_t<T>(v));
+template<typename __tpy_tp_T>
+inline void Self2<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->items.push_back(::tpy::storage_t<__tpy_tp_T>(v));
 }
 
 // # the class's own generic built in its own method, at another T
@@ -590,8 +590,8 @@ inline void Self2<T>::put(::tpy::param_val_or_ref_t<T> v) {
 //     o = Self2()  # tpyc: ok
 //     o.put("x")
 //     return len(o.items)
-template<typename T>
-inline int32_t Self2<T>::fresh() {
+template<typename __tpy_tp_T>
+inline int32_t Self2<__tpy_tp_T>::fresh() {
     Self2<std::string> o = Self2<std::string>();
     o.put("x");
     return ::tpy::__len__(o.items);
@@ -602,10 +602,10 @@ inline int32_t Self2<T>::fresh() {
 //     b = Bag()  # tpyc: ok
 //     b.put(u)
 //     print("gen", len(b.items))
-template<typename U>
-inline void Plain::gen(::tpy::param_val_or_ref_t<U> u) {
-    ::tpyapp::bags::Bag<U> b = ::tpyapp::bags::Bag<U>();
-    b.put(::tpy::param_pass_last<U>(u));
+template<typename __tpy_tp_U>
+inline void Plain::gen(::tpy::param_val_or_ref_t<__tpy_tp_U> u) {
+    ::tpyapp::bags::Bag<__tpy_tp_U> b = ::tpyapp::bags::Bag<__tpy_tp_U>();
+    b.put(::tpy::param_pass_last<__tpy_tp_U>(u));
     std::cout << "gen" << " " << ::tpy::__len__(b.items) << "\n" << ::tpy::check_signals;
 }
 

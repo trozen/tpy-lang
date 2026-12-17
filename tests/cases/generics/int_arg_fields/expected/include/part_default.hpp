@@ -7,108 +7,108 @@
 
 namespace tpyapp::part_default {
 
-template<std::size_t N> struct Ext;
-template<typename T, std::size_t N> struct ExtT;
-template<std::size_t N> struct Unset;
-template<typename T, std::size_t N> struct Base;
-template<typename T, std::size_t N> struct Child;
-template<std::size_t N> struct Nest;
-template<std::size_t N> struct Runner;
-template<typename T, std::size_t N> struct RunT;
+template<std::size_t __tpy_tp_N> struct Ext;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct ExtT;
+template<std::size_t __tpy_tp_N> struct Unset;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Base;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Child;
+template<std::size_t __tpy_tp_N> struct Nest;
+template<std::size_t __tpy_tp_N> struct Runner;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct RunT;
 
 inline constexpr std::string_view __name__ = "part_default";
 
 // def check[T: Default](v: T) -> None:
-template<::tpy::Default T>
-void check(::tpy::param_val_or_ref_t<T> v);
+template<::tpy::Default __tpy_tp_T>
+void check(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def main() -> None:
 void main();
 
 // class Ext[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Ext {
     // a: Array[int32, N]
-    std::array<int32_t, N> a;
+    std::array<int32_t, __tpy_tp_N> a;
 
     Ext() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_default.Ext";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Ext<N>& obj) {
-    ::tpy::print_object_default(os, Ext<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Ext<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Ext<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class ExtT[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct ExtT {
     // a: Array[T, N]
-    std::array<::tpy::storage_t<T>, N> a;
+    std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> a;
 
     ExtT() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_default.ExtT";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const ExtT<T, N>& obj) {
-    ::tpy::print_object_default(os, ExtT<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const ExtT<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, ExtT<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Unset[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Unset {
     // tag: int32
     int32_t tag;
     // a: Array[int32, N]
-    std::array<int32_t, N> a;
+    std::array<int32_t, __tpy_tp_N> a;
 
     // def __init__(self) -> None:  # tpyc: warning(/field 'a' is not initialized before the constructor body/)
     Unset();
     static constexpr std::string_view __tpy_class_name__ = "part_default.Unset";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Unset<N>& obj) {
-    ::tpy::print_object_default(os, Unset<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Unset<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Unset<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Base[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Base {
     // a: Array[T, N]
-    std::array<::tpy::storage_t<T>, N> a;
+    std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> a;
 
     Base() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_default.Base";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Base<T, N>& obj) {
-    ::tpy::print_object_default(os, Base<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Nest[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Nest {
     // o: Ext[N]
-    Ext<N> o;
+    Ext<__tpy_tp_N> o;
 
     Nest() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_default.Nest";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Nest<N>& obj) {
-    ::tpy::print_object_default(os, Nest<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Nest<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Nest<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Runner[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Runner {
 
     Runner() = default;
@@ -118,14 +118,14 @@ struct Runner {
     static constexpr std::string_view __tpy_class_name__ = "part_default.Runner";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Runner<N>& obj) {
-    ::tpy::print_object_default(os, Runner<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Runner<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Runner<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class RunT[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct RunT {
 
     RunT() = default;
@@ -135,15 +135,15 @@ struct RunT {
     static constexpr std::string_view __tpy_class_name__ = "part_default.RunT";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const RunT<T, N>& obj) {
-    ::tpy::print_object_default(os, RunT<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const RunT<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, RunT<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Child[T, N: int](Base[T, N]):
-template<typename T, std::size_t N>
-struct Child : Base<T, N> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+struct Child : Base<__tpy_tp_T, __tpy_tp_N> {
     // x: int32
     int32_t x;
 
@@ -151,17 +151,17 @@ struct Child : Base<T, N> {
     static constexpr std::string_view __tpy_class_name__ = "part_default.Child";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Child<T, N>& obj) {
-    ::tpy::print_object_default(os, Child<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Child<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Child<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:  # tpyc: warning(/field 'a' is not initialized before the constructor body/)
 //     self.tag = 1
-template<std::size_t N>
-inline Unset<N>::Unset() : tag(1) {}
+template<std::size_t __tpy_tp_N>
+inline Unset<__tpy_tp_N>::Unset() : tag(1) {}
 
 // def run(self) -> None:
 //     # Open extent N over an int32 element: each constructs.
@@ -169,27 +169,27 @@ inline Unset<N>::Unset() : tag(1) {}
 //     ExtT[int32, N]()  # tpyc: ok
 //     Nest[N]()  # tpyc: ok
 //     print("open extent: ok")
-template<std::size_t N>
-inline void Runner<N>::run() {
-    (void)(Ext<N>());
-    (void)(ExtT<int32_t, N>());
-    (void)(Nest<N>());
+template<std::size_t __tpy_tp_N>
+inline void Runner<__tpy_tp_N>::run() {
+    (void)(Ext<__tpy_tp_N>());
+    (void)(ExtT<int32_t, __tpy_tp_N>());
+    (void)(Nest<__tpy_tp_N>());
     std::cout << "open extent: ok" << "\n" << ::tpy::check_signals;
 }
 
 // def run(self) -> None:
 //     ExtT[T, N]()  # tpyc: ok
 //     print("open T: ok")
-template<typename T, std::size_t N>
-inline void RunT<T, N>::run() {
-    (void)(ExtT<T, N>());
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void RunT<__tpy_tp_T, __tpy_tp_N>::run() {
+    (void)(ExtT<__tpy_tp_T, __tpy_tp_N>());
     std::cout << "open T: ok" << "\n" << ::tpy::check_signals;
 }
 
 // def check[T: Default](v: T) -> None:
 //     print("default: ok")
-template<::tpy::Default T>
-void check(::tpy::param_val_or_ref_t<T> v) {
+template<::tpy::Default __tpy_tp_T>
+void check(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     std::cout << "default: ok" << "\n" << ::tpy::check_signals;
 }
 

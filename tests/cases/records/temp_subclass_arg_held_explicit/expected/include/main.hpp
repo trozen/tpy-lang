@@ -32,8 +32,8 @@ struct Chrome;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def two[U: Surface](a: U, b: U) -> str:
-template<__Surface_Concept__ U>
-std::string two(::tpy::param_val_or_ref_t<U> a, ::tpy::param_val_or_ref_t<U> b);
+template<__Surface_Concept__ __tpy_tp_U>
+std::string two(::tpy::param_val_or_ref_t<__tpy_tp_U> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b);
 // def main() -> None:
 void main();
 
@@ -111,8 +111,8 @@ inline std::string Chrome::hit() {
 }
 // def two[U: Surface](a: U, b: U) -> str:
 //     return a.hit() + " " + b.hit()
-template<__Surface_Concept__ U>
-std::string two(::tpy::param_val_or_ref_t<U> a, ::tpy::param_val_or_ref_t<U> b) {
+template<__Surface_Concept__ __tpy_tp_U>
+std::string two(::tpy::param_val_or_ref_t<__tpy_tp_U> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b) {
     return (::tpy::str_concat((::tpy::str_concat(a.hit(), " ")), b.hit()));
 }
 

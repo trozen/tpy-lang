@@ -14,13 +14,13 @@ concept Adds = requires(::tpy::storage_t<T>& t) {
 };
 
 struct Sink;
-template<Adds W> struct Adder;
+template<Adds __tpy_tp_W> struct Adder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def make_adder[W: Adds](sink: W) -> Own[Adder[W]]:
-template<Adds W>
-Adder<W> make_adder(::tpy::param_val_or_ref_t<W> sink);
+template<Adds __tpy_tp_W>
+Adder<__tpy_tp_W> make_adder(::tpy::param_val_or_ref_t<__tpy_tp_W> sink);
 // def main() -> None:
 void main();
 
@@ -43,23 +43,23 @@ inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
 }
 
 // class Adder[W: Adds]:
-template<Adds W>
+template<Adds __tpy_tp_W>
 struct Adder {
     // _sink: Ptr[W]
-    ::tpy::storage_t<W>* _sink;
+    ::tpy::storage_t<__tpy_tp_W>* _sink;
 
     // def __init__(self, sink: W) -> None:
     Adder() = default;
-    explicit Adder(::tpy::param_val_or_ref_t<W> sink);
+    explicit Adder(::tpy::param_val_or_ref_t<__tpy_tp_W> sink);
 
     // def push(self, n: int32) -> None:
     void push(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Adder";
 };
 
-template<typename W>
-inline std::ostream& operator<<(std::ostream& os, const Adder<W>& obj) {
-    ::tpy::print_object_default(os, Adder<W>::__tpy_class_name__, obj);
+template<typename __tpy_tp_W>
+inline std::ostream& operator<<(std::ostream& os, const Adder<__tpy_tp_W>& obj) {
+    ::tpy::print_object_default(os, Adder<__tpy_tp_W>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -76,13 +76,13 @@ inline void Sink::add(int32_t n) {
 
 // def __init__(self, sink: W) -> None:
 //     self._sink = sink
-template<Adds W>
-inline Adder<W>::Adder(::tpy::param_val_or_ref_t<W> sink) : _sink(&sink) {}
+template<Adds __tpy_tp_W>
+inline Adder<__tpy_tp_W>::Adder(::tpy::param_val_or_ref_t<__tpy_tp_W> sink) : _sink(&sink) {}
 
 // def push(self, n: int32) -> None:
 //     self._sink.add(n)
-template<Adds W>
-inline void Adder<W>::push(int32_t n) {
+template<Adds __tpy_tp_W>
+inline void Adder<__tpy_tp_W>::push(int32_t n) {
     ::tpy::none_attr(this->_sink, "add").add(n);
 }
 
@@ -90,11 +90,11 @@ inline void Adder<W>::push(int32_t n) {
 //     p: Ptr[W] = sink
 //     p.add(0)
 //     return Adder(sink)
-template<Adds W>
-Adder<W> make_adder(::tpy::param_val_or_ref_t<W> sink) {
-    ::tpy::storage_t<W>* p = &sink;
+template<Adds __tpy_tp_W>
+Adder<__tpy_tp_W> make_adder(::tpy::param_val_or_ref_t<__tpy_tp_W> sink) {
+    ::tpy::storage_t<__tpy_tp_W>* p = &sink;
     p->add(0);
-    return Adder<W>(::tpy::param_pass_last<W>(sink));
+    return Adder<__tpy_tp_W>(::tpy::param_pass_last<__tpy_tp_W>(sink));
 }
 
 void __tpy_init();

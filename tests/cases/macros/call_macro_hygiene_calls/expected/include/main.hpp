@@ -18,12 +18,12 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @dispatch
 // def run[R](f: Callable[[C], R]) -> R:
-template<typename R>
-::tpy::val_or_ref_t<R> run__Callable_C_R(const std::function<::tpy::val_or_ref_t<R>(C&)>& f);
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> run__Callable_C_R(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(C&)>& f);
 // @dispatch
 // def run[R](f: Callable[[str], R]) -> R:
-template<typename R>
-::tpy::val_or_ref_t<R> run__Callable_str_R(const std::function<::tpy::val_or_ref_t<R>(std::string_view)>& f);
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> run__Callable_str_R(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(std::string_view)>& f);
 // def packed(*args: int32) -> str:
 std::string packed(::tpy::varargs<int32_t> args);
 // def packed_kw(*args: int32, flag: bool = True) -> str:
@@ -92,17 +92,17 @@ inline C::C() : n(11) {}
 // @dispatch
 // def run[R](f: Callable[[C], R]) -> R:
 //     return f(C())
-template<typename R>
-::tpy::val_or_ref_t<R> run__Callable_C_R(const std::function<::tpy::val_or_ref_t<R>(C&)>& f) {
-    ::tpy::fresh_return<R>();
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> run__Callable_C_R(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(C&)>& f) {
+    ::tpy::fresh_return<__tpy_tp_R>();
     return f(::tpy::as_mut_lvalue(C()));
 }
 // @dispatch
 // def run[R](f: Callable[[str], R]) -> R:
 //     return f("abc")
-template<typename R>
-::tpy::val_or_ref_t<R> run__Callable_str_R(const std::function<::tpy::val_or_ref_t<R>(std::string_view)>& f) {
-    ::tpy::fresh_return<R>();
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> run__Callable_str_R(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(std::string_view)>& f) {
+    ::tpy::fresh_return<__tpy_tp_R>();
     return f("abc");
 }
 

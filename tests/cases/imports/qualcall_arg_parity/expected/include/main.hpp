@@ -23,7 +23,7 @@ using ::tpystd::tplib::rc::Rc;
 
 struct Base;
 struct Sub;
-template<typename T> struct GBox;
+template<typename __tpy_tp_T> struct GBox;
 struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -62,14 +62,14 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 }
 
 // class GBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GBox {
     // self.v = v  # tpyc: warning(/may copy T into field/)
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     GBox() = default;
-    explicit GBox(::tpy::param_val_or_ref_t<T> v);
+    explicit GBox(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // @dispatch
     // def ov(self, x: str) -> int:
@@ -83,9 +83,9 @@ struct GBox {
     static constexpr std::string_view __tpy_class_name__ = "__main__.GBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GBox<T>& obj) {
-    ::tpy::print_object_default(os, GBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -195,32 +195,32 @@ inline ::tpy::BigInt Sub::code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline GBox<T>::GBox(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline GBox<__tpy_tp_T>::GBox(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // @dispatch
 // def ov(self, x: str) -> int:
 //     return len(x)
-template<typename T>
-inline ::tpy::BigInt GBox<T>::ov__str(std::string_view x) {
+template<typename __tpy_tp_T>
+inline ::tpy::BigInt GBox<__tpy_tp_T>::ov__str(std::string_view x) {
     return ::tpy::BigInt(::tpy::__len__(x));
 }
 
-template<typename T>
-inline ::tpy::BigInt GBox<T>::ov(std::string_view x) {
+template<typename __tpy_tp_T>
+inline ::tpy::BigInt GBox<__tpy_tp_T>::ov(std::string_view x) {
     return this->ov__str(x);
 }
 
 // @dispatch
 // def ov(self, x: bool) -> int:
 //     return 7
-template<typename T>
-inline ::tpy::BigInt GBox<T>::ov__bool(bool x) {
+template<typename __tpy_tp_T>
+inline ::tpy::BigInt GBox<__tpy_tp_T>::ov__bool(bool x) {
     return ::tpy::BigInt(7);
 }
 
-template<typename T>
-inline ::tpy::BigInt GBox<T>::ov(bool x) {
+template<typename __tpy_tp_T>
+inline ::tpy::BigInt GBox<__tpy_tp_T>::ov(bool x) {
     return this->ov__bool(x);
 }
 

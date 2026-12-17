@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<std::size_t M> struct Small;
+template<std::size_t __tpy_tp_M> struct Small;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Small[M: int]:
-template<std::size_t M>
+template<std::size_t __tpy_tp_M>
 struct Small {
 
     Small() = default;
@@ -25,9 +25,9 @@ struct Small {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Small";
 };
 
-template<std::size_t M>
-inline std::ostream& operator<<(std::ostream& os, const Small<M>& obj) {
-    ::tpy::print_object_default(os, Small<M>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_M>
+inline std::ostream& operator<<(std::ostream& os, const Small<__tpy_tp_M>& obj) {
+    ::tpy::print_object_default(os, Small<__tpy_tp_M>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -35,9 +35,9 @@ inline std::ostream& operator<<(std::ostream& os, const Small<M>& obj) {
 // def run(self) -> None:
 //     # The checked narrowing of the int32 value of `M`.
 //     print("small", uint8(M))  # tpyc: ok
-template<std::size_t M>
-inline void Small<M>::run() {
-    std::cout << "small" << " " << static_cast<int>(::tpy::int_cast_check<uint8_t>(::tpy::int_cast_check<int32_t>(M))) << "\n" << ::tpy::check_signals;
+template<std::size_t __tpy_tp_M>
+inline void Small<__tpy_tp_M>::run() {
+    std::cout << "small" << " " << static_cast<int>(::tpy::int_cast_check<uint8_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_M))) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init();

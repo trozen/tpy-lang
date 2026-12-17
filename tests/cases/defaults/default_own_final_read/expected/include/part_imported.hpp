@@ -17,28 +17,28 @@ inline constexpr std::string_view __name__ = "part_imported";
 // def kw(x: Own[int32] = N, y: int32 = 0) -> None:  # tpyc: ok
 void kw(int32_t x = ::tpyapp::defs::N, int32_t y = 0);
 // def use_mod[T](hint: T, x: Own[T] = defs.K) -> Own[T]:  # tpyc: ok
-template<typename T>
-::tpy::own_return_t<T> use_mod(::tpy::param_val_or_ref_t<T> hint, ::tpy::own_param_t<T> x = ::tpyapp::defs::K);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> use_mod(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::own_param_t<__tpy_tp_T> x = ::tpyapp::defs::K);
 // def use_pkg(x: Own[int32] = pkg.consts.P) -> None:  # tpyc: ok
 void use_pkg(int32_t x = ::tpyapp::pkg::consts::P);
 // def main() -> None:
 void main();
 
 // def use_cls[T](hint: T, x: Own[T] = defs.Cls.N) -> Own[T]:  # tpyc: ok
-template<typename T>
-::tpy::own_return_t<T> use_cls(::tpy::param_val_or_ref_t<T> hint, ::tpy::own_param_t<T> x = ::tpyapp::defs::Cls::N);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> use_cls(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::own_param_t<__tpy_tp_T> x = ::tpyapp::defs::Cls::N);
 
 // # Generic: the default a Final read through its module or its class.
 // def use_mod[T](hint: T, x: Own[T] = defs.K) -> Own[T]:  # tpyc: ok
 //     return x
-template<typename T>
-::tpy::own_return_t<T> use_mod(::tpy::param_val_or_ref_t<T> hint, ::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> use_mod(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::own_param_t<__tpy_tp_T> x) {
     return x;
 }
 // def use_cls[T](hint: T, x: Own[T] = defs.Cls.N) -> Own[T]:  # tpyc: ok
 //     return x
-template<typename T>
-::tpy::own_return_t<T> use_cls(::tpy::param_val_or_ref_t<T> hint, ::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> use_cls(::tpy::param_val_or_ref_t<__tpy_tp_T> hint, ::tpy::own_param_t<__tpy_tp_T> x) {
     return x;
 }
 

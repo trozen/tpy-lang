@@ -17,14 +17,14 @@ void record_local(bool c, ::tpyapp::fixtures::A& src);
 // def list_local(c: bool, xs: list[int32]) -> None:
 void list_local(bool c, std::vector<int32_t>& xs);
 // def opt_generic[T](c: bool, xs: list[T]) -> int:
-template<typename T>
-::tpy::BigInt opt_generic(bool c, std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::BigInt opt_generic(bool c, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def list_generic[T](c: bool, xs: list[T], w: T) -> int:
-template<typename T>
-::tpy::BigInt list_generic(bool c, std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> w);
+template<typename __tpy_tp_T>
+::tpy::BigInt list_generic(bool c, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> w);
 // def ro_generic[T](xs: readonly[list[T]], keep: bool) -> bool:
-template<typename T>
-bool ro_generic(const std::vector<::tpy::storage_t<T>>& xs, bool keep);
+template<typename __tpy_tp_T>
+bool ro_generic(const std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool keep);
 // def both_annotated(c: bool, sv: str) -> None:
 void both_annotated(bool c, std::string_view sv);
 // def main() -> None:
@@ -37,13 +37,13 @@ void main();
 //     else:
 //         p: T | None = None
 //     return 0 if p is None else 1
-template<typename T>
-::tpy::BigInt opt_generic(bool c, std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::opt_val_or_ptr_t<T> p{};
+template<typename __tpy_tp_T>
+::tpy::BigInt opt_generic(bool c, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p{};
     if (c) {
-        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
+        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::__getitem__(xs, 0));
     } else {
-        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     }
     return ::tpy::BigInt((((!::tpy::opt_has_value(p))) ? (0) : (1)));
 }
@@ -58,16 +58,16 @@ template<typename T>
 //     # (docs/LANGUAGE_FEATURES.md "copy contract of a generic body").
 //     ys.append(w)  # tpyc: warning(/may copy T into owned storage/)
 //     return len(ys)
-template<typename T>
-::tpy::BigInt list_generic(bool c, std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> w) {
-    std::optional<std::vector<::tpy::storage_t<T>>> __slot_1;
-    std::vector<::tpy::storage_t<T>>* ys;
+template<typename __tpy_tp_T>
+::tpy::BigInt list_generic(bool c, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> w) {
+    std::optional<std::vector<::tpy::storage_t<__tpy_tp_T>>> __slot_1;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>* ys;
     if (c) {
         ys = &(xs);
     } else {
-        ys = &*(__slot_1 = std::vector<::tpy::storage_t<T>>{});
+        ys = &*(__slot_1 = std::vector<::tpy::storage_t<__tpy_tp_T>>{});
     }
-    ys->push_back(::tpy::param_consume<T>(w));
+    ys->push_back(::tpy::param_consume<__tpy_tp_T>(w));
     return ::tpy::BigInt(::tpy::__len__((*ys)));
 }
 // def ro_generic[T](xs: readonly[list[T]], keep: bool) -> bool:
@@ -77,13 +77,13 @@ template<typename T>
 //     else:
 //         p: T | None = None
 //     return p is not None
-template<typename T>
-bool ro_generic(const std::vector<::tpy::storage_t<T>>& xs, bool keep) {
-    ::tpy::opt_val_or_cptr_t<T> p{};
+template<typename __tpy_tp_T>
+bool ro_generic(const std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool keep) {
+    ::tpy::opt_val_or_cptr_t<__tpy_tp_T> p{};
     if (keep) {
-        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<T>>(::tpy::__getitem__(xs, 0));
+        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>(::tpy::__getitem__(xs, 0));
     } else {
-        p = ::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>();
+        p = ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>();
     }
     return (::tpy::opt_has_value(p));
 }

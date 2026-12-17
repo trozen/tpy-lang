@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct B;
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 struct K;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -36,22 +36,22 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Bag();
 
     // def put(self, x: Own[T]) -> None:
-    void put(::tpy::own_param_t<T> x);
+    void put(::tpy::own_param_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -64,12 +64,12 @@ struct K {
     K();
 
     // def m[U](self, x: Own[U]) -> Own[U]:
-    template<typename U>
-    ::tpy::own_return_t<U> m(::tpy::own_param_t<U> x);
+    template<typename __tpy_tp_U>
+    ::tpy::own_return_t<__tpy_tp_U> m(::tpy::own_param_t<__tpy_tp_U> x);
 
     // def first[U](self, xs: list[U]) -> U:
-    template<typename U>
-    ::tpy::val_or_ref_t<U> first(std::vector<::tpy::storage_t<U>>& xs);
+    template<typename __tpy_tp_U>
+    ::tpy::val_or_ref_t<__tpy_tp_U> first(std::vector<::tpy::storage_t<__tpy_tp_U>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -95,29 +95,29 @@ inline K::K() : n(0) {}
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Bag<T>::Bag() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def put(self, x: Own[T]) -> None:
 //     self.items.append(x)
-template<typename T>
-inline void Bag<T>::put(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+inline void Bag<__tpy_tp_T>::put(::tpy::own_param_t<__tpy_tp_T> x) {
     this->items.push_back(std::move(x));
 }
 
 // def m[U](self, x: Own[U]) -> Own[U]:
 //     self.n += 1
 //     return x
-template<typename U>
-inline ::tpy::own_return_t<U> K::m(::tpy::own_param_t<U> x) {
+template<typename __tpy_tp_U>
+inline ::tpy::own_return_t<__tpy_tp_U> K::m(::tpy::own_param_t<__tpy_tp_U> x) {
     this->n = ::tpy::add_check<int32_t>(this->n, 1);
     return x;
 }
 
 // def first[U](self, xs: list[U]) -> U:
 //     return xs[0]
-template<typename U>
-inline ::tpy::val_or_ref_t<U> K::first(std::vector<::tpy::storage_t<U>>& xs) {
+template<typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> K::first(std::vector<::tpy::storage_t<__tpy_tp_U>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 

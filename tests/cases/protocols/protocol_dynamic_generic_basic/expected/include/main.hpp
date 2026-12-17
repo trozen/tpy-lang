@@ -7,26 +7,26 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 // @dynamic
 // class Container[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Container_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
-    { t.set(std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> std::convertible_to<void>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
+    { t.set(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_T>>()) } -> std::convertible_to<void>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
-    virtual ::tpy::storage_t<T> get() = 0;
-    virtual void set(::tpy::param_val_or_ref_t<T> val) = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> get() = 0;
+    virtual void set(::tpy::param_val_or_ref_t<__tpy_tp_T> val) = 0;
     virtual ~Container() = default;
 };
 
 } // namespace tpyapp::main
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Container<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Container<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
@@ -88,21 +88,21 @@ inline std::ostream& operator<<(std::ostream& os, const Ratio& obj) {
 
 } // namespace tpyapp::main
 
-template<typename T, tpyapp::main::__Container_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Container<T>, __tpy_Impl> : tpyapp::main::Container<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Container_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Container<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Container<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> get() override { return inner.get(); }
-    void set(::tpy::param_val_or_ref_t<T> val) override { inner.set(::tpy::param_handoff<T>(val)); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { return inner.get(); }
+    void set(::tpy::param_val_or_ref_t<__tpy_tp_T> val) override { inner.set(::tpy::param_handoff<__tpy_tp_T>(val)); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Container_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Container<T>, __tpy_Impl> : tpyapp::main::Container<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Container_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Container<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Container<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
-    void set(::tpy::param_val_or_ref_t<T> val) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else inner.set(::tpy::param_handoff<T>(val)); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
+    void set(::tpy::param_val_or_ref_t<__tpy_tp_T> val) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else inner.set(::tpy::param_handoff<__tpy_tp_T>(val)); }
 };
 
 namespace tpyapp::main {

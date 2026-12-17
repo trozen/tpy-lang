@@ -10,7 +10,7 @@ namespace tpyapp::main {
 struct Cat;
 struct Dog;
 struct Wrapper;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Tag;
 struct FloatHolder;
 struct BoolHolder;
@@ -101,20 +101,20 @@ inline std::ostream& operator<<(std::ostream& os, const Wrapper& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: Own[T]) -> None:
     Box() = default;
-    explicit Box(::tpy::own_param_t<T> value);
+    explicit Box(::tpy::own_param_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -205,8 +205,8 @@ inline BoolHolder::BoolHolder(const ::tpy::Union<bool, std::string>& value) : va
 
 // def __init__(self, value: Own[T]) -> None:
 //     self.value = value
-template<typename T>
-inline Box<T>::Box(::tpy::own_param_t<T> value) : value(std::move(value)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::own_param_t<__tpy_tp_T> value) : value(std::move(value)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

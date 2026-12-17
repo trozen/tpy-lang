@@ -14,8 +14,8 @@ struct R;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def g3[T](x: T, u: R | None = None, k: int = 3) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> g3(::tpy::param_val_or_ref_t<T> x, R* u = nullptr, const ::tpy::BigInt& k = ::tpy::BigInt(3));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> g3(::tpy::param_val_or_ref_t<__tpy_tp_T> x, R* u = nullptr, const ::tpy::BigInt& k = ::tpy::BigInt(3));
 // def probe(x: "Fixed | None" = None, **kwargs: Unpack[Options]) -> int64:
 int64_t probe(std::optional<Fixed> x, Options& kwargs);
 // def spread(a: int64, b: int64 = 4, *rest: int64, tag: int64 = 9) -> int64:
@@ -85,10 +85,10 @@ inline R::R(const ::tpy::BigInt& v) : v(v) {}
 // def g3[T](x: T, u: R | None = None, k: int = 3) -> T:
 //     print("g3-gap-body", k, u is None)
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> g3(::tpy::param_val_or_ref_t<T> x, R* u, const ::tpy::BigInt& k) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> g3(::tpy::param_val_or_ref_t<__tpy_tp_T> x, R* u, const ::tpy::BigInt& k) {
     std::cout << "g3-gap-body" << " " << k << " " << ::tpy::print_bool((u == nullptr)) << "\n" << ::tpy::check_signals;
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

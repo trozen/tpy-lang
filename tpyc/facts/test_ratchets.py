@@ -234,11 +234,45 @@ def test_dict_access_sites() -> None:
     _check("dict_access.txt", dict_access_sites(), "__dict__ / vars() / object.__setattr__ sites")
 
 
-# The name-keyed alias tables (and their accessors) a binding by short name
-# reads: an alias is read from its module's attribute cell, so a site of one
-# of these is a short-name lookup brought back.
+# The families of name-keyed tables (and their accessors) that answer a
+# name by its spelling, parallel to the binding the name has where it is
+# read (the namespace chain, the module's attribute cells): a site of one is
+# a short-name lookup, and each family only shrinks.
+# - alias tables: an alias is read from its module's attribute cell;
 SHORT_NAME_ALIAS_TABLES = {"imported_type_alias_info", "register_type_alias",
                            "get_type_alias", "get_type_alias_info", "alias_decls"}
+# - the registry's short-name getters;
+SHORT_NAME_REGISTRY_GETTERS = {"get_function", "get_record", "get_enum",
+                               "is_known_type"}
+# - the parser's module-level name tables;
+SHORT_NAME_PARSER_TABLES = {"_module_class_names", "_local_defs",
+                            "_module_type_alias_names", "_live_type_aliases"}
+# - the factory and protocol scans by spelling, called or imported;
+SHORT_NAME_FUNCTIONS = {"find_factory_by_simple_name", "find_factory_in_module",
+                        "scan_by_short_name"}
+SHORT_NAME_ATTRS = (SHORT_NAME_ALIAS_TABLES | SHORT_NAME_REGISTRY_GETTERS
+                    | SHORT_NAME_PARSER_TABLES | SHORT_NAME_FUNCTIONS)
+# - the registry's own tables keyed by short name, read by key.
+SHORT_NAME_REGISTRY_TABLES = {"functions", "records"}
+
+
+def _registry_table_key_read(node: ast.AST) -> str | None:
+    """The registry table `node` reads one key of (`registry.records[n]`,
+    `registry.functions.get(n)`), else None."""
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
+            and node.func.attr == "get":
+        node = node.func.value
+    elif isinstance(node, ast.Subscript):
+        node = node.value
+    else:
+        return None
+    if not (isinstance(node, ast.Attribute)
+            and node.attr in SHORT_NAME_REGISTRY_TABLES):
+        return None
+    holder = node.value
+    spelled = (holder.attr if isinstance(holder, ast.Attribute)
+               else holder.id if isinstance(holder, ast.Name) else None)
+    return f"registry.{node.attr}" if spelled == "registry" else None
 
 
 def scan_short_name_binders(tree: ast.AST, rel: str) -> set[str]:
@@ -246,14 +280,18 @@ def scan_short_name_binders(tree: ast.AST, rel: str) -> set[str]:
     owner = _enclosing(tree)
     counts: Counter[tuple[str, str]] = Counter()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Attribute) and node.attr in SHORT_NAME_ALIAS_TABLES:
-            counts[(owner.get(id(node), "?"), node.attr)] += 1
-    return {f"{rel}:{site}: .{attr} x{n}" for (site, attr), n in counts.items()}
+        if isinstance(node, ast.Attribute) and node.attr in SHORT_NAME_ATTRS:
+            counts[(owner.get(id(node), "?"), f".{node.attr}")] += 1
+        elif isinstance(node, ast.Name) and node.id in SHORT_NAME_FUNCTIONS:
+            counts[(owner.get(id(node), "?"), node.id)] += 1
+        elif (table := _registry_table_key_read(node)) is not None:
+            counts[(owner.get(id(node), "?"), table)] += 1
+    return {f"{rel}:{site}: {attr} x{n}" for (site, attr), n in counts.items()}
 
 
 def short_name_binder_sites() -> set[str]:
-    """Every read or write of a short-name alias table in tpyc/, by site
-    (`file:Qualified.def: .table xN`)."""
+    """Every read or write of a short-name table in tpyc/, by site
+    (`file:Qualified.def: .table xN`, `function xN` for a direct call)."""
     out: set[str] = set()
     for path in _source_files(""):
         rel = path.relative_to(TPYC)
@@ -262,10 +300,33 @@ def short_name_binder_sites() -> set[str]:
 
 
 def test_short_name_binder_sites() -> None:
-    """No new site reads an alias by its short name: the listed ones are
-    the remaining short-name reads, and the list only shrinks."""
+    """No new site reads a name by its spelling: the listed ones are the
+    remaining short-name reads, and the list only shrinks."""
     _check("short_name_binders.txt", short_name_binder_sites(),
-           "short-name alias table sites")
+           "short-name table sites")
+
+
+def test_short_name_binder_families() -> None:
+    """One site of each family is a listed site."""
+    tree = ast.parse(
+        "def f(ctx, parser, name):\n"
+        "    ctx.module_attributes.alias_decls.get(name)\n"
+        "    ctx.registry.get_function(name)\n"
+        "    name in parser._local_defs\n"
+        "    find_factory_by_simple_name(name)\n"
+        "    m.find_factory_by_simple_name(name)\n"
+        "    find_factory_in_module(name, 'tpy')\n"
+        "    ctx.registry.scan_by_short_name(name)\n"
+        "    ctx.registry.functions.get(name)\n"
+        "    registry.records[name]\n"
+        "    ctx.registry.records.values()\n")
+    assert scan_short_name_binders(tree, "m.py") == {
+        "m.py:f: .alias_decls x1", "m.py:f: .get_function x1",
+        "m.py:f: ._local_defs x1", "m.py:f: find_factory_by_simple_name x1",
+        "m.py:f: .find_factory_by_simple_name x1",
+        "m.py:f: find_factory_in_module x1",
+        "m.py:f: .scan_by_short_name x1", "m.py:f: registry.functions x1",
+        "m.py:f: registry.records x1"}
 
 
 _MUTATORS = {"append", "extend", "insert", "add", "update", "pop", "clear",
@@ -494,7 +555,7 @@ def write_ratchets() -> None:
             ("post_sema_ast_writes.txt", post_sema_ast_writes(),
              "Stores to a parse-node field name in thir/, mir/, codegen_cpp/, per (file, def, operation, target)"),
             ("short_name_binders.txt", short_name_binder_sites(),
-             "Reads and writes of a short-name alias table in tpyc/, per (file, def, table)")):
+             "Reads and writes of a short-name table in tpyc/, per (file, def, table)")):
         (RATCHET / name).write_text(header.format(what) + "".join(
             f"{line}\n" for line in sorted(found)))
 

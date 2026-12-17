@@ -168,15 +168,6 @@ __coro_coro coro(::nb::Q& q) {
 //     # Not a default: a call rvalue at an owning native parameter.
 //     bv = b"abc"
 //     print("own-call-rvalue", sink(bytes(bv)))  # tpyc: ok
-//     # A generic binding's `T()` default constructs the bound type.
-//     print("generic", add_default[int32](3))  # tpyc: ok
-//     # Same, the type argument inferred from a keyword argument.
-//     print("generic-kw", add_default(x=int32(4)))  # tpyc: ok
-//     # Same, through the module-qualified spelling.
-//     print("generic-qualified", nbind.gadd(int32(2)))  # tpyc: ok
-//     # Same, a generic native class's ctor and a generic native method.
-//     print("generic-ctor", GBox[int32](3).get())  # tpyc: ok
-//     print("generic-method", GM().pick(int32(2)))  # tpyc: ok
 //     # Callee kind: a @dispatch native method group, filled against the winner.
 //     dm = DM()
 //     print("dispatch-method", dm.f(1), dm.f("ab"))  # tpyc: ok
@@ -193,15 +184,6 @@ __coro_coro coro(::nb::Q& q) {
 //     print("kwonly", w(1), w(1, k=2))  # tpyc: ok
 //     # Keyword arguments to a non-generic binding and a native ctor stub.
 //     print("keyword", cppdef(x=1), RD(b=1).get())  # tpyc: ok
-//     # A generic binding's `T()` gap before a keyword argument.
-//     print("generic-gap", add3[int32](1, z=5))  # tpyc: ok
-//     # A generic native class's ctor, its type argument inferred.
-//     print("generic-ctor-inferred", GBox(3).get())  # tpyc: ok
-//     # The ancestor's `T()` default of a ctor inherited over two generic levels.
-//     print("inherited-two-level", GBox2[int32](3).get())  # tpyc: ok
-//     # A `T()` default bound to a `str` local.
-//     s: str = "ab"
-//     print("generic-str", joined(s))  # tpyc: ok
 //     # A method of a generic native class whose type argument is still pending.
 //     pb2 = PBag()
 //     print("pending-method", pb2.tag())  # tpyc: ok
@@ -230,6 +212,7 @@ __coro_coro coro(::nb::Q& q) {
 //     f: Callable[[], int32] = lambda: cppdef(7)  # tpyc: ok
 //     print("pos-lambda", f())
 //     part_aggregate.main()
+//     part_generic.main()
 //     part_pack_default.main()
 void main() {
     ::nb::Q q = ::nb::Q();
@@ -272,11 +255,6 @@ void main() {
     std::cout << "own-str" << " " << ::nb::own_s(1, "lit") << " " << ::nb::own_s(1, "lit") << "\n" << ::tpy::check_signals;
     ::tpy::BytesView bv = ::tpy::bytes_literal("abc", 3);
     std::cout << "own-call-rvalue" << " " << ::nb::sink(::tpy::Bytes(bv)) << "\n" << ::tpy::check_signals;
-    std::cout << "generic" << " " << ::nb::generic(3, 0) << "\n" << ::tpy::check_signals;
-    std::cout << "generic-kw" << " " << ::nb::generic(4, 0) << "\n" << ::tpy::check_signals;
-    std::cout << "generic-qualified" << " " << ::nb::generic(2, 0) << "\n" << ::tpy::check_signals;
-    std::cout << "generic-ctor" << " " << ::nb::GBox<int32_t>(3, 0).get() << "\n" << ::tpy::check_signals;
-    std::cout << "generic-method" << " " << ::nb::GM().pick<int32_t>(2, 0) << "\n" << ::tpy::check_signals;
     ::nb::DM dm = ::nb::DM();
     std::cout << "dispatch-method" << " " << dm.f(1, 5) << " " << dm.f(std::string_view("ab"), 6) << "\n" << ::tpy::check_signals;
     std::cout << "overload-stub" << " " << ::nb::OV().f(5) << "\n" << ::tpy::check_signals;
@@ -289,11 +267,6 @@ void main() {
     std::cout << "varargs-kwonly" << " " << ::nb::nf(1, ::tpy::varargs<int32_t>(), 7) << " " << ::nb::nf(1, ::tpy::varargs<int32_t>(__tmp_1), 7) << " " << ::nb::total(::tpy::varargs<int32_t>(__tmp_2), 5) << " " << ::nb::total(::tpy::varargs<int32_t>(__tmp_3), 5) << "\n" << ::tpy::check_signals;
     std::cout << "kwonly" << " " << ::nb::w(1, 5) << " " << ::nb::w(1, 2) << "\n" << ::tpy::check_signals;
     std::cout << "keyword" << " " << ::nb::cppdef(1, 5) << " " << ::nb::RD(1, 7).get(5) << "\n" << ::tpy::check_signals;
-    std::cout << "generic-gap" << " " << ::nb::add3(1, 0, 5) << "\n" << ::tpy::check_signals;
-    std::cout << "generic-ctor-inferred" << " " << ::nb::GBox<int32_t>(3, 0).get() << "\n" << ::tpy::check_signals;
-    std::cout << "inherited-two-level" << " " << GBox2<int32_t>(3, 0).get() << "\n" << ::tpy::check_signals;
-    std::string_view s = "ab";
-    std::cout << "generic-str" << " " << ::nb::joined(s, std::string()) << "\n" << ::tpy::check_signals;
     ::nb::PBag<int32_t> pb2 = ::nb::PBag<int32_t>(5);
     std::cout << "pending-method" << " " << pb2.tag(5) << "\n" << ::tpy::check_signals;
     pb2.push(2);
@@ -328,6 +301,7 @@ void main() {
     std::function<int32_t()> f = []() -> int32_t { return ::nb::cppdef(7, 5); };
     std::cout << "pos-lambda" << " " << f() << "\n" << ::tpy::check_signals;
     ::tpyapp::part_aggregate::main();
+    ::tpyapp::part_generic::main();
     ::tpyapp::part_pack_default::main();
 }
 
@@ -337,6 +311,7 @@ void main() {
 // from tpy.extern import native, cpp_template, export
 // import nbind
 // import part_aggregate
+// import part_generic
 // import part_pack_default
 //
 // main()

@@ -21,8 +21,8 @@ struct __coro_run_async;
 // def plain(x: Own[B]) -> Own[B]:
 B plain(B&& x);
 // def ident[T](x: Own[T]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> ident(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> ident(::tpy::own_param_t<__tpy_tp_T> x);
 // @dispatch
 // def f(x: B) -> str:
 std::string f__B(B& x);
@@ -184,8 +184,8 @@ inline void Runner::run() {
 }
 // def ident[T](x: Own[T]) -> Own[T]:
 //     return x
-template<typename T>
-::tpy::own_return_t<T> ident(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> ident(::tpy::own_param_t<__tpy_tp_T> x) {
     return x;
 }
 

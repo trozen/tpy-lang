@@ -51,22 +51,22 @@ concept OwnFirst = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Runner[R](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_R>
 concept Runner = requires(::tpy::storage_t<T>& t) {
-    { t.run() } -> ::tpy::proto_result<_T0>;
+    { t.run() } -> ::tpy::proto_result<__tpy_tp_R>;
 };
 
 // class ValueSteps[T: ValueType](Iterator[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept ValueSteps = requires(::tpy::storage_t<T>& t) {
     t.__next__();
     ::tpy::__iter__(t);
 };
 
 // class Mixed[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Mixed = requires(::tpy::storage_t<T>& t) {
-    { t.token() } -> ::tpy::proto_result<_T0>;
+    { t.token() } -> ::tpy::proto_result<__tpy_tp_T>;
     ::tpy::__iter__(t);
 };
 
@@ -92,8 +92,8 @@ inline constexpr std::string_view __name__ = "part_value_steps";
 struct __gen_Lender___iter__;
 
 // def text_of[T: OwnFirst](x: T) -> str:
-template<::tpyapp::part_value_steps::OwnFirst T>
-std::string text_of(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_value_steps::OwnFirst __tpy_tp_T>
+std::string text_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def run_it(r: Runner[list[str]]) -> int32:
 template<::tpyapp::part_value_steps::Runner<std::vector<std::string>> T_r>
 int32_t run_it(T_r&& r);
@@ -384,8 +384,8 @@ inline int32_t Lender::token() {
 }
 // def text_of[T: OwnFirst](x: T) -> str:
 //     return x.f()
-template<::tpyapp::part_value_steps::OwnFirst T>
-std::string text_of(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::part_value_steps::OwnFirst __tpy_tp_T>
+std::string text_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.f();
 }
 // def run_it(r: Runner[list[str]]) -> int32:

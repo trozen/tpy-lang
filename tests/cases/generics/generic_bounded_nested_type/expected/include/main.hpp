@@ -8,13 +8,13 @@
 namespace tpyapp::main {
 
 // class ItemsProvider[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept ItemsProvider = requires(::tpy::storage_t<T>& t) {
-    { t.items() } -> std::convertible_to<std::vector<::tpy::storage_t<_T0>>>;
+    { t.items() } -> std::convertible_to<std::vector<::tpy::storage_t<__tpy_tp_T>>>;
 };
 
 struct IntListHolder;
-template<ItemsProvider<int32_t> V> struct Wrapper;
+template<ItemsProvider<int32_t> __tpy_tp_V> struct Wrapper;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -41,23 +41,23 @@ inline std::ostream& operator<<(std::ostream& os, const IntListHolder& obj) {
 }
 
 // class Wrapper[V: ItemsProvider[int32]]:
-template<ItemsProvider<int32_t> V>
+template<ItemsProvider<int32_t> __tpy_tp_V>
 struct Wrapper {
     // holder: V
-    ::tpy::storage_t<V> holder;
+    ::tpy::storage_t<__tpy_tp_V> holder;
 
     // def __init__(self, holder: V) -> None:
     Wrapper() = default;
-    explicit Wrapper(::tpy::param_val_or_ref_t<V> holder);
+    explicit Wrapper(::tpy::param_val_or_ref_t<__tpy_tp_V> holder);
 
     // def get_holder(self) -> V:
-    ::tpy::val_or_ref_t<V> get_holder();
+    ::tpy::val_or_ref_t<__tpy_tp_V> get_holder();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
-template<typename V>
-inline std::ostream& operator<<(std::ostream& os, const Wrapper<V>& obj) {
-    ::tpy::print_object_default(os, Wrapper<V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const Wrapper<__tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, Wrapper<__tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -74,13 +74,13 @@ inline std::vector<int32_t>& IntListHolder::items() {
 
 // def __init__(self, holder: V) -> None:
 //     self.holder = holder
-template<ItemsProvider<int32_t> V>
-inline Wrapper<V>::Wrapper(::tpy::param_val_or_ref_t<V> holder) : holder(::tpy::param_consume<V>(holder)) {}
+template<ItemsProvider<int32_t> __tpy_tp_V>
+inline Wrapper<__tpy_tp_V>::Wrapper(::tpy::param_val_or_ref_t<__tpy_tp_V> holder) : holder(::tpy::param_consume<__tpy_tp_V>(holder)) {}
 
 // def get_holder(self) -> V:
 //     return self.holder
-template<ItemsProvider<int32_t> V>
-inline ::tpy::val_or_ref_t<V> Wrapper<V>::get_holder() {
+template<ItemsProvider<int32_t> __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Wrapper<__tpy_tp_V>::get_holder() {
     return this->holder;
 }
 

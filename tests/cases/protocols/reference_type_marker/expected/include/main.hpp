@@ -14,14 +14,14 @@ struct Owner;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def touch[T: ReferenceType](x: T) -> T:
-template<::tpy::ReferenceType T>
-::tpy::val_or_ref_t<T> touch(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ReferenceType __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> touch(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def relay[T: ReferenceType](x: T) -> T:
-template<::tpy::ReferenceType T>
-::tpy::val_or_ref_t<T> relay(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ReferenceType __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> relay(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def lesser[T: ComparableRef](a: T, b: T) -> T:
-template<::tpystd::tpy::ComparableRef T>
-::tpy::val_or_ref_t<T> lesser(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<::tpystd::tpy::ComparableRef __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> lesser(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def main() -> None:
 void main();
 
@@ -109,27 +109,27 @@ inline void Owner::bump() {
 }
 // def touch[T: ReferenceType](x: T) -> T:
 //     return x
-template<::tpy::ReferenceType T>
-::tpy::val_or_ref_t<T> touch(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ReferenceType __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> touch(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // # A generic body whose own T carries the bound satisfies the callee's.
 // def relay[T: ReferenceType](x: T) -> T:
 //     return touch(x)  # tpyc: ok
-template<::tpy::ReferenceType T>
-::tpy::val_or_ref_t<T> relay(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::main::touch<::tpy::unowned_t<T>>(x);
+template<::tpy::ReferenceType __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> relay(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpyapp::main::touch<::tpy::unowned_t<__tpy_tp_T>>(x);
 }
 // def lesser[T: ComparableRef](a: T, b: T) -> T:
 //     if b < a:
 //         return b
 //     return a
-template<::tpystd::tpy::ComparableRef T>
-::tpy::val_or_ref_t<T> lesser(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    if (::tpy::value_lt<T, T>(b, a)) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
+template<::tpystd::tpy::ComparableRef __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> lesser(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    if (::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(b, a)) {
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(b));
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(a));
 }
 
 void __tpy_init();

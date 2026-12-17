@@ -9,8 +9,8 @@ namespace tpyapp::main {
 
 struct Inner;
 struct Holder;
-template<typename T> struct GenericHolder;
-template<typename T> struct GenericBox;
+template<typename __tpy_tp_T> struct GenericHolder;
+template<typename __tpy_tp_T> struct GenericBox;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -49,41 +49,41 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class GenericHolder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GenericHolder {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]):
     GenericHolder() = default;
-    explicit GenericHolder(::tpy::own_param_t<T> item);
+    explicit GenericHolder(::tpy::own_param_t<__tpy_tp_T> item);
 
     // def replace_with_flag(self, item: Own[T], flag: int32) -> int32:
-    int32_t replace_with_flag(::tpy::own_param_t<T> item, int32_t flag);
+    int32_t replace_with_flag(::tpy::own_param_t<__tpy_tp_T> item, int32_t flag);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenericHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GenericHolder<T>& obj) {
-    ::tpy::print_object_default(os, GenericHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GenericHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GenericHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class GenericBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GenericBox {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: T):
     GenericBox() = default;
-    explicit GenericBox(::tpy::param_val_or_ref_t<T> item);
+    explicit GenericBox(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenericBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GenericBox<T>& obj) {
-    ::tpy::print_object_default(os, GenericBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GenericBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GenericBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -98,22 +98,22 @@ inline void Holder::set_with_tag(Inner&& inner, int32_t tag) {
 
 // def __init__(self, item: Own[T]):
 //     self.item = item
-template<typename T>
-inline GenericHolder<T>::GenericHolder(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline GenericHolder<__tpy_tp_T>::GenericHolder(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 // def replace_with_flag(self, item: Own[T], flag: int32) -> int32:
 //     self.item = item
 //     return flag
-template<typename T>
-inline int32_t GenericHolder<T>::replace_with_flag(::tpy::own_param_t<T> item, int32_t flag) {
+template<typename __tpy_tp_T>
+inline int32_t GenericHolder<__tpy_tp_T>::replace_with_flag(::tpy::own_param_t<__tpy_tp_T> item, int32_t flag) {
     this->item = std::move(item);
     return flag;
 }
 
 // def __init__(self, item: T):
 //     self.item = item
-template<typename T>
-inline GenericBox<T>::GenericBox(::tpy::param_val_or_ref_t<T> item) : item(::tpy::param_consume<T>(item)) {}
+template<typename __tpy_tp_T>
+inline GenericBox<__tpy_tp_T>::GenericBox(::tpy::param_val_or_ref_t<__tpy_tp_T> item) : item(::tpy::param_consume<__tpy_tp_T>(item)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

@@ -7,81 +7,81 @@
 
 namespace tpyapp::part_reassign {
 
-template<::tpy::ValueType T> struct C;
-template<::tpy::ValueType T> struct Clr;
+template<::tpy::ValueType __tpy_tp_T> struct C;
+template<::tpy::ValueType __tpy_tp_T> struct Clr;
 
 inline constexpr std::string_view __name__ = "part_reassign";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_reassign;
 
 // def reassign[T: ValueType](x: T, y: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> reassign(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> reassign(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def via_nonlocal[T: ValueType](x: T, y: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> via_nonlocal(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> via_nonlocal(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def gen_reassign[T: ValueType](x: T, y: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_reassign<T> gen_reassign(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
+template <typename __tpy_tp_T>
+__gen_gen_reassign<__tpy_tp_T> gen_reassign(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def or_default[T: ValueType](x: T | None, d: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> or_default(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> or_default(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> d);
 // def take[T: ValueType](x: T | None, y: T | None) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> take(::tpy::opt_val_or_ptr_t<T> x, ::tpy::opt_val_or_ptr_t<T> y);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> take(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> y);
 // def or_default_bytes(x: bytes | None, d: bytes) -> bytes:
 ::tpy::Bytes or_default_bytes(std::optional<::tpy::BytesView> __param_x, ::tpy::BytesView d);
 // def clear[T: ValueType](x: T | None, flag: bool) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> clear(::tpy::opt_val_or_ptr_t<T> x, bool flag);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> clear(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, bool flag);
 // def take_other(x: bytes | None, y: bytes | None) -> bytes | None:
 std::optional<::tpy::Bytes> take_other(std::optional<::tpy::BytesView> __param_x, std::optional<::tpy::BytesView> __param_y);
 // def main() -> None:
 void main();
 
 // class C[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct C {
 
     // def __init__(self) -> None:
     C();
 
     // def swap(self, x: T, y: T) -> T:
-    ::tpy::storage_t<T> swap(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y);
+    ::tpy::storage_t<__tpy_tp_T> swap(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
     static constexpr std::string_view __tpy_class_name__ = "part_reassign.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Clr[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Clr {
 
     // def __init__(self) -> None:
     Clr();
 
     // def clear(self, x: T | None) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> clear(::tpy::opt_val_or_ptr_t<T> x);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> clear(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_reassign.Clr";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Clr<T>& obj) {
-    ::tpy::print_object_default(os, Clr<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Clr<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Clr<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // def gen_reassign[T: ValueType](x: T, y: T) -> Iterator[T]:
-template <typename T>
-struct __gen_gen_reassign : public ::tpy::next_iter_mixin<__gen_gen_reassign<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_reassign : public ::tpy::next_iter_mixin<__gen_gen_reassign<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::storage_t<T> x;
-    ::tpy::storage_t<T> y;
+    ::tpy::storage_t<__tpy_tp_T> x;
+    ::tpy::storage_t<__tpy_tp_T> y;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -90,15 +90,15 @@ struct __gen_gen_reassign : public ::tpy::next_iter_mixin<__gen_gen_reassign<T>,
         S_DONE = 3,
     };
 
-    __gen_gen_reassign(::tpy::param_val_or_ref_t<T> x_, ::tpy::param_val_or_ref_t<T> y_)
+    __gen_gen_reassign(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, ::tpy::param_val_or_ref_t<__tpy_tp_T> y_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)),
-          y(::tpy::param_handoff<T>(y_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
+          y(::tpy::param_handoff<__tpy_tp_T>(y_)) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_reassign& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_reassign<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_reassign<__tpy_tp_T>&) {
         return os << "<generator gen_reassign>";
     }
 };
@@ -107,8 +107,8 @@ struct __gen_gen_reassign : public ::tpy::next_iter_mixin<__gen_gen_reassign<T>,
 //     yield x                                                 # -> S_RESUME_0
 //     x = y  # tpyc: ok
 //     yield x                                                 # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_gen_reassign<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_reassign<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -131,40 +131,40 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_gen_reassign<T>::
 
 
 // def gen_reassign[T: ValueType](x: T, y: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_reassign<T> gen_reassign(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y) {
-    return __gen_gen_reassign<T>(::tpy::param_pass_last<T>(x), ::tpy::param_pass_last<T>(y));
+template <typename __tpy_tp_T>
+__gen_gen_reassign<__tpy_tp_T> gen_reassign(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    return __gen_gen_reassign<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), ::tpy::param_pass_last<__tpy_tp_T>(y));
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<::tpy::ValueType T>
-inline C<T>::C() {
+template<::tpy::ValueType __tpy_tp_T>
+inline C<__tpy_tp_T>::C() {
 }
 
 // def swap(self, x: T, y: T) -> T:
 //     x = y  # tpyc: ok
 //     return x
-template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> C<T>::swap(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y) {
-    ::tpy::storage_t<T> x = ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(__param_x));
-    x = ::tpy::param_consume<T>(y);
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::storage_t<__tpy_tp_T> C<__tpy_tp_T>::swap(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    ::tpy::storage_t<__tpy_tp_T> x = ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(__param_x));
+    x = ::tpy::param_consume<__tpy_tp_T>(y);
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // def __init__(self) -> None:
 //     pass
-template<::tpy::ValueType T>
-inline Clr<T>::Clr() {
+template<::tpy::ValueType __tpy_tp_T>
+inline Clr<__tpy_tp_T>::Clr() {
 }
 
 // def clear(self, x: T | None) -> T | None:
 //     x = None  # tpyc: ok
 //     return x
-template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> Clr<T>::clear(::tpy::opt_val_or_ptr_t<T> x) {
-    x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> Clr<__tpy_tp_T>::clear(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
+    x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     return x;
 }
 
@@ -172,11 +172,11 @@ inline ::tpy::opt_val_or_ptr_t<T> Clr<T>::clear(::tpy::opt_val_or_ptr_t<T> x) {
 // def reassign[T: ValueType](x: T, y: T) -> T:
 //     x = y  # tpyc: ok
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> reassign(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y) {
-    ::tpy::storage_t<T> x = ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(__param_x));
-    x = ::tpy::param_consume<T>(y);
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> reassign(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    ::tpy::storage_t<__tpy_tp_T> x = ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(__param_x));
+    x = ::tpy::param_consume<__tpy_tp_T>(y);
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // # through `nonlocal` from a closure
 // def via_nonlocal[T: ValueType](x: T, y: T) -> T:
@@ -185,26 +185,26 @@ template<::tpy::ValueType T>
 //         x = y  # tpyc: ok
 //     inner()
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> via_nonlocal(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y) {
-    ::tpy::storage_t<T> x = ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(__param_x));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> via_nonlocal(::tpy::param_val_or_ref_t<__tpy_tp_T> __param_x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
+    ::tpy::storage_t<__tpy_tp_T> x = ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(__param_x));
     auto inner = [&y, &x]() {
-        x = ::tpy::param_to_assign<T>(y);
+        x = ::tpy::param_to_assign<__tpy_tp_T>(y);
     };
     inner();
-    return ::tpy::param_to_return<T>(x);
+    return ::tpy::param_to_return<__tpy_tp_T>(x);
 }
 // # a bounded `T | None` parameter takes the fallback in place
 // def or_default[T: ValueType](x: T | None, d: T) -> T:
 //     if x is None:
 //         x = d  # tpyc: ok
 //     return x
-template<::tpy::ValueType T>
-::tpy::storage_t<T> or_default(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> or_default(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> d) {
     if ((!::tpy::opt_has_value(x))) {
-        x = ::tpy::param_consume<T>(d);
+        x = ::tpy::param_consume<__tpy_tp_T>(d);
     }
-    ::tpy::fresh_return<T>();
+    ::tpy::fresh_return<__tpy_tp_T>();
     return (*x);
 }
 // # one bounded `T | None` parameter into another, whole
@@ -212,8 +212,8 @@ template<::tpy::ValueType T>
 //     if y is not None:
 //         x = y  # tpyc: ok
 //     return x
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> take(::tpy::opt_val_or_ptr_t<T> x, ::tpy::opt_val_or_ptr_t<T> y) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> take(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> y) {
     if ((::tpy::opt_has_value(y))) {
         x = y;
     }
@@ -224,10 +224,10 @@ template<::tpy::ValueType T>
 //     if flag:
 //         x = None  # tpyc: ok
 //     return x
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> clear(::tpy::opt_val_or_ptr_t<T> x, bool flag) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> clear(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, bool flag) {
     if (flag) {
-        x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+        x = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     }
     return x;
 }

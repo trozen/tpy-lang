@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Pile;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -17,14 +17,14 @@ void main();
 
 // @nocopy
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     // non-copyable (@nocopy)
     Box(const Box&) = delete;
     Box& operator=(const Box&) = delete;
@@ -33,9 +33,9 @@ struct Box {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -45,8 +45,8 @@ struct Pile {
     Pile() = default;
 
     // def total[T](self, *boxes: Box[T]) -> int32:
-    template<typename T>
-    int32_t total(::tpy::varargs<Box<T>> boxes = {});
+    template<typename __tpy_tp_T>
+    int32_t total(::tpy::varargs<Box<__tpy_tp_T>> boxes = {});
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pile";
 };
 
@@ -58,16 +58,16 @@ inline std::ostream& operator<<(std::ostream& os, const Pile& obj) {
 
 // def __init__(self, v: T) -> None:
 //     self.val = v
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : val(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def total[T](self, *boxes: Box[T]) -> int32:
 //     n: int32 = 0
 //     for b in boxes:
 //         n += 1
 //     return n
-template<typename T>
-inline int32_t Pile::total(::tpy::varargs<Box<T>> boxes) {
+template<typename __tpy_tp_T>
+inline int32_t Pile::total(::tpy::varargs<Box<__tpy_tp_T>> boxes) {
     int32_t n = 0;
     auto& __obj_0 = boxes;
     auto __beg_0 = __obj_0.begin();

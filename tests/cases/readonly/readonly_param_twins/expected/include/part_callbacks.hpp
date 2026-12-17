@@ -43,36 +43,36 @@ template<typename __F0>
   }
 int32_t run_fn_slot(__F0&& f, const P& q);
 // def run_g[T](f: Fn[[T], int32], q: T) -> int32:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t run_g(__F0&& f, ::tpy::param_val_or_ref_t<T> q);
+int32_t run_g(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> q);
 // def keep[T](f: Callable[[T], int32]) -> Callable[[T], int32]:
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>)> keep(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> keep(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // @readonly
 // def size_ro(xs: list[int32]) -> int32:
 int32_t size_ro(const std::vector<int32_t>& xs);
 // def size_ex(xs: readonly[list[int32]]) -> int32:
 int32_t size_ex(const std::vector<int32_t>& xs);
 // def apply_list[T](f: Fn[[list[T]], int32], xs: list[T]) -> int32:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, std::vector<::tpy::storage_t<T>>& __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, std::vector<::tpy::storage_t<__tpy_tp_T>>& __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t apply_list(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
+int32_t apply_list(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // @readonly
 // def opt_ro(p: P | None) -> int32:
 int32_t opt_ro(const P* p);
 // def opt_ex(p: readonly[P] | None) -> int32:
 int32_t opt_ex(const P* p);
 // def apply_opt[T](f: Fn[[T | None], int32], x: T | None) -> int32:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t apply_opt(__F0&& f, ::tpy::opt_val_or_ptr_t<T> x);
+int32_t apply_opt(__F0&& f, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // def keep_plain_ro() -> Callable[[P], int32]:
 std::function<int32_t(P&)> keep_plain_ro();
 // def keep_plain_ex() -> Callable[[P], int32]:
@@ -85,17 +85,17 @@ int32_t pair_ro(const P& a, const P& b);
 // def pair_ex(a: readonly[P], b: readonly[P]) -> int32:
 int32_t pair_ex(const P& a, const P& b);
 // def keep_pair[T](f: Callable[[T, T], int32]) -> Callable[[T, T], int32]:
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> keep_pair(const std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)> keep_pair(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def through_readonly(q: readonly[P]) -> None:
 void through_readonly(const P& q);
 // @readonly
 // def gw_ro[T: HasW](p: T) -> int32:
-template<::tpyapp::part_callbacks::HasW T>
-int32_t gw_ro(::tpy::param_val_or_cref_t<T> p);
+template<::tpyapp::part_callbacks::HasW __tpy_tp_T>
+int32_t gw_ro(::tpy::param_val_or_cref_t<__tpy_tp_T> p);
 // def gw_ex[T: HasW](p: readonly[T]) -> int32:
-template<::tpyapp::part_callbacks::HasW T>
-int32_t gw_ex(::tpy::param_val_or_cref_t<T> p);
+template<::tpyapp::part_callbacks::HasW __tpy_tp_T>
+int32_t gw_ex(::tpy::param_val_or_cref_t<__tpy_tp_T> p);
 // @readonly
 // async def later_ro(p: P) -> int32:
 __coro_later_ro later_ro(const P& p);
@@ -298,55 +298,55 @@ int32_t run_fn_slot(__F0&& f, const P& q) {
 }
 // def run_g[T](f: Fn[[T], int32], q: T) -> int32:
 //     return f(q)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t run_g(__F0&& f, ::tpy::param_val_or_ref_t<T> q) {
-    return f(::tpy::param_pass_last<T>(q));
+int32_t run_g(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> q) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(q));
 }
 // def keep[T](f: Callable[[T], int32]) -> Callable[[T], int32]:
 //     return f
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>)> keep(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f) {
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> keep(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
     return f;
 }
 // def apply_list[T](f: Fn[[list[T]], int32], xs: list[T]) -> int32:
 //     return f(xs)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, std::vector<::tpy::storage_t<T>>& __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, std::vector<::tpy::storage_t<__tpy_tp_T>>& __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t apply_list(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
+int32_t apply_list(__F0&& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return f(xs);
 }
 // def apply_opt[T](f: Fn[[T | None], int32], x: T | None) -> int32:
 //     return f(x)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t apply_opt(__F0&& f, ::tpy::opt_val_or_ptr_t<T> x) {
+int32_t apply_opt(__F0&& f, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     return f(x);
 }
 // def keep_pair[T](f: Callable[[T, T], int32]) -> Callable[[T, T], int32]:
 //     return f
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> keep_pair(const std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& f) {
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)> keep_pair(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
     return f;
 }
 // # A generic function bound at T = P.
 // @readonly
 // def gw_ro[T: HasW](p: T) -> int32:
 //     return p.width()
-template<::tpyapp::part_callbacks::HasW T>
-int32_t gw_ro(::tpy::param_val_or_cref_t<T> p) {
+template<::tpyapp::part_callbacks::HasW __tpy_tp_T>
+int32_t gw_ro(::tpy::param_val_or_cref_t<__tpy_tp_T> p) {
     return p.width();
 }
 // def gw_ex[T: HasW](p: readonly[T]) -> int32:
 //     return p.width()
-template<::tpyapp::part_callbacks::HasW T>
-int32_t gw_ex(::tpy::param_val_or_cref_t<T> p) {
+template<::tpyapp::part_callbacks::HasW __tpy_tp_T>
+int32_t gw_ex(::tpy::param_val_or_cref_t<__tpy_tp_T> p) {
     return p.width();
 }
 

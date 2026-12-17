@@ -7,9 +7,9 @@
 
 namespace tpyapp::part_shape {
 
-template<typename T> struct Tree;
+template<typename __tpy_tp_T> struct Tree;
 struct Item;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 struct TreeHolder;
 struct Refused;
 
@@ -21,15 +21,15 @@ std::expected<int32_t, Refused> check(int32_t x);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -62,20 +62,20 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // x: T
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<T> x);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_shape.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -125,8 +125,8 @@ using ImpPair = std::tuple<Item, int32_t>;
 //     # The field stores its own copy of a reference-type T (CPython
 //     # would share it): the warning names that copy.
 //     self.x = x  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> x) : x(::tpy::param_consume<__tpy_tp_T>(x)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_shape

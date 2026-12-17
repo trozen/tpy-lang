@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Rec;
-template<typename K, typename V> struct Holder;
+template<typename __tpy_tp_K, typename __tpy_tp_V> struct Holder;
 struct Sub;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -39,45 +39,45 @@ inline std::ostream& operator<<(std::ostream& os, const Rec& obj) {
 }
 
 // class Holder[K, V]:
-template<typename K, typename V>
+template<typename __tpy_tp_K, typename __tpy_tp_V>
 struct Holder {
     // _k: K
-    ::tpy::storage_t<K> _k;
+    ::tpy::storage_t<__tpy_tp_K> _k;
     // _v: V
-    ::tpy::storage_t<V> _v;
+    ::tpy::storage_t<__tpy_tp_V> _v;
 
     // def __init__(self, k: K, v: V):
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
 
     // @property
     // def key(self) -> K:
-    ::tpy::val_or_ref_t<K> key();
+    ::tpy::val_or_ref_t<__tpy_tp_K> key();
 
     // @property
     // def key(self) -> K:
-    ::tpy::val_or_cref_t<K> key() const;
+    ::tpy::val_or_cref_t<__tpy_tp_K> key() const;
 
     // @key.setter
     // def key(self, value: K) -> None:
-    void set_key(::tpy::own_param_t<K> value);
+    void set_key(::tpy::own_param_t<__tpy_tp_K> value);
 
     // @property
     // def val(self) -> V:
-    ::tpy::val_or_ref_t<V> val();
+    ::tpy::val_or_ref_t<__tpy_tp_V> val();
 
     // @property
     // def val(self) -> V:
-    ::tpy::val_or_cref_t<V> val() const;
+    ::tpy::val_or_cref_t<__tpy_tp_V> val() const;
 
     // def find(self, want: int32) -> V | None:
-    ::tpy::opt_val_or_ptr_t<V> find(int32_t want);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> find(int32_t want);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const Holder<K, V>& obj) {
-    ::tpy::print_object_default(os, Holder<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -129,48 +129,48 @@ inline Rec::Rec(int32_t x) : x(x) {}
 // def __init__(self, k: K, v: V):
 //     self._k = k
 //     self._v = v
-template<typename K, typename V>
-inline Holder<K, V>::Holder(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v)
-    : _k(::tpy::param_consume<K>(k)),
-      _v(::tpy::param_consume<V>(v)) {}
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline Holder<__tpy_tp_K, __tpy_tp_V>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v)
+    : _k(::tpy::param_consume<__tpy_tp_K>(k)),
+      _v(::tpy::param_consume<__tpy_tp_V>(v)) {}
 
 // @property
 // def key(self) -> K:
 //     return self._k
-template<typename K, typename V>
-inline ::tpy::val_or_ref_t<K> Holder<K, V>::key() {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_K> Holder<__tpy_tp_K, __tpy_tp_V>::key() {
     return this->_k;
 }
 
 // @property
 // def key(self) -> K:
 //     return self._k
-template<typename K, typename V>
-inline ::tpy::val_or_cref_t<K> Holder<K, V>::key() const {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_cref_t<__tpy_tp_K> Holder<__tpy_tp_K, __tpy_tp_V>::key() const {
     return this->_k;
 }
 
 // @key.setter
 // def key(self, value: K) -> None:
 //     self._k = value
-template<typename K, typename V>
-inline void Holder<K, V>::set_key(::tpy::own_param_t<K> value) {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline void Holder<__tpy_tp_K, __tpy_tp_V>::set_key(::tpy::own_param_t<__tpy_tp_K> value) {
     this->_k = std::move(value);
 }
 
 // @property
 // def val(self) -> V:
 //     return self._v
-template<typename K, typename V>
-inline ::tpy::val_or_ref_t<V> Holder<K, V>::val() {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Holder<__tpy_tp_K, __tpy_tp_V>::val() {
     return this->_v;
 }
 
 // @property
 // def val(self) -> V:
 //     return self._v
-template<typename K, typename V>
-inline ::tpy::val_or_cref_t<V> Holder<K, V>::val() const {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::val_or_cref_t<__tpy_tp_V> Holder<__tpy_tp_K, __tpy_tp_V>::val() const {
     return this->_v;
 }
 
@@ -178,12 +178,12 @@ inline ::tpy::val_or_cref_t<V> Holder<K, V>::val() const {
 //     if want > 0:
 //         return self._v
 //     return None
-template<typename K, typename V>
-inline ::tpy::opt_val_or_ptr_t<V> Holder<K, V>::find(int32_t want) {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_V> Holder<__tpy_tp_K, __tpy_tp_V>::find(int32_t want) {
     if ((want > 0)) {
-        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<V>>(this->_v);
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>(this->_v);
     }
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>();
 }
 
 void __tpy_init();

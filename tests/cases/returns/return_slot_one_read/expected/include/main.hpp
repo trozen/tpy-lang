@@ -158,31 +158,31 @@ std::unique_ptr<Shape> dyn_borrowed(Sq& s);
 // def json_text(j: Json) -> str:
 std::string json_text(Json& j);
 // def gen_tuple_name[T](x: tuple[T, int32]) -> Own[tuple[T, int32]]:
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_name(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_tuple_name(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x);
 // def gen_pair[T](a: T) -> tuple[T, int32]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> gen_pair(::tpy::param_val_or_ref_t<T> a);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> gen_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def gen_tuple_call[T](a: T) -> Own[tuple[T, int32]]:
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_call(::tpy::param_val_or_ref_t<T> a);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_tuple_call(::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def gen_tuple_pair[T](x: tuple[T, T]) -> Own[tuple[T, T]]:
-template<typename T>
-std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>> gen_tuple_pair(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<T>>& x);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> gen_tuple_pair(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>>& x);
 // def gen_tuple_loop[T](xs: list[tuple[T, int32]],
 //                       d: tuple[T, int32]) -> Own[tuple[T, int32]]:
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_loop(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& d);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_tuple_loop(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& d);
 // def gen_tuple_select[T](x: tuple[T, int32], y: tuple[T, int32],
 //                         c: bool) -> Own[tuple[T, int32]]:
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_select(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& y, bool c);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_tuple_select(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& y, bool c);
 // def gen_own_pair[T](a: T) -> Own[tuple[T, int32]]:
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_own_pair(::tpy::param_val_or_ref_t<T> a);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_own_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def gen_own_call[T](a: T) -> Own[tuple[T, int32]]:
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_own_call(::tpy::param_val_or_ref_t<T> a);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_own_call(::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def own_tuple_param_lists(xs: list[int32], ys: list[int32]) -> tuple[Own[list[int32]], Own[list[int32]]]:
 std::tuple<std::vector<int32_t>, std::vector<int32_t>> own_tuple_param_lists(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // def mk_borrow(a: A) -> tuple[A, int32]:
@@ -606,9 +606,9 @@ struct Json {
     variant_type value;
 
     Json() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Json(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Json(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Json&) const = default;
 
@@ -876,32 +876,32 @@ int32_t through(__F0&& f, A& a) {
 // # copied element).
 // def gen_tuple_name[T](x: tuple[T, int32]) -> Own[tuple[T, int32]]:
 //     return x  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_name(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x) {
-    return std::tuple<::tpy::storage_t<T>, int32_t>{::tpy::param_to_storage<T>(::tpy::tuple_elem_ref(std::get<0>(x))), std::get<1>(x)};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_tuple_name(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x) {
+    return std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>{::tpy::param_to_storage<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(x))), std::get<1>(x)};
 }
 // def gen_pair[T](a: T) -> tuple[T, int32]:
 //     return (a, 1)
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> gen_pair(::tpy::param_val_or_ref_t<T> a) {
-    return std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(a)), 1};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> gen_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(a)), 1};
 }
 // # gen_tuple_call: a call handing back a generic borrow-form tuple at an owned
 // # tuple result copies each element in (the warned copy is the intended
 // # semantics).
 // def gen_tuple_call[T](a: T) -> Own[tuple[T, int32]]:
 //     return gen_pair(a)  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_call(::tpy::param_val_or_ref_t<T> a) {
-    return [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::storage_t<T>, int32_t>{::tpy::param_to_storage<T>(std::move(std::get<0>(__t))), std::get<1>(__t)}; }(::tpyapp::main::gen_pair<::tpy::unowned_t<T>>(a));
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_tuple_call(::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>{::tpy::param_to_storage<__tpy_tp_T>(std::move(std::get<0>(__t))), std::get<1>(__t)}; }(::tpyapp::main::gen_pair<::tpy::unowned_t<__tpy_tp_T>>(a));
 }
 // # gen_tuple_pair: a two-T tuple parameter copies both elements in (warned per
 // # element).
 // def gen_tuple_pair[T](x: tuple[T, T]) -> Own[tuple[T, T]]:
 //     return x  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/) warning(/may copy T into owned storage \(tuple element 1\)/)
-template<typename T>
-std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>> gen_tuple_pair(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<T>>& x) {
-    return std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>>{::tpy::param_to_storage<T>(::tpy::tuple_elem_ref(std::get<0>(x))), ::tpy::param_to_storage<T>(::tpy::tuple_elem_ref(std::get<1>(x)))};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> gen_tuple_pair(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>>& x) {
+    return std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>>{::tpy::param_to_storage<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(x))), ::tpy::param_to_storage<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<1>(x)))};
 }
 // # gen_tuple_loop: a loop variable over generic tuples, and the fallback
 // # parameter, each copied in at the owned result (hedged once per copied
@@ -912,8 +912,8 @@ std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>> gen_tuple_pair(const std::t
 //         if x[1] > 1:
 //             return x  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
 //     return d  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_loop(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& d) {
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_tuple_loop(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& d) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -923,30 +923,30 @@ std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_loop(std::vector<std::tuple<:
             return x;
         }
     }
-    return std::tuple<::tpy::storage_t<T>, int32_t>{::tpy::param_to_storage<T>(::tpy::tuple_elem_ref(std::get<0>(d))), std::get<1>(d)};
+    return std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>{::tpy::param_to_storage<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(d))), std::get<1>(d)};
 }
 // # gen_tuple_select: a select of two generic tuple parameters copies the
 // # chosen one in.
 // def gen_tuple_select[T](x: tuple[T, int32], y: tuple[T, int32],
 //                         c: bool) -> Own[tuple[T, int32]]:
 //     return x if c else y  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_select(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& y, bool c) {
-    return [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::storage_t<T>, int32_t>{::tpy::param_to_storage<T>(::tpy::tuple_elem_ref(std::get<0>(__t))), std::get<1>(__t)}; }(((c) ? (x) : (y)));
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_tuple_select(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& y, bool c) {
+    return [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>{::tpy::param_to_storage<__tpy_tp_T>(::tpy::tuple_elem_ref(std::get<0>(__t))), std::get<1>(__t)}; }(((c) ? (x) : (y)));
 }
 // def gen_own_pair[T](a: T) -> Own[tuple[T, int32]]:
 //     return (a, 2)  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_own_pair(::tpy::param_val_or_ref_t<T> a) {
-    return std::tuple<::tpy::storage_t<T>, int32_t>{::tpy::storage_t<T>(a), 2};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_own_pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>{::tpy::storage_t<__tpy_tp_T>(a), 2};
 }
 // # gen_own_call: a call handing back a generic OWNED tuple at an owned tuple
 // # result is the fresh storage its declaration says, returned as it is.
 // def gen_own_call[T](a: T) -> Own[tuple[T, int32]]:
 //     return gen_own_pair(a)  # tpyc: ok
-template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_own_call(::tpy::param_val_or_ref_t<T> a) {
-    return ::tpyapp::main::gen_own_pair<::tpy::unowned_t<T>>(a);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> gen_own_call(::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return ::tpyapp::main::gen_own_pair<::tpy::unowned_t<__tpy_tp_T>>(a);
 }
 
 void __tpy_init();

@@ -18,8 +18,8 @@ struct Converter;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pair[T](a: T, b: T) -> None:
-template<typename T>
-void pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+void pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def main() -> None:
 void main();
 
@@ -29,8 +29,8 @@ struct Converter {
     Converter() = default;
 
     // def identity[U](self, val: U) -> U:
-    template<typename U>
-    ::tpy::val_or_ref_t<U> identity(::tpy::param_val_or_ref_t<U> val);
+    template<typename __tpy_tp_U>
+    ::tpy::val_or_ref_t<__tpy_tp_U> identity(::tpy::param_val_or_ref_t<__tpy_tp_U> val);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Converter";
 };
 
@@ -42,15 +42,15 @@ inline std::ostream& operator<<(std::ostream& os, const Converter& obj) {
 
 // def identity[U](self, val: U) -> U:
 //     return val
-template<typename U>
-inline ::tpy::val_or_ref_t<U> Converter::identity(::tpy::param_val_or_ref_t<U> val) {
-    return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(val));
+template<typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> Converter::identity(::tpy::param_val_or_ref_t<__tpy_tp_U> val) {
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::param_handoff<__tpy_tp_U>(val));
 }
 
 // def pair[T](a: T, b: T) -> None:
 //     pass
-template<typename T>
-void pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
+template<typename __tpy_tp_T>
+void pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
 }
 
 void __tpy_init();

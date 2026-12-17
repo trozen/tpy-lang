@@ -63,8 +63,8 @@ struct Tracer;
 inline constexpr std::string_view __name__ = "part_opened";
 
 // def anyslot[T](name: str, v: T) -> bool:
-template<typename T>
-bool anyslot(std::string_view name, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+bool anyslot(std::string_view name, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def mk_cell() -> Own[Cell]:
 Cell mk_cell();
 // def take_union(u: int32 | StrView | None) -> int32:
@@ -351,8 +351,8 @@ inline std::string Chrome::hit() {
 }
 // def anyslot[T](name: str, v: T) -> bool:
 //     return name != ""
-template<typename T>
-bool anyslot(std::string_view name, ::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+bool anyslot(std::string_view name, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return (name != "");
 }
 

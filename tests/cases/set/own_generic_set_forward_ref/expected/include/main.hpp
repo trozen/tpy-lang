@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 struct Holder;
 struct Point;
 
@@ -25,20 +25,20 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]) -> None:
     Container() = default;
-    explicit Container(::tpy::own_param_t<T> item);
+    explicit Container(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -114,8 +114,8 @@ inline Holder::Holder() : c(Container<::tpy::ordered_set<Point>>(::tpy::ordered_
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item
-template<typename T>
-inline Container<T>::Container(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

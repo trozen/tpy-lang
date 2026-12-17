@@ -29,32 +29,32 @@ struct Bin;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_bump_each;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_size_each;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_len_each;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_repeat;
-template <typename T, ::tpystd::typing::Iterable<T> T_iterable>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_iterable>
 struct __gen_enumerate;
 
 // def bump_each[T: Appendable](obj: T, count: int32) -> Iterator[int32]:
-template <typename T>
-__gen_bump_each<T> bump_each(::tpy::param_val_or_ref_t<T> obj, int32_t count);
+template <typename __tpy_tp_T>
+__gen_bump_each<__tpy_tp_T> bump_each(::tpy::param_val_or_ref_t<__tpy_tp_T> obj, int32_t count);
 // def size_each[T: Readable](obj: readonly[T], count: int32) -> Iterator[int32]:
-template <typename T>
-__gen_size_each<T> size_each(::tpy::param_val_or_cref_t<T> obj, int32_t count);
+template <typename __tpy_tp_T>
+__gen_size_each<__tpy_tp_T> size_each(::tpy::param_val_or_cref_t<__tpy_tp_T> obj, int32_t count);
 // def len_each[T: Sized](obj: readonly[T], count: int32) -> Iterator[int32]:
-template <typename T>
-__gen_len_each<T> len_each(::tpy::param_val_or_cref_t<T> obj, int32_t count);
+template <typename __tpy_tp_T>
+__gen_len_each<__tpy_tp_T> len_each(::tpy::param_val_or_cref_t<__tpy_tp_T> obj, int32_t count);
 // def repeat[T](value: T, count: int32) -> Iterator[T]:
-template <typename T>
-__gen_repeat<T> repeat(::tpy::param_val_or_ref_t<T> value, int32_t count);
+template <typename __tpy_tp_T>
+__gen_repeat<__tpy_tp_T> repeat(::tpy::param_val_or_ref_t<__tpy_tp_T> value, int32_t count);
 // def enumerate[T](iterable: Iterable[T]) -> Iterator[tuple[int32, T]]:
-template <typename T, ::tpystd::typing::Iterable<T> T_iterable>
-__gen_enumerate<T, T_iterable> enumerate(T_iterable&& iterable);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_iterable>
+__gen_enumerate<__tpy_tp_T, T_iterable> enumerate(T_iterable&& iterable);
 // def main() -> None:
 void main();
 
@@ -81,10 +81,10 @@ inline std::ostream& operator<<(std::ostream& os, const Bin& obj) {
 }
 
 // def bump_each[T: Appendable](obj: T, count: int32) -> Iterator[int32]:
-template <typename T>
-struct __gen_bump_each : public ::tpy::next_iter_mixin<__gen_bump_each<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_bump_each : public ::tpy::next_iter_mixin<__gen_bump_each<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> obj;
+    ::tpy::val_or_ref_t<__tpy_tp_T> obj;
     int32_t count;
     int32_t i;
 
@@ -95,15 +95,15 @@ struct __gen_bump_each : public ::tpy::next_iter_mixin<__gen_bump_each<T>, int32
         S_DONE = 3,
     };
 
-    __gen_bump_each(::tpy::param_val_or_ref_t<T> obj_, int32_t count_)
+    __gen_bump_each(::tpy::param_val_or_ref_t<__tpy_tp_T> obj_, int32_t count_)
         : __state(S_INITIAL),
-          obj(::tpy::param_handoff<T>(obj_)),
+          obj(::tpy::param_handoff<__tpy_tp_T>(obj_)),
           count(std::move(count_)) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_bump_each& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_bump_each<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_bump_each<__tpy_tp_T>&) {
         return os << "<generator bump_each>";
     }
 };
@@ -114,8 +114,8 @@ struct __gen_bump_each : public ::tpy::next_iter_mixin<__gen_bump_each<T>, int32
 //     while i < count:
 //         yield i                                                         # -> S_RESUME_0
 //         i += 1
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_bump_each<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_bump_each<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -145,16 +145,16 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_bump_each<T>::__next__() {
 
 
 // def bump_each[T: Appendable](obj: T, count: int32) -> Iterator[int32]:
-template <typename T>
-__gen_bump_each<T> bump_each(::tpy::param_val_or_ref_t<T> obj, int32_t count) {
-    return __gen_bump_each<T>(::tpy::param_pass_last<T>(obj), count);
+template <typename __tpy_tp_T>
+__gen_bump_each<__tpy_tp_T> bump_each(::tpy::param_val_or_ref_t<__tpy_tp_T> obj, int32_t count) {
+    return __gen_bump_each<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(obj), count);
 }
 
 // def size_each[T: Readable](obj: readonly[T], count: int32) -> Iterator[int32]:
-template <typename T>
-struct __gen_size_each : public ::tpy::next_iter_mixin<__gen_size_each<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_size_each : public ::tpy::next_iter_mixin<__gen_size_each<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_cref_t<T> obj;
+    ::tpy::val_or_cref_t<__tpy_tp_T> obj;
     int32_t count;
     int32_t i;
 
@@ -165,15 +165,15 @@ struct __gen_size_each : public ::tpy::next_iter_mixin<__gen_size_each<T>, int32
         S_DONE = 3,
     };
 
-    __gen_size_each(::tpy::param_val_or_cref_t<T> obj_, int32_t count_)
+    __gen_size_each(::tpy::param_val_or_cref_t<__tpy_tp_T> obj_, int32_t count_)
         : __state(S_INITIAL),
-          obj(::tpy::param_handoff<T>(obj_)),
+          obj(::tpy::param_handoff<__tpy_tp_T>(obj_)),
           count(std::move(count_)) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_size_each& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_size_each<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_size_each<__tpy_tp_T>&) {
         return os << "<generator size_each>";
     }
 };
@@ -188,8 +188,8 @@ struct __gen_size_each : public ::tpy::next_iter_mixin<__gen_size_each<T>, int32
 //     while i < count:
 //         yield obj.size() + i                                                       # -> S_RESUME_0
 //         i += 1
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_size_each<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_size_each<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -218,16 +218,16 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_size_each<T>::__next__() {
 
 
 // def size_each[T: Readable](obj: readonly[T], count: int32) -> Iterator[int32]:
-template <typename T>
-__gen_size_each<T> size_each(::tpy::param_val_or_cref_t<T> obj, int32_t count) {
-    return __gen_size_each<T>(::tpy::param_pass_last<T>(obj), count);
+template <typename __tpy_tp_T>
+__gen_size_each<__tpy_tp_T> size_each(::tpy::param_val_or_cref_t<__tpy_tp_T> obj, int32_t count) {
+    return __gen_size_each<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(obj), count);
 }
 
 // def len_each[T: Sized](obj: readonly[T], count: int32) -> Iterator[int32]:
-template <typename T>
-struct __gen_len_each : public ::tpy::next_iter_mixin<__gen_len_each<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_len_each : public ::tpy::next_iter_mixin<__gen_len_each<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_cref_t<T> obj;
+    ::tpy::val_or_cref_t<__tpy_tp_T> obj;
     int32_t count;
     int32_t i;
 
@@ -238,15 +238,15 @@ struct __gen_len_each : public ::tpy::next_iter_mixin<__gen_len_each<T>, int32_t
         S_DONE = 3,
     };
 
-    __gen_len_each(::tpy::param_val_or_cref_t<T> obj_, int32_t count_)
+    __gen_len_each(::tpy::param_val_or_cref_t<__tpy_tp_T> obj_, int32_t count_)
         : __state(S_INITIAL),
-          obj(::tpy::param_handoff<T>(obj_)),
+          obj(::tpy::param_handoff<__tpy_tp_T>(obj_)),
           count(std::move(count_)) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_len_each& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_len_each<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_len_each<__tpy_tp_T>&) {
         return os << "<generator len_each>";
     }
 };
@@ -259,8 +259,8 @@ struct __gen_len_each : public ::tpy::next_iter_mixin<__gen_len_each<T>, int32_t
 //     while i < count:
 //         yield len(obj) + i                                                      # -> S_RESUME_0
 //         i += 1
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_len_each<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_len_each<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -289,16 +289,16 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_len_each<T>::__next__() {
 
 
 // def len_each[T: Sized](obj: readonly[T], count: int32) -> Iterator[int32]:
-template <typename T>
-__gen_len_each<T> len_each(::tpy::param_val_or_cref_t<T> obj, int32_t count) {
-    return __gen_len_each<T>(::tpy::param_pass_last<T>(obj), count);
+template <typename __tpy_tp_T>
+__gen_len_each<__tpy_tp_T> len_each(::tpy::param_val_or_cref_t<__tpy_tp_T> obj, int32_t count) {
+    return __gen_len_each<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(obj), count);
 }
 
 // def repeat[T](value: T, count: int32) -> Iterator[T]:
-template <typename T>
-struct __gen_repeat : public ::tpy::next_iter_mixin<__gen_repeat<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_repeat : public ::tpy::next_iter_mixin<__gen_repeat<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> value;
+    ::tpy::val_or_ref_t<__tpy_tp_T> value;
     int32_t count;
     int32_t i;
 
@@ -309,15 +309,15 @@ struct __gen_repeat : public ::tpy::next_iter_mixin<__gen_repeat<T>, ::tpy::yiel
         S_DONE = 3,
     };
 
-    __gen_repeat(::tpy::param_val_or_ref_t<T> value_, int32_t count_)
+    __gen_repeat(::tpy::param_val_or_ref_t<__tpy_tp_T> value_, int32_t count_)
         : __state(S_INITIAL),
-          value(::tpy::param_handoff<T>(value_)),
+          value(::tpy::param_handoff<__tpy_tp_T>(value_)),
           count(std::move(count_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_repeat& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_repeat<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_repeat<__tpy_tp_T>&) {
         return os << "<generator repeat>";
     }
 };
@@ -326,8 +326,8 @@ struct __gen_repeat : public ::tpy::next_iter_mixin<__gen_repeat<T>, ::tpy::yiel
 //     while i < count:
 //         yield value                                    # -> S_RESUME_0
 //         i += 1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_repeat<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_repeat<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -356,14 +356,14 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_repeat<T>::__n
 
 
 // def repeat[T](value: T, count: int32) -> Iterator[T]:
-template <typename T>
-__gen_repeat<T> repeat(::tpy::param_val_or_ref_t<T> value, int32_t count) {
-    return __gen_repeat<T>(::tpy::param_pass_last<T>(value), count);
+template <typename __tpy_tp_T>
+__gen_repeat<__tpy_tp_T> repeat(::tpy::param_val_or_ref_t<__tpy_tp_T> value, int32_t count) {
+    return __gen_repeat<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(value), count);
 }
 
 // def enumerate[T](iterable: Iterable[T]) -> Iterator[tuple[int32, T]]:
-template <typename T, ::tpystd::typing::Iterable<T> T_iterable>
-struct __gen_enumerate : public ::tpy::next_iter_mixin<__gen_enumerate<T, T_iterable>, std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>> {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_iterable>
+struct __gen_enumerate : public ::tpy::next_iter_mixin<__gen_enumerate<__tpy_tp_T, T_iterable>, std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>> {
     ::tpy::frame_state __state;
     T_iterable iterable;
     int32_t i;
@@ -371,7 +371,7 @@ struct __gen_enumerate : public ::tpy::next_iter_mixin<__gen_enumerate<T, T_iter
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> item;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> item;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -384,10 +384,10 @@ struct __gen_enumerate : public ::tpy::next_iter_mixin<__gen_enumerate<T, T_iter
         : __state(S_INITIAL),
           iterable(std::forward<T_iterable>(iterable_)) {}
 
-    std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration> __next__();
+    std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>, ::tpy::StopIteration> __next__();
     __gen_enumerate& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_enumerate<T, T_iterable>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_enumerate<__tpy_tp_T, T_iterable>&) {
         return os << "<generator enumerate>";
     }
 };
@@ -396,8 +396,8 @@ struct __gen_enumerate : public ::tpy::next_iter_mixin<__gen_enumerate<T, T_iter
 //     for item in iterable:
 //         yield (i, item)                                                # -> S_RESUME_0
 //         i += 1
-template <typename T, ::tpystd::typing::Iterable<T> T_iterable>
-std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration> __gen_enumerate<T, T_iterable>::__next__() {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_iterable>
+std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>, ::tpy::StopIteration> __gen_enumerate<__tpy_tp_T, T_iterable>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -419,7 +419,7 @@ std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration>
         }
         item.emplace(::tpy::unwrap_ref_move(*(*__for_r_0)));
         __state = S_RESUME_0;
-        return std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>{i, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>((*item))};
+        return std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>{i, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>((*item))};
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -428,9 +428,9 @@ std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration>
 
 
 // def enumerate[T](iterable: Iterable[T]) -> Iterator[tuple[int32, T]]:
-template <typename T, ::tpystd::typing::Iterable<T> T_iterable>
-__gen_enumerate<T, T_iterable> enumerate(T_iterable&& iterable) {
-    return __gen_enumerate<T, T_iterable>(std::forward<T_iterable>(iterable));
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_iterable>
+__gen_enumerate<__tpy_tp_T, T_iterable> enumerate(T_iterable&& iterable) {
+    return __gen_enumerate<__tpy_tp_T, T_iterable>(std::forward<T_iterable>(iterable));
 }
 
 

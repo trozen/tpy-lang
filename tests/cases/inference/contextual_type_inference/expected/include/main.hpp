@@ -7,27 +7,27 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
-template<typename A, typename B> struct Pair;
+template<typename __tpy_tp_T> struct Container;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def make_box[T]() -> Own[Container[T]]:
-template<typename T>
-Container<T> make_box();
+template<typename __tpy_tp_T>
+Container<__tpy_tp_T> make_box();
 // def identity[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def get_box() -> Own[Container[int32]]:
 Container<int32_t> get_box();
 // def main():
 void main();
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     Container() = default;
 
@@ -36,31 +36,31 @@ struct Container {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
     os << obj.__repr__();
     return os;
 }
 
 // class Pair[A, B]:
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Pair {
     // first: A
-    ::tpy::storage_t<A> first;
+    ::tpy::storage_t<__tpy_tp_A> first;
     // second: B
-    ::tpy::storage_t<B> second;
+    ::tpy::storage_t<__tpy_tp_B> second;
 
     // def __init__(self, a: A) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<A> a);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_A> a);
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename A, typename B>
-inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_A, __tpy_tp_B>& obj) {
     os << obj.__repr__();
     return os;
 }
@@ -68,34 +68,34 @@ inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
 
 // def __repr__(self) -> str:
 //     return f"Container(val={self.val!r})"
-template<typename T>
-inline std::string Container<T>::__repr__() const {
+template<typename __tpy_tp_T>
+inline std::string Container<__tpy_tp_T>::__repr__() const {
     return std::format("Container(val={})", ::tpy::repr_of(this->val));
 }
 
 // def __init__(self, a: A) -> None:
 //     self.first = a
-template<typename A, typename B>
-inline Pair<A, B>::Pair(::tpy::param_val_or_ref_t<A> a) : first(::tpy::param_consume<A>(a)) {}
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline Pair<__tpy_tp_A, __tpy_tp_B>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_A> a) : first(::tpy::param_consume<__tpy_tp_A>(a)) {}
 
 // def __repr__(self) -> str:
 //     return f"Pair(first={self.first!r}, second={self.second!r})"
-template<typename A, typename B>
-inline std::string Pair<A, B>::__repr__() const {
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::string Pair<__tpy_tp_A, __tpy_tp_B>::__repr__() const {
     return std::format("Pair(first={}, second={})", ::tpy::repr_of(this->first), ::tpy::repr_of(this->second));
 }
 
 // def make_box[T]() -> Own[Container[T]]:
 //     return Container[T]()
-template<typename T>
-Container<T> make_box() {
-    return Container<T>();
+template<typename __tpy_tp_T>
+Container<__tpy_tp_T> make_box() {
+    return Container<__tpy_tp_T>();
 }
 // def identity[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

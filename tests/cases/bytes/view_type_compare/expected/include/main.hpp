@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 struct Entry;
 struct Bag;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -28,8 +28,8 @@ void hashes(::tpy::BytesView a);
 // def matching(names: list[bytes], want: bytes) -> Iterator[bytes]:
 __gen_matching matching(std::vector<::tpy::Bytes>& names, ::tpy::BytesView want);
 // def first_is[T: Comparable](xs: list[T], v: T) -> bool:
-template<::tpystd::tpy::Comparable T>
-bool first_is(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool first_is(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def filtered(names: list[bytes]) -> None:
 void filtered(std::vector<::tpy::Bytes>& names);
 // def main() -> None:
@@ -78,23 +78,23 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]) -> None:
     Box() = default;
-    explicit Box(::tpy::own_param_t<T> item);
+    explicit Box(::tpy::own_param_t<__tpy_tp_T> item);
 
     // def __contains__(self, needle: T) -> bool:
-    bool __contains__(::tpy::param_val_or_cref_t<T> needle) const;
+    bool __contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> needle) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -169,23 +169,23 @@ inline bool Bag::__contains__(::tpy::Bytes value) const {
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item
-template<typename T>
-inline Box<T>::Box(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 // def __contains__(self, needle: T) -> bool:
 //     return needle == self.item  # tpyc: ok
-template<typename T>
-inline bool Box<T>::__contains__(::tpy::param_val_or_cref_t<T> needle) const {
-    return ::tpy::value_eq<T, T>(needle, this->item);
+template<typename __tpy_tp_T>
+inline bool Box<__tpy_tp_T>::__contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> needle) const {
+    return ::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(needle, this->item);
 }
 
 // # generic: an open-T compare and ordering instantiated at bytes, where the
 // # parameter form (the view) meets the element's storage form (the owner)
 // def first_is[T: Comparable](xs: list[T], v: T) -> bool:
 //     return xs[0] == v or xs[0] < v  # tpyc: ok
-template<::tpystd::tpy::Comparable T>
-bool first_is(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
-    return (::tpy::value_eq<T, T>(::tpy::__getitem__(xs, 0), v) || ::tpy::value_lt<T, T>(::tpy::__getitem__(xs, 0), v));
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool first_is(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(::tpy::__getitem__(xs, 0), v) || ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(::tpy::__getitem__(xs, 0), v));
 }
 
 void __tpy_init();

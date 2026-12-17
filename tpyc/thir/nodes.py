@@ -33,7 +33,7 @@ from ..sema.int_narrowing import renders_its_argument
 from ..typesys import (
     FloatLiteralType, FunctionInfo, IntLiteralType, NominalType, OptionalType, OwnType,
     RecursiveAliasInstanceType, UnionType, Representation, ResolvedBinop, ResolvedUnaryop, STRVIEW,
-    TpyType, TupleType, unwrap_qualifiers,
+    TpyType, TupleType, TypeParamKind, TypeParamRef, unwrap_qualifiers,
     certified_primitive_comparison, certified_primitive_conversion, certified_primitive_op,
     certified_primitive_promotion, certified_primitive_subscript, is_inert_leaf, is_owned_leaf,
     return_representation, unwrap_own, unwrap_readonly, unwrap_ref_type, view_family_of,
@@ -710,7 +710,11 @@ class THIRName(THIRExpr):
     @property
     def name_cpp(self) -> str:
         """The C++ name of the binding this node names (not a pre-spelled
-        global's `cpp`)."""
+        global's `cpp`); an INT type parameter's read is the parameter's."""
+        t = self.result_type
+        if (isinstance(t, TypeParamRef) and t.kind is TypeParamKind.INT
+                and t.name == self.name):
+            return t.cpp_name
         return THIRName.spell(self.name, self.cpp_name)
 
     @property

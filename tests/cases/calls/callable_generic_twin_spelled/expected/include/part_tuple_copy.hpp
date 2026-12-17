@@ -14,22 +14,22 @@ concept Grow = requires(::tpy::storage_t<T>& t) {
 };
 
 struct P;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "part_tuple_copy";
 
 // def pair[T](x: T, out: list[T]) -> tuple[T, int32]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> pair(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def two[T](x: T) -> tuple[T, T]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<T>> two(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>> two(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def second[T](t: tuple[T, int32]) -> int32:
-template<typename T>
-int32_t second(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& t);
+template<typename __tpy_tp_T>
+int32_t second(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& t);
 // def grow_all[T: Grow](xs: list[T]) -> int32:
-template<::tpyapp::part_tuple_copy::Grow T>
-int32_t grow_all(std::vector<::tpy::storage_t<T>>& xs);
+template<::tpyapp::part_tuple_copy::Grow __tpy_tp_T>
+int32_t grow_all(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def main() -> None:
 void main();
 
@@ -53,23 +53,23 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def pair(self) -> tuple[T, int32]:
-    std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair();
+    std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> pair();
     static constexpr std::string_view __tpy_class_name__ = "part_tuple_copy.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -89,14 +89,14 @@ inline int32_t P::grow(int32_t v) {
 // def __init__(self, v: T) -> None:
 //     # the parameter is borrowed, so the field takes a copy of it
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def pair(self) -> tuple[T, int32]:
 //     return (self.v, 1)
-template<typename T>
-inline std::tuple<::tpy::val_or_ptr_t<T>, int32_t> Box<T>::pair() {
-    return std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(this->v), 1};
+template<typename __tpy_tp_T>
+inline std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> Box<__tpy_tp_T>::pair() {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(this->v), 1};
 }
 
 // def pair[T](x: T, out: list[T]) -> tuple[T, int32]:
@@ -104,22 +104,22 @@ inline std::tuple<::tpy::val_or_ptr_t<T>, int32_t> Box<T>::pair() {
 //     # declaration, while the member lends at `T = P` (`len(out)` shows both ran).
 //     out.append(x)  # tpyc: warning(/may copy T into owned storage/)
 //     return (x, 1)
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out) {
-    out.push_back(::tpy::param_to_storage<T>(x));
-    return std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x)), 1};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> pair(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
+    out.push_back(::tpy::param_to_storage<__tpy_tp_T>(x));
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x)), 1};
 }
 // # both elements lend the same object
 // def two[T](x: T) -> tuple[T, T]:
 //     return (x, x)
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<T>> two(::tpy::param_val_or_ref_t<T> x) {
-    return std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<T>>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(x), ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(x)};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>> two(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::val_or_ptr_t<__tpy_tp_T>>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(x), ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(x)};
 }
 // def second[T](t: tuple[T, int32]) -> int32:
 //     return t[1]
-template<typename T>
-int32_t second(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& t) {
+template<typename __tpy_tp_T>
+int32_t second(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& t) {
     return std::get<1>(t);
 }
 // def grow_all[T: Grow](xs: list[T]) -> int32:
@@ -128,8 +128,8 @@ int32_t second(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& t) {
 //     for i, v in enumerate(xs):  # tpyc: ok
 //         c += v.grow(i)
 //     return c
-template<::tpyapp::part_tuple_copy::Grow T>
-int32_t grow_all(std::vector<::tpy::storage_t<T>>& xs) {
+template<::tpyapp::part_tuple_copy::Grow __tpy_tp_T>
+int32_t grow_all(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     int32_t c = 0;
     {
         auto __src_0 = ::tpy::builtin_enumerate(xs);
@@ -139,7 +139,7 @@ int32_t grow_all(std::vector<::tpy::storage_t<T>>& xs) {
             if (!__r_1.has_value()) break;
             auto&& __for_tup_0 = ::tpy::unwrap_ref(*__r_1);
             int32_t i = std::get<0>(__for_tup_0);
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<1>(__for_tup_0)))&&> v = std::get<1>(__for_tup_0);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((std::get<1>(__for_tup_0)))&&> v = std::get<1>(__for_tup_0);
             c = ::tpy::add_check<int32_t>(c, v.grow(i));
         }
     }

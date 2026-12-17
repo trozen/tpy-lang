@@ -29,8 +29,8 @@ inline constexpr std::string_view __name__ = "part_dsel";
 
 // @dispatch
 // def score[T: Reader](x: T) -> int32:
-template<::tpyapp::part_dsel::Reader T>
-int32_t score__T(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_dsel::Reader __tpy_tp_T>
+int32_t score__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def score(x: Gauge) -> int32:
 int32_t score__Gauge(Gauge& x);
@@ -53,8 +53,8 @@ template<typename __F0>
 int32_t select__Fn_int32_int32__float(__F0&& f, double v);
 // @dispatch
 // def score_dial[T: Reader](x: T) -> int32:
-template<::tpyapp::part_dsel::Reader T>
-int32_t score_dial__T(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_dsel::Reader __tpy_tp_T>
+int32_t score_dial__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def score_dial(x: Dial) -> int32:
 int32_t score_dial__Dial(::tpyapp::provider::Dial& x);
@@ -76,8 +76,8 @@ template<typename __F0>
   }
 int32_t select_dial__Fn_int32_int32__float(__F0&& f, double v);
 // def read[T: Reader](x: T) -> int32:
-template<::tpyapp::part_dsel::Reader T>
-int32_t read(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_dsel::Reader __tpy_tp_T>
+int32_t read(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def pick(f: Fn[[Meter], int32], v: int32) -> int32:
 template<typename __F0>
@@ -116,18 +116,18 @@ template<typename __F0>
 int32_t outer__Fn_float_int32__float(__F0&& f, double v);
 // @dispatch
 // def outer_gen[T](f: Fn[[int32], T], v: int32) -> T:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer_gen__Fn_int32_T__int32(__F0&& f, int32_t v);
+::tpy::val_or_ref_t<__tpy_tp_T> outer_gen__Fn_int32_T__int32(__F0&& f, int32_t v);
 // @dispatch
 // def outer_gen[T](f: Fn[[float], T], v: float) -> T:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, double __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer_gen__Fn_float_T__float(__F0&& f, double v);
+::tpy::val_or_ref_t<__tpy_tp_T> outer_gen__Fn_float_T__float(__F0&& f, double v);
 // def main() -> None:
 void main();
 
@@ -188,8 +188,8 @@ inline int32_t Meter::read() const {
 // @dispatch
 // def score[T: Reader](x: T) -> int32:
 //     return x.read()
-template<::tpyapp::part_dsel::Reader T>
-int32_t score__T(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::part_dsel::Reader __tpy_tp_T>
+int32_t score__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.read();
 }
 // @dispatch
@@ -216,8 +216,8 @@ int32_t select__Fn_int32_int32__float(__F0&& f, double v) {
 // @dispatch
 // def score_dial[T: Reader](x: T) -> int32:
 //     return x.read()
-template<::tpyapp::part_dsel::Reader T>
-int32_t score_dial__T(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::part_dsel::Reader __tpy_tp_T>
+int32_t score_dial__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.read();
 }
 // @dispatch
@@ -242,8 +242,8 @@ int32_t select_dial__Fn_int32_int32__float(__F0&& f, double v) {
 }
 // def read[T: Reader](x: T) -> int32:
 //     return x.read()
-template<::tpyapp::part_dsel::Reader T>
-int32_t read(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::part_dsel::Reader __tpy_tp_T>
+int32_t read(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.read();
 }
 // # A generic callback fits only the slot its bound meets by declaration
@@ -305,21 +305,21 @@ int32_t outer__Fn_float_int32__float(__F0&& f, double v) {
 // @dispatch
 // def outer_gen[T](f: Fn[[int32], T], v: int32) -> T:
 //     return f(v)
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer_gen__Fn_int32_T__int32(__F0&& f, int32_t v) {
+::tpy::val_or_ref_t<__tpy_tp_T> outer_gen__Fn_int32_T__int32(__F0&& f, int32_t v) {
     return f(v);
 }
 // @dispatch
 // def outer_gen[T](f: Fn[[float], T], v: float) -> T:
 //     return f(v)
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, double __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<T>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> outer_gen__Fn_float_T__float(__F0&& f, double v) {
+::tpy::val_or_ref_t<__tpy_tp_T> outer_gen__Fn_float_T__float(__F0&& f, double v) {
     return f(v);
 }
 

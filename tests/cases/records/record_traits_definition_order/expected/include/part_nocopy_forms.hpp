@@ -10,7 +10,7 @@ namespace tpyapp::part_nocopy_forms {
 struct Res;
 struct Agg;
 struct SubAgg;
-template<typename T> struct Gen;
+template<typename __tpy_tp_T> struct Gen;
 struct Later;
 
 inline constexpr std::string_view __name__ = "part_nocopy_forms";
@@ -39,12 +39,12 @@ inline std::ostream& operator<<(std::ostream& os, const Res& obj) {
 }
 
 // class Gen[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Gen {
     // bs: list[Later]
     std::vector<Later> bs;
     // t: T
-    ::tpy::storage_t<T> t;
+    ::tpy::storage_t<__tpy_tp_T> t;
 
     Gen() = default;
     // non-copyable (field 'bs')
@@ -55,9 +55,9 @@ struct Gen {
     static constexpr std::string_view __tpy_class_name__ = "part_nocopy_forms.Gen";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Gen<T>& obj) {
-    ::tpy::print_object_default(os, Gen<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Gen<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Gen<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 

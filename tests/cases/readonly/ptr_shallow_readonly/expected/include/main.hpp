@@ -10,29 +10,29 @@
 namespace tpyapp::main {
 
 // class Getter[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Getter = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> std::convertible_to<_T0>;
+    { t.get() } -> std::convertible_to<__tpy_tp_T>;
 };
 
-template<typename T> struct DGetter;
+template<typename __tpy_tp_T> struct DGetter;
 // @dynamic
 // class DGetter[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __DGetter_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> std::convertible_to<_T0>;
+    { t.get() } -> std::convertible_to<__tpy_tp_T>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct DGetter {
-    virtual ::tpy::storage_t<T> get() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> get() = 0;
     virtual ~DGetter() = default;
 };
 
 } // namespace tpyapp::main
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::DGetter<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::DGetter<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
@@ -43,13 +43,13 @@ struct Slot;
 struct M;
 struct Fixed;
 struct Starter;
-template<typename T> struct PBox;
-template<typename T> struct PHold;
+template<typename __tpy_tp_T> struct PBox;
+template<typename __tpy_tp_T> struct PHold;
 struct PHoldA;
 struct Key;
 struct Frozen;
 struct Va;
-template<typename T> struct GV;
+template<typename __tpy_tp_T> struct GV;
 struct IntSrc;
 struct Sh;
 struct G;
@@ -59,7 +59,7 @@ struct Leaf;
 struct UPayload;
 struct UH;
 struct Stored;
-template<typename T> struct RBox;
+template<typename __tpy_tp_T> struct RBox;
 
 } // namespace tpyapp::main
 
@@ -81,9 +81,9 @@ struct __coro_value_await;
 struct __coro_peek_n;
 struct __gen_M_bump_each;
 struct __coro_M_tick_async;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_GV_aread;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_RBox_peek;
 
 // def peek_local(m: M) -> None:
@@ -310,52 +310,52 @@ inline std::ostream& operator<<(std::ostream& os, const Starter& obj) {
 }
 
 // class PBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct PBox {
     // p: Ptr[T]
-    ::tpy::storage_t<T>* p;
+    ::tpy::storage_t<__tpy_tp_T>* p;
 
     // def __init__(self, p: Ptr[T]) -> None:
     PBox() = default;
-    explicit PBox(::tpy::storage_t<T>* p);
+    explicit PBox(::tpy::storage_t<__tpy_tp_T>* p);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // @auto_readonly
     // def ga(self) -> auto_readonly[T]:
-    ::tpy::val_or_ref_t<T> ga();
+    ::tpy::val_or_ref_t<__tpy_tp_T> ga();
 
     // @auto_readonly
     // def ga(self) -> auto_readonly[T]:
-    ::tpy::val_or_cref_t<T> ga() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> ga() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.PBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const PBox<T>& obj) {
-    ::tpy::print_object_default(os, PBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const PBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, PBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class PHold[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct PHold {
     // b: PBox[T]
-    PBox<T> b;
+    PBox<__tpy_tp_T> b;
 
     // def __init__(self, p: Ptr[T]) -> None:
     PHold() = default;
-    explicit PHold(::tpy::storage_t<T>* p);
+    explicit PHold(::tpy::storage_t<__tpy_tp_T>* p);
 
     // def touch(self) -> int32:
     int32_t touch();
     static constexpr std::string_view __tpy_class_name__ = "__main__.PHold";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const PHold<T>& obj) {
-    ::tpy::print_object_default(os, PHold<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const PHold<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, PHold<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -484,26 +484,26 @@ inline std::ostream& operator<<(std::ostream& os, const Va& obj) {
 }
 
 // class GV[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GV {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     GV() = default;
-    explicit GV(::tpy::param_val_or_ref_t<T> v);
+    explicit GV(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def __add__(self, o: int32) -> T:
-    ::tpy::val_or_cref_t<T> __add__(int32_t o) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __add__(int32_t o) const;
 
-    __coro_GV_aread<T> aread();
+    __coro_GV_aread<__tpy_tp_T> aread();
 
     // @pure
     // def get(self) -> T:
-    ::tpy::val_or_cref_t<T> get() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> get() const;
 
     // def rget(self) -> readonly[T]:
-    ::tpy::val_or_cref_t<T> rget();
+    ::tpy::val_or_cref_t<__tpy_tp_T> rget();
 
     friend decltype(auto) operator+(const GV& lhs, int32_t o) {
         return lhs.__add__(o);
@@ -511,9 +511,9 @@ struct GV {
     static constexpr std::string_view __tpy_class_name__ = "__main__.GV";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GV<T>& obj) {
-    ::tpy::print_object_default(os, GV<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GV<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GV<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -723,40 +723,40 @@ inline std::ostream& operator<<(std::ostream& os, const Stored& obj) {
 }
 
 // class RBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct RBox {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, v: T) -> None:
     RBox() = default;
-    explicit RBox(::tpy::param_val_or_ref_t<T> v);
+    explicit RBox(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
-    __coro_RBox_peek<T> peek() const;
+    __coro_RBox_peek<__tpy_tp_T> peek() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.RBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const RBox<T>& obj) {
-    ::tpy::print_object_default(os, RBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const RBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, RBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 } // namespace tpyapp::main
 
-template<typename T, tpyapp::main::__DGetter_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::DGetter<T>, __tpy_Impl> : tpyapp::main::DGetter<T> {
+template<typename __tpy_tp_T, tpyapp::main::__DGetter_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::DGetter<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::DGetter<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> get() override { return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { return inner.get(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__DGetter_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::DGetter<T>, __tpy_Impl> : tpyapp::main::DGetter<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__DGetter_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::DGetter<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::DGetter<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
 };
 
 namespace tpyapp::main {
@@ -790,41 +790,41 @@ inline __coro_M_tick_async M::tick_async() {
 }
 
 // async def aread(self) -> readonly[T]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_GV_aread {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    GV<T>& __self;
+    GV<__tpy_tp_T>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_GV_aread(GV<T>& __self)
+    __coro_GV_aread(GV<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_GV_aread<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_GV_aread<__tpy_tp_T>&) {
         return os << "<coroutine GV.aread>";
     }
 };
 
 // async def aread(self) -> readonly[T]:
 //     return self.v
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>> __coro_GV_aread<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>> __coro_GV_aread<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_cptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_cptr_t<T>>(__self.v);
-        return ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_cptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_cptr_t<__tpy_tp_T>>(__self.v);
+        return ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -832,33 +832,33 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_GV_aread<T> GV<T>::aread() {
-    return __coro_GV_aread<T>(*this);
+template <typename __tpy_tp_T>
+inline __coro_GV_aread<__tpy_tp_T> GV<__tpy_tp_T>::aread() {
+    return __coro_GV_aread<__tpy_tp_T>(*this);
 }
 
 // @readonly
 // async def peek(self) -> readonly[T]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_RBox_peek {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const RBox<T>& __self;
+    const RBox<__tpy_tp_T>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_RBox_peek(const RBox<T>& __self)
+    __coro_RBox_peek(const RBox<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_RBox_peek<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_RBox_peek<__tpy_tp_T>&) {
         return os << "<coroutine RBox.peek>";
     }
 };
@@ -866,15 +866,15 @@ struct __coro_RBox_peek {
 // @readonly
 // async def peek(self) -> readonly[T]:
 //     return self.val
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>> __coro_RBox_peek<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>> __coro_RBox_peek<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_cptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_cptr_t<T>>(__self.val);
-        return ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_cptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_cptr_t<__tpy_tp_T>>(__self.val);
+        return ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -882,9 +882,9 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_RBox_peek<T> RBox<T>::peek() const {
-    return __coro_RBox_peek<T>(*this);
+template <typename __tpy_tp_T>
+inline __coro_RBox_peek<__tpy_tp_T> RBox<__tpy_tp_T>::peek() const {
+    return __coro_RBox_peek<__tpy_tp_T>(*this);
 }
 
 // async def value_await(g: GV[int32]) -> int32:
@@ -1418,15 +1418,15 @@ inline A& Stored::get() {
 
 // def __init__(self, p: Ptr[T]) -> None:
 //     self.p = p
-template<typename T>
-inline PBox<T>::PBox(::tpy::storage_t<T>* p) : p(p) {}
+template<typename __tpy_tp_T>
+inline PBox<__tpy_tp_T>::PBox(::tpy::storage_t<__tpy_tp_T>* p) : p(p) {}
 
 // def get(self) -> T:
 //     q = self.p
 //     return q
-template<typename T>
-inline ::tpy::val_or_ref_t<T> PBox<T>::get() {
-    ::tpy::storage_t<T>* q = this->p;
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> PBox<__tpy_tp_T>::get() {
+    ::tpy::storage_t<__tpy_tp_T>* q = this->p;
     return ::tpy::deref_check(q);
 }
 
@@ -1434,9 +1434,9 @@ inline ::tpy::val_or_ref_t<T> PBox<T>::get() {
 // def ga(self) -> auto_readonly[T]:
 //     q = self.p
 //     return q
-template<typename T>
-inline ::tpy::val_or_ref_t<T> PBox<T>::ga() {
-    ::tpy::storage_t<T>* q = this->p;
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> PBox<__tpy_tp_T>::ga() {
+    ::tpy::storage_t<__tpy_tp_T>* q = this->p;
     return ::tpy::deref_check(q);
 }
 
@@ -1444,57 +1444,57 @@ inline ::tpy::val_or_ref_t<T> PBox<T>::ga() {
 // def ga(self) -> auto_readonly[T]:
 //     q = self.p
 //     return q
-template<typename T>
-inline ::tpy::val_or_cref_t<T> PBox<T>::ga() const {
-    ::tpy::storage_t<T>* q = this->p;
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> PBox<__tpy_tp_T>::ga() const {
+    ::tpy::storage_t<__tpy_tp_T>* q = this->p;
     return ::tpy::deref_check(q);
 }
 
 // def __init__(self, p: Ptr[T]) -> None:
 //     self.b = PBox[T](p)
-template<typename T>
-inline PHold<T>::PHold(::tpy::storage_t<T>* p) : b(PBox<T>(p)) {}
+template<typename __tpy_tp_T>
+inline PHold<__tpy_tp_T>::PHold(::tpy::storage_t<__tpy_tp_T>* p) : b(PBox<__tpy_tp_T>(p)) {}
 
 // def touch(self) -> int32:
 //     x = self.b.ga()  # tpyc: ok
 //     return 1
-template<typename T>
-inline int32_t PHold<T>::touch() {
-    ::tpy::val_or_ref_t<T> x = this->b.ga();
+template<typename __tpy_tp_T>
+inline int32_t PHold<__tpy_tp_T>::touch() {
+    ::tpy::val_or_ref_t<__tpy_tp_T> x = this->b.ga();
     return 1;
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = copy(v)
-template<typename T>
-inline GV<T>::GV(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline GV<__tpy_tp_T>::GV(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def __add__(self, o: int32) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> GV<T>::__add__(int32_t o) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> GV<__tpy_tp_T>::__add__(int32_t o) const {
     return this->v;
 }
 
 // @pure
 // def get(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> GV<T>::get() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> GV<__tpy_tp_T>::get() const {
     return this->v;
 }
 
 // def rget(self) -> readonly[T]:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> GV<T>::rget() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> GV<__tpy_tp_T>::rget() {
     return this->v;
 }
 
 // def __init__(self, v: T) -> None:
 //     self.val = copy(v)
-template<typename T>
-inline RBox<T>::RBox(::tpy::param_val_or_ref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline RBox<__tpy_tp_T>::RBox(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : val(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def value_proto(p: Getter[int32]) -> int32:
 //     x = p.get()

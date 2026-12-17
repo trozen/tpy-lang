@@ -9,42 +9,42 @@
 
 namespace tpyapp::main {
 
-template<::tpy::NativeIterable<int32_t> T> struct Wrap;
+template<::tpy::NativeIterable<int32_t> __tpy_tp_T> struct Wrap;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <::tpy::NativeIterable<int32_t> T>
+template <::tpy::NativeIterable<int32_t> __tpy_tp_T>
 struct __coro_Wrap_total;
 
 // def main() -> None:
 void main();
 
 // class Wrap[T: NativeIterable[int32]]:
-template<::tpy::NativeIterable<int32_t> T>
+template<::tpy::NativeIterable<int32_t> __tpy_tp_T>
 struct Wrap {
     // items: T
-    ::tpy::storage_t<T> items;
+    ::tpy::storage_t<__tpy_tp_T> items;
 
     // def __init__(self, items: T) -> None:
     Wrap() = default;
-    explicit Wrap(::tpy::param_val_or_ref_t<T> items);
+    explicit Wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> items);
 
-    __coro_Wrap_total<T> total();
+    __coro_Wrap_total<__tpy_tp_T> total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrap";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrap<T>& obj) {
-    ::tpy::print_object_default(os, Wrap<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrap<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrap<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def total(self) -> int32:
-template <::tpy::NativeIterable<int32_t> T>
+template <::tpy::NativeIterable<int32_t> __tpy_tp_T>
 struct __coro_Wrap_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Wrap<T>& __self;
+    Wrap<__tpy_tp_T>& __self;
     int32_t result;
     int32_t x;
 
@@ -53,7 +53,7 @@ struct __coro_Wrap_total {
         S_DONE = 1,
     };
 
-    __coro_Wrap_total(Wrap<T>& __self)
+    __coro_Wrap_total(Wrap<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -61,7 +61,7 @@ struct __coro_Wrap_total {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Wrap_total<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Wrap_total<__tpy_tp_T>&) {
         return os << "<coroutine Wrap.total>";
     }
 };
@@ -71,8 +71,8 @@ struct __coro_Wrap_total {
 //     for x in self.items:
 //         result += x
 //     return result
-template <::tpy::NativeIterable<int32_t> T>
-::tpystd::tpy::Poll<int32_t> __coro_Wrap_total<T>::__poll__(::tpystd::coro::Waker waker) {
+template <::tpy::NativeIterable<int32_t> __tpy_tp_T>
+::tpystd::tpy::Poll<int32_t> __coro_Wrap_total<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
@@ -95,16 +95,16 @@ template <::tpy::NativeIterable<int32_t> T>
 }
 
 
-template <::tpy::NativeIterable<int32_t> T>
-inline __coro_Wrap_total<T> Wrap<T>::total() {
-    return __coro_Wrap_total<T>(*this);
+template <::tpy::NativeIterable<int32_t> __tpy_tp_T>
+inline __coro_Wrap_total<__tpy_tp_T> Wrap<__tpy_tp_T>::total() {
+    return __coro_Wrap_total<__tpy_tp_T>(*this);
 }
 
 
 // def __init__(self, items: T) -> None:
 //     self.items = items
-template<::tpy::NativeIterable<int32_t> T>
-inline Wrap<T>::Wrap(::tpy::param_val_or_ref_t<T> items) : items(::tpy::param_consume<T>(items)) {}
+template<::tpy::NativeIterable<int32_t> __tpy_tp_T>
+inline Wrap<__tpy_tp_T>::Wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> items) : items(::tpy::param_consume<__tpy_tp_T>(items)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

@@ -10,23 +10,23 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def map_keys[T, K: Comparable](xs: list[T], f: Fn[[T], K]) -> Own[list[K]]:
-template<typename T, ::tpystd::tpy::Comparable K, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<K>;
+template<typename __tpy_tp_T, ::tpystd::tpy::Comparable __tpy_tp_K, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_K>;
   }
-std::vector<::tpy::storage_t<K>> map_keys(std::vector<::tpy::storage_t<T>>& xs, __F0&& f);
+std::vector<::tpy::storage_t<__tpy_tp_K>> map_keys(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, __F0&& f);
 // def above_first[T, K: Comparable](xs: list[T], f: Fn[[T], K]) -> Own[list[T]]:
-template<typename T, ::tpystd::tpy::Comparable K, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<K>;
+template<typename __tpy_tp_T, ::tpystd::tpy::Comparable __tpy_tp_K, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_K>;
   }
-std::vector<::tpy::storage_t<T>> above_first(std::vector<::tpy::storage_t<T>>& xs, __F0&& f);
+std::vector<::tpy::storage_t<__tpy_tp_T>> above_first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, __F0&& f);
 // def names[T](pairs: list[tuple[T, str]]) -> Own[list[str]]:
-template<typename T>
-std::vector<std::string> names(std::vector<std::tuple<::tpy::storage_t<T>, std::string>>& pairs);
+template<typename __tpy_tp_T>
+std::vector<std::string> names(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, std::string>>& pairs);
 // def keep[T](pairs: list[tuple[T, int32]]) -> Own[list[tuple[T, int32]]]:
-template<typename T>
-std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> keep(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& pairs);
+template<typename __tpy_tp_T>
+std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>> keep(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& pairs);
 // def main() -> None:
 void main();
 
@@ -39,15 +39,15 @@ void main();
 //         out.append(f(xs[i]))
 //         i += 1
 //     return out
-template<typename T, ::tpystd::tpy::Comparable K, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<K>;
+template<typename __tpy_tp_T, ::tpystd::tpy::Comparable __tpy_tp_K, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_K>;
   }
-std::vector<::tpy::storage_t<K>> map_keys(std::vector<::tpy::storage_t<T>>& xs, __F0&& f) {
-    std::vector<::tpy::storage_t<K>> out = std::vector<::tpy::storage_t<K>>{};
+std::vector<::tpy::storage_t<__tpy_tp_K>> map_keys(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, __F0&& f) {
+    std::vector<::tpy::storage_t<__tpy_tp_K>> out = std::vector<::tpy::storage_t<__tpy_tp_K>>{};
     int32_t i = 0;
     while ((i < ::tpy::__len__(xs))) {
-        out.push_back(auto(f(::tpy::param_pass<T>(xs[static_cast<std::size_t>(i)]))));
+        out.push_back(auto(f(::tpy::param_pass<__tpy_tp_T>(xs[static_cast<std::size_t>(i)]))));
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     return out;
@@ -63,17 +63,17 @@ std::vector<::tpy::storage_t<K>> map_keys(std::vector<::tpy::storage_t<T>>& xs, 
 //             out.append(xs[i])  # tpyc: warning(/may copy .* into owned storage/)
 //         i += 1
 //     return out
-template<typename T, ::tpystd::tpy::Comparable K, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<K>;
+template<typename __tpy_tp_T, ::tpystd::tpy::Comparable __tpy_tp_K, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_K>;
   }
-std::vector<::tpy::storage_t<T>> above_first(std::vector<::tpy::storage_t<T>>& xs, __F0&& f) {
-    std::vector<::tpy::storage_t<T>> out = std::vector<::tpy::storage_t<T>>{};
-    ::tpy::val_or_ref_t<K> threshold = f(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
+std::vector<::tpy::storage_t<__tpy_tp_T>> above_first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, __F0&& f) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> out = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
+    ::tpy::val_or_ref_t<__tpy_tp_K> threshold = f(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, 0)));
     int32_t i = 0;
     while ((i < ::tpy::__len__(xs))) {
-        if ((!(::tpy::value_lt<K, K>(f(::tpy::param_pass<T>(xs[static_cast<std::size_t>(i)])), threshold)))) {
-            ::tpy::storage_t<T> __tmp_1 = xs[static_cast<std::size_t>(i)];
+        if ((!(::tpy::value_lt<__tpy_tp_K, __tpy_tp_K>(f(::tpy::param_pass<__tpy_tp_T>(xs[static_cast<std::size_t>(i)])), threshold)))) {
+            ::tpy::storage_t<__tpy_tp_T> __tmp_1 = xs[static_cast<std::size_t>(i)];
             out.push_back(std::move(__tmp_1));
         }
         i = ::tpy::add_check<int32_t>(i, 1);
@@ -82,15 +82,15 @@ std::vector<::tpy::storage_t<T>> above_first(std::vector<::tpy::storage_t<T>>& x
 }
 // def names[T](pairs: list[tuple[T, str]]) -> Own[list[str]]:
 //     return map_keys(pairs, lambda p: p[1])  # tpyc: ok
-template<typename T>
-std::vector<std::string> names(std::vector<std::tuple<::tpy::storage_t<T>, std::string>>& pairs) {
-    return ::tpyapp::main::map_keys<std::tuple<::tpy::storage_t<T>, std::string>, std::string>(pairs, [](const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& p) -> std::string { return std::get<1>(p); });
+template<typename __tpy_tp_T>
+std::vector<std::string> names(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, std::string>>& pairs) {
+    return ::tpyapp::main::map_keys<std::tuple<::tpy::storage_t<__tpy_tp_T>, std::string>, std::string>(pairs, [](const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, std::string>& p) -> std::string { return std::get<1>(p); });
 }
 // def keep[T](pairs: list[tuple[T, int32]]) -> Own[list[tuple[T, int32]]]:
 //     return above_first(pairs, lambda p: p[1])
-template<typename T>
-std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> keep(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& pairs) {
-    return ::tpyapp::main::above_first<std::tuple<::tpy::storage_t<T>, int32_t>, int32_t>(pairs, [](const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& p) -> int32_t { return std::get<1>(p); });
+template<typename __tpy_tp_T>
+std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>> keep(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& pairs) {
+    return ::tpyapp::main::above_first<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>, int32_t>(pairs, [](const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& p) -> int32_t { return std::get<1>(p); });
 }
 
 void __tpy_init();

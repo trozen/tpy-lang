@@ -22,9 +22,9 @@ struct FlatInner {
     variant_type value;
 
     FlatInner() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    FlatInner(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    FlatInner(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const FlatInner&) const = default;
 
@@ -44,9 +44,9 @@ struct FlatOuter {
     variant_type value;
 
     FlatOuter() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    FlatOuter(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    FlatOuter(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const FlatOuter&) const = default;
 

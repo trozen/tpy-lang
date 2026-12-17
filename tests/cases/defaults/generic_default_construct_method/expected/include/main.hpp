@@ -7,45 +7,51 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
+template<::tpy::Default __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def main() -> None:
 void main();
 
-// class Container[T]:
-template<typename T>
+// class Container[T: Default]:
+template<::tpy::Default __tpy_tp_T>
 struct Container {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, val: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_ref_t<T> val);
+    explicit Container(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
-    // def get_or_default(self, fallback: T = T()) -> T:
-    ::tpy::val_or_ref_t<T> get_or_default(::tpy::param_val_or_ref_t<T> fallback);
+    // def get_or_default(self, fallback: T | None = None) -> T:
+    ::tpy::val_or_ref_t<__tpy_tp_T> get_or_default(::tpy::opt_val_or_ptr_t<__tpy_tp_T> fallback = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, val: T) -> None:
 //     self.val = copy(val)
-template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+template<::tpy::Default __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::param_val_or_ref_t<__tpy_tp_T> val) : val(::tpy::param_consume<__tpy_tp_T>(val)) {}
 
-// def get_or_default(self, fallback: T = T()) -> T:
+// def get_or_default(self, fallback: T | None = None) -> T:
+//     if fallback is None:
+//         return make_default()
 //     return fallback
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Container<T>::get_or_default(::tpy::param_val_or_ref_t<T> fallback) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(fallback));
+template<::tpy::Default __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Container<__tpy_tp_T>::get_or_default(::tpy::opt_val_or_ptr_t<__tpy_tp_T> fallback) {
+    if ((!::tpy::opt_has_value(fallback))) {
+        ::tpy::fresh_return<__tpy_tp_T>();
+        return ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{};
+    }
+    return (*fallback);
 }
 
 void __tpy_init();

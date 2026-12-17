@@ -21,8 +21,8 @@ struct Util {
 
     // @staticmethod
     // def pick[T](a: T, b: T) -> T:
-    template<typename T>
-    static ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+    template<typename __tpy_tp_T>
+    static ::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 
     // @classmethod
     // def larger(cls, a: int32, b: int32) -> int32:
@@ -59,12 +59,12 @@ inline double Util::larger_float(double a, double b) {
 //     if a > b:
 //         return a
 //     return b
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Util::pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    if (::tpy::value_gt<T, T>(a, b)) {
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Util::pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    if (::tpy::value_gt<__tpy_tp_T, __tpy_tp_T>(a, b)) {
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(a));
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(b));
 }
 
 void __tpy_init();

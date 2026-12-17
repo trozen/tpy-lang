@@ -7,8 +7,8 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
-template<typename T, typename U> struct Pair;
+template<typename __tpy_tp_T> struct Container;
+template<typename __tpy_tp_T, typename __tpy_tp_U> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -22,91 +22,91 @@ void setup_pair(Pair<int32_t, int64_t>& p);
 void main();
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self) -> None:
     Container();
 
     // def set(self, val: T) -> None:
-    void set(::tpy::param_val_or_ref_t<T> val);
+    void set(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Pair[T, U]:
-template<typename T, typename U>
+template<typename __tpy_tp_T, typename __tpy_tp_U>
 struct Pair {
     // a: T
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
     // b: U
-    ::tpy::storage_t<U> b;
+    ::tpy::storage_t<__tpy_tp_U> b;
 
     // def __init__(self) -> None:
     Pair();
 
     // def get_a(self) -> T:
-    ::tpy::val_or_ref_t<T> get_a();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get_a();
 
     // def get_b(self) -> U:
-    ::tpy::val_or_ref_t<U> get_b();
+    ::tpy::val_or_ref_t<__tpy_tp_U> get_b();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T, typename U>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T, U>& obj) {
-    ::tpy::print_object_default(os, Pair<T, U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T, __tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T, __tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Container<T>::Container() {
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container() {
 }
 
 // def set(self, val: T) -> None:
 //     self.val = val
-template<typename T>
-inline void Container<T>::set(::tpy::param_val_or_ref_t<T> val) {
-    this->val = ::tpy::param_consume<T>(val);
+template<typename __tpy_tp_T>
+inline void Container<__tpy_tp_T>::set(::tpy::param_val_or_ref_t<__tpy_tp_T> val) {
+    this->val = ::tpy::param_consume<__tpy_tp_T>(val);
 }
 
 // def get(self) -> T:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Container<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Container<__tpy_tp_T>::get() {
     return this->val;
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename T, typename U>
-inline Pair<T, U>::Pair() {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline Pair<__tpy_tp_T, __tpy_tp_U>::Pair() {
 }
 
 // def get_a(self) -> T:
 //     return self.a
-template<typename T, typename U>
-inline ::tpy::val_or_ref_t<T> Pair<T, U>::get_a() {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Pair<__tpy_tp_T, __tpy_tp_U>::get_a() {
     return this->a;
 }
 
 // def get_b(self) -> U:
 //     return self.b
-template<typename T, typename U>
-inline ::tpy::val_or_ref_t<U> Pair<T, U>::get_b() {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> Pair<__tpy_tp_T, __tpy_tp_U>::get_b() {
     return this->b;
 }
 

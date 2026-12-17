@@ -20,8 +20,8 @@ struct DefaultFactory;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def make_point[T: PointFactory](factory: T, x: int32, y: int32) -> Own[Point]:
-template<PointFactory T>
-Point make_point(::tpy::param_val_or_ref_t<T> factory, int32_t x, int32_t y);
+template<PointFactory __tpy_tp_T>
+Point make_point(::tpy::param_val_or_ref_t<__tpy_tp_T> factory, int32_t x, int32_t y);
 // def main() -> None:
 void main();
 
@@ -73,8 +73,8 @@ inline Point DefaultFactory::create_point(int32_t x, int32_t y) {
 }
 // def make_point[T: PointFactory](factory: T, x: int32, y: int32) -> Own[Point]:
 //     return factory.create_point(x, y)
-template<PointFactory T>
-Point make_point(::tpy::param_val_or_ref_t<T> factory, int32_t x, int32_t y) {
+template<PointFactory __tpy_tp_T>
+Point make_point(::tpy::param_val_or_ref_t<__tpy_tp_T> factory, int32_t x, int32_t y) {
     return factory.create_point(x, y);
 }
 

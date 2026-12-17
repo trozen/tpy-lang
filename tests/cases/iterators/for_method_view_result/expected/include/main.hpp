@@ -17,7 +17,7 @@ namespace tpyapp::main {
 using ::tpyapp::fixtures::L;
 using ::tpyapp::fixtures::Rec;
 
-template<typename T> struct FixList;
+template<typename __tpy_tp_T> struct FixList;
 
 extern ::tpyapp::fixtures::L* GL;
 extern int32_t gt;
@@ -33,35 +33,35 @@ void mutation();
 void main();
 
 // class FixList[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct FixList {
     // _data: list[T]
-    std::vector<::tpy::storage_t<T>> _data;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> _data;
 
     // def __init__(self) -> None:
     FixList();
 
     // def items(self) -> Span[T]:
-    std::span<::tpy::unowned_t<T>> items();
+    std::span<::tpy::unowned_t<__tpy_tp_T>> items();
     static constexpr std::string_view __tpy_class_name__ = "__main__.FixList";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const FixList<T>& obj) {
-    ::tpy::print_object_default(os, FixList<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const FixList<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, FixList<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self._data = []
-template<typename T>
-inline FixList<T>::FixList() : _data(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline FixList<__tpy_tp_T>::FixList() : _data(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def items(self) -> Span[T]:
 //     return self._data
-template<typename T>
-inline std::span<::tpy::unowned_t<T>> FixList<T>::items() {
+template<typename __tpy_tp_T>
+inline std::span<::tpy::unowned_t<__tpy_tp_T>> FixList<__tpy_tp_T>::items() {
     return ::tpy::as_mut_span(this->_data);
 }
 

@@ -10,36 +10,36 @@
 namespace tpyapp::main {
 
 struct Cell;
-template<typename T> struct Boxed;
+template<typename __tpy_tp_T> struct Boxed;
 struct Missing;
 struct Guard;
 
 extern bool top_flag;
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_repeat;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_echo;
 struct __gen_gen_body;
 struct __coro_async_main;
 
 // def anyslot[T](name: str, v: T) -> bool:
-template<typename T>
-bool anyslot(std::string_view name, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+bool anyslot(std::string_view name, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def anyslot_i32(name: str, v: int32) -> bool:
 bool anyslot_i32(std::string_view name, int32_t v);
 // def pass_through[T](v: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pass_through(::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pass_through(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def mk_cell() -> Own[Cell]:
 Cell mk_cell();
 // def repeat[T](value: T, count: int32) -> Iterator[T]:
-template <typename T>
-__gen_repeat<T> repeat(::tpy::param_val_or_ref_t<T> value, int32_t count);
+template <typename __tpy_tp_T>
+__gen_repeat<__tpy_tp_T> repeat(::tpy::param_val_or_ref_t<__tpy_tp_T> value, int32_t count);
 // async def echo[T](value: T) -> T:
-template <typename T>
-__coro_echo<T> echo(::tpy::param_val_or_ref_t<T> value);
+template <typename __tpy_tp_T>
+__coro_echo<__tpy_tp_T> echo(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 // def free_positions() -> None:
 void free_positions();
 // def view_source(k: str) -> None:
@@ -103,23 +103,23 @@ inline std::ostream& operator<<(std::ostream& os, const Cell& obj) {
 }
 
 // class Boxed[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Boxed {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Boxed() = default;
-    explicit Boxed(::tpy::param_val_or_ref_t<T> v);
+    explicit Boxed(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def holds(self, other: T) -> bool:  # tpyc: ok
-    bool holds(::tpy::param_val_or_ref_t<T> other);
+    bool holds(::tpy::param_val_or_ref_t<__tpy_tp_T> other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Boxed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Boxed<T>& obj) {
-    ::tpy::print_object_default(os, Boxed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Boxed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Boxed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -158,40 +158,40 @@ inline std::ostream& operator<<(std::ostream& os, const Guard& obj) {
 }
 
 // async def echo[T](value: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_echo {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> value;
+    ::tpy::val_or_ref_t<__tpy_tp_T> value;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_echo(::tpy::param_val_or_ref_t<T> value_)
+    __coro_echo(::tpy::param_val_or_ref_t<__tpy_tp_T> value_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          value(::tpy::param_handoff<T>(value_)) {}
+          value(::tpy::param_handoff<__tpy_tp_T>(value_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_echo<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_echo<__tpy_tp_T>&) {
         return os << "<coroutine echo>";
     }
 };
 // async def echo[T](value: T) -> T:
 //     return value
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_echo<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_echo<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(value));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(value));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -200,9 +200,9 @@ template <typename T>
 
 
 // async def echo[T](value: T) -> T:
-template <typename T>
-__coro_echo<T> echo(::tpy::param_val_or_ref_t<T> value) {
-    return __coro_echo<T>(::tpy::param_pass_last<T>(value));
+template <typename __tpy_tp_T>
+__coro_echo<__tpy_tp_T> echo(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    return __coro_echo<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(value));
 }
 
 // async def async_main() -> int32:
@@ -230,10 +230,10 @@ struct __coro_async_main {
 };
 
 // def repeat[T](value: T, count: int32) -> Iterator[T]:
-template <typename T>
-struct __gen_repeat : public ::tpy::next_iter_mixin<__gen_repeat<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_repeat : public ::tpy::next_iter_mixin<__gen_repeat<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> value;
+    ::tpy::val_or_ref_t<__tpy_tp_T> value;
     int32_t count;
     int32_t i;
 
@@ -244,15 +244,15 @@ struct __gen_repeat : public ::tpy::next_iter_mixin<__gen_repeat<T>, ::tpy::yiel
         S_DONE = 3,
     };
 
-    __gen_repeat(::tpy::param_val_or_ref_t<T> value_, int32_t count_)
+    __gen_repeat(::tpy::param_val_or_ref_t<__tpy_tp_T> value_, int32_t count_)
         : __state(S_INITIAL),
-          value(::tpy::param_handoff<T>(value_)),
+          value(::tpy::param_handoff<__tpy_tp_T>(value_)),
           count(std::move(count_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_repeat& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_repeat<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_repeat<__tpy_tp_T>&) {
         return os << "<generator repeat>";
     }
 };
@@ -264,8 +264,8 @@ struct __gen_repeat : public ::tpy::next_iter_mixin<__gen_repeat<T>, ::tpy::yiel
 //     while i < count:
 //         yield value                                                           # -> S_RESUME_0
 //         i += 1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_repeat<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_repeat<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -294,9 +294,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_repeat<T>::__n
 
 
 // def repeat[T](value: T, count: int32) -> Iterator[T]:
-template <typename T>
-__gen_repeat<T> repeat(::tpy::param_val_or_ref_t<T> value, int32_t count) {
-    return __gen_repeat<T>(::tpy::param_pass_last<T>(value), count);
+template <typename __tpy_tp_T>
+__gen_repeat<__tpy_tp_T> repeat(::tpy::param_val_or_ref_t<__tpy_tp_T> value, int32_t count) {
+    return __gen_repeat<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(value), count);
 }
 
 // def gen_body() -> Iterator[int32]:
@@ -345,27 +345,27 @@ inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_v
 
 // def __init__(self, v: T) -> None:
 //     self.v = copy(v)
-template<typename T>
-inline Boxed<T>::Boxed(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Boxed<__tpy_tp_T>::Boxed(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def holds(self, other: T) -> bool:  # tpyc: ok
 //     return True
-template<typename T>
-inline bool Boxed<T>::holds(::tpy::param_val_or_ref_t<T> other) {
+template<typename __tpy_tp_T>
+inline bool Boxed<__tpy_tp_T>::holds(::tpy::param_val_or_ref_t<__tpy_tp_T> other) {
     return true;
 }
 
 // def anyslot[T](name: str, v: T) -> bool:
 //     return name != ""
-template<typename T>
-bool anyslot(std::string_view name, ::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+bool anyslot(std::string_view name, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return (name != "");
 }
 // def pass_through[T](v: T) -> T:
 //     return v
-template<typename T>
-::tpy::val_or_ref_t<T> pass_through(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pass_through(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 
 void __tpy_init();

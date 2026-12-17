@@ -14,20 +14,20 @@ inline constexpr std::string_view __name__ = "__main__";
 int32_t pick__int32__int32(int32_t x, int32_t y);
 // @dispatch
 // def pick[U](x: U, y: U) -> U:
-template<typename U>
-::tpy::val_or_ref_t<U> pick__U__U(::tpy::param_val_or_ref_t<U> x, ::tpy::param_val_or_ref_t<U> y);
+template<typename __tpy_tp_U>
+::tpy::val_or_ref_t<__tpy_tp_U> pick__U__U(::tpy::param_val_or_ref_t<__tpy_tp_U> x, ::tpy::param_val_or_ref_t<__tpy_tp_U> y);
 // def use[T](a: T, b: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> use(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> use(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def main() -> None:
 void main();
 
 // @dispatch
 // def pick[U](x: U, y: U) -> U:
 //     return x
-template<typename U>
-::tpy::val_or_ref_t<U> pick__U__U(::tpy::param_val_or_ref_t<U> x, ::tpy::param_val_or_ref_t<U> y) {
-    return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(x));
+template<typename __tpy_tp_U>
+::tpy::val_or_ref_t<__tpy_tp_U> pick__U__U(::tpy::param_val_or_ref_t<__tpy_tp_U> x, ::tpy::param_val_or_ref_t<__tpy_tp_U> y) {
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::param_handoff<__tpy_tp_U>(x));
 }
 // def use[T](a: T, b: T) -> T:
 //     # Bare TPRef LHS. Both overloads might appear viable, but the generic
@@ -38,9 +38,9 @@ template<typename U>
 //     # type-checks fails at the assignment.
 //     r: T = pick(a, b)
 //     return r
-template<typename T>
-::tpy::val_or_ref_t<T> use(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    ::tpy::val_or_ref_t<T> r = ::tpyapp::main::pick__U__U<::tpy::unowned_t<T>>(a, b);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> use(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> r = ::tpyapp::main::pick__U__U<::tpy::unowned_t<__tpy_tp_T>>(a, b);
     return r;
 }
 

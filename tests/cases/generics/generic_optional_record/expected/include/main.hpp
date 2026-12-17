@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Point;
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -39,25 +39,25 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 }
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // _value: T
-    ::tpy::storage_t<T> _value;
+    ::tpy::storage_t<__tpy_tp_T> _value;
     // _has: bool
     bool _has;
 
     // def __init__(self, value: Own[T]) -> None:
     Container() = default;
-    explicit Container(::tpy::own_param_t<T> value);
+    explicit Container(::tpy::own_param_t<__tpy_tp_T> value);
 
     // def get(self) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> get();
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -78,8 +78,8 @@ inline ::tpy::BigInt Point::sum() {
 // def __init__(self, value: Own[T]) -> None:
 //     self._value = value
 //     self._has = True
-template<typename T>
-inline Container<T>::Container(::tpy::own_param_t<T> value)
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::own_param_t<__tpy_tp_T> value)
     : _value(std::move(value)),
       _has(true) {}
 
@@ -87,12 +87,12 @@ inline Container<T>::Container(::tpy::own_param_t<T> value)
 //     if self._has:
 //         return self._value
 //     return None
-template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> Container<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> Container<__tpy_tp_T>::get() {
     if (this->_has) {
-        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(this->_value);
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(this->_value);
     }
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
 }
 
 void __tpy_init();

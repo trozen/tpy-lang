@@ -13,15 +13,15 @@ namespace tpyapp::main {
 struct Rec;
 
 // class Sink[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Sink = requires(::tpy::storage_t<T>& t) {
-    { t.put(std::declval<::tpy::opt_val_or_ptr_t<_T0>>()) } -> std::convertible_to<::tpy::BigInt>;
+    { t.put(std::declval<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>()) } -> std::convertible_to<::tpy::BigInt>;
 };
 
 // class Keep[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Keep = requires(::tpy::storage_t<T>& t) {
-    { t.keep(std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> std::convertible_to<::tpy::BigInt>;
+    { t.keep(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_T>>()) } -> std::convertible_to<::tpy::BigInt>;
 };
 
 // class StrSink(Protocol):
@@ -61,9 +61,9 @@ concept HasB = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Source[U](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_U>
 concept Source = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_U>;
 };
 
 struct Text;
@@ -98,16 +98,16 @@ template<Keep<Rec> T_k>
 template<KeepRec T_k>
 ::tpy::BigInt keep_concrete(T_k&& k, Rec& r);
 // def open_bound[T, S: Sink[T]](s: S, x: T | None) -> int:
-template<typename T, Sink<T> S>
-::tpy::BigInt open_bound(::tpy::param_val_or_ref_t<S> s, ::tpy::opt_val_or_ptr_t<T> x);
+template<typename __tpy_tp_T, Sink<__tpy_tp_T> __tpy_tp_S>
+::tpy::BigInt open_bound(::tpy::param_val_or_ref_t<__tpy_tp_S> s, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // def inherited_generic(s: StrSink2, x: str | None) -> int:
 template<StrSink2 T_s>
 ::tpy::BigInt inherited_generic(T_s&& s, std::optional<std::string_view> x);
 // def via_a[T: HasA](s: Source[T]) -> int:
-template<HasA T, Source<T> T_s>
+template<HasA __tpy_tp_T, Source<__tpy_tp_T> T_s>
 ::tpy::BigInt via_a(T_s&& s);
 // def via_b[T: HasB](s: Source[T]) -> int:
-template<HasB T, Source<T> T_s>
+template<HasB __tpy_tp_T, Source<__tpy_tp_T> T_s>
 ::tpy::BigInt via_b(T_s&& s);
 // def main() -> None:
 void main();
@@ -293,8 +293,8 @@ template<KeepRec T_k>
 // def open_bound[T, S: Sink[T]](s: S, x: T | None) -> int:
 //     # The nearest open shape: a structural protocol call at an open `T`.
 //     return s.put(x)  # tpyc: ok
-template<typename T, Sink<T> S>
-::tpy::BigInt open_bound(::tpy::param_val_or_ref_t<S> s, ::tpy::opt_val_or_ptr_t<T> x) {
+template<typename __tpy_tp_T, Sink<__tpy_tp_T> __tpy_tp_S>
+::tpy::BigInt open_bound(::tpy::param_val_or_ref_t<__tpy_tp_S> s, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     return s.put(x);
 }
 // def inherited_generic(s: StrSink2, x: str | None) -> int:
@@ -307,18 +307,18 @@ template<StrSink2 T_s>
 // def via_a[T: HasA](s: Source[T]) -> int:
 //     x = s.get()
 //     return x.aaa()
-template<HasA T, Source<T> T_s>
+template<HasA __tpy_tp_T, Source<__tpy_tp_T> T_s>
 ::tpy::BigInt via_a(T_s&& s) {
-    ::tpy::val_or_ref_t<T> x = s.get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> x = s.get();
     return x.aaa();
 }
 // def via_b[T: HasB](s: Source[T]) -> int:
 //     # Same binder name as `via_a`'s, another bound: `x` is a `HasB`.
 //     x = s.get()
 //     return x.bbb()  # tpyc: ok
-template<HasB T, Source<T> T_s>
+template<HasB __tpy_tp_T, Source<__tpy_tp_T> T_s>
 ::tpy::BigInt via_b(T_s&& s) {
-    ::tpy::val_or_ref_t<T> x = s.get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> x = s.get();
     return x.bbb();
 }
 

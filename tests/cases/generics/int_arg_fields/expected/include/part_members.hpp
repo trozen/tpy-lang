@@ -7,7 +7,7 @@
 
 namespace tpyapp::part_members {
 
-template<typename T, std::size_t N> struct Base;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Base;
 
 inline constexpr std::string_view __name__ = "part_members";
 
@@ -21,36 +21,36 @@ std::array<int32_t, 2> filled();
 void main();
 
 // class Base[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Base {
     // self.items = items
-    std::array<::tpy::storage_t<T>, N> items;
+    std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> items;
 
     // def __init__(self, items: Own[Array[T, N]]) -> None:
     Base() = default;
-    explicit Base(std::array<::tpy::storage_t<T>, N>&& items);
+    explicit Base(std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>&& items);
 
     // def get(self) -> Array[T, N]:
-    std::array<::tpy::storage_t<T>, N>& get();
+    std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>& get();
     static constexpr std::string_view __tpy_class_name__ = "part_members.Base";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Base<T, N>& obj) {
-    ::tpy::print_object_default(os, Base<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, items: Own[Array[T, N]]) -> None:
 //     self.items = items
-template<typename T, std::size_t N>
-inline Base<T, N>::Base(std::array<::tpy::storage_t<T>, N>&& items) : items(std::move(items)) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Base<__tpy_tp_T, __tpy_tp_N>::Base(std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>&& items) : items(std::move(items)) {}
 
 // def get(self) -> Array[T, N]:
 //     return self.items
-template<typename T, std::size_t N>
-inline std::array<::tpy::storage_t<T>, N>& Base<T, N>::get() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>& Base<__tpy_tp_T, __tpy_tp_N>::get() {
     return this->items;
 }
 

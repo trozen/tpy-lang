@@ -16,9 +16,9 @@ concept Keyed = requires(::tpy::storage_t<T>& t) {
 };
 
 // class KeyedAt[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept KeyedAt = requires(::tpy::storage_t<T>& t) {
-    { t.m(std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> ::tpy::proto_result<_T0>;
+    { t.m(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_T>>()) } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 // class KeyedInt(KeyedAt[int32], Protocol):
@@ -65,15 +65,15 @@ std::string scaled__int32__int32(int32_t x, int32_t scale);
 std::string scaled__int32__str(int32_t x, std::string_view label);
 // @dispatch
 // def tagged[T](key: str, *, value: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> tagged__str__T(std::string_view key, ::tpy::param_val_or_ref_t<T> value);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> tagged__str__T(std::string_view key, ::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 // @dispatch
 // def tagged(key: int32) -> int32:
 int32_t tagged__int32(int32_t key);
 // @dispatch
 // def choose[T](x: T) -> str:
-template<typename T>
-std::string choose__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string choose__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def choose(x: int64) -> str:
 std::string choose__int64(int64_t x);
@@ -124,8 +124,8 @@ void operator_();
 // def consume(p: MaybeValued) -> int32:  # tpyc: ok
 int32_t consume(Valued* p);
 // def nested[T](x: T) -> None:
-template<typename T>
-void nested(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void nested(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def body() -> str:
 __coro_body body();
 // def main() -> None:
@@ -496,15 +496,15 @@ using MaybeValued = std::optional<Valued>;
 // @dispatch
 // def tagged[T](key: str, *, value: T) -> T:
 //     return value
-template<typename T>
-::tpy::val_or_ref_t<T> tagged__str__T(std::string_view key, ::tpy::param_val_or_ref_t<T> value) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(value));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> tagged__str__T(std::string_view key, ::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(value));
 }
 // @dispatch
 // def choose[T](x: T) -> str:
 //     return "generic"
-template<typename T>
-std::string choose__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string choose__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "generic";
 }
 // def keyed(p: Keyed) -> int32:
@@ -530,13 +530,13 @@ int32_t keyed_at(T_p&& p) {
 //         ys.append(x)  # tpyc: warning(/may copy T/)
 //         print("nested", len(xs), len(ys))
 //     inner()
-template<typename T>
-void nested(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+void nested(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     auto inner = [&x]() {
-        std::vector<::tpy::storage_t<T>> xs = std::vector<::tpy::storage_t<T>>();
-        std::vector<::tpy::storage_t<T>> ys = std::vector<::tpy::storage_t<T>>{};
-        xs.push_back(::tpy::param_to_storage<T>(x));
-        ys.push_back(::tpy::param_to_storage<T>(x));
+        std::vector<::tpy::storage_t<__tpy_tp_T>> xs = std::vector<::tpy::storage_t<__tpy_tp_T>>();
+        std::vector<::tpy::storage_t<__tpy_tp_T>> ys = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
+        xs.push_back(::tpy::param_to_storage<__tpy_tp_T>(x));
+        ys.push_back(::tpy::param_to_storage<__tpy_tp_T>(x));
         std::cout << "nested" << " " << ::tpy::__len__(xs) << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
     };
     inner();

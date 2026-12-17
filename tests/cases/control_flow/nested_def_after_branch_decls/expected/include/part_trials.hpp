@@ -13,12 +13,12 @@ inline constexpr std::string_view __name__ = "part_trials";
 int32_t need_str(std::string_view s);
 // @dispatch
 // def pick[R](f: Callable[[list[int32]], R], x: str) -> R:
-template<typename R>
-::tpy::val_or_ref_t<R> pick__Callable_list_int32_R__str(const std::function<::tpy::val_or_ref_t<R>(std::vector<int32_t>&)>& f, std::string_view x);
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> pick__Callable_list_int32_R__str(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(std::vector<int32_t>&)>& f, std::string_view x);
 // @dispatch
 // def pick[R](f: Callable[[str], R], x: int32) -> R:
-template<typename R>
-::tpy::val_or_ref_t<R> pick__Callable_str_R__int32(const std::function<::tpy::val_or_ref_t<R>(std::string_view)>& f, int32_t x);
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> pick__Callable_str_R__int32(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(std::string_view)>& f, int32_t x);
 // def leftover() -> None:
 void leftover();
 // def leftover_list() -> None:
@@ -29,17 +29,17 @@ void main();
 // @dispatch
 // def pick[R](f: Callable[[list[int32]], R], x: str) -> R:
 //     return f([1])
-template<typename R>
-::tpy::val_or_ref_t<R> pick__Callable_list_int32_R__str(const std::function<::tpy::val_or_ref_t<R>(std::vector<int32_t>&)>& f, std::string_view x) {
-    ::tpy::fresh_return<R>();
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> pick__Callable_list_int32_R__str(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(std::vector<int32_t>&)>& f, std::string_view x) {
+    ::tpy::fresh_return<__tpy_tp_R>();
     return f(::tpy::as_mut_lvalue(std::vector<int32_t>{1}));
 }
 // @dispatch
 // def pick[R](f: Callable[[str], R], x: int32) -> R:
 //     return f("a")
-template<typename R>
-::tpy::val_or_ref_t<R> pick__Callable_str_R__int32(const std::function<::tpy::val_or_ref_t<R>(std::string_view)>& f, int32_t x) {
-    ::tpy::fresh_return<R>();
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> pick__Callable_str_R__int32(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(std::string_view)>& f, int32_t x) {
+    ::tpy::fresh_return<__tpy_tp_R>();
     return f("a");
 }
 

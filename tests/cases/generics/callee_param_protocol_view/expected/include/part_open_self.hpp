@@ -11,36 +11,36 @@ namespace tpyapp::part_open_self {
 using ::tpyapp::part_open_self_api::plain_peer;
 using ::tpyapp::part_open_self_api::via_a;
 
-template<::tpyapp::part_open_self_api::Peer T> struct Runner;
+template<::tpyapp::part_open_self_api::Peer __tpy_tp_T> struct Runner;
 struct Node;
 struct AB;
 
 inline constexpr std::string_view __name__ = "part_open_self";
 
 // def ident[A](x: A) -> A:
-template<typename A>
-::tpy::val_or_ref_t<A> ident(::tpy::param_val_or_ref_t<A> x);
+template<typename __tpy_tp_A>
+::tpy::val_or_ref_t<__tpy_tp_A> ident(::tpy::param_val_or_ref_t<__tpy_tp_A> x);
 // def via_b[T: HasB](x: T) -> int32:
-template<::tpyapp::part_open_self_api::HasB T>
-int32_t via_b(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_open_self_api::HasB __tpy_tp_T>
+int32_t via_b(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // class Runner[T: Peer]:
-template<::tpyapp::part_open_self_api::Peer T>
+template<::tpyapp::part_open_self_api::Peer __tpy_tp_T>
 struct Runner {
 
     // def __init__(self) -> None:
     Runner();
 
     // def forwarded(self, x: T) -> int32:
-    int32_t forwarded(::tpy::param_val_or_ref_t<T> x);
+    int32_t forwarded(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_open_self.Runner";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Runner<T>& obj) {
-    ::tpy::print_object_default(os, Runner<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Runner<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Runner<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -119,8 +119,8 @@ inline int32_t AB::bbb() {
 
 // def __init__(self) -> None:
 //     pass
-template<::tpyapp::part_open_self_api::Peer T>
-inline Runner<T>::Runner() {
+template<::tpyapp::part_open_self_api::Peer __tpy_tp_T>
+inline Runner<__tpy_tp_T>::Runner() {
 }
 
 // def forwarded(self, x: T) -> int32:
@@ -129,26 +129,26 @@ inline Runner<T>::Runner() {
 //     # `Self | None` slot is the pointer `Node.peer` takes, not the
 //     # imported `plain_peer`'s binding of `T`.
 //     return y.peer(None)  # tpyc: ok
-template<::tpyapp::part_open_self_api::Peer T>
-inline int32_t Runner<T>::forwarded(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::val_or_ref_t<::tpy::unowned_t<T>> y = ::tpyapp::part_open_self::ident<::tpy::unowned_t<T>>(x);
-    return y.peer(::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>());
+template<::tpyapp::part_open_self_api::Peer __tpy_tp_T>
+inline int32_t Runner<__tpy_tp_T>::forwarded(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::val_or_ref_t<::tpy::unowned_t<__tpy_tp_T>> y = ::tpyapp::part_open_self::ident<::tpy::unowned_t<__tpy_tp_T>>(x);
+    return y.peer(::tpy::none_of<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>>>());
 }
 
 // def ident[A](x: A) -> A:
 //     return x
-template<typename A>
-::tpy::val_or_ref_t<A> ident(::tpy::param_val_or_ref_t<A> x) {
-    return ::tpy::param_to_return<A>(::tpy::param_handoff<A>(x));
+template<typename __tpy_tp_A>
+::tpy::val_or_ref_t<__tpy_tp_A> ident(::tpy::param_val_or_ref_t<__tpy_tp_A> x) {
+    return ::tpy::param_to_return<__tpy_tp_A>(::tpy::param_handoff<__tpy_tp_A>(x));
 }
 // def via_b[T: HasB](x: T) -> int32:
 //     # Same binder name as `via_a`'s, an unrelated bound inheriting the same
 //     # `Self`-returning requirement: `x.me()` is a `HasB`.
 //     y = x.me()
 //     return y.bbb()  # tpyc: ok
-template<::tpyapp::part_open_self_api::HasB T>
-int32_t via_b(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::val_or_ref_t<T> y = x.me();
+template<::tpyapp::part_open_self_api::HasB __tpy_tp_T>
+int32_t via_b(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> y = x.me();
     return y.bbb();
 }
 

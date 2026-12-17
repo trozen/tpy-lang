@@ -8,13 +8,13 @@
 namespace tpyapp::main {
 
 // class Container[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Container = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 struct IntBox;
-template<typename R> struct Runner;
+template<typename __tpy_tp_R> struct Runner;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -41,20 +41,20 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 }
 
 // class Runner[R]:
-template<typename R>
+template<typename __tpy_tp_R>
 struct Runner {
 
     Runner() = default;
 
     // def pick[T: Container[R]](self, x: T) -> R:
-    template<Container<R> T>
-    ::tpy::val_or_ref_t<R> pick(::tpy::param_val_or_ref_t<T> x);
+    template<Container<__tpy_tp_R> __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_R> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
-template<typename R>
-inline std::ostream& operator<<(std::ostream& os, const Runner<R>& obj) {
-    ::tpy::print_object_default(os, Runner<R>::__tpy_class_name__, obj);
+template<typename __tpy_tp_R>
+inline std::ostream& operator<<(std::ostream& os, const Runner<__tpy_tp_R>& obj) {
+    ::tpy::print_object_default(os, Runner<__tpy_tp_R>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -71,9 +71,9 @@ inline int32_t IntBox::get() {
 
 // def pick[T: Container[R]](self, x: T) -> R:
 //     return x.get()
-template<typename R>
-template<Container<R> T>
-inline ::tpy::val_or_ref_t<R> Runner<R>::pick(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_R>
+template<Container<__tpy_tp_R> __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_R> Runner<__tpy_tp_R>::pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.get();
 }
 

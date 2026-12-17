@@ -13,8 +13,8 @@ struct Util;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick[T](a: T, b: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def main():
 void main();
 
@@ -25,8 +25,8 @@ struct Util {
 
     // @staticmethod
     // def smax[T](a: T, b: T) -> T:
-    template<typename T>
-    static ::tpy::val_or_ref_t<T> smax(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+    template<typename __tpy_tp_T>
+    static ::tpy::val_or_ref_t<__tpy_tp_T> smax(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Util";
 };
 
@@ -39,16 +39,16 @@ inline std::ostream& operator<<(std::ostream& os, const Util& obj) {
 // @staticmethod
 // def smax[T](a: T, b: T) -> T:
 //     return b
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Util::smax(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Util::smax(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(b));
 }
 
 // def pick[T](a: T, b: T) -> T:
 //     return b
-template<typename T>
-::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(b));
 }
 
 void __tpy_init();

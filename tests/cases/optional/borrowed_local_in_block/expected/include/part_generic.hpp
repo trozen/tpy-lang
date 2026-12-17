@@ -10,65 +10,65 @@ namespace tpyapp::part_generic {
 
 using ::tpyapp::fixtures::Rec;
 
-template<typename V> struct G;
+template<typename __tpy_tp_V> struct G;
 
 inline constexpr std::string_view __name__ = "part_generic";
 
 // def generic_body[T](g: G[T], k: int) -> None:
-template<typename T>
-void generic_body(G<T>& g, const ::tpy::BigInt& k);
+template<typename __tpy_tp_T>
+void generic_body(G<__tpy_tp_T>& g, const ::tpy::BigInt& k);
 // def concrete(g: G[Rec], k: int) -> None:
 void concrete(G<::tpyapp::fixtures::Rec>& g, const ::tpy::BigInt& k);
 // def main() -> None:
 void main();
 
 // class G[V]:
-template<typename V>
+template<typename __tpy_tp_V>
 struct G {
     // items: list[V]
-    std::vector<::tpy::storage_t<V>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_V>> items;
 
     // def __init__(self, v: Own[V]) -> None:
     G() = default;
-    explicit G(::tpy::own_param_t<V> v);
+    explicit G(::tpy::own_param_t<__tpy_tp_V> v);
 
     // def first(self) -> V | None:
-    ::tpy::opt_val_or_ptr_t<V> first();
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> first();
     static constexpr std::string_view __tpy_class_name__ = "part_generic.G";
 };
 
-template<typename V>
-inline std::ostream& operator<<(std::ostream& os, const G<V>& obj) {
-    ::tpy::print_object_default(os, G<V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, v: Own[V]) -> None:
 //     self.items = [v]
-template<typename V>
-inline G<V>::G(::tpy::own_param_t<V> v) : items(::tpy::make_vector<::tpy::storage_t<V>>(std::move(v))) {}
+template<typename __tpy_tp_V>
+inline G<__tpy_tp_V>::G(::tpy::own_param_t<__tpy_tp_V> v) : items(::tpy::make_vector<::tpy::storage_t<__tpy_tp_V>>(std::move(v))) {}
 
 // def first(self) -> V | None:
 //     if self.items:
 //         return self.items[0]
 //     return None
-template<typename V>
-inline ::tpy::opt_val_or_ptr_t<V> G<V>::first() {
+template<typename __tpy_tp_V>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_V> G<__tpy_tp_V>::first() {
     if (::tpy::truthy(this->items)) {
-        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(this->items, 0));
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>(::tpy::__getitem__(this->items, 0));
     }
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<V>>();
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>();
 }
 
 // def generic_body[T](g: G[T], k: int) -> None:
 //     if k > 0:
 //         hi = g.first()  # tpyc: ok
 //         print("generic_body", hi is None)
-template<typename T>
-void generic_body(G<T>& g, const ::tpy::BigInt& k) {
+template<typename __tpy_tp_T>
+void generic_body(G<__tpy_tp_T>& g, const ::tpy::BigInt& k) {
     if ((k > 0)) {
-        ::tpy::opt_val_or_ptr_t<T> hi = g.first();
+        ::tpy::opt_val_or_ptr_t<__tpy_tp_T> hi = g.first();
         std::cout << "generic_body" << " " << ::tpy::print_bool((!::tpy::opt_has_value(hi))) << "\n" << ::tpy::check_signals;
     }
 }

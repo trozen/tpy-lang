@@ -10,144 +10,144 @@ namespace tpyapp::part_handover {
 
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct Inner;
-template<typename T> struct Outer;
-template<typename T> struct Keep;
-template<typename T> struct Lid;
+template<typename __tpy_tp_T> struct Inner;
+template<typename __tpy_tp_T> struct Outer;
+template<typename __tpy_tp_T> struct Keep;
+template<typename __tpy_tp_T> struct Lid;
 
 inline constexpr std::string_view __name__ = "part_handover";
 
 // def take_lid[T](c: Lid[T]) -> int32:
-template<typename T>
-int32_t take_lid(Lid<T>& c);
+template<typename __tpy_tp_T>
+int32_t take_lid(Lid<__tpy_tp_T>& c);
 // def lid_arg[T](v: Own[T]) -> int32:  # tpyc: warning(/never consumed/)
-template<typename T>
-int32_t lid_arg(::tpy::own_param_t<T> v);
+template<typename __tpy_tp_T>
+int32_t lid_arg(::tpy::own_param_t<__tpy_tp_T> v);
 // def main() -> None:
 void main();
 
 // class Inner[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Inner {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Inner();
 
     // def put(self, value: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> value);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "part_handover.Inner";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Inner<T>& obj) {
-    ::tpy::print_object_default(os, Inner<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Inner<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Inner<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Outer[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Outer {
     // _in: Inner[T]
-    Inner<T> _in;
+    Inner<__tpy_tp_T> _in;
 
     // def __init__(self) -> None:
     Outer();
 
     // def put_own(self, value: Own[T]) -> None:
-    void put_own(::tpy::own_param_t<T> value);
+    void put_own(::tpy::own_param_t<__tpy_tp_T> value);
 
     // def put_twice(self, value: Own[T]) -> None:
-    void put_twice(::tpy::own_param_t<T> value);
+    void put_twice(::tpy::own_param_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "part_handover.Outer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Outer<T>& obj) {
-    ::tpy::print_object_default(os, Outer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Outer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Outer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Keep[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Keep {
 
     // def __init__(self) -> None:
     Keep();
 
     // def get_after(self, x: T) -> Callable[[], Own[T]]:
-    std::function<::tpy::storage_t<T>()> get_after(::tpy::param_val_or_ref_t<T> x);
+    std::function<::tpy::storage_t<__tpy_tp_T>()> get_after(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def get_last(self, x: T) -> Callable[[], Own[T]]:
-    std::function<::tpy::storage_t<T>()> get_last(::tpy::param_val_or_ref_t<T> x);
+    std::function<::tpy::storage_t<__tpy_tp_T>()> get_last(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_handover.Keep";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Keep<T>& obj) {
-    ::tpy::print_object_default(os, Keep<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Keep<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Keep<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Lid[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Lid {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Lid() = default;
-    explicit Lid(::tpy::param_val_or_ref_t<T> v);
+    explicit Lid(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_handover.Lid";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Lid<T>& obj) {
-    ::tpy::print_object_default(os, Lid<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Lid<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Lid<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Inner<T>::Inner() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Inner<__tpy_tp_T>::Inner() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def put(self, value: T) -> None:
 //     self.items.append(value)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-inline void Inner<T>::put(::tpy::param_val_or_ref_t<T> value) {
-    this->items.push_back(::tpy::param_consume<T>(value));
+template<typename __tpy_tp_T>
+inline void Inner<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(value));
 }
 
 // def __init__(self) -> None:
 //     self._in = Inner[T]()
-template<typename T>
-inline Outer<T>::Outer() : _in(Inner<T>()) {}
+template<typename __tpy_tp_T>
+inline Outer<__tpy_tp_T>::Outer() : _in(Inner<__tpy_tp_T>()) {}
 
 // def put_own(self, value: Own[T]) -> None:
 //     # the last use moves on at `Own[P]`: no copy reported for this line
 //     self._in.put(value)
-template<typename T>
-inline void Outer<T>::put_own(::tpy::own_param_t<T> value) {
-    this->_in.put(::tpy::param_pass_last<T>(value));
+template<typename __tpy_tp_T>
+inline void Outer<__tpy_tp_T>::put_own(::tpy::own_param_t<__tpy_tp_T> value) {
+    this->_in.put(::tpy::param_pass_last<__tpy_tp_T>(value));
 }
 
 // def put_twice(self, value: Own[T]) -> None:
 //     # the first read copies at `Own[P]`, the last moves on
 //     self._in.put(value)
 //     self._in.put(value)
-template<typename T>
-inline void Outer<T>::put_twice(::tpy::own_param_t<T> value) {
-    this->_in.put(::tpy::param_pass<T>(value));
-    this->_in.put(::tpy::param_pass_last<T>(value));
+template<typename __tpy_tp_T>
+inline void Outer<__tpy_tp_T>::put_twice(::tpy::own_param_t<__tpy_tp_T> value) {
+    this->_in.put(::tpy::param_pass<__tpy_tp_T>(value));
+    this->_in.put(::tpy::param_pass_last<__tpy_tp_T>(value));
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Keep<T>::Keep() {
+template<typename __tpy_tp_T>
+inline Keep<__tpy_tp_T>::Keep() {
 }
 
 // def get_after(self, x: T) -> Callable[[], Own[T]]:
@@ -157,13 +157,13 @@ inline Keep<T>::Keep() {
 //     ys = [x]  # tpyc: warning(/may copy T into owned storage/)
 //     print("keep-after", len(ys))
 //     return inner
-template<typename T>
-inline std::function<::tpy::storage_t<T>()> Keep<T>::get_after(::tpy::param_val_or_ref_t<T> x) {
-    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(x)]() mutable -> ::tpy::own_return_t<T> {
+template<typename __tpy_tp_T>
+inline std::function<::tpy::storage_t<__tpy_tp_T>()> Keep<__tpy_tp_T>::get_after(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(x)]() mutable -> ::tpy::own_return_t<__tpy_tp_T> {
         auto& x = __cap_x.v;
-        return ::tpy::param_to_storage<T>(x);
+        return ::tpy::param_to_storage<__tpy_tp_T>(x);
     };
-    std::array<::tpy::storage_t<T>, 1> ys = {::tpy::param_to_storage<T>(x)};
+    std::array<::tpy::storage_t<__tpy_tp_T>, 1> ys = {::tpy::param_to_storage<__tpy_tp_T>(x)};
     std::cout << "keep-after" << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
     return inner;
 }
@@ -173,24 +173,24 @@ inline std::function<::tpy::storage_t<T>()> Keep<T>::get_after(::tpy::param_val_
 //     def inner() -> Own[T]:
 //         return x  # tpyc: warning(/may copy T into owned storage/)
 //     return inner
-template<typename T>
-inline std::function<::tpy::storage_t<T>()> Keep<T>::get_last(::tpy::param_val_or_ref_t<T> x) {
-    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable -> ::tpy::own_return_t<T> {
+template<typename __tpy_tp_T>
+inline std::function<::tpy::storage_t<__tpy_tp_T>()> Keep<__tpy_tp_T>::get_last(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable -> ::tpy::own_return_t<__tpy_tp_T> {
         auto& x = __cap_x.v;
-        return ::tpy::param_to_storage<T>(x);
+        return ::tpy::param_to_storage<__tpy_tp_T>(x);
     };
     return inner;
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Lid<T>::Lid(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Lid<__tpy_tp_T>::Lid(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def take_lid[T](c: Lid[T]) -> int32:
 //     return 1
-template<typename T>
-int32_t take_lid(Lid<T>& c) {
+template<typename __tpy_tp_T>
+int32_t take_lid(Lid<__tpy_tp_T>& c) {
     return 1;
 }
 // # never consumed: BUGS.md#own-t-never-consumed-per-body
@@ -198,9 +198,9 @@ int32_t take_lid(Lid<T>& c) {
 //     # the spelled construction binds `take_lid`'s `T` to `T` itself: at
 //     # `Own[P]` the argument moves into the `Lid`, nothing is copied
 //     return take_lid(Lid[T](v))  # tpyc: ok
-template<typename T>
-int32_t lid_arg(::tpy::own_param_t<T> v) {
-    return ::tpyapp::part_handover::take_lid<T>(::tpy::as_mut_lvalue(Lid<T>(::tpy::param_pass_last<T>(v))));
+template<typename __tpy_tp_T>
+int32_t lid_arg(::tpy::own_param_t<__tpy_tp_T> v) {
+    return ::tpyapp::part_handover::take_lid<__tpy_tp_T>(::tpy::as_mut_lvalue(Lid<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v))));
 }
 
 void __tpy_init();

@@ -11,7 +11,7 @@ namespace tpyapp::part_lend_reach {
 using ::tpyapp::fixtures::Base;
 using ::tpyapp::fixtures::Child;
 
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 struct Key;
 struct Text;
 struct Note;
@@ -19,36 +19,36 @@ struct Note;
 inline constexpr std::string_view __name__ = "part_lend_reach";
 
 // def pair[T](n: T) -> tuple[T, int32]:
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair(::tpy::param_val_or_ref_t<T> n);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> pair(::tpy::param_val_or_ref_t<__tpy_tp_T> n);
 // def base_of[T](h: Holder[T]) -> Base:
-template<typename T>
-::tpyapp::fixtures::Base& base_of(Holder<T>& h);
+template<typename __tpy_tp_T>
+::tpyapp::fixtures::Base& base_of(Holder<__tpy_tp_T>& h);
 // def opt_first[T](a: T, b: T) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> opt_first(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt_first(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def keep_pair(b: Base) -> tuple[Base, int32]:
 std::tuple<::tpyapp::fixtures::Base*, int32_t> keep_pair(::tpyapp::fixtures::Base& b);
 // def main() -> None:
 void main();
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // self.c = c
     ::tpyapp::fixtures::Child c;
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, c: Own[Child], x: Own[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpyapp::fixtures::Child&& c, ::tpy::own_param_t<T> x);
+    explicit Holder(::tpyapp::fixtures::Child&& c, ::tpy::own_param_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_lend_reach.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -157,28 +157,28 @@ inline int32_t Note::via_base() {
 // def __init__(self, c: Own[Child], x: Own[T]) -> None:
 //     self.c = c
 //     self.x = x
-template<typename T>
-inline Holder<T>::Holder(::tpyapp::fixtures::Child&& c, ::tpy::own_param_t<T> x)
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpyapp::fixtures::Child&& c, ::tpy::own_param_t<__tpy_tp_T> x)
     : c(std::move(c)),
       x(std::move(x)) {}
 
 // def pair[T](n: T) -> tuple[T, int32]:
 //     return (n, 1)
-template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair(::tpy::param_val_or_ref_t<T> n) {
-    return std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(n)), 1};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> pair(::tpy::param_val_or_ref_t<__tpy_tp_T> n) {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(n)), 1};
 }
 // def base_of[T](h: Holder[T]) -> Base:
 //     return h.c  # tpyc: warning(/upcast narrows 'Child' to 'Base'/)
-template<typename T>
-::tpyapp::fixtures::Base& base_of(Holder<T>& h) {
+template<typename __tpy_tp_T>
+::tpyapp::fixtures::Base& base_of(Holder<__tpy_tp_T>& h) {
     return h.c;
 }
 // def opt_first[T](a: T, b: T) -> T | None:
 //     return a
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> opt_first(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_handoff<T>(a));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt_first(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_handoff<__tpy_tp_T>(a));
 }
 
 void __tpy_init();

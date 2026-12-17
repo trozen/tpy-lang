@@ -1,0 +1,1 @@
+main.py:5: error: 'T' is a type parameter of 'go' here; `nonlocal T` cannot name it

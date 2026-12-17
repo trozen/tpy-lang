@@ -66,8 +66,8 @@ struct Cell {
     void nested();
 
     // def generic[T](self, value: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> generic(::tpy::param_val_or_ref_t<T> value);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> generic(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def concrete(self, value: int32) -> int32:
     int32_t concrete(int32_t value);
@@ -430,11 +430,11 @@ inline Derived::Derived(int32_t n)
 //     me = self  # tpyc: ok
 //     me.n += 1
 //     return value
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell::generic(::tpy::param_val_or_ref_t<T> value) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell::generic(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
     Cell& me = (*this);
     me.n = ::tpy::add_check<int32_t>(me.n, 1);
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(value));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(value));
 }
 
 void __tpy_init();

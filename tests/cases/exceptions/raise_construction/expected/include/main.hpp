@@ -12,7 +12,7 @@ using ::tpyapp::errs::Carrier;
 
 struct KwErr;
 struct Outer;
-template<::tpystd::typing::Sized T> struct Boxed;
+template<::tpystd::typing::Sized __tpy_tp_T> struct Boxed;
 struct Lookup;
 struct Holder;
 
@@ -116,14 +116,14 @@ inline std::ostream& operator<<(std::ostream& os, const Outer::Dflt& obj) {
 }
 
 // class Boxed[T: Sized](Carrier):
-template<::tpystd::typing::Sized T>
+template<::tpystd::typing::Sized __tpy_tp_T>
 struct Boxed : ::tpyapp::errs::Carrier {
     // self.v = v
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Boxed() = default;
-    explicit Boxed(::tpy::own_param_t<T> v);
+    explicit Boxed(::tpy::own_param_t<__tpy_tp_T> v);
 
     // @readonly
     // def show(self) -> str:
@@ -135,9 +135,9 @@ struct Boxed : ::tpyapp::errs::Carrier {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Boxed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Boxed<T>& obj) {
-    ::tpy::print_object_default(os, Boxed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Boxed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Boxed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -242,16 +242,16 @@ inline void Holder::fail() {
 // def __init__(self, v: Own[T]) -> None:
 //     super().__init__("boxed")
 //     self.v = v
-template<::tpystd::typing::Sized T>
-inline Boxed<T>::Boxed(::tpy::own_param_t<T> v)
+template<::tpystd::typing::Sized __tpy_tp_T>
+inline Boxed<__tpy_tp_T>::Boxed(::tpy::own_param_t<__tpy_tp_T> v)
     : ::tpyapp::errs::Carrier("boxed"),
       v(std::move(v)) {}
 
 // @readonly
 // def show(self) -> str:
 //     return str(len(self.v))
-template<::tpystd::typing::Sized T>
-inline std::string Boxed<T>::show() const {
+template<::tpystd::typing::Sized __tpy_tp_T>
+inline std::string Boxed<__tpy_tp_T>::show() const {
     return std::string(::tpy::__str__(::tpy::__len__(this->v)));
 }
 

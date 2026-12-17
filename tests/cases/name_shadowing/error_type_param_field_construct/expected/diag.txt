@@ -1,0 +1,1 @@
+main.py:7: error: 'T' is a type parameter of 'Box' here; a default must be a module-level Final constant

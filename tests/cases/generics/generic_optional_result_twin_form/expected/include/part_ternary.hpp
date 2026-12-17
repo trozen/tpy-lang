@@ -14,80 +14,80 @@ using ::tpyapp::fixtures::show;
 
 using ::tpyapp::fixtures::C;
 
-template<typename T> struct Pick;
-template<typename T> struct FieldPick;
+template<typename __tpy_tp_T> struct Pick;
+template<typename __tpy_tp_T> struct FieldPick;
 
 inline constexpr std::string_view __name__ = "part_ternary";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_apick_vt;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_apick;
 struct __coro_drive_apick;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_vt_yield;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_nested;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_pick;
 
 // def first_c(xs: list[int32]) -> int32 | None:
 std::optional<int32_t> first_c(std::vector<int32_t>& xs);
 // def first[T](xs: list[T]) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def pick[T](x: T, c: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> pick(::tpy::param_val_or_ref_t<T> x, bool c);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def pick_none_first[T](x: T, c: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> pick_none_first(::tpy::param_val_or_ref_t<T> x, bool c);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> pick_none_first(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def either[T](a: T | None, b: T | None, c: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> either(::tpy::opt_val_or_ptr_t<T> a, ::tpy::opt_val_or_ptr_t<T> b, bool c);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> either(::tpy::opt_val_or_ptr_t<__tpy_tp_T> a, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> b, bool c);
 // def pick_vt[T: ValueType](x: T, c: bool) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> pick_vt(::tpy::param_val_or_ref_t<T> x, bool c);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> pick_vt(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // async def apick_vt[T: ValueType](x: T, c: bool) -> T | None:
-template <typename T>
-__coro_apick_vt<T> apick_vt(::tpy::param_val_or_ref_t<T> x, bool c);
+template <typename __tpy_tp_T>
+__coro_apick_vt<__tpy_tp_T> apick_vt(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // async def apick[T](x: T, c: bool) -> T | None:
-template <typename T>
-__coro_apick<T> apick(::tpy::param_val_or_ref_t<T> x, bool c);
+template <typename __tpy_tp_T>
+__coro_apick<__tpy_tp_T> apick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def poke(r: C | None, n: int32) -> None:
 void poke(::tpyapp::fixtures::C* r, int32_t n);
 // async def drive_apick(c: C) -> None:
 __coro_drive_apick drive_apick(::tpyapp::fixtures::C& c);
 // def vt_yield[T: ValueType](x: T, c: bool) -> Iterator[T | None]:
-template <typename T>
-__gen_vt_yield<T> vt_yield(::tpy::param_val_or_ref_t<T> x, bool c);
+template <typename __tpy_tp_T>
+__gen_vt_yield<__tpy_tp_T> vt_yield(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def vt_local[T: ValueType](x: T, c: bool) -> bool:
-template<::tpy::ValueType T>
-bool vt_local(::tpy::param_val_or_ref_t<T> x, bool c);
+template<::tpy::ValueType __tpy_tp_T>
+bool vt_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def nest_local[T](x: T, c: bool, d: bool) -> bool:
-template<typename T>
-bool nest_local(::tpy::param_val_or_ref_t<T> x, bool c, bool d);
+template<typename __tpy_tp_T>
+bool nest_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c, bool d);
 // def reread[T](a: T | None, b: T | None, c: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> reread(::tpy::opt_val_or_ptr_t<T> a, ::tpy::opt_val_or_ptr_t<T> b, bool c);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> reread(::tpy::opt_val_or_ptr_t<__tpy_tp_T> a, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> b, bool c);
 // def gen_nested[T](x: T, c: bool) -> Iterator[bool]:
-template <typename T>
-__gen_gen_nested<T> gen_nested(::tpy::param_val_or_ref_t<T> x, bool c);
+template <typename __tpy_tp_T>
+__gen_gen_nested<__tpy_tp_T> gen_nested(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def nest[T](x: T, c: bool, d: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> nest(::tpy::param_val_or_ref_t<T> x, bool c, bool d);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> nest(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c, bool d);
 // def ret_o[T](x: T, c: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> ret_o(::tpy::param_val_or_ref_t<T> x, bool c);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> ret_o(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def via_local[T](x: T, c: bool) -> bool:
-template<typename T>
-bool via_local(::tpy::param_val_or_ref_t<T> x, bool c);
+template<typename __tpy_tp_T>
+bool via_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def gen_pick[T](x: T, c: bool) -> Iterator[bool]:
-template <typename T>
-__gen_gen_pick<T> gen_pick(::tpy::param_val_or_ref_t<T> x, bool c);
+template <typename __tpy_tp_T>
+__gen_gen_pick<__tpy_tp_T> gen_pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def via_local_ref[T](x: T, c: bool) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> via_local_ref(::tpy::param_val_or_ref_t<T> x, bool c);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> via_local_ref(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 // def concrete(xs: list[int32], c: bool) -> None:
 void concrete(std::vector<int32_t>& xs, bool c);
 // def ret_c(xs: list[int32], c: bool) -> int32 | None:
@@ -99,79 +99,79 @@ std::optional<std::string> ret_s(int32_t n, bool c);
 // def at_int(xs: list[int32], c: bool) -> None:
 void at_int(std::vector<int32_t>& xs, bool c);
 // def peek_chosen[T](f: FieldPick[T]) -> bool:
-template<typename T>
-bool peek_chosen(FieldPick<T>& f);
+template<typename __tpy_tp_T>
+bool peek_chosen(FieldPick<__tpy_tp_T>& f);
 // def fields(c: C) -> None:
 void fields(::tpyapp::fixtures::C& c);
 // def main() -> None:
 void main();
 
 // class Pick[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Pick {
     // empty: bool
     bool empty;
 
     // def __init__(self, x: T, c: bool) -> None:
     Pick() = default;
-    explicit Pick(::tpy::param_val_or_ref_t<T> x, bool c);
+    explicit Pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
 
     // def pick(self, x: T, c: bool) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> pick(::tpy::param_val_or_ref_t<T> x, bool c);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c);
     static constexpr std::string_view __tpy_class_name__ = "part_ternary.Pick";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pick<T>& obj) {
-    ::tpy::print_object_default(os, Pick<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pick<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pick<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class FieldPick[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct FieldPick {
     // self.o = o  # tpyc: warning(/may copy T \| None into field/)
-    std::optional<::tpy::storage_t<T>> o;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> o;
     // self.p = p  # tpyc: warning(/may copy T \| None into field/)
-    std::optional<::tpy::storage_t<T>> p;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> p;
     // self.c = c
     bool c;
 
     // def __init__(self, o: T | None, p: T | None, c: bool) -> None:
     FieldPick() = default;
-    explicit FieldPick(::tpy::opt_val_or_ptr_t<T> o, ::tpy::opt_val_or_ptr_t<T> p, bool c);
+    explicit FieldPick(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p, bool c);
 
     // def pick(self, c: bool) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> pick(bool c);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> pick(bool c);
 
     // def pick_none_first(self, c: bool) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> pick_none_first(bool c);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> pick_none_first(bool c);
 
     // def either(self, c: bool) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> either(bool c);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> either(bool c);
 
     // @property
     // def chosen(self) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> chosen();
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> chosen();
 
     // @property
     // def chosen(self) -> T | None:
-    ::tpy::opt_val_or_cptr_t<T> chosen() const;
+    ::tpy::opt_val_or_cptr_t<__tpy_tp_T> chosen() const;
     static constexpr std::string_view __tpy_class_name__ = "part_ternary.FieldPick";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const FieldPick<T>& obj) {
-    ::tpy::print_object_default(os, FieldPick<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const FieldPick<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, FieldPick<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def apick_vt[T: ValueType](x: T, c: bool) -> T | None:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_apick_vt {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
     bool c;
 
     enum : int32_t {
@@ -179,30 +179,30 @@ struct __coro_apick_vt {
         S_DONE = 1,
     };
 
-    __coro_apick_vt(::tpy::param_val_or_ref_t<T> x_, bool c_)
+    __coro_apick_vt(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, bool c_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           c(std::move(c_)) {}
 
-    ::tpystd::tpy::Poll<std::optional<::tpy::storage_t<T>>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::optional<::tpy::storage_t<__tpy_tp_T>>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_apick_vt<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_apick_vt<__tpy_tp_T>&) {
         return os << "<coroutine apick_vt>";
     }
 };
 // async def apick_vt[T: ValueType](x: T, c: bool) -> T | None:
 //     return x if c else None  # the bounded coroutine result  # tpyc: ok
-template <typename T>
-::tpystd::tpy::Poll<std::optional<::tpy::storage_t<T>>> __coro_apick_vt<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::optional<::tpy::storage_t<__tpy_tp_T>>> __coro_apick_vt<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        std::optional<::tpy::storage_t<T>> __tpy_async_ret = ((c) ? (x) : (::tpy::none_of<std::optional<::tpy::storage_t<T>>>()));
-        return ::tpystd::tpy::Poll<std::optional<::tpy::storage_t<T>>>::ready(std::move(__tpy_async_ret));
+        std::optional<::tpy::storage_t<__tpy_tp_T>> __tpy_async_ret = ((c) ? (x) : (::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>()));
+        return ::tpystd::tpy::Poll<std::optional<::tpy::storage_t<__tpy_tp_T>>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -211,17 +211,17 @@ template <typename T>
 
 
 // async def apick_vt[T: ValueType](x: T, c: bool) -> T | None:
-template <typename T>
-__coro_apick_vt<T> apick_vt(::tpy::param_val_or_ref_t<T> x, bool c) {
-    return __coro_apick_vt<T>(::tpy::param_pass_last<T>(x), c);
+template <typename __tpy_tp_T>
+__coro_apick_vt<__tpy_tp_T> apick_vt(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    return __coro_apick_vt<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), c);
 }
 
 // async def apick[T](x: T, c: bool) -> T | None:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_apick {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     bool c;
 
     enum : int32_t {
@@ -229,30 +229,30 @@ struct __coro_apick {
         S_DONE = 1,
     };
 
-    __coro_apick(::tpy::param_val_or_ref_t<T> x_, bool c_)
+    __coro_apick(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, bool c_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           c(std::move(c_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::opt_val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::opt_val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_apick<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_apick<__tpy_tp_T>&) {
         return os << "<coroutine apick>";
     }
 };
 // async def apick[T](x: T, c: bool) -> T | None:
 //     return x if c else None  # the open coroutine result  # tpyc: ok
-template <typename T>
-::tpystd::tpy::Poll<::tpy::opt_val_or_ptr_t<T>> __coro_apick<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::opt_val_or_ptr_t<__tpy_tp_T>> __coro_apick<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::opt_val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
-        return ::tpystd::tpy::Poll<::tpy::opt_val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::opt_val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
+        return ::tpystd::tpy::Poll<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -261,9 +261,9 @@ template <typename T>
 
 
 // async def apick[T](x: T, c: bool) -> T | None:
-template <typename T>
-__coro_apick<T> apick(::tpy::param_val_or_ref_t<T> x, bool c) {
-    return __coro_apick<T>(::tpy::param_pass_last<T>(x), c);
+template <typename __tpy_tp_T>
+__coro_apick<__tpy_tp_T> apick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    return __coro_apick<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), c);
 }
 
 // async def drive_apick(c: C) -> None:
@@ -309,10 +309,10 @@ struct __coro_drive_apick {
 };
 
 // def vt_yield[T: ValueType](x: T, c: bool) -> Iterator[T | None]:
-template <typename T>
-struct __gen_vt_yield : public ::tpy::next_iter_mixin<__gen_vt_yield<T>, std::optional<::tpy::storage_t<T>>> {
+template <typename __tpy_tp_T>
+struct __gen_vt_yield : public ::tpy::next_iter_mixin<__gen_vt_yield<__tpy_tp_T>, std::optional<::tpy::storage_t<__tpy_tp_T>>> {
     ::tpy::frame_state __state;
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
     bool c;
 
     enum : int32_t {
@@ -322,15 +322,15 @@ struct __gen_vt_yield : public ::tpy::next_iter_mixin<__gen_vt_yield<T>, std::op
         S_DONE = 3,
     };
 
-    __gen_vt_yield(::tpy::param_val_or_ref_t<T> x_, bool c_)
+    __gen_vt_yield(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, bool c_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           c(std::move(c_)) {}
 
-    std::expected<std::optional<::tpy::storage_t<T>>, ::tpy::StopIteration> __next__();
+    std::expected<std::optional<::tpy::storage_t<__tpy_tp_T>>, ::tpy::StopIteration> __next__();
     __gen_vt_yield& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_vt_yield<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_vt_yield<__tpy_tp_T>&) {
         return os << "<generator vt_yield>";
     }
 };
@@ -339,17 +339,17 @@ struct __gen_vt_yield : public ::tpy::next_iter_mixin<__gen_vt_yield<T>, std::op
 //     # instantiation.
 //     yield x if c else None  # tpyc: ok                                 # -> S_RESUME_0
 //     yield x if not c else None                                         # -> S_RESUME_1
-template <typename T>
-std::expected<std::optional<::tpy::storage_t<T>>, ::tpy::StopIteration> __gen_vt_yield<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<std::optional<::tpy::storage_t<__tpy_tp_T>>, ::tpy::StopIteration> __gen_vt_yield<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ((c) ? (x) : (::tpy::none_of<std::optional<::tpy::storage_t<T>>>()));
+        return ((c) ? (x) : (::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>()));
     }
     case S_RESUME_0: {  // after: yield x if c else None  # tpyc: ok
         __state = S_RESUME_1;
-        return (((!(c))) ? (x) : (::tpy::none_of<std::optional<::tpy::storage_t<T>>>()));
+        return (((!(c))) ? (x) : (::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>()));
     }
     case S_RESUME_1: {  // after: yield x if not c else None
         __state = S_DONE;
@@ -362,16 +362,16 @@ std::expected<std::optional<::tpy::storage_t<T>>, ::tpy::StopIteration> __gen_vt
 
 
 // def vt_yield[T: ValueType](x: T, c: bool) -> Iterator[T | None]:
-template <typename T>
-__gen_vt_yield<T> vt_yield(::tpy::param_val_or_ref_t<T> x, bool c) {
-    return __gen_vt_yield<T>(::tpy::param_pass_last<T>(x), c);
+template <typename __tpy_tp_T>
+__gen_vt_yield<__tpy_tp_T> vt_yield(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    return __gen_vt_yield<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), c);
 }
 
 // def gen_nested[T](x: T, c: bool) -> Iterator[bool]:
-template <typename T>
-struct __gen_gen_nested : public ::tpy::next_iter_mixin<__gen_gen_nested<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_gen_nested : public ::tpy::next_iter_mixin<__gen_gen_nested<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     bool c;
 
     enum : int32_t {
@@ -381,16 +381,16 @@ struct __gen_gen_nested : public ::tpy::next_iter_mixin<__gen_gen_nested<T>, boo
         S_DONE = 3,
     };
 
-    __gen_gen_nested(::tpy::param_val_or_ref_t<T> x_, bool c_)
+    __gen_gen_nested(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, bool c_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           c(std::move(c_)) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_gen_nested& __iter__() { return *this; }
-    ::tpy::opt_val_or_ptr_t<T> choose(::tpy::param_val_or_ref_t<T> y, bool d);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> choose(::tpy::param_val_or_ref_t<__tpy_tp_T> y, bool d);
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_nested<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_nested<__tpy_tp_T>&) {
         return os << "<generator gen_nested>";
     }
 };
@@ -399,18 +399,18 @@ struct __gen_gen_nested : public ::tpy::next_iter_mixin<__gen_gen_nested<T>, boo
 //         return y if d else None  # a generator's nested def result  # tpyc: ok
 //     yield choose(x, c) is None                                                  # -> S_RESUME_0
 //     yield choose(x, not c) is None                                              # -> S_RESUME_1
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_gen_nested<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_gen_nested<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         // def choose: frame member
         __state = S_RESUME_0;
-        return (!::tpy::opt_has_value(choose(::tpy::param_pass<T>(x), c)));
+        return (!::tpy::opt_has_value(choose(::tpy::param_pass<__tpy_tp_T>(x), c)));
     }
     case S_RESUME_0: {  // after: yield choose(x, c) is None
         __state = S_RESUME_1;
-        return (!::tpy::opt_has_value(choose(::tpy::param_pass_last<T>(x), (!(c)))));
+        return (!::tpy::opt_has_value(choose(::tpy::param_pass_last<__tpy_tp_T>(x), (!(c)))));
     }
     case S_RESUME_1: {  // after: yield choose(x, not c) is None
         __state = S_DONE;
@@ -421,24 +421,24 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_nested<T>::__next__() {
     __builtin_unreachable();
 }
 
-template <typename T>
-::tpy::opt_val_or_ptr_t<T> __gen_gen_nested<T>::choose(::tpy::param_val_or_ref_t<T> y, bool d) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((d) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(y)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template <typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> __gen_gen_nested<__tpy_tp_T>::choose(::tpy::param_val_or_ref_t<__tpy_tp_T> y, bool d) {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((d) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(y)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
 }
 
 // def gen_nested[T](x: T, c: bool) -> Iterator[bool]:
-template <typename T>
-__gen_gen_nested<T> gen_nested(::tpy::param_val_or_ref_t<T> x, bool c) {
-    return __gen_gen_nested<T>(::tpy::param_pass_last<T>(x), c);
+template <typename __tpy_tp_T>
+__gen_gen_nested<__tpy_tp_T> gen_nested(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    return __gen_gen_nested<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), c);
 }
 
 // def gen_pick[T](x: T, c: bool) -> Iterator[bool]:
-template <typename T>
-struct __gen_gen_pick : public ::tpy::next_iter_mixin<__gen_gen_pick<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_gen_pick : public ::tpy::next_iter_mixin<__gen_gen_pick<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     bool c;
-    ::tpy::opt_val_or_ptr_t<T> q{};
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> q{};
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -447,15 +447,15 @@ struct __gen_gen_pick : public ::tpy::next_iter_mixin<__gen_gen_pick<T>, bool> {
         S_DONE = 3,
     };
 
-    __gen_gen_pick(::tpy::param_val_or_ref_t<T> x_, bool c_)
+    __gen_gen_pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, bool c_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           c(std::move(c_)) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_gen_pick& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_pick<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_pick<__tpy_tp_T>&) {
         return os << "<generator gen_pick>";
     }
 };
@@ -463,12 +463,12 @@ struct __gen_gen_pick : public ::tpy::next_iter_mixin<__gen_gen_pick<T>, bool> {
 //     q = x if c else None  # a generator frame local  # tpyc: ok
 //     yield q is None                                              # -> S_RESUME_0
 //     yield q is None                                              # -> S_RESUME_1
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_gen_pick<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_gen_pick<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        q = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+        q = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
         __state = S_RESUME_0;
         return (!::tpy::opt_has_value(q));
     }
@@ -487,26 +487,26 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_pick<T>::__next__() {
 
 
 // def gen_pick[T](x: T, c: bool) -> Iterator[bool]:
-template <typename T>
-__gen_gen_pick<T> gen_pick(::tpy::param_val_or_ref_t<T> x, bool c) {
-    return __gen_gen_pick<T>(::tpy::param_pass_last<T>(x), c);
+template <typename __tpy_tp_T>
+__gen_gen_pick<__tpy_tp_T> gen_pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    return __gen_gen_pick<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), c);
 }
 
 
 // def __init__(self, x: T, c: bool) -> None:
 //     q = x if c else None  # a constructor local  # tpyc: ok
 //     self.empty = q is None
-template<typename T>
-inline Pick<T>::Pick(::tpy::param_val_or_ref_t<T> x, bool c) {
-    ::tpy::opt_val_or_ptr_t<T> q = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<typename __tpy_tp_T>
+inline Pick<__tpy_tp_T>::Pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> q = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
     this->empty = (!::tpy::opt_has_value(q));
 }
 
 // def pick(self, x: T, c: bool) -> T | None:
 //     return x if c else None  # a method result  # tpyc: ok
-template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> Pick<T>::pick(::tpy::param_val_or_ref_t<T> x, bool c) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<typename __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> Pick<__tpy_tp_T>::pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
 }
 
 // def __init__(self, o: T | None, p: T | None, c: bool) -> None:
@@ -515,162 +515,162 @@ inline ::tpy::opt_val_or_ptr_t<T> Pick<T>::pick(::tpy::param_val_or_ref_t<T> x, 
 //     self.o = o  # tpyc: warning(/may copy T \| None into field/)
 //     self.p = p  # tpyc: warning(/may copy T \| None into field/)
 //     self.c = c
-template<typename T>
-inline FieldPick<T>::FieldPick(::tpy::opt_val_or_ptr_t<T> o, ::tpy::opt_val_or_ptr_t<T> p, bool c)
-    : o(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(o)),
-      p(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(p)),
+template<typename __tpy_tp_T>
+inline FieldPick<__tpy_tp_T>::FieldPick(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p, bool c)
+    : o(::tpy::to_opt_form<std::optional<::tpy::storage_t<__tpy_tp_T>>>(o)),
+      p(::tpy::to_opt_form<std::optional<::tpy::storage_t<__tpy_tp_T>>>(p)),
       c(c) {}
 
 // def pick(self, c: bool) -> T | None:
 //     return self.o if c else None  # a field arm  # tpyc: ok
-template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> FieldPick<T>::pick(bool c) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(this->o)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<typename __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> FieldPick<__tpy_tp_T>::pick(bool c) {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(this->o)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
 }
 
 // def pick_none_first(self, c: bool) -> T | None:
 //     return None if c else self.o  # tpyc: ok
-template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> FieldPick<T>::pick_none_first(bool c) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>()) : (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(this->o))));
+template<typename __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> FieldPick<__tpy_tp_T>::pick_none_first(bool c) {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>()) : (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(this->o))));
 }
 
 // def either(self, c: bool) -> T | None:
 //     return self.o if c else self.p  # two field arms  # tpyc: ok
-template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> FieldPick<T>::either(bool c) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(this->o)) : (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(this->p))));
+template<typename __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> FieldPick<__tpy_tp_T>::either(bool c) {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(this->o)) : (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(this->p))));
 }
 
 // @property
 // def chosen(self) -> T | None:
 //     c = self.c
 //     return self.o if c else self.p  # a getter, const twin too  # tpyc: ok
-template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> FieldPick<T>::chosen() {
+template<typename __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> FieldPick<__tpy_tp_T>::chosen() {
     bool c = this->c;
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(this->o)) : (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(this->p))));
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(this->o)) : (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(this->p))));
 }
 
 // @property
 // def chosen(self) -> T | None:
 //     c = self.c
 //     return self.o if c else self.p  # a getter, const twin too  # tpyc: ok
-template<typename T>
-inline ::tpy::opt_val_or_cptr_t<T> FieldPick<T>::chosen() const {
+template<typename __tpy_tp_T>
+inline ::tpy::opt_val_or_cptr_t<__tpy_tp_T> FieldPick<__tpy_tp_T>::chosen() const {
     bool c = this->c;
-    return ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<T>>(((c) ? (::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<T>>(this->o)) : (::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<T>>(this->p))));
+    return ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>(this->o)) : (::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>(this->p))));
 }
 
 // def first[T](xs: list[T]) -> T | None:
 //     for x in xs:
 //         return x
 //     return None
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(x);
     }
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
 }
 // def pick[T](x: T, c: bool) -> T | None:
 //     return x if c else None  # tpyc: ok
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> pick(::tpy::param_val_or_ref_t<T> x, bool c) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
 }
 // def pick_none_first[T](x: T, c: bool) -> T | None:
 //     return None if c else x  # tpyc: ok
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> pick_none_first(::tpy::param_val_or_ref_t<T> x, bool c) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>()) : (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x)))));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> pick_none_first(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>()) : (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x)))));
 }
 // def either[T](a: T | None, b: T | None, c: bool) -> T | None:
 //     # Two optional parameter arms, each moved as a `return` of it is.
 //     return a if c else b  # tpyc: ok
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> either(::tpy::opt_val_or_ptr_t<T> a, ::tpy::opt_val_or_ptr_t<T> b, bool c) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (std::move(a)) : (std::move(b))));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> either(::tpy::opt_val_or_ptr_t<__tpy_tp_T> a, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> b, bool c) {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (std::move(a)) : (std::move(b))));
 }
 // def pick_vt[T: ValueType](x: T, c: bool) -> T | None:
 //     # A bounded `T`'s result is a value Optional at every instantiation.
 //     return x if c else None  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> pick_vt(::tpy::param_val_or_ref_t<T> x, bool c) {
-    return ((c) ? (::tpy::param_consume<T>(x)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>()));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> pick_vt(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    return ((c) ? (::tpy::param_consume<__tpy_tp_T>(x)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>()));
 }
 // def vt_local[T: ValueType](x: T, c: bool) -> bool:
 //     r: T | None = x if c else None  # a bounded declared local  # tpyc: ok
 //     return r is None
-template<::tpy::ValueType T>
-bool vt_local(::tpy::param_val_or_ref_t<T> x, bool c) {
-    ::tpy::opt_val_or_ptr_t<T> r = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::param_consume<T>(x)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<::tpy::ValueType __tpy_tp_T>
+bool vt_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> r = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::param_consume<__tpy_tp_T>(x)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
     return (!::tpy::opt_has_value(r));
 }
 // def nest_local[T](x: T, c: bool, d: bool) -> bool:
 //     r: T | None = (x if c else None) if d else None  # tpyc: ok
 //     return r is None
-template<typename T>
-bool nest_local(::tpy::param_val_or_ref_t<T> x, bool c, bool d) {
-    ::tpy::opt_val_or_ptr_t<T> r = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((d) ? (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<typename __tpy_tp_T>
+bool nest_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c, bool d) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> r = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((d) ? (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
     return (!::tpy::opt_has_value(r));
 }
 // def reread[T](a: T | None, b: T | None, c: bool) -> T | None:
 //     r = a if c else b  # a parameter read again later is copied  # tpyc: ok
 //     show("tern reread a", a)
 //     return r
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> reread(::tpy::opt_val_or_ptr_t<T> a, ::tpy::opt_val_or_ptr_t<T> b, bool c) {
-    ::tpy::opt_val_or_ptr_t<T> r = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (a) : (b)));
-    ::tpyapp::fixtures::show<::tpy::unowned_t<T>>("tern reread a", a);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> reread(::tpy::opt_val_or_ptr_t<__tpy_tp_T> a, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> b, bool c) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> r = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (a) : (b)));
+    ::tpyapp::fixtures::show<::tpy::unowned_t<__tpy_tp_T>>("tern reread a", a);
     return r;
 }
 // def nest[T](x: T, c: bool, d: bool) -> T | None:
 //     # The inner ternary lands in the result as the outer one does.
 //     return (x if c else None) if d else None  # tpyc: ok
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> nest(::tpy::param_val_or_ref_t<T> x, bool c, bool d) {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((d) ? (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> nest(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c, bool d) {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((d) ? (::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())))) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
 }
 // def ret_o[T](x: T, c: bool) -> T | None:
 //     o: T | None = x
 //     return o if c else None  # the local at its last use moves  # tpyc: ok
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> ret_o(::tpy::param_val_or_ref_t<T> x, bool c) {
-    ::tpy::opt_val_or_ptr_t<T> o = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (std::move(o)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> ret_o(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (std::move(o)) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
 }
 // def via_local[T](x: T, c: bool) -> bool:
 //     p: T | None = x
 //     q = p if c else None  # an optional local arm  # tpyc: ok
 //     return q is None
-template<typename T>
-bool via_local(::tpy::param_val_or_ref_t<T> x, bool c) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
-    ::tpy::opt_val_or_ptr_t<T> q = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (p) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<typename __tpy_tp_T>
+bool via_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> q = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (p) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
     return (!::tpy::opt_has_value(q));
 }
 // def via_local_ref[T](x: T, c: bool) -> T | None:
 //     p: T | None = x
 //     q = p if c else None  # the optional local arm, handed back  # tpyc: ok
 //     return q
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> via_local_ref(::tpy::param_val_or_ref_t<T> x, bool c) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
-    ::tpy::opt_val_or_ptr_t<T> q = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (p) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> via_local_ref(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool c) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> q = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(((c) ? (p) : (::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())));
     return q;
 }
 // def peek_chosen[T](f: FieldPick[T]) -> bool:
 //     # A readonly receiver calls the getter's const twin.
 //     r = f.chosen
 //     return r is None
-template<typename T>
-bool peek_chosen(FieldPick<T>& f) {
-    ::tpy::opt_val_or_ptr_t<T> r = f.chosen();
+template<typename __tpy_tp_T>
+bool peek_chosen(FieldPick<__tpy_tp_T>& f) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> r = f.chosen();
     return (!::tpy::opt_has_value(r));
 }
 

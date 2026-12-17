@@ -12,11 +12,11 @@ struct N;
 inline constexpr std::string_view __name__ = "part_own";
 
 // def consume[T](x: Own[T]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> consume(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> consume(::tpy::own_param_t<__tpy_tp_T> x);
 // def store[T](x: Own[T]) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> store(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> store(::tpy::own_param_t<__tpy_tp_T> x);
 // def ro(n: readonly[N]) -> None:
 void ro(const N& n);
 // def main() -> None:
@@ -61,17 +61,17 @@ inline N N::clone() const {
 }
 // def consume[T](x: Own[T]) -> Own[T]:
 //     return x
-template<typename T>
-::tpy::own_return_t<T> consume(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> consume(::tpy::own_param_t<__tpy_tp_T> x) {
     return x;
 }
 // def store[T](x: Own[T]) -> Own[list[T]]:
 //     xs: list[T] = []
 //     xs.append(x)  # tpyc: ok
 //     return xs
-template<typename T>
-std::vector<::tpy::storage_t<T>> store(::tpy::own_param_t<T> x) {
-    std::vector<::tpy::storage_t<T>> xs = std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> store(::tpy::own_param_t<__tpy_tp_T> x) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
     xs.push_back(std::move(x));
     return xs;
 }

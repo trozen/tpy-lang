@@ -19,8 +19,8 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def present[V](d: dict[str, V | None], k: str, k2: str) -> str:
-template<typename V>
-std::string present(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view k2);
+template<typename __tpy_tp_V>
+std::string present(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<__tpy_tp_V>>>& d, std::string_view k, std::string_view k2);
 // def main() -> None:
 void main();
 
@@ -30,13 +30,13 @@ void main();
 //     first = m is not None
 //     m = d.get(k2, None)  # the slot's payload is rebuilt  # tpyc: warning(/may copy V \| None into local 'm'/)
 //     return str(first) + " " + str(m is not None)
-template<typename V>
-std::string present(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view k2) {
-    std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, k, ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>());
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
+template<typename __tpy_tp_V>
+std::string present(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<__tpy_tp_V>>>& d, std::string_view k, std::string_view k2) {
+    std::optional<::tpy::storage_t<__tpy_tp_V>> __slot_1 = ::tpy::dict_get_default(d, k, ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_V>>());
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>(__slot_1);
     bool first = (::tpy::opt_has_value(m));
-    std::optional<::tpy::opt_fresh_slot_t<V>> __slot_2;
-    ::tpy::opt_write_fresh(m, __slot_2, ::tpy::dict_get_default(d, k2, ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>()));
+    std::optional<::tpy::opt_fresh_slot_t<__tpy_tp_V>> __slot_2;
+    ::tpy::opt_write_fresh(m, __slot_2, ::tpy::dict_get_default(d, k2, ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_V>>()));
     return (::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(first)), " ")), std::string(::tpy::__str__((::tpy::opt_has_value(m))))));
 }
 

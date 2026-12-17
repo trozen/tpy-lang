@@ -10,7 +10,7 @@ namespace tpyapp::part_handover {
 
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct Keep;
+template<typename __tpy_tp_T> struct Keep;
 
 inline constexpr std::string_view __name__ = "part_handover";
 
@@ -18,28 +18,28 @@ inline constexpr std::string_view __name__ = "part_handover";
 void main();
 
 // class Keep[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Keep {
 
     // def __init__(self) -> None:
     Keep();
 
     // def get_f(self, x: T) -> Callable[[], Own[T]]:
-    std::function<::tpy::storage_t<T>()> get_f(::tpy::param_val_or_ref_t<T> x);
+    std::function<::tpy::storage_t<__tpy_tp_T>()> get_f(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_handover.Keep";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Keep<T>& obj) {
-    ::tpy::print_object_default(os, Keep<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Keep<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Keep<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Keep<T>::Keep() {
+template<typename __tpy_tp_T>
+inline Keep<__tpy_tp_T>::Keep() {
 }
 
 // def get_f(self, x: T) -> Callable[[], Own[T]]:
@@ -47,11 +47,11 @@ inline Keep<T>::Keep() {
 //     def inner() -> Own[T]:
 //         return x  # tpyc: warning(/may copy T into owned storage/)
 //     return inner
-template<typename T>
-inline std::function<::tpy::storage_t<T>()> Keep<T>::get_f(::tpy::param_val_or_ref_t<T> x) {
-    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable -> ::tpy::own_return_t<T> {
+template<typename __tpy_tp_T>
+inline std::function<::tpy::storage_t<__tpy_tp_T>()> Keep<__tpy_tp_T>::get_f(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))]() mutable -> ::tpy::own_return_t<__tpy_tp_T> {
         auto& x = __cap_x.v;
-        return ::tpy::param_to_storage<T>(x);
+        return ::tpy::param_to_storage<__tpy_tp_T>(x);
     };
     return inner;
 }

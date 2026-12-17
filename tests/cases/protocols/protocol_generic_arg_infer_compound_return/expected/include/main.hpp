@@ -8,66 +8,66 @@
 namespace tpyapp::main {
 
 // class HasPair[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept HasPair = requires(::tpy::storage_t<T>& t) {
-    { t.pair() } -> std::convertible_to<std::tuple<::tpy::storage_t<_T0>, int32_t>>;
-    { t.consume(std::declval<std::tuple<::tpy::storage_t<_T0>, int32_t>>()) } -> std::convertible_to<int32_t>;
+    { t.pair() } -> std::convertible_to<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>;
+    { t.consume(std::declval<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>()) } -> std::convertible_to<int32_t>;
 };
 
-template<typename T> struct Cell;
+template<typename __tpy_tp_T> struct Cell;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def second_of[T](s: HasPair[T]) -> int32:
-template<typename T, HasPair<T> T_s>
+template<typename __tpy_tp_T, HasPair<__tpy_tp_T> T_s>
 int32_t second_of(T_s&& s);
 // def use_consume[T](s: HasPair[T], v: T) -> int32:
-template<typename T, HasPair<T> T_s>
-int32_t use_consume(T_s&& s, ::tpy::param_val_or_ref_t<T> v);
+template<typename __tpy_tp_T, HasPair<__tpy_tp_T> T_s>
+int32_t use_consume(T_s&& s, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def main() -> None:
 void main();
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_ref_t<T> value);
+    explicit Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def pair(self) -> tuple[T, int32]:
-    std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair();
+    std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> pair();
 
     // def consume(self, p: tuple[T, int32]) -> int32:
-    int32_t consume(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& p);
+    int32_t consume(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
-template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def pair(self) -> tuple[T, int32]:
 //     return (self.value, int32(1))
-template<typename T>
-inline std::tuple<::tpy::val_or_ptr_t<T>, int32_t> Cell<T>::pair() {
-    return std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(this->value), 1};
+template<typename __tpy_tp_T>
+inline std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> Cell<__tpy_tp_T>::pair() {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(this->value), 1};
 }
 
 // def consume(self, p: tuple[T, int32]) -> int32:
 //     return p[1]
-template<typename T>
-inline int32_t Cell<T>::consume(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& p) {
+template<typename __tpy_tp_T>
+inline int32_t Cell<__tpy_tp_T>::consume(const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>& p) {
     return std::get<1>(p);
 }
 
@@ -75,7 +75,7 @@ inline int32_t Cell<T>::consume(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t
 // def second_of[T](s: HasPair[T]) -> int32:
 //     p = s.pair()
 //     return p[1]
-template<typename T, HasPair<T> T_s>
+template<typename __tpy_tp_T, HasPair<__tpy_tp_T> T_s>
 int32_t second_of(T_s&& s) {
     auto p = s.pair();
     return std::get<1>(p);
@@ -83,9 +83,9 @@ int32_t second_of(T_s&& s) {
 // # Parameter position: T inferred from `consume`'s tuple[T, int32] param.
 // def use_consume[T](s: HasPair[T], v: T) -> int32:
 //     return s.consume((v, int32(2)))
-template<typename T, HasPair<T> T_s>
-int32_t use_consume(T_s&& s, ::tpy::param_val_or_ref_t<T> v) {
-    return s.consume(std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(v)), 2});
+template<typename __tpy_tp_T, HasPair<__tpy_tp_T> T_s>
+int32_t use_consume(T_s&& s, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return s.consume(std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(v)), 2});
 }
 
 void __tpy_init();

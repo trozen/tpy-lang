@@ -9,19 +9,19 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_rep__T;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_rep__T__int32;
 
 // @overload
 // def rep[T](obj: T) -> Iterator[T]: ...
-template <typename T>
-__gen_rep__T<T> rep__T(::tpy::param_val_or_ref_t<T> obj);
+template <typename __tpy_tp_T>
+__gen_rep__T<__tpy_tp_T> rep__T(::tpy::param_val_or_ref_t<__tpy_tp_T> obj);
 // @overload
 // def rep[T](obj: T, n: int32) -> Iterator[T]: ...
-template <typename T>
-__gen_rep__T__int32<T> rep__T__int32(::tpy::param_val_or_ref_t<T> obj, int32_t n);
+template <typename __tpy_tp_T>
+__gen_rep__T__int32<__tpy_tp_T> rep__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> obj, int32_t n);
 // def mk() -> str:
 std::string mk();
 // def main():
@@ -29,10 +29,10 @@ void main();
 
 // @overload
 // def rep[T](obj: T) -> Iterator[T]: ...
-template <typename T>
-struct __gen_rep__T : public ::tpy::next_iter_mixin<__gen_rep__T<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_rep__T : public ::tpy::next_iter_mixin<__gen_rep__T<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> obj;
+    ::tpy::val_or_ref_t<__tpy_tp_T> obj;
     int32_t n;
     int32_t i;
 
@@ -43,21 +43,21 @@ struct __gen_rep__T : public ::tpy::next_iter_mixin<__gen_rep__T<T>, ::tpy::yiel
         S_DONE = 3,
     };
 
-    __gen_rep__T(::tpy::param_val_or_ref_t<T> obj_)
+    __gen_rep__T(::tpy::param_val_or_ref_t<__tpy_tp_T> obj_)
         : __state(S_INITIAL),
-          obj(::tpy::param_handoff<T>(obj_)) {}
+          obj(::tpy::param_handoff<__tpy_tp_T>(obj_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_rep__T& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_rep__T<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_rep__T<__tpy_tp_T>&) {
         return os << "<generator rep>";
     }
 };
 // @overload
 // def rep[T](obj: T) -> Iterator[T]: ...
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_rep__T<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_rep__T<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -88,17 +88,17 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_rep__T<T>::__n
 
 // @overload
 // def rep[T](obj: T) -> Iterator[T]: ...
-template <typename T>
-__gen_rep__T<T> rep__T(::tpy::param_val_or_ref_t<T> obj) {
-    return __gen_rep__T<T>(::tpy::param_pass_last<T>(obj));
+template <typename __tpy_tp_T>
+__gen_rep__T<__tpy_tp_T> rep__T(::tpy::param_val_or_ref_t<__tpy_tp_T> obj) {
+    return __gen_rep__T<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(obj));
 }
 
 // @overload
 // def rep[T](obj: T, n: int32) -> Iterator[T]: ...
-template <typename T>
-struct __gen_rep__T__int32 : public ::tpy::next_iter_mixin<__gen_rep__T__int32<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_rep__T__int32 : public ::tpy::next_iter_mixin<__gen_rep__T__int32<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> obj;
+    ::tpy::val_or_ref_t<__tpy_tp_T> obj;
     int32_t n;
     int32_t i;
 
@@ -109,22 +109,22 @@ struct __gen_rep__T__int32 : public ::tpy::next_iter_mixin<__gen_rep__T__int32<T
         S_DONE = 3,
     };
 
-    __gen_rep__T__int32(::tpy::param_val_or_ref_t<T> obj_, int32_t n_)
+    __gen_rep__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> obj_, int32_t n_)
         : __state(S_INITIAL),
-          obj(::tpy::param_handoff<T>(obj_)),
+          obj(::tpy::param_handoff<__tpy_tp_T>(obj_)),
           n(std::move(n_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_rep__T__int32& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_rep__T__int32<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_rep__T__int32<__tpy_tp_T>&) {
         return os << "<generator rep>";
     }
 };
 // @overload
 // def rep[T](obj: T, n: int32) -> Iterator[T]: ...
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_rep__T__int32<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_rep__T__int32<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -154,9 +154,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_rep__T__int32<
 
 // @overload
 // def rep[T](obj: T, n: int32) -> Iterator[T]: ...
-template <typename T>
-__gen_rep__T__int32<T> rep__T__int32(::tpy::param_val_or_ref_t<T> obj, int32_t n) {
-    return __gen_rep__T__int32<T>(::tpy::param_pass_last<T>(obj), n);
+template <typename __tpy_tp_T>
+__gen_rep__T__int32<__tpy_tp_T> rep__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> obj, int32_t n) {
+    return __gen_rep__T__int32<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(obj), n);
 }
 
 void __tpy_init();

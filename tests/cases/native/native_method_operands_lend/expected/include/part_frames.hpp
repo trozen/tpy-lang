@@ -16,9 +16,9 @@ inline constexpr std::string_view __name__ = "part_frames";
 struct __gen_gen;
 struct __gen_gen_static;
 struct __coro_held;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_generic;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_task_generic;
 struct __coro_generic_task;
 
@@ -29,11 +29,11 @@ __gen_gen_static gen_static(::Node& n);
 // async def held(n: Node) -> int32:
 __coro_held held(::Node& n);
 // def gen_generic[T](s: T) -> Iterator[int32]:
-template <typename T>
-__gen_gen_generic<T> gen_generic(::tpy::param_val_or_ref_t<T> s);
+template <typename __tpy_tp_T>
+__gen_gen_generic<__tpy_tp_T> gen_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> s);
 // async def task_generic[T](v: T) -> int32:
-template <typename T>
-__coro_task_generic<T> task_generic(::tpy::param_val_or_ref_t<T> v);
+template <typename __tpy_tp_T>
+__coro_task_generic<__tpy_tp_T> task_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def generic_gen() -> None:
 void generic_gen();
 // async def generic_task() -> int32:
@@ -69,33 +69,33 @@ struct __coro_held {
 };
 
 // async def task_generic[T](v: T) -> int32:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_task_generic {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> v;
+    ::tpy::val_or_ref_t<__tpy_tp_T> v;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_task_generic(::tpy::param_val_or_ref_t<T> v_)
+    __coro_task_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> v_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          v(::tpy::param_handoff<T>(v_)) {}
+          v(::tpy::param_handoff<__tpy_tp_T>(v_)) {}
 
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_task_generic<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_task_generic<__tpy_tp_T>&) {
         return os << "<coroutine task_generic>";
     }
 };
 // async def task_generic[T](v: T) -> int32:
 //     return 2
-template <typename T>
-::tpystd::tpy::Poll<int32_t> __coro_task_generic<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<int32_t> __coro_task_generic<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
@@ -111,9 +111,9 @@ template <typename T>
 
 
 // async def task_generic[T](v: T) -> int32:
-template <typename T>
-__coro_task_generic<T> task_generic(::tpy::param_val_or_ref_t<T> v) {
-    return __coro_task_generic<T>(::tpy::param_pass_last<T>(v));
+template <typename __tpy_tp_T>
+__coro_task_generic<__tpy_tp_T> task_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return __coro_task_generic<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v));
 }
 
 // async def generic_task() -> int32:
@@ -192,10 +192,10 @@ struct __gen_gen_static : public ::tpy::next_iter_mixin<__gen_gen_static, int32_
 };
 
 // def gen_generic[T](s: T) -> Iterator[int32]:
-template <typename T>
-struct __gen_gen_generic : public ::tpy::next_iter_mixin<__gen_gen_generic<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_gen_generic : public ::tpy::next_iter_mixin<__gen_gen_generic<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> s;
+    ::tpy::val_or_ref_t<__tpy_tp_T> s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -203,21 +203,21 @@ struct __gen_gen_generic : public ::tpy::next_iter_mixin<__gen_gen_generic<T>, i
         S_DONE = 2,
     };
 
-    __gen_gen_generic(::tpy::param_val_or_ref_t<T> s_)
+    __gen_gen_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> s_)
         : __state(S_INITIAL),
-          s(::tpy::param_handoff<T>(s_)) {}
+          s(::tpy::param_handoff<__tpy_tp_T>(s_)) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_gen_generic& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_generic<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_generic<__tpy_tp_T>&) {
         return os << "<generator gen_generic>";
     }
 };
 // def gen_generic[T](s: T) -> Iterator[int32]:
 //     yield 1                                   # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_gen_generic<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen_generic<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -235,9 +235,9 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_generic<T>::__next__() {
 
 
 // def gen_generic[T](s: T) -> Iterator[int32]:
-template <typename T>
-__gen_gen_generic<T> gen_generic(::tpy::param_val_or_ref_t<T> s) {
-    return __gen_gen_generic<T>(::tpy::param_pass_last<T>(s));
+template <typename __tpy_tp_T>
+__gen_gen_generic<__tpy_tp_T> gen_generic(::tpy::param_val_or_ref_t<__tpy_tp_T> s) {
+    return __gen_gen_generic<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(s));
 }
 
 void __tpy_init();

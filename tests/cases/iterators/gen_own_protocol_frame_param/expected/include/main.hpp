@@ -13,7 +13,7 @@ struct Point;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T, ::tpystd::typing::Iterable<T> T_items>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
 struct __gen_each;
 template <::tpystd::typing::Iterable<int32_t> T_items>
 struct __gen_each_mono;
@@ -21,8 +21,8 @@ template <::tpystd::typing::Iterable<int32_t> T_items>
 struct __coro_count_mono;
 
 // def each[T](items: Own[Iterable[T]]) -> Iterator[tuple[int32, T]]:  # tpyc: warning(/never consumed/)
-template <typename T, ::tpystd::typing::Iterable<T> T_items>
-__gen_each<T, T_items> each(T_items&& items);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+__gen_each<__tpy_tp_T, T_items> each(T_items&& items);
 // def each_mono(items: Own[Iterable[int32]]) -> Iterator[tuple[int32, int32]]:  # tpyc: warning(/never consumed/)
 template <::tpystd::typing::Iterable<int32_t> T_items>
 __gen_each_mono<T_items> each_mono(T_items&& items);
@@ -121,8 +121,8 @@ __coro_count_mono<T_items> count_mono(T_items&& items) {
 }
 
 // def each[T](items: Own[Iterable[T]]) -> Iterator[tuple[int32, T]]:  # tpyc: warning(/never consumed/)
-template <typename T, ::tpystd::typing::Iterable<T> T_items>
-struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T, T_items>, std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>> {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<__tpy_tp_T, T_items>, std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>> {
     ::tpy::frame_state __state;
     T_items items;
     int32_t i;
@@ -130,7 +130,7 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T, T_items>, std::t
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
     ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::next_elem_t<__for_itr_0_t>>> item;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::next_elem_t<__for_itr_0_t>>> item;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -144,10 +144,10 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T, T_items>, std::t
         : __state(S_INITIAL),
           items(std::forward<T_items>(items_)) {}
 
-    std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration> __next__();
+    std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>, ::tpy::StopIteration> __next__();
     __gen_each& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_each<T, T_items>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_each<__tpy_tp_T, T_items>&) {
         return os << "<generator each>";
     }
 };
@@ -158,8 +158,8 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T, T_items>, std::t
 //         yield (i, item)                                                                                # -> S_RESUME_0
 //         yield (i, item)                                                                                # -> S_RESUME_1
 //         i += 1
-template <typename T, ::tpystd::typing::Iterable<T> T_items>
-std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration> __gen_each<T, T_items>::__next__() {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>, ::tpy::StopIteration> __gen_each<__tpy_tp_T, T_items>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -170,7 +170,7 @@ std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration>
     }
     case S_RESUME_0: {  // after: yield (i, item)
         __state = S_RESUME_1;
-        return std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>{i, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>((*item))};
+        return std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>{i, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>((*item))};
     }
     case S_RESUME_1: {  // after: yield (i, item)
         i = ::tpy::add_check<int32_t>(i, 1);
@@ -185,7 +185,7 @@ std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration>
         }
         item.emplace(::tpy::unwrap_ref_move(*(*__for_r_0)));
         __state = S_RESUME_0;
-        return std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>{i, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>((*item))};
+        return std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>{i, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>((*item))};
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -194,9 +194,9 @@ std::expected<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>, ::tpy::StopIteration>
 
 
 // def each[T](items: Own[Iterable[T]]) -> Iterator[tuple[int32, T]]:  # tpyc: warning(/never consumed/)
-template <typename T, ::tpystd::typing::Iterable<T> T_items>
-__gen_each<T, T_items> each(T_items&& items) {
-    return __gen_each<T, T_items>(std::forward<T_items>(items));
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+__gen_each<__tpy_tp_T, T_items> each(T_items&& items) {
+    return __gen_each<__tpy_tp_T, T_items>(std::forward<T_items>(items));
 }
 
 // def each_mono(items: Own[Iterable[int32]]) -> Iterator[tuple[int32, int32]]:  # tpyc: warning(/never consumed/)

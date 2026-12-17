@@ -1,1 +1,2 @@
-T() default-construction is a TPy extension
+`make_default()` needs its type argument spelled under CPython, where `T` is
+a TypeVar that cannot be constructed.

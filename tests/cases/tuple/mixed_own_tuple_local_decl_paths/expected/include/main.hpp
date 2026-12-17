@@ -29,11 +29,11 @@ int32_t walrus(Box& b);
 // def relay(p: tuple[Box, Box]) -> tuple[Own[Box], Box]:
 std::tuple<Box, Box*> relay(const std::tuple<Box*, Box*>& p);
 // def own_separate[T](q: Own[T], b: Box) -> tuple[Own[T], Box]:
-template<typename T>
-std::tuple<::tpy::own_return_t<T>, Box*> own_separate(::tpy::own_param_t<T> q, Box& b);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::own_return_t<__tpy_tp_T>, Box*> own_separate(::tpy::own_param_t<__tpy_tp_T> q, Box& b);
 // def mixed_param[T](q: tuple[Own[T], Box]) -> tuple[Own[T], Box]:
-template<typename T>
-std::tuple<::tpy::own_return_t<T>, Box*> mixed_param(std::tuple<::tpy::own_return_t<T>, Box*>&& q);
+template<typename __tpy_tp_T>
+std::tuple<::tpy::own_return_t<__tpy_tp_T>, Box*> mixed_param(std::tuple<::tpy::own_return_t<__tpy_tp_T>, Box*>&& q);
 // def mixed_param_box(q: tuple[Own[Box], Box]) -> tuple[Own[Box], Box]:
 std::tuple<Box, Box*> mixed_param_box(std::tuple<Box, Box*>&& q);
 // def main() -> None:
@@ -63,16 +63,16 @@ inline Box::Box(int32_t val) : val(val) {}
 //     t = (q, b)
 //     # the owned element moves in, the borrowed one stays the caller's
 //     return t  # tpyc: ok
-template<typename T>
-std::tuple<::tpy::own_return_t<T>, Box*> own_separate(::tpy::own_param_t<T> q, Box& b) {
-    auto t = std::tuple<::tpy::storage_t<T>, Box*>{std::move(q), &(b)};
+template<typename __tpy_tp_T>
+std::tuple<::tpy::own_return_t<__tpy_tp_T>, Box*> own_separate(::tpy::own_param_t<__tpy_tp_T> q, Box& b) {
+    auto t = std::tuple<::tpy::storage_t<__tpy_tp_T>, Box*>{std::move(q), &(b)};
     return t;
 }
 // def mixed_param[T](q: tuple[Own[T], Box]) -> tuple[Own[T], Box]:
 //     # a mixed parameter hands back the caller's borrowed element
 //     return q  # tpyc: ok
-template<typename T>
-std::tuple<::tpy::own_return_t<T>, Box*> mixed_param(std::tuple<::tpy::own_return_t<T>, Box*>&& q) {
+template<typename __tpy_tp_T>
+std::tuple<::tpy::own_return_t<__tpy_tp_T>, Box*> mixed_param(std::tuple<::tpy::own_return_t<__tpy_tp_T>, Box*>&& q) {
     return q;
 }
 

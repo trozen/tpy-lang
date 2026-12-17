@@ -78,7 +78,7 @@ struct Other;
 struct Tracer;
 struct Holder;
 struct Pair;
-template<__Surface_Concept__ U> struct Reader;
+template<__Surface_Concept__ __tpy_tp_U> struct Reader;
 struct DynTracer;
 struct LFill;
 
@@ -220,20 +220,20 @@ inline std::ostream& operator<<(std::ostream& os, const Pair& obj) {
 }
 
 // class Reader[U: Surface]:
-template<__Surface_Concept__ U>
+template<__Surface_Concept__ __tpy_tp_U>
 struct Reader {
 
     // def __init__(self) -> None:
     Reader();
 
     // def run(self, m: U) -> str:
-    std::string run(::tpy::param_val_or_ref_t<U> m);
+    std::string run(::tpy::param_val_or_ref_t<__tpy_tp_U> m);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const Reader<U>& obj) {
-    ::tpy::print_object_default(os, Reader<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Reader<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Reader<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -530,14 +530,14 @@ inline std::string Chrome::tag() const {
 
 // def __init__(self) -> None:
 //     pass
-template<__Surface_Concept__ U>
-inline Reader<U>::Reader() {
+template<__Surface_Concept__ __tpy_tp_U>
+inline Reader<__tpy_tp_U>::Reader() {
 }
 
 // def run(self, m: U) -> str:
 //     return m.hit()
-template<__Surface_Concept__ U>
-inline std::string Reader<U>::run(::tpy::param_val_or_ref_t<U> m) {
+template<__Surface_Concept__ __tpy_tp_U>
+inline std::string Reader<__tpy_tp_U>::run(::tpy::param_val_or_ref_t<__tpy_tp_U> m) {
     return m.hit();
 }
 

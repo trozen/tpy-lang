@@ -29,9 +29,9 @@ concept LoudSpeaker = requires(::tpy::storage_t<T>& t) {
 
 // @runtime_checkable
 // class Getter[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Getter = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 struct Shape;

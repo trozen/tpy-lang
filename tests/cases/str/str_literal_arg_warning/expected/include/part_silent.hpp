@@ -10,8 +10,8 @@ namespace tpyapp::part_silent {
 inline constexpr std::string_view __name__ = "part_silent";
 
 // def gs[T: Stringable](x: T) -> str:
-template<::tpystd::tpy::Stringable T>
-std::string gs(::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+std::string gs(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @overload
 // def ov(x: int64) -> str: ...
 std::string ov__int64(int64_t x);
@@ -30,8 +30,8 @@ void main();
 
 // def gs[T: Stringable](x: T) -> str:
 //     return str(x)
-template<::tpystd::tpy::Stringable T>
-std::string gs(::tpy::param_val_or_ref_t<T> x) {
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+std::string gs(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return std::string(::tpy::__str__(x));
 }
 // @dispatch

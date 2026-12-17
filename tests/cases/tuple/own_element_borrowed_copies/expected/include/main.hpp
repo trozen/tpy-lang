@@ -105,8 +105,8 @@ std::tuple<P*, P*> mk2(P& p);
 // def insert_call_local(xs: list[tuple[P, P]], p: P) -> None:
 void insert_call_local(std::vector<std::tuple<P, P>>& xs, P& p);
 // def gtake[T](t: Own[tuple[T, T]]) -> int32:
-template<typename T>
-int32_t gtake(std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>> t);
+template<typename __tpy_tp_T>
+int32_t gtake(std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> t);
 // @error_return(Big)
 // def arg_error_return(p: P) -> int32:
 std::expected<int32_t, Big> arg_error_return(P& p);
@@ -481,8 +481,8 @@ inline void Cm::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val,
 inline PairBox::PairBox(P& p) : pair([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<P, int32_t>{(*std::get<0>(__t)), std::get<1>(__t)}; }(::tpyapp::main::mk(p))) {}
 // def gtake[T](t: Own[tuple[T, T]]) -> int32:
 //     return 0
-template<typename T>
-int32_t gtake(std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>> t) {
+template<typename __tpy_tp_T>
+int32_t gtake(std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> t) {
     return 0;
 }
 

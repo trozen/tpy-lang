@@ -10,8 +10,8 @@ namespace tpyapp::main {
 struct Inner;
 struct Holder;
 struct NotLastUse;
-template<typename T> struct GenericHolder;
-template<typename T> struct GenericNotLastUse;
+template<typename __tpy_tp_T> struct GenericHolder;
+template<typename __tpy_tp_T> struct GenericNotLastUse;
 struct OptHolder;
 struct Outer;
 
@@ -78,43 +78,43 @@ inline std::ostream& operator<<(std::ostream& os, const NotLastUse& obj) {
 }
 
 // class GenericHolder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GenericHolder {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]):
     GenericHolder() = default;
-    explicit GenericHolder(::tpy::own_param_t<T> item);
+    explicit GenericHolder(::tpy::own_param_t<__tpy_tp_T> item);
 
     // def set_item(self, item: Own[T]) -> None:
-    void set_item(::tpy::own_param_t<T> item);
+    void set_item(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenericHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GenericHolder<T>& obj) {
-    ::tpy::print_object_default(os, GenericHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GenericHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GenericHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class GenericNotLastUse[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GenericNotLastUse {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
     // spare: T
-    ::tpy::storage_t<T> spare;
+    ::tpy::storage_t<__tpy_tp_T> spare;
 
     // def __init__(self, item: Own[T]):
     GenericNotLastUse() = default;
-    explicit GenericNotLastUse(::tpy::own_param_t<T> item);
+    explicit GenericNotLastUse(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenericNotLastUse";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GenericNotLastUse<T>& obj) {
-    ::tpy::print_object_default(os, GenericNotLastUse<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GenericNotLastUse<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GenericNotLastUse<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -186,21 +186,21 @@ inline void OptHolder::set_not_last(Inner&& inner) {
 
 // def __init__(self, item: Own[T]):
 //     self.item = item  # tpyc: ok (generic ctor, last use -- std::move)
-template<typename T>
-inline GenericHolder<T>::GenericHolder(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline GenericHolder<__tpy_tp_T>::GenericHolder(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 // def set_item(self, item: Own[T]) -> None:
 //     self.item = item  # tpyc: ok (generic method, last use -- std::move)
-template<typename T>
-inline void GenericHolder<T>::set_item(::tpy::own_param_t<T> item) {
+template<typename __tpy_tp_T>
+inline void GenericHolder<__tpy_tp_T>::set_item(::tpy::own_param_t<__tpy_tp_T> item) {
     this->item = std::move(item);
 }
 
 // def __init__(self, item: Own[T]):
 //     self.item = item  # tpyc: warning(/may copy T into field/)
 //     self.spare = item
-template<typename T>
-inline GenericNotLastUse<T>::GenericNotLastUse(::tpy::own_param_t<T> item)
+template<typename __tpy_tp_T>
+inline GenericNotLastUse<__tpy_tp_T>::GenericNotLastUse(::tpy::own_param_t<__tpy_tp_T> item)
     : item(item),
       spare(std::move(item)) {}
 

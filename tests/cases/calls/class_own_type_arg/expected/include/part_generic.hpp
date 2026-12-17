@@ -14,44 +14,44 @@ using ::tpyapp::fixtures::Box;
 using ::tpyapp::fixtures::Holder;
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct Later;
-template<typename T> struct Hold;
-template<typename T> struct Shelf;
+template<typename __tpy_tp_T> struct Later;
+template<typename __tpy_tp_T> struct Hold;
+template<typename __tpy_tp_T> struct Shelf;
 
 inline constexpr std::string_view __name__ = "part_generic";
 
 // def wrap[T](f: Callable[[], T]) -> Own[Box[T]]:
-template<typename T>
-::tpyapp::fixtures::Box<T> wrap(const std::function<::tpy::val_or_ref_t<T>()>& f);
+template<typename __tpy_tp_T>
+::tpyapp::fixtures::Box<__tpy_tp_T> wrap(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f);
 // def make_box_from[A, T](f: Fn[[A], T], k: A) -> Own[Box[T]]:
-template<typename A, typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<A> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_A, typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_A> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpyapp::fixtures::Box<T> make_box_from(__F0&& f, ::tpy::param_val_or_ref_t<A> k);
+::tpyapp::fixtures::Box<__tpy_tp_T> make_box_from(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_A> k);
 // def mk_at(k: int32) -> Own[P]:
 ::tpyapp::fixtures::P mk_at(int32_t k);
 // def promote[T, U: T](s: Shelf[U]) -> Own[Shelf[T]]:
-template<typename T, typename U>
-Shelf<T> promote(Shelf<U>& s);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+Shelf<__tpy_tp_T> promote(Shelf<__tpy_tp_U>& s);
 // def promote_v[T, U: T](x: U) -> Own[Shelf[T]]:
-template<typename T, typename U>
-Shelf<T> promote_v(::tpy::param_val_or_ref_t<U> x);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+Shelf<__tpy_tp_T> promote_v(::tpy::param_val_or_ref_t<__tpy_tp_U> x);
 // def both[T](a: Shelf[T], b: Shelf[T]) -> int32:
-template<typename T>
-int32_t both(Shelf<T>& a, Shelf<T>& b);
+template<typename __tpy_tp_T>
+int32_t both(Shelf<__tpy_tp_T>& a, Shelf<__tpy_tp_T>& b);
 // def bound_default[V](s: Shelf[V]) -> int32:
-template<typename V>
-int32_t bound_default(Shelf<V>& s);
+template<typename __tpy_tp_V>
+int32_t bound_default(Shelf<__tpy_tp_V>& s);
 // def bound_default_v[V](x: V) -> int32:
-template<typename V>
-int32_t bound_default_v(::tpy::param_val_or_ref_t<V> x);
+template<typename __tpy_tp_V>
+int32_t bound_default_v(::tpy::param_val_or_ref_t<__tpy_tp_V> x);
 // def chain[T, U: T, V: U](s: Shelf[V]) -> Own[Shelf[T]]:
-template<typename T, typename U, typename V>
-Shelf<T> chain(Shelf<V>& s);
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __tpy_tp_V>
+Shelf<__tpy_tp_T> chain(Shelf<__tpy_tp_V>& s);
 // def via_chain[X](s: Shelf[X]) -> int32:
-template<typename X>
-int32_t via_chain(Shelf<X>& s);
+template<typename __tpy_tp_X>
+int32_t via_chain(Shelf<__tpy_tp_X>& s);
 // def through_generic() -> None:
 void through_generic();
 // def inference() -> None:
@@ -66,158 +66,158 @@ void give();
 void main();
 
 // class Later[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Later {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Later();
 
     // @staticmethod
     // def pick(f: Callable[[int32], Own[T]], xs: list[T]) -> T:
-    static ::tpy::val_or_ref_t<T> pick(const std::function<::tpy::storage_t<T>(int32_t)>& f, std::vector<::tpy::storage_t<T>>& xs);
+    static ::tpy::val_or_ref_t<__tpy_tp_T> pick(const std::function<::tpy::storage_t<__tpy_tp_T>(int32_t)>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_generic.Later";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Later<T>& obj) {
-    ::tpy::print_object_default(os, Later<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Later<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Later<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Hold[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Hold {
 
     // def __init__(self) -> None:
     Hold();
 
     // def give(self, c: Own[Box[Own[T]]]) -> Own[Box[Own[T]]]:
-    ::tpyapp::fixtures::Box<::tpy::own_arg<::tpy::storage_t<T>>> give(::tpyapp::fixtures::Box<::tpy::own_arg<::tpy::storage_t<T>>>&& c);
+    ::tpyapp::fixtures::Box<::tpy::own_arg<::tpy::storage_t<__tpy_tp_T>>> give(::tpyapp::fixtures::Box<::tpy::own_arg<::tpy::storage_t<__tpy_tp_T>>>&& c);
     static constexpr std::string_view __tpy_class_name__ = "part_generic.Hold";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Hold<T>& obj) {
-    ::tpy::print_object_default(os, Hold<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Hold<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Hold<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Shelf[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Shelf {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Shelf();
     static constexpr std::string_view __tpy_class_name__ = "part_generic.Shelf";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Shelf<T>& obj) {
-    ::tpy::print_object_default(os, Shelf<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Shelf<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Shelf<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Later<T>::Later() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Later<__tpy_tp_T>::Later() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // @staticmethod
 // def pick(f: Callable[[int32], Own[T]], xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Later<T>::pick(const std::function<::tpy::storage_t<T>(int32_t)>& f, std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Later<__tpy_tp_T>::pick(const std::function<::tpy::storage_t<__tpy_tp_T>(int32_t)>& f, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Hold<T>::Hold() {
+template<typename __tpy_tp_T>
+inline Hold<__tpy_tp_T>::Hold() {
 }
 
 // def give(self, c: Own[Box[Own[T]]]) -> Own[Box[Own[T]]]:
 //     return c
-template<typename T>
-inline ::tpyapp::fixtures::Box<::tpy::own_arg<::tpy::storage_t<T>>> Hold<T>::give(::tpyapp::fixtures::Box<::tpy::own_arg<::tpy::storage_t<T>>>&& c) {
+template<typename __tpy_tp_T>
+inline ::tpyapp::fixtures::Box<::tpy::own_arg<::tpy::storage_t<__tpy_tp_T>>> Hold<__tpy_tp_T>::give(::tpyapp::fixtures::Box<::tpy::own_arg<::tpy::storage_t<__tpy_tp_T>>>&& c) {
     return c;
 }
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Shelf<T>::Shelf() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Shelf<__tpy_tp_T>::Shelf() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def wrap[T](f: Callable[[], T]) -> Own[Box[T]]:
 //     return Box[T](f())
-template<typename T>
-::tpyapp::fixtures::Box<T> wrap(const std::function<::tpy::val_or_ref_t<T>()>& f) {
-    return ::tpyapp::fixtures::Box<T>(::tpy::param_pass<T>(f()));
+template<typename __tpy_tp_T>
+::tpyapp::fixtures::Box<__tpy_tp_T> wrap(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f) {
+    return ::tpyapp::fixtures::Box<__tpy_tp_T>(::tpy::param_pass<__tpy_tp_T>(f()));
 }
 // def make_box_from[A, T](f: Fn[[A], T], k: A) -> Own[Box[T]]:
 //     return Box[T](f(k))
-template<typename A, typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<A> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_A, typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_A> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpyapp::fixtures::Box<T> make_box_from(__F0&& f, ::tpy::param_val_or_ref_t<A> k) {
-    return ::tpyapp::fixtures::Box<T>(::tpy::param_pass<T>(f(::tpy::param_pass_last<A>(k))));
+::tpyapp::fixtures::Box<__tpy_tp_T> make_box_from(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_A> k) {
+    return ::tpyapp::fixtures::Box<__tpy_tp_T>(::tpy::param_pass<__tpy_tp_T>(f(::tpy::param_pass_last<__tpy_tp_A>(k))));
 }
 // def promote[T, U: T](s: Shelf[U]) -> Own[Shelf[T]]:
 //     return Shelf[T]()
-template<typename T, typename U>
-Shelf<T> promote(Shelf<U>& s) {
-    return Shelf<T>();
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+Shelf<__tpy_tp_T> promote(Shelf<__tpy_tp_U>& s) {
+    return Shelf<__tpy_tp_T>();
 }
 // def promote_v[T, U: T](x: U) -> Own[Shelf[T]]:
 //     return Shelf[T]()
-template<typename T, typename U>
-Shelf<T> promote_v(::tpy::param_val_or_ref_t<U> x) {
-    return Shelf<T>();
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+Shelf<__tpy_tp_T> promote_v(::tpy::param_val_or_ref_t<__tpy_tp_U> x) {
+    return Shelf<__tpy_tp_T>();
 }
 // def both[T](a: Shelf[T], b: Shelf[T]) -> int32:
 //     return len(a.items) + len(b.items)
-template<typename T>
-int32_t both(Shelf<T>& a, Shelf<T>& b) {
+template<typename __tpy_tp_T>
+int32_t both(Shelf<__tpy_tp_T>& a, Shelf<__tpy_tp_T>& b) {
     return (::tpy::add_check<int32_t>(::tpy::__len__(a.items), ::tpy::__len__(b.items)));
 }
 // def bound_default[V](s: Shelf[V]) -> int32:
 //     # `T` defaults to `U`, which the class argument gave: `V` as written
 //     c = promote(s)
 //     return both(s, c)  # tpyc: ok
-template<typename V>
-int32_t bound_default(Shelf<V>& s) {
-    Shelf<V> c = ::tpyapp::part_generic::promote<V, V>(s);
-    return ::tpyapp::part_generic::both<V>(s, c);
+template<typename __tpy_tp_V>
+int32_t bound_default(Shelf<__tpy_tp_V>& s) {
+    Shelf<__tpy_tp_V> c = ::tpyapp::part_generic::promote<__tpy_tp_V, __tpy_tp_V>(s);
+    return ::tpyapp::part_generic::both<__tpy_tp_V>(s, c);
 }
 // def bound_default_v[V](x: V) -> int32:
 //     # ... from a value: `V`'s storage form, as before
 //     c = promote_v(x)  # tpyc: ok
 //     return len(c.items)
-template<typename V>
-int32_t bound_default_v(::tpy::param_val_or_ref_t<V> x) {
-    Shelf<::tpy::unowned_t<V>> c = ::tpyapp::part_generic::promote_v<::tpy::unowned_t<V>, ::tpy::unowned_t<V>>(x);
+template<typename __tpy_tp_V>
+int32_t bound_default_v(::tpy::param_val_or_ref_t<__tpy_tp_V> x) {
+    Shelf<::tpy::unowned_t<__tpy_tp_V>> c = ::tpyapp::part_generic::promote_v<::tpy::unowned_t<__tpy_tp_V>, ::tpy::unowned_t<__tpy_tp_V>>(x);
     return ::tpy::__len__(c.items);
 }
 // def chain[T, U: T, V: U](s: Shelf[V]) -> Own[Shelf[T]]:
 //     return Shelf[T]()
-template<typename T, typename U, typename V>
-Shelf<T> chain(Shelf<V>& s) {
-    return Shelf<T>();
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __tpy_tp_V>
+Shelf<__tpy_tp_T> chain(Shelf<__tpy_tp_V>& s) {
+    return Shelf<__tpy_tp_T>();
 }
 // def via_chain[X](s: Shelf[X]) -> int32:
 //     # a chain of bound defaults carries the class argument's `X` to `T`
 //     c = chain(s)
 //     return both(s, c)  # tpyc: ok
-template<typename X>
-int32_t via_chain(Shelf<X>& s) {
-    Shelf<X> c = ::tpyapp::part_generic::chain<X, X, X>(s);
-    return ::tpyapp::part_generic::both<X>(s, c);
+template<typename __tpy_tp_X>
+int32_t via_chain(Shelf<__tpy_tp_X>& s) {
+    Shelf<__tpy_tp_X> c = ::tpyapp::part_generic::chain<__tpy_tp_X, __tpy_tp_X, __tpy_tp_X>(s);
+    return ::tpyapp::part_generic::both<__tpy_tp_X>(s, c);
 }
 
 void __tpy_init();

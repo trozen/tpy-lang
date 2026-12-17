@@ -16,7 +16,7 @@ namespace tpyapp::main {
 
 } // namespace tpyapp::main
 
-template<typename T> struct tpy::is_value_type<::Window<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::Window<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 

@@ -7,25 +7,25 @@
 
 namespace tpyapp::main {
 
-template<typename K, typename V> struct DictTree;
+template<typename __tpy_tp_K, typename __tpy_tp_V> struct DictTree;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def leaf_count[K, V](t: DictTree[K, V]) -> int32:
-template<typename K, typename V>
-int32_t leaf_count(DictTree<K, V>& t);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+int32_t leaf_count(DictTree<__tpy_tp_K, __tpy_tp_V>& t);
 // def main() -> None:
 void main();
 
-template<typename K, typename V>
+template<typename __tpy_tp_K, typename __tpy_tp_V>
 struct DictTree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<V>, ::tpy::ordered_map<::tpy::storage_t<K>, DictTree<K, V>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_V>, ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, DictTree<__tpy_tp_K, __tpy_tp_V>>>;
     variant_type value;
 
     DictTree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    DictTree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    DictTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const DictTree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -50,8 +50,8 @@ struct DictTree {
 //             return acc
 //         case _:
 //             return 1
-template<typename K, typename V>
-int32_t leaf_count(DictTree<K, V>& t) {
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+int32_t leaf_count(DictTree<__tpy_tp_K, __tpy_tp_V>& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -62,7 +62,7 @@ int32_t leaf_count(DictTree<K, V>& t) {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             auto&& v = *__beg_0;
-            acc = ::tpy::add_check<int32_t>(acc, ::tpyapp::main::leaf_count<::tpy::unowned_t<K>, ::tpy::unowned_t<V>>(v));
+            acc = ::tpy::add_check<int32_t>(acc, ::tpyapp::main::leaf_count<::tpy::unowned_t<__tpy_tp_K>, ::tpy::unowned_t<__tpy_tp_V>>(v));
         }
         return acc;
     }

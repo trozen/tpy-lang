@@ -14,6 +14,7 @@ import contextlib
 import heapq
 import io
 
+from ..cpp_names import type_param_cpp_args
 from ..typesys import default_read, TpyType, TypeAliasInfo, TypeRegistry, NominalType, SlotKind, UnionType, OwnType, PendingListType, PtrType, NoneType, VoidType, BIGINT, RecordInfo, ProtocolInfo, ModuleRenderEnvs, RenderEnv, active_render_env, ensure_qualified, resolve_int_literals, is_void_like_type, bare_name, has_body, is_binding, RecursiveUnionInfo
 from ..identity_map import IdentityMap, IdentitySet
 from ..facts import is_published
@@ -267,7 +268,6 @@ class CodeGenerator:
                 for record, _shadowed in self._records_in_shadow(module.records):
                     self._lower_class_constants(
                         self.analyzer.registry.get_record(record.name), lowered)
-                self._lower_protocol_adapters(module)
                 self._lower_declaration_defaults(module, lowered)
             if glue and module.directives.ext_module:
                 with rendering(env_for(envs, RenderUnit.GLUE)):
@@ -850,14 +850,6 @@ class CodeGenerator:
             # A survey prints nothing: the cycle's units keep seed order.
             order = order + [i for i in range(n) if i not in order]
         lowered.resumable_order = [units[i] for i in order]
-
-    def _lower_protocol_adapters(self, module: TpyModule) -> None:
-        """The admission check of each generic `@dynamic` protocol's adapter
-        specs, which print after the records."""
-        for protocol in module.protocols:
-            if protocol.is_dynamic:
-                with refuse_or_defer(protocol):
-                    self.protocols.check_adapter_type_params(protocol)
 
     def _records_in_shadow(self, records: 'list[TpyRecord]',
                            shadowed: bool = False
@@ -1824,7 +1816,7 @@ class CodeGenerator:
         if record.type_params:
             header = self.protocols.gen_record_template_header(
                 record.type_params, {}, record_info.type_param_kinds)
-            tparams_use = ", ".join(record.type_params)
+            tparams_use = ", ".join(type_param_cpp_args(record.type_params))
             hpp.write(f"{header} struct tpy::is_value_type<{base_cpp_name}<{tparams_use}>> : std::true_type {{}};\n")
         else:
             hpp.write(f"template<> struct tpy::is_value_type<{base_cpp_name}> : std::true_type {{}};\n")
@@ -2773,12 +2765,6 @@ class CodeGenerator:
             qualified = qualified_cpp_name(source_module, original_name)
             params = (list(info.type_params)
                       if isinstance(info, RecordInfo) else [])
-            # A parameter named like the alias would shadow it in its own
-            # declaration (`template<typename T> using T = ...`).
-            for i, tp in enumerate(params):
-                while tp == local_name or tp in params[:i] + params[i + 1:]:
-                    tp += "_"
-                params[i] = tp
             if local_name == original_name:
                 hpp.write(f"using {qualified};\n")
             elif params:
@@ -2788,7 +2774,7 @@ class CodeGenerator:
                     params, {}, info.type_param_kinds)
                 hpp.write(f"template<{', '.join(parts)}>\n"
                           f"using {local_name} = "
-                          f"{qualified}<{', '.join(params)}>;\n")
+                          f"{qualified}<{', '.join(type_param_cpp_args(params))}>;\n")
             else:
                 hpp.write(f"using {local_name} = {qualified};\n")
             any_written = True
@@ -2807,7 +2793,7 @@ class CodeGenerator:
               using variant_type = ::tpy::Union<...>;
               variant_type value;
               JsonValue() = default;
-              template<typename T> requires ... JsonValue(T&& v) : value(...) {}
+              template<typename __tpy_Arg> requires ... JsonValue(__tpy_Arg&& v) : value(...) {}
               bool operator==(const JsonValue&) const = default;
           };
 
@@ -2815,8 +2801,7 @@ class CodeGenerator:
         name. The default ctor / `operator==` are constrained so an
         instantiation with a non-default-constructible / non-comparable T
         loses just that member (clean error at the use site) rather than an
-        ill-formed struct. The forwarding ctor's template param uses a
-        sentinel name that cannot collide with a user type param.
+        ill-formed struct.
 
         `operator==` is defaulted at both shapes and compares the
         `variant_type` member, which is `::tpy::Union` -- the type that owns
@@ -2840,30 +2825,22 @@ class CodeGenerator:
         # makes it non-value, and `[1] == [1.0]` through it must still be
         # True).
         variant_type = f"::tpy::Union<{', '.join(cpp_members)}>"
+        default_req = eq_req = ""
         if type_params:
             header = self.protocols.gen_record_template_header(
                 type_params, {}, type_param_kinds or [])
             out.write(f"{header}\n")
-            out.write(f"struct {name} {{\n")
-            out.write(f"    using variant_type = {variant_type};\n")
-            out.write(f"    variant_type value;\n\n")
-            out.write(f"    {name}() requires std::default_initializable<variant_type> = default;\n")
-            out.write(f"    template<typename _TpyAliasCtorArg>\n")
-            out.write(f"        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>\n")
-            out.write(f"    {name}(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {{}}\n\n")
-            out.write(f"    bool operator==(const {name}&) const "
-                      f"requires std::equality_comparable<variant_type> = default;\n\n")
-            self._gen_recursive_alias_text(out, name)
-            out.write(f"}};\n")
-            return
+            default_req = " requires std::default_initializable<variant_type>"
+            eq_req = " requires std::equality_comparable<variant_type>"
         out.write(f"struct {name} {{\n")
         out.write(f"    using variant_type = {variant_type};\n")
         out.write(f"    variant_type value;\n\n")
-        out.write(f"    {name}() = default;\n")
-        out.write(f"    template<typename T>\n")
-        out.write(f"        requires std::constructible_from<variant_type, T&&>\n")
-        out.write(f"    {name}(T&& v) : value(std::forward<T>(v)) {{}}\n\n")
-        out.write(f"    bool operator==(const {name}&) const = default;\n\n")
+        out.write(f"    {name}(){default_req} = default;\n")
+        # A compiler-owned name: the alias itself may be spelled `T`.
+        out.write(f"    template<typename __tpy_Arg>\n")
+        out.write(f"        requires std::constructible_from<variant_type, __tpy_Arg&&>\n")
+        out.write(f"    {name}(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {{}}\n\n")
+        out.write(f"    bool operator==(const {name}&) const{eq_req} = default;\n\n")
         self._gen_recursive_alias_text(out, name)
         out.write(f"}};\n")
 
@@ -3364,7 +3341,7 @@ class CodeGenerator:
             # constraint must include the full peer header (a complete-
             # type position for the completeness-graph reject gate).
             if protocol.is_dynamic:
-                ProtocolGenerator.emit_dynamic_base_forward_decl(out_buf, protocol)
+                self.protocols.emit_dynamic_base_forward_decl(out_buf, protocol)
         out_buf.write(f"\n}} // namespace {ns}\n")
         if fwd_enums:
             out_buf.write("\n")

@@ -10,23 +10,23 @@ namespace tpystd::bisect {
 inline constexpr std::string_view __name__ = "bisect";
 
 // def bisect_left[T: Comparable](a: list[T], x: T) -> int32:
-template<::tpystd::tpy::Comparable T>
-int32_t bisect_left(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+int32_t bisect_left(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def bisect_right[T: Comparable](a: list[T], x: T) -> int32:
-template<::tpystd::tpy::Comparable T>
-int32_t bisect_right(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+int32_t bisect_right(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def insort_left[T: Comparable](a: list[T], x: T) -> None:
-template<::tpystd::tpy::Comparable T>
-void insort_left(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+void insort_left(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def insort_right[T: Comparable](a: list[T], x: T) -> None:
-template<::tpystd::tpy::Comparable T>
-void insort_right(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+void insort_right(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def bisect[T: Comparable](a: list[T], x: T) -> int32:
-template<::tpystd::tpy::Comparable T>
-int32_t bisect(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+int32_t bisect(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def insort[T: Comparable](a: list[T], x: T) -> None:
-template<::tpystd::tpy::Comparable T>
-void insort(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+void insort(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
 // def bisect_left[T: Comparable](a: list[T], x: T) -> int32:
 //     lo: int32 = 0
@@ -38,13 +38,13 @@ void insort(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x)
 //         else:
 //             hi = mid
 //     return lo
-template<::tpystd::tpy::Comparable T>
-int32_t bisect_left(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x) {
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+int32_t bisect_left(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     int32_t lo = 0;
     int32_t hi = ::tpy::__len__(a);
     while ((lo < hi)) {
         int32_t mid = (::tpy::div_floor<int32_t>((::tpy::add_check<int32_t>(lo, hi)), 2));
-        if (::tpy::value_lt<T, T>(::tpy::__getitem__(a, mid), x)) {
+        if (::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(::tpy::__getitem__(a, mid), x)) {
             lo = (::tpy::add_check<int32_t>(mid, 1));
         } else {
             hi = mid;
@@ -62,13 +62,13 @@ int32_t bisect_left(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref
 //         else:
 //             lo = mid + 1
 //     return lo
-template<::tpystd::tpy::Comparable T>
-int32_t bisect_right(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x) {
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+int32_t bisect_right(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     int32_t lo = 0;
     int32_t hi = ::tpy::__len__(a);
     while ((lo < hi)) {
         int32_t mid = (::tpy::div_floor<int32_t>((::tpy::add_check<int32_t>(lo, hi)), 2));
-        if (::tpy::value_lt<T, T>(x, ::tpy::__getitem__(a, mid))) {
+        if (::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(x, ::tpy::__getitem__(a, mid))) {
             hi = mid;
         } else {
             lo = (::tpy::add_check<int32_t>(mid, 1));
@@ -79,30 +79,30 @@ int32_t bisect_right(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_re
 // def insort_left[T: Comparable](a: list[T], x: T) -> None:
 //     i: int32 = bisect_left(a, x)
 //     a.insert(i, copy(x))
-template<::tpystd::tpy::Comparable T>
-void insort_left(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x) {
-    int32_t i = ::tpystd::bisect::bisect_left<::tpy::unowned_t<T>>(a, x);
-    ::tpy::list_insert(a, i, ::tpy::storage_t<T>(x));
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+void insort_left(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    int32_t i = ::tpystd::bisect::bisect_left<::tpy::unowned_t<__tpy_tp_T>>(a, x);
+    ::tpy::list_insert(a, i, ::tpy::storage_t<__tpy_tp_T>(x));
 }
 // def insort_right[T: Comparable](a: list[T], x: T) -> None:
 //     i: int32 = bisect_right(a, x)
 //     a.insert(i, copy(x))
-template<::tpystd::tpy::Comparable T>
-void insort_right(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x) {
-    int32_t i = ::tpystd::bisect::bisect_right<::tpy::unowned_t<T>>(a, x);
-    ::tpy::list_insert(a, i, ::tpy::storage_t<T>(x));
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+void insort_right(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    int32_t i = ::tpystd::bisect::bisect_right<::tpy::unowned_t<__tpy_tp_T>>(a, x);
+    ::tpy::list_insert(a, i, ::tpy::storage_t<__tpy_tp_T>(x));
 }
 // def bisect[T: Comparable](a: list[T], x: T) -> int32:
 //     return bisect_right(a, x)
-template<::tpystd::tpy::Comparable T>
-int32_t bisect(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x) {
-    return ::tpystd::bisect::bisect_right<::tpy::unowned_t<T>>(a, x);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+int32_t bisect(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpystd::bisect::bisect_right<::tpy::unowned_t<__tpy_tp_T>>(a, x);
 }
 // def insort[T: Comparable](a: list[T], x: T) -> None:
 //     insort_right(a, x)
-template<::tpystd::tpy::Comparable T>
-void insort(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<T> x) {
-    ::tpystd::bisect::insort_right<::tpy::unowned_t<T>>(a, x);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+void insort(std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpystd::bisect::insort_right<::tpy::unowned_t<__tpy_tp_T>>(a, x);
 }
 
 void __tpy_init();

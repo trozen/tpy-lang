@@ -42,8 +42,8 @@ void bump(Cell& c);
 // def take(c: Cell) -> int32:
 int32_t take(Cell& c);
 // def accept[T](x: T) -> None:
-template<typename T>
-void accept(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void accept(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def fn_writer(p: P) -> None:
 void fn_writer(P& p);
 // def fn_method(p: P) -> None:
@@ -805,8 +805,8 @@ inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_v
 inline K::K() : kid(std::vector<int32_t>{1, 2}) {}
 // def accept[T](x: T) -> None:
 //     pass
-template<typename T>
-void accept(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+void accept(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
 }
 // def consume(g: Iterator[int32]) -> int32:
 //     for v in g:

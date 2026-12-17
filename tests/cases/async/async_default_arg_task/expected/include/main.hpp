@@ -20,7 +20,7 @@ struct Counts;
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __coro_add;
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
 struct __coro_counted;
 struct __coro_with_default;
 struct __coro_with_override;
@@ -47,8 +47,8 @@ struct __coro_Counter___anext__;
 // async def add(a: int32, b: int32 = 10) -> int32:
 __coro_add add(int32_t a, int32_t b = 10);
 // async def counted[T](it: Iterable[T], skip: int32 = 7) -> int32:
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
-__coro_counted<T, T_it> counted(T_it&& it, int32_t skip = 7);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
+__coro_counted<__tpy_tp_T, T_it> counted(T_it&& it, int32_t skip = 7);
 // async def with_default() -> int32:
 __coro_with_default with_default();
 // async def with_override() -> int32:
@@ -410,14 +410,14 @@ struct __coro_add {
 };
 
 // async def counted[T](it: Iterable[T], skip: int32 = 7) -> int32:
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
 struct __coro_counted {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     T_it it;
     int32_t skip;
     int32_t c;
-    ::tpy::frame_slot<::tpy::storage_t<T>> _x;
+    ::tpy::frame_slot<::tpy::storage_t<__tpy_tp_T>> _x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -435,7 +435,7 @@ struct __coro_counted {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_counted<T, T_it>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_counted<__tpy_tp_T, T_it>&) {
         return os << "<coroutine counted>";
     }
 };
@@ -446,8 +446,8 @@ struct __coro_counted {
 //     for _x in it:
 //         c += 1
 //     return c + skip
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
-::tpystd::tpy::Poll<int32_t> __coro_counted<T, T_it>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
+::tpystd::tpy::Poll<int32_t> __coro_counted<__tpy_tp_T, T_it>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -466,7 +466,7 @@ template <typename T, ::tpystd::typing::Iterable<T> T_it>
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> _x = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> _x = ::tpy::unwrap_ref(*__r_1);
             c = ::tpy::add_check<int32_t>(c, 1);
         }
         __state = S_DONE;
@@ -480,9 +480,9 @@ template <typename T, ::tpystd::typing::Iterable<T> T_it>
 
 
 // async def counted[T](it: Iterable[T], skip: int32 = 7) -> int32:
-template <typename T, ::tpystd::typing::Iterable<T> T_it>
-__coro_counted<T, T_it> counted(T_it&& it, int32_t skip) {
-    return __coro_counted<T, T_it>(std::forward<T_it>(it), skip);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_it>
+__coro_counted<__tpy_tp_T, T_it> counted(T_it&& it, int32_t skip) {
+    return __coro_counted<__tpy_tp_T, T_it>(std::forward<T_it>(it), skip);
 }
 
 // async def with_default() -> int32:

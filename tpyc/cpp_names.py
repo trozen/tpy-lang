@@ -1,7 +1,11 @@
 """The C++ spelling of a Python identifier: a name that is a C++ keyword
-or built-in type name takes a trailing underscore."""
+or built-in type name takes a trailing underscore. Template parameters
+are compiler-owned names (`type_param_cpp_name` and the generated
+`T_<p>` / `F_<p>` deduced-argument names)."""
 
 from __future__ import annotations
+
+from typing import Iterable
 
 # C++ reserved keywords and common type names that conflict with Python identifiers.
 # When a Python name matches one of these, codegen appends '_' to avoid C++ errors.
@@ -40,3 +44,43 @@ def escape_cpp_name(name: str) -> str:
     if name in CPP_RESERVED_WORDS:
         return name + "_"
     return name
+
+
+def type_param_cpp_name(name: str) -> str:
+    """THE C++ name of a source type parameter `name`, at its declaration
+    and at every reference. In the compiler's reserved `__tpy_` prefix, so
+    it meets no C++ keyword or typedef, no name the printer invents
+    (`S_INITIAL`, `waker`, `F_<x>`) and no base template's member; a user
+    name spelled with the prefix still can
+    (BUGS.md#user-name-in-type-param-cpp-namespace)."""
+    return f"__tpy_tp_{name}"
+
+
+def type_param_cpp_args(names: Iterable[str]) -> list[str]:
+    """The C++ template arguments naming the source type parameters
+    `names` (`Box<__tpy_tp_T>`)."""
+    return [type_param_cpp_name(n) for n in names]
+
+
+def protocol_param_template_name(pname: str) -> str:
+    """Deduced template-argument name for a static-protocol param.
+
+    Shared `T_<pname>` spelling for every site that must agree on one name:
+    the template headers (`gen_combined_template_header`,
+    `_protocol_template_parts`), the parameter declaration, the captured-param
+    frame field (`_classify_params`), and a for-loop over the param
+    (`_analyze_for_strategy`). The raw (unescaped) `pname` is used
+    deliberately so all three agree even when `pname` is a C++ keyword --
+    escaping here would diverge from the declaration.
+    """
+    return f"T_{pname}"
+
+
+def fn_param_template_name(pname: str) -> str:
+    """Deduced template-argument name for an `Fn` (callable) param in a
+    resumable coro/generator frame. Sibling of `protocol_param_template_name`:
+    same raw-`pname` discipline so the template-header declaration, the frame
+    field, and the struct instantiation all agree even for C++-keyword names.
+    Distinct `F_` prefix avoids colliding with a protocol param's `T_<pname>`.
+    """
+    return f"F_{pname}"

@@ -11,7 +11,7 @@ namespace tpyapp::main {
 
 struct App;
 struct Holder;
-template<typename T> struct Generic;
+template<typename __tpy_tp_T> struct Generic;
 struct Failure;
 
 extern App* global_app;
@@ -100,23 +100,23 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class Generic[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Generic {
     // callbacks: list[Callable[[T], T]]
-    std::vector<std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>> callbacks;
+    std::vector<std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>> callbacks;
 
     // def __init__(self, fn: Callable[[T], T]):
     Generic() = default;
-    explicit Generic(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& fn);
+    explicit Generic(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& fn);
 
     // def invoke(self, x: T) -> T:
-    ::tpy::val_or_ref_t<T> invoke(::tpy::param_val_or_ref_t<T> x);
+    ::tpy::val_or_ref_t<__tpy_tp_T> invoke(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Generic";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Generic<T>& obj) {
-    ::tpy::print_object_default(os, Generic<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Generic<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Generic<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -240,14 +240,14 @@ inline Holder::Holder() : app(App()) {}
 
 // def __init__(self, fn: Callable[[T], T]):
 //     self.callbacks = [fn]
-template<typename T>
-inline Generic<T>::Generic(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& fn) : callbacks(std::vector<std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>>{fn}) {}
+template<typename __tpy_tp_T>
+inline Generic<__tpy_tp_T>::Generic(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& fn) : callbacks(std::vector<std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>>{fn}) {}
 
 // def invoke(self, x: T) -> T:
 //     return self.callbacks[0](x)  # tpyc: ok
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Generic<T>::invoke(::tpy::param_val_or_ref_t<T> x) {
-    return (::tpy::__getitem__(this->callbacks, 0))(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Generic<__tpy_tp_T>::invoke(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return (::tpy::__getitem__(this->callbacks, 0))(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

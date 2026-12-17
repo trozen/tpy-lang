@@ -1,3 +1,4 @@
 main::__tpy_init: uncovered (module initialization)
-main::three_params@4:0: uncovered (generic body)
-main::main@9:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+main::show@6:0: uncovered (generic body)
+main::three_params@14:0: uncovered (generic body)
+main::main@19:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)

@@ -13,13 +13,13 @@ concept _CondvarLock = requires(const ::tpy::storage_t<T>& t) {
     { t._raw_mutex() } -> std::convertible_to<::tpy::MovableMutex*>;
 };
 
-template<typename T> struct _MutexCell;
-template<typename T> struct _RwLockCell;
-template<typename T> struct Mutex;
-template<typename T> struct MutexGuard;
-template<typename T> struct RwLock;
-template<typename T> struct ReadGuard;
-template<typename T> struct WriteGuard;
+template<typename __tpy_tp_T> struct _MutexCell;
+template<typename __tpy_tp_T> struct _RwLockCell;
+template<typename __tpy_tp_T> struct Mutex;
+template<typename __tpy_tp_T> struct MutexGuard;
+template<typename __tpy_tp_T> struct RwLock;
+template<typename __tpy_tp_T> struct ReadGuard;
+template<typename __tpy_tp_T> struct WriteGuard;
 struct Condvar;
 
 inline constexpr std::string_view __name__ = "tpy.sync";
@@ -29,12 +29,12 @@ void _require_locked(bool locked);
 
 // @nocopy
 // class _MutexCell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct _MutexCell {
     // _mu: _RawMutex
     ::tpy::MovableMutex _mu;
     // storage: UninitStorage[T]
-    ::tpy::UninitStorage<::tpy::storage_t<T>> storage;
+    ::tpy::UninitStorage<::tpy::storage_t<__tpy_tp_T>> storage;
     bool __tpy_owned_ = true;
 
     // def __init__(self) -> None:
@@ -56,20 +56,20 @@ struct _MutexCell {
     static constexpr std::string_view __tpy_class_name__ = "tpy.sync._MutexCell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const _MutexCell<T>& obj) {
-    ::tpy::print_object_default(os, _MutexCell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const _MutexCell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, _MutexCell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class _RwLockCell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct _RwLockCell {
     // _mu: _RawSharedMutex
     ::tpy::MovableSharedMutex _mu;
     // storage: UninitStorage[T]
-    ::tpy::UninitStorage<::tpy::storage_t<T>> storage;
+    ::tpy::UninitStorage<::tpy::storage_t<__tpy_tp_T>> storage;
     bool __tpy_owned_ = true;
 
     // def __init__(self) -> None:
@@ -97,9 +97,9 @@ struct _RwLockCell {
     static constexpr std::string_view __tpy_class_name__ = "tpy.sync._RwLockCell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const _RwLockCell<T>& obj) {
-    ::tpy::print_object_default(os, _RwLockCell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const _RwLockCell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, _RwLockCell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -107,16 +107,16 @@ inline std::ostream& operator<<(std::ostream& os, const _RwLockCell<T>& obj) {
 // @unsafe_send(if_params_send=True)
 // @unsafe_sync(if_params_send=True)
 // class Mutex[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Mutex {
     // _cell: Ptr[_MutexCell[T]]
-    _MutexCell<T>* _cell;
+    _MutexCell<__tpy_tp_T>* _cell;
     // _payload: Ptr[T]
-    ::tpy::storage_t<T>* _payload;
+    ::tpy::storage_t<__tpy_tp_T>* _payload;
     bool __tpy_owned_ = true;
 
     // def __init__(self, value: Own[T]) -> None:
-    explicit Mutex(::tpy::own_param_t<T> value);
+    explicit Mutex(::tpy::own_param_t<__tpy_tp_T> value);
     // non-copyable (@nocopy)
     Mutex(const Mutex&) = delete;
     Mutex& operator=(const Mutex&) = delete;
@@ -128,28 +128,28 @@ struct Mutex {
 
     // @staticmethod
     // def new(value: Own[T]) -> Own[Mutex[T]]:
-    static Mutex<T> new_(::tpy::own_param_t<T> value);
+    static Mutex<__tpy_tp_T> new_(::tpy::own_param_t<__tpy_tp_T> value);
 
     // @readonly
     // def lock(self) -> Own[MutexGuard[T]]:
-    MutexGuard<T> lock() const;
+    MutexGuard<__tpy_tp_T> lock() const;
     static constexpr std::string_view __tpy_class_name__ = "tpy.sync.Mutex";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Mutex<T>& obj) {
-    ::tpy::print_object_default(os, Mutex<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Mutex<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Mutex<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class MutexGuard[T](Deref[T]):
-template<typename T>
+template<typename __tpy_tp_T>
 struct MutexGuard {
     // _cell: Ptr[_MutexCell[T]]
-    _MutexCell<T>* _cell;
+    _MutexCell<__tpy_tp_T>* _cell;
     // _payload: Ptr[T]
-    ::tpy::storage_t<T>* _payload;
+    ::tpy::storage_t<__tpy_tp_T>* _payload;
     // _locked: bool
     bool _locked;
     // _raw_mu: Ptr[_RawMutex]
@@ -157,7 +157,7 @@ struct MutexGuard {
 
     // def __init__(self, cell: Ptr[_MutexCell[T]], payload: Ptr[T]) -> None:
     MutexGuard() = default;
-    explicit MutexGuard(_MutexCell<T>* cell, ::tpy::storage_t<T>* payload);
+    explicit MutexGuard(_MutexCell<__tpy_tp_T>* cell, ::tpy::storage_t<__tpy_tp_T>* payload);
     // non-copyable (@nocopy)
     MutexGuard(const MutexGuard&) = delete;
     MutexGuard& operator=(const MutexGuard&) = delete;
@@ -165,28 +165,28 @@ struct MutexGuard {
     MutexGuard& operator=(MutexGuard&&) = default;
 
     // def __enter__(self) -> Self:
-    MutexGuard<T>& __enter__();
+    MutexGuard<__tpy_tp_T>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
     void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // def __deref__(self) -> T:
-    ::tpy::val_or_ref_t<T> __deref__();
+    ::tpy::val_or_ref_t<__tpy_tp_T> __deref__();
 
     // def __deref__(self) -> T:
-    ::tpy::val_or_cref_t<T> __deref__() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __deref__() const;
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_cref_t<T> get() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> get() const;
 
     // @readonly(False)
     // def set(self, value: Own[T]) -> None:
-    void set(::tpy::own_param_t<T> value);
+    void set(::tpy::own_param_t<__tpy_tp_T> value);
 
     // @readonly
     // def _raw_mutex(self) -> Ptr[_RawMutex]:
@@ -198,24 +198,24 @@ struct MutexGuard {
     static constexpr std::string_view __tpy_class_name__ = "tpy.sync.MutexGuard";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const MutexGuard<T>& obj) {
-    ::tpy::print_object_default(os, MutexGuard<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const MutexGuard<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, MutexGuard<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @unsafe_sync(if_params_send=True)
 // class RwLock[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct RwLock {
     // _cell: Ptr[_RwLockCell[T]]
-    _RwLockCell<T>* _cell;
+    _RwLockCell<__tpy_tp_T>* _cell;
     // _payload: Ptr[T]
-    ::tpy::storage_t<T>* _payload;
+    ::tpy::storage_t<__tpy_tp_T>* _payload;
     bool __tpy_owned_ = true;
 
     // def __init__(self, value: Own[T]) -> None:
-    explicit RwLock(::tpy::own_param_t<T> value);
+    explicit RwLock(::tpy::own_param_t<__tpy_tp_T> value);
     // non-copyable (@nocopy)
     RwLock(const RwLock&) = delete;
     RwLock& operator=(const RwLock&) = delete;
@@ -227,38 +227,38 @@ struct RwLock {
 
     // @staticmethod
     // def new(value: Own[T]) -> Own[RwLock[T]]:
-    static RwLock<T> new_(::tpy::own_param_t<T> value);
+    static RwLock<__tpy_tp_T> new_(::tpy::own_param_t<__tpy_tp_T> value);
 
     // @readonly
     // def read(self) -> Own[ReadGuard[T]]:
-    ReadGuard<T> read() const;
+    ReadGuard<__tpy_tp_T> read() const;
 
     // @readonly
     // def write(self) -> Own[WriteGuard[T]]:
-    WriteGuard<T> write() const;
+    WriteGuard<__tpy_tp_T> write() const;
     static constexpr std::string_view __tpy_class_name__ = "tpy.sync.RwLock";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const RwLock<T>& obj) {
-    ::tpy::print_object_default(os, RwLock<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const RwLock<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, RwLock<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class ReadGuard[T](Deref[readonly[T]]):
-template<typename T>
+template<typename __tpy_tp_T>
 struct ReadGuard {
     // _cell: Ptr[_RwLockCell[T]]
-    _RwLockCell<T>* _cell;
+    _RwLockCell<__tpy_tp_T>* _cell;
     // _payload: Ptr[readonly[T]]
-    const ::tpy::storage_t<T>* _payload;
+    const ::tpy::storage_t<__tpy_tp_T>* _payload;
     // _locked: bool
     bool _locked;
 
     // def __init__(self, cell: Ptr[_RwLockCell[T]], payload: Ptr[readonly[T]]) -> None:
     ReadGuard() = default;
-    explicit ReadGuard(_RwLockCell<T>* cell, const ::tpy::storage_t<T>* payload);
+    explicit ReadGuard(_RwLockCell<__tpy_tp_T>* cell, const ::tpy::storage_t<__tpy_tp_T>* payload);
     // non-copyable (@nocopy)
     ReadGuard(const ReadGuard&) = delete;
     ReadGuard& operator=(const ReadGuard&) = delete;
@@ -266,42 +266,42 @@ struct ReadGuard {
     ReadGuard& operator=(ReadGuard&&) = default;
 
     // def __enter__(self) -> Self:
-    ReadGuard<T>& __enter__();
+    ReadGuard<__tpy_tp_T>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
     void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // def __deref__(self) -> readonly[T]:
-    ::tpy::val_or_cref_t<T> __deref__() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __deref__() const;
 
     // @readonly
     // def get(self) -> readonly[T]:
-    ::tpy::val_or_cref_t<T> get() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> get() const;
 
     auto operator*() -> decltype(__deref__());
     static constexpr std::string_view __tpy_class_name__ = "tpy.sync.ReadGuard";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const ReadGuard<T>& obj) {
-    ::tpy::print_object_default(os, ReadGuard<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const ReadGuard<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, ReadGuard<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class WriteGuard[T](Deref[T]):
-template<typename T>
+template<typename __tpy_tp_T>
 struct WriteGuard {
     // _cell: Ptr[_RwLockCell[T]]
-    _RwLockCell<T>* _cell;
+    _RwLockCell<__tpy_tp_T>* _cell;
     // _payload: Ptr[T]
-    ::tpy::storage_t<T>* _payload;
+    ::tpy::storage_t<__tpy_tp_T>* _payload;
     // _locked: bool
     bool _locked;
 
     // def __init__(self, cell: Ptr[_RwLockCell[T]], payload: Ptr[T]) -> None:
     WriteGuard() = default;
-    explicit WriteGuard(_RwLockCell<T>* cell, ::tpy::storage_t<T>* payload);
+    explicit WriteGuard(_RwLockCell<__tpy_tp_T>* cell, ::tpy::storage_t<__tpy_tp_T>* payload);
     // non-copyable (@nocopy)
     WriteGuard(const WriteGuard&) = delete;
     WriteGuard& operator=(const WriteGuard&) = delete;
@@ -309,28 +309,28 @@ struct WriteGuard {
     WriteGuard& operator=(WriteGuard&&) = default;
 
     // def __enter__(self) -> Self:
-    WriteGuard<T>& __enter__();
+    WriteGuard<__tpy_tp_T>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
     void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // def __deref__(self) -> T:
-    ::tpy::val_or_ref_t<T> __deref__();
+    ::tpy::val_or_ref_t<__tpy_tp_T> __deref__();
 
     // def __deref__(self) -> T:
-    ::tpy::val_or_cref_t<T> __deref__() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __deref__() const;
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_cref_t<T> get() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> get() const;
 
     // @readonly(False)
     // def set(self, value: Own[T]) -> None:
-    void set(::tpy::own_param_t<T> value);
+    void set(::tpy::own_param_t<__tpy_tp_T> value);
 
     auto operator*() -> decltype(__deref__());
 
@@ -338,9 +338,9 @@ struct WriteGuard {
     static constexpr std::string_view __tpy_class_name__ = "tpy.sync.WriteGuard";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const WriteGuard<T>& obj) {
-    ::tpy::print_object_default(os, WriteGuard<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const WriteGuard<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, WriteGuard<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -424,19 +424,19 @@ inline void Condvar::notify_all() const {
 // def __init__(self) -> None:
 //     self._mu = _RawMutex()
 //     self.storage = UninitStorage[T]()
-template<typename T>
-inline _MutexCell<T>::_MutexCell()
+template<typename __tpy_tp_T>
+inline _MutexCell<__tpy_tp_T>::_MutexCell()
     : _mu(::tpy::MovableMutex()),
-      storage(::tpy::UninitStorage<::tpy::storage_t<T>>()) {}
+      storage(::tpy::UninitStorage<::tpy::storage_t<__tpy_tp_T>>()) {}
 
-template<typename T>
-inline _MutexCell<T>::_MutexCell(_MutexCell&& other) noexcept
+template<typename __tpy_tp_T>
+inline _MutexCell<__tpy_tp_T>::_MutexCell(_MutexCell&& other) noexcept
     : _mu(std::move(other._mu)),
       storage(std::move(other.storage)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline _MutexCell<T>& _MutexCell<T>::operator=(_MutexCell&& other) noexcept {
+template<typename __tpy_tp_T>
+inline _MutexCell<__tpy_tp_T>& _MutexCell<__tpy_tp_T>::operator=(_MutexCell&& other) noexcept {
     if (this != &other) {
         this->~_MutexCell();
         new (this) _MutexCell(std::move(other));
@@ -446,8 +446,8 @@ inline _MutexCell<T>& _MutexCell<T>::operator=(_MutexCell&& other) noexcept {
 
 // def __del__(self) -> None:
 //     self.storage.reset()
-template<typename T>
-inline _MutexCell<T>::~_MutexCell() {
+template<typename __tpy_tp_T>
+inline _MutexCell<__tpy_tp_T>::~_MutexCell() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     this->storage.reset();
@@ -455,34 +455,34 @@ inline _MutexCell<T>::~_MutexCell() {
 
 // def lock(self) -> None:
 //     self._mu.lock()
-template<typename T>
-inline void _MutexCell<T>::lock() {
+template<typename __tpy_tp_T>
+inline void _MutexCell<__tpy_tp_T>::lock() {
     this->_mu.lock();
 }
 
 // def unlock(self) -> None:
 //     self._mu.unlock()
-template<typename T>
-inline void _MutexCell<T>::unlock() {
+template<typename __tpy_tp_T>
+inline void _MutexCell<__tpy_tp_T>::unlock() {
     this->_mu.unlock();
 }
 
 // def __init__(self) -> None:
 //     self._mu = _RawSharedMutex()
 //     self.storage = UninitStorage[T]()
-template<typename T>
-inline _RwLockCell<T>::_RwLockCell()
+template<typename __tpy_tp_T>
+inline _RwLockCell<__tpy_tp_T>::_RwLockCell()
     : _mu(::tpy::MovableSharedMutex()),
-      storage(::tpy::UninitStorage<::tpy::storage_t<T>>()) {}
+      storage(::tpy::UninitStorage<::tpy::storage_t<__tpy_tp_T>>()) {}
 
-template<typename T>
-inline _RwLockCell<T>::_RwLockCell(_RwLockCell&& other) noexcept
+template<typename __tpy_tp_T>
+inline _RwLockCell<__tpy_tp_T>::_RwLockCell(_RwLockCell&& other) noexcept
     : _mu(std::move(other._mu)),
       storage(std::move(other.storage)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline _RwLockCell<T>& _RwLockCell<T>::operator=(_RwLockCell&& other) noexcept {
+template<typename __tpy_tp_T>
+inline _RwLockCell<__tpy_tp_T>& _RwLockCell<__tpy_tp_T>::operator=(_RwLockCell&& other) noexcept {
     if (this != &other) {
         this->~_RwLockCell();
         new (this) _RwLockCell(std::move(other));
@@ -492,8 +492,8 @@ inline _RwLockCell<T>& _RwLockCell<T>::operator=(_RwLockCell&& other) noexcept {
 
 // def __del__(self) -> None:
 //     self.storage.reset()
-template<typename T>
-inline _RwLockCell<T>::~_RwLockCell() {
+template<typename __tpy_tp_T>
+inline _RwLockCell<__tpy_tp_T>::~_RwLockCell() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     this->storage.reset();
@@ -501,29 +501,29 @@ inline _RwLockCell<T>::~_RwLockCell() {
 
 // def lock(self) -> None:
 //     self._mu.lock()
-template<typename T>
-inline void _RwLockCell<T>::lock() {
+template<typename __tpy_tp_T>
+inline void _RwLockCell<__tpy_tp_T>::lock() {
     this->_mu.lock();
 }
 
 // def unlock(self) -> None:
 //     self._mu.unlock()
-template<typename T>
-inline void _RwLockCell<T>::unlock() {
+template<typename __tpy_tp_T>
+inline void _RwLockCell<__tpy_tp_T>::unlock() {
     this->_mu.unlock();
 }
 
 // def lock_shared(self) -> None:
 //     self._mu.lock_shared()
-template<typename T>
-inline void _RwLockCell<T>::lock_shared() {
+template<typename __tpy_tp_T>
+inline void _RwLockCell<__tpy_tp_T>::lock_shared() {
     this->_mu.lock_shared();
 }
 
 // def unlock_shared(self) -> None:
 //     self._mu.unlock_shared()
-template<typename T>
-inline void _RwLockCell<T>::unlock_shared() {
+template<typename __tpy_tp_T>
+inline void _RwLockCell<__tpy_tp_T>::unlock_shared() {
     this->_mu.unlock_shared();
 }
 
@@ -532,22 +532,22 @@ inline void _RwLockCell<T>::unlock_shared() {
 //     cell.storage.construct(value)
 //     self._cell = cell
 //     self._payload = cell.storage.ptr()
-template<typename T>
-inline Mutex<T>::Mutex(::tpy::own_param_t<T> value) {
-    _MutexCell<T>* cell = ::tpy::heap_take(_MutexCell<T>());
+template<typename __tpy_tp_T>
+inline Mutex<__tpy_tp_T>::Mutex(::tpy::own_param_t<__tpy_tp_T> value) {
+    _MutexCell<__tpy_tp_T>* cell = ::tpy::heap_take(_MutexCell<__tpy_tp_T>());
     ::tpy::none_attr(cell, "storage").storage.construct(std::move(value));
     this->_cell = cell;
     this->_payload = cell->storage.ptr();
 }
 
-template<typename T>
-inline Mutex<T>::Mutex(Mutex&& other) noexcept
+template<typename __tpy_tp_T>
+inline Mutex<__tpy_tp_T>::Mutex(Mutex&& other) noexcept
     : _cell(std::move(other._cell)),
       _payload(std::move(other._payload)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline Mutex<T>& Mutex<T>::operator=(Mutex&& other) noexcept {
+template<typename __tpy_tp_T>
+inline Mutex<__tpy_tp_T>& Mutex<__tpy_tp_T>::operator=(Mutex&& other) noexcept {
     if (this != &other) {
         this->~Mutex();
         new (this) Mutex(std::move(other));
@@ -557,8 +557,8 @@ inline Mutex<T>& Mutex<T>::operator=(Mutex&& other) noexcept {
 
 // def __del__(self) -> None:
 //     unsafe_release(self._cell)
-template<typename T>
-inline Mutex<T>::~Mutex() {
+template<typename __tpy_tp_T>
+inline Mutex<__tpy_tp_T>::~Mutex() {
     if (!this->__tpy_owned_) return;
     ::tpy::heap_release(this->_cell);
 }
@@ -566,17 +566,17 @@ inline Mutex<T>::~Mutex() {
 // @staticmethod
 // def new(value: Own[T]) -> Own[Mutex[T]]:
 //     return Mutex[T](value)
-template<typename T>
-inline Mutex<T> Mutex<T>::new_(::tpy::own_param_t<T> value) {
-    return Mutex<T>(std::move(value));
+template<typename __tpy_tp_T>
+inline Mutex<__tpy_tp_T> Mutex<__tpy_tp_T>::new_(::tpy::own_param_t<__tpy_tp_T> value) {
+    return Mutex<__tpy_tp_T>(std::move(value));
 }
 
 // @readonly
 // def lock(self) -> Own[MutexGuard[T]]:
 //     return MutexGuard[T](self._cell, self._payload)
-template<typename T>
-inline MutexGuard<T> Mutex<T>::lock() const {
-    return MutexGuard<T>(this->_cell, this->_payload);
+template<typename __tpy_tp_T>
+inline MutexGuard<__tpy_tp_T> Mutex<__tpy_tp_T>::lock() const {
+    return MutexGuard<__tpy_tp_T>(this->_cell, this->_payload);
 }
 
 // def __init__(self, cell: Ptr[_MutexCell[T]], payload: Ptr[T]) -> None:
@@ -584,8 +584,8 @@ inline MutexGuard<T> Mutex<T>::lock() const {
 //     self._payload = payload
 //     self._locked = False
 //     self._raw_mu = take_ptr(cell._mu)
-template<typename T>
-inline MutexGuard<T>::MutexGuard(_MutexCell<T>* cell, ::tpy::storage_t<T>* payload)
+template<typename __tpy_tp_T>
+inline MutexGuard<__tpy_tp_T>::MutexGuard(_MutexCell<__tpy_tp_T>* cell, ::tpy::storage_t<__tpy_tp_T>* payload)
     : _cell(cell),
       _payload(payload),
       _locked(false),
@@ -598,8 +598,8 @@ inline MutexGuard<T>::MutexGuard(_MutexCell<T>* cell, ::tpy::storage_t<T>* paylo
 //     self._cell.lock()
 //     self._locked = True
 //     return self
-template<typename T>
-inline MutexGuard<T>& MutexGuard<T>::__enter__() {
+template<typename __tpy_tp_T>
+inline MutexGuard<__tpy_tp_T>& MutexGuard<__tpy_tp_T>::__enter__() {
     ::tpy::none_attr(this->_cell, "lock").lock();
     this->_locked = true;
     return (*this);
@@ -608,8 +608,8 @@ inline MutexGuard<T>& MutexGuard<T>::__enter__() {
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self._locked = False
 //     self._cell.unlock()
-template<typename T>
-inline void MutexGuard<T>::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+template<typename __tpy_tp_T>
+inline void MutexGuard<__tpy_tp_T>::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->_locked = false;
     ::tpy::none_attr(this->_cell, "unlock").unlock();
 }
@@ -617,8 +617,8 @@ inline void MutexGuard<T>::__exit__(std::monostate exc_type, ::tpy::BaseExceptio
 // def __deref__(self) -> T:
 //     _require_locked(self._locked)
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_ref_t<T> MutexGuard<T>::__deref__() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> MutexGuard<__tpy_tp_T>::__deref__() {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return ::tpy::deref_check(this->_payload);
 }
@@ -626,8 +626,8 @@ inline ::tpy::val_or_ref_t<T> MutexGuard<T>::__deref__() {
 // def __deref__(self) -> T:
 //     _require_locked(self._locked)
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_cref_t<T> MutexGuard<T>::__deref__() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> MutexGuard<__tpy_tp_T>::__deref__() const {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return ::tpy::deref_check(this->_payload);
 }
@@ -638,8 +638,8 @@ inline ::tpy::val_or_cref_t<T> MutexGuard<T>::__deref__() const {
 // def get(self) -> auto_readonly[T]:
 //     _require_locked(self._locked)
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_ref_t<T> MutexGuard<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> MutexGuard<__tpy_tp_T>::get() {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return ::tpy::deref_check(this->_payload);
 }
@@ -650,8 +650,8 @@ inline ::tpy::val_or_ref_t<T> MutexGuard<T>::get() {
 // def get(self) -> auto_readonly[T]:
 //     _require_locked(self._locked)
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_cref_t<T> MutexGuard<T>::get() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> MutexGuard<__tpy_tp_T>::get() const {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return ::tpy::deref_check(this->_payload);
 }
@@ -665,8 +665,8 @@ inline ::tpy::val_or_cref_t<T> MutexGuard<T>::get() const {
 // def set(self, value: Own[T]) -> None:
 //     _require_locked(self._locked)
 //     unsafe_store(self._payload, uint32(0), value)
-template<typename T>
-inline void MutexGuard<T>::set(::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T>
+inline void MutexGuard<__tpy_tp_T>::set(::tpy::own_param_t<__tpy_tp_T> value) {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     this->_payload[0] = std::move(value);
 }
@@ -683,19 +683,19 @@ inline void MutexGuard<T>::set(::tpy::own_param_t<T> value) {
 //     # thread doesn't hold (UB), instead of a loud RuntimeError.
 //     _require_locked(self._locked)
 //     return self._raw_mu
-template<typename T>
-inline ::tpy::MovableMutex* MutexGuard<T>::_raw_mutex() const {
+template<typename __tpy_tp_T>
+inline ::tpy::MovableMutex* MutexGuard<__tpy_tp_T>::_raw_mutex() const {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return this->_raw_mu;
 }
 
-template<typename T>
-inline auto MutexGuard<T>::operator*() -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto MutexGuard<__tpy_tp_T>::operator*() -> decltype(__deref__()) {
     return __deref__();
 }
 
-template<typename T>
-inline auto MutexGuard<T>::operator*() const -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto MutexGuard<__tpy_tp_T>::operator*() const -> decltype(__deref__()) {
     return __deref__();
 }
 
@@ -704,22 +704,22 @@ inline auto MutexGuard<T>::operator*() const -> decltype(__deref__()) {
 //     cell.storage.construct(value)
 //     self._cell = cell
 //     self._payload = cell.storage.ptr()
-template<typename T>
-inline RwLock<T>::RwLock(::tpy::own_param_t<T> value) {
-    _RwLockCell<T>* cell = ::tpy::heap_take(_RwLockCell<T>());
+template<typename __tpy_tp_T>
+inline RwLock<__tpy_tp_T>::RwLock(::tpy::own_param_t<__tpy_tp_T> value) {
+    _RwLockCell<__tpy_tp_T>* cell = ::tpy::heap_take(_RwLockCell<__tpy_tp_T>());
     ::tpy::none_attr(cell, "storage").storage.construct(std::move(value));
     this->_cell = cell;
     this->_payload = cell->storage.ptr();
 }
 
-template<typename T>
-inline RwLock<T>::RwLock(RwLock&& other) noexcept
+template<typename __tpy_tp_T>
+inline RwLock<__tpy_tp_T>::RwLock(RwLock&& other) noexcept
     : _cell(std::move(other._cell)),
       _payload(std::move(other._payload)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline RwLock<T>& RwLock<T>::operator=(RwLock&& other) noexcept {
+template<typename __tpy_tp_T>
+inline RwLock<__tpy_tp_T>& RwLock<__tpy_tp_T>::operator=(RwLock&& other) noexcept {
     if (this != &other) {
         this->~RwLock();
         new (this) RwLock(std::move(other));
@@ -729,8 +729,8 @@ inline RwLock<T>& RwLock<T>::operator=(RwLock&& other) noexcept {
 
 // def __del__(self) -> None:
 //     unsafe_release(self._cell)
-template<typename T>
-inline RwLock<T>::~RwLock() {
+template<typename __tpy_tp_T>
+inline RwLock<__tpy_tp_T>::~RwLock() {
     if (!this->__tpy_owned_) return;
     ::tpy::heap_release(this->_cell);
 }
@@ -738,33 +738,33 @@ inline RwLock<T>::~RwLock() {
 // @staticmethod
 // def new(value: Own[T]) -> Own[RwLock[T]]:
 //     return RwLock[T](value)
-template<typename T>
-inline RwLock<T> RwLock<T>::new_(::tpy::own_param_t<T> value) {
-    return RwLock<T>(std::move(value));
+template<typename __tpy_tp_T>
+inline RwLock<__tpy_tp_T> RwLock<__tpy_tp_T>::new_(::tpy::own_param_t<__tpy_tp_T> value) {
+    return RwLock<__tpy_tp_T>(std::move(value));
 }
 
 // @readonly
 // def read(self) -> Own[ReadGuard[T]]:
 //     return ReadGuard[T](self._cell, self._payload)
-template<typename T>
-inline ReadGuard<T> RwLock<T>::read() const {
-    return ReadGuard<T>(this->_cell, this->_payload);
+template<typename __tpy_tp_T>
+inline ReadGuard<__tpy_tp_T> RwLock<__tpy_tp_T>::read() const {
+    return ReadGuard<__tpy_tp_T>(this->_cell, this->_payload);
 }
 
 // @readonly
 // def write(self) -> Own[WriteGuard[T]]:
 //     return WriteGuard[T](self._cell, self._payload)
-template<typename T>
-inline WriteGuard<T> RwLock<T>::write() const {
-    return WriteGuard<T>(this->_cell, this->_payload);
+template<typename __tpy_tp_T>
+inline WriteGuard<__tpy_tp_T> RwLock<__tpy_tp_T>::write() const {
+    return WriteGuard<__tpy_tp_T>(this->_cell, this->_payload);
 }
 
 // def __init__(self, cell: Ptr[_RwLockCell[T]], payload: Ptr[readonly[T]]) -> None:
 //     self._cell = cell
 //     self._payload = payload
 //     self._locked = False
-template<typename T>
-inline ReadGuard<T>::ReadGuard(_RwLockCell<T>* cell, const ::tpy::storage_t<T>* payload)
+template<typename __tpy_tp_T>
+inline ReadGuard<__tpy_tp_T>::ReadGuard(_RwLockCell<__tpy_tp_T>* cell, const ::tpy::storage_t<__tpy_tp_T>* payload)
     : _cell(cell),
       _payload(payload),
       _locked(false) {}
@@ -773,8 +773,8 @@ inline ReadGuard<T>::ReadGuard(_RwLockCell<T>* cell, const ::tpy::storage_t<T>* 
 //     self._cell.lock_shared()
 //     self._locked = True
 //     return self
-template<typename T>
-inline ReadGuard<T>& ReadGuard<T>::__enter__() {
+template<typename __tpy_tp_T>
+inline ReadGuard<__tpy_tp_T>& ReadGuard<__tpy_tp_T>::__enter__() {
     ::tpy::none_attr(this->_cell, "lock_shared").lock_shared();
     this->_locked = true;
     return (*this);
@@ -783,8 +783,8 @@ inline ReadGuard<T>& ReadGuard<T>::__enter__() {
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self._locked = False
 //     self._cell.unlock_shared()
-template<typename T>
-inline void ReadGuard<T>::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+template<typename __tpy_tp_T>
+inline void ReadGuard<__tpy_tp_T>::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->_locked = false;
     ::tpy::none_attr(this->_cell, "unlock_shared").unlock_shared();
 }
@@ -792,8 +792,8 @@ inline void ReadGuard<T>::__exit__(std::monostate exc_type, ::tpy::BaseException
 // def __deref__(self) -> readonly[T]:
 //     _require_locked(self._locked)
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_cref_t<T> ReadGuard<T>::__deref__() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> ReadGuard<__tpy_tp_T>::__deref__() const {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return ::tpy::deref_check(this->_payload);
 }
@@ -802,14 +802,14 @@ inline ::tpy::val_or_cref_t<T> ReadGuard<T>::__deref__() const {
 // def get(self) -> readonly[T]:
 //     _require_locked(self._locked)
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_cref_t<T> ReadGuard<T>::get() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> ReadGuard<__tpy_tp_T>::get() const {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return ::tpy::deref_check(this->_payload);
 }
 
-template<typename T>
-inline auto ReadGuard<T>::operator*() -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto ReadGuard<__tpy_tp_T>::operator*() -> decltype(__deref__()) {
     return __deref__();
 }
 
@@ -817,8 +817,8 @@ inline auto ReadGuard<T>::operator*() -> decltype(__deref__()) {
 //     self._cell = cell
 //     self._payload = payload
 //     self._locked = False
-template<typename T>
-inline WriteGuard<T>::WriteGuard(_RwLockCell<T>* cell, ::tpy::storage_t<T>* payload)
+template<typename __tpy_tp_T>
+inline WriteGuard<__tpy_tp_T>::WriteGuard(_RwLockCell<__tpy_tp_T>* cell, ::tpy::storage_t<__tpy_tp_T>* payload)
     : _cell(cell),
       _payload(payload),
       _locked(false) {}
@@ -827,8 +827,8 @@ inline WriteGuard<T>::WriteGuard(_RwLockCell<T>* cell, ::tpy::storage_t<T>* payl
 //     self._cell.lock()
 //     self._locked = True
 //     return self
-template<typename T>
-inline WriteGuard<T>& WriteGuard<T>::__enter__() {
+template<typename __tpy_tp_T>
+inline WriteGuard<__tpy_tp_T>& WriteGuard<__tpy_tp_T>::__enter__() {
     ::tpy::none_attr(this->_cell, "lock").lock();
     this->_locked = true;
     return (*this);
@@ -837,8 +837,8 @@ inline WriteGuard<T>& WriteGuard<T>::__enter__() {
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self._locked = False
 //     self._cell.unlock()
-template<typename T>
-inline void WriteGuard<T>::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+template<typename __tpy_tp_T>
+inline void WriteGuard<__tpy_tp_T>::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->_locked = false;
     ::tpy::none_attr(this->_cell, "unlock").unlock();
 }
@@ -846,8 +846,8 @@ inline void WriteGuard<T>::__exit__(std::monostate exc_type, ::tpy::BaseExceptio
 // def __deref__(self) -> T:
 //     _require_locked(self._locked)
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_ref_t<T> WriteGuard<T>::__deref__() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> WriteGuard<__tpy_tp_T>::__deref__() {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return ::tpy::deref_check(this->_payload);
 }
@@ -855,8 +855,8 @@ inline ::tpy::val_or_ref_t<T> WriteGuard<T>::__deref__() {
 // def __deref__(self) -> T:
 //     _require_locked(self._locked)
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_cref_t<T> WriteGuard<T>::__deref__() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> WriteGuard<__tpy_tp_T>::__deref__() const {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return ::tpy::deref_check(this->_payload);
 }
@@ -867,8 +867,8 @@ inline ::tpy::val_or_cref_t<T> WriteGuard<T>::__deref__() const {
 // def get(self) -> auto_readonly[T]:
 //     _require_locked(self._locked)
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_ref_t<T> WriteGuard<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> WriteGuard<__tpy_tp_T>::get() {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return ::tpy::deref_check(this->_payload);
 }
@@ -879,8 +879,8 @@ inline ::tpy::val_or_ref_t<T> WriteGuard<T>::get() {
 // def get(self) -> auto_readonly[T]:
 //     _require_locked(self._locked)
 //     return self._payload
-template<typename T>
-inline ::tpy::val_or_cref_t<T> WriteGuard<T>::get() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> WriteGuard<__tpy_tp_T>::get() const {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     return ::tpy::deref_check(this->_payload);
 }
@@ -894,19 +894,19 @@ inline ::tpy::val_or_cref_t<T> WriteGuard<T>::get() const {
 // def set(self, value: Own[T]) -> None:
 //     _require_locked(self._locked)
 //     unsafe_store(self._payload, uint32(0), value)
-template<typename T>
-inline void WriteGuard<T>::set(::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T>
+inline void WriteGuard<__tpy_tp_T>::set(::tpy::own_param_t<__tpy_tp_T> value) {
     ::tpystd::tpy::sync::_require_locked(this->_locked);
     this->_payload[0] = std::move(value);
 }
 
-template<typename T>
-inline auto WriteGuard<T>::operator*() -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto WriteGuard<__tpy_tp_T>::operator*() -> decltype(__deref__()) {
     return __deref__();
 }
 
-template<typename T>
-inline auto WriteGuard<T>::operator*() const -> decltype(__deref__()) {
+template<typename __tpy_tp_T>
+inline auto WriteGuard<__tpy_tp_T>::operator*() const -> decltype(__deref__()) {
     return __deref__();
 }
 

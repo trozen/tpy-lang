@@ -10,10 +10,10 @@ namespace tpyapp::part_pending_method {
 
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct Holder;
-template<typename A, typename B> struct Duo;
-template<typename A, typename B> struct Shelf;
-template<typename A, typename B> struct Pop;
+template<typename __tpy_tp_T> struct Holder;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Duo;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Shelf;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Pop;
 
 inline constexpr std::string_view __name__ = "part_pending_method";
 
@@ -22,11 +22,11 @@ inline constexpr std::string_view __name__ = "part_pending_method";
 // def check_pair(a: Own[P], b: Own[P]) -> None:
 void check_pair(::tpyapp::fixtures::P&& a, ::tpyapp::fixtures::P&& b);
 // def run_late[T](h: Holder[T]) -> None:
-template<typename T>
-void run_late(Holder<T>& h);
+template<typename __tpy_tp_T>
+void run_late(Holder<__tpy_tp_T>& h);
 // def run_spelled[T](h: Holder[T]) -> None:
-template<typename T>
-void run_spelled(Holder<T>& h);
+template<typename __tpy_tp_T>
+void run_spelled(Holder<__tpy_tp_T>& h);
 // def borrow_pending() -> None:
 void borrow_pending();
 // def borrow_twin() -> None:
@@ -37,99 +37,99 @@ void own_spelled(bool flag);
 void main();
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // f: Callable[[], T]
-    std::function<::tpy::val_or_ref_t<T>()> f;
+    std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> f;
     // check: Callable[[T, T], None]
-    std::function<void(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> check;
+    std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)> check;
 
     // def __init__(self, f: Callable[[], T], check: Callable[[T, T], None]) -> None:
     Holder() = default;
-    explicit Holder(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::function<void(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& check);
+    explicit Holder(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>& check);
 
     // def make(self) -> T:
-    ::tpy::val_or_ref_t<T> make();
+    ::tpy::val_or_ref_t<__tpy_tp_T> make();
 
     // def pair(self, a: T, b: T) -> None:
-    void pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+    void pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
     static constexpr std::string_view __tpy_class_name__ = "part_pending_method.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Duo[A, B]:
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Duo {
 
     // def __init__(self) -> None:
     Duo();
 
     // def pin_b(self, y: B) -> None:
-    void pin_b(::tpy::param_val_or_ref_t<B> y);
+    void pin_b(::tpy::param_val_or_ref_t<__tpy_tp_B> y);
 
     // def dup_from[T](self, x: A, h: Holder[T]) -> None:
-    template<typename T>
-    void dup_from(::tpy::param_val_or_ref_t<A> x, Holder<T>& h);
+    template<typename __tpy_tp_T>
+    void dup_from(::tpy::param_val_or_ref_t<__tpy_tp_A> x, Holder<__tpy_tp_T>& h);
     static constexpr std::string_view __tpy_class_name__ = "part_pending_method.Duo";
 };
 
-template<typename A, typename B>
-inline std::ostream& operator<<(std::ostream& os, const Duo<A, B>& obj) {
-    ::tpy::print_object_default(os, Duo<A, B>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::ostream& operator<<(std::ostream& os, const Duo<__tpy_tp_A, __tpy_tp_B>& obj) {
+    ::tpy::print_object_default(os, Duo<__tpy_tp_A, __tpy_tp_B>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Shelf[A, B]:
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Shelf {
     // a: list[A]
-    std::vector<::tpy::storage_t<A>> a;
+    std::vector<::tpy::storage_t<__tpy_tp_A>> a;
     // b: list[B]
-    std::vector<::tpy::storage_t<B>> b;
+    std::vector<::tpy::storage_t<__tpy_tp_B>> b;
 
     // def __init__(self) -> None:
     Shelf();
 
     // def put(self, x: A) -> A:
-    ::tpy::val_or_ref_t<A> put(::tpy::param_val_or_ref_t<A> x);
+    ::tpy::val_or_ref_t<__tpy_tp_A> put(::tpy::param_val_or_ref_t<__tpy_tp_A> x);
 
     // def add_b(self, y: B) -> None:
-    void add_b(::tpy::param_val_or_ref_t<B> y);
+    void add_b(::tpy::param_val_or_ref_t<__tpy_tp_B> y);
     static constexpr std::string_view __tpy_class_name__ = "part_pending_method.Shelf";
 };
 
-template<typename A, typename B>
-inline std::ostream& operator<<(std::ostream& os, const Shelf<A, B>& obj) {
-    ::tpy::print_object_default(os, Shelf<A, B>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::ostream& operator<<(std::ostream& os, const Shelf<__tpy_tp_A, __tpy_tp_B>& obj) {
+    ::tpy::print_object_default(os, Shelf<__tpy_tp_A, __tpy_tp_B>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Pop[A, B]:
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Pop {
 
     // def __init__(self) -> None:
     Pop();
 
     // def pop_a(self, xs: list[A]) -> readonly[A]:
-    ::tpy::val_or_cref_t<A> pop_a(std::vector<::tpy::storage_t<A>>& xs);
+    ::tpy::val_or_cref_t<__tpy_tp_A> pop_a(std::vector<::tpy::storage_t<__tpy_tp_A>>& xs);
 
     // def set_f(self, f: Callable[[], A]) -> None:
-    void set_f(const std::function<::tpy::val_or_ref_t<A>()>& f);
+    void set_f(const std::function<::tpy::val_or_ref_t<__tpy_tp_A>()>& f);
 
     // def pin_b(self, y: B) -> None:
-    void pin_b(::tpy::param_val_or_ref_t<B> y);
+    void pin_b(::tpy::param_val_or_ref_t<__tpy_tp_B> y);
     static constexpr std::string_view __tpy_class_name__ = "part_pending_method.Pop";
 };
 
-template<typename A, typename B>
-inline std::ostream& operator<<(std::ostream& os, const Pop<A, B>& obj) {
-    ::tpy::print_object_default(os, Pop<A, B>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::ostream& operator<<(std::ostream& os, const Pop<__tpy_tp_A, __tpy_tp_B>& obj) {
+    ::tpy::print_object_default(os, Pop<__tpy_tp_A, __tpy_tp_B>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -137,94 +137,94 @@ inline std::ostream& operator<<(std::ostream& os, const Pop<A, B>& obj) {
 // def __init__(self, f: Callable[[], T], check: Callable[[T, T], None]) -> None:
 //     self.f = f
 //     self.check = check
-template<typename T>
-inline Holder<T>::Holder(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::function<void(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& check)
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>()>& f, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>& check)
     : f(f),
       check(check) {}
 
 // def make(self) -> T:
 //     return self.f()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::make() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Holder<__tpy_tp_T>::make() {
     return (*this).f();
 }
 
 // def pair(self, a: T, b: T) -> None:
 //     self.check(a, b)
-template<typename T>
-inline void Holder<T>::pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    (*this).check(::tpy::param_pass_last<T>(a), ::tpy::param_pass_last<T>(b));
+template<typename __tpy_tp_T>
+inline void Holder<__tpy_tp_T>::pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    (*this).check(::tpy::param_pass_last<__tpy_tp_T>(a), ::tpy::param_pass_last<__tpy_tp_T>(b));
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename A, typename B>
-inline Duo<A, B>::Duo() {
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline Duo<__tpy_tp_A, __tpy_tp_B>::Duo() {
 }
 
 // def pin_b(self, y: B) -> None:
 //     pass
-template<typename A, typename B>
-inline void Duo<A, B>::pin_b(::tpy::param_val_or_ref_t<B> y) {
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline void Duo<__tpy_tp_A, __tpy_tp_B>::pin_b(::tpy::param_val_or_ref_t<__tpy_tp_B> y) {
 }
 
 // def dup_from[T](self, x: A, h: Holder[T]) -> None:
 //     v = h.make()
 //     h.pair(v, v)
-template<typename A, typename B>
-template<typename T>
-inline void Duo<A, B>::dup_from(::tpy::param_val_or_ref_t<A> x, Holder<T>& h) {
-    ::tpy::val_or_ref_t<T> v = h.make();
-    h.pair(::tpy::param_pass<T>(v), ::tpy::param_pass<T>(v));
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+template<typename __tpy_tp_T>
+inline void Duo<__tpy_tp_A, __tpy_tp_B>::dup_from(::tpy::param_val_or_ref_t<__tpy_tp_A> x, Holder<__tpy_tp_T>& h) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> v = h.make();
+    h.pair(::tpy::param_pass<__tpy_tp_T>(v), ::tpy::param_pass<__tpy_tp_T>(v));
 }
 
 // def __init__(self) -> None:
 //     self.a = []
 //     self.b = []
-template<typename A, typename B>
-inline Shelf<A, B>::Shelf()
-    : a(std::vector<::tpy::storage_t<A>>{}),
-      b(std::vector<::tpy::storage_t<B>>{}) {}
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline Shelf<__tpy_tp_A, __tpy_tp_B>::Shelf()
+    : a(std::vector<::tpy::storage_t<__tpy_tp_A>>{}),
+      b(std::vector<::tpy::storage_t<__tpy_tp_B>>{}) {}
 
 // def put(self, x: A) -> A:
 //     self.a.append(x)  # tpyc: warning(/may copy A into owned storage/)
 //     return self.a[-1]
-template<typename A, typename B>
-inline ::tpy::val_or_ref_t<A> Shelf<A, B>::put(::tpy::param_val_or_ref_t<A> x) {
-    this->a.push_back(::tpy::param_consume<A>(x));
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline ::tpy::val_or_ref_t<__tpy_tp_A> Shelf<__tpy_tp_A, __tpy_tp_B>::put(::tpy::param_val_or_ref_t<__tpy_tp_A> x) {
+    this->a.push_back(::tpy::param_consume<__tpy_tp_A>(x));
     return ::tpy::__getitem__(this->a, -1);
 }
 
 // def add_b(self, y: B) -> None:
 //     self.b.append(y)  # tpyc: warning(/may copy B into owned storage/)
-template<typename A, typename B>
-inline void Shelf<A, B>::add_b(::tpy::param_val_or_ref_t<B> y) {
-    this->b.push_back(::tpy::param_consume<B>(y));
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline void Shelf<__tpy_tp_A, __tpy_tp_B>::add_b(::tpy::param_val_or_ref_t<__tpy_tp_B> y) {
+    this->b.push_back(::tpy::param_consume<__tpy_tp_B>(y));
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename A, typename B>
-inline Pop<A, B>::Pop() {
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline Pop<__tpy_tp_A, __tpy_tp_B>::Pop() {
 }
 
 // def pop_a(self, xs: list[A]) -> readonly[A]:
 //     return xs.pop()
-template<typename A, typename B>
-inline ::tpy::val_or_cref_t<A> Pop<A, B>::pop_a(std::vector<::tpy::storage_t<A>>& xs) {
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline ::tpy::val_or_cref_t<__tpy_tp_A> Pop<__tpy_tp_A, __tpy_tp_B>::pop_a(std::vector<::tpy::storage_t<__tpy_tp_A>>& xs) {
     return ::tpy::pop_back(xs);
 }
 
 // def set_f(self, f: Callable[[], A]) -> None:
 //     pass
-template<typename A, typename B>
-inline void Pop<A, B>::set_f(const std::function<::tpy::val_or_ref_t<A>()>& f) {
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline void Pop<__tpy_tp_A, __tpy_tp_B>::set_f(const std::function<::tpy::val_or_ref_t<__tpy_tp_A>()>& f) {
 }
 
 // def pin_b(self, y: B) -> None:
 //     pass
-template<typename A, typename B>
-inline void Pop<A, B>::pin_b(::tpy::param_val_or_ref_t<B> y) {
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline void Pop<__tpy_tp_A, __tpy_tp_B>::pin_b(::tpy::param_val_or_ref_t<__tpy_tp_B> y) {
 }
 
 // def run_late[T](h: Holder[T]) -> None:
@@ -232,21 +232,21 @@ inline void Pop<A, B>::pin_b(::tpy::param_val_or_ref_t<B> y) {
 //     d = Duo()
 //     d.pin_b(7)
 //     d.dup_from(1, h)
-template<typename T>
-void run_late(Holder<T>& h) {
+template<typename __tpy_tp_T>
+void run_late(Holder<__tpy_tp_T>& h) {
     Duo<int32_t, int32_t> d = Duo<int32_t, int32_t>();
     d.pin_b(7);
-    d.dup_from<T>(1, h);
+    d.dup_from<__tpy_tp_T>(1, h);
 }
 // def run_spelled[T](h: Holder[T]) -> None:
 //     # the class arguments spelled: the remedy the pending guard names
 //     d = Duo[int32, int32]()
 //     d.dup_from(1, h)
 //     d.pin_b(7)
-template<typename T>
-void run_spelled(Holder<T>& h) {
+template<typename __tpy_tp_T>
+void run_spelled(Holder<__tpy_tp_T>& h) {
     Duo<int32_t, int32_t> d = Duo<int32_t, int32_t>();
-    d.dup_from<T>(1, h);
+    d.dup_from<__tpy_tp_T>(1, h);
     d.pin_b(7);
 }
 

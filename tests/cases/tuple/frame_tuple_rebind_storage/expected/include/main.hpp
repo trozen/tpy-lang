@@ -16,7 +16,7 @@ struct H;
 struct Ctx;
 struct G;
 struct Pt;
-template<::tpy::ValueType T> struct PV;
+template<::tpy::ValueType __tpy_tp_T> struct PV;
 struct Named;
 struct N;
 struct Keeper;
@@ -358,25 +358,25 @@ namespace tpyapp::main {
 
 
 // class PV[T: ValueType](ValueType):
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct PV {
     // a: T
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
 
     // def __init__(self, a: Own[T]) -> None:
     PV() = default;
-    explicit PV(::tpy::storage_t<T> a);
+    explicit PV(::tpy::storage_t<__tpy_tp_T> a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PV";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const PV<T>& obj) {
-    ::tpy::print_object_default(os, PV<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const PV<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, PV<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::main
 
-template<typename T> struct tpy::is_value_type<::tpyapp::main::PV<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::main::PV<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
@@ -2418,8 +2418,8 @@ inline void Setter::set_value(int32_t v) {
 
 // def __init__(self, a: Own[T]) -> None:
 //     self.a = a
-template<::tpy::ValueType T>
-inline PV<T>::PV(::tpy::storage_t<T> a) : a(std::move(a)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline PV<__tpy_tp_T>::PV(::tpy::storage_t<__tpy_tp_T> a) : a(std::move(a)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

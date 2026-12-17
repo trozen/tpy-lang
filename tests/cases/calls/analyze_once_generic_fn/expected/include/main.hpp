@@ -12,17 +12,17 @@ struct B;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def g[T](x: Own[T]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> g(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> g(::tpy::own_param_t<__tpy_tp_T> x);
 // def first[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def ident[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def bump[T](x: T, b: B) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> bump(::tpy::param_val_or_ref_t<T> x, B& b);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> bump(::tpy::param_val_or_ref_t<__tpy_tp_T> x, B& b);
 // def main() -> None:
 void main();
 
@@ -57,30 +57,30 @@ inline B B::take() && {
 }
 // def g[T](x: Own[T]) -> Own[T]:
 //     return x
-template<typename T>
-::tpy::own_return_t<T> g(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> g(::tpy::own_param_t<__tpy_tp_T> x) {
     return x;
 }
 // def first[T](xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 // def ident[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def bump[T](x: T, b: B) -> T:
 //     # the parameter aliases the caller's object: the write shows there
 //     b.v += 100
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> bump(::tpy::param_val_or_ref_t<T> x, B& b) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> bump(::tpy::param_val_or_ref_t<__tpy_tp_T> x, B& b) {
     b.v = ::tpy::add_check<int32_t>(b.v, 100);
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

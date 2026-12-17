@@ -9,7 +9,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Tree;
+template<typename __tpy_tp_T> struct Tree;
 struct V;
 struct ShapeTree;
 struct Boom;
@@ -160,15 +160,15 @@ __coro_amain amain(::tpy::Union<double, int32_t> x, ::tpy::Union<double, int32_t
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -509,9 +509,9 @@ struct ShapeTree {
     variant_type value;
 
     ShapeTree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    ShapeTree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    ShapeTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const ShapeTree&) const = default;
 
@@ -531,9 +531,9 @@ struct V {
     variant_type value;
 
     V() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    V(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    V(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const V&) const = default;
 

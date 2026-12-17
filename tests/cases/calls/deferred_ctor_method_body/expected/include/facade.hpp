@@ -8,8 +8,8 @@
 
 namespace tpyapp::facade {
 
-template<typename T>
-using Cell2 = ::tpyapp::bags::Cell<T>;
+template<typename __tpy_tp_T>
+using Cell2 = ::tpyapp::bags::Cell<__tpy_tp_T>;
 
 inline constexpr std::string_view __name__ = "facade";
 

@@ -18,7 +18,7 @@ concept Weighs = requires(const ::tpy::storage_t<T>& t) {
 struct Cat;
 struct Dog;
 struct Ark;
-template<::tpy::ValueType T> struct Level;
+template<::tpy::ValueType __tpy_tp_T> struct Level;
 struct Scale;
 
 inline constexpr std::string_view __name__ = "part_union_eq";
@@ -28,8 +28,8 @@ bool boats(::tpy::Union<Ark*, Dog*> a, ::tpy::Union<Ark*, Dog*> b);
 // def mixed(a: readonly[Pet], b: Pet) -> bool:
 bool mixed(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def weighs[T: Weighs](x: T, g: Grams) -> bool:
-template<::tpyapp::part_union_eq::Weighs T>
-bool weighs(::tpy::param_val_or_ref_t<T> x, Grams g);
+template<::tpyapp::part_union_eq::Weighs __tpy_tp_T>
+bool weighs(::tpy::param_val_or_ref_t<__tpy_tp_T> x, Grams g);
 // def main() -> None:
 void main();
 
@@ -96,7 +96,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ark& obj) {
 }
 
 // class Level[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Level {
     // self.n = n
     int32_t n;
@@ -106,17 +106,17 @@ struct Level {
     explicit Level(int32_t n);
 
     // def __eq__(self, other: Own[T]) -> bool:  # tpyc: ok
-    bool __eq__(::tpy::storage_t<T> other) const;
+    bool __eq__(::tpy::storage_t<__tpy_tp_T> other) const;
 
-    friend decltype(auto) operator==(const Level& lhs, ::tpy::storage_t<T> other) {
+    friend decltype(auto) operator==(const Level& lhs, ::tpy::storage_t<__tpy_tp_T> other) {
         return lhs.__eq__(std::move(other));
     }
     static constexpr std::string_view __tpy_class_name__ = "part_union_eq.Level";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Level<T>& obj) {
-    ::tpy::print_object_default(os, Level<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Level<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Level<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -203,21 +203,21 @@ using Pet = ::tpy::Union<Cat, Dog>;
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
-template<::tpy::ValueType T>
-inline Level<T>::Level(int32_t n) : n(n) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Level<__tpy_tp_T>::Level(int32_t n) : n(n) {}
 
 // # An `Own` of a value-bounded type parameter moves nothing in.
 // def __eq__(self, other: Own[T]) -> bool:  # tpyc: ok
 //     return self.n == 4
-template<::tpy::ValueType T>
-inline bool Level<T>::__eq__(::tpy::storage_t<T> other) const {
+template<::tpy::ValueType __tpy_tp_T>
+inline bool Level<__tpy_tp_T>::__eq__(::tpy::storage_t<__tpy_tp_T> other) const {
     return (this->n == 4);
 }
 
 // def weighs[T: Weighs](x: T, g: Grams) -> bool:
 //     return x.__eq__(g)
-template<::tpyapp::part_union_eq::Weighs T>
-bool weighs(::tpy::param_val_or_ref_t<T> x, Grams g) {
+template<::tpyapp::part_union_eq::Weighs __tpy_tp_T>
+bool weighs(::tpy::param_val_or_ref_t<__tpy_tp_T> x, Grams g) {
     Grams __tmp_1 = g;
     return x.__eq__(std::move(__tmp_1));
 }

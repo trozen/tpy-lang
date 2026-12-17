@@ -20,7 +20,7 @@ struct Src;
 struct Tx;
 struct Window;
 struct Ints;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Holder;
 struct Letters;
 
@@ -267,14 +267,14 @@ inline std::ostream& operator<<(std::ostream& os, const Ints& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, items: Own[list[T]]) -> None:
     Box() = default;
-    explicit Box(std::vector<::tpy::storage_t<T>>&& items);
+    explicit Box(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
 
     // def __iter__(self) -> Iterator[T]:
     //     return iter(self.items)
@@ -284,9 +284,9 @@ struct Box {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -788,8 +788,8 @@ inline std::vector<std::string> Letters::listed() {
 
 // def __init__(self, items: Own[list[T]]) -> None:
 //     self.items = items
-template<typename T>
-inline Box<T>::Box(std::vector<::tpy::storage_t<T>>&& items) : items(std::move(items)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) : items(std::move(items)) {}
 
 // def show(xs: Iterable[str]) -> None:
 //     # an Iterable param handed to list()

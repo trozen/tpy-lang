@@ -9,7 +9,7 @@
 
 namespace tpyapp::main {
 
-template<::tpy::ValueType T> struct Box;
+template<::tpy::ValueType __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -17,28 +17,28 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Box[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Box {
     // _value: T
-    ::tpy::storage_t<T> _value;
+    ::tpy::storage_t<__tpy_tp_T> _value;
     // _has: bool
     bool _has;
 
     // def __init__(self, value: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> value);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def get(self) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> get();
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> get();
 
     // def clear(self) -> None:
     void clear();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -46,27 +46,27 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // def __init__(self, value: T) -> None:
 //     self._value = value
 //     self._has = True
-template<::tpy::ValueType T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> value)
-    : _value(::tpy::param_consume<T>(value)),
+template<::tpy::ValueType __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> value)
+    : _value(::tpy::param_consume<__tpy_tp_T>(value)),
       _has(true) {}
 
 // def get(self) -> T | None:
 //     if self._has:
 //         return self._value
 //     return None
-template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> Box<T>::get() {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> Box<__tpy_tp_T>::get() {
     if (this->_has) {
         return this->_value;
     }
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
 }
 
 // def clear(self) -> None:
 //     self._has = False
-template<::tpy::ValueType T>
-inline void Box<T>::clear() {
+template<::tpy::ValueType __tpy_tp_T>
+inline void Box<__tpy_tp_T>::clear() {
     this->_has = false;
 }
 

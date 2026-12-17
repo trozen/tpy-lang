@@ -12,8 +12,8 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def mixed[T](x: Own[T], y: T) -> None:
-template<typename T>
-void mixed(::tpy::own_param_t<T> x, ::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+void mixed(::tpy::own_param_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // def main():
 void main();
 
@@ -33,8 +33,8 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 
 // def mixed[T](x: Own[T], y: T) -> None:
 //     pass
-template<typename T>
-void mixed(::tpy::own_param_t<T> x, ::tpy::param_val_or_ref_t<T> y) {
+template<typename __tpy_tp_T>
+void mixed(::tpy::own_param_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
 }
 
 void __tpy_init();

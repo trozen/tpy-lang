@@ -19,9 +19,9 @@ struct Shape {
     variant_type value;
 
     Shape() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Shape(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Shape(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Shape&) const = default;
 

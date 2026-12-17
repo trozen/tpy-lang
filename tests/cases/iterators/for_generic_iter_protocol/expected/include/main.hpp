@@ -7,8 +7,8 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct StorageIter;
-template<typename T, std::size_t N> struct SimpleList;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct StorageIter;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct SimpleList;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -16,10 +16,10 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class StorageIter[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct StorageIter {
     // _storage: Ptr[UninitArrayStorage[T, N]]
-    ::tpy::UninitArrayStorage<::tpy::storage_t<T>, N>* _storage;
+    ::tpy::UninitArrayStorage<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>* _storage;
     // _size: int32
     int32_t _size;
     // _index: int32
@@ -27,26 +27,26 @@ struct StorageIter {
 
     // def __init__(self, storage: Ptr[UninitArrayStorage[T, N]], size: int32) -> None:
     StorageIter() = default;
-    explicit StorageIter(::tpy::UninitArrayStorage<::tpy::storage_t<T>, N>* storage, int32_t size);
+    explicit StorageIter(::tpy::UninitArrayStorage<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>* storage, int32_t size);
 
     auto& __iter__() { return *this; }
 
     // def __next__(self) -> Own[T]:
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.StorageIter";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const StorageIter<T, N>& obj) {
-    ::tpy::print_object_default(os, StorageIter<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const StorageIter<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, StorageIter<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class SimpleList[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct SimpleList {
     // _storage: UninitArrayStorage[T, N]
-    ::tpy::UninitArrayStorage<::tpy::storage_t<T>, N> _storage;
+    ::tpy::UninitArrayStorage<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> _storage;
     // _size: int32
     int32_t _size;
     bool __tpy_owned_ = true;
@@ -63,16 +63,16 @@ struct SimpleList {
     ~SimpleList();
 
     // def add(self, value: Own[T]) -> None:
-    void add(::tpy::own_param_t<T> value);
+    void add(::tpy::own_param_t<__tpy_tp_T> value);
 
     // def __iter__(self) -> Own[StorageIter[T, N]]:
-    StorageIter<T, N> __iter__();
+    StorageIter<__tpy_tp_T, __tpy_tp_N> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.SimpleList";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const SimpleList<T, N>& obj) {
-    ::tpy::print_object_default(os, SimpleList<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const SimpleList<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, SimpleList<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -81,8 +81,8 @@ inline std::ostream& operator<<(std::ostream& os, const SimpleList<T, N>& obj) {
 //     self._storage = storage
 //     self._size = size
 //     self._index = 0
-template<typename T, std::size_t N>
-inline StorageIter<T, N>::StorageIter(::tpy::UninitArrayStorage<::tpy::storage_t<T>, N>* storage, int32_t size)
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline StorageIter<__tpy_tp_T, __tpy_tp_N>::StorageIter(::tpy::UninitArrayStorage<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>* storage, int32_t size)
     : _storage(storage),
       _size(size),
       _index(0) {}
@@ -95,10 +95,10 @@ inline StorageIter<T, N>::StorageIter(::tpy::UninitArrayStorage<::tpy::storage_t
 //         # owned result copies it: the hedge of an open `T`.
 //         return val  # tpyc: warning(/may copy T into owned storage/)
 //     raise StopIteration
-template<typename T, std::size_t N>
-inline std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> StorageIter<T, N>::__next__() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> StorageIter<__tpy_tp_T, __tpy_tp_N>::__next__() {
     if ((this->_index < this->_size)) {
-        ::tpy::val_or_ref_t<::tpy::unowned_t<T>> val = ::tpy::none_attr(this->_storage, "load").load(::tpy::int_cast_check<uint32_t>(this->_index));
+        ::tpy::val_or_ref_t<::tpy::unowned_t<__tpy_tp_T>> val = ::tpy::none_attr(this->_storage, "load").load(::tpy::int_cast_check<uint32_t>(this->_index));
         this->_index = ::tpy::add_check<int32_t>(this->_index, 1);
         return val;
     }
@@ -108,19 +108,19 @@ inline std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> StorageIter<T, N
 // def __init__(self) -> None:
 //     self._storage = UninitArrayStorage[T, N]()
 //     self._size = 0
-template<typename T, std::size_t N>
-inline SimpleList<T, N>::SimpleList()
-    : _storage(::tpy::UninitArrayStorage<::tpy::storage_t<T>, N>()),
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline SimpleList<__tpy_tp_T, __tpy_tp_N>::SimpleList()
+    : _storage(::tpy::UninitArrayStorage<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>()),
       _size(0) {}
 
-template<typename T, std::size_t N>
-inline SimpleList<T, N>::SimpleList(SimpleList&& other) noexcept
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline SimpleList<__tpy_tp_T, __tpy_tp_N>::SimpleList(SimpleList&& other) noexcept
     : _storage(std::move(other._storage)),
       _size(std::move(other._size)) {
     other.__tpy_owned_ = false;
 }
-template<typename T, std::size_t N>
-inline SimpleList<T, N>& SimpleList<T, N>::operator=(SimpleList&& other) noexcept {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline SimpleList<__tpy_tp_T, __tpy_tp_N>& SimpleList<__tpy_tp_T, __tpy_tp_N>::operator=(SimpleList&& other) noexcept {
     if (this != &other) {
         this->~SimpleList();
         new (this) SimpleList(std::move(other));
@@ -131,8 +131,8 @@ inline SimpleList<T, N>& SimpleList<T, N>::operator=(SimpleList&& other) noexcep
 // def __del__(self) -> None:
 //     for i in range(self._size):
 //         self._storage.drop(uint32(i))
-template<typename T, std::size_t N>
-inline SimpleList<T, N>::~SimpleList() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline SimpleList<__tpy_tp_T, __tpy_tp_N>::~SimpleList() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     int32_t __stop_0 = this->_size;
@@ -144,17 +144,17 @@ inline SimpleList<T, N>::~SimpleList() {
 // def add(self, value: Own[T]) -> None:
 //     self._storage.init(uint32(self._size), value)
 //     self._size += 1
-template<typename T, std::size_t N>
-inline void SimpleList<T, N>::add(::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void SimpleList<__tpy_tp_T, __tpy_tp_N>::add(::tpy::own_param_t<__tpy_tp_T> value) {
     this->_storage.init(::tpy::int_cast_check<uint32_t>(this->_size), std::move(value));
     this->_size = ::tpy::add_check<int32_t>(this->_size, 1);
 }
 
 // def __iter__(self) -> Own[StorageIter[T, N]]:
 //     return StorageIter[T, N](self._storage, self._size)
-template<typename T, std::size_t N>
-inline StorageIter<T, N> SimpleList<T, N>::__iter__() {
-    return StorageIter<T, N>(&this->_storage, this->_size);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline StorageIter<__tpy_tp_T, __tpy_tp_N> SimpleList<__tpy_tp_T, __tpy_tp_N>::__iter__() {
+    return StorageIter<__tpy_tp_T, __tpy_tp_N>(&this->_storage, this->_size);
 }
 
 void __tpy_init();

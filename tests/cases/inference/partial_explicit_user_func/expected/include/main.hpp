@@ -7,74 +7,74 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
-template<typename A, typename B> struct Wrapper;
+template<typename __tpy_tp_T> struct Box;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Wrapper;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def wrap_with_tag[A, B](inner: Own[A], tag: Own[B]) -> Own[Wrapper[A, B]]:
-template<typename A, typename B>
-Wrapper<A, B> wrap_with_tag(::tpy::own_param_t<A> inner, ::tpy::own_param_t<B> tag);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+Wrapper<__tpy_tp_A, __tpy_tp_B> wrap_with_tag(::tpy::own_param_t<__tpy_tp_A> inner, ::tpy::own_param_t<__tpy_tp_B> tag);
 // def main() -> None:
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, val: Own[T]) -> None:
     Box() = default;
-    explicit Box(::tpy::own_param_t<T> val);
+    explicit Box(::tpy::own_param_t<__tpy_tp_T> val);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Wrapper[A, B]:
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Wrapper {
     // inner: A
-    ::tpy::storage_t<A> inner;
+    ::tpy::storage_t<__tpy_tp_A> inner;
     // tag: B
-    ::tpy::storage_t<B> tag;
+    ::tpy::storage_t<__tpy_tp_B> tag;
 
     // def __init__(self, inner: Own[A], tag: Own[B]) -> None:
     Wrapper() = default;
-    explicit Wrapper(::tpy::own_param_t<A> inner, ::tpy::own_param_t<B> tag);
+    explicit Wrapper(::tpy::own_param_t<__tpy_tp_A> inner, ::tpy::own_param_t<__tpy_tp_B> tag);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
-template<typename A, typename B>
-inline std::ostream& operator<<(std::ostream& os, const Wrapper<A, B>& obj) {
-    ::tpy::print_object_default(os, Wrapper<A, B>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::ostream& operator<<(std::ostream& os, const Wrapper<__tpy_tp_A, __tpy_tp_B>& obj) {
+    ::tpy::print_object_default(os, Wrapper<__tpy_tp_A, __tpy_tp_B>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, val: Own[T]) -> None:
 //     self.val = val
-template<typename T>
-inline Box<T>::Box(::tpy::own_param_t<T> val) : val(std::move(val)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::own_param_t<__tpy_tp_T> val) : val(std::move(val)) {}
 
 // def __init__(self, inner: Own[A], tag: Own[B]) -> None:
 //     self.inner = inner
 //     self.tag = tag
-template<typename A, typename B>
-inline Wrapper<A, B>::Wrapper(::tpy::own_param_t<A> inner, ::tpy::own_param_t<B> tag)
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline Wrapper<__tpy_tp_A, __tpy_tp_B>::Wrapper(::tpy::own_param_t<__tpy_tp_A> inner, ::tpy::own_param_t<__tpy_tp_B> tag)
     : inner(std::move(inner)),
       tag(std::move(tag)) {}
 
 // def wrap_with_tag[A, B](inner: Own[A], tag: Own[B]) -> Own[Wrapper[A, B]]:
 //     return Wrapper[A, B](inner, tag)
-template<typename A, typename B>
-Wrapper<A, B> wrap_with_tag(::tpy::own_param_t<A> inner, ::tpy::own_param_t<B> tag) {
-    return Wrapper<A, B>(std::move(inner), std::move(tag));
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+Wrapper<__tpy_tp_A, __tpy_tp_B> wrap_with_tag(::tpy::own_param_t<__tpy_tp_A> inner, ::tpy::own_param_t<__tpy_tp_B> tag) {
+    return Wrapper<__tpy_tp_A, __tpy_tp_B>(std::move(inner), std::move(tag));
 }
 
 void __tpy_init();

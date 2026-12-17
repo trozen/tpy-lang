@@ -23,7 +23,7 @@ concept HasA = requires(::tpy::storage_t<T>& t) {
 struct Inner;
 struct PtrH;
 struct RoH;
-template<::tpystd::tpy::Comparable K> struct Keys;
+template<::tpystd::tpy::Comparable __tpy_tp_K> struct Keys;
 
 inline constexpr std::string_view __name__ = "part_params";
 
@@ -39,9 +39,9 @@ struct __gen_ptr_ro_sub_gen;
 struct __coro_ptr_ro_sub_co;
 struct __gen_ro_const_gen;
 struct __gen_each;
-template <typename T, ::tpystd::typing::Iterator<T> T_it>
+template <typename __tpy_tp_T, ::tpystd::typing::Iterator<__tpy_tp_T> T_it>
 struct __gen_part_alias_relay;
-template <::tpystd::tpy::Comparable K>
+template <::tpystd::tpy::Comparable __tpy_tp_K>
 struct __gen_Keys_walk;
 
 // def list_gen(ls: list[int32]) -> Iterator[int32]:
@@ -71,8 +71,8 @@ __gen_ro_const_gen ro_const_gen(const RoH& h, const std::vector<::tpyapp::fixtur
 // def each(hs: list[H]) -> Iterator[H]:
 __gen_each each(std::vector<::tpyapp::fixtures::H>& hs);
 // def part_alias_relay[T: HasA](it: Iterator[T]) -> Iterator[P]:
-template <typename T, ::tpystd::typing::Iterator<T> T_it>
-__gen_part_alias_relay<T, T_it> part_alias_relay(T_it&& it);
+template <typename __tpy_tp_T, ::tpystd::typing::Iterator<__tpy_tp_T> T_it>
+__gen_part_alias_relay<__tpy_tp_T, T_it> part_alias_relay(T_it&& it);
 // def main() -> None:
 void main();
 
@@ -145,21 +145,21 @@ inline std::ostream& operator<<(std::ostream& os, const RoH& obj) {
 }
 
 // class Keys[K: Comparable]:
-template<::tpystd::tpy::Comparable K>
+template<::tpystd::tpy::Comparable __tpy_tp_K>
 struct Keys {
     // keys: list[K]
-    std::vector<::tpy::storage_t<K>> keys;
+    std::vector<::tpy::storage_t<__tpy_tp_K>> keys;
 
     // def __init__(self) -> None:
     Keys();
 
-    __gen_Keys_walk<K> walk();
+    __gen_Keys_walk<__tpy_tp_K> walk();
     static constexpr std::string_view __tpy_class_name__ = "part_params.Keys";
 };
 
-template<typename K>
-inline std::ostream& operator<<(std::ostream& os, const Keys<K>& obj) {
-    ::tpy::print_object_default(os, Keys<K>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K>
+inline std::ostream& operator<<(std::ostream& os, const Keys<__tpy_tp_K>& obj) {
+    ::tpy::print_object_default(os, Keys<__tpy_tp_K>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -493,12 +493,12 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each, ::tpy::val_or_ref<
 };
 
 // def part_alias_relay[T: HasA](it: Iterator[T]) -> Iterator[P]:
-template <typename T, ::tpystd::typing::Iterator<T> T_it>
-struct __gen_part_alias_relay : public ::tpy::next_iter_mixin<__gen_part_alias_relay<T, T_it>, ::tpy::val_or_ref<::tpyapp::fixtures::P>> {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterator<__tpy_tp_T> T_it>
+struct __gen_part_alias_relay : public ::tpy::next_iter_mixin<__gen_part_alias_relay<__tpy_tp_T, T_it>, ::tpy::val_or_ref<::tpyapp::fixtures::P>> {
     ::tpy::frame_state __state;
     T_it it;
     using __for_src_0_t = decltype((it));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* x = nullptr;
     ::tpyapp::fixtures::P* q = nullptr;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
 
@@ -516,7 +516,7 @@ struct __gen_part_alias_relay : public ::tpy::next_iter_mixin<__gen_part_alias_r
     std::expected<::tpy::val_or_ref<::tpyapp::fixtures::P>, ::tpy::StopIteration> __next__();
     __gen_part_alias_relay& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_part_alias_relay<T, T_it>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_part_alias_relay<__tpy_tp_T, T_it>&) {
         return os << "<generator part_alias_relay>";
     }
 };
@@ -526,8 +526,8 @@ struct __gen_part_alias_relay : public ::tpy::next_iter_mixin<__gen_part_alias_r
 //     for x in it:
 //         q = x.a  # tpyc: ok
 //         yield q                                                 # -> S_RESUME_0
-template <typename T, ::tpystd::typing::Iterator<T> T_it>
-std::expected<::tpy::val_or_ref<::tpyapp::fixtures::P>, ::tpy::StopIteration> __gen_part_alias_relay<T, T_it>::__next__() {
+template <typename __tpy_tp_T, ::tpystd::typing::Iterator<__tpy_tp_T> T_it>
+std::expected<::tpy::val_or_ref<::tpyapp::fixtures::P>, ::tpy::StopIteration> __gen_part_alias_relay<__tpy_tp_T, T_it>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL:  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -551,18 +551,18 @@ std::expected<::tpy::val_or_ref<::tpyapp::fixtures::P>, ::tpy::StopIteration> __
 
 
 // def part_alias_relay[T: HasA](it: Iterator[T]) -> Iterator[P]:
-template <typename T, ::tpystd::typing::Iterator<T> T_it>
-__gen_part_alias_relay<T, T_it> part_alias_relay(T_it&& it) {
-    return __gen_part_alias_relay<T, T_it>(std::forward<T_it>(it));
+template <typename __tpy_tp_T, ::tpystd::typing::Iterator<__tpy_tp_T> T_it>
+__gen_part_alias_relay<__tpy_tp_T, T_it> part_alias_relay(T_it&& it) {
+    return __gen_part_alias_relay<__tpy_tp_T, T_it>(std::forward<T_it>(it));
 }
 
 // def walk(self) -> Iterator[K]:
-template <::tpystd::tpy::Comparable K>
-struct __gen_Keys_walk : public ::tpy::next_iter_mixin<__gen_Keys_walk<K>, ::tpy::yield_slot_t<K>> {
+template <::tpystd::tpy::Comparable __tpy_tp_K>
+struct __gen_Keys_walk : public ::tpy::next_iter_mixin<__gen_Keys_walk<__tpy_tp_K>, ::tpy::yield_slot_t<__tpy_tp_K>> {
     ::tpy::frame_state __state;
-    Keys<K>& __self;
+    Keys<__tpy_tp_K>& __self;
     int32_t i;
-    ::tpy::unowned_t<K>* k = nullptr;
+    ::tpy::unowned_t<__tpy_tp_K>* k = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -573,14 +573,14 @@ struct __gen_Keys_walk : public ::tpy::next_iter_mixin<__gen_Keys_walk<K>, ::tpy
         S_DONE = 5,
     };
 
-    __gen_Keys_walk(Keys<K>& __self)
+    __gen_Keys_walk(Keys<__tpy_tp_K>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
-    std::expected<::tpy::yield_slot_t<K>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_K>, ::tpy::StopIteration> __next__();
     __gen_Keys_walk& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Keys_walk<K>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Keys_walk<__tpy_tp_K>&) {
         return os << "<generator Keys.walk>";
     }
 };
@@ -593,8 +593,8 @@ struct __gen_Keys_walk : public ::tpy::next_iter_mixin<__gen_Keys_walk<K>, ::tpy
 //         if not (k < self.keys[i]):
 //             yield k                      # -> S_RESUME_1
 //         i += 1
-template <::tpystd::tpy::Comparable K>
-std::expected<::tpy::yield_slot_t<K>, ::tpy::StopIteration> __gen_Keys_walk<K>::__next__() {
+template <::tpystd::tpy::Comparable __tpy_tp_K>
+std::expected<::tpy::yield_slot_t<__tpy_tp_K>, ::tpy::StopIteration> __gen_Keys_walk<__tpy_tp_K>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -603,7 +603,7 @@ std::expected<::tpy::yield_slot_t<K>, ::tpy::StopIteration> __gen_Keys_walk<K>::
         continue;
     }
     case S_RESUME_0: {  // after: yield k
-        if ((!(::tpy::value_lt<K, K>((*k), ::tpy::__getitem__(__self.keys, i))))) {
+        if ((!(::tpy::value_lt<__tpy_tp_K, __tpy_tp_K>((*k), ::tpy::__getitem__(__self.keys, i))))) {
             __state = S_RESUME_1;
             return (*k);
         } else {
@@ -633,9 +633,9 @@ std::expected<::tpy::yield_slot_t<K>, ::tpy::StopIteration> __gen_Keys_walk<K>::
 }
 
 
-template <::tpystd::tpy::Comparable K>
-inline __gen_Keys_walk<K> Keys<K>::walk() {
-    return __gen_Keys_walk<K>(*this);
+template <::tpystd::tpy::Comparable __tpy_tp_K>
+inline __gen_Keys_walk<__tpy_tp_K> Keys<__tpy_tp_K>::walk() {
+    return __gen_Keys_walk<__tpy_tp_K>(*this);
 }
 
 
@@ -692,8 +692,8 @@ inline const Inner& RoH::ro_get() const {
 
 // def __init__(self) -> None:
 //     self.keys = list()
-template<::tpystd::tpy::Comparable K>
-inline Keys<K>::Keys() : keys(std::vector<::tpy::storage_t<K>>()) {}
+template<::tpystd::tpy::Comparable __tpy_tp_K>
+inline Keys<__tpy_tp_K>::Keys() : keys(std::vector<::tpy::storage_t<__tpy_tp_K>>()) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_params

@@ -24,7 +24,7 @@ using ::tpyapp::fixtures::show;
 using ::tpyapp::fixtures::C;
 using ::tpyapp::fixtures::V;
 
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 extern Holder<int32_t>* gh;
 extern std::optional<int32_t> gr;
@@ -34,34 +34,34 @@ extern Holder<bool>* ghn;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pass_o[T](o: T | None) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> pass_o(::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> pass_o(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def fwd[T](x: T) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> fwd(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> fwd(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def free() -> None:
 void free();
 // def main() -> None:
 void main();
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // self._val = v  # tpyc: warning(/may copy T \| None into field/)
-    std::optional<::tpy::storage_t<T>> _val;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> _val;
 
     // def __init__(self, v: T | None) -> None:
     Holder() = default;
-    explicit Holder(::tpy::opt_val_or_ptr_t<T> v);
+    explicit Holder(::tpy::opt_val_or_ptr_t<__tpy_tp_T> v);
 
     // def get(self) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> get();
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -70,29 +70,29 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 //     # the field stores a copy at a class T where CPython stores the
 //     # object itself: the generic owned-storage hedge, right here
 //     self._val = v  # tpyc: warning(/may copy T \| None into field/)
-template<typename T>
-inline Holder<T>::Holder(::tpy::opt_val_or_ptr_t<T> v) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::opt_val_or_ptr_t<__tpy_tp_T> v) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<__tpy_tp_T>>>(v)) {}
 
 // def get(self) -> T | None:
 //     return self._val
-template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> Holder<T>::get() {
-    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(this->_val);
+template<typename __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> Holder<__tpy_tp_T>::get() {
+    return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(this->_val);
 }
 
 // # No `match` section: a match over a generic `T | None` is refused
 // # (BUGS.md#generic-optional-match-refused).
 // def pass_o[T](o: T | None) -> T | None:
 //     return o  # the parameter's own form, moved  # tpyc: ok
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> pass_o(::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> pass_o(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     return o;
 }
 // def fwd[T](x: T) -> T | None:
 //     return opt(x)  # a forwarded trait result  # tpyc: ok
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> fwd(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> fwd(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpyapp::fixtures::opt<::tpy::unowned_t<__tpy_tp_T>>(x);
 }
 
 void __tpy_init();

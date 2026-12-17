@@ -10,14 +10,14 @@ namespace tpyapp::genmod {
 inline constexpr std::string_view __name__ = "genmod";
 
 // def gf[T](a: T, b: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> gf(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gf(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 
 // def gf[T](a: T, b: T) -> T:
 //     return b
-template<typename T>
-::tpy::val_or_ref_t<T> gf(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gf(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(b));
 }
 
 void __tpy_init();

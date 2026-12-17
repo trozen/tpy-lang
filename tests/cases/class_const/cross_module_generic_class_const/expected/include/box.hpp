@@ -7,12 +7,12 @@
 
 namespace tpyapp::box {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "box";
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // CAPACITY: Final[int32] = 16
     static constexpr int32_t CAPACITY = 16;
@@ -22,17 +22,17 @@ struct Box {
     static constexpr std::string_view __tpy_class_name__ = "box.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Box<T>::Box() {
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box() {
 }
 
 void __tpy_init();

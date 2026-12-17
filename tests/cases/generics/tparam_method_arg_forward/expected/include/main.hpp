@@ -7,8 +7,8 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Inner;
-template<typename T> struct Outer;
+template<typename __tpy_tp_T> struct Inner;
+template<typename __tpy_tp_T> struct Outer;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -16,70 +16,70 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Inner[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Inner {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Inner() = default;
-    explicit Inner(::tpy::param_val_or_ref_t<T> v);
+    explicit Inner(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def put(self, value: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> value);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Inner";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Inner<T>& obj) {
-    ::tpy::print_object_default(os, Inner<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Inner<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Inner<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Outer[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Outer {
     // _in: Inner[T]
-    Inner<T> _in;
+    Inner<__tpy_tp_T> _in;
 
     // def __init__(self, v: T) -> None:
     Outer() = default;
-    explicit Outer(::tpy::param_val_or_ref_t<T> v);
+    explicit Outer(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def put(self, value: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> value);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Outer<T>& obj) {
-    ::tpy::print_object_default(os, Outer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Outer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Outer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Inner<T>::Inner(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Inner<__tpy_tp_T>::Inner(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def put(self, value: T) -> None:
 //     self.v = value  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline void Inner<T>::put(::tpy::param_val_or_ref_t<T> value) {
-    this->v = ::tpy::param_consume<T>(value);
+template<typename __tpy_tp_T>
+inline void Inner<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->v = ::tpy::param_consume<__tpy_tp_T>(value);
 }
 
 // def __init__(self, v: T) -> None:
 //     self._in = Inner[T](v)
-template<typename T>
-inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : _in(Inner<T>(::tpy::param_pass_last<T>(v))) {}
+template<typename __tpy_tp_T>
+inline Outer<__tpy_tp_T>::Outer(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : _in(Inner<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v))) {}
 
 // def put(self, value: T) -> None:
 //     self._in.put(value)  # tpyc: ok -- both sides spell the same open T
-template<typename T>
-inline void Outer<T>::put(::tpy::param_val_or_ref_t<T> value) {
-    this->_in.put(::tpy::param_pass_last<T>(value));
+template<typename __tpy_tp_T>
+inline void Outer<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->_in.put(::tpy::param_pass_last<__tpy_tp_T>(value));
 }
 
 void __tpy_init();

@@ -27,8 +27,8 @@ std::vector<int32_t> dup_list(int32_t x);
 // def count_list(xs: list[int64]) -> int32:
 int32_t count_list(std::vector<int64_t>& xs);
 // def make_list[T]() -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> make_list();
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make_list();
 // def make_box(n: int32) -> Own[Box]:
 Box make_box(int32_t n);
 // async def atarget(x: int32) -> int32:
@@ -54,18 +54,18 @@ struct Maker {
     Maker() = default;
 
     // def empty[T](self) -> Own[list[T]]:
-    template<typename T>
-    std::vector<::tpy::storage_t<T>> empty();
+    template<typename __tpy_tp_T>
+    std::vector<::tpy::storage_t<__tpy_tp_T>> empty();
 
     // @staticmethod
     // def fresh[T]() -> Own[list[T]]:
-    template<typename T>
-    static std::vector<::tpy::storage_t<T>> fresh();
+    template<typename __tpy_tp_T>
+    static std::vector<::tpy::storage_t<__tpy_tp_T>> fresh();
 
     // @classmethod
     // def made[T](cls) -> Own[list[T]]:
-    template<typename T>
-    static std::vector<::tpy::storage_t<T>> made();
+    template<typename __tpy_tp_T>
+    static std::vector<::tpy::storage_t<__tpy_tp_T>> made();
 
     __coro_Maker_total total(std::vector<int32_t>& it);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
@@ -224,33 +224,33 @@ inline bool Box::__bool__() const {
 
 // def empty[T](self) -> Own[list[T]]:
 //     return []
-template<typename T>
-inline std::vector<::tpy::storage_t<T>> Maker::empty() {
-    return std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+inline std::vector<::tpy::storage_t<__tpy_tp_T>> Maker::empty() {
+    return std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 
 // @staticmethod
 // def fresh[T]() -> Own[list[T]]:
 //     return []
-template<typename T>
-inline std::vector<::tpy::storage_t<T>> Maker::fresh() {
-    return std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+inline std::vector<::tpy::storage_t<__tpy_tp_T>> Maker::fresh() {
+    return std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 
 // @classmethod
 // def made[T](cls) -> Own[list[T]]:
 //     return []
-template<typename T>
-inline std::vector<::tpy::storage_t<T>> Maker::made() {
-    return std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+inline std::vector<::tpy::storage_t<__tpy_tp_T>> Maker::made() {
+    return std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 
 // def make_list[T]() -> Own[list[T]]:
 //     xs: list[T] = []
 //     return xs
-template<typename T>
-std::vector<::tpy::storage_t<T>> make_list() {
-    std::vector<::tpy::storage_t<T>> xs = std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make_list() {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
     return xs;
 }
 

@@ -36,24 +36,24 @@ concept HasB = requires(::tpy::storage_t<T>& t) {
 inline constexpr std::string_view __name__ = "part_open_self_api";
 
 // def plain_peer[T: Peer](x: T) -> int32:
-template<::tpyapp::part_open_self_api::Peer T>
-int32_t plain_peer(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_open_self_api::Peer __tpy_tp_T>
+int32_t plain_peer(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def via_a[T: HasA](x: T) -> int32:
-template<::tpyapp::part_open_self_api::HasA T>
-int32_t via_a(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_open_self_api::HasA __tpy_tp_T>
+int32_t via_a(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
 // def plain_peer[T: Peer](x: T) -> int32:
 //     return x.peer(None)
-template<::tpyapp::part_open_self_api::Peer T>
-int32_t plain_peer(::tpy::param_val_or_ref_t<T> x) {
-    return x.peer(::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
+template<::tpyapp::part_open_self_api::Peer __tpy_tp_T>
+int32_t plain_peer(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return x.peer(::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 }
 // def via_a[T: HasA](x: T) -> int32:
 //     y = x.me()
 //     return y.aaa()
-template<::tpyapp::part_open_self_api::HasA T>
-int32_t via_a(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::val_or_ref_t<T> y = x.me();
+template<::tpyapp::part_open_self_api::HasA __tpy_tp_T>
+int32_t via_a(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> y = x.me();
     return y.aaa();
 }
 

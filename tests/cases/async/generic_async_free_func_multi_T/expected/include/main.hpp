@@ -11,55 +11,55 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename K, typename V>
+template <typename __tpy_tp_K, typename __tpy_tp_V>
 struct __coro_make_pair;
 struct __coro_main_coro;
 
 // async def make_pair[K, V](k: K, v: V) -> tuple[K, V]:
-template <typename K, typename V>
-__coro_make_pair<K, V> make_pair(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v);
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+__coro_make_pair<__tpy_tp_K, __tpy_tp_V> make_pair(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
 // async def main_coro() -> None:
 __coro_main_coro main_coro();
 // def main() -> None:
 void main();
 
 // async def make_pair[K, V](k: K, v: V) -> tuple[K, V]:
-template <typename K, typename V>
+template <typename __tpy_tp_K, typename __tpy_tp_V>
 struct __coro_make_pair {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<K> k;
-    ::tpy::val_or_ref_t<V> v;
+    ::tpy::val_or_ref_t<__tpy_tp_K> k;
+    ::tpy::val_or_ref_t<__tpy_tp_V> v;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_make_pair(::tpy::param_val_or_ref_t<K> k_, ::tpy::param_val_or_ref_t<V> v_)
+    __coro_make_pair(::tpy::param_val_or_ref_t<__tpy_tp_K> k_, ::tpy::param_val_or_ref_t<__tpy_tp_V> v_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          k(::tpy::param_handoff<K>(k_)),
-          v(::tpy::param_handoff<V>(v_)) {}
+          k(::tpy::param_handoff<__tpy_tp_K>(k_)),
+          v(::tpy::param_handoff<__tpy_tp_V>(v_)) {}
 
-    ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_K>, ::tpy::val_or_ptr_t<__tpy_tp_V>>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_make_pair<K, V>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_make_pair<__tpy_tp_K, __tpy_tp_V>&) {
         return os << "<coroutine make_pair>";
     }
 };
 // async def make_pair[K, V](k: K, v: V) -> tuple[K, V]:
 //     return (k, v)
-template <typename K, typename V>
-::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>>> __coro_make_pair<K, V>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_K>, ::tpy::val_or_ptr_t<__tpy_tp_V>>> __coro_make_pair<__tpy_tp_K, __tpy_tp_V>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>> __tpy_async_ret = std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<K>>(::tpy::param_pass_last<K>(k)), ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<V>>(::tpy::param_pass_last<V>(v))};
-        return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<K>, ::tpy::val_or_ptr_t<V>>>::ready(std::move(__tpy_async_ret));
+        std::tuple<::tpy::val_or_ptr_t<__tpy_tp_K>, ::tpy::val_or_ptr_t<__tpy_tp_V>> __tpy_async_ret = std::tuple<::tpy::val_or_ptr_t<__tpy_tp_K>, ::tpy::val_or_ptr_t<__tpy_tp_V>>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_K>>(::tpy::param_pass_last<__tpy_tp_K>(k)), ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_V>>(::tpy::param_pass_last<__tpy_tp_V>(v))};
+        return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_K>, ::tpy::val_or_ptr_t<__tpy_tp_V>>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -68,9 +68,9 @@ template <typename K, typename V>
 
 
 // async def make_pair[K, V](k: K, v: V) -> tuple[K, V]:
-template <typename K, typename V>
-__coro_make_pair<K, V> make_pair(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v) {
-    return __coro_make_pair<K, V>(::tpy::param_pass_last<K>(k), ::tpy::param_pass_last<V>(v));
+template <typename __tpy_tp_K, typename __tpy_tp_V>
+__coro_make_pair<__tpy_tp_K, __tpy_tp_V> make_pair(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v) {
+    return __coro_make_pair<__tpy_tp_K, __tpy_tp_V>(::tpy::param_pass_last<__tpy_tp_K>(k), ::tpy::param_pass_last<__tpy_tp_V>(v));
 }
 
 // async def main_coro() -> None:

@@ -11,7 +11,7 @@ struct Limits;
 struct Wider;
 struct Narrow;
 struct Counters;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 struct Window;
 struct Shadow;
 struct Reader;
@@ -67,7 +67,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counters& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // K: Final = 7
     static constexpr int32_t K = 7;
@@ -77,9 +77,9 @@ struct Holder {
     static constexpr std::string_view __tpy_class_name__ = "part_class.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -169,8 +169,8 @@ inline Window::Window() {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Holder<T>::Holder() {
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder() {
 }
 
 void __tpy_init();

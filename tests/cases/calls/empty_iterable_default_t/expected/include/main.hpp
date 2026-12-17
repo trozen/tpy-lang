@@ -11,13 +11,13 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @type_param_default(T=DefaultInt)
 // def tag[T](xs: Iterable[T]) -> str:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 std::string tag(T_xs&& xs);
 // def pick_or[T](xs: Iterable[T], fallback: T) -> T:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-::tpy::val_or_ref_t<T> pick_or(T_xs&& xs, ::tpy::param_val_or_ref_t<T> fallback);
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_or(T_xs&& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> fallback);
 // def pair[T](xs: Iterable[T], ys: Iterable[T]) -> str:
-template<typename T, ::tpystd::typing::Iterable<T> T_xs, ::tpystd::typing::Iterable<T> T_ys>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, ::tpystd::typing::Iterable<__tpy_tp_T> T_ys>
 std::string pair(T_xs&& xs, T_ys&& ys);
 // def main() -> None:
 void main();
@@ -26,7 +26,7 @@ void main();
 // @type_param_default(T=DefaultInt)
 // def tag[T](xs: Iterable[T]) -> str:
 //     return "ok"
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 std::string tag(T_xs&& xs) {
     return "ok";
 }
@@ -36,24 +36,24 @@ std::string tag(T_xs&& xs) {
 //     for x in xs:
 //         return x
 //     return fallback
-template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-::tpy::val_or_ref_t<T> pick_or(T_xs&& xs, ::tpy::param_val_or_ref_t<T> fallback) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_or(T_xs&& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> fallback) {
     auto& __src_0 = xs;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         return x;
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(fallback));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(fallback));
 }
 // # Two iterables of the same T -- exercises both directions of the
 // # UnknownElementType placeholder rule in match_type_with_inference. Either
 // # arg position carrying [] must defer to the concrete one.
 // def pair[T](xs: Iterable[T], ys: Iterable[T]) -> str:
 //     return "ok"
-template<typename T, ::tpystd::typing::Iterable<T> T_xs, ::tpystd::typing::Iterable<T> T_ys>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs, ::tpystd::typing::Iterable<__tpy_tp_T> T_ys>
 std::string pair(T_xs&& xs, T_ys&& ys) {
     return "ok";
 }

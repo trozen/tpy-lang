@@ -25,7 +25,7 @@ concept Sized = requires(::tpy::storage_t<T>& t) {
 };
 
 struct Coord;
-template<::tpy::ValueType T> struct Pair;
+template<::tpy::ValueType __tpy_tp_T> struct Pair;
 struct Segment;
 struct Tagged;
 struct Noisy;
@@ -33,9 +33,9 @@ struct NoisyChild;
 struct NoisyHeir;
 struct NoisyValueHeir;
 struct Calm;
-template<typename T> struct Cell;
+template<typename __tpy_tp_T> struct Cell;
 struct IntCell;
-template<typename T> struct Gauge;
+template<typename __tpy_tp_T> struct Gauge;
 struct Outer;
 struct NoArgs;
 struct RH;
@@ -266,27 +266,27 @@ namespace tpyapp::main {
 
 
 // class Pair[T: ValueType](ValueType):
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Pair {
     // first: T
-    ::tpy::storage_t<T> first;
+    ::tpy::storage_t<__tpy_tp_T> first;
     // second: T
-    ::tpy::storage_t<T> second;
+    ::tpy::storage_t<__tpy_tp_T> second;
 
     // def __init__(self, first: T, second: T) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<T> second);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> first, ::tpy::param_val_or_ref_t<__tpy_tp_T> second);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T>& obj) {
-    ::tpy::print_object_default(os, Pair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::main
 
-template<typename T> struct tpy::is_value_type<::tpyapp::main::Pair<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::main::Pair<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
@@ -400,7 +400,7 @@ namespace tpyapp::main {
 
 
 // class Cell[T](ValueType):
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // k: int32
     int32_t k;
@@ -410,20 +410,20 @@ struct Cell {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::main
 
-template<typename T> struct tpy::is_value_type<::tpyapp::main::Cell<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::main::Cell<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
 
 // class Gauge[T](ValueType):
-template<typename T>
+template<typename __tpy_tp_T>
 struct Gauge {
     // k: int32
     int32_t k;
@@ -433,14 +433,14 @@ struct Gauge {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gauge";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Gauge<T>& obj) {
-    ::tpy::print_object_default(os, Gauge<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Gauge<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Gauge<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::main
 
-template<typename T> struct tpy::is_value_type<::tpyapp::main::Gauge<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::main::Gauge<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
@@ -1522,9 +1522,9 @@ struct CalmTree {
     variant_type value;
 
     CalmTree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    CalmTree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    CalmTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const CalmTree&) const = default;
 
@@ -1769,24 +1769,24 @@ inline TagChild::TagChild(int32_t k)
 // def __init__(self, first: T, second: T) -> None:
 //     self.first = first
 //     self.second = second
-template<::tpy::ValueType T>
-inline Pair<T>::Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<T> second)
-    : first(::tpy::param_consume<T>(first)),
-      second(::tpy::param_consume<T>(second)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Pair<__tpy_tp_T>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> first, ::tpy::param_val_or_ref_t<__tpy_tp_T> second)
+    : first(::tpy::param_consume<__tpy_tp_T>(first)),
+      second(::tpy::param_consume<__tpy_tp_T>(second)) {}
 
 // def __init__(self, k: int32 = 5) -> None:
 //     print("cell init", k)
 //     self.k = k
-template<typename T>
-inline Cell<T>::Cell(int32_t k) {
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(int32_t k) {
     std::cout << "cell init" << " " << k << "\n" << ::tpy::check_signals;
     this->k = k;
 }
 
 // def __init__(self, k: int32 = 5) -> None:
 //     self.k = k
-template<typename T>
-inline Gauge<T>::Gauge(int32_t k) : k(k) {}
+template<typename __tpy_tp_T>
+inline Gauge<__tpy_tp_T>::Gauge(int32_t k) : k(k) {}
 
 // def __init__(self, s: Sized | None = None, k: int32 = 1) -> None:
 //     print("measured init", k)

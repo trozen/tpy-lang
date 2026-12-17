@@ -37,8 +37,8 @@ struct __gen_gen;
 // def take_i(n: int) -> int:
 ::tpy::BigInt take_i(const ::tpy::BigInt& n);
 // def take_open_own[T](xs: Own[T]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> take_open_own(::tpy::own_param_t<T> xs);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> take_open_own(::tpy::own_param_t<__tpy_tp_T> xs);
 // def own_nested(xs: Own[list[list[int]]]) -> Own[list[list[int]]]:
 std::vector<std::vector<::tpy::BigInt>> own_nested(std::vector<std::vector<::tpy::BigInt>>&& xs);
 // def gen() -> Iterator[int]:
@@ -212,8 +212,8 @@ inline C::C(int32_t r) : r(r) {}
 inline Keep::Keep(std::vector<::tpy::BigInt>&& xs) : xs(std::move(xs)) {}
 // def take_open_own[T](xs: Own[T]) -> Own[T]:
 //     return xs
-template<typename T>
-::tpy::own_return_t<T> take_open_own(::tpy::own_param_t<T> xs) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> take_open_own(::tpy::own_param_t<__tpy_tp_T> xs) {
     return xs;
 }
 

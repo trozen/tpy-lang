@@ -99,18 +99,18 @@ void wide_literal();
 void wide_literal_operand();
 // @dispatch
 // def apply_one[T, U](f: Fn[[str], U], x: T) -> int32:
-template<typename T, typename U, typename __F0>
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, std::string_view __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t apply_one__Fn_str_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+int32_t apply_one__Fn_str_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def apply_one[T, U](f: Fn[[int32], U], x: T) -> int32:
-template<typename T, typename U, typename __F0>
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t apply_one__Fn_int32_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+int32_t apply_one__Fn_int32_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def overload_trial() -> None:
 void overload_trial();
 // def uses(xs: list[int32], a: int32) -> int:
@@ -446,21 +446,21 @@ inline void ArmBox::arm_method(bool c, int64_t v) {
 // @dispatch
 // def apply_one[T, U](f: Fn[[str], U], x: T) -> int32:
 //     return 1
-template<typename T, typename U, typename __F0>
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, std::string_view __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t apply_one__Fn_str_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
+int32_t apply_one__Fn_str_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return 1;
 }
 // @dispatch
 // def apply_one[T, U](f: Fn[[int32], U], x: T) -> int32:
 //     return 1
-template<typename T, typename U, typename __F0>
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-int32_t apply_one__Fn_int32_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
+int32_t apply_one__Fn_int32_U__T(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return 1;
 }
 

@@ -26,11 +26,11 @@ extern ::tpyapp::fixtures::V GS;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def after_field[T](x: T, b: Box, t: Text) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> after_field(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b, ::tpyapp::fixtures::Text& t);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> after_field(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b, ::tpyapp::fixtures::Text& t);
 // def after_global[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> after_global(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> after_global(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def show_int(tag: str, x: int32) -> None:
 void show_int(std::string_view tag, int32_t x);
 // def field_face() -> None:
@@ -38,8 +38,8 @@ void field_face();
 // def global_face() -> None:
 void global_face();
 // def bump[T](x: T, c: C) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> bump(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::C& c);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> bump(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::C& c);
 // def class_aliases() -> None:
 void class_aliases();
 // def main() -> None:
@@ -50,11 +50,11 @@ void main();
 //     b.n = 9
 //     t.s = "changed"
 //     return x  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> after_field(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b, ::tpyapp::fixtures::Text& t) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> after_field(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b, ::tpyapp::fixtures::Text& t) {
     b.n = 9;
     t.s = "changed";
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // # free function, global face: the body rebinds the global the argument read
 // def after_global[T](x: T) -> T:
@@ -62,20 +62,20 @@ template<typename T>
 //     G = 7
 //     GS = V("g1")
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> after_global(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> after_global(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     G = 7;
     GS = ::tpyapp::fixtures::V("g1");
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // # a class `T` aliases, as the function written for the class does
 // def bump[T](x: T, c: C) -> T:
 //     c.n += 1
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> bump(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::C& c) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> bump(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::C& c) {
     c.n = ::tpy::add_check<int32_t>(c.n, 1);
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

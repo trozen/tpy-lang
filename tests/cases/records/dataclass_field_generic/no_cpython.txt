@@ -1,1 +1,2 @@
-T() as default parameter value is not valid in CPython
+`make_default()` needs its type argument spelled under CPython, where `T` is
+a TypeVar that cannot be constructed.

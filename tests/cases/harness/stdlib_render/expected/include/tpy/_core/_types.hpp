@@ -47,16 +47,16 @@ concept Equatable = requires(const ::tpy::storage_t<T>& t) {
 
 // @runtime_checkable
 // class Deref[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Deref = requires(const ::tpy::storage_t<T>& t) {
-    { ::tpy::deref_check(t) } -> ::tpy::proto_result<_T0>;
+    { ::tpy::deref_check(t) } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 // @runtime_checkable
 // class Spannable[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Spannable = requires(const ::tpy::storage_t<T>& t) {
-    { ::tpy::as_span(t) } -> std::convertible_to<std::span<const ::tpy::unowned_t<_T0>>>;
+    { ::tpy::as_span(t) } -> std::convertible_to<std::span<const ::tpy::unowned_t<__tpy_tp_T>>>;
 };
 
 // @runtime_checkable
@@ -122,16 +122,16 @@ concept ComparableRef = requires(const ::tpy::storage_t<T>& t) {
 
 namespace tpystd::tpy {
 
-template<typename T> struct Poll;
+template<typename __tpy_tp_T> struct Poll;
 
 
 // @builtin_type("tpy.coro.Poll")
 // @nocopy
 // class Poll[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Poll {
     // _slot: _UninitStorage[T]
-    ::tpy::UninitStorage<::tpy::storage_t<T>> _slot;
+    ::tpy::UninitStorage<::tpy::storage_t<__tpy_tp_T>> _slot;
 
     // def __init__(self) -> None:
     Poll();
@@ -143,11 +143,11 @@ struct Poll {
 
     // @staticmethod
     // def pending() -> Own["Poll[T]"]:
-    static Poll<T> pending();
+    static Poll<__tpy_tp_T> pending();
 
     // @staticmethod
     // def ready(value: Own[T]) -> Own["Poll[T]"]:
-    static Poll<T> ready(::tpy::own_param_t<T> value);
+    static Poll<__tpy_tp_T> ready(::tpy::own_param_t<__tpy_tp_T> value);
 
     // @readonly
     // def is_ready(self) -> bool:
@@ -158,13 +158,13 @@ struct Poll {
     bool is_pending() const;
 
     // def value(self: Own[Self]) -> Own[T]:
-    ::tpy::own_return_t<T> value() &&;
+    ::tpy::own_return_t<__tpy_tp_T> value() &&;
     static constexpr std::string_view __tpy_class_name__ = "tpy._core._types.Poll";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Poll<T>& obj) {
-    ::tpy::print_object_default(os, Poll<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Poll<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Poll<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -176,15 +176,15 @@ namespace tpystd::tpy {
 
 // def __init__(self) -> None:
 //     self._slot = _UninitStorage[T]()
-template<typename T>
-inline Poll<T>::Poll() : _slot(::tpy::UninitStorage<::tpy::storage_t<T>>()) {}
+template<typename __tpy_tp_T>
+inline Poll<__tpy_tp_T>::Poll() : _slot(::tpy::UninitStorage<::tpy::storage_t<__tpy_tp_T>>()) {}
 
 // @staticmethod
 // def pending() -> Own["Poll[T]"]:
 //     return Poll[T]()
-template<typename T>
-inline Poll<T> Poll<T>::pending() {
-    return Poll<T>();
+template<typename __tpy_tp_T>
+inline Poll<__tpy_tp_T> Poll<__tpy_tp_T>::pending() {
+    return Poll<__tpy_tp_T>();
 }
 
 // @staticmethod
@@ -192,9 +192,9 @@ inline Poll<T> Poll<T>::pending() {
 //     p = Poll[T]()
 //     p._slot.construct(value)
 //     return p
-template<typename T>
-inline Poll<T> Poll<T>::ready(::tpy::own_param_t<T> value) {
-    Poll<T> p = Poll<T>();
+template<typename __tpy_tp_T>
+inline Poll<__tpy_tp_T> Poll<__tpy_tp_T>::ready(::tpy::own_param_t<__tpy_tp_T> value) {
+    Poll<__tpy_tp_T> p = Poll<__tpy_tp_T>();
     p._slot.construct(std::move(value));
     return p;
 }
@@ -202,16 +202,16 @@ inline Poll<T> Poll<T>::ready(::tpy::own_param_t<T> value) {
 // @readonly
 // def is_ready(self) -> bool:
 //     return self._slot.has()
-template<typename T>
-inline bool Poll<T>::is_ready() const {
+template<typename __tpy_tp_T>
+inline bool Poll<__tpy_tp_T>::is_ready() const {
     return static_cast<bool>(this->_slot.has());
 }
 
 // @readonly
 // def is_pending(self) -> bool:
 //     return not self._slot.has()
-template<typename T>
-inline bool Poll<T>::is_pending() const {
+template<typename __tpy_tp_T>
+inline bool Poll<__tpy_tp_T>::is_pending() const {
     return (!(static_cast<bool>(this->_slot.has())));
 }
 
@@ -219,8 +219,8 @@ inline bool Poll<T>::is_pending() const {
 //     # `Own[Self]` makes the borrow checker reject a second call --
 //     # the slot is emptied after the first take().
 //     return self._slot.take()
-template<typename T>
-inline ::tpy::own_return_t<T> Poll<T>::value() && {
+template<typename __tpy_tp_T>
+inline ::tpy::own_return_t<__tpy_tp_T> Poll<__tpy_tp_T>::value() && {
     return this->_slot.take();
 }
 

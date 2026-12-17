@@ -15,8 +15,8 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def classify[T: Dog](x: T) -> int32:
-template<typename T>
-int32_t classify(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t classify(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main():
 void main();
 
@@ -105,19 +105,19 @@ inline Puppy::Puppy(int32_t n) : Dog(n) {}
 //     if isinstance(x, Cat):  # tpyc: ok
 //         code += 8
 //     return code
-template<typename T>
-int32_t classify(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+int32_t classify(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     int32_t code = 0;
-    if (::tpy::isinstance_static<Animal, ::tpy::val_or_ref_t<T>>()) {
+    if (::tpy::isinstance_static<Animal, ::tpy::val_or_ref_t<__tpy_tp_T>>()) {
         code = ::tpy::add_check<int32_t>(code, 1);
     }
-    if (::tpy::isinstance_static<Dog, ::tpy::val_or_ref_t<T>>()) {
+    if (::tpy::isinstance_static<Dog, ::tpy::val_or_ref_t<__tpy_tp_T>>()) {
         code = ::tpy::add_check<int32_t>(code, 2);
     }
-    if (::tpy::isinstance_static<Puppy, ::tpy::val_or_ref_t<T>>()) {
+    if (::tpy::isinstance_static<Puppy, ::tpy::val_or_ref_t<__tpy_tp_T>>()) {
         code = ::tpy::add_check<int32_t>(code, 4);
     }
-    if (::tpy::isinstance_static<Cat, ::tpy::val_or_ref_t<T>>()) {
+    if (::tpy::isinstance_static<Cat, ::tpy::val_or_ref_t<__tpy_tp_T>>()) {
         code = ::tpy::add_check<int32_t>(code, 8);
     }
     return code;

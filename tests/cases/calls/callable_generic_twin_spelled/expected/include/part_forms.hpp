@@ -20,41 +20,41 @@ inline constexpr std::string_view __name__ = "part_forms";
 // def ident(p: P) -> P:
 P& ident(P& p);
 // def grow_it[T: Grow](x: T) -> int32:
-template<::tpyapp::part_forms::Grow T>
-int32_t grow_it(::tpy::param_val_or_ref_t<T> x);
+template<::tpyapp::part_forms::Grow __tpy_tp_T>
+int32_t grow_it(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def opt_mut[T: Grow](x: T | None) -> int32:  # tpyc: ok
-template<::tpyapp::part_forms::Grow T>
-int32_t opt_mut(::tpy::opt_val_or_ptr_t<T> x);
+template<::tpyapp::part_forms::Grow __tpy_tp_T>
+int32_t opt_mut(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // def pick_a[T](xs: list[T], n: int32) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick_a(std::vector<::tpy::storage_t<T>>& xs, int32_t n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_a(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n);
 // def pick_b[T](xs: list[T], n: int32) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick_b(std::vector<::tpy::storage_t<T>>& xs, int32_t n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_b(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n);
 // def cyc_a[T](xs: list[T], n: int32) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> cyc_a(std::vector<::tpy::storage_t<T>>& xs, int32_t n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> cyc_a(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n);
 // def cyc_b[T](xs: list[T], n: int32) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> cyc_b(std::vector<::tpy::storage_t<T>>& xs, int32_t n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> cyc_b(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n);
 // def cyc_c[T](xs: list[T], n: int32) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> cyc_c(std::vector<::tpy::storage_t<T>>& xs, int32_t n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> cyc_c(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n);
 // def f8_a[T](xs: list[T], n: int32) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> f8_a(std::vector<::tpy::storage_t<T>>& xs, int32_t n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> f8_a(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n);
 // def f8_b[T](xs: list[T], n: int32) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> f8_b(std::vector<::tpy::storage_t<T>>& xs, int32_t n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> f8_b(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n);
 // def f8_c[T](xs: list[T], n: int32) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> f8_c(std::vector<::tpy::storage_t<T>>& xs, int32_t n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> f8_c(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n);
 // def lit[T](f: Fn[[T], T], a: T) -> Own[list[T]]:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-std::vector<::tpy::storage_t<T>> lit(__F0&& f, ::tpy::param_val_or_ref_t<T> a);
+std::vector<::tpy::storage_t<__tpy_tp_T>> lit(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def main() -> None:
 void main();
 
@@ -91,8 +91,8 @@ inline int32_t P::grow(int32_t v) {
 }
 // def grow_it[T: Grow](x: T) -> int32:
 //     return x.grow(9)
-template<::tpyapp::part_forms::Grow T>
-int32_t grow_it(::tpy::param_val_or_ref_t<T> x) {
+template<::tpyapp::part_forms::Grow __tpy_tp_T>
+int32_t grow_it(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return x.grow(9);
 }
 // # a `T | None` parameter written through (lent at `T = P`)
@@ -100,10 +100,10 @@ int32_t grow_it(::tpy::param_val_or_ref_t<T> x) {
 //     if x is not None:
 //         return grow_it(x)
 //     return 0
-template<::tpyapp::part_forms::Grow T>
-int32_t opt_mut(::tpy::opt_val_or_ptr_t<T> x) {
+template<::tpyapp::part_forms::Grow __tpy_tp_T>
+int32_t opt_mut(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     if ((::tpy::opt_has_value(x))) {
-        return ::tpyapp::part_forms::grow_it<::tpy::unowned_t<T>>((*x));
+        return ::tpyapp::part_forms::grow_it<::tpy::unowned_t<__tpy_tp_T>>((*x));
     }
     return 0;
 }
@@ -112,88 +112,88 @@ int32_t opt_mut(::tpy::opt_val_or_ptr_t<T> x) {
 //     if n == 0:
 //         return xs[0]
 //     return pick_b[T](xs, n - 1)
-template<typename T>
-::tpy::val_or_ref_t<T> pick_a(std::vector<::tpy::storage_t<T>>& xs, int32_t n) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_a(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n) {
     if ((n == 0)) {
         return ::tpy::__getitem__(xs, 0);
     }
-    return ::tpyapp::part_forms::pick_b<T>(xs, (::tpy::sub_check<int32_t>(n, 1)));
+    return ::tpyapp::part_forms::pick_b<__tpy_tp_T>(xs, (::tpy::sub_check<int32_t>(n, 1)));
 }
 // def pick_b[T](xs: list[T], n: int32) -> T:
 //     if n == 0:
 //         return xs[len(xs) - 1]
 //     return pick_a[T](xs, n - 1)
-template<typename T>
-::tpy::val_or_ref_t<T> pick_b(std::vector<::tpy::storage_t<T>>& xs, int32_t n) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_b(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n) {
     if ((n == 0)) {
         return ::tpy::__getitem__(xs, (::tpy::sub_check<int32_t>(::tpy::__len__(xs), 1)));
     }
-    return ::tpyapp::part_forms::pick_a<T>(xs, (::tpy::sub_check<int32_t>(n, 1)));
+    return ::tpyapp::part_forms::pick_a<__tpy_tp_T>(xs, (::tpy::sub_check<int32_t>(n, 1)));
 }
 // # a three-member cycle, entered at its middle member
 // def cyc_a[T](xs: list[T], n: int32) -> T:
 //     if n == 0:
 //         return xs[0]
 //     return cyc_b[T](xs, n - 1)
-template<typename T>
-::tpy::val_or_ref_t<T> cyc_a(std::vector<::tpy::storage_t<T>>& xs, int32_t n) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> cyc_a(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n) {
     if ((n == 0)) {
         return ::tpy::__getitem__(xs, 0);
     }
-    return ::tpyapp::part_forms::cyc_b<T>(xs, (::tpy::sub_check<int32_t>(n, 1)));
+    return ::tpyapp::part_forms::cyc_b<__tpy_tp_T>(xs, (::tpy::sub_check<int32_t>(n, 1)));
 }
 // def cyc_b[T](xs: list[T], n: int32) -> T:
 //     return cyc_c[T](xs, n)
-template<typename T>
-::tpy::val_or_ref_t<T> cyc_b(std::vector<::tpy::storage_t<T>>& xs, int32_t n) {
-    return ::tpyapp::part_forms::cyc_c<T>(xs, n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> cyc_b(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n) {
+    return ::tpyapp::part_forms::cyc_c<__tpy_tp_T>(xs, n);
 }
 // def cyc_c[T](xs: list[T], n: int32) -> T:
 //     return cyc_a[T](xs, n)
-template<typename T>
-::tpy::val_or_ref_t<T> cyc_c(std::vector<::tpy::storage_t<T>>& xs, int32_t n) {
-    return ::tpyapp::part_forms::cyc_a<T>(xs, n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> cyc_c(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n) {
+    return ::tpyapp::part_forms::cyc_a<__tpy_tp_T>(xs, n);
 }
 // # a figure-eight: two cycles (f8_a <-> f8_b, f8_b <-> f8_c) sharing f8_b
 // def f8_a[T](xs: list[T], n: int32) -> T:
 //     if n == 0:
 //         return xs[0]
 //     return f8_b[T](xs, n - 1)
-template<typename T>
-::tpy::val_or_ref_t<T> f8_a(std::vector<::tpy::storage_t<T>>& xs, int32_t n) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> f8_a(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n) {
     if ((n == 0)) {
         return ::tpy::__getitem__(xs, 0);
     }
-    return ::tpyapp::part_forms::f8_b<T>(xs, (::tpy::sub_check<int32_t>(n, 1)));
+    return ::tpyapp::part_forms::f8_b<__tpy_tp_T>(xs, (::tpy::sub_check<int32_t>(n, 1)));
 }
 // def f8_b[T](xs: list[T], n: int32) -> T:
 //     if n % 2 == 0:
 //         return f8_a[T](xs, n)
 //     return f8_c[T](xs, n - 1)
-template<typename T>
-::tpy::val_or_ref_t<T> f8_b(std::vector<::tpy::storage_t<T>>& xs, int32_t n) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> f8_b(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n) {
     if (((::tpy::mod_floor<int32_t>(n, 2)) == 0)) {
-        return ::tpyapp::part_forms::f8_a<T>(xs, n);
+        return ::tpyapp::part_forms::f8_a<__tpy_tp_T>(xs, n);
     }
-    return ::tpyapp::part_forms::f8_c<T>(xs, (::tpy::sub_check<int32_t>(n, 1)));
+    return ::tpyapp::part_forms::f8_c<__tpy_tp_T>(xs, (::tpy::sub_check<int32_t>(n, 1)));
 }
 // def f8_c[T](xs: list[T], n: int32) -> T:
 //     return f8_b[T](xs, n)
-template<typename T>
-::tpy::val_or_ref_t<T> f8_c(std::vector<::tpy::storage_t<T>>& xs, int32_t n) {
-    return ::tpyapp::part_forms::f8_b<T>(xs, n);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> f8_c(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t n) {
+    return ::tpyapp::part_forms::f8_b<__tpy_tp_T>(xs, n);
 }
 // # a call's open result held in a local, as a list element
 // def lit[T](f: Fn[[T], T], a: T) -> Own[list[T]]:
 //     y = f(a)
 //     return [y]  # tpyc: warning(/may copy T into owned storage/)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-std::vector<::tpy::storage_t<T>> lit(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
-    ::tpy::val_or_ref_t<T> y = f(::tpy::param_pass_last<T>(a));
-    return std::vector<::tpy::storage_t<T>>{y};
+std::vector<::tpy::storage_t<__tpy_tp_T>> lit(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> y = f(::tpy::param_pass_last<__tpy_tp_T>(a));
+    return std::vector<::tpy::storage_t<__tpy_tp_T>>{y};
 }
 
 void __tpy_init();

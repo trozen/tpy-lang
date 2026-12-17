@@ -10,7 +10,7 @@ namespace tpyapp::part_init {
 struct DBare;
 struct LBare;
 struct SBare;
-template<typename U> struct GL;
+template<typename __tpy_tp_U> struct GL;
 struct LDeep;
 struct LSeeded;
 struct SSeeded;
@@ -19,7 +19,7 @@ struct LInit2;
 struct LInit3;
 struct DInit2;
 struct SInit2;
-template<typename U> struct GLInit;
+template<typename __tpy_tp_U> struct GLInit;
 struct SupTop;
 
 inline constexpr std::string_view __name__ = "part_init";
@@ -107,14 +107,14 @@ inline std::ostream& operator<<(std::ostream& os, const SBare& obj) {
 }
 
 // class GL[U](list[U]):
-template<typename U>
-struct GL : std::vector<::tpy::storage_t<U>> {
+template<typename __tpy_tp_U>
+struct GL : std::vector<::tpy::storage_t<__tpy_tp_U>> {
 
-    using std::vector<::tpy::storage_t<U>>::vector;
-    explicit GL(std::vector<::tpy::storage_t<U>> __base) : std::vector<::tpy::storage_t<U>>(std::move(__base)) {}
+    using std::vector<::tpy::storage_t<__tpy_tp_U>>::vector;
+    explicit GL(std::vector<::tpy::storage_t<__tpy_tp_U>> __base) : std::vector<::tpy::storage_t<__tpy_tp_U>>(std::move(__base)) {}
 
     void __repr_into__(std::ostream& os) const {
-        ::tpy::print_base_of<std::vector<::tpy::storage_t<U>>>(os, "GL", *this);
+        ::tpy::print_base_of<std::vector<::tpy::storage_t<__tpy_tp_U>>>(os, "GL", *this);
     }
 
     std::string __repr__() const {
@@ -125,8 +125,8 @@ struct GL : std::vector<::tpy::storage_t<U>> {
     static constexpr std::string_view __tpy_class_name__ = "part_init.GL";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const GL<U>& obj) {
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const GL<__tpy_tp_U>& obj) {
     obj.__repr_into__(os);
     return os;
 }
@@ -338,15 +338,15 @@ inline std::ostream& operator<<(std::ostream& os, const SInit2& obj) {
 }
 
 // class GLInit[U](GL[U]):
-template<typename U>
-struct GLInit : GL<U> {
+template<typename __tpy_tp_U>
+struct GLInit : GL<__tpy_tp_U> {
 
     // def __init__(self, xs: list[U]) -> None:
     GLInit() = default;
-    explicit GLInit(std::vector<::tpy::storage_t<U>>& xs);
+    explicit GLInit(std::vector<::tpy::storage_t<__tpy_tp_U>>& xs);
 
     void __repr_into__(std::ostream& os) const {
-        ::tpy::print_base_of<std::vector<::tpy::storage_t<U>>>(os, "GLInit", *this);
+        ::tpy::print_base_of<std::vector<::tpy::storage_t<__tpy_tp_U>>>(os, "GLInit", *this);
     }
 
     std::string __repr__() const {
@@ -357,8 +357,8 @@ struct GLInit : GL<U> {
     static constexpr std::string_view __tpy_class_name__ = "part_init.GLInit";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const GLInit<U>& obj) {
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const GLInit<__tpy_tp_U>& obj) {
     obj.__repr_into__(os);
     return os;
 }
@@ -402,8 +402,8 @@ inline SInit2::SInit2(::tpy::ordered_set<int32_t>& s) : SBare(::tpy::set_constru
 
 // def __init__(self, xs: list[U]) -> None:
 //     super().__init__(xs)  # tpyc: warning(/may copy U elements/)
-template<typename U>
-inline GLInit<U>::GLInit(std::vector<::tpy::storage_t<U>>& xs) : GL<U>(::tpy::construct<std::vector<::tpy::storage_t<U>>>(xs)) {}
+template<typename __tpy_tp_U>
+inline GLInit<__tpy_tp_U>::GLInit(std::vector<::tpy::storage_t<__tpy_tp_U>>& xs) : GL<__tpy_tp_U>(::tpy::construct<std::vector<::tpy::storage_t<__tpy_tp_U>>>(xs)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_init

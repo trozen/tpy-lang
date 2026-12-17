@@ -22,17 +22,17 @@ struct __coro_tick;
 struct __coro_bump_async;
 
 // def first[T](f: Fn[[T], tuple[T, int32]], x: T) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>>;
   }
-::tpy::val_or_ref_t<T> first(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+::tpy::val_or_ref_t<__tpy_tp_T> first(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def apply_bare[T, U](f: Fn[[T], U], x: T) -> U:
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> apply_bare(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
+::tpy::val_or_ref_t<__tpy_tp_U> apply_bare(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def tick() -> None:
 __coro_tick tick();
 // async def bump_async(f: Callable[[Rec], Rec | None], a: Rec) -> int32:
@@ -102,24 +102,24 @@ struct __coro_bump_async {
 // def first[T](f: Fn[[T], tuple[T, int32]], x: T) -> T:
 //     r, k = f(x)
 //     return r
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>>;
   }
-::tpy::val_or_ref_t<T> first(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    auto __tup_1 = f(::tpy::param_pass_last<T>(x));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::tuple_elem_ref(std::get<0>(__tup_1))))&&> r = ::tpy::tuple_elem_ref(std::get<0>(__tup_1));
+::tpy::val_or_ref_t<__tpy_tp_T> first(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto __tup_1 = f(::tpy::param_pass_last<__tpy_tp_T>(x));
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::tuple_elem_ref(std::get<0>(__tup_1))))&&> r = ::tpy::tuple_elem_ref(std::get<0>(__tup_1));
     int32_t k = std::get<1>(__tup_1);
     return r;
 }
 // def apply_bare[T, U](f: Fn[[T], U], x: T) -> U:
 //     return f(x)
-template<typename T, typename U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> apply_bare(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
-    return f(::tpy::param_pass_last<T>(x));
+::tpy::val_or_ref_t<__tpy_tp_U> apply_bare(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

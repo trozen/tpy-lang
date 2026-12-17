@@ -11,32 +11,32 @@ inline constexpr std::string_view __name__ = "functools";
 
 // @dispatch
 // def reduce[T, U: ReferenceType](func: Fn[[U, T], U], a: list[T], initial: U) -> U:
-template<typename T, ::tpy::ReferenceType U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, ::tpy::ReferenceType __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> reduce__Fn_U_T_U__list_T__U(__F0&& func, std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<U> initial);
+::tpy::val_or_ref_t<__tpy_tp_U> reduce__Fn_U_T_U__list_T__U(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_U> initial);
 // @dispatch
 // def reduce[T, U](func: Fn[[U, T], Own[U]], a: Iterable[T], initial: U) -> Own[U]:
-template<typename T, typename U, ::tpystd::typing::Iterable<T> T_a, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<U>>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_a, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_U>>;
   }
-::tpy::own_return_t<U> reduce__Fn_U_T_Own_U__Iterable_T__U(__F0&& func, T_a&& a, ::tpy::param_val_or_ref_t<U> initial);
+::tpy::own_return_t<__tpy_tp_U> reduce__Fn_U_T_Own_U__Iterable_T__U(__F0&& func, T_a&& a, ::tpy::param_val_or_ref_t<__tpy_tp_U> initial);
 // @dispatch
 // def reduce[T: ReferenceType](func: Fn[[T, T], T], a: list[T]) -> T:
-template<::tpy::ReferenceType T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<::tpy::ReferenceType __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> reduce__Fn_T_T_T__list_T(__F0&& func, std::vector<::tpy::storage_t<T>>& a);
+::tpy::val_or_ref_t<__tpy_tp_T> reduce__Fn_T_T_T__list_T(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a);
 // @dispatch
 // def reduce[T](func: Fn[[T, T], Own[T]], a: list[T]) -> Own[T]:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<T>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_T>>;
   }
-::tpy::own_return_t<T> reduce__Fn_T_T_Own_T__list_T(__F0&& func, std::vector<::tpy::storage_t<T>>& a);
+::tpy::own_return_t<__tpy_tp_T> reduce__Fn_T_T_Own_T__list_T(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a);
 
 // @dispatch
 // def reduce[T, U: ReferenceType](func: Fn[[U, T], U], a: list[T], initial: U) -> U:
@@ -44,19 +44,19 @@ template<typename T, typename __F0>
 //     for i in range(len(a)):
 //         acc = func(acc, a[i])
 //     return acc
-template<typename T, ::tpy::ReferenceType U, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<U>;
+template<typename __tpy_tp_T, ::tpy::ReferenceType __tpy_tp_U, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> reduce__Fn_U_T_U__list_T__U(__F0&& func, std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref_t<U> initial) {
-    std::optional<::tpy::storage_t<U>> __slot_1;
-    ::tpy::unowned_t<U>* acc = ::tpy::init_result<U>(__slot_1, initial);
-    std::optional<::tpy::storage_t<U>> __slot_2;
+::tpy::val_or_ref_t<__tpy_tp_U> reduce__Fn_U_T_U__list_T__U(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a, ::tpy::param_val_or_ref_t<__tpy_tp_U> initial) {
+    std::optional<::tpy::storage_t<__tpy_tp_U>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_U>* acc = ::tpy::init_result<__tpy_tp_U>(__slot_1, initial);
+    std::optional<::tpy::storage_t<__tpy_tp_U>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 0; i < __stop_0; ++i) {
-        ::tpy::reseat_result<U>(acc, __slot_2, func(::tpy::param_pass<U>((*acc)), ::tpy::param_pass<T>(a[static_cast<std::size_t>(i)])));
+        ::tpy::reseat_result<__tpy_tp_U>(acc, __slot_2, func(::tpy::param_pass<__tpy_tp_U>((*acc)), ::tpy::param_pass<__tpy_tp_T>(a[static_cast<std::size_t>(i)])));
     }
-    return ::tpy::param_to_return<U>(::tpy::open_local_handoff<U>((*acc)));
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::open_local_handoff<__tpy_tp_U>((*acc)));
 }
 // @dispatch
 // def reduce[T, U](func: Fn[[U, T], Own[U]], a: Iterable[T], initial: U) -> Own[U]:
@@ -64,21 +64,21 @@ template<typename T, ::tpy::ReferenceType U, typename __F0>
 //     for x in a:
 //         acc = func(acc, x)
 //     return acc
-template<typename T, typename U, ::tpystd::typing::Iterable<T> T_a, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<U> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<U>>;
+template<typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__tpy_tp_T> T_a, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_U> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_U>>;
   }
-::tpy::own_return_t<U> reduce__Fn_U_T_Own_U__Iterable_T__U(__F0&& func, T_a&& a, ::tpy::param_val_or_ref_t<U> initial) {
-    ::tpy::storage_t<U> __slot_1 = ::tpy::storage_t<U>(initial);
-    ::tpy::storage_t<U>* acc = &__slot_1;
-    std::optional<::tpy::storage_t<U>> __slot_2;
+::tpy::own_return_t<__tpy_tp_U> reduce__Fn_U_T_Own_U__Iterable_T__U(__F0&& func, T_a&& a, ::tpy::param_val_or_ref_t<__tpy_tp_U> initial) {
+    ::tpy::storage_t<__tpy_tp_U> __slot_1 = ::tpy::storage_t<__tpy_tp_U>(initial);
+    ::tpy::storage_t<__tpy_tp_U>* acc = &__slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_U>> __slot_2;
     auto& __src_0 = a;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        acc = &*(__slot_2 = func(::tpy::param_pass<U>((*acc)), ::tpy::param_pass<T>(x)));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        acc = &*(__slot_2 = func(::tpy::param_pass<__tpy_tp_U>((*acc)), ::tpy::param_pass<__tpy_tp_T>(x)));
     }
     return std::move((*acc));
 }
@@ -90,22 +90,22 @@ template<typename T, typename U, ::tpystd::typing::Iterable<T> T_a, typename __F
 //     for i in range(1, len(a)):
 //         acc = func(acc, a[i])
 //     return acc
-template<::tpy::ReferenceType T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<::tpy::ReferenceType __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> reduce__Fn_T_T_T__list_T(__F0&& func, std::vector<::tpy::storage_t<T>>& a) {
+::tpy::val_or_ref_t<__tpy_tp_T> reduce__Fn_T_T_T__list_T(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a) {
     if ((::tpy::__len__(a) == 0)) {
         throw ::tpy::TypeError("reduce() of empty iterable with no initial value");
     }
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(a, 0));
-    std::optional<::tpy::storage_t<T>> __slot_2;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(a, 0));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        ::tpy::reseat_result<T>(acc, __slot_2, func(::tpy::param_pass<T>((*acc)), ::tpy::param_pass<T>(::tpy::__getitem__(a, i))));
+        ::tpy::reseat_result<__tpy_tp_T>(acc, __slot_2, func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, i))));
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*acc)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*acc)));
 }
 // @dispatch
 // def reduce[T](func: Fn[[T, T], Own[T]], a: list[T]) -> Own[T]:
@@ -117,23 +117,23 @@ template<::tpy::ReferenceType T, typename __F0>
 //     for i in range(2, len(a)):
 //         acc = func(acc, a[i])
 //     return acc
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<T>>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<::tpy::storage_t<__tpy_tp_T>>;
   }
-::tpy::own_return_t<T> reduce__Fn_T_T_Own_T__list_T(__F0&& func, std::vector<::tpy::storage_t<T>>& a) {
+::tpy::own_return_t<__tpy_tp_T> reduce__Fn_T_T_Own_T__list_T(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& a) {
     if ((::tpy::__len__(a) == 0)) {
         throw ::tpy::TypeError("reduce() of empty iterable with no initial value");
     }
     if ((::tpy::__len__(a) == 1)) {
-        return ::tpy::storage_t<T>(::tpy::__getitem__(a, 0));
+        return ::tpy::storage_t<__tpy_tp_T>(::tpy::__getitem__(a, 0));
     }
-    ::tpy::storage_t<T> __slot_1 = func(::tpy::param_pass<T>(::tpy::__getitem__(a, 0)), ::tpy::param_pass<T>(::tpy::__getitem__(a, 1)));
-    ::tpy::storage_t<T>* acc = &__slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
+    ::tpy::storage_t<__tpy_tp_T> __slot_1 = func(::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, 0)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, 1)));
+    ::tpy::storage_t<__tpy_tp_T>* acc = &__slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 2; i < __stop_0; ++i) {
-        acc = &*(__slot_2 = func(::tpy::param_pass<T>((*acc)), ::tpy::param_pass<T>(::tpy::__getitem__(a, i))));
+        acc = &*(__slot_2 = func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, i))));
     }
     return std::move((*acc));
 }

@@ -15,8 +15,8 @@ struct Puppy;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def is_dog_or_cat[T: Animal](x: T) -> bool:
-template<typename T>
-bool is_dog_or_cat(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool is_dog_or_cat(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main():
 void main();
 
@@ -96,9 +96,9 @@ inline Cat::Cat(int32_t n) : Animal(n) {}
 inline Puppy::Puppy(int32_t n) : Dog(n) {}
 // def is_dog_or_cat[T: Animal](x: T) -> bool:
 //     return isinstance(x, (Dog, Cat))  # tpyc: ok
-template<typename T>
-bool is_dog_or_cat(::tpy::param_val_or_ref_t<T> x) {
-    return (::tpy::isinstance_static<Cat, ::tpy::val_or_ref_t<T>>() || ::tpy::isinstance_static<Dog, ::tpy::val_or_ref_t<T>>());
+template<typename __tpy_tp_T>
+bool is_dog_or_cat(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return (::tpy::isinstance_static<Cat, ::tpy::val_or_ref_t<__tpy_tp_T>>() || ::tpy::isinstance_static<Dog, ::tpy::val_or_ref_t<__tpy_tp_T>>());
 }
 
 void __tpy_init();

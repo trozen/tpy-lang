@@ -5,6 +5,7 @@ from collections.abc import Iterator, Set as AbstractSet
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
+from ...cpp_names import type_param_cpp_args
 from ...parse.nodes import (
     TpyArrayLiteral,
     TpyDictLiteral,
@@ -1503,7 +1504,7 @@ def _lower_genexpr_frame(expr: TpyGeneratorExpression, route: '_SourceRoute | No
     if func.type_params:
         # The enclosing function's type params lead the factory's template
         # header and nothing deduces them; they are in scope by name here.
-        factory += f"<{', '.join(func.type_params)}>"
+        factory += f"<{', '.join(type_param_cpp_args(func.type_params))}>"
     range_args = tuple(_lower_expr(a, lc, declared) for a in expr.frame_range_args)
     if range_args:
         iterable = None

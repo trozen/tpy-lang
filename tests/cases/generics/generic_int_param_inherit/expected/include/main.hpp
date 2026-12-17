@@ -7,9 +7,9 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct Base;
-template<typename T, std::size_t N> struct Child;
-template<typename T, std::size_t N> struct GrandChild;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Base;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Child;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct GrandChild;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -17,79 +17,79 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Base[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Base {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, v: T) -> None:
     Base() = default;
-    explicit Base(::tpy::param_val_or_ref_t<T> v);
+    explicit Base(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Base<T, N>& obj) {
-    ::tpy::print_object_default(os, Base<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Base<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Base<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Child[T, N: int](Base[T, N]):
-template<typename T, std::size_t N>
-struct Child : Base<T, N> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+struct Child : Base<__tpy_tp_T, __tpy_tp_N> {
     // extra: int32
     int32_t extra;
 
     // def __init__(self, v: T, e: int32) -> None:
     Child() = default;
-    explicit Child(::tpy::param_val_or_ref_t<T> v, int32_t e);
+    explicit Child(::tpy::param_val_or_ref_t<__tpy_tp_T> v, int32_t e);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Child<T, N>& obj) {
-    ::tpy::print_object_default(os, Child<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Child<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Child<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class GrandChild[T, N: int](Child[T, N]):
-template<typename T, std::size_t N>
-struct GrandChild : Child<T, N> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+struct GrandChild : Child<__tpy_tp_T, __tpy_tp_N> {
     // name: str
     std::string name;
 
     // def __init__(self, v: T, e: int32, n: str) -> None:
     GrandChild() = default;
-    explicit GrandChild(::tpy::param_val_or_ref_t<T> v, int32_t e, std::string_view n);
+    explicit GrandChild(::tpy::param_val_or_ref_t<__tpy_tp_T> v, int32_t e, std::string_view n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GrandChild";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const GrandChild<T, N>& obj) {
-    ::tpy::print_object_default(os, GrandChild<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const GrandChild<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, GrandChild<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, v: T) -> None:
 //     self.value = v
-template<typename T, std::size_t N>
-inline Base<T, N>::Base(::tpy::param_val_or_ref_t<T> v) : value(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Base<__tpy_tp_T, __tpy_tp_N>::Base(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : value(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def __init__(self, v: T, e: int32) -> None:
 //     super().__init__(v)
 //     self.extra = e
-template<typename T, std::size_t N>
-inline Child<T, N>::Child(::tpy::param_val_or_ref_t<T> v, int32_t e)
-    : Base<T, N>(::tpy::param_pass_last<T>(v)),
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Child<__tpy_tp_T, __tpy_tp_N>::Child(::tpy::param_val_or_ref_t<__tpy_tp_T> v, int32_t e)
+    : Base<__tpy_tp_T, __tpy_tp_N>(::tpy::param_pass_last<__tpy_tp_T>(v)),
       extra(e) {}
 
 // def __init__(self, v: T, e: int32, n: str) -> None:
 //     super().__init__(v, e)
 //     self.name = n
-template<typename T, std::size_t N>
-inline GrandChild<T, N>::GrandChild(::tpy::param_val_or_ref_t<T> v, int32_t e, std::string_view n)
-    : Child<T, N>(::tpy::param_pass_last<T>(v), e),
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline GrandChild<__tpy_tp_T, __tpy_tp_N>::GrandChild(::tpy::param_val_or_ref_t<__tpy_tp_T> v, int32_t e, std::string_view n)
+    : Child<__tpy_tp_T, __tpy_tp_N>(::tpy::param_pass_last<__tpy_tp_T>(v), e),
       name(n) {}
 
 void __tpy_init();

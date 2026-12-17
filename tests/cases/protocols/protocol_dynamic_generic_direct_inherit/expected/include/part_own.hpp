@@ -7,17 +7,17 @@
 
 namespace tpyapp::part_own {
 
-template<typename R> struct Maker;
+template<typename __tpy_tp_R> struct Maker;
 // @dynamic
 // class Maker[R](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_R>
 concept __Maker_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.make() } -> ::tpy::proto_result<_T0>;
+    { t.make() } -> ::tpy::proto_result<__tpy_tp_R>;
 };
 
-template<typename R>
+template<typename __tpy_tp_R>
 struct Maker {
-    virtual ::tpy::storage_t<R> make() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_R> make() = 0;
     virtual ~Maker() = default;
 };
 
@@ -36,15 +36,15 @@ struct Shape {
 
 } // namespace tpyapp::part_own
 
-template<typename R>
-struct tpy::is_dyn_protocol_base<tpyapp::part_own::Maker<R>> : std::true_type {};
+template<typename __tpy_tp_R>
+struct tpy::is_dyn_protocol_base<tpyapp::part_own::Maker<__tpy_tp_R>> : std::true_type {};
 
 template<> struct tpy::is_dyn_protocol_base<tpyapp::part_own::Shape> : std::true_type {};
 
 namespace tpyapp::part_own {
 
 struct Sq;
-template<typename T> struct Wrap;
+template<typename __tpy_tp_T> struct Wrap;
 struct SM;
 
 inline constexpr std::string_view __name__ = "part_own";
@@ -76,23 +76,23 @@ inline std::ostream& operator<<(std::ostream& os, const Sq& obj) {
 }
 
 // class Wrap[T](Maker[Own[T]]):
-template<typename T>
-struct Wrap : Maker<::tpy::storage_t<T>> {
+template<typename __tpy_tp_T>
+struct Wrap : Maker<::tpy::storage_t<__tpy_tp_T>> {
     // self.v = v
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Wrap() = default;
-    explicit Wrap(::tpy::own_param_t<T> v);
+    explicit Wrap(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def make(self) -> Own[T]:
-    ::tpy::own_return_t<T> make() override;
+    ::tpy::own_return_t<__tpy_tp_T> make() override;
     static constexpr std::string_view __tpy_class_name__ = "part_own.Wrap";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrap<T>& obj) {
-    ::tpy::print_object_default(os, Wrap<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrap<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrap<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -113,19 +113,19 @@ inline std::ostream& operator<<(std::ostream& os, const SM& obj) {
 
 } // namespace tpyapp::part_own
 
-template<typename R, tpyapp::part_own::__Maker_Concept__<R> __tpy_Impl>
-struct tpy::Adapter<tpyapp::part_own::Maker<R>, __tpy_Impl> : tpyapp::part_own::Maker<R> {
+template<typename __tpy_tp_R, tpyapp::part_own::__Maker_Concept__<__tpy_tp_R> __tpy_Impl>
+struct tpy::Adapter<tpyapp::part_own::Maker<__tpy_tp_R>, __tpy_Impl> : tpyapp::part_own::Maker<__tpy_tp_R> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<R> make() override { return inner.make(); }
+    ::tpy::storage_t<__tpy_tp_R> make() override { return inner.make(); }
 };
 
-template<typename R, typename __tpy_Impl> requires tpyapp::part_own::__Maker_Concept__<std::remove_const_t<__tpy_Impl>, R>
-struct tpy::RefAdapter<tpyapp::part_own::Maker<R>, __tpy_Impl> : tpyapp::part_own::Maker<R> {
+template<typename __tpy_tp_R, typename __tpy_Impl> requires tpyapp::part_own::__Maker_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_R>
+struct tpy::RefAdapter<tpyapp::part_own::Maker<__tpy_tp_R>, __tpy_Impl> : tpyapp::part_own::Maker<__tpy_tp_R> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<R> make() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.make(); }
+    ::tpy::storage_t<__tpy_tp_R> make() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.make(); }
 };
 
 template<tpyapp::part_own::__Shape_Concept__ T>
@@ -164,16 +164,16 @@ inline std::unique_ptr<Shape> SM::make() {
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Wrap<T>::Wrap(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Wrap<__tpy_tp_T>::Wrap(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def make(self) -> Own[T]:
 //     # The field stays put, so handing it out copies where CPython hands
 //     # out the object itself: the warning is the visible difference.
 //     return self.v  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-inline ::tpy::own_return_t<T> Wrap<T>::make() {
-    return ::tpy::storage_t<T>(this->v);
+template<typename __tpy_tp_T>
+inline ::tpy::own_return_t<__tpy_tp_T> Wrap<__tpy_tp_T>::make() {
+    return ::tpy::storage_t<__tpy_tp_T>(this->v);
 }
 
 void __tpy_init();

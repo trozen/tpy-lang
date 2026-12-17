@@ -15,15 +15,15 @@ using ::tpystd::asyncio::Future;
 using ::tpyapp::part_init::LBare;
 
 struct ChooseBase;
-template<typename U> struct ChooseChild;
-template<typename T> struct StaticG;
+template<typename __tpy_tp_U> struct ChooseChild;
+template<typename __tpy_tp_T> struct StaticG;
 struct StaticPlain;
-template<typename U> struct StaticPlainSub;
-template<typename U> struct StaticConcSub;
-template<typename U> struct FutSub;
+template<typename __tpy_tp_U> struct StaticPlainSub;
+template<typename __tpy_tp_U> struct StaticConcSub;
+template<typename __tpy_tp_U> struct FutSub;
 struct FutConc;
 struct StaticSub;
-template<typename U> struct StaticGS;
+template<typename __tpy_tp_U> struct StaticGS;
 
 inline constexpr std::string_view __name__ = "part_signatures";
 
@@ -44,8 +44,8 @@ struct ChooseBase {
     ChooseBase() = default;
 
     // def choose[U](self, value: U) -> U:
-    template<typename U>
-    ::tpy::val_or_ref_t<U> choose(::tpy::param_val_or_ref_t<U> value);
+    template<typename __tpy_tp_U>
+    ::tpy::val_or_ref_t<__tpy_tp_U> choose(::tpy::param_val_or_ref_t<__tpy_tp_U> value);
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.ChooseBase";
 };
 
@@ -55,25 +55,25 @@ inline std::ostream& operator<<(std::ostream& os, const ChooseBase& obj) {
 }
 
 // class StaticG[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct StaticG {
 
     StaticG() = default;
 
     // @staticmethod
     // def ident(x: T) -> T:
-    static ::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
+    static ::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // @staticmethod
     // def pick[U](x: U) -> U:
-    template<typename U>
-    static ::tpy::val_or_ref_t<U> pick(::tpy::param_val_or_ref_t<U> x);
+    template<typename __tpy_tp_U>
+    static ::tpy::val_or_ref_t<__tpy_tp_U> pick(::tpy::param_val_or_ref_t<__tpy_tp_U> x);
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticG";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const StaticG<T>& obj) {
-    ::tpy::print_object_default(os, StaticG<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const StaticG<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, StaticG<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -84,8 +84,8 @@ struct StaticPlain {
 
     // @staticmethod
     // def pick[U](x: U) -> U:
-    template<typename U>
-    static ::tpy::val_or_ref_t<U> pick(::tpy::param_val_or_ref_t<U> x);
+    template<typename __tpy_tp_U>
+    static ::tpy::val_or_ref_t<__tpy_tp_U> pick(::tpy::param_val_or_ref_t<__tpy_tp_U> x);
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticPlain";
 };
 
@@ -95,10 +95,10 @@ inline std::ostream& operator<<(std::ostream& os, const StaticPlain& obj) {
 }
 
 // class FutSub[U](Future[U]):
-template<typename U>
-struct FutSub : ::tpystd::asyncio::Future<U> {
+template<typename __tpy_tp_U>
+struct FutSub : ::tpystd::asyncio::Future<__tpy_tp_U> {
 
-    using ::tpystd::asyncio::Future<U>::Future;
+    using ::tpystd::asyncio::Future<__tpy_tp_U>::Future;
     FutSub() = default;
     // non-copyable
     FutSub(const FutSub&) = delete;
@@ -108,9 +108,9 @@ struct FutSub : ::tpystd::asyncio::Future<U> {
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.FutSub";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const FutSub<U>& obj) {
-    ::tpy::print_object_default(os, FutSub<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const FutSub<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, FutSub<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -132,30 +132,30 @@ inline std::ostream& operator<<(std::ostream& os, const FutConc& obj) {
 }
 
 // class ChooseChild[U](ChooseBase):
-template<typename U>
+template<typename __tpy_tp_U>
 struct ChooseChild : ChooseBase {
 
     ChooseChild() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.ChooseChild";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const ChooseChild<U>& obj) {
-    ::tpy::print_object_default(os, ChooseChild<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const ChooseChild<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, ChooseChild<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class StaticConcSub[U](StaticG[int32]):
-template<typename U>
+template<typename __tpy_tp_U>
 struct StaticConcSub : StaticG<int32_t> {
 
     StaticConcSub() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticConcSub";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const StaticConcSub<U>& obj) {
-    ::tpy::print_object_default(os, StaticConcSub<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const StaticConcSub<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, StaticConcSub<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -172,30 +172,30 @@ inline std::ostream& operator<<(std::ostream& os, const StaticSub& obj) {
 }
 
 // class StaticGS[U](StaticG[U]):
-template<typename U>
-struct StaticGS : StaticG<U> {
+template<typename __tpy_tp_U>
+struct StaticGS : StaticG<__tpy_tp_U> {
 
     StaticGS() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticGS";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const StaticGS<U>& obj) {
-    ::tpy::print_object_default(os, StaticGS<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const StaticGS<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, StaticGS<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class StaticPlainSub[U](StaticPlain):
-template<typename U>
+template<typename __tpy_tp_U>
 struct StaticPlainSub : StaticPlain {
 
     StaticPlainSub() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticPlainSub";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const StaticPlainSub<U>& obj) {
-    ::tpy::print_object_default(os, StaticPlainSub<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const StaticPlainSub<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, StaticPlainSub<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -232,34 +232,34 @@ struct __coro_awaited_poll {
 
 // def choose[U](self, value: U) -> U:
 //     return value
-template<typename U>
-inline ::tpy::val_or_ref_t<U> ChooseBase::choose(::tpy::param_val_or_ref_t<U> value) {
-    return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(value));
+template<typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> ChooseBase::choose(::tpy::param_val_or_ref_t<__tpy_tp_U> value) {
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::param_handoff<__tpy_tp_U>(value));
 }
 
 // @staticmethod
 // def ident(x: T) -> T:
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> StaticG<T>::ident(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> StaticG<__tpy_tp_T>::ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // @staticmethod
 // def pick[U](x: U) -> U:
 //     return x
-template<typename T>
-template<typename U>
-inline ::tpy::val_or_ref_t<U> StaticG<T>::pick(::tpy::param_val_or_ref_t<U> x) {
-    return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(x));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> StaticG<__tpy_tp_T>::pick(::tpy::param_val_or_ref_t<__tpy_tp_U> x) {
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::param_handoff<__tpy_tp_U>(x));
 }
 
 // @staticmethod
 // def pick[U](x: U) -> U:
 //     return x
-template<typename U>
-inline ::tpy::val_or_ref_t<U> StaticPlain::pick(::tpy::param_val_or_ref_t<U> x) {
-    return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(x));
+template<typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> StaticPlain::pick(::tpy::param_val_or_ref_t<__tpy_tp_U> x) {
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::param_handoff<__tpy_tp_U>(x));
 }
 
 void __tpy_init();

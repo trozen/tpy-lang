@@ -10,9 +10,9 @@ namespace tpyapp::main {
 struct Item;
 struct H;
 struct Each;
-template<typename U> struct GEach;
-template<typename U> struct It;
-template<typename U> struct G;
+template<typename __tpy_tp_U> struct GEach;
+template<typename __tpy_tp_U> struct It;
+template<typename __tpy_tp_U> struct G;
 struct Holder;
 
 } // namespace tpyapp::main
@@ -26,11 +26,11 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __gen_fresh_hs;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_each;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_Each_each;
-template <typename U, typename T>
+template <typename __tpy_tp_U, typename __tpy_tp_T>
 struct __gen_GEach_each;
 
 // def bump_all(source: Iterable[Own[Item]]) -> Own[list[Item]]:
@@ -52,8 +52,8 @@ std::vector<H> make_hs();
 // def fresh_hs() -> Iterator[Own[H]]:
 __gen_fresh_hs fresh_hs();
 // def each[T](xs: list[T]) -> Iterator[T]:
-template <typename T>
-__gen_each<T> each(std::vector<::tpy::storage_t<T>>& xs);
+template <typename __tpy_tp_T>
+__gen_each<__tpy_tp_T> each(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def explicit_type_arg(items: list[Own[Item]]) -> None:
 void explicit_type_arg(std::vector<Item>& items);
 // def with_target() -> None:
@@ -126,8 +126,8 @@ struct Each {
 
     Each() = default;
 
-    template <typename T>
-    __gen_Each_each<T> each(std::vector<::tpy::storage_t<T>>& xs);
+    template <typename __tpy_tp_T>
+    __gen_Each_each<__tpy_tp_T> each(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Each";
 };
 
@@ -137,63 +137,63 @@ inline std::ostream& operator<<(std::ostream& os, const Each& obj) {
 }
 
 // class GEach[U]:
-template<typename U>
+template<typename __tpy_tp_U>
 struct GEach {
 
     GEach() = default;
 
-    template <typename T>
-    __gen_GEach_each<U, T> each(std::vector<::tpy::storage_t<T>>& xs);
+    template <typename __tpy_tp_T>
+    __gen_GEach_each<__tpy_tp_U, __tpy_tp_T> each(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GEach";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const GEach<U>& obj) {
-    ::tpy::print_object_default(os, GEach<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const GEach<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, GEach<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class It[U]:
-template<typename U>
+template<typename __tpy_tp_U>
 struct It {
     // xs: list[U]
-    std::vector<::tpy::storage_t<U>> xs;
+    std::vector<::tpy::storage_t<__tpy_tp_U>> xs;
     // i: int32
     int32_t i;
 
     // def __init__(self, xs: list[U]) -> None:
     It() = default;
-    explicit It(std::vector<::tpy::storage_t<U>>& xs);
+    explicit It(std::vector<::tpy::storage_t<__tpy_tp_U>>& xs);
 
     // def __iter__(self) -> It[U]:
-    It<U>& __iter__();
+    It<__tpy_tp_U>& __iter__();
 
     // def __next__(self) -> U:
-    std::expected<::tpy::val_or_ref<::tpy::unowned_t<U>>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_U>>, ::tpy::StopIteration> __next__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.It";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const It<U>& obj) {
-    ::tpy::print_object_default(os, It<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const It<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, It<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class G[U]:
-template<typename U>
+template<typename __tpy_tp_U>
 struct G {
 
     G() = default;
 
     // @staticmethod
     // def wrap(xs: list[U]) -> Own[It[U]]:
-    static It<U> wrap(std::vector<::tpy::storage_t<U>>& xs);
+    static It<__tpy_tp_U> wrap(std::vector<::tpy::storage_t<__tpy_tp_U>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const G<U>& obj) {
-    ::tpy::print_object_default(os, G<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -239,12 +239,12 @@ struct __gen_fresh_hs : public ::tpy::next_iter_mixin<__gen_fresh_hs, H> {
 };
 
 // def each[T](xs: list[T]) -> Iterator[T]:
-template <typename T>
-struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -255,22 +255,22 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T>, ::tpy::yield_sl
         S_DONE = 3,
     };
 
-    __gen_each(std::vector<::tpy::storage_t<T>>& xs)
+    __gen_each(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_each& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_each<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_each<__tpy_tp_T>&) {
         return os << "<generator each>";
     }
 };
 // def each[T](xs: list[T]) -> Iterator[T]:
 //     for x in xs:
 //         yield x                           # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_each<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_each<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -297,19 +297,19 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_each<T>::__nex
 
 
 // def each[T](xs: list[T]) -> Iterator[T]:
-template <typename T>
-__gen_each<T> each(std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_each<T>(xs);
+template <typename __tpy_tp_T>
+__gen_each<__tpy_tp_T> each(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_each<__tpy_tp_T>(xs);
 }
 
 // def each[T](self, xs: list[T]) -> Iterator[T]:
-template <typename T>
-struct __gen_Each_each : public ::tpy::next_iter_mixin<__gen_Each_each<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_Each_each : public ::tpy::next_iter_mixin<__gen_Each_each<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     Each& __self;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -320,15 +320,15 @@ struct __gen_Each_each : public ::tpy::next_iter_mixin<__gen_Each_each<T>, ::tpy
         S_DONE = 3,
     };
 
-    __gen_Each_each(Each& __self, std::vector<::tpy::storage_t<T>>& xs)
+    __gen_Each_each(Each& __self, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           __self(__self),
           xs(xs) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_Each_each& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Each_each<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Each_each<__tpy_tp_T>&) {
         return os << "<generator Each.each>";
     }
 };
@@ -336,8 +336,8 @@ struct __gen_Each_each : public ::tpy::next_iter_mixin<__gen_Each_each<T>, ::tpy
 // def each[T](self, xs: list[T]) -> Iterator[T]:
 //     for x in xs:
 //         yield x                                 # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Each_each<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_Each_each<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -363,19 +363,19 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Each_each<T>::
 }
 
 
-template <typename T>
-inline __gen_Each_each<T> Each::each(std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_Each_each<T>(*this, xs);
+template <typename __tpy_tp_T>
+inline __gen_Each_each<__tpy_tp_T> Each::each(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_Each_each<__tpy_tp_T>(*this, xs);
 }
 
 // def each[T](self, xs: list[T]) -> Iterator[T]:
-template <typename U, typename T>
-struct __gen_GEach_each : public ::tpy::next_iter_mixin<__gen_GEach_each<U, T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_U, typename __tpy_tp_T>
+struct __gen_GEach_each : public ::tpy::next_iter_mixin<__gen_GEach_each<__tpy_tp_U, __tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    GEach<U>& __self;
-    std::vector<::tpy::storage_t<T>>& xs;
+    GEach<__tpy_tp_U>& __self;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -386,15 +386,15 @@ struct __gen_GEach_each : public ::tpy::next_iter_mixin<__gen_GEach_each<U, T>, 
         S_DONE = 3,
     };
 
-    __gen_GEach_each(GEach<U>& __self, std::vector<::tpy::storage_t<T>>& xs)
+    __gen_GEach_each(GEach<__tpy_tp_U>& __self, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           __self(__self),
           xs(xs) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_GEach_each& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_GEach_each<U, T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_GEach_each<__tpy_tp_U, __tpy_tp_T>&) {
         return os << "<generator GEach.each>";
     }
 };
@@ -402,8 +402,8 @@ struct __gen_GEach_each : public ::tpy::next_iter_mixin<__gen_GEach_each<U, T>, 
 // def each[T](self, xs: list[T]) -> Iterator[T]:
 //     for x in xs:
 //         yield x                                 # -> S_RESUME_0
-template <typename U, typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_GEach_each<U, T>::__next__() {
+template <typename __tpy_tp_U, typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_GEach_each<__tpy_tp_U, __tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -429,10 +429,10 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_GEach_each<U, 
 }
 
 
-template <typename U>
-template <typename T>
-inline __gen_GEach_each<U, T> GEach<U>::each(std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_GEach_each<U, T>(*this, xs);
+template <typename __tpy_tp_U>
+template <typename __tpy_tp_T>
+inline __gen_GEach_each<__tpy_tp_U, __tpy_tp_T> GEach<__tpy_tp_U>::each(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_GEach_each<__tpy_tp_U, __tpy_tp_T>(*this, xs);
 }
 
 
@@ -488,15 +488,15 @@ inline void Holder::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_
 // def __init__(self, xs: list[U]) -> None:
 //     self.xs = xs  # tpyc: warning(/copies list\[U\] into field/)
 //     self.i = 0
-template<typename U>
-inline It<U>::It(std::vector<::tpy::storage_t<U>>& xs)
+template<typename __tpy_tp_U>
+inline It<__tpy_tp_U>::It(std::vector<::tpy::storage_t<__tpy_tp_U>>& xs)
     : xs(xs),
       i(0) {}
 
 // def __iter__(self) -> It[U]:
 //     return self
-template<typename U>
-inline It<U>& It<U>::__iter__() {
+template<typename __tpy_tp_U>
+inline It<__tpy_tp_U>& It<__tpy_tp_U>::__iter__() {
     return (*this);
 }
 
@@ -505,8 +505,8 @@ inline It<U>& It<U>::__iter__() {
 //         raise StopIteration
 //     self.i += 1
 //     return self.xs[self.i - 1]
-template<typename U>
-inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<U>>, ::tpy::StopIteration> It<U>::__next__() {
+template<typename __tpy_tp_U>
+inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_U>>, ::tpy::StopIteration> It<__tpy_tp_U>::__next__() {
     if ((this->i >= ::tpy::__len__(this->xs))) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -517,9 +517,9 @@ inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<U>>, ::tpy::StopIteratio
 // @staticmethod
 // def wrap(xs: list[U]) -> Own[It[U]]:
 //     return It(xs)
-template<typename U>
-inline It<U> G<U>::wrap(std::vector<::tpy::storage_t<U>>& xs) {
-    return It<U>(xs);
+template<typename __tpy_tp_U>
+inline It<__tpy_tp_U> G<__tpy_tp_U>::wrap(std::vector<::tpy::storage_t<__tpy_tp_U>>& xs) {
+    return It<__tpy_tp_U>(xs);
 }
 
 // def bump_all(source: Iterable[Own[Item]]) -> Own[list[Item]]:

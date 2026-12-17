@@ -14,8 +14,8 @@ struct C;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def observe[T](h: NativeHolder[T]) -> bool:
-template<typename T>
-bool observe(::CppHolder<::tpy::storage_t<T>>& h);
+template<typename __tpy_tp_T>
+bool observe(::CppHolder<::tpy::storage_t<__tpy_tp_T>>& h);
 // def main() -> None:
 void main();
 
@@ -41,8 +41,8 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 inline C::C(int32_t n) : n(n) {}
 // def observe[T](h: NativeHolder[T]) -> bool:
 //     return h.get() is None  # the trait result tested in a generic body  # tpyc: ok
-template<typename T>
-bool observe(::CppHolder<::tpy::storage_t<T>>& h) {
+template<typename __tpy_tp_T>
+bool observe(::CppHolder<::tpy::storage_t<__tpy_tp_T>>& h) {
     return (!::tpy::opt_has_value(h.get()));
 }
 

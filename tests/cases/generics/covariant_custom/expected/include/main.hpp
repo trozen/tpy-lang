@@ -28,7 +28,7 @@ namespace tpyapp::main {
 
 struct Dog;
 struct Cat;
-template<typename T, typename N> struct Tagged;
+template<typename __tpy_tp_T, typename __tpy_tp_N> struct Tagged;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -78,18 +78,18 @@ inline std::ostream& operator<<(std::ostream& os, const Cat& obj) {
 }
 
 // class Tagged[T, N](Covariant[T]):
-template<typename T, typename N>
+template<typename __tpy_tp_T, typename __tpy_tp_N>
 struct Tagged {
     // _ptr: Ptr[T]
-    ::tpy::storage_t<T>* _ptr;
+    ::tpy::storage_t<__tpy_tp_T>* _ptr;
     // _tag: N
-    ::tpy::storage_t<N> _tag;
+    ::tpy::storage_t<__tpy_tp_N> _tag;
     // _owned: bool
     bool _owned;
     bool __tpy_owned_ = true;
 
     // def __init__(self, val: Own[T], tag: N) -> None:
-    explicit Tagged(::tpy::own_param_t<T> val, ::tpy::param_val_or_ref_t<N> tag);
+    explicit Tagged(::tpy::own_param_t<__tpy_tp_T> val, ::tpy::param_val_or_ref_t<__tpy_tp_N> tag);
     Tagged(const Tagged&) = delete;
     Tagged& operator=(const Tagged&) = delete;
     Tagged(Tagged&& other) noexcept;
@@ -99,7 +99,7 @@ struct Tagged {
     ~Tagged();
 
     template<typename __CovU_T, typename __CovU_N>
-        requires (std::is_base_of_v<T, __CovU_T> && std::is_same_v<N, __CovU_N>)
+        requires (std::is_base_of_v<__tpy_tp_T, __CovU_T> && std::is_same_v<__tpy_tp_N, __CovU_N>)
     Tagged(Tagged<__CovU_T, __CovU_N>&& __other) noexcept
         : _ptr(std::move(__other._ptr)),
           _tag(std::move(__other._tag)),
@@ -109,16 +109,16 @@ struct Tagged {
     template<typename, typename> friend struct Tagged;
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def tag(self) -> N:
-    ::tpy::val_or_ref_t<N> tag();
+    ::tpy::val_or_ref_t<__tpy_tp_N> tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tagged";
 };
 
-template<typename T, typename N>
-inline std::ostream& operator<<(std::ostream& os, const Tagged<T, N>& obj) {
-    ::tpy::print_object_default(os, Tagged<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, typename __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Tagged<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Tagged<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -167,22 +167,22 @@ inline std::string Cat::name() {
 //     unsafe_init(self._ptr, val)
 //     self._tag = tag
 //     self._owned = True
-template<typename T, typename N>
-inline Tagged<T, N>::Tagged(::tpy::own_param_t<T> val, ::tpy::param_val_or_ref_t<N> tag) : _ptr(static_cast<::tpy::storage_t<T>*>(::operator new(sizeof(::tpy::storage_t<T>), std::align_val_t(alignof(::tpy::storage_t<T>))))) {
-    ::new(static_cast<void*>(this->_ptr)) ::tpy::storage_t<::tpy::unowned_t<T>>(std::move(val));
-    this->_tag = ::tpy::param_consume<N>(tag);
+template<typename __tpy_tp_T, typename __tpy_tp_N>
+inline Tagged<__tpy_tp_T, __tpy_tp_N>::Tagged(::tpy::own_param_t<__tpy_tp_T> val, ::tpy::param_val_or_ref_t<__tpy_tp_N> tag) : _ptr(static_cast<::tpy::storage_t<__tpy_tp_T>*>(::operator new(sizeof(::tpy::storage_t<__tpy_tp_T>), std::align_val_t(alignof(::tpy::storage_t<__tpy_tp_T>))))) {
+    ::new(static_cast<void*>(this->_ptr)) ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>(std::move(val));
+    this->_tag = ::tpy::param_consume<__tpy_tp_N>(tag);
     this->_owned = true;
 }
 
-template<typename T, typename N>
-inline Tagged<T, N>::Tagged(Tagged&& other) noexcept
+template<typename __tpy_tp_T, typename __tpy_tp_N>
+inline Tagged<__tpy_tp_T, __tpy_tp_N>::Tagged(Tagged&& other) noexcept
     : _ptr(std::move(other._ptr)),
       _tag(std::move(other._tag)),
       _owned(std::move(other._owned)) {
     other.__tpy_owned_ = false;
 }
-template<typename T, typename N>
-inline Tagged<T, N>& Tagged<T, N>::operator=(Tagged&& other) noexcept {
+template<typename __tpy_tp_T, typename __tpy_tp_N>
+inline Tagged<__tpy_tp_T, __tpy_tp_N>& Tagged<__tpy_tp_T, __tpy_tp_N>::operator=(Tagged&& other) noexcept {
     if (this != &other) {
         this->~Tagged();
         new (this) Tagged(std::move(other));
@@ -194,26 +194,26 @@ inline Tagged<T, N>& Tagged<T, N>::operator=(Tagged&& other) noexcept {
 //     if self._owned:
 //         unsafe_drop(self._ptr)
 //         unsafe_free(self._ptr)
-template<typename T, typename N>
-inline Tagged<T, N>::~Tagged() {
+template<typename __tpy_tp_T, typename __tpy_tp_N>
+inline Tagged<__tpy_tp_T, __tpy_tp_N>::~Tagged() {
     if (!this->__tpy_owned_) return;
     if (this->_owned) {
         ::tpy::destroy_at(this->_ptr);
-        ::operator delete(this->_ptr, std::align_val_t(alignof(::tpy::storage_t<::tpy::unowned_t<T>>)));
+        ::operator delete(this->_ptr, std::align_val_t(alignof(::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>)));
     }
 }
 
 // def get(self) -> T:
 //     return self._ptr
-template<typename T, typename N>
-inline ::tpy::val_or_ref_t<T> Tagged<T, N>::get() {
+template<typename __tpy_tp_T, typename __tpy_tp_N>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Tagged<__tpy_tp_T, __tpy_tp_N>::get() {
     return ::tpy::deref_check(this->_ptr);
 }
 
 // def tag(self) -> N:
 //     return self._tag
-template<typename T, typename N>
-inline ::tpy::val_or_ref_t<N> Tagged<T, N>::tag() {
+template<typename __tpy_tp_T, typename __tpy_tp_N>
+inline ::tpy::val_or_ref_t<__tpy_tp_N> Tagged<__tpy_tp_T, __tpy_tp_N>::tag() {
     return this->_tag;
 }
 

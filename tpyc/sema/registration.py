@@ -82,7 +82,7 @@ from ..parse import (
     TpyRecord, TpyProtocol, TpyEnum, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, RecordLinkage,
     TpyFieldAccess, TpyName, TpyBinOp, TpyReturn, TpyMethodCall, TpyCall, TpyExprStmt,
     TpyNoneLiteral, TpyStrLiteral, TpyRaise, TpyTry, collect_name_refs,
-    TpyForEach, TpyNestedDef, TpyWith, TpyUnaryOp, TpyTypeParamConstruct,
+    TpyForEach, TpyNestedDef, TpyWith, TpyUnaryOp,
 )
 from .call_lends import NO_CALLS, lends_by_signature, stub_result_lenders
 from .storage_walk import holder_root
@@ -94,7 +94,7 @@ from ..parse.nodes import (COPY_HOOK, INIT_METHOD, DefaultCallee,
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse.parser import auto_declare_fields_from_init, order_fields_by_init
 from ..namespace import (BindingKind, BodyBinding, ConstantDecl, NameBinding,
-                         body_binding_note)
+                         Namespace, body_binding_note)
 from .send_chain import why_not_send, why_not_sync, render_chain
 from ..type_def_registry import (
     _boundary_inner, boundary_optional_inner,
@@ -130,7 +130,7 @@ from ..symbol_binding import (
 )
 from ..parse.nodes import name_path
 
-from .context import ConstantReads
+from .context import ConstantReads, type_param_here, type_param_kind
 
 if TYPE_CHECKING:
     from .context import SemanticContext
@@ -545,6 +545,9 @@ class _DefaultSite:
     # A protocol's method signatures: a call through the protocol never
     # passes a value computed at each call, so its defaults are constants.
     protocol: bool = False
+    # A parameter site's def scope (`default_scope_name`): the namespace
+    # the def is written in, under a level binding its own type parameters.
+    scope: Namespace | None = None
 
     @property
     def stage(self) -> DefaultStage:
@@ -582,7 +585,8 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
                     scope_record: str | None = None,
                     compat: 'TypeCompatibility | None' = None,
                     noun: str = "parameter",
-                    record: TpyRecord | None = None) -> set[str]:
+                    record: TpyRecord | None = None,
+                    scope: Namespace | None = None) -> set[str]:
     """Resolve a field or parameter default once, in the scope it is
     written in, as CPython evaluates it at the `def` / class body: every
     leaf of the expression gets the referent the analyzer's judgment, the
@@ -599,7 +603,8 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
     method callee stays unresolved, its call refused by the judgment
     (`DefaultJudge._not_per_call_shape`). Every name -- a bare leaf, a
     callee, a dotted receiver's head -- resolves through
-    `default_scope_name`. Raises when a leaf names nothing a default may.
+    `default_scope_name` (in the def scope `scope` of a parameter
+    default). Raises when a leaf names nothing a default may.
     Returns the modules defining the referents the default reads or
     calls."""
     done = _referent_modules(expr)
@@ -611,11 +616,11 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
 
     def again(e: TpyExpr) -> set[str]:
         return resolve_default(ctx, e, None, loc, scope_record=scope_record,
-                               noun=noun, record=record)
+                               noun=noun, record=record, scope=scope)
 
     if isinstance(expr, TpyName):
         head = default_scope_name(ctx, expr.name, scope_record,
-                                  _leaf_at(expr, loc))
+                                  _leaf_at(expr, loc), scope=scope)
         referent = _name_referent(ctx, expr.name, head, noun)
         if referent is None:
             raise ctx.error(
@@ -628,7 +633,7 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
     if isinstance(expr, TpyFieldAccess):
         path = name_path(expr.obj)
         head = (default_scope_name(ctx, path[0], scope_record,
-                                   _leaf_at(expr, loc))
+                                   _leaf_at(expr, loc), scope=scope)
                 if path is not None else None)
         if head is None or _reads_value(head):
             # An attribute of a value (`Loc(4).v`, `limit.real`).
@@ -677,14 +682,15 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
         if (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
                 and expr.func.default_referent is None):
             head = default_scope_name(ctx, expr.func.name, scope_record,
-                                      _leaf_at(expr.func, loc))
+                                      _leaf_at(expr.func, loc), scope=scope,
+                                      called=expr)
             expr.func.default_referent = _callee_referent(
                 ctx, expr.func, head, noun)
         if isinstance(expr, TpyCall) and isinstance(expr.func, TpyName):
             out |= _callee_modules(ctx, expr.func.default_referent)
         if isinstance(expr, TpyMethodCall):
             out |= _resolve_method_callee(ctx, expr, scope_record, loc, noun,
-                                          again)
+                                          again, scope)
         for arg in (*expr.args, *expr.kwargs.values()):
             out |= again(arg)
         return out
@@ -710,8 +716,8 @@ def _reads_value(head: DefaultScopeName) -> bool:
 
 def _resolve_method_callee(ctx: 'SemanticContext', expr: TpyMethodCall,
                            scope_record: str | None, loc: object, noun: str,
-                           again: 'Callable[[TpyExpr], set[str]]'
-                           ) -> set[str]:
+                           again: 'Callable[[TpyExpr], set[str]]',
+                           scope: Namespace | None) -> set[str]:
     """Resolve the callee of a method call in a default where it is
     written (`TpyMethodCall.default_referent`): a class it constructs
     (`m.Point(...)`, `DefaultCallee.CLASS`); else a module's function (`m.make()`), a class's
@@ -726,11 +732,10 @@ def _resolve_method_callee(ctx: 'SemanticContext', expr: TpyMethodCall,
             callee=DefaultCallee.FUNCTION)
         return again(expr.obj)
     at = _leaf_at(expr, loc)
-    head = default_scope_name(ctx, path[0], scope_record, at)
+    head = default_scope_name(ctx, path[0], scope_record, at, scope=scope)
     if (expr.default_referent is None
             or expr.default_referent.callee is not DefaultCallee.CLASS):
-        record = _default_callee_class(ctx, [*path, expr.method],
-                                       scope_record, at)
+        record = default_callee_class(ctx, [*path, expr.method], head)
         if record is not None:
             expr.default_referent = DefaultReferent(
                 ctor=NameBinding(kind=BindingKind.RECORD, name=record.name,
@@ -747,7 +752,7 @@ def _resolve_method_callee(ctx: 'SemanticContext', expr: TpyMethodCall,
     if ((head.holder is None
          and ctx.module_of_bound_path(head.module, path[0], path[1:])
          is not None)
-            or _default_callee_class(ctx, path, scope_record, at) is not None):
+            or default_callee_class(ctx, path, head) is not None):
         expr.default_referent = DefaultReferent(
             callee=DefaultCallee.FUNCTION)
         return set()
@@ -823,7 +828,9 @@ class DefaultScopeName:
 
 def default_scope_name(ctx: 'SemanticContext', name: str,
                        scope_record: str | None,
-                       at: 'SourceLocation | None') -> DefaultScopeName:
+                       at: 'SourceLocation | None', *,
+                       scope: Namespace | None = None,
+                       called: 'TpyCall | None' = None) -> DefaultScopeName:
     """Resolve `name` as a default written at `at` in this module (in the
     body of class `scope_record`, when given) reads it, as CPython
     evaluates the default once at the `def`: what that class body binds
@@ -832,12 +839,56 @@ def default_scope_name(ctx: 'SemanticContext', name: str,
     is final: whatever it binds, the default never reaches the module's
     binding of the same name. The one resolver every default leaf -- a
     bare name, a constructor callee, a dotted receiver's head -- goes
-    through; each admits or rejects by the binding's kind."""
+    through; each admits or rejects by the binding's kind. A type
+    parameter bound where the default is written -- for a parameter
+    default, in `scope`, the namespace its def is written in; for a field
+    default, its class's -- is no value a default may read, nor a class a
+    parameter default may call (`called`, the call `name` is the callee
+    of). A name spelled like one of the def's own type parameters
+    (`scope`'s innermost level, when it binds a function's) is refused
+    whatever binds it: CPython reads it in the scope that runs the `def`,
+    whose bindings at that moment TPy does not model."""
+    own = (scope if scope is not None
+           and isinstance(scope.type_params_of, TpyFunction) else None)
+    if own is not None and own.has_local(name):
+        if ctx.global_ns.lookup(name) is not None:
+            # CPython would read that outer binding and run the default.
+            raise SemanticError(
+                f"A default may not use the name `{name}` of this "
+                f"function's type parameter (TPy cannot tell it from the "
+                f"outer `{name}`); rename one of them.", at)
+        raise SemanticError(_type_param_default(
+            name, own.type_params_of.name, called), at)
     holder = (ctx.registry.get_record(scope_record)
               if scope_record is not None else None)
     if holder is not None and binds_in_class_body(holder, name, at):
         return body_binding(ctx, holder, name)
+    ns = (scope if scope is not None
+          else ctx.type_param_levels(ctx.global_ns, holder))
+    where = ns.parent if own is not None and ns.parent is not None else ns
+    found, level = where.lookup_owned(name)
+    if type_param_kind(found) is not None and level is not None:
+        call = called if scope is not None else None
+        raise SemanticError(_type_param_default(
+            name, level.type_params_of.name, call, of_call=level is where), at)
     return DefaultScopeName(module=ctx.global_ns.lookup(name))
+
+
+def _type_param_default(name: str, owner: str, call: 'TpyCall | None', *,
+                        of_call: bool = True) -> str:
+    """The refusal of a default naming type parameter `name` (of `owner`):
+    a parameter default calling it (`call`) constructs the call's type
+    argument (`of_call`: the def's, its class's or protocol's) or an
+    enclosing generic's parameter; any other read is no value."""
+    if call is None:
+        return type_param_here(
+            name, owner, "; a default must be a module-level Final constant")
+    what = (f"the call's type argument `{name}`" if of_call
+            else f"the type parameter `{name}` of `{bare_name(owner)}`")
+    spelled = f"{name}(...)" if call.args or call.kwargs else f"{name}()"
+    return (f"A parameter default cannot construct {what}; CPython "
+            f"evaluates `{spelled}` when it defines the function. Pass the "
+            f"value explicitly.")
 
 
 def body_binding(ctx: 'SemanticContext', holder: RecordInfo,
@@ -1036,10 +1087,10 @@ def field_hole_type(ctx: 'SemanticContext', default: TpyExpr,
                 or getattr(e, "subscript_callee", None) is not None
                 or e.type_args):
             return None
-        if _module_function_callee(ctx, path, scope_record, _leaf_at(e, at)):
+        if module_function_callee(ctx, path, scope_record, _leaf_at(e, at)):
             return None
-        record = _default_callee_class(ctx, path, scope_record,
-                                       _leaf_at(e, at))
+        record = default_callee_class(ctx, path, default_scope_name(
+            ctx, path[0], scope_record, _leaf_at(e, at)))
         if record is None or not record.builtin_type_key:
             return None
         built = builtin_modules.get_builtin_type_obj(record.builtin_type_key)
@@ -1067,7 +1118,7 @@ def _resolved_ctor_type(ctx: 'SemanticContext',
     return built if built is not None and is_numeric_type(built) else None
 
 
-def _module_function_callee(ctx: 'SemanticContext', path: list[str],
+def module_function_callee(ctx: 'SemanticContext', path: list[str],
                             scope_record: str | None,
                             at: 'SourceLocation | None') -> bool:
     """Whether default callee `path` names a function of the module, whose
@@ -1107,7 +1158,7 @@ def _calls_code(ctx: 'SemanticContext', default: TpyExpr,
         ref: DefaultReferent | None = None
         if isinstance(e, TpyCall) and isinstance(e.func, TpyName):
             at = _leaf_at(e.func, default.loc)
-            if _module_function_callee(ctx, [e.func.name], scope_record, at):
+            if module_function_callee(ctx, [e.func.name], scope_record, at):
                 found = True
                 return False
             e.func.default_referent = ref = _callee_referent(
@@ -1115,7 +1166,7 @@ def _calls_code(ctx: 'SemanticContext', default: TpyExpr,
                                                 scope_record, at), "field")
         elif isinstance(e, TpyMethodCall):
             _resolve_method_callee(ctx, e, scope_record, default.loc,
-                                   "field", lambda _e: set())
+                                   "field", lambda _e: set(), None)
             ref = e.default_referent
         if ref is not None and ref.callee is DefaultCallee.FUNCTION:
             found = True
@@ -1130,14 +1181,12 @@ def _calls_code(ctx: 'SemanticContext', default: TpyExpr,
     return found
 
 
-def _default_callee_class(ctx: 'SemanticContext', path: list[str],
-                          scope_record: str | None,
-                          at: 'SourceLocation | None') -> RecordInfo | None:
+def default_callee_class(ctx: 'SemanticContext', path: list[str],
+                         head: DefaultScopeName) -> RecordInfo | None:
     """The class the default callee spelled `path` (`Point`, `m.Point`,
     a nested `A.B` the class body binds `A` of) names where the class body
-    runs, read at `at` (`_class_callee` for a bare name); None when it
-    names no class."""
-    head = default_scope_name(ctx, path[0], scope_record, at)
+    runs, its head bound to `head` (from `default_scope_name`;
+    `_class_callee` for a bare name); None when it names no class."""
     if len(path) == 1:
         ctor = _class_callee(ctx, path[0], head)
         return ctx.class_of_binding(ctor) if ctor is not None else None
@@ -1957,9 +2006,7 @@ class TypeRegistrar:
                             f"class constant '{fld.name}' on generic class "
                             f"'{record.name}' references type parameter "
                             f"'{bad_name}' in its initializer; only "
-                            f"T-independent class constants are supported "
-                            f"(C++ template parameter shadows the same name "
-                            f"in the surrounding namespace)",
+                            f"T-independent class constants are supported",
                             loc=fld.loc,
                         )
             if is_native_c:
@@ -2951,7 +2998,7 @@ class TypeRegistrar:
                 originating_module=self.ctx.module_name,
                 variant_decl=method,
             )
-            self._defer_param_defaults(func_info, record.name)
+            self._defer_param_defaults(func_info, record)
             func_info.following_components = method.following_components
             func_info.implicit_readonly_result = implicit_result
             compiler = get_current_compiler()
@@ -5063,7 +5110,7 @@ class TypeRegistrar:
                 num_posonly_params=msig.num_posonly_params,
                 keyword_only_start=msig.keyword_only_start,
             ))
-        self._defer_protocol_defaults(resolved_methods)
+        self._defer_protocol_defaults(protocol, resolved_methods)
         if bounds:
             protocol.fields = [(n, attach_type_param_bounds(t, bounds))
                                for n, t in protocol.fields]
@@ -5545,30 +5592,34 @@ class TypeRegistrar:
             i for i, ptype in enumerate(param_types) if frame_param_lends(ptype))
 
     def _defer_param_defaults(self, info: FunctionInfo,
-                              scope_record: str | None = None) -> None:
+                              record: TpyRecord | None = None) -> None:
         """Queue the defaults of registered signature `info` for
-        `resolve_defaults`. `scope_record` is the class whose body defines a
+        `resolve_defaults`. `record` is the class whose body defines a
         method, the first scope a default's names resolve in."""
         copy = (info if info.body is not None
                 and info.body.overload_stub is not None else None)
         self._queue_default_site(_DefaultSite(
             [(pi.name, pi.type, pi.default_expr) for pi in info.params],
-            scope_record, members_typed=True,
+            record.name if record is not None else None, members_typed=True,
             overload_copy=copy,
-            declaration=None if copy is not None else info))
+            declaration=None if copy is not None else info,
+            scope=self.ctx.type_param_levels(self.ctx.global_ns, record,
+                                             info.body)))
 
-    def _defer_protocol_defaults(self, methods: 'list[MethodSignature]') -> None:
+    def _defer_protocol_defaults(self, protocol: TpyProtocol,
+                                 methods: 'list[MethodSignature]') -> None:
         """Queue a protocol's method defaults: judged where the protocol is
         written, for the calls through a protocol-typed receiver that fill
         them, at their parameter's type (a type parameter's judges the value
         alone; `Self` names no type here)."""
+        scope = self.ctx.type_param_levels(self.ctx.global_ns, protocol)
         for msig in methods:
             self._queue_default_site(_DefaultSite(
                 [(name, t if isinstance(t, TpyType)
                   and not _contains_self_type(t) else None, default)
                  for (name, t), default
                  in zip(msig.params, msig.param_defaults or ())],
-                None, members_typed=True, protocol=True))
+                None, members_typed=True, protocol=True, scope=scope))
 
     def _queue_default_site(self, site: _DefaultSite) -> None:
         """Queue a signature's defaults for `resolve_defaults`, or resolve
@@ -5586,7 +5637,8 @@ class TypeRegistrar:
                         self._pull_default, default, ptype,
                         scope_record=site.scope_record, noun=site.noun,
                         name=pname, members_typed=site.members_typed,
-                        owner=_site_owner(site), record=_field_record(site))
+                        owner=_site_owner(site), record=_field_record(site),
+                        scope=site.scope)
         if self._drained_peers is not None:
             self.resolve_defaults(self._drained_peers)
 
@@ -5737,10 +5789,6 @@ class TypeRegistrar:
         at = copy.params.index(param)
         if ptype is None:
             return modules
-        if judged.constructs:
-            self.judge.land_param(default, ptype, noun="parameter",
-                                  name=param.name, callee=copy, index=at)
-            return modules
         if contains_type_param(ptype):
             if judged.type is not None:
                 self.judge.land_value(default, callee=copy, index=at)
@@ -5800,7 +5848,8 @@ class TypeRegistrar:
                                   noun=site.noun, name=pname,
                                   members_typed=site.members_typed,
                                   owner=_site_owner(site),
-                                  record=_field_record(site))
+                                  record=_field_record(site),
+                                  scope=site.scope)
         judge = self.judge
         assert judge is not None
         if site.protocol and judged.fresh:
@@ -5819,7 +5868,7 @@ class TypeRegistrar:
             if judged.fresh and not default.default_decl.factory:
                 raise non_constant_field_default_error(site.record,
                                                        default.loc)
-            if generic_slot(ptype) and not judged.constructs:
+            if generic_slot(ptype):
                 judge.land_value(default, record=site.record,
                                  field_name=pname)
             else:
@@ -5827,7 +5876,7 @@ class TypeRegistrar:
                                  name=pname)
         elif site.declaration is not None:
             callee = self._registered(site, site.declaration)[0]
-            if generic_slot(ptype) and not judged.constructs:
+            if generic_slot(ptype):
                 judge.land_value(default, callee=callee, index=index)
             else:
                 judge.land_param(default, ptype, noun=site.noun, name=pname,
@@ -5869,7 +5918,8 @@ class TypeRegistrar:
 
     def judge_slot(self, default: TpyExpr, slot: 'TpyType | None', *,
                    scope_record: str | None, noun: str, name: str,
-                   members_typed: bool = True) -> JudgedDefault:
+                   members_typed: bool = True,
+                   scope: Namespace | None = None) -> JudgedDefault:
         """The judgment of written default `default` (`judge_owner`),
         checked against a slot of type `slot` no declaration renders (a
         nested def's)."""
@@ -5878,7 +5928,7 @@ class TypeRegistrar:
         judged = self.judge_owner(default, slot, scope_record=scope_record,
                                   noun=noun, name=name,
                                   members_typed=members_typed,
-                                  source_order=False)
+                                  source_order=False, scope=scope)
         if slot is not None and not generic_slot(slot) \
                 and judged.type is not None:
             assert self.judge is not None
@@ -5891,7 +5941,9 @@ class TypeRegistrar:
                     members_typed: bool = True,
                     owner: str | None = None,
                     source_order: bool = True,
-                    record: TpyRecord | None = None) -> JudgedDefault:
+                    record: TpyRecord | None = None,
+                    scope: Namespace | None = None
+                    ) -> JudgedDefault:
         """Judge written default `default` once, where it is written, at the
         slot of the declaration that owns it (`slot`; a generic one judges
         the value alone): resolved in its defining scope
@@ -5932,7 +5984,7 @@ class TypeRegistrar:
                                      scope_record=scope_record, noun=noun,
                                      name=name, members_typed=members_typed,
                                      owner=owner, source_order=source_order,
-                                     record=record)
+                                     record=record, scope=scope)
         finally:
             in_progress.pop()
 
@@ -5973,12 +6025,9 @@ class TypeRegistrar:
                      decl: DefaultDecl, *, scope_record: str | None,
                      noun: str, name: str, members_typed: bool,
                      owner: str | None, source_order: bool,
-                     record: TpyRecord | None) -> JudgedDefault:
+                     record: TpyRecord | None,
+                     scope: Namespace | None) -> JudgedDefault:
         assert self.judge is not None
-        if isinstance(default, TpyTypeParamConstruct):
-            judged = JudgedDefault(None, constructs=True, written=default)
-            self.judge.publish(decl, judged)
-            return judged
         prefilter(default, noun)
         concrete = slot if slot is not None and not generic_slot(slot) else None
         # A member default meets its slot in its own words (its enum named).
@@ -5988,7 +6037,7 @@ class TypeRegistrar:
             self.ctx, default, member_slot, default.loc,
             scope_record=scope_record, noun=noun,
             compat=self.compat if member_slot is not None else None,
-            record=record)
+            record=record, scope=scope)
         if (members_typed and slot is not None and concrete is None
                 and isinstance(default, TpyFieldAccess)
                 and default.enum_member_of is not None):
@@ -6443,7 +6492,7 @@ class TypeRegistrar:
         where its def is written: a stub's, against the stub's parameter;
         the implementation's, which the omitted-parameter locals read,
         against the implementation's."""
-        scope = record.name if record is not None else None
+        holder = record.name if record is not None else None
 
         def slot(fn: TpyFunction, i: int
                  ) -> 'tuple[str, TpyType | None, TpyExpr] | None':
@@ -6460,17 +6509,14 @@ class TypeRegistrar:
                 resolved = None
             return (pname, resolved, default)
 
-        for stub in stubs:
-            slots = [x for i in range(len(stub.params))
-                     if (x := slot(stub, i)) is not None]
+        for fn in (*stubs, impl):
+            slots = [x for i in range(len(fn.params))
+                     if (x := slot(fn, i)) is not None]
             if slots:
                 self._queue_default_site(_DefaultSite(
-                    slots, scope, members_typed=True))
-        slots = [x for i in range(len(impl.params))
-                 if (x := slot(impl, i)) is not None]
-        if slots:
-            self._queue_default_site(_DefaultSite(
-                slots, scope, members_typed=False))
+                    slots, holder, members_typed=fn is not impl,
+                    scope=self.ctx.type_param_levels(self.ctx.global_ns,
+                                                     record, fn)))
 
     def _refuse_constructor_set(self, record: TpyRecord) -> None:
         """A construction names what it builds, so a class takes one

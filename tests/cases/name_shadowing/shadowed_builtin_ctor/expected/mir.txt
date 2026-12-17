@@ -6,7 +6,7 @@ part_comprehension::__tpy_init: uncovered (module initialization)
 part_comprehension::size@13:0: covered (storage: no_proof_required), summary: known
 part_comprehension::go@17:0: uncovered (generic body)
 part_comprehension::main@25:0: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
-part_comprehension::<genexpr>@21:18: uncovered (unsupported parameter type)
+part_comprehension::<genexpr>@21:18: uncovered (generic body)
 part_comprehension::Maker.__call__@9:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
 part_imported::__tpy_init: uncovered (module initialization)
 part_imported::main@6:0: covered (storage: no_proof_required), summary: known

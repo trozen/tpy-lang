@@ -18,8 +18,8 @@ inline constexpr std::string_view __name__ = "part_binders";
 // def holed() -> int:
 ::tpy::BigInt holed();
 // def outer[T](xs: list[T]) -> int:
-template<typename T>
-::tpy::BigInt outer(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::BigInt outer(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def main() -> None:
 void main();
 
@@ -48,9 +48,9 @@ inline Remote::Remote() {
 //     def inner(k: list[T]) -> int:
 //         return len(k)
 //     return inner(xs)
-template<typename T>
-::tpy::BigInt outer(std::vector<::tpy::storage_t<T>>& xs) {
-    auto inner = [](std::vector<::tpy::storage_t<T>>& k) -> ::tpy::BigInt {
+template<typename __tpy_tp_T>
+::tpy::BigInt outer(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    auto inner = [](std::vector<::tpy::storage_t<__tpy_tp_T>>& k) -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::__len__(k));
     };
     return inner(xs);

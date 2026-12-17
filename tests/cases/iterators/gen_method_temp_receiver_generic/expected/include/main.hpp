@@ -7,43 +7,43 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_Holder_walk;
 
 // def main() -> None:
 void main();
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, items: list[T]) -> None:
     Holder() = default;
-    explicit Holder(std::vector<::tpy::storage_t<T>>& items);
+    explicit Holder(std::vector<::tpy::storage_t<__tpy_tp_T>>& items);
 
-    __gen_Holder_walk<T> walk();
+    __gen_Holder_walk<__tpy_tp_T> walk();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // def walk(self) -> Iterator[T]:
-template <typename T>
-struct __gen_Holder_walk : public ::tpy::next_iter_mixin<__gen_Holder_walk<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_Holder_walk : public ::tpy::next_iter_mixin<__gen_Holder_walk<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    Holder<T>& __self;
+    Holder<__tpy_tp_T>& __self;
     using __for_src_0_t = decltype((__self.items));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -54,14 +54,14 @@ struct __gen_Holder_walk : public ::tpy::next_iter_mixin<__gen_Holder_walk<T>, :
         S_DONE = 3,
     };
 
-    __gen_Holder_walk(Holder<T>& __self)
+    __gen_Holder_walk(Holder<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_Holder_walk& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Holder_walk<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Holder_walk<__tpy_tp_T>&) {
         return os << "<generator Holder.walk>";
     }
 };
@@ -69,8 +69,8 @@ struct __gen_Holder_walk : public ::tpy::next_iter_mixin<__gen_Holder_walk<T>, :
 // def walk(self) -> Iterator[T]:
 //     for x in self.items:
 //         yield x                 # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Holder_walk<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_Holder_walk<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -96,16 +96,16 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Holder_walk<T>
 }
 
 
-template <typename T>
-inline __gen_Holder_walk<T> Holder<T>::walk() {
-    return __gen_Holder_walk<T>(*this);
+template <typename __tpy_tp_T>
+inline __gen_Holder_walk<__tpy_tp_T> Holder<__tpy_tp_T>::walk() {
+    return __gen_Holder_walk<__tpy_tp_T>(*this);
 }
 
 
 // def __init__(self, items: list[T]) -> None:
 //     self.items = items
-template<typename T>
-inline Holder<T>::Holder(std::vector<::tpy::storage_t<T>>& items) : items(items) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(std::vector<::tpy::storage_t<__tpy_tp_T>>& items) : items(items) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

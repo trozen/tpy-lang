@@ -55,8 +55,8 @@ std::expected<::tpy::BigInt, MarkerError> error_body();
 // def match_body(subject: int) -> None:
 void match_body(const ::tpy::BigInt& subject);
 // def generic_count[T: AnyFixedInt](values: list[T]) -> int:
-template<::tpy::AnyFixedInt T>
-::tpy::BigInt generic_count(std::vector<::tpy::storage_t<T>>& values);
+template<::tpy::AnyFixedInt __tpy_tp_T>
+::tpy::BigInt generic_count(std::vector<::tpy::storage_t<__tpy_tp_T>>& values);
 // def concrete_count(values: list[int32]) -> int:
 ::tpy::BigInt concrete_count(std::vector<int32_t>& values);
 // @noalloc
@@ -293,8 +293,8 @@ inline Item::Item(const ::tpy::BigInt& value) : value(value) {}
 //     # Mutation through the parameter must reach the caller's original list.
 //     values.clear()  # tpyc: ok
 //     return count
-template<::tpy::AnyFixedInt T>
-::tpy::BigInt generic_count(std::vector<::tpy::storage_t<T>>& values) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+::tpy::BigInt generic_count(std::vector<::tpy::storage_t<__tpy_tp_T>>& values) {
     int32_t count = 0;
     int32_t __stop_0 = ::tpy::__len__(values);
     for (int32_t __range_0 = 0; __range_0 < __stop_0; ++__range_0) {

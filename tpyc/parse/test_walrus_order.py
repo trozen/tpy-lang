@@ -519,7 +519,8 @@ def test_nested_comprehension_in_a_target_reaches_the_order_check() -> None:
 
 
 def test_function_fragment_is_checked_in_its_class() -> None:
-    source = "def f(self=[(y := i) for i in [1]]) -> None:\n    pass\n"
+    source = ("def f(self, k: list[int] = [(y := i) for i in [1]]) -> None:\n"
+              "    pass\n")
     FragmentParser.parse_fragment(source)
     with pytest.raises(ParseError, match="cannot be used in a class body") as err:
         check_fragment_walrus(source, "C")

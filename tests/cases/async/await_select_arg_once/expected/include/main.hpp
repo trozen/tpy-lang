@@ -31,8 +31,8 @@ std::string dsink__str__int32(std::string_view s, int32_t k = 5);
 // def dsink(s: int32, k: int32 = 6) -> str:
 std::string dsink__int32__int32(int32_t s, int32_t k = 6);
 // def gsink[T](x: T, k: int32 = 5) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> gsink(::tpy::param_val_or_ref_t<T> x, int32_t k = 5);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gsink(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t k = 5);
 // def vsink(*xs: str, k: int32 = 5) -> str:
 std::string vsink(::tpy::varargs<std::string> xs, int32_t k = 5);
 // async def go(c: bool) -> None:
@@ -414,9 +414,9 @@ inline Err::Err(std::string_view msg, int32_t code)
       code(code) {}
 // def gsink[T](x: T, k: int32 = 5) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> gsink(::tpy::param_val_or_ref_t<T> x, int32_t k) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gsink(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t k) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

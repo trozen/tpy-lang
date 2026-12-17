@@ -7,15 +7,15 @@
 
 namespace tpystd::tplib::array_list {
 
-template<typename T, std::size_t N> struct ArrayList;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct ArrayList;
 
 inline constexpr std::string_view __name__ = "tplib.array_list";
 
 // class ArrayList[T, N: int](Spannable[T], MutableSequence[T]):
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct ArrayList {
     // _storage: UninitArrayStorage[T, N]
-    ::tpy::UninitArrayStorage<::tpy::storage_t<T>, N> _storage;
+    ::tpy::UninitArrayStorage<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> _storage;
     // _size: uint32
     uint32_t _size;
     bool __tpy_owned_ = true;
@@ -23,7 +23,7 @@ struct ArrayList {
     // def __init__(self, items: Spannable[T] | Iterable[Own[T]] | None = None) -> None:
     ArrayList();
     template<typename T_items = std::nullptr_t>
-  requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, ::tpy::storage_t<T>> || ::tpystd::tpy::Spannable<T_items, T>)
+  requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, ::tpy::storage_t<__tpy_tp_T>> || ::tpystd::tpy::Spannable<T_items, __tpy_tp_T>)
     explicit ArrayList(T_items* items = nullptr);
     // copyable via __copy__
     ArrayList(const ArrayList& other);
@@ -40,34 +40,34 @@ struct ArrayList {
     auto end() const { return this->__span__().end(); }
 
     // def __copy__(self) -> Own[ArrayList[T, N]]:
-    ArrayList<T, N> __copy__() const;
+    ArrayList<__tpy_tp_T, __tpy_tp_N> __copy__() const;
 
     // def append(self, value: Own[T]) -> None:
-    void append(::tpy::own_param_t<T> value);
+    void append(::tpy::own_param_t<__tpy_tp_T> value);
 
     // def append_default[T: Default](self) -> None:
     void append_default()
-      requires ::tpy::Default<T>;
+      requires ::tpy::Default<__tpy_tp_T>;
 
     // def pop(self, index: int32 | None = None) -> Own[T]:
-    ::tpy::own_return_t<T> pop(std::optional<int32_t> index = std::nullopt);
+    ::tpy::own_return_t<__tpy_tp_T> pop(std::optional<int32_t> index = std::nullopt);
 
     // def insert(self, index: int32, value: Own[T]) -> None:
-    void insert(int32_t index, ::tpy::own_param_t<T> value);
+    void insert(int32_t index, ::tpy::own_param_t<__tpy_tp_T> value);
 
     // @readonly
     // def index[T: Equatable](self, value: T) -> int32:
-    int32_t index(::tpy::param_val_or_cref_t<T> value) const
-      requires ::tpystd::tpy::Equatable<T>;
+    int32_t index(::tpy::param_val_or_cref_t<__tpy_tp_T> value) const
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
 
     // @readonly
     // def count[T: Equatable](self, value: T) -> int32:
-    int32_t count(::tpy::param_val_or_cref_t<T> value) const
-      requires ::tpystd::tpy::Equatable<T>;
+    int32_t count(::tpy::param_val_or_cref_t<__tpy_tp_T> value) const
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
 
     // def remove[T: Equatable](self, value: T) -> None:
-    void remove(::tpy::param_val_or_ref_t<T> value)
-      requires ::tpystd::tpy::Equatable<T>;
+    void remove(::tpy::param_val_or_ref_t<__tpy_tp_T> value)
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
 
     // def reverse(self) -> None:
     void reverse();
@@ -77,7 +77,7 @@ struct ArrayList {
 
     // def sort[T: Comparable](self) -> None:
     void sort()
-      requires ::tpystd::tpy::Comparable<T>;
+      requires ::tpystd::tpy::Comparable<__tpy_tp_T>;
 
     // def truncate(self, new_len: int32) -> None:
     void truncate(int32_t new_len);
@@ -88,60 +88,60 @@ struct ArrayList {
     // @dispatch
     // @auto_readonly
     // def __getitem__(self, index: int32) -> auto_readonly[T]:
-    ::tpy::val_or_ref_t<T> __getitem____int32(int32_t index);
-    ::tpy::val_or_ref_t<T> __getitem__(int32_t index);
+    ::tpy::val_or_ref_t<__tpy_tp_T> __getitem____int32(int32_t index);
+    ::tpy::val_or_ref_t<__tpy_tp_T> __getitem__(int32_t index);
 
     // @dispatch
     // @auto_readonly
     // def __getitem__(self, index: int32) -> auto_readonly[T]:
-    ::tpy::val_or_cref_t<T> __getitem____int32(int32_t index) const;
-    ::tpy::val_or_cref_t<T> __getitem__(int32_t index) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __getitem____int32(int32_t index) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __getitem__(int32_t index) const;
 
     // @dispatch
     // @auto_readonly
     // def __getitem__(self, index: basic_slice) -> Span[auto_readonly[T]]:
-    std::span<::tpy::unowned_t<T>> __getitem____basic_slice(::tpy::BasicSlice index);
-    std::span<::tpy::unowned_t<T>> __getitem__(::tpy::BasicSlice index);
+    std::span<::tpy::unowned_t<__tpy_tp_T>> __getitem____basic_slice(::tpy::BasicSlice index);
+    std::span<::tpy::unowned_t<__tpy_tp_T>> __getitem__(::tpy::BasicSlice index);
 
     // @dispatch
     // @auto_readonly
     // def __getitem__(self, index: basic_slice) -> Span[auto_readonly[T]]:
-    std::span<const ::tpy::unowned_t<T>> __getitem____basic_slice(::tpy::BasicSlice index) const;
-    std::span<const ::tpy::unowned_t<T>> __getitem__(::tpy::BasicSlice index) const;
+    std::span<const ::tpy::unowned_t<__tpy_tp_T>> __getitem____basic_slice(::tpy::BasicSlice index) const;
+    std::span<const ::tpy::unowned_t<__tpy_tp_T>> __getitem__(::tpy::BasicSlice index) const;
 
     // def __setitem__(self, index: int32, value: Own[T]) -> None:
-    void __setitem__(int32_t index, ::tpy::own_param_t<T> value);
+    void __setitem__(int32_t index, ::tpy::own_param_t<__tpy_tp_T> value);
 
     // def __delitem__(self, index: int32) -> None:
     void __delitem__(int32_t index);
 
     // def __contains__[T: Equatable](self, value: T) -> bool:
-    bool __contains__(::tpy::param_val_or_cref_t<T> value) const
-      requires ::tpystd::tpy::Equatable<T>;
+    bool __contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> value) const
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
 
     // def __eq__[T: Equatable](self, other: ArrayList[T, N]) -> bool:
-    bool __eq__(const ArrayList<T, N>& other) const
-      requires ::tpystd::tpy::Equatable<T>;
+    bool __eq__(const ArrayList<__tpy_tp_T, __tpy_tp_N>& other) const
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
 
     // @auto_readonly
     // def __span__(self) -> Span[auto_readonly[T]]:
-    std::span<::tpy::unowned_t<T>> __span__();
+    std::span<::tpy::unowned_t<__tpy_tp_T>> __span__();
 
     // @auto_readonly
     // def __span__(self) -> Span[auto_readonly[T]]:
-    std::span<const ::tpy::unowned_t<T>> __span__() const;
+    std::span<const ::tpy::unowned_t<__tpy_tp_T>> __span__() const;
 
     // @auto_readonly
     // def __iter__(self) -> SpanIter[auto_readonly[T]]:
-    ::tpy::SpanIter<::tpy::unowned_t<T>> __iter__();
+    ::tpy::SpanIter<::tpy::unowned_t<__tpy_tp_T>> __iter__();
 
     // @auto_readonly
     // def __iter__(self) -> SpanIter[auto_readonly[T]]:
-    ::tpy::SpanIter<const ::tpy::unowned_t<T>> __iter__() const;
+    ::tpy::SpanIter<const ::tpy::unowned_t<__tpy_tp_T>> __iter__() const;
 
     // def extend(self, items: Spannable[T] | Iterable[Own[T]]) -> None:
     template<typename T_items>
-  requires (::tpystd::typing::Iterable<T_items, ::tpy::storage_t<T>> || ::tpystd::tpy::Spannable<T_items, T>)
+  requires (::tpystd::typing::Iterable<T_items, ::tpy::storage_t<__tpy_tp_T>> || ::tpystd::tpy::Spannable<T_items, __tpy_tp_T>)
     void extend(T_items&& items);
 
     // def clear(self) -> None:
@@ -153,15 +153,15 @@ struct ArrayList {
     // def __str__(self) -> str:
     std::string __str__() const;
 
-    ::tpy::val_or_cref_t<T> operator[](int32_t index) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> operator[](int32_t index) const;
 
-    ::tpy::val_or_ref_t<T> operator[](int32_t index);
+    ::tpy::val_or_ref_t<__tpy_tp_T> operator[](int32_t index);
 
-    std::span<const ::tpy::unowned_t<T>> operator[](::tpy::BasicSlice index) const;
+    std::span<const ::tpy::unowned_t<__tpy_tp_T>> operator[](::tpy::BasicSlice index) const;
 
-    std::span<::tpy::unowned_t<T>> operator[](::tpy::BasicSlice index);
+    std::span<::tpy::unowned_t<__tpy_tp_T>> operator[](::tpy::BasicSlice index);
 
-    friend decltype(auto) operator==(const ArrayList& lhs, const ArrayList<T, N>& other) {
+    friend decltype(auto) operator==(const ArrayList& lhs, const ArrayList<__tpy_tp_T, __tpy_tp_N>& other) {
         return lhs.__eq__(other);
     }
 
@@ -169,42 +169,42 @@ struct ArrayList {
     static constexpr std::string_view __tpy_class_name__ = "tplib.array_list.ArrayList";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const ArrayList<T, N>& obj) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const ArrayList<__tpy_tp_T, __tpy_tp_N>& obj) {
     os << obj.__str__();
     return os;
 }
 
 
-template<typename T, std::size_t N>
-inline ArrayList<T, N>::ArrayList() : ArrayList(static_cast<std::nullptr_t*>(nullptr)) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ArrayList<__tpy_tp_T, __tpy_tp_N>::ArrayList() : ArrayList(static_cast<std::nullptr_t*>(nullptr)) {}
 
 // def __init__(self, items: Spannable[T] | Iterable[Own[T]] | None = None) -> None:
 //     self._storage = UninitArrayStorage[T, N]()
 //     self._size = uint32(0)
 //     if items is not None:
 //         self.extend(items)
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 template<typename T_items>
-  requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, ::tpy::storage_t<T>> || ::tpystd::tpy::Spannable<T_items, T>)
-inline ArrayList<T, N>::ArrayList(T_items* items)
-    : _storage(::tpy::UninitArrayStorage<::tpy::storage_t<T>, N>()),
+  requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, ::tpy::storage_t<__tpy_tp_T>> || ::tpystd::tpy::Spannable<T_items, __tpy_tp_T>)
+inline ArrayList<__tpy_tp_T, __tpy_tp_N>::ArrayList(T_items* items)
+    : _storage(::tpy::UninitArrayStorage<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>()),
       _size(0) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         this->extend((*items));
     }
 }
 
-template<typename T, std::size_t N>
-inline ArrayList<T, N>::ArrayList(const ArrayList& other) : ArrayList(other.__copy__()) {}
-template<typename T, std::size_t N>
-inline ArrayList<T, N>& ArrayList<T, N>::operator=(const ArrayList& other) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ArrayList<__tpy_tp_T, __tpy_tp_N>::ArrayList(const ArrayList& other) : ArrayList(other.__copy__()) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ArrayList<__tpy_tp_T, __tpy_tp_N>& ArrayList<__tpy_tp_T, __tpy_tp_N>::operator=(const ArrayList& other) {
     if (this != &other) { *this = other.__copy__(); }
     return *this;
 }
 
-template<typename T, std::size_t N>
-inline ArrayList<T, N>::ArrayList(ArrayList&& other) noexcept
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ArrayList<__tpy_tp_T, __tpy_tp_N>::ArrayList(ArrayList&& other) noexcept
     : _storage(),
       _size() {
     ::tpy::DeferSignals __tpy_defer_signals;
@@ -212,8 +212,8 @@ inline ArrayList<T, N>::ArrayList(ArrayList&& other) noexcept
     this->_size = other._size;
     other.__tpy_owned_ = false;
 }
-template<typename T, std::size_t N>
-inline ArrayList<T, N>& ArrayList<T, N>::operator=(ArrayList&& other) noexcept {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ArrayList<__tpy_tp_T, __tpy_tp_N>& ArrayList<__tpy_tp_T, __tpy_tp_N>::operator=(ArrayList&& other) noexcept {
     if (this != &other) {
         this->~ArrayList();
         new (this) ArrayList(std::move(other));
@@ -223,8 +223,8 @@ inline ArrayList<T, N>& ArrayList<T, N>::operator=(ArrayList&& other) noexcept {
 
 // def __del__(self) -> None:
 //     self._storage.drop_n(uint32(0), self._size)
-template<typename T, std::size_t N>
-inline ArrayList<T, N>::~ArrayList() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ArrayList<__tpy_tp_T, __tpy_tp_N>::~ArrayList() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     this->_storage.drop_n(0, this->_size);
@@ -235,12 +235,12 @@ inline ArrayList<T, N>::~ArrayList() {
 //     for ui in range(self._size):
 //         result.append(copy(self._storage.load(ui)))
 //     return result
-template<typename T, std::size_t N>
-inline ArrayList<T, N> ArrayList<T, N>::__copy__() const {
-    ArrayList<T, N> result = ArrayList<T, N>();
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ArrayList<__tpy_tp_T, __tpy_tp_N> ArrayList<__tpy_tp_T, __tpy_tp_N>::__copy__() const {
+    ArrayList<__tpy_tp_T, __tpy_tp_N> result = ArrayList<__tpy_tp_T, __tpy_tp_N>();
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
-        result.append(::tpy::storage_t<T>(this->_storage.load(ui)));
+        result.append(::tpy::storage_t<__tpy_tp_T>(this->_storage.load(ui)));
     }
     return result;
 }
@@ -249,8 +249,8 @@ inline ArrayList<T, N> ArrayList<T, N>::__copy__() const {
 //     assert self._size < self._storage.capacity()
 //     self._storage.init(self._size, value)
 //     self._size += 1
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::append(::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::append(::tpy::own_param_t<__tpy_tp_T> value) {
     if (!((this->_size < this->_storage.capacity()))) ::tpy::raise_assertion_error();
     this->_storage.init(this->_size, std::move(value));
     this->_size = ::tpy::add_check<uint32_t>(this->_size, 1);
@@ -258,10 +258,10 @@ inline void ArrayList<T, N>::append(::tpy::own_param_t<T> value) {
 
 // def append_default[T: Default](self) -> None:
 //     self.append(make_default())
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::append_default()
-  requires ::tpy::Default<T> {
-    this->append(::tpy::storage_t<::tpy::unowned_t<T>>{});
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::append_default()
+  requires ::tpy::Default<__tpy_tp_T> {
+    this->append(::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{});
 }
 
 // def pop(self, index: int32 | None = None) -> Own[T]:
@@ -275,8 +275,8 @@ inline void ArrayList<T, N>::append_default()
 //     self._storage.shift(ui + 1, ui, self._size - ui - 1)
 //     self._size -= 1
 //     return result
-template<typename T, std::size_t N>
-inline ::tpy::own_return_t<T> ArrayList<T, N>::pop(std::optional<int32_t> index) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::own_return_t<__tpy_tp_T> ArrayList<__tpy_tp_T, __tpy_tp_N>::pop(std::optional<int32_t> index) {
     if (!((this->_size > 0))) ::tpy::raise_assertion_error();
     if ((!index.has_value())) {
         this->_size = ::tpy::sub_check<uint32_t>(this->_size, 1);
@@ -284,7 +284,7 @@ inline ::tpy::own_return_t<T> ArrayList<T, N>::pop(std::optional<int32_t> index)
     }
     uint32_t ui = static_cast<uint32_t>((*index));
     if (!((ui < this->_size))) ::tpy::raise_assertion_error();
-    ::tpy::storage_t<T> result = this->_storage.take(ui);
+    ::tpy::storage_t<__tpy_tp_T> result = this->_storage.take(ui);
     this->_storage.shift((::tpy::add_check<uint32_t>(ui, 1)), ui, (::tpy::sub_check<uint32_t>((::tpy::sub_check<uint32_t>(this->_size, ui)), 1)));
     this->_size = ::tpy::sub_check<uint32_t>(this->_size, 1);
     return result;
@@ -297,8 +297,8 @@ inline ::tpy::own_return_t<T> ArrayList<T, N>::pop(std::optional<int32_t> index)
 //     self._storage.shift(ui, ui + 1, self._size - ui)
 //     self._storage.init(ui, value)
 //     self._size += 1
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::insert(int32_t index, ::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::insert(int32_t index, ::tpy::own_param_t<__tpy_tp_T> value) {
     if (!((this->_size < this->_storage.capacity()))) ::tpy::raise_assertion_error();
     uint32_t ui = static_cast<uint32_t>(index);
     if (!((ui <= this->_size))) ::tpy::raise_assertion_error();
@@ -313,12 +313,12 @@ inline void ArrayList<T, N>::insert(int32_t index, ::tpy::own_param_t<T> value) 
 //         if self._storage.load(ui) == value:
 //             return int32.wrap(ui)
 //     assert False, "list.index(x): x not in list"
-template<typename T, std::size_t N>
-inline int32_t ArrayList<T, N>::index(::tpy::param_val_or_cref_t<T> value) const
-  requires ::tpystd::tpy::Equatable<T> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline int32_t ArrayList<__tpy_tp_T, __tpy_tp_N>::index(::tpy::param_val_or_cref_t<__tpy_tp_T> value) const
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
-        if (::tpy::value_eq<T, T>(this->_storage.load(ui), value)) {
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(this->_storage.load(ui), value)) {
             return static_cast<int32_t>(ui);
         }
     }
@@ -332,13 +332,13 @@ inline int32_t ArrayList<T, N>::index(::tpy::param_val_or_cref_t<T> value) const
 //         if self._storage.load(ui) == value:
 //             n += 1
 //     return n
-template<typename T, std::size_t N>
-inline int32_t ArrayList<T, N>::count(::tpy::param_val_or_cref_t<T> value) const
-  requires ::tpystd::tpy::Equatable<T> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline int32_t ArrayList<__tpy_tp_T, __tpy_tp_N>::count(::tpy::param_val_or_cref_t<__tpy_tp_T> value) const
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
     int32_t n = 0;
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
-        if (::tpy::value_eq<T, T>(this->_storage.load(ui), value)) {
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(this->_storage.load(ui), value)) {
             n = ::tpy::add_check<int32_t>(n, 1);
         }
     }
@@ -347,10 +347,10 @@ inline int32_t ArrayList<T, N>::count(::tpy::param_val_or_cref_t<T> value) const
 
 // def remove[T: Equatable](self, value: T) -> None:
 //     self.pop(self.index(value))
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::remove(::tpy::param_val_or_ref_t<T> value)
-  requires ::tpystd::tpy::Equatable<T> {
-    this->pop(this->index(::tpy::param_pass_last<T>(value)));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::remove(::tpy::param_val_or_ref_t<__tpy_tp_T> value)
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
+    this->pop(this->index(::tpy::param_pass_last<__tpy_tp_T>(value)));
 }
 
 // def reverse(self) -> None:
@@ -365,16 +365,16 @@ inline void ArrayList<T, N>::remove(::tpy::param_val_or_ref_t<T> value)
 //         self._storage.init(hi, a)
 //         lo += 1
 //         hi -= 1
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::reverse() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::reverse() {
     if ((this->_size == 0)) {
         return;
     }
     uint32_t lo = 0;
     uint32_t hi = (::tpy::sub_check<uint32_t>(this->_size, 1));
     while ((lo < hi)) {
-        ::tpy::storage_t<T> a = this->_storage.take(lo);
-        ::tpy::storage_t<T> b = this->_storage.take(hi);
+        ::tpy::storage_t<__tpy_tp_T> a = this->_storage.take(lo);
+        ::tpy::storage_t<__tpy_tp_T> b = this->_storage.take(hi);
         this->_storage.init(lo, std::move(b));
         this->_storage.init(hi, std::move(a));
         lo = ::tpy::add_check<uint32_t>(lo, 1);
@@ -393,8 +393,8 @@ inline void ArrayList<T, N>::reverse() {
 //     b = self._storage.take(uj)
 //     self._storage.init(ui, b)
 //     self._storage.init(uj, a)
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::swap(int32_t i, int32_t j) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::swap(int32_t i, int32_t j) {
     uint32_t ui = static_cast<uint32_t>(i);
     uint32_t uj = static_cast<uint32_t>(j);
     if (!((ui < this->_size))) ::tpy::raise_assertion_error();
@@ -402,17 +402,17 @@ inline void ArrayList<T, N>::swap(int32_t i, int32_t j) {
     if ((ui == uj)) {
         return;
     }
-    ::tpy::storage_t<T> a = this->_storage.take(ui);
-    ::tpy::storage_t<T> b = this->_storage.take(uj);
+    ::tpy::storage_t<__tpy_tp_T> a = this->_storage.take(ui);
+    ::tpy::storage_t<__tpy_tp_T> b = this->_storage.take(uj);
     this->_storage.init(ui, std::move(b));
     this->_storage.init(uj, std::move(a));
 }
 
 // def sort[T: Comparable](self) -> None:
 //     self.__span__().sort()
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::sort()
-  requires ::tpystd::tpy::Comparable<T> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::sort()
+  requires ::tpystd::tpy::Comparable<__tpy_tp_T> {
     ::tpy::sort_in_place(this->__span__());
 }
 
@@ -422,8 +422,8 @@ inline void ArrayList<T, N>::sort()
 //     if u_new_len < self._size:
 //         self._storage.drop_n(u_new_len, self._size - u_new_len)
 //         self._size = u_new_len
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::truncate(int32_t new_len) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::truncate(int32_t new_len) {
     if (!((new_len >= 0))) ::tpy::raise_assertion_error();
     uint32_t u_new_len = static_cast<uint32_t>(new_len);
     if ((u_new_len < this->_size)) {
@@ -434,8 +434,8 @@ inline void ArrayList<T, N>::truncate(int32_t new_len) {
 
 // def __len__(self) -> int32:
 //     return int32.wrap(self._size)
-template<typename T, std::size_t N>
-inline int32_t ArrayList<T, N>::__len__() const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline int32_t ArrayList<__tpy_tp_T, __tpy_tp_N>::__len__() const {
     return static_cast<int32_t>(this->_size);
 }
 
@@ -445,15 +445,15 @@ inline int32_t ArrayList<T, N>::__len__() const {
 //     ui = uint32.wrap(index)
 //     assert ui < self._size
 //     return self._storage.load(ui)
-template<typename T, std::size_t N>
-inline ::tpy::val_or_ref_t<T> ArrayList<T, N>::__getitem____int32(int32_t index) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> ArrayList<__tpy_tp_T, __tpy_tp_N>::__getitem____int32(int32_t index) {
     uint32_t ui = static_cast<uint32_t>(index);
     if (!((ui < this->_size))) ::tpy::raise_assertion_error();
     return this->_storage.load(ui);
 }
 
-template<typename T, std::size_t N>
-inline ::tpy::val_or_ref_t<T> ArrayList<T, N>::__getitem__(int32_t index) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> ArrayList<__tpy_tp_T, __tpy_tp_N>::__getitem__(int32_t index) {
     return this->__getitem____int32(index);
 }
 
@@ -463,15 +463,15 @@ inline ::tpy::val_or_ref_t<T> ArrayList<T, N>::__getitem__(int32_t index) {
 //     ui = uint32.wrap(index)
 //     assert ui < self._size
 //     return self._storage.load(ui)
-template<typename T, std::size_t N>
-inline ::tpy::val_or_cref_t<T> ArrayList<T, N>::__getitem____int32(int32_t index) const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> ArrayList<__tpy_tp_T, __tpy_tp_N>::__getitem____int32(int32_t index) const {
     uint32_t ui = static_cast<uint32_t>(index);
     if (!((ui < this->_size))) ::tpy::raise_assertion_error();
     return this->_storage.load(ui);
 }
 
-template<typename T, std::size_t N>
-inline ::tpy::val_or_cref_t<T> ArrayList<T, N>::__getitem__(int32_t index) const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> ArrayList<__tpy_tp_T, __tpy_tp_N>::__getitem__(int32_t index) const {
     return this->__getitem____int32(index);
 }
 
@@ -479,13 +479,13 @@ inline ::tpy::val_or_cref_t<T> ArrayList<T, N>::__getitem__(int32_t index) const
 // @auto_readonly
 // def __getitem__(self, index: basic_slice) -> Span[auto_readonly[T]]:
 //     return self.__span__()[index]
-template<typename T, std::size_t N>
-inline std::span<::tpy::unowned_t<T>> ArrayList<T, N>::__getitem____basic_slice(::tpy::BasicSlice index) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::span<::tpy::unowned_t<__tpy_tp_T>> ArrayList<__tpy_tp_T, __tpy_tp_N>::__getitem____basic_slice(::tpy::BasicSlice index) {
     return ::tpy::list_slice(this->__span__(), index);
 }
 
-template<typename T, std::size_t N>
-inline std::span<::tpy::unowned_t<T>> ArrayList<T, N>::__getitem__(::tpy::BasicSlice index) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::span<::tpy::unowned_t<__tpy_tp_T>> ArrayList<__tpy_tp_T, __tpy_tp_N>::__getitem__(::tpy::BasicSlice index) {
     return this->__getitem____basic_slice(index);
 }
 
@@ -493,13 +493,13 @@ inline std::span<::tpy::unowned_t<T>> ArrayList<T, N>::__getitem__(::tpy::BasicS
 // @auto_readonly
 // def __getitem__(self, index: basic_slice) -> Span[auto_readonly[T]]:
 //     return self.__span__()[index]
-template<typename T, std::size_t N>
-inline std::span<const ::tpy::unowned_t<T>> ArrayList<T, N>::__getitem____basic_slice(::tpy::BasicSlice index) const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::span<const ::tpy::unowned_t<__tpy_tp_T>> ArrayList<__tpy_tp_T, __tpy_tp_N>::__getitem____basic_slice(::tpy::BasicSlice index) const {
     return ::tpy::list_slice(this->__span__(), index);
 }
 
-template<typename T, std::size_t N>
-inline std::span<const ::tpy::unowned_t<T>> ArrayList<T, N>::__getitem__(::tpy::BasicSlice index) const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::span<const ::tpy::unowned_t<__tpy_tp_T>> ArrayList<__tpy_tp_T, __tpy_tp_N>::__getitem__(::tpy::BasicSlice index) const {
     return this->__getitem____basic_slice(index);
 }
 
@@ -508,8 +508,8 @@ inline std::span<const ::tpy::unowned_t<T>> ArrayList<T, N>::__getitem__(::tpy::
 //     assert ui < self._size
 //     self._storage.drop(ui)
 //     self._storage.init(ui, value)
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::__setitem__(int32_t index, ::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::__setitem__(int32_t index, ::tpy::own_param_t<__tpy_tp_T> value) {
     uint32_t ui = static_cast<uint32_t>(index);
     if (!((ui < this->_size))) ::tpy::raise_assertion_error();
     this->_storage.drop(ui);
@@ -522,8 +522,8 @@ inline void ArrayList<T, N>::__setitem__(int32_t index, ::tpy::own_param_t<T> va
 //     self._storage.drop(ui)
 //     self._storage.shift(ui + 1, ui, self._size - ui - 1)
 //     self._size -= 1
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::__delitem__(int32_t index) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::__delitem__(int32_t index) {
     uint32_t ui = static_cast<uint32_t>(index);
     if (!((ui < this->_size))) ::tpy::raise_assertion_error();
     this->_storage.drop(ui);
@@ -536,12 +536,12 @@ inline void ArrayList<T, N>::__delitem__(int32_t index) {
 //         if self._storage.load(ui) == value:
 //             return True
 //     return False
-template<typename T, std::size_t N>
-inline bool ArrayList<T, N>::__contains__(::tpy::param_val_or_cref_t<T> value) const
-  requires ::tpystd::tpy::Equatable<T> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline bool ArrayList<__tpy_tp_T, __tpy_tp_N>::__contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> value) const
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
-        if (::tpy::value_eq<T, T>(this->_storage.load(ui), value)) {
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(this->_storage.load(ui), value)) {
             return true;
         }
     }
@@ -555,15 +555,15 @@ inline bool ArrayList<T, N>::__contains__(::tpy::param_val_or_cref_t<T> value) c
 //         if self._storage.load(ui) != other._storage.load(ui):
 //             return False
 //     return True
-template<typename T, std::size_t N>
-inline bool ArrayList<T, N>::__eq__(const ArrayList<T, N>& other) const
-  requires ::tpystd::tpy::Equatable<T> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline bool ArrayList<__tpy_tp_T, __tpy_tp_N>::__eq__(const ArrayList<__tpy_tp_T, __tpy_tp_N>& other) const
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
     if ((this->_size != other._size)) {
         return false;
     }
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
-        if (::tpy::value_ne<T, T>(this->_storage.load(ui), other._storage.load(ui))) {
+        if (::tpy::value_ne<__tpy_tp_T, __tpy_tp_T>(this->_storage.load(ui), other._storage.load(ui))) {
             return false;
         }
     }
@@ -573,33 +573,33 @@ inline bool ArrayList<T, N>::__eq__(const ArrayList<T, N>& other) const
 // @auto_readonly
 // def __span__(self) -> Span[auto_readonly[T]]:
 //     return self._storage.ptr().span(int32.wrap(self._size))
-template<typename T, std::size_t N>
-inline std::span<::tpy::unowned_t<T>> ArrayList<T, N>::__span__() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::span<::tpy::unowned_t<__tpy_tp_T>> ArrayList<__tpy_tp_T, __tpy_tp_N>::__span__() {
     return std::span(this->_storage.ptr(), static_cast<size_t>(static_cast<int32_t>(this->_size)));
 }
 
 // @auto_readonly
 // def __span__(self) -> Span[auto_readonly[T]]:
 //     return self._storage.ptr().span(int32.wrap(self._size))
-template<typename T, std::size_t N>
-inline std::span<const ::tpy::unowned_t<T>> ArrayList<T, N>::__span__() const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::span<const ::tpy::unowned_t<__tpy_tp_T>> ArrayList<__tpy_tp_T, __tpy_tp_N>::__span__() const {
     return std::span(this->_storage.ptr(), static_cast<size_t>(static_cast<int32_t>(this->_size)));
 }
 
 // @auto_readonly
 // def __iter__(self) -> SpanIter[auto_readonly[T]]:
 //     return SpanIter(self.__span__())
-template<typename T, std::size_t N>
-inline ::tpy::SpanIter<::tpy::unowned_t<T>> ArrayList<T, N>::__iter__() {
-    return ::tpy::SpanIter<::tpy::unowned_t<T>>(this->__span__());
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::SpanIter<::tpy::unowned_t<__tpy_tp_T>> ArrayList<__tpy_tp_T, __tpy_tp_N>::__iter__() {
+    return ::tpy::SpanIter<::tpy::unowned_t<__tpy_tp_T>>(this->__span__());
 }
 
 // @auto_readonly
 // def __iter__(self) -> SpanIter[auto_readonly[T]]:
 //     return SpanIter(self.__span__())
-template<typename T, std::size_t N>
-inline ::tpy::SpanIter<const ::tpy::unowned_t<T>> ArrayList<T, N>::__iter__() const {
-    return ::tpy::SpanIter<const ::tpy::unowned_t<T>>(this->__span__());
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::SpanIter<const ::tpy::unowned_t<__tpy_tp_T>> ArrayList<__tpy_tp_T, __tpy_tp_N>::__iter__() const {
+    return ::tpy::SpanIter<const ::tpy::unowned_t<__tpy_tp_T>>(this->__span__());
 }
 
 // def extend(self, items: Spannable[T] | Iterable[Own[T]]) -> None:
@@ -613,17 +613,17 @@ inline ::tpy::SpanIter<const ::tpy::unowned_t<T>> ArrayList<T, N>::__iter__() co
 //     elif isinstance(items, Iterable):
 //         for item in items:
 //             self.append(item)
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 template<typename T_items>
-  requires (::tpystd::typing::Iterable<T_items, ::tpy::storage_t<T>> || ::tpystd::tpy::Spannable<T_items, T>)
-inline void ArrayList<T, N>::extend(T_items&& items) {
-    if constexpr (::tpystd::tpy::Spannable<std::remove_cvref_t<T_items>, T>) {
-        std::span<const ::tpy::unowned_t<T>> items_span = ::tpy::as_span(items);
+  requires (::tpystd::typing::Iterable<T_items, ::tpy::storage_t<__tpy_tp_T>> || ::tpystd::tpy::Spannable<T_items, __tpy_tp_T>)
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::extend(T_items&& items) {
+    if constexpr (::tpystd::tpy::Spannable<std::remove_cvref_t<T_items>, __tpy_tp_T>) {
+        std::span<const ::tpy::unowned_t<__tpy_tp_T>> items_span = ::tpy::as_span(items);
         uint32_t u_size = static_cast<uint32_t>(::tpy::__len__(items_span));
         if (!(((::tpy::add_check<uint32_t>(this->_size, u_size)) <= this->_storage.capacity()))) ::tpy::raise_assertion_error();
         this->_storage.init_from_span(this->_size, items_span);
         this->_size = ::tpy::add_check<uint32_t>(this->_size, u_size);
-    } else if constexpr (::tpystd::typing::Iterable<std::remove_cvref_t<T_items>, ::tpy::storage_t<T>>) {
+    } else if constexpr (::tpystd::typing::Iterable<std::remove_cvref_t<T_items>, ::tpy::storage_t<__tpy_tp_T>>) {
         auto& __src_0 = items;
         auto&& __itr_0 = ::tpy::handover_iter<decltype(items)>(__src_0);
         for (;;) {
@@ -638,8 +638,8 @@ inline void ArrayList<T, N>::extend(T_items&& items) {
 // def clear(self) -> None:
 //     self._storage.drop_n(uint32(0), self._size)
 //     self._size = uint32(0)
-template<typename T, std::size_t N>
-inline void ArrayList<T, N>::clear() {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void ArrayList<__tpy_tp_T, __tpy_tp_N>::clear() {
     this->_storage.drop_n(0, this->_size);
     this->_size = 0;
 }
@@ -655,8 +655,8 @@ inline void ArrayList<T, N>::clear() {
 //         s += repr(item)
 //     s += "]"
 //     return s
-template<typename T, std::size_t N>
-inline std::string ArrayList<T, N>::__repr__() const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::string ArrayList<__tpy_tp_T, __tpy_tp_N>::__repr__() const {
     std::string s = "[";
     bool sep = false;
     auto& __src_0 = (*this);
@@ -664,7 +664,7 @@ inline std::string ArrayList<T, N>::__repr__() const {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> item = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> item = ::tpy::unwrap_ref(*__r_1);
         if (sep) {
             s += ", ";
         } else {
@@ -678,33 +678,33 @@ inline std::string ArrayList<T, N>::__repr__() const {
 
 // def __str__(self) -> str:
 //     return repr(self)
-template<typename T, std::size_t N>
-inline std::string ArrayList<T, N>::__str__() const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::string ArrayList<__tpy_tp_T, __tpy_tp_N>::__str__() const {
     return std::string(::tpy::repr_of((*this)));
 }
 
-template<typename T, std::size_t N>
-inline ::tpy::val_or_cref_t<T> ArrayList<T, N>::operator[](int32_t index) const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> ArrayList<__tpy_tp_T, __tpy_tp_N>::operator[](int32_t index) const {
     return __getitem__(index);
 }
 
-template<typename T, std::size_t N>
-inline ::tpy::val_or_ref_t<T> ArrayList<T, N>::operator[](int32_t index) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> ArrayList<__tpy_tp_T, __tpy_tp_N>::operator[](int32_t index) {
     return __getitem__(index);
 }
 
-template<typename T, std::size_t N>
-inline std::span<const ::tpy::unowned_t<T>> ArrayList<T, N>::operator[](::tpy::BasicSlice index) const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::span<const ::tpy::unowned_t<__tpy_tp_T>> ArrayList<__tpy_tp_T, __tpy_tp_N>::operator[](::tpy::BasicSlice index) const {
     return __getitem__(index);
 }
 
-template<typename T, std::size_t N>
-inline std::span<::tpy::unowned_t<T>> ArrayList<T, N>::operator[](::tpy::BasicSlice index) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::span<::tpy::unowned_t<__tpy_tp_T>> ArrayList<__tpy_tp_T, __tpy_tp_N>::operator[](::tpy::BasicSlice index) {
     return __getitem__(index);
 }
 
-template<typename T, std::size_t N>
-inline size_t ArrayList<T, N>::size() const {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline size_t ArrayList<__tpy_tp_T, __tpy_tp_N>::size() const {
     auto len = __len__();
     if (len < 0) ::tpy::raise<::tpy::ValueError>("__len__() should return >= 0");
     return static_cast<size_t>(len);

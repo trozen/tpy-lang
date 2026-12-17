@@ -12,128 +12,128 @@ using ::tpyapp::fixtures::aptr;
 
 using ::tpyapp::fixtures::A;
 
-template<typename T> struct Cell;
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Cell;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "part_generic";
 
 // def first_then_replace[T](xs: list[T], z: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first_then_replace(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z);
 // def branch_then_replace[T](xs: list[T], c: bool, z: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> branch_then_replace(std::vector<::tpy::storage_t<T>>& xs, bool c, ::tpy::param_val_or_ref_t<T> z);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> branch_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool c, ::tpy::param_val_or_ref_t<__tpy_tp_T> z);
 // def try_then_replace[T](xs: list[T], z: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> try_then_replace(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> try_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z);
 // def branch_touch[T](xs: list[T], c: bool, f: Callable[[T], None]) -> None:
-template<typename T>
-void branch_touch(std::vector<::tpy::storage_t<T>>& xs, bool c, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+void branch_touch(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool c, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def touch_first[T](xs: list[T], f: Callable[[T], None]) -> None:
-template<typename T>
-void touch_first(std::vector<::tpy::storage_t<T>>& xs, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+void touch_first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def for_else_then_replace[T](xs: list[T], z: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> for_else_then_replace(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> for_else_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z);
 // def while_else_then_replace[T](xs: list[T], z: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> while_else_then_replace(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> while_else_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z);
 // def try_touch[T](xs: list[T], f: Callable[[T], None]) -> None:
-template<typename T>
-void try_touch(std::vector<::tpy::storage_t<T>>& xs, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+void try_touch(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def pick[T](xs: list[T], z: T, c: bool) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z, bool c);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z, bool c);
 // def capture_first[T](xs: list[T]) -> Callable[[], T]:
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> capture_first(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> capture_first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def capture_nested[T](xs: list[T]) -> Callable[[], T]:
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> capture_nested(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> capture_nested(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def capture_reassign[T](xs: list[T]) -> Callable[[], T]:
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> capture_reassign(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> capture_reassign(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def capture_branch[T](xs: list[T], c: bool) -> Callable[[], T]:
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> capture_branch(std::vector<::tpy::storage_t<T>>& xs, bool c);
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> capture_branch(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool c);
 // def rebind_from_local[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> rebind_from_local(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> rebind_from_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def rebind_then_replace[T](xs: list[T], z: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> rebind_then_replace(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> rebind_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z);
 // def decl_from_local[T](xs: list[T], z: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> decl_from_local(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> decl_from_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z);
 // def capture_def[T](xs: list[T]) -> Callable[[], None]:
-template<typename T>
-std::function<void()> capture_def(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+std::function<void()> capture_def(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def rebind_from_local_ro[T](xs: readonly[list[T]]) -> int32:
-template<typename T>
-int32_t rebind_from_local_ro(const std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+int32_t rebind_from_local_ro(const std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def cell_ptr[T](c: Cell[T]) -> Ptr[Cell[T]]:
-template<typename T>
-Cell<T>* cell_ptr(Cell<T>& c);
+template<typename __tpy_tp_T>
+Cell<__tpy_tp_T>* cell_ptr(Cell<__tpy_tp_T>& c);
 // def cell_value[T](c: Cell[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> cell_value(Cell<T>& c);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> cell_value(Cell<__tpy_tp_T>& c);
 // def bump(a: A) -> None:
 void bump(::tpyapp::fixtures::A& a);
 // def main() -> None:
 void main();
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Cell() = default;
-    explicit Cell(::tpy::own_param_t<T> v);
+    explicit Cell(::tpy::own_param_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_generic.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, a: Own[T], b: Own[T]) -> None:
     Box() = default;
-    explicit Box(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b);
+    explicit Box(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b);
 
     // def swap_first(self, z: Own[T]) -> Own[T]:
-    ::tpy::own_return_t<T> swap_first(::tpy::own_param_t<T> z);
+    ::tpy::own_return_t<__tpy_tp_T> swap_first(::tpy::own_param_t<__tpy_tp_T> z);
 
     // def touch(self, f: Callable[[T], None]) -> None:
-    void touch(const std::function<void(::tpy::param_val_or_ref_t<T>)>& f);
+    void touch(const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
     static constexpr std::string_view __tpy_class_name__ = "part_generic.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Cell<T>::Cell(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def __init__(self, a: Own[T], b: Own[T]) -> None:
 //     self.items = [a, b]
-template<typename T>
-inline Box<T>::Box(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b) : items(::tpy::make_vector<::tpy::storage_t<T>>(std::move(a), std::move(b))) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b) : items(::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(std::move(a), std::move(b))) {}
 
 // def swap_first(self, z: Own[T]) -> Own[T]:
 //     best = self.items[0]  # tpyc: ok
@@ -141,22 +141,22 @@ inline Box<T>::Box(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b) : items(::t
 //     # Right: at a reference `T` the alias of the replaced element is
 //     # copied into the owned result.
 //     return best  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-inline ::tpy::own_return_t<T> Box<T>::swap_first(::tpy::own_param_t<T> z) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(this->items, 0));
+template<typename __tpy_tp_T>
+inline ::tpy::own_return_t<__tpy_tp_T> Box<__tpy_tp_T>::swap_first(::tpy::own_param_t<__tpy_tp_T> z) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(this->items, 0));
     ::tpy::__setitem__(this->items, 0, std::move(z));
-    return ::tpy::param_to_storage<T>(::tpy::open_local_handoff<T>((*best)));
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*best)));
 }
 
 // def touch(self, f: Callable[[T], None]) -> None:
 //     best = self.items[1]  # tpyc: ok
 //     f(best)
-template<typename T>
-inline void Box<T>::touch(const std::function<void(::tpy::param_val_or_ref_t<T>)>& f) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(this->items, 1));
-    f(::tpy::param_pass<T>(::tpy::open_local_last<T>((*best))));
+template<typename __tpy_tp_T>
+inline void Box<__tpy_tp_T>::touch(const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(this->items, 1));
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>((*best))));
 }
 
 // def first_then_replace[T](xs: list[T], z: T) -> T:
@@ -164,12 +164,12 @@ inline void Box<T>::touch(const std::function<void(::tpy::param_val_or_ref_t<T>)
 //     # Right: at a reference `T` the store copies `z` into the list.
 //     xs[0] = z  # tpyc: warning(/may copy T into container/)
 //     return best
-template<typename T>
-::tpy::val_or_ref_t<T> first_then_replace(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
-    ::tpy::__setitem__(xs, 0, ::tpy::param_consume<T>(z));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*best)));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    ::tpy::__setitem__(xs, 0, ::tpy::param_consume<__tpy_tp_T>(z));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*best)));
 }
 // def branch_then_replace[T](xs: list[T], c: bool, z: T) -> T:
 //     # A branch-hoisted binding binds as the straight-line one.
@@ -180,18 +180,18 @@ template<typename T>
 //     # Right: at a reference `T` the store copies `z` into the list.
 //     xs[0] = z  # tpyc: warning(/may copy T into container/)
 //     return best
-template<typename T>
-::tpy::val_or_ref_t<T> branch_then_replace(std::vector<::tpy::storage_t<T>>& xs, bool c, ::tpy::param_val_or_ref_t<T> z) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best;
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> branch_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool c, ::tpy::param_val_or_ref_t<__tpy_tp_T> z) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best;
     if (c) {
-        ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
     } else {
-        ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
     }
-    ::tpy::__setitem__(xs, 0, ::tpy::param_consume<T>(z));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*best)));
+    ::tpy::__setitem__(xs, 0, ::tpy::param_consume<__tpy_tp_T>(z));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*best)));
 }
 // def try_then_replace[T](xs: list[T], z: T) -> T:
 //     # A try-hoisted binding binds as the straight-line one.
@@ -202,20 +202,20 @@ template<typename T>
 //     # Right: at a reference `T` the store copies `z` into the list.
 //     xs[0] = z  # tpyc: warning(/may copy T into container/)
 //     return best
-template<typename T>
-::tpy::val_or_ref_t<T> try_then_replace(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best;
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> try_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best;
     {
         try {
-            ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
+            ::tpy::reseat_result<__tpy_tp_T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
         } catch (const ::tpy::IndexError&) {
-            ::tpy::reseat_result<T>(best, __slot_2, z);
+            ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, z);
         }
     }
-    ::tpy::__setitem__(xs, 0, ::tpy::param_to_storage<T>(z));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*best)));
+    ::tpy::__setitem__(xs, 0, ::tpy::param_to_storage<__tpy_tp_T>(z));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*best)));
 }
 // def branch_touch[T](xs: list[T], c: bool, f: Callable[[T], None]) -> None:
 //     if c:
@@ -223,26 +223,26 @@ template<typename T>
 //     else:
 //         best = xs[1]
 //     f(best)
-template<typename T>
-void branch_touch(std::vector<::tpy::storage_t<T>>& xs, bool c, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best;
+template<typename __tpy_tp_T>
+void branch_touch(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool c, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best;
     if (c) {
-        ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
     } else {
-        ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
     }
-    f(::tpy::param_pass<T>(::tpy::open_local_last<T>((*best))));
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>((*best))));
 }
 // def touch_first[T](xs: list[T], f: Callable[[T], None]) -> None:
 //     best = xs[0]  # tpyc: ok
 //     f(best)
-template<typename T>
-void touch_first(std::vector<::tpy::storage_t<T>>& xs, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
-    f(::tpy::param_pass<T>(::tpy::open_local_last<T>((*best))));
+template<typename __tpy_tp_T>
+void touch_first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>((*best))));
 }
 // def for_else_then_replace[T](xs: list[T], z: T) -> T:
 //     # A for/else-hoisted binding binds as the straight-line one.
@@ -254,21 +254,21 @@ void touch_first(std::vector<::tpy::storage_t<T>>& xs, const std::function<void(
 //     # Right: at a reference `T` the store copies `z` into the list.
 //     xs[0] = z  # tpyc: warning(/may copy T into container/)
 //     return best
-template<typename T>
-::tpy::val_or_ref_t<T> for_else_then_replace(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best;
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> for_else_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best;
     for (int32_t _ = 0; _ < 1; ++_) {
-        ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
         goto __after_else_0;
     }
     {
-        ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
     }
     __after_else_0:;
-    ::tpy::__setitem__(xs, 0, ::tpy::param_consume<T>(z));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*best)));
+    ::tpy::__setitem__(xs, 0, ::tpy::param_consume<__tpy_tp_T>(z));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*best)));
 }
 // def while_else_then_replace[T](xs: list[T], z: T) -> T:
 //     # A while/else-hoisted binding binds as the straight-line one.
@@ -281,22 +281,22 @@ template<typename T>
 //     # Right: at a reference `T` the store copies `z` into the list.
 //     xs[0] = z  # tpyc: warning(/may copy T into container/)
 //     return best
-template<typename T>
-::tpy::val_or_ref_t<T> while_else_then_replace(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> while_else_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z) {
     int32_t i = 0;
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best;
     while ((i < 1)) {
-        ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
         goto __after_else_0;
     }
     {
-        ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
     }
     __after_else_0:;
-    ::tpy::__setitem__(xs, 0, ::tpy::param_consume<T>(z));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*best)));
+    ::tpy::__setitem__(xs, 0, ::tpy::param_consume<__tpy_tp_T>(z));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*best)));
 }
 // def try_touch[T](xs: list[T], f: Callable[[T], None]) -> None:
 //     # A try-hoisted binding at a reference `T` aliases the element.
@@ -305,19 +305,19 @@ template<typename T>
 //     except IndexError:
 //         best = xs[1]
 //     f(best)
-template<typename T>
-void try_touch(std::vector<::tpy::storage_t<T>>& xs, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best;
+template<typename __tpy_tp_T>
+void try_touch(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best;
     {
         try {
-            ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
+            ::tpy::reseat_result<__tpy_tp_T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
         } catch (const ::tpy::IndexError&) {
-            ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
+            ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
         }
     }
-    f(::tpy::param_pass<T>(::tpy::open_local_last<T>((*best))));
+    f(::tpy::param_pass<__tpy_tp_T>(::tpy::open_local_last<__tpy_tp_T>((*best))));
 }
 // def pick[T](xs: list[T], z: T, c: bool) -> T:
 //     # The fallback arm binds a parameter: at `bytes` its view builds the
@@ -327,27 +327,27 @@ void try_touch(std::vector<::tpy::storage_t<T>>& xs, const std::function<void(::
 //     else:
 //         best = z
 //     return best
-template<typename T>
-::tpy::val_or_ref_t<T> pick(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z, bool c) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best;
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z, bool c) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best;
     if (c) {
-        ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
     } else {
-        ::tpy::reseat_result<T>(best, __slot_2, z);
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, z);
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*best)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*best)));
 }
 // def capture_first[T](xs: list[T]) -> Callable[[], T]:
 //     # The escaping closure outlives the function: `best` refers to the
 //     # element, not to a slot of the function's, and the closure copies it.
 //     best = xs[0]  # tpyc: ok
 //     return lambda: best  # tpyc: warning(/may keep its own copy of 'best'/)
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> capture_first(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::unowned_t<T>& best = ::tpy::__getitem__(xs, 0);
-    return [best]() mutable -> ::tpy::storage_t<T> { return best; };
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> capture_first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    ::tpy::unowned_t<__tpy_tp_T>& best = ::tpy::__getitem__(xs, 0);
+    return [best]() mutable -> ::tpy::storage_t<__tpy_tp_T> { return best; };
 }
 // def capture_nested[T](xs: list[T]) -> Callable[[], T]:
 //     def inner() -> Callable[[], T]:
@@ -355,11 +355,11 @@ std::function<::tpy::val_or_ref_t<T>()> capture_first(std::vector<::tpy::storage
 //         best = xs[0]  # tpyc: ok
 //         return lambda: best  # tpyc: warning(/may keep its own copy of 'best'/)
 //     return inner()
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> capture_nested(std::vector<::tpy::storage_t<T>>& xs) {
-    auto inner = [&xs]() -> std::function<::tpy::val_or_ref_t<T>()> {
-        ::tpy::unowned_t<T>& best = ::tpy::__getitem__(xs, 0);
-        return [best]() mutable -> ::tpy::storage_t<T> { return best; };
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> capture_nested(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    auto inner = [&xs]() -> std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> {
+        ::tpy::unowned_t<__tpy_tp_T>& best = ::tpy::__getitem__(xs, 0);
+        return [best]() mutable -> ::tpy::storage_t<__tpy_tp_T> { return best; };
     };
     return inner();
 }
@@ -371,11 +371,11 @@ std::function<::tpy::val_or_ref_t<T>()> capture_nested(std::vector<::tpy::storag
 //     # The closure copies the element the pointer names into storage it
 //     # owns at `T = Own[X]`: that copy is warned too.
 //     return lambda: best  # tpyc: warning(/may keep its own copy of 'best'/) warning(/may copy T into owned storage/)
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> capture_reassign(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::unowned_t<T>* best = &(::tpy::__getitem__(xs, 1));
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> capture_reassign(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    ::tpy::unowned_t<__tpy_tp_T>* best = &(::tpy::__getitem__(xs, 1));
     best = &(::tpy::__getitem__(xs, 0));
-    return [best]() mutable -> ::tpy::storage_t<T> { return (*best); };
+    return [best]() mutable -> ::tpy::storage_t<__tpy_tp_T> { return (*best); };
 }
 // def capture_branch[T](xs: list[T], c: bool) -> Callable[[], T]:
 //     if c:
@@ -384,15 +384,15 @@ std::function<::tpy::val_or_ref_t<T>()> capture_reassign(std::vector<::tpy::stor
 //         best = xs[1]
 //     # The hoisted local is a pointer too: the same copy as the rebind.
 //     return lambda: best  # tpyc: warning(/may keep its own copy of 'best'/) warning(/may copy T into owned storage/)
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> capture_branch(std::vector<::tpy::storage_t<T>>& xs, bool c) {
-    ::tpy::unowned_t<T>* best;
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> capture_branch(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool c) {
+    ::tpy::unowned_t<__tpy_tp_T>* best;
     if (c) {
         best = &(::tpy::__getitem__(xs, 0));
     } else {
         best = &(::tpy::__getitem__(xs, 1));
     }
-    return [best]() mutable -> ::tpy::storage_t<T> { return (*best); };
+    return [best]() mutable -> ::tpy::storage_t<__tpy_tp_T> { return (*best); };
 }
 // def rebind_from_local[T](xs: list[T]) -> T:
 //     best = xs[0]
@@ -401,15 +401,15 @@ std::function<::tpy::val_or_ref_t<T>()> capture_branch(std::vector<::tpy::storag
 //     # the declaration `c = best2` would.
 //     best = best2  # tpyc: ok
 //     return best
-template<typename T>
-::tpy::val_or_ref_t<T> rebind_from_local(std::vector<::tpy::storage_t<T>>& xs) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best2 = ::tpy::init_result<T>(__slot_2, ::tpy::__getitem__(xs, 1));
-    std::optional<::tpy::storage_t<T>> __slot_3;
-    ::tpy::reseat_result<T>(best, __slot_3, (*best2));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*best)));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> rebind_from_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best2 = ::tpy::init_result<__tpy_tp_T>(__slot_2, ::tpy::__getitem__(xs, 1));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_3;
+    ::tpy::reseat_result<__tpy_tp_T>(best, __slot_3, (*best2));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*best)));
 }
 // def rebind_then_replace[T](xs: list[T], z: T) -> T:
 //     best = xs[0]
@@ -420,16 +420,16 @@ template<typename T>
 //     # CPython shares it (BUGS.md#generic-elem-alias-overwrite-unwarned).
 //     xs[1] = z  # tpyc: warning(/may copy T into container/)
 //     return best
-template<typename T>
-::tpy::val_or_ref_t<T> rebind_then_replace(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best2 = ::tpy::init_result<T>(__slot_2, ::tpy::__getitem__(xs, 1));
-    std::optional<::tpy::storage_t<T>> __slot_3;
-    ::tpy::reseat_result<T>(best, __slot_3, (*best2));
-    ::tpy::__setitem__(xs, 1, ::tpy::param_consume<T>(z));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*best)));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> rebind_then_replace(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best2 = ::tpy::init_result<__tpy_tp_T>(__slot_2, ::tpy::__getitem__(xs, 1));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_3;
+    ::tpy::reseat_result<__tpy_tp_T>(best, __slot_3, (*best2));
+    ::tpy::__setitem__(xs, 1, ::tpy::param_consume<__tpy_tp_T>(z));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*best)));
 }
 // def decl_from_local[T](xs: list[T], z: T) -> T:
 //     best2 = xs[1]
@@ -439,14 +439,14 @@ template<typename T>
 //     # CPython shares it.
 //     xs[1] = z  # tpyc: warning(/may copy T into container/)
 //     return c
-template<typename T>
-::tpy::val_or_ref_t<T> decl_from_local(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> z) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best2 = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 1));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* c = ::tpy::init_result<T>(__slot_2, (*best2));
-    ::tpy::__setitem__(xs, 1, ::tpy::param_consume<T>(z));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*c)));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> decl_from_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> z) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best2 = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 1));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* c = ::tpy::init_result<__tpy_tp_T>(__slot_2, (*best2));
+    ::tpy::__setitem__(xs, 1, ::tpy::param_consume<__tpy_tp_T>(z));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*c)));
 }
 // def capture_def[T](xs: list[T]) -> Callable[[], None]:
 //     # An escaping nested def copies the element local, as a lambda does
@@ -456,9 +456,9 @@ template<typename T>
 //     def show() -> None:  # tpyc: warning(/may keep its own copy of local 'best'/)
 //         print("generic capture def", best)
 //     return show
-template<typename T>
-std::function<void()> capture_def(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::unowned_t<T>& best = ::tpy::__getitem__(xs, 0);
+template<typename __tpy_tp_T>
+std::function<void()> capture_def(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    ::tpy::unowned_t<__tpy_tp_T>& best = ::tpy::__getitem__(xs, 0);
     auto show = [best]() mutable {
         std::cout << "generic capture def" << " " << ::tpy::ValuePrinter(best) << "\n" << ::tpy::check_signals;
     };
@@ -469,29 +469,29 @@ std::function<void()> capture_def(std::vector<::tpy::storage_t<T>>& xs) {
 //     best2 = xs[1]
 //     best = best2  # tpyc: ok
 //     return len(xs)
-template<typename T>
-int32_t rebind_from_local_ro(const std::vector<::tpy::storage_t<T>>& xs) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    const ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    const ::tpy::unowned_t<T>* best2 = ::tpy::init_result<T>(__slot_2, ::tpy::__getitem__(xs, 1));
-    std::optional<::tpy::storage_t<T>> __slot_3;
-    ::tpy::reseat_result<T>(best, __slot_3, (*best2));
+template<typename __tpy_tp_T>
+int32_t rebind_from_local_ro(const std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    const ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    const ::tpy::unowned_t<__tpy_tp_T>* best2 = ::tpy::init_result<__tpy_tp_T>(__slot_2, ::tpy::__getitem__(xs, 1));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_3;
+    ::tpy::reseat_result<__tpy_tp_T>(best, __slot_3, (*best2));
     return ::tpy::__len__(xs);
 }
 // def cell_ptr[T](c: Cell[T]) -> Ptr[Cell[T]]:
 //     return c
-template<typename T>
-Cell<T>* cell_ptr(Cell<T>& c) {
+template<typename __tpy_tp_T>
+Cell<__tpy_tp_T>* cell_ptr(Cell<__tpy_tp_T>& c) {
     return &c;
 }
 // def cell_value[T](c: Cell[T]) -> T:
 //     # A member read through a pointer returns at a bare `T`; only its
 //     # declaration is refused (error_generic_ptr_member_decl).
 //     return cell_ptr(c).v  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> cell_value(Cell<T>& c) {
-    return ::tpy::none_attr(::tpyapp::part_generic::cell_ptr<T>(c), "v").v;
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> cell_value(Cell<__tpy_tp_T>& c) {
+    return ::tpy::none_attr(::tpyapp::part_generic::cell_ptr<__tpy_tp_T>(c), "v").v;
 }
 
 void __tpy_init();

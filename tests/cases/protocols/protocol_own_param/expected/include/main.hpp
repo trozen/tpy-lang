@@ -10,11 +10,11 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first[T](items: Own[Iterable[T]]) -> Own[T]:  # tpyc: warning(/never consumed/)
-template<typename T, ::tpystd::typing::Iterable<T> T_items>
-::tpy::own_return_t<T> first(T_items&& items);
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+::tpy::own_return_t<__tpy_tp_T> first(T_items&& items);
 // def to_list[T](items: Own[Iterable[T]]) -> Own[list[T]]:  # tpyc: warning(/never consumed/)
-template<typename T, ::tpystd::typing::Iterable<T> T_items>
-std::vector<::tpy::storage_t<T>> to_list(T_items&& items);
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+std::vector<::tpy::storage_t<__tpy_tp_T>> to_list(T_items&& items);
 // def main() -> None:
 void main();
 
@@ -23,14 +23,14 @@ void main();
 //     for x in items:
 //         return x  # tpyc: warning(/may copy T into owned storage/)
 //     assert False, "empty"
-template<typename T, ::tpystd::typing::Iterable<T> T_items>
-::tpy::own_return_t<T> first(T_items&& items) {
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+::tpy::own_return_t<__tpy_tp_T> first(T_items&& items) {
     auto& __src_0 = items;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         return x;
     }
     ::tpy::raise_assertion_error("empty");
@@ -40,16 +40,16 @@ template<typename T, ::tpystd::typing::Iterable<T> T_items>
 //     for x in items:
 //         result.append(x)
 //     return result
-template<typename T, ::tpystd::typing::Iterable<T> T_items>
-std::vector<::tpy::storage_t<T>> to_list(T_items&& items) {
-    std::vector<::tpy::storage_t<T>> result = std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_items>
+std::vector<::tpy::storage_t<__tpy_tp_T>> to_list(T_items&& items) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> result = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
     auto& __src_0 = items;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        result.push_back(::tpy::param_to_storage<T>(x));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+        result.push_back(::tpy::param_to_storage<__tpy_tp_T>(x));
     }
     return result;
 }

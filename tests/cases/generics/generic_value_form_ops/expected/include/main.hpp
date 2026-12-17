@@ -20,43 +20,43 @@ using ::tpyapp::fixtures::Rec;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def same[T](a: T, b: T) -> bool:
-template<typename T>
-bool same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool same(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def differ[T](a: T, b: T) -> bool:
-template<typename T>
-bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template<typename __tpy_tp_T>
+bool differ(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def same_at[T](xs: list[T], i: int32, j: int32) -> bool:
-template<typename T>
-bool same_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j);
+template<typename __tpy_tp_T>
+bool same_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j);
 // def differ_at[T](xs: list[T], i: int32, j: int32) -> bool:
-template<typename T>
-bool differ_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j);
+template<typename __tpy_tp_T>
+bool differ_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j);
 // def main() -> None:
 void main();
 
 // def same[T](a: T, b: T) -> bool:
 //     return a == b  # tpyc: ok
-template<typename T>
-bool same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_eq<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool same(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // def differ[T](a: T, b: T) -> bool:
 //     return a != b  # tpyc: ok
-template<typename T>
-bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::value_ne<T, T>(a, b);
+template<typename __tpy_tp_T>
+bool differ(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return ::tpy::value_ne<__tpy_tp_T, __tpy_tp_T>(a, b);
 }
 // def same_at[T](xs: list[T], i: int32, j: int32) -> bool:
 //     return same(xs[i], xs[j])
-template<typename T>
-bool same_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j) {
-    return ::tpyapp::main::same<::tpy::unowned_t<T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
+template<typename __tpy_tp_T>
+bool same_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j) {
+    return ::tpyapp::main::same<::tpy::unowned_t<__tpy_tp_T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
 }
 // def differ_at[T](xs: list[T], i: int32, j: int32) -> bool:
 //     return differ(xs[i], xs[j])
-template<typename T>
-bool differ_at(std::vector<::tpy::storage_t<T>>& xs, int32_t i, int32_t j) {
-    return ::tpyapp::main::differ<::tpy::unowned_t<T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
+template<typename __tpy_tp_T>
+bool differ_at(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, int32_t i, int32_t j) {
+    return ::tpyapp::main::differ<::tpy::unowned_t<__tpy_tp_T>>(::tpy::__getitem__(xs, i), ::tpy::__getitem__(xs, j));
 }
 
 void __tpy_init();

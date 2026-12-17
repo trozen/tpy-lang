@@ -11,7 +11,7 @@ namespace tpyapp::main {
 
 struct Cell;
 struct Holder;
-template<typename T> struct GHolder;
+template<typename __tpy_tp_T> struct GHolder;
 struct Guard;
 struct Missing;
 
@@ -107,32 +107,32 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class GHolder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GHolder {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, v: Own[T]) -> None:
     GHolder() = default;
-    explicit GHolder(::tpy::own_param_t<T> v);
+    explicit GHolder(::tpy::own_param_t<__tpy_tp_T> v);
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // @auto_readonly
     // def get(self) -> auto_readonly[T]:
-    ::tpy::val_or_cref_t<T> get() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> get() const;
 
     // @readonly
     // def cloned(self) -> Own[GHolder[T]]:
-    GHolder<T> cloned() const;
+    GHolder<__tpy_tp_T> cloned() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GHolder<T>& obj) {
-    ::tpy::print_object_default(os, GHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -271,22 +271,22 @@ inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_v
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.val = v
-template<typename T>
-inline GHolder<T>::GHolder(::tpy::own_param_t<T> v) : val(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline GHolder<__tpy_tp_T>::GHolder(::tpy::own_param_t<__tpy_tp_T> v) : val(std::move(v)) {}
 
 // @auto_readonly
 // def get(self) -> auto_readonly[T]:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_ref_t<T> GHolder<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> GHolder<__tpy_tp_T>::get() {
     return this->val;
 }
 
 // @auto_readonly
 // def get(self) -> auto_readonly[T]:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_cref_t<T> GHolder<T>::get() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> GHolder<__tpy_tp_T>::get() const {
     return this->val;
 }
 
@@ -295,9 +295,9 @@ inline ::tpy::val_or_cref_t<T> GHolder<T>::get() const {
 // @readonly
 // def cloned(self) -> Own[GHolder[T]]:
 //     return GHolder(copy(self.get()))  # tpyc: ok
-template<typename T>
-inline GHolder<T> GHolder<T>::cloned() const {
-    return GHolder<T>(::tpy::storage_t<T>(this->get()));
+template<typename __tpy_tp_T>
+inline GHolder<__tpy_tp_T> GHolder<__tpy_tp_T>::cloned() const {
+    return GHolder<__tpy_tp_T>(::tpy::storage_t<__tpy_tp_T>(this->get()));
 }
 
 void __tpy_init();

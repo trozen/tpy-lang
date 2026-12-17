@@ -1,5 +1,5 @@
-# @overload copies whose default names a type parameter (`T()`) keep it as a
-# C++ default; a local a call takes by address is no literal there.
+# @overload copies whose default fills a type-parameter-typed parameter keep
+# it as a C++ default; a local a call takes by address is no literal there.
 from typing import Literal, overload
 from tpy import Ptr, int32, take_ptr
 from tpy.extern import cpp_template, value_ptr_coercion
@@ -7,35 +7,13 @@ from tpy.unsafe import unsafe_store
 
 
 @overload
-def pick[T](x: T, y: T = T()) -> T: ...
+def pick[T](x: T, y: T | None = None) -> T: ...
 @overload
-def pick[T](x: T, y: T, z: int32) -> T: ...
-def pick[T](x: T, y: T = T(), z: int32 = 0) -> T:  # tpyc: ok
-    if z > 0:
+def pick[T](x: T, y: T | None, z: int32) -> T: ...
+def pick[T](x: T, y: T | None = None, z: int32 = 0) -> T:  # tpyc: ok
+    if z > 0 or y is None:
         return x
     return y
-
-
-# posonly: a later parameter's default ranks the call, `T()` stays C++'s
-@overload
-def posonly[T](x: T, y: T = T(), z: int32 = 5, /) -> T: ...
-@overload
-def posonly[T](x: T, y: T, z: str, /) -> T: ...
-def posonly[T](x: T, y: T = T(), z: int32 | str = 5, /) -> T:  # tpyc: ok
-    print("posonly z", z)
-    return y
-
-
-# class type parameter: the method copy's `T()` default is its own
-class Bin[T]:
-    @overload
-    def take(self, x: int32, y: T = T()) -> T: ...
-    @overload
-    def take(self, x: str, y: T = T()) -> T: ...
-    def take(self, x: int32 | str, y: T = T()) -> T:  # tpyc: ok
-        if isinstance(x, str):
-            return y
-        return y
 
 
 @overload
@@ -98,10 +76,6 @@ def address_taken() -> None:
 def main() -> None:
     print("inferred", pick(3), pick("a"))  # tpyc: ok
     print("explicit", pick[int32](3), pick(3, 4), pick(3, 4, 1))  # tpyc: ok
-    a = posonly(3)  # tpyc: ok
-    b = posonly(3, 4)
-    print("posonly", a, b)
-    print("class", Bin[int32]().take(1), Bin[str]().take("a", "b"))  # tpyc: ok
     address_taken()
 
 

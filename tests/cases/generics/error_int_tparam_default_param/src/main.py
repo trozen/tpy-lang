@@ -5,7 +5,7 @@ from tpy import int32
 
 
 class Fixed[N: int]:
-    def cap(self, k: int32 = N) -> int32:  # tpyc: error(/Default parameter value 'N' must be a module-level Final constant/)
+    def cap(self, k: int32 = N) -> int32:  # tpyc: error(/'N' is a type parameter of 'Fixed' here; a default must be a module-level Final constant/)
         return k
 
 

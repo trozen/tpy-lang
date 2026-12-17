@@ -21,37 +21,37 @@ struct E;
 
 inline constexpr std::string_view __name__ = "part_frames_er";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_er;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_er;
-template <typename T, typename F_f>
+template <typename __tpy_tp_T, typename F_f>
 struct __gen_gen_tried;
-template <typename T, typename F_f>
+template <typename __tpy_tp_T, typename F_f>
 struct __gen_gen_walrus;
-template <typename T, typename F_f>
+template <typename __tpy_tp_T, typename F_f>
 struct __gen_gen_walrus_once;
 struct __coro_co_er_ref;
 
 // @error_return(E)
 // def er_relay[T](x: T, fail: bool) -> T:
-template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, E> er_relay(::tpy::param_val_or_ref_t<T> x, bool fail);
+template<typename __tpy_tp_T>
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_T>>, E> er_relay(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool fail);
 // def gen_er[T](a: T, b: T, fail: bool) -> Iterator[T]:
-template <typename T>
-__gen_gen_er<T> gen_er(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, bool fail);
+template <typename __tpy_tp_T>
+__gen_gen_er<__tpy_tp_T> gen_er(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, bool fail);
 // async def co_er[T](a: T, b: T) -> T:
-template <typename T>
-__coro_co_er<T> co_er(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template <typename __tpy_tp_T>
+__coro_co_er<__tpy_tp_T> co_er(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def gen_tried[T](f: Fn[[T], T], a: T, c: bool) -> Iterator[T]:
-template <typename T, typename F_f>
-__gen_gen_tried<T, F_f> gen_tried(F_f&& f, ::tpy::param_val_or_ref_t<T> a, bool c);
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen_tried<__tpy_tp_T, F_f> gen_tried(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, bool c);
 // def gen_walrus[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-__gen_gen_walrus<T, F_f> gen_walrus(F_f&& f, ::tpy::param_val_or_ref_t<T> a);
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen_walrus<__tpy_tp_T, F_f> gen_walrus(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // def gen_walrus_once[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-__gen_gen_walrus_once<T, F_f> gen_walrus_once(F_f&& f, ::tpy::param_val_or_ref_t<T> a);
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen_walrus_once<__tpy_tp_T, F_f> gen_walrus_once(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a);
 // async def co_er_ref(q: Q, p: Q) -> None:
 __coro_co_er_ref co_er_ref(::tpyapp::fixtures_q::Q& q, ::tpyapp::fixtures_q::Q& p);
 // def main() -> None:
@@ -70,15 +70,15 @@ inline std::ostream& operator<<(std::ostream& os, const E& obj) {
 }
 
 // async def co_er[T](a: T, b: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_er {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::val_or_ref_t<T> b;
-    ::tpy::unowned_t<T>* y = nullptr;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::val_or_ref_t<__tpy_tp_T> b;
+    ::tpy::unowned_t<__tpy_tp_T>* y = nullptr;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f0;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f1;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -87,16 +87,16 @@ struct __coro_co_er {
         S_DONE = 2,
     };
 
-    __coro_co_er(::tpy::param_val_or_ref_t<T> a_, ::tpy::param_val_or_ref_t<T> b_)
+    __coro_co_er(::tpy::param_val_or_ref_t<__tpy_tp_T> a_, ::tpy::param_val_or_ref_t<__tpy_tp_T> b_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          a(::tpy::param_handoff<T>(a_)),
-          b(::tpy::param_handoff<T>(b_)) {}
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)),
+          b(::tpy::param_handoff<__tpy_tp_T>(b_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_co_er<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_co_er<__tpy_tp_T>&) {
         return os << "<coroutine co_er>";
     }
 };
@@ -109,17 +109,17 @@ struct __coro_co_er {
 //         pass
 //     await asyncio.sleep(0)                  # -> S_RESUME_0
 //     return y
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_co_er<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_co_er<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        ::tpy::reseat_result<T>(y, __ptr_slot_f0, a);
+        ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f0, a);
         {
             {
-                auto __try_tmp_2 = ::tpyapp::part_frames_er::er_relay<::tpy::unowned_t<T>>(b, false);
+                auto __try_tmp_2 = ::tpyapp::part_frames_er::er_relay<::tpy::unowned_t<__tpy_tp_T>>(b, false);
                 if (!__try_tmp_2.has_value()) goto __except_1;
-                ::tpy::reseat_result<T>(y, __ptr_slot_f1, ::tpy::unwrap_ref_move(*__try_tmp_2));
+                ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f1, ::tpy::unwrap_ref_move(*__try_tmp_2));
             }
             goto __after_try_1;
             // except E:
@@ -132,12 +132,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::open_local_last<T>((*y)));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::open_local_last<__tpy_tp_T>((*y)));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -146,9 +146,9 @@ template <typename T>
 
 
 // async def co_er[T](a: T, b: T) -> T:
-template <typename T>
-__coro_co_er<T> co_er(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return __coro_co_er<T>(::tpy::param_pass_last<T>(a), ::tpy::param_pass_last<T>(b));
+template <typename __tpy_tp_T>
+__coro_co_er<__tpy_tp_T> co_er(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return __coro_co_er<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(a), ::tpy::param_pass_last<__tpy_tp_T>(b));
 }
 
 // async def co_er_ref(q: Q, p: Q) -> None:
@@ -181,16 +181,16 @@ struct __coro_co_er_ref {
 };
 
 // def gen_er[T](a: T, b: T, fail: bool) -> Iterator[T]:
-template <typename T>
-struct __gen_gen_er : public ::tpy::next_iter_mixin<__gen_gen_er<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_er : public ::tpy::next_iter_mixin<__gen_gen_er<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::val_or_ref_t<T> b;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::val_or_ref_t<__tpy_tp_T> b;
     bool fail;
-    ::tpy::unowned_t<T>* y = nullptr;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f2;
+    ::tpy::unowned_t<__tpy_tp_T>* y = nullptr;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f0;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f2;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -199,16 +199,16 @@ struct __gen_gen_er : public ::tpy::next_iter_mixin<__gen_gen_er<T>, ::tpy::yiel
         S_DONE = 3,
     };
 
-    __gen_gen_er(::tpy::param_val_or_ref_t<T> a_, ::tpy::param_val_or_ref_t<T> b_, bool fail_)
+    __gen_gen_er(::tpy::param_val_or_ref_t<__tpy_tp_T> a_, ::tpy::param_val_or_ref_t<__tpy_tp_T> b_, bool fail_)
         : __state(S_INITIAL),
-          a(::tpy::param_handoff<T>(a_)),
-          b(::tpy::param_handoff<T>(b_)),
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)),
+          b(::tpy::param_handoff<__tpy_tp_T>(b_)),
           fail(std::move(fail_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_er& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_er<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_er<__tpy_tp_T>&) {
         return os << "<generator gen_er>";
     }
 };
@@ -225,17 +225,17 @@ struct __gen_gen_er : public ::tpy::next_iter_mixin<__gen_gen_er<T>, ::tpy::yiel
 //     except E:
 //         pass
 //     yield y                                            # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_er<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_er<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        ::tpy::reseat_result<T>(y, __ptr_slot_f0, a);
+        ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f0, a);
         {
             {
-                auto __try_tmp_4 = ::tpyapp::part_frames_er::er_relay<::tpy::unowned_t<T>>(a, fail);
+                auto __try_tmp_4 = ::tpyapp::part_frames_er::er_relay<::tpy::unowned_t<__tpy_tp_T>>(a, fail);
                 if (!__try_tmp_4.has_value()) goto __except_3;
-                ::tpy::reseat_result<T>(y, __ptr_slot_f1, ::tpy::unwrap_ref_move(*__try_tmp_4));
+                ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f1, ::tpy::unwrap_ref_move(*__try_tmp_4));
             }
             goto __after_try_3;
             // except E:
@@ -248,9 +248,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_er<T>::__n
     case S_RESUME_0: {  // after: yield y
         {
             {
-                auto __try_tmp_6 = ::tpyapp::part_frames_er::er_relay<::tpy::unowned_t<T>>(b, false);
+                auto __try_tmp_6 = ::tpyapp::part_frames_er::er_relay<::tpy::unowned_t<__tpy_tp_T>>(b, false);
                 if (!__try_tmp_6.has_value()) goto __except_5;
-                ::tpy::reseat_result<T>(y, __ptr_slot_f2, ::tpy::unwrap_ref_move(*__try_tmp_6));
+                ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f2, ::tpy::unwrap_ref_move(*__try_tmp_6));
             }
             goto __after_try_5;
             // except E:
@@ -258,7 +258,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_er<T>::__n
             __after_try_5:;
         }
         __state = S_RESUME_1;
-        return ::tpy::open_local_last<T>((*y));
+        return ::tpy::open_local_last<__tpy_tp_T>((*y));
     }
     case S_RESUME_1: {  // after: yield y
         __state = S_DONE;
@@ -271,21 +271,21 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_er<T>::__n
 
 
 // def gen_er[T](a: T, b: T, fail: bool) -> Iterator[T]:
-template <typename T>
-__gen_gen_er<T> gen_er(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, bool fail) {
-    return __gen_gen_er<T>(::tpy::param_pass_last<T>(a), ::tpy::param_pass_last<T>(b), fail);
+template <typename __tpy_tp_T>
+__gen_gen_er<__tpy_tp_T> gen_er(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b, bool fail) {
+    return __gen_gen_er<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(a), ::tpy::param_pass_last<__tpy_tp_T>(b), fail);
 }
 
 // def gen_tried[T](f: Fn[[T], T], a: T, c: bool) -> Iterator[T]:
-template <typename T, typename F_f>
-struct __gen_gen_tried : public ::tpy::next_iter_mixin<__gen_gen_tried<T, F_f>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T, typename F_f>
+struct __gen_gen_tried : public ::tpy::next_iter_mixin<__gen_gen_tried<__tpy_tp_T, F_f>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     F_f f;
-    ::tpy::val_or_ref_t<T> a;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
     bool c;
-    ::tpy::unowned_t<T>* y = nullptr;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
+    ::tpy::unowned_t<__tpy_tp_T>* y = nullptr;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f0;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f1;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -293,16 +293,16 @@ struct __gen_gen_tried : public ::tpy::next_iter_mixin<__gen_gen_tried<T, F_f>, 
         S_DONE = 2,
     };
 
-    __gen_gen_tried(F_f&& f_, ::tpy::param_val_or_ref_t<T> a_, bool c_)
+    __gen_gen_tried(F_f&& f_, ::tpy::param_val_or_ref_t<__tpy_tp_T> a_, bool c_)
         : __state(S_INITIAL),
           f(std::forward<F_f>(f_)),
-          a(::tpy::param_handoff<T>(a_)),
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)),
           c(std::move(c_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_tried& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_tried<T, F_f>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_tried<__tpy_tp_T, F_f>&) {
         return os << "<generator gen_tried>";
     }
 };
@@ -315,8 +315,8 @@ struct __gen_gen_tried : public ::tpy::next_iter_mixin<__gen_gen_tried<T, F_f>, 
 //     except ValueError:
 //         y = a
 //     yield y                                                     # -> S_RESUME_0
-template <typename T, typename F_f>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_tried<T, F_f>::__next__() {
+template <typename __tpy_tp_T, typename F_f>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_tried<__tpy_tp_T, F_f>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -325,13 +325,13 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_tried<T, F
                 if (c) {
                     throw ::tpy::ValueError("x");
                 }
-                ::tpy::reseat_result<T>(y, __ptr_slot_f0, f(::tpy::param_pass<T>(a)));
+                ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f0, f(::tpy::param_pass<__tpy_tp_T>(a)));
             } catch (const ::tpy::ValueError&) {
-                ::tpy::reseat_result<T>(y, __ptr_slot_f1, a);
+                ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f1, a);
             }
         }
         __state = S_RESUME_0;
-        return ::tpy::open_local_last<T>((*y));
+        return ::tpy::open_local_last<__tpy_tp_T>((*y));
     }
     case S_RESUME_0: {  // after: yield y
         __state = S_DONE;
@@ -344,20 +344,20 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_tried<T, F
 
 
 // def gen_tried[T](f: Fn[[T], T], a: T, c: bool) -> Iterator[T]:
-template <typename T, typename F_f>
-__gen_gen_tried<T, F_f> gen_tried(F_f&& f, ::tpy::param_val_or_ref_t<T> a, bool c) {
-    return __gen_gen_tried<T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<T>(a), c);
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen_tried<__tpy_tp_T, F_f> gen_tried(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a, bool c) {
+    return __gen_gen_tried<__tpy_tp_T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<__tpy_tp_T>(a), c);
 }
 
 // def gen_walrus[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<T, F_f>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T, typename F_f>
+struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<__tpy_tp_T, F_f>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     F_f f;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::unowned_t<T>* y = nullptr;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::unowned_t<__tpy_tp_T>* y = nullptr;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f0;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f1;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -366,15 +366,15 @@ struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<T, F_f>
         S_DONE = 3,
     };
 
-    __gen_gen_walrus(F_f&& f_, ::tpy::param_val_or_ref_t<T> a_)
+    __gen_gen_walrus(F_f&& f_, ::tpy::param_val_or_ref_t<__tpy_tp_T> a_)
         : __state(S_INITIAL),
           f(std::forward<F_f>(f_)),
-          a(::tpy::param_handoff<T>(a_)) {}
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_walrus& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_walrus<T, F_f>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_walrus<__tpy_tp_T, F_f>&) {
         return os << "<generator gen_walrus>";
     }
 };
@@ -384,19 +384,19 @@ struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<T, F_f>
 //     yield y                                             # -> S_RESUME_0
 //     y = f(y)
 //     yield y                                             # -> S_RESUME_1
-template <typename T, typename F_f>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_walrus<T, F_f>::__next__() {
+template <typename __tpy_tp_T, typename F_f>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_walrus<__tpy_tp_T, F_f>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        (void)((::tpy::reseat_result<T>(y, __ptr_slot_f0, f(::tpy::param_pass_last<T>(a))), *y));
+        (void)((::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f0, f(::tpy::param_pass_last<__tpy_tp_T>(a))), *y));
         __state = S_RESUME_0;
         return (*y);
     }
     case S_RESUME_0: {  // after: yield y
-        ::tpy::reseat_result<T>(y, __ptr_slot_f1, f(::tpy::param_pass<T>((*y))));
+        ::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f1, f(::tpy::param_pass<__tpy_tp_T>((*y))));
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>((*y));
+        return ::tpy::yield_from_local<__tpy_tp_T>((*y));
     }
     case S_RESUME_1: {  // after: yield y
         __state = S_DONE;
@@ -409,19 +409,19 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_walrus<T, 
 
 
 // def gen_walrus[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-__gen_gen_walrus<T, F_f> gen_walrus(F_f&& f, ::tpy::param_val_or_ref_t<T> a) {
-    return __gen_gen_walrus<T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<T>(a));
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen_walrus<__tpy_tp_T, F_f> gen_walrus(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return __gen_gen_walrus<__tpy_tp_T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<__tpy_tp_T>(a));
 }
 
 // def gen_walrus_once[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-struct __gen_gen_walrus_once : public ::tpy::next_iter_mixin<__gen_gen_walrus_once<T, F_f>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T, typename F_f>
+struct __gen_gen_walrus_once : public ::tpy::next_iter_mixin<__gen_gen_walrus_once<__tpy_tp_T, F_f>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
     F_f f;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::unowned_t<T>* y = nullptr;
-    std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::unowned_t<__tpy_tp_T>* y = nullptr;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __ptr_slot_f0;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -429,15 +429,15 @@ struct __gen_gen_walrus_once : public ::tpy::next_iter_mixin<__gen_gen_walrus_on
         S_DONE = 2,
     };
 
-    __gen_gen_walrus_once(F_f&& f_, ::tpy::param_val_or_ref_t<T> a_)
+    __gen_gen_walrus_once(F_f&& f_, ::tpy::param_val_or_ref_t<__tpy_tp_T> a_)
         : __state(S_INITIAL),
           f(std::forward<F_f>(f_)),
-          a(::tpy::param_handoff<T>(a_)) {}
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_walrus_once& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_walrus_once<T, F_f>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_walrus_once<__tpy_tp_T, F_f>&) {
         return os << "<generator gen_walrus_once>";
     }
 };
@@ -445,14 +445,14 @@ struct __gen_gen_walrus_once : public ::tpy::next_iter_mixin<__gen_gen_walrus_on
 // def gen_walrus_once[T](f: Fn[[T], T], a: T) -> Iterator[T]:
 //     (y := f(a))  # tpyc: ok
 //     yield y                                                  # -> S_RESUME_0
-template <typename T, typename F_f>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_walrus_once<T, F_f>::__next__() {
+template <typename __tpy_tp_T, typename F_f>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_walrus_once<__tpy_tp_T, F_f>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        (void)((::tpy::reseat_result<T>(y, __ptr_slot_f0, f(::tpy::param_pass_last<T>(a))), *y));
+        (void)((::tpy::reseat_result<__tpy_tp_T>(y, __ptr_slot_f0, f(::tpy::param_pass_last<__tpy_tp_T>(a))), *y));
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>((*y));
+        return ::tpy::yield_from_local<__tpy_tp_T>((*y));
     }
     case S_RESUME_0: {  // after: yield y
         __state = S_DONE;
@@ -465,9 +465,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_walrus_onc
 
 
 // def gen_walrus_once[T](f: Fn[[T], T], a: T) -> Iterator[T]:
-template <typename T, typename F_f>
-__gen_gen_walrus_once<T, F_f> gen_walrus_once(F_f&& f, ::tpy::param_val_or_ref_t<T> a) {
-    return __gen_gen_walrus_once<T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<T>(a));
+template <typename __tpy_tp_T, typename F_f>
+__gen_gen_walrus_once<__tpy_tp_T, F_f> gen_walrus_once(F_f&& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return __gen_gen_walrus_once<__tpy_tp_T, F_f>(std::forward<F_f>(f), ::tpy::param_pass_last<__tpy_tp_T>(a));
 }
 
 // @error_return(E)
@@ -475,12 +475,12 @@ __gen_gen_walrus_once<T, F_f> gen_walrus_once(F_f&& f, ::tpy::param_val_or_ref_t
 //     if fail:
 //         raise E()
 //     return x
-template<typename T>
-std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, E> er_relay(::tpy::param_val_or_ref_t<T> x, bool fail) {
+template<typename __tpy_tp_T>
+std::expected<::tpy::val_or_ref<::tpy::unowned_t<__tpy_tp_T>>, E> er_relay(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool fail) {
     if (fail) {
         return ::tpy::make_unexpected(E{});
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

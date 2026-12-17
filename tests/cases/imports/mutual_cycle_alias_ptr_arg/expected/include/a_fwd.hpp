@@ -4,6 +4,6 @@
 namespace tpyapp::a {
 
 struct Bag;
-template<typename T> struct Tree;
+template<typename __tpy_tp_T> struct Tree;
 
 } // namespace tpyapp::a

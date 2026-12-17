@@ -25,8 +25,8 @@ std::string sv__bool(bool x);
 std::string sv__StrView(std::string_view x);
 // @dispatch
 // def gen_ov[T](x: T) -> str:
-template<typename T>
-std::string gen_ov__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string gen_ov__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def gen_ov(x: bool) -> str:
 std::string gen_ov__bool(bool x);
@@ -84,8 +84,8 @@ inline std::string C::kind(std::string_view x) {
 // @dispatch
 // def gen_ov[T](x: T) -> str:
 //     return "generic"
-template<typename T>
-std::string gen_ov__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string gen_ov__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "generic";
 }
 

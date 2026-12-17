@@ -11,6 +11,7 @@
 #include "tpystd/asyncio/_executor/_executor.hpp"
 #include "nbind.hpp"
 #include "part_aggregate.hpp"
+#include "part_generic.hpp"
 #include "part_pack_default.hpp"
 
 namespace tpyapp::main {
@@ -37,8 +38,6 @@ struct tpy::EnumUtil<::nb::E> {
 
 namespace tpyapp::main {
 
-template<typename W> struct GBox1;
-template<typename V> struct GBox2;
 struct S;
 struct User;
 
@@ -62,20 +61,6 @@ __gen_gen gen(::nb::Q& q);
 __coro_coro coro(::nb::Q& q);
 // def main() -> None:
 void main();
-
-// class GBox1[W](GBox[W]):
-template<typename W>
-struct GBox1 : ::nb::GBox<::tpy::storage_t<W>> {
-
-    using ::nb::GBox<::tpy::storage_t<W>>::GBox;
-    static constexpr std::string_view __tpy_class_name__ = "__main__.GBox1";
-};
-
-template<typename W>
-inline std::ostream& operator<<(std::ostream& os, const GBox1<W>& obj) {
-    ::tpy::print_object_default(os, GBox1<W>::__tpy_class_name__, obj);
-    return os;
-}
 
 // class S:
 struct S {
@@ -108,20 +93,6 @@ struct User {
 
 inline std::ostream& operator<<(std::ostream& os, const User& obj) {
     ::tpy::print_object_default(os, User::__tpy_class_name__, obj);
-    return os;
-}
-
-// class GBox2[V](GBox1[V]):
-template<typename V>
-struct GBox2 : GBox1<V> {
-
-    using GBox1<V>::GBox1;
-    static constexpr std::string_view __tpy_class_name__ = "__main__.GBox2";
-};
-
-template<typename V>
-inline std::ostream& operator<<(std::ostream& os, const GBox2<V>& obj) {
-    ::tpy::print_object_default(os, GBox2<V>::__tpy_class_name__, obj);
     return os;
 }
 

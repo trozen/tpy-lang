@@ -36,7 +36,7 @@ struct __gen_ref_ternary;
 struct __gen_bt_frame;
 struct __gen_inverse_bt;
 struct __gen_inverse_to;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_t;
 struct __gen_own_make;
 struct __gen_in_finally;
@@ -105,8 +105,8 @@ __gen_inverse_bt inverse_bt(A& p);
 // def inverse_to() -> Iterator[tuple[Own[A], int32]]:
 __gen_inverse_to inverse_to();
 // def gen_t[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_t<T> gen_t(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_gen_t<__tpy_tp_T> gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def own_make() -> Iterator[Own[A]]:
 __gen_own_make own_make();
 // def in_finally(p: A) -> Iterator[A]:
@@ -694,10 +694,10 @@ struct __gen_inverse_to : public ::tpy::next_iter_mixin<__gen_inverse_to, std::t
 };
 
 // def gen_t[T](x: T) -> Iterator[T]:
-template <typename T>
-struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -706,14 +706,14 @@ struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<T>, ::tpy::yield_
         S_DONE = 3,
     };
 
-    __gen_gen_t(::tpy::param_val_or_ref_t<T> x_)
+    __gen_gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_t& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_t<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_t<__tpy_tp_T>&) {
         return os << "<generator gen_t>";
     }
 };
@@ -721,8 +721,8 @@ struct __gen_gen_t : public ::tpy::next_iter_mixin<__gen_gen_t<T>, ::tpy::yield_
 //     # an open T parameter is lent at a reference instantiation
 //     yield x  # tpyc: ok                                         # -> S_RESUME_0
 //     yield x                                                     # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_t<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_t<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -731,7 +731,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_t<T>::__ne
     }
     case S_RESUME_0: {  // after: yield x  # tpyc: ok
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>(x);
+        return ::tpy::yield_from_local<__tpy_tp_T>(x);
     }
     case S_RESUME_1: {  // after: yield x
         __state = S_DONE;
@@ -744,9 +744,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_t<T>::__ne
 
 
 // def gen_t[T](x: T) -> Iterator[T]:
-template <typename T>
-__gen_gen_t<T> gen_t(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_gen_t<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_gen_t<__tpy_tp_T> gen_t(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_gen_t<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // def own_make() -> Iterator[Own[A]]:

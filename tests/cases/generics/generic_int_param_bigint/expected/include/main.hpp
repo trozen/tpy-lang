@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct Container;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Container[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Container {
 
     Container() = default;
@@ -25,18 +25,18 @@ struct Container {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Container<T, N>& obj) {
-    ::tpy::print_object_default(os, Container<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def get_size_as_bigint(self) -> int:
 //     return N  # N coerces to BigInt
-template<typename T, std::size_t N>
-inline ::tpy::BigInt Container<T, N>::get_size_as_bigint() {
-    return ::tpy::BigInt(static_cast<uint64_t>(N));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::BigInt Container<__tpy_tp_T, __tpy_tp_N>::get_size_as_bigint() {
+    return ::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N));
 }
 
 void __tpy_init();

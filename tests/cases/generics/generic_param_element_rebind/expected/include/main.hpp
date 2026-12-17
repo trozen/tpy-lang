@@ -12,8 +12,8 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def last[T](a: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> last(std::vector<::tpy::storage_t<T>>& a);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> last(std::vector<::tpy::storage_t<__tpy_tp_T>>& a);
 // def main() -> None:
 void main();
 
@@ -42,16 +42,16 @@ inline Point::Point(int32_t x) : x(x) {}
 //     for i in range(1, len(a)):
 //         result = a[i]
 //     return result
-template<typename T>
-::tpy::val_or_ref_t<T> last(std::vector<::tpy::storage_t<T>>& a) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* result = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(a, 0));
-    std::optional<::tpy::storage_t<T>> __slot_2;
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> last(std::vector<::tpy::storage_t<__tpy_tp_T>>& a) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* result = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(a, 0));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        ::tpy::reseat_result<T>(result, __slot_2, ::tpy::__getitem__(a, i));
+        ::tpy::reseat_result<__tpy_tp_T>(result, __slot_2, ::tpy::__getitem__(a, i));
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*result)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*result)));
 }
 
 void __tpy_init();

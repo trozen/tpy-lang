@@ -69,7 +69,7 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Tagged> : std::true_ty
 namespace tpyapp::main {
 
 struct Dog;
-template<typename T> struct Shelf;
+template<typename __tpy_tp_T> struct Shelf;
 struct Item;
 struct Tag;
 struct Slot;
@@ -127,8 +127,8 @@ void bump_item(Item& p);
 // def opt_bump(p: Item | None) -> None:
 void opt_bump(Item* p);
 // def gen_id[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> gen_id(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gen_id(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def ret_last(it: Item) -> Own[Item]:
 Item ret_last(Item& it);
 // def count(n: Named, d: dict[str, int32]) -> None:
@@ -203,14 +203,14 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 }
 
 // class Shelf[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Shelf {
     // box: Box[T]
-    ::tpystd::tplib::box::Box<T> box;
+    ::tpystd::tplib::box::Box<__tpy_tp_T> box;
 
     // def __init__(self, box: Own[Box[T]]) -> None:
     Shelf() = default;
-    explicit Shelf(::tpystd::tplib::box::Box<T>&& box);
+    explicit Shelf(::tpystd::tplib::box::Box<__tpy_tp_T>&& box);
     // non-copyable (field 'box')
     Shelf(const Shelf&) = delete;
     Shelf& operator=(const Shelf&) = delete;
@@ -218,13 +218,13 @@ struct Shelf {
     Shelf& operator=(Shelf&&) = default;
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelf";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Shelf<T>& obj) {
-    ::tpy::print_object_default(os, Shelf<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Shelf<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Shelf<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -707,9 +707,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -729,9 +729,9 @@ struct V {
     variant_type value;
 
     V() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    V(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    V(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const V&) const = default;
 
@@ -886,21 +886,21 @@ inline std::string Hound::tag() {
 
 // def __init__(self, box: Own[Box[T]]) -> None:
 //     self.box = box
-template<typename T>
-inline Shelf<T>::Shelf(::tpystd::tplib::box::Box<T>&& box) : box(std::move(box)) {}
+template<typename __tpy_tp_T>
+inline Shelf<__tpy_tp_T>::Shelf(::tpystd::tplib::box::Box<__tpy_tp_T>&& box) : box(std::move(box)) {}
 
 // def get(self) -> T:
 //     return self.box.get()
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Shelf<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Shelf<__tpy_tp_T>::get() {
     return this->box.get();
 }
 
 // def gen_id[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> gen_id(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> gen_id(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

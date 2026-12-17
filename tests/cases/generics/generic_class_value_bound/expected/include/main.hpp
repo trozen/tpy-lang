@@ -7,112 +7,112 @@
 
 namespace tpyapp::main {
 
-template<::tpy::ValueType T> struct Box;
-template<::tpy::ValueType T> struct Ring;
+template<::tpy::ValueType __tpy_tp_T> struct Box;
+template<::tpy::ValueType __tpy_tp_T> struct Ring;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def identity[T: ValueType](v: T) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> identity(::tpy::param_val_or_ref_t<T> v);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def main() -> None:
 void main();
 
 // class Box[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Box {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> value);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def get(self) -> T:
-    ::tpy::storage_t<T> get();
+    ::tpy::storage_t<__tpy_tp_T> get();
 
     // def set(self, value: T) -> None:
-    void set(::tpy::param_val_or_ref_t<T> value);
+    void set(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Ring[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Ring {
     // data: Array[T, 4]
-    std::array<::tpy::storage_t<T>, 4> data;
+    std::array<::tpy::storage_t<__tpy_tp_T>, 4> data;
     // size: int32
     int32_t size;
 
     // def __init__(self, fill: T) -> None:
     Ring() = default;
-    explicit Ring(::tpy::param_val_or_ref_t<T> fill);
+    explicit Ring(::tpy::param_val_or_ref_t<__tpy_tp_T> fill);
 
     // def put(self, v: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def get(self, i: int32) -> T:
-    ::tpy::storage_t<T> get(int32_t i);
+    ::tpy::storage_t<__tpy_tp_T> get(int32_t i);
 
     // def pop(self) -> T:
-    ::tpy::storage_t<T> pop();
+    ::tpy::storage_t<__tpy_tp_T> pop();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ring";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Ring<T>& obj) {
-    ::tpy::print_object_default(os, Ring<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Ring<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Ring<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, value: T) -> None:
 //     self.value = value  # tpyc: ok
-template<::tpy::ValueType T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def get(self) -> T:
 //     return self.value
-template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> Box<T>::get() {
-    ::tpy::fresh_return<T>();
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::storage_t<__tpy_tp_T> Box<__tpy_tp_T>::get() {
+    ::tpy::fresh_return<__tpy_tp_T>();
     return this->value;
 }
 
 // def set(self, value: T) -> None:
 //     self.value = value  # tpyc: ok
-template<::tpy::ValueType T>
-inline void Box<T>::set(::tpy::param_val_or_ref_t<T> value) {
-    this->value = ::tpy::param_consume<T>(value);
+template<::tpy::ValueType __tpy_tp_T>
+inline void Box<__tpy_tp_T>::set(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->value = ::tpy::param_consume<__tpy_tp_T>(value);
 }
 
 // def __init__(self, fill: T) -> None:
 //     self.data = [fill, fill, fill, fill]
 //     self.size = 0
-template<::tpy::ValueType T>
-inline Ring<T>::Ring(::tpy::param_val_or_ref_t<T> fill)
-    : data(std::array<::tpy::storage_t<T>, 4>{::tpy::param_to_storage<T>(fill), ::tpy::param_to_storage<T>(fill), ::tpy::param_to_storage<T>(fill), ::tpy::param_to_storage<T>(fill)}),
+template<::tpy::ValueType __tpy_tp_T>
+inline Ring<__tpy_tp_T>::Ring(::tpy::param_val_or_ref_t<__tpy_tp_T> fill)
+    : data(std::array<::tpy::storage_t<__tpy_tp_T>, 4>{::tpy::param_to_storage<__tpy_tp_T>(fill), ::tpy::param_to_storage<__tpy_tp_T>(fill), ::tpy::param_to_storage<__tpy_tp_T>(fill), ::tpy::param_to_storage<__tpy_tp_T>(fill)}),
       size(0) {}
 
 // def put(self, v: T) -> None:
 //     self.data[self.size] = v  # tpyc: ok
 //     self.size += 1
-template<::tpy::ValueType T>
-inline void Ring<T>::put(::tpy::param_val_or_ref_t<T> v) {
-    ::tpy::__setitem__(this->data, this->size, ::tpy::param_consume<T>(v));
+template<::tpy::ValueType __tpy_tp_T>
+inline void Ring<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    ::tpy::__setitem__(this->data, this->size, ::tpy::param_consume<__tpy_tp_T>(v));
     this->size = ::tpy::add_check<int32_t>(this->size, 1);
 }
 
 // def get(self, i: int32) -> T:
 //     return self.data[i]
-template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> Ring<T>::get(int32_t i) {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::storage_t<__tpy_tp_T> Ring<__tpy_tp_T>::get(int32_t i) {
     return ::tpy::__getitem__(this->data, i);
 }
 
@@ -121,17 +121,17 @@ inline ::tpy::storage_t<T> Ring<T>::get(int32_t i) {
 // def pop(self) -> T:
 //     self.size -= 1
 //     return self.data[self.size]
-template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> Ring<T>::pop() {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::storage_t<__tpy_tp_T> Ring<__tpy_tp_T>::pop() {
     this->size = ::tpy::sub_check<int32_t>(this->size, 1);
     return ::tpy::__getitem__(this->data, this->size);
 }
 
 // def identity[T: ValueType](v: T) -> T:
 //     return v
-template<::tpy::ValueType T>
-::tpy::storage_t<T> identity(::tpy::param_val_or_ref_t<T> v) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 
 void __tpy_init();

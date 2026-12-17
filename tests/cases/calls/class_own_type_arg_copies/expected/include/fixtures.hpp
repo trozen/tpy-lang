@@ -8,12 +8,12 @@
 namespace tpyapp::fixtures {
 
 struct P;
-template<typename T> struct Box;
-template<typename T> struct C;
+template<typename __tpy_tp_T> struct Box;
+template<typename __tpy_tp_T> struct C;
 
 inline constexpr std::string_view __name__ = "fixtures";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_Box___iter__;
 
 // class P:
@@ -33,63 +33,63 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
 
     // def push(self, x: T) -> None:
-    void push(::tpy::param_val_or_ref_t<T> x);
+    void push(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def push_v(self) -> None:
     void push_v();
 
-    __gen_Box___iter__<T> __iter__();
+    __gen_Box___iter__<__tpy_tp_T> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class C[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct C {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     C();
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "fixtures.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // def __iter__(self) -> Iterator[T]:
-template <typename T>
-struct __gen_Box___iter__ : public ::tpy::next_iter_mixin<__gen_Box___iter__<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_Box___iter__ : public ::tpy::next_iter_mixin<__gen_Box___iter__<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    Box<T>& __self;
+    Box<__tpy_tp_T>& __self;
     using __for_src_0_t = decltype((__self.items));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* it = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* it = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -100,14 +100,14 @@ struct __gen_Box___iter__ : public ::tpy::next_iter_mixin<__gen_Box___iter__<T>,
         S_DONE = 3,
     };
 
-    __gen_Box___iter__(Box<T>& __self)
+    __gen_Box___iter__(Box<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_Box___iter__& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Box___iter__<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Box___iter__<__tpy_tp_T>&) {
         return os << "<generator Box.__iter__>";
     }
 };
@@ -116,8 +116,8 @@ struct __gen_Box___iter__ : public ::tpy::next_iter_mixin<__gen_Box___iter__<T>,
 //     for it in self.items:
 //         # at `Own[P]` each step is an owned copy
 //         yield it                                  # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Box___iter__<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_Box___iter__<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -143,9 +143,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Box___iter__<T
 }
 
 
-template <typename T>
-inline __gen_Box___iter__<T> Box<T>::__iter__() {
-    return __gen_Box___iter__<T>(*this);
+template <typename __tpy_tp_T>
+inline __gen_Box___iter__<__tpy_tp_T> Box<__tpy_tp_T>::__iter__() {
+    return __gen_Box___iter__<__tpy_tp_T>(*this);
 }
 
 
@@ -156,43 +156,43 @@ inline P::P(int32_t n) : n(n) {}
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.items = []
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v)
-    : v(::tpy::param_consume<T>(v)),
-      items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v)
+    : v(::tpy::param_consume<__tpy_tp_T>(v)),
+      items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def get(self) -> T:
 //     # at `Own[P]` an owned copy of the stored value
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::get() {
     return this->v;
 }
 
 // def push(self, x: T) -> None:
 //     self.items.append(x)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-inline void Box<T>::push(::tpy::param_val_or_ref_t<T> x) {
-    this->items.push_back(::tpy::param_consume<T>(x));
+template<typename __tpy_tp_T>
+inline void Box<__tpy_tp_T>::push(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(x));
 }
 
 // def push_v(self) -> None:
 //     # the class's `T` handed on to its own `T` parameter
 //     self.push(self.v)
-template<typename T>
-inline void Box<T>::push_v() {
-    this->push(::tpy::param_pass<T>(this->v));
+template<typename __tpy_tp_T>
+inline void Box<__tpy_tp_T>::push_v() {
+    this->push(::tpy::param_pass<__tpy_tp_T>(this->v));
 }
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline C<T>::C() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline C<__tpy_tp_T>::C() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def get(self) -> T:
 //     return self.items[0]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> C<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> C<__tpy_tp_T>::get() {
     return ::tpy::__getitem__(this->items, 0);
 }
 

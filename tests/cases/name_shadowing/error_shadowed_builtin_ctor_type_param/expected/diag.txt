@@ -1,1 +1,1 @@
-main.py:17: error: Cannot infer element type for Factory(); use Factory[T, N](), provide a type annotation, or pass an iterable
+main.py:16: error: 'Factory' is a type parameter here, not a value

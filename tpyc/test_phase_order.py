@@ -1071,34 +1071,33 @@ def test_a_contained_mir_workspace_failure_keeps_every_bodys_row(
                 == [id(k) for k in ran[name].by_source.keys()])
 
 
-_TYPE_PARAM_DEFAULT = """\
+_GENERIC_CLASS_DEFAULT = """\
 from tpy import int32
 
 
 class G[T]:
     x: T
 
-    def __init__(self, x: T = T()) -> None:
+    def __init__(self, x: T, y: int32 = 3) -> None:
         self.x = x
 
 
-print(G[int32]().x)
+print(G[int32](1).x)
 """
 
 
-def test_a_missing_constructed_default_is_an_internal_error(
+def test_a_missing_default_is_an_internal_error(
         tmp_path: Path) -> None:
-    # A `T()` default lowers to nothing, but its use is still recorded: one
-    # lowering skipped is caught at print.
+    # A default's use is recorded: one lowering skipped is caught at print.
     entry = tmp_path / "main.py"
-    entry.write_text(_TYPE_PARAM_DEFAULT)
+    entry.write_text(_GENERIC_CLASS_DEFAULT)
     compiler, modules = _program(tmp_path, entry)
 
     def drop(compiler: Compiler, lowered: list):
         for module, low in lowered:
             if module.name == "main":
                 object.__setattr__(low, "sealed", False)
-                for landing in [l for l in low.defaults if l.constructs]:
+                for landing in list(low.defaults):
                     del low.defaults[landing]
                 low.sealed = True
         return {}, []

@@ -7,44 +7,44 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Channel;
+template<typename __tpy_tp_T> struct Channel;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def use[T: Send](x: T) -> int32:
-template<typename T>
-int32_t use(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t use(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // class Channel[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Channel {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: T) -> None:
     Channel() = default;
-    explicit Channel(::tpy::param_val_or_ref_t<T> item);
+    explicit Channel(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Channel";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Channel<T>& obj) {
-    ::tpy::print_object_default(os, Channel<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Channel<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Channel<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, item: T) -> None:
 //     self.item = item
-template<typename T>
-inline Channel<T>::Channel(::tpy::param_val_or_ref_t<T> item) : item(::tpy::param_consume<T>(item)) {}
+template<typename __tpy_tp_T>
+inline Channel<__tpy_tp_T>::Channel(::tpy::param_val_or_ref_t<__tpy_tp_T> item) : item(::tpy::param_consume<__tpy_tp_T>(item)) {}
 
 // def use[T: Send](x: T) -> int32:
 //     return 1
-template<typename T>
-int32_t use(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+int32_t use(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return 1;
 }
 

@@ -8,15 +8,15 @@
 namespace tpyapp::part_ptr_arg {
 
 struct C;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "part_ptr_arg";
 
 // def take_ptr(c: C) -> Ptr[C]:
 C* take_ptr(C& c);
 // def gen[T](x: T) -> Callable[[str], None]:
-template<typename T>
-std::function<void(std::string_view)> gen(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<void(std::string_view)> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def helper(c: C) -> Callable[[str], None]:
 std::function<void(std::string_view)> helper(C& c);
 // def main() -> None:
@@ -42,23 +42,23 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // p: T
-    ::tpy::storage_t<T> p;
+    ::tpy::storage_t<__tpy_tp_T> p;
 
     // def __init__(self, p: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<T> p);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> p);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "part_ptr_arg.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -75,13 +75,13 @@ inline std::string C::__str__() const {
 
 // def __init__(self, p: T) -> None:
 //     self.p = p  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> p) : p(::tpy::param_consume<T>(p)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_T> p) : p(::tpy::param_consume<__tpy_tp_T>(p)) {}
 
 // def get(self) -> T:
 //     return self.p
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Holder<__tpy_tp_T>::get() {
     return this->p;
 }
 
@@ -89,9 +89,9 @@ inline ::tpy::val_or_ref_t<T> Holder<T>::get() {
 //     def g(tag: str) -> None:
 //         print(tag, x)
 //     return g
-template<typename T>
-std::function<void(std::string_view)> gen(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))](std::string_view tag) mutable {
+template<typename __tpy_tp_T>
+std::function<void(std::string_view)> gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<__tpy_tp_T>, decltype(x)>(::tpy::param_pass_last<__tpy_tp_T>(x))](std::string_view tag) mutable {
         auto& x = __cap_x.v;
         std::cout << tag << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };

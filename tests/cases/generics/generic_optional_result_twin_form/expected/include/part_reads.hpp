@@ -17,17 +17,17 @@ using ::tpyapp::fixtures::C;
 inline constexpr std::string_view __name__ = "part_reads";
 
 // def first[T](xs: list[T]) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def outer[U](xs: list[U]) -> U | None:
-template<typename U>
-::tpy::opt_val_or_ptr_t<U> outer(std::vector<::tpy::storage_t<U>>& xs);
+template<typename __tpy_tp_U>
+::tpy::opt_val_or_ptr_t<__tpy_tp_U> outer(std::vector<::tpy::storage_t<__tpy_tp_U>>& xs);
 // def capture[T](x: T) -> Callable[[], bool]:
-template<typename T>
-std::function<bool()> capture(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<bool()> capture(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def in_body[T](x: T) -> str:
-template<typename T>
-std::string in_body(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string in_body(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def show_c(tag: str, o: bool | None) -> None:
 void show_c(std::string_view tag, std::optional<bool> o);
 // def reads() -> None:
@@ -47,19 +47,19 @@ void main();
 //     if len(xs) == 0:
 //         return None
 //     return xs[0]
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> first(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     if ((::tpy::__len__(xs) == 0)) {
-        return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+        return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
     }
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::__getitem__(xs, 0));
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::__getitem__(xs, 0));
 }
 // def outer[U](xs: list[U]) -> U | None:
 //     y = first(xs)
 //     return y
-template<typename U>
-::tpy::opt_val_or_ptr_t<U> outer(std::vector<::tpy::storage_t<U>>& xs) {
-    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<U>> y = ::tpyapp::part_reads::first<::tpy::unowned_t<U>>(xs);
+template<typename __tpy_tp_U>
+::tpy::opt_val_or_ptr_t<__tpy_tp_U> outer(std::vector<::tpy::storage_t<__tpy_tp_U>>& xs) {
+    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_U>> y = ::tpyapp::part_reads::first<::tpy::unowned_t<__tpy_tp_U>>(xs);
     return y;
 }
 // def capture[T](x: T) -> Callable[[], bool]:
@@ -68,9 +68,9 @@ template<typename U>
 //     def has() -> bool:
 //         return p is not None  # a captured trait local: no copy warning  # tpyc: ok
 //     return has
-template<typename T>
-std::function<bool()> capture(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x);
+template<typename __tpy_tp_T>
+std::function<bool()> capture(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<__tpy_tp_T>>(x);
     auto has = [p = std::move(p)]() mutable -> bool {
         return (::tpy::opt_has_value(p));
     };
@@ -85,14 +85,14 @@ std::function<bool()> capture(::tpy::param_val_or_ref_t<T> x) {
 //         s += " narrowed"
 //     p = nothing(x)
 //     return s + f" {p is None}"
-template<typename T>
-std::string in_body(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x);
-    std::string s = std::format("{} {} {}", ::tpy::bool_to_str((!::tpy::opt_has_value(::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x)))), ::tpy::bool_to_str((::tpy::opt_has_value(::tpyapp::fixtures::nothing<::tpy::unowned_t<T>>(x)))), ::tpy::bool_to_str((::tpy::opt_has_value(p))));
+template<typename __tpy_tp_T>
+std::string in_body(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<__tpy_tp_T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<__tpy_tp_T>>(x);
+    std::string s = std::format("{} {} {}", ::tpy::bool_to_str((!::tpy::opt_has_value(::tpyapp::fixtures::opt<::tpy::unowned_t<__tpy_tp_T>>(x)))), ::tpy::bool_to_str((::tpy::opt_has_value(::tpyapp::fixtures::nothing<::tpy::unowned_t<__tpy_tp_T>>(x)))), ::tpy::bool_to_str((::tpy::opt_has_value(p))));
     if ((::tpy::opt_has_value(p))) {
         s += " narrowed";
     }
-    p = ::tpyapp::fixtures::nothing<::tpy::unowned_t<T>>(x);
+    p = ::tpyapp::fixtures::nothing<::tpy::unowned_t<__tpy_tp_T>>(x);
     return (::tpy::str_concat(s, std::format(" {}", ::tpy::bool_to_str((!::tpy::opt_has_value(p))))));
 }
 

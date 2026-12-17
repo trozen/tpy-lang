@@ -12,7 +12,7 @@ namespace tpyapp::main {
 
 struct H;
 struct C;
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 struct K;
 struct Sector;
 struct SH;
@@ -137,23 +137,23 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 }
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]) -> None:
     G() = default;
-    explicit G(::tpy::own_param_t<T> item);
+    explicit G(::tpy::own_param_t<__tpy_tp_T> item);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -605,13 +605,13 @@ inline void K::bind() {
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item
-template<typename T>
-inline G<T>::G(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T>::G(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 // def get(self) -> T:
 //     return self.item
-template<typename T>
-inline ::tpy::val_or_ref_t<T> G<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> G<__tpy_tp_T>::get() {
     return this->item;
 }
 

@@ -45,8 +45,8 @@ int64_t pair_sum(const std::tuple<std::vector<int64_t>*, int64_t>& t);
 // def pick(f: bool) -> Own[list[int64]]:
 std::vector<int64_t> pick(bool f);
 // def has_item[T: Equatable](xs: list[T], v: T) -> bool:
-template<::tpystd::tpy::Equatable T>
-bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+template<::tpystd::tpy::Equatable __tpy_tp_T>
+bool has_item(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // @dispatch
 // def total(v: Span[int32]) -> int64:
 int64_t total__Span_int32(std::span<int32_t> v);
@@ -342,14 +342,14 @@ inline bool Scope::__exit__(std::monostate et, ::tpy::BaseException* ev, std::mo
 //         if x == v:
 //             return True
 //     return False
-template<::tpystd::tpy::Equatable T>
-bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+template<::tpystd::tpy::Equatable __tpy_tp_T>
+bool has_item(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        if (::tpy::value_eq<T, T>(x, v)) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(x, v)) {
             return true;
         }
     }

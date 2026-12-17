@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct C;
-template<typename T> struct SendHolder;
+template<typename __tpy_tp_T> struct SendHolder;
 struct CBox;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -36,23 +36,23 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 }
 
 // class SendHolder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct SendHolder {
     // _v: Send[T] | None
-    std::optional<::tpy::storage_t<T>> _v;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> _v;
 
     // def __init__(self, v: Send[T] | None) -> None:
     SendHolder() = default;
-    explicit SendHolder(::tpy::opt_val_or_ptr_t<T> v);
+    explicit SendHolder(::tpy::opt_val_or_ptr_t<__tpy_tp_T> v);
 
     // def show(self) -> None:
     void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.SendHolder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const SendHolder<T>& obj) {
-    ::tpy::print_object_default(os, SendHolder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const SendHolder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, SendHolder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -99,14 +99,14 @@ inline void CBox::show() {
 // def __init__(self, v: Send[T] | None) -> None:
 //     # The subject: the field holds a copy at a class `T`.
 //     self._v = v  # tpyc: warning(/may copy Send\[T\] \| None into field/)
-template<typename T>
-inline SendHolder<T>::SendHolder(::tpy::opt_val_or_ptr_t<T> v) : _v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
+template<typename __tpy_tp_T>
+inline SendHolder<__tpy_tp_T>::SendHolder(::tpy::opt_val_or_ptr_t<__tpy_tp_T> v) : _v(::tpy::to_opt_form<std::optional<::tpy::storage_t<__tpy_tp_T>>>(v)) {}
 
 // def show(self) -> None:
 //     print("send_store", self._v)
-template<typename T>
-inline void SendHolder<T>::show() {
-    std::cout << "send_store" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(this->_v) << "\n" << ::tpy::check_signals;
+template<typename __tpy_tp_T>
+inline void SendHolder<__tpy_tp_T>::show() {
+    std::cout << "send_store" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(this->_v) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init();

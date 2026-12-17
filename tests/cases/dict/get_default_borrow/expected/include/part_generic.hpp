@@ -13,14 +13,14 @@ using ::tpyapp::fixtures::P;
 inline constexpr std::string_view __name__ = "part_generic";
 
 // def generic[K, V](d: dict[K, V], k: K, dflt: V) -> Own[V]:
-template<typename K, typename V>
-::tpy::own_return_t<V> generic(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d, ::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> dflt);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+::tpy::own_return_t<__tpy_tp_V> generic(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>& d, ::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> dflt);
 // def generic_use(d: dict[str, P], fb: P) -> None:
 void generic_use(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def generic_opt[V](d: dict[str, V | None], k: str, fk: str,
 //                    read: Callable[[V], int32]) -> int32:
-template<typename V>
-int32_t generic_opt(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read);
+template<typename __tpy_tp_V>
+int32_t generic_opt(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<__tpy_tp_V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_V>)>& read);
 // def read_int(v: int32) -> int32:
 int32_t read_int(int32_t v);
 // def read_p(p: P) -> int32:
@@ -33,9 +33,9 @@ void generic_opt_use();
 // # would alias the stored value
 // def generic[K, V](d: dict[K, V], k: K, dflt: V) -> Own[V]:
 //     return d.get(k, dflt)  # tpyc: warning(/may copy V into owned storage/)
-template<typename K, typename V>
-::tpy::own_return_t<V> generic(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d, ::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> dflt) {
-    return ::tpy::dict_get_default(d, ::tpy::param_pass_last<K>(k), ::tpy::param_pass_last<V>(dflt));
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+::tpy::own_return_t<__tpy_tp_V> generic(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_K>, ::tpy::storage_t<__tpy_tp_V>>& d, ::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> dflt) {
+    return ::tpy::dict_get_default(d, ::tpy::param_pass_last<__tpy_tp_K>(k), ::tpy::param_pass_last<__tpy_tp_V>(dflt));
 }
 // # generic body over `V | None` values: the result is the by-value optional,
 // # a copy at every V (warned); read only, since CPython would alias it. The
@@ -54,22 +54,22 @@ template<typename K, typename V>
 //     if m is None:
 //         return -1
 //     return read(m)
-template<typename V>
-int32_t generic_opt(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
-    ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
-    std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, std::string_view("q"), dflt);
-    ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
-    std::optional<::tpy::opt_fresh_slot_t<V>> __slot_2;
+template<typename __tpy_tp_V>
+int32_t generic_opt(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<__tpy_tp_V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_V>)>& read) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>(::tpy::__getitem__(d, fk));
+    std::optional<::tpy::storage_t<__tpy_tp_V>> __slot_1 = ::tpy::dict_get_default(d, std::string_view("q"), dflt);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>(__slot_1);
+    std::optional<::tpy::opt_fresh_slot_t<__tpy_tp_V>> __slot_2;
     ::tpy::opt_write_fresh(m, __slot_2, ::tpy::dict_get_default(d, k, dflt));
-    std::optional<::tpy::storage_t<V>> __slot_3 = ::tpy::dict_get_default(d, std::string_view("zz"), ::tpy::none_of<::tpy::opt_val_or_cptr_t<V>>());
-    ::tpy::opt_val_or_ptr_t<V> w = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_3);
+    std::optional<::tpy::storage_t<__tpy_tp_V>> __slot_3 = ::tpy::dict_get_default(d, std::string_view("zz"), ::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_V>>());
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_V> w = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<__tpy_tp_V>>(__slot_3);
     if ((::tpy::opt_has_value(w))) {
         return -2;
     }
     if ((!::tpy::opt_has_value(m))) {
         return -1;
     }
-    return read(::tpy::param_pass_last<V>((*m)));
+    return read(::tpy::param_pass_last<__tpy_tp_V>((*m)));
 }
 
 void __tpy_init();

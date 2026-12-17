@@ -13,7 +13,7 @@ struct Mid;
 struct NameMgr;
 struct Box;
 struct PtrMgr;
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 struct StrHolder;
 
 inline constexpr std::string_view __name__ = "part_head_placement";
@@ -162,26 +162,26 @@ inline std::ostream& operator<<(std::ostream& os, const PtrMgr& obj) {
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<T> v);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def __enter__(self) -> T:
-    ::tpy::val_or_ref_t<T> __enter__();
+    ::tpy::val_or_ref_t<__tpy_tp_T> __enter__();
 
     // def __exit__(self, a, b, c) -> None:
     void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_placement.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -339,20 +339,20 @@ inline void StrHolder::__exit__(std::monostate a, ::tpy::BaseException* b, std::
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Holder<T>::Holder(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def __enter__(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::__enter__() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Holder<__tpy_tp_T>::__enter__() {
     return this->v;
 }
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-template<typename T>
-inline void Holder<T>::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
+template<typename __tpy_tp_T>
+inline void Holder<__tpy_tp_T>::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 void __tpy_init();

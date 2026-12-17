@@ -8,22 +8,22 @@
 namespace tpyapp::part_positions {
 
 struct C;
-template<typename T> struct H;
+template<typename __tpy_tp_T> struct H;
 
 inline constexpr std::string_view __name__ = "part_positions";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_walrus;
 
 // def outer[T](x: T) -> bool:
-template<typename T>
-bool outer(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool outer(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def show_opt[T](o: T | None) -> bool:
-template<typename T>
-bool show_opt(::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+bool show_opt(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def gen_walrus[T](x: T, o: T | None = None) -> Iterator[bool]:
-template <typename T>
-__gen_gen_walrus<T> gen_walrus(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
+template <typename __tpy_tp_T>
+__gen_gen_walrus<__tpy_tp_T> gen_walrus(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 // def main() -> None:
 void main();
 
@@ -44,30 +44,30 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 }
 
 // class H[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct H {
     // x: bool
     bool x;
 
     // def __init__(self, v: T) -> None:
     H() = default;
-    explicit H(::tpy::param_val_or_ref_t<T> v);
+    explicit H(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.H";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const H<T>& obj) {
-    ::tpy::print_object_default(os, H<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const H<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, H<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // def gen_walrus[T](x: T, o: T | None = None) -> Iterator[bool]:
-template <typename T>
-struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<T>, bool> {
+template <typename __tpy_tp_T>
+struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<__tpy_tp_T>, bool> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
-    ::tpy::opt_val_or_ptr_t<T> o;
-    ::tpy::opt_val_or_ptr_t<T> p{};
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o;
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p{};
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -76,15 +76,15 @@ struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<T>, boo
         S_DONE = 3,
     };
 
-    __gen_gen_walrus(::tpy::param_val_or_ref_t<T> x_, ::tpy::opt_val_or_ptr_t<T> o_ = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>())
+    __gen_gen_walrus(::tpy::param_val_or_ref_t<__tpy_tp_T> x_, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o_ = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>())
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)),
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)),
           o(o_) {}
 
     std::expected<bool, ::tpy::StopIteration> __next__();
     __gen_gen_walrus& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_walrus<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_walrus<__tpy_tp_T>&) {
         return os << "<generator gen_walrus>";
     }
 };
@@ -95,17 +95,17 @@ struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus<T>, boo
 //     yield show_opt(p := o)  # walrus copy of a parameter  # tpyc: ok          # -> S_RESUME_0
 //     p = x
 //     yield p is not None                                                       # -> S_RESUME_1
-template <typename T>
-std::expected<bool, ::tpy::StopIteration> __gen_gen_walrus<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<bool, ::tpy::StopIteration> __gen_gen_walrus<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+        p = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
         __state = S_RESUME_0;
-        return ::tpyapp::part_positions::show_opt<::tpy::unowned_t<T>>((p = o));
+        return ::tpyapp::part_positions::show_opt<::tpy::unowned_t<__tpy_tp_T>>((p = o));
     }
     case S_RESUME_0: {  // after: yield show_opt(p := o)  # walrus copy of a parameter  # tpyc: ok
-        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
+        p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
         __state = S_RESUME_1;
         return (::tpy::opt_has_value(p));
     }
@@ -120,9 +120,9 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_walrus<T>::__next__() {
 
 
 // def gen_walrus[T](x: T, o: T | None = None) -> Iterator[bool]:
-template <typename T>
-__gen_gen_walrus<T> gen_walrus(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) {
-    return __gen_gen_walrus<T>(::tpy::param_pass_last<T>(x), o);
+template <typename __tpy_tp_T>
+__gen_gen_walrus<__tpy_tp_T> gen_walrus(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
+    return __gen_gen_walrus<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x), o);
 }
 
 
@@ -133,9 +133,9 @@ inline C::C(int32_t n) : n(n) {}
 // def __init__(self, v: T) -> None:
 //     p: T | None = v  # constructor local  # tpyc: ok
 //     self.x = p is not None
-template<typename T>
-inline H<T>::H(::tpy::param_val_or_ref_t<T> v) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(v));
+template<typename __tpy_tp_T>
+inline H<__tpy_tp_T>::H(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(v));
     this->x = (::tpy::opt_has_value(p));
 }
 
@@ -144,18 +144,18 @@ inline H<T>::H(::tpy::param_val_or_ref_t<T> v) {
 //         p: T | None = x  # nested def local  # tpyc: ok
 //         return p is None
 //     return inner()
-template<typename T>
-bool outer(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+bool outer(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     auto inner = [&x]() -> bool {
-        ::tpy::opt_val_or_ptr_t<T> p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x);
+        ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(x);
         return (!::tpy::opt_has_value(p));
     };
     return inner();
 }
 // def show_opt[T](o: T | None) -> bool:
 //     return o is not None
-template<typename T>
-bool show_opt(::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+bool show_opt(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     return (::tpy::opt_has_value(o));
 }
 

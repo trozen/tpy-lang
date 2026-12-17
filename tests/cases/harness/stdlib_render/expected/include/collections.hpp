@@ -7,33 +7,33 @@
 
 namespace tpystd::collections {
 
-template<::tpystd::tpy::Hashable T> struct Counter;
+template<::tpystd::tpy::Hashable __tpy_tp_T> struct Counter;
 
 inline constexpr std::string_view __name__ = "collections";
 
 // class Counter[T: Hashable]:
-template<::tpystd::tpy::Hashable T>
+template<::tpystd::tpy::Hashable __tpy_tp_T>
 struct Counter {
     // _data: dict[T, int]
-    ::tpy::ordered_map<::tpy::storage_t<T>, ::tpy::BigInt> _data;
+    ::tpy::ordered_map<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt> _data;
 
     // def __init__(self, items: Iterable[T] | None = None) -> None:
     Counter();
     template<typename T_items = std::nullptr_t>
-  requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, T>)
+  requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, __tpy_tp_T>)
     explicit Counter(T_items* items = nullptr);
 
     // def __getitem__(self, key: T) -> int:
-    ::tpy::BigInt __getitem__(::tpy::param_val_or_cref_t<T> key) const;
+    ::tpy::BigInt __getitem__(::tpy::param_val_or_cref_t<__tpy_tp_T> key) const;
 
     // def __setitem__(self, key: T, count: int) -> None:
-    void __setitem__(::tpy::param_val_or_ref_t<T> key, const ::tpy::BigInt& count);
+    void __setitem__(::tpy::param_val_or_ref_t<__tpy_tp_T> key, const ::tpy::BigInt& count);
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
 
     // def __contains__(self, key: T) -> bool:
-    bool __contains__(::tpy::param_val_or_cref_t<T> key) const;
+    bool __contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> key) const;
 
     // @readonly
     // def total(self) -> int:
@@ -41,47 +41,47 @@ struct Counter {
 
     // @readonly
     // def most_common(self, n: int32) -> Own[list[tuple[T, int]]]:
-    std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> most_common(int32_t n) const;
+    std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>> most_common(int32_t n) const;
 
     // def update(self, other: Counter[T]) -> None:
-    void update(Counter<T>& other);
+    void update(Counter<__tpy_tp_T>& other);
 
     // def subtract(self, other: Counter[T]) -> None:
-    void subtract(Counter<T>& other);
+    void subtract(Counter<__tpy_tp_T>& other);
 
-    ::tpy::BigInt operator[](::tpy::param_val_or_cref_t<T> key) const;
+    ::tpy::BigInt operator[](::tpy::param_val_or_cref_t<__tpy_tp_T> key) const;
 
     size_t size() const;
     static constexpr std::string_view __tpy_class_name__ = "collections.Counter";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Counter<T>& obj) {
-    ::tpy::print_object_default(os, Counter<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Counter<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Counter<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
-template<::tpystd::tpy::Hashable T>
-inline Counter<T>::Counter() : Counter(static_cast<std::nullptr_t*>(nullptr)) {}
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline Counter<__tpy_tp_T>::Counter() : Counter(static_cast<std::nullptr_t*>(nullptr)) {}
 
 // def __init__(self, items: Iterable[T] | None = None) -> None:
 //     self._data = {}
 //     if items is not None:
 //         for x in items:
 //             self._data[x] = self._data.get(x, 0) + 1
-template<::tpystd::tpy::Hashable T>
+template<::tpystd::tpy::Hashable __tpy_tp_T>
 template<typename T_items>
-  requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, T>)
-inline Counter<T>::Counter(T_items* items) : _data(::tpy::ordered_map<::tpy::storage_t<T>, ::tpy::BigInt>()) {
+  requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, __tpy_tp_T>)
+inline Counter<__tpy_tp_T>::Counter(T_items* items) : _data(::tpy::ordered_map<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>()) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         auto& __src_0 = (*items);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-            ::tpy::__setitem__(this->_data, x, ((::tpy::dict_get_default(this->_data, ::tpy::param_pass<T>(x), ::tpy::BigInt(0))) + (::tpy::BigInt(1))));
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::__setitem__(this->_data, x, ((::tpy::dict_get_default(this->_data, ::tpy::param_pass<__tpy_tp_T>(x), ::tpy::BigInt(0))) + (::tpy::BigInt(1))));
         }
     }
 }
@@ -89,29 +89,29 @@ inline Counter<T>::Counter(T_items* items) : _data(::tpy::ordered_map<::tpy::sto
 // def __getitem__(self, key: T) -> int:
 //     # Missing key returns 0 without inserting (unlike defaultdict).
 //     return self._data.get(key, 0)
-template<::tpystd::tpy::Hashable T>
-inline ::tpy::BigInt Counter<T>::__getitem__(::tpy::param_val_or_cref_t<T> key) const {
-    return ::tpy::dict_get_default(this->_data, ::tpy::param_pass_last<T>(key), ::tpy::BigInt(0));
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline ::tpy::BigInt Counter<__tpy_tp_T>::__getitem__(::tpy::param_val_or_cref_t<__tpy_tp_T> key) const {
+    return ::tpy::dict_get_default(this->_data, ::tpy::param_pass_last<__tpy_tp_T>(key), ::tpy::BigInt(0));
 }
 
 // def __setitem__(self, key: T, count: int) -> None:
 //     self._data[key] = count
-template<::tpystd::tpy::Hashable T>
-inline void Counter<T>::__setitem__(::tpy::param_val_or_ref_t<T> key, const ::tpy::BigInt& count) {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline void Counter<__tpy_tp_T>::__setitem__(::tpy::param_val_or_ref_t<__tpy_tp_T> key, const ::tpy::BigInt& count) {
     ::tpy::__setitem__(this->_data, key, count);
 }
 
 // def __len__(self) -> int32:
 //     return len(self._data)
-template<::tpystd::tpy::Hashable T>
-inline int32_t Counter<T>::__len__() const {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline int32_t Counter<__tpy_tp_T>::__len__() const {
     return ::tpy::__len__(this->_data);
 }
 
 // def __contains__(self, key: T) -> bool:
 //     return key in self._data
-template<::tpystd::tpy::Hashable T>
-inline bool Counter<T>::__contains__(::tpy::param_val_or_cref_t<T> key) const {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline bool Counter<__tpy_tp_T>::__contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> key) const {
     return (this->_data.contains(key));
 }
 
@@ -121,14 +121,14 @@ inline bool Counter<T>::__contains__(::tpy::param_val_or_cref_t<T> key) const {
 //     for k in self._data:
 //         s = s + self._data[k]
 //     return s
-template<::tpystd::tpy::Hashable T>
-inline ::tpy::BigInt Counter<T>::total() const {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline ::tpy::BigInt Counter<__tpy_tp_T>::total() const {
     ::tpy::BigInt s = ::tpy::BigInt(0);
     auto& __obj_0 = this->_data;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> k = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> k = *__beg_0;
         s = ((s) + (::tpy::__getitem__(this->_data, k)));
     }
     return s;
@@ -147,17 +147,17 @@ inline ::tpy::BigInt Counter<T>::total() const {
 //     while len(out) > 0 and len(out) > n:
 //         del out[len(out) - 1]
 //     return out
-template<::tpystd::tpy::Hashable T>
-inline std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> Counter<T>::most_common(int32_t n) const {
-    std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> pairs = std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>>{};
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>> Counter<__tpy_tp_T>::most_common(int32_t n) const {
+    std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>> pairs = std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>>{};
     auto& __obj_0 = this->_data;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> k = *__beg_0;
-        pairs.push_back(std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>{::tpy::storage_t<T>(k), ::tpy::__getitem__(this->_data, k)});
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> k = *__beg_0;
+        pairs.push_back(std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>{::tpy::storage_t<__tpy_tp_T>(k), ::tpy::__getitem__(this->_data, k)});
     }
-    std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> out = ::tpy::builtin_sorted_key<::tpy::storage_t<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>>>(::tpy::own_iter(std::move(pairs)), [](const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt>& kv) -> ::tpy::BigInt { return std::get<1>(kv); }, true);
+    std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>> out = ::tpy::builtin_sorted_key<::tpy::storage_t<std::tuple<::tpy::storage_t<__tpy_tp_T>, ::tpy::BigInt>>>(::tpy::own_iter(std::move(pairs)), [](const std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, ::tpy::BigInt>& kv) -> ::tpy::BigInt { return std::get<1>(kv); }, true);
     while (((::tpy::__len__(out) > 0) && (::tpy::__len__(out) > n))) {
         ::tpy::__delitem__(out, (::tpy::sub_check<int32_t>(::tpy::__len__(out), 1)));
     }
@@ -167,38 +167,38 @@ inline std::vector<std::tuple<::tpy::storage_t<T>, ::tpy::BigInt>> Counter<T>::m
 // def update(self, other: Counter[T]) -> None:
 //     for k in other._data:
 //         self._data[copy(k)] = self._data.get(k, 0) + other._data[k]
-template<::tpystd::tpy::Hashable T>
-inline void Counter<T>::update(Counter<T>& other) {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline void Counter<__tpy_tp_T>::update(Counter<__tpy_tp_T>& other) {
     auto& __obj_0 = other._data;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> k = *__beg_0;
-        ::tpy::__setitem__(this->_data, ::tpy::storage_t<T>(k), ((::tpy::dict_get_default(this->_data, ::tpy::param_pass<T>(k), ::tpy::BigInt(0))) + (::tpy::__getitem__(other._data, k))));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> k = *__beg_0;
+        ::tpy::__setitem__(this->_data, ::tpy::storage_t<__tpy_tp_T>(k), ((::tpy::dict_get_default(this->_data, ::tpy::param_pass<__tpy_tp_T>(k), ::tpy::BigInt(0))) + (::tpy::__getitem__(other._data, k))));
     }
 }
 
 // def subtract(self, other: Counter[T]) -> None:
 //     for k in other._data:
 //         self._data[copy(k)] = self._data.get(k, 0) - other._data[k]
-template<::tpystd::tpy::Hashable T>
-inline void Counter<T>::subtract(Counter<T>& other) {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline void Counter<__tpy_tp_T>::subtract(Counter<__tpy_tp_T>& other) {
     auto& __obj_0 = other._data;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> k = *__beg_0;
-        ::tpy::__setitem__(this->_data, ::tpy::storage_t<T>(k), ((::tpy::dict_get_default(this->_data, ::tpy::param_pass<T>(k), ::tpy::BigInt(0))) - (::tpy::__getitem__(other._data, k))));
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> k = *__beg_0;
+        ::tpy::__setitem__(this->_data, ::tpy::storage_t<__tpy_tp_T>(k), ((::tpy::dict_get_default(this->_data, ::tpy::param_pass<__tpy_tp_T>(k), ::tpy::BigInt(0))) - (::tpy::__getitem__(other._data, k))));
     }
 }
 
-template<::tpystd::tpy::Hashable T>
-inline ::tpy::BigInt Counter<T>::operator[](::tpy::param_val_or_cref_t<T> key) const {
-    return __getitem__(::tpy::param_handoff<T>(key));
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline ::tpy::BigInt Counter<__tpy_tp_T>::operator[](::tpy::param_val_or_cref_t<__tpy_tp_T> key) const {
+    return __getitem__(::tpy::param_handoff<__tpy_tp_T>(key));
 }
 
-template<::tpystd::tpy::Hashable T>
-inline size_t Counter<T>::size() const {
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline size_t Counter<__tpy_tp_T>::size() const {
     auto len = __len__();
     if (len < 0) ::tpy::raise<::tpy::ValueError>("__len__() should return >= 0");
     return static_cast<size_t>(len);

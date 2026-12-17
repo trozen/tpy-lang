@@ -19,13 +19,13 @@ struct Counter;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_increment;
 struct __coro_main_coro;
 
 // async def increment[T: Bumpable](x: T) -> int32:
-template <typename T>
-__coro_increment<T> increment(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_increment<__tpy_tp_T> increment(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def main_coro() -> None:
 __coro_main_coro main_coro();
 // def main() -> None:
@@ -51,34 +51,34 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 }
 
 // async def increment[T: Bumpable](x: T) -> int32:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_increment {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_increment(::tpy::param_val_or_ref_t<T> x_)
+    __coro_increment(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_increment<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_increment<__tpy_tp_T>&) {
         return os << "<coroutine increment>";
     }
 };
 // async def increment[T: Bumpable](x: T) -> int32:
 //     x.bump()
 //     return int32(0)
-template <typename T>
-::tpystd::tpy::Poll<int32_t> __coro_increment<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<int32_t> __coro_increment<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
@@ -95,9 +95,9 @@ template <typename T>
 
 
 // async def increment[T: Bumpable](x: T) -> int32:
-template <typename T>
-__coro_increment<T> increment(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_increment<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_increment<__tpy_tp_T> increment(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_increment<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def main_coro() -> None:

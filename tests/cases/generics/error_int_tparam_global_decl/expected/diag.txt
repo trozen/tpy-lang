@@ -1,1 +1,1 @@
-main.py:12: error: in the constructor of 'Box': this construct is not yet supported by C++ code generation (stmt.global:global.unseeded)
+main.py:12: error: 'N' is a type parameter of 'Box' here; `global N` cannot rebind it to the module's `N`

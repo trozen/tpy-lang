@@ -7,184 +7,184 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
-template<typename T, typename U> struct Pair;
-template<typename T> struct Container;
-template<typename T> struct Mapper;
+template<typename __tpy_tp_T> struct Box;
+template<typename __tpy_tp_T, typename __tpy_tp_U> struct Pair;
+template<typename __tpy_tp_T> struct Container;
+template<typename __tpy_tp_T> struct Mapper;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def identity[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def pair_func[T, U](a: T, b: U) -> T:
-template<typename T, typename U>
-::tpy::val_or_ref_t<T> pair_func(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+::tpy::val_or_ref_t<__tpy_tp_T> pair_func(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b);
 // def triple[A, B, C](a: A, b: B, c: C) -> B:
-template<typename A, typename B, typename C>
-::tpy::val_or_ref_t<B> triple(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b, ::tpy::param_val_or_ref_t<C> c);
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C>
+::tpy::val_or_ref_t<__tpy_tp_B> triple(::tpy::param_val_or_ref_t<__tpy_tp_A> a, ::tpy::param_val_or_ref_t<__tpy_tp_B> b, ::tpy::param_val_or_ref_t<__tpy_tp_C> c);
 // def take_box(b: Box[int32]) -> None:
 void take_box(Box<int32_t>& b);
 // def main() -> None:
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, val: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> val);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Pair[T, U]:
-template<typename T, typename U>
+template<typename __tpy_tp_T, typename __tpy_tp_U>
 struct Pair {
     // a: T
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
     // b: U
-    ::tpy::storage_t<U> b;
+    ::tpy::storage_t<__tpy_tp_U> b;
 
     // def __init__(self, a: T, b: U) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T, typename U>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T, U>& obj) {
-    ::tpy::print_object_default(os, Pair<T, U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T, __tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T, __tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self) -> None:
     Container();
 
     // def set(self, val: T) -> None:
-    void set(::tpy::param_val_or_ref_t<T> val);
+    void set(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Mapper[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Mapper {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, val: T) -> None:
     Mapper() = default;
-    explicit Mapper(::tpy::param_val_or_ref_t<T> val);
+    explicit Mapper(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def transform[U, V](self, u: U, v: V) -> V:
-    template<typename U, typename V>
-    ::tpy::val_or_ref_t<V> transform(::tpy::param_val_or_ref_t<U> u, ::tpy::param_val_or_ref_t<V> v);
+    template<typename __tpy_tp_U, typename __tpy_tp_V>
+    ::tpy::val_or_ref_t<__tpy_tp_V> transform(::tpy::param_val_or_ref_t<__tpy_tp_U> u, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mapper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Mapper<T>& obj) {
-    ::tpy::print_object_default(os, Mapper<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Mapper<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Mapper<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, val: T) -> None:
 //     self.val = val
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> val) : val(::tpy::param_consume<__tpy_tp_T>(val)) {}
 
 // def get(self) -> T:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Box<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Box<__tpy_tp_T>::get() {
     return this->val;
 }
 
 // def __init__(self, a: T, b: U) -> None:
 //     self.a = a
 //     self.b = b
-template<typename T, typename U>
-inline Pair<T, U>::Pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b)
-    : a(::tpy::param_consume<T>(a)),
-      b(::tpy::param_consume<U>(b)) {}
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline Pair<__tpy_tp_T, __tpy_tp_U>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b)
+    : a(::tpy::param_consume<__tpy_tp_T>(a)),
+      b(::tpy::param_consume<__tpy_tp_U>(b)) {}
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Container<T>::Container() {
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container() {
 }
 
 // def set(self, val: T) -> None:
 //     self.val = val
-template<typename T>
-inline void Container<T>::set(::tpy::param_val_or_ref_t<T> val) {
-    this->val = ::tpy::param_consume<T>(val);
+template<typename __tpy_tp_T>
+inline void Container<__tpy_tp_T>::set(::tpy::param_val_or_ref_t<__tpy_tp_T> val) {
+    this->val = ::tpy::param_consume<__tpy_tp_T>(val);
 }
 
 // def get(self) -> T:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Container<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Container<__tpy_tp_T>::get() {
     return this->val;
 }
 
 // def __init__(self, val: T) -> None:
 //     self.val = val
-template<typename T>
-inline Mapper<T>::Mapper(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+template<typename __tpy_tp_T>
+inline Mapper<__tpy_tp_T>::Mapper(::tpy::param_val_or_ref_t<__tpy_tp_T> val) : val(::tpy::param_consume<__tpy_tp_T>(val)) {}
 
 // def transform[U, V](self, u: U, v: V) -> V:
 //     return v
-template<typename T>
-template<typename U, typename V>
-inline ::tpy::val_or_ref_t<V> Mapper<T>::transform(::tpy::param_val_or_ref_t<U> u, ::tpy::param_val_or_ref_t<V> v) {
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(v));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U, typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Mapper<__tpy_tp_T>::transform(::tpy::param_val_or_ref_t<__tpy_tp_U> u, ::tpy::param_val_or_ref_t<__tpy_tp_V> v) {
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(v));
 }
 
 // def identity[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def pair_func[T, U](a: T, b: U) -> T:
 //     return a
-template<typename T, typename U>
-::tpy::val_or_ref_t<T> pair_func(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+::tpy::val_or_ref_t<__tpy_tp_T> pair_func(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(a));
 }
 // def triple[A, B, C](a: A, b: B, c: C) -> B:
 //     return b
-template<typename A, typename B, typename C>
-::tpy::val_or_ref_t<B> triple(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b, ::tpy::param_val_or_ref_t<C> c) {
-    return ::tpy::param_to_return<B>(::tpy::param_handoff<B>(b));
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C>
+::tpy::val_or_ref_t<__tpy_tp_B> triple(::tpy::param_val_or_ref_t<__tpy_tp_A> a, ::tpy::param_val_or_ref_t<__tpy_tp_B> b, ::tpy::param_val_or_ref_t<__tpy_tp_C> c) {
+    return ::tpy::param_to_return<__tpy_tp_B>(::tpy::param_handoff<__tpy_tp_B>(b));
 }
 
 void __tpy_init();

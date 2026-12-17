@@ -23,9 +23,9 @@ concept Peeker = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Adder[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Adder = requires(::tpy::storage_t<T>& t) {
-    { t.add(std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> ::tpy::proto_result<_T0>;
+    { t.add(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_T>>()) } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 struct Quiet;

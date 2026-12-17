@@ -151,8 +151,8 @@ struct __enum_Color {
     std::vector<std::function<int32_t()>>& fns();
 
     // def tag[T](self, x: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> tag(::tpy::param_val_or_ref_t<T> x);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> tag(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def pass_on(self, ys: list[int32]) -> list[int32]:
     std::vector<int32_t>& pass_on(std::vector<int32_t>& ys);
@@ -623,9 +623,9 @@ inline void Guard::__exit__(std::monostate kind, ::tpy::BaseException* value, st
 // # generic method: called on `self`, a list passes through by reference
 // def tag[T](self, x: T) -> T:
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> __enum_Color::tag(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> __enum_Color::tag(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

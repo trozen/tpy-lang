@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct Bag;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Bag;
 struct IntBag;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -16,29 +16,29 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Bag[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Bag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Bag();
 
     // def add(self, value: T) -> None:
-    void add(::tpy::param_val_or_ref_t<T> value);
+    void add(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def resize[T: Default](self, n: int32) -> None:
     void resize(int32_t n)
-      requires ::tpy::Default<T>;
+      requires ::tpy::Default<__tpy_tp_T>;
 
     // def get(self, i: int32) -> T:
-    ::tpy::val_or_ref_t<T> get(int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> get(int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T, N>& obj) {
-    ::tpy::print_object_default(os, Bag<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -57,14 +57,14 @@ inline std::ostream& operator<<(std::ostream& os, const IntBag& obj) {
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T, std::size_t N>
-inline Bag<T, N>::Bag() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Bag<__tpy_tp_T, __tpy_tp_N>::Bag() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def add(self, value: T) -> None:
 //     self.items.append(value)
-template<typename T, std::size_t N>
-inline void Bag<T, N>::add(::tpy::param_val_or_ref_t<T> value) {
-    this->items.push_back(::tpy::param_consume<T>(value));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void Bag<__tpy_tp_T, __tpy_tp_N>::add(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(value));
 }
 
 // def resize[T: Default](self, n: int32) -> None:
@@ -72,21 +72,21 @@ inline void Bag<T, N>::add(::tpy::param_val_or_ref_t<T> value) {
 //         self.items.pop()
 //     while len(self.items) < n:
 //         self.items.append(make_default())
-template<typename T, std::size_t N>
-inline void Bag<T, N>::resize(int32_t n)
-  requires ::tpy::Default<T> {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline void Bag<__tpy_tp_T, __tpy_tp_N>::resize(int32_t n)
+  requires ::tpy::Default<__tpy_tp_T> {
     while ((::tpy::__len__(this->items) > n)) {
         ::tpy::pop_back(this->items);
     }
     while ((::tpy::__len__(this->items) < n)) {
-        this->items.push_back(::tpy::storage_t<::tpy::unowned_t<T>>{});
+        this->items.push_back(::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{});
     }
 }
 
 // def get(self, i: int32) -> T:
 //     return self.items[i]
-template<typename T, std::size_t N>
-inline ::tpy::val_or_ref_t<T> Bag<T, N>::get(int32_t i) {
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Bag<__tpy_tp_T, __tpy_tp_N>::get(int32_t i) {
     return ::tpy::__getitem__(this->items, i);
 }
 

@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T, typename U> struct Pair;
+template<typename __tpy_tp_T, typename __tpy_tp_U> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,80 +15,80 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Pair[T, U]:
-template<typename T, typename U>
+template<typename __tpy_tp_T, typename __tpy_tp_U>
 struct Pair {
     // a: T
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
     // b: U
-    ::tpy::storage_t<U> b;
+    ::tpy::storage_t<__tpy_tp_U> b;
 
     // def __init__(self) -> None:
     Pair();
 
     // def set_a(self, val: T) -> None:
-    void set_a(::tpy::param_val_or_ref_t<T> val);
+    void set_a(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def set_b(self, val: U) -> None:
-    void set_b(::tpy::param_val_or_ref_t<U> val);
+    void set_b(::tpy::param_val_or_ref_t<__tpy_tp_U> val);
 
     // def set_both(self, a: T, b: U) -> None:
-    void set_both(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b);
+    void set_both(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b);
 
     // def get_a(self) -> T:
-    ::tpy::val_or_ref_t<T> get_a();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get_a();
 
     // def get_b(self) -> U:
-    ::tpy::val_or_ref_t<U> get_b();
+    ::tpy::val_or_ref_t<__tpy_tp_U> get_b();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T, typename U>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T, U>& obj) {
-    ::tpy::print_object_default(os, Pair<T, U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T, __tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T, __tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename T, typename U>
-inline Pair<T, U>::Pair() {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline Pair<__tpy_tp_T, __tpy_tp_U>::Pair() {
 }
 
 // def set_a(self, val: T) -> None:
 //     self.a = val
-template<typename T, typename U>
-inline void Pair<T, U>::set_a(::tpy::param_val_or_ref_t<T> val) {
-    this->a = ::tpy::param_consume<T>(val);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline void Pair<__tpy_tp_T, __tpy_tp_U>::set_a(::tpy::param_val_or_ref_t<__tpy_tp_T> val) {
+    this->a = ::tpy::param_consume<__tpy_tp_T>(val);
 }
 
 // def set_b(self, val: U) -> None:
 //     self.b = val
-template<typename T, typename U>
-inline void Pair<T, U>::set_b(::tpy::param_val_or_ref_t<U> val) {
-    this->b = ::tpy::param_consume<U>(val);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline void Pair<__tpy_tp_T, __tpy_tp_U>::set_b(::tpy::param_val_or_ref_t<__tpy_tp_U> val) {
+    this->b = ::tpy::param_consume<__tpy_tp_U>(val);
 }
 
 // def set_both(self, a: T, b: U) -> None:
 //     self.a = a
 //     self.b = b
-template<typename T, typename U>
-inline void Pair<T, U>::set_both(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b) {
-    this->a = ::tpy::param_consume<T>(a);
-    this->b = ::tpy::param_consume<U>(b);
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline void Pair<__tpy_tp_T, __tpy_tp_U>::set_both(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b) {
+    this->a = ::tpy::param_consume<__tpy_tp_T>(a);
+    this->b = ::tpy::param_consume<__tpy_tp_U>(b);
 }
 
 // def get_a(self) -> T:
 //     return self.a
-template<typename T, typename U>
-inline ::tpy::val_or_ref_t<T> Pair<T, U>::get_a() {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Pair<__tpy_tp_T, __tpy_tp_U>::get_a() {
     return this->a;
 }
 
 // def get_b(self) -> U:
 //     return self.b
-template<typename T, typename U>
-inline ::tpy::val_or_ref_t<U> Pair<T, U>::get_b() {
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> Pair<__tpy_tp_T, __tpy_tp_U>::get_b() {
     return this->b;
 }
 

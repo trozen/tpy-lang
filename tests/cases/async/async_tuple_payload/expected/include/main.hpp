@@ -19,27 +19,27 @@ extern Box* SHARED;
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __coro_pair;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_solo;
 struct __coro_mk_fn;
 struct __coro_own_pair;
 struct __coro_fin_inline;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_fin_suspend;
 struct __coro_fwd;
 struct __coro_fwd_fn;
 struct __coro_ro_pair;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_task_fwd;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_wait_fwd;
 struct __coro_lit;
 struct __gen_ro_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_opt_solo;
 struct __coro_amain;
 struct __coro_Holder_get;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Holder_wrap;
 struct __coro_Gen___anext__;
 struct __coro_Ctx___aenter__;
@@ -48,8 +48,8 @@ struct __coro_Ctx___aexit__;
 // async def pair(b: Box) -> tuple[int32, Box]:
 __coro_pair pair(Box& b);
 // async def solo[T](x: T) -> tuple[T, int32]:
-template <typename T>
-__coro_solo<T> solo(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_solo<__tpy_tp_T> solo(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def mk_fn(c: Callable[[int32], int32]) -> Callable[[int32], int32]:
 __coro_mk_fn mk_fn(std::function<int32_t(int32_t)> c);
 // def dbl(x: int32) -> int32:
@@ -59,8 +59,8 @@ __coro_own_pair own_pair(Box& b);
 // async def fin_inline(b: Box) -> tuple[int32, Box]:
 __coro_fin_inline fin_inline(Box& b);
 // async def fin_suspend[T](x: T) -> tuple[T, int32]:
-template <typename T>
-__coro_fin_suspend<T> fin_suspend(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_fin_suspend<__tpy_tp_T> fin_suspend(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def fwd(b: Box) -> tuple[int32, Box]:
 __coro_fwd fwd(Box& b);
 // async def fwd_fn(c: Callable[[int32], int32]) -> Callable[[int32], int32]:
@@ -68,11 +68,11 @@ __coro_fwd_fn fwd_fn(std::function<int32_t(int32_t)> c);
 // async def ro_pair(b: readonly[Box]) -> tuple[int32, readonly[Box]]:
 __coro_ro_pair ro_pair(const Box& b);
 // async def task_fwd[T: ValueType](x: T) -> tuple[T, int32]:
-template <typename T>
-__coro_task_fwd<T> task_fwd(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_task_fwd<__tpy_tp_T> task_fwd(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def wait_fwd[T: ValueType](x: T) -> tuple[T, int32]:
-template <typename T>
-__coro_wait_fwd<T> wait_fwd(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_wait_fwd<__tpy_tp_T> wait_fwd(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def lit() -> tuple[Literal["abc"], int32]:
 __coro_lit lit();
 // def ro_pair_sync(b: readonly[Box]) -> tuple[int32, readonly[Box]]:
@@ -80,8 +80,8 @@ std::tuple<int32_t, const Box*> ro_pair_sync(const Box& b);
 // def ro_gen(b: Box) -> Iterator[int32]:
 __gen_ro_gen ro_gen(Box& b);
 // async def opt_solo[T](x: T) -> tuple[T, int32 | None]:
-template <typename T>
-__coro_opt_solo<T> opt_solo(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_opt_solo<__tpy_tp_T> opt_solo(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def amain() -> None:
 __coro_amain amain();
 // def main() -> None:
@@ -113,8 +113,8 @@ struct Holder {
 
     __coro_Holder_get get();
 
-    template <typename T>
-    __coro_Holder_wrap<T> wrap(::tpy::param_val_or_ref_t<T> x);
+    template <typename __tpy_tp_T>
+    __coro_Holder_wrap<__tpy_tp_T> wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -193,12 +193,12 @@ inline __coro_Holder_get Holder::get() {
 }
 
 // async def wrap[T](self, x: T) -> tuple[int32, T]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Holder_wrap {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     Holder& __self;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -207,16 +207,16 @@ struct __coro_Holder_wrap {
         S_DONE = 2,
     };
 
-    __coro_Holder_wrap(Holder& __self, ::tpy::param_val_or_ref_t<T> x_)
+    __coro_Holder_wrap(Holder& __self, ::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Holder_wrap<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Holder_wrap<__tpy_tp_T>&) {
         return os << "<coroutine Holder.wrap>";
     }
 };
@@ -225,8 +225,8 @@ struct __coro_Holder_wrap {
 // async def wrap[T](self, x: T) -> tuple[int32, T]:
 //     await asyncio.sleep(0)                         # -> S_RESUME_0
 //     return (4, x)
-template <typename T>
-::tpystd::tpy::Poll<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>> __coro_Holder_wrap<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>> __coro_Holder_wrap<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -236,12 +236,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        std::tuple<int32_t, ::tpy::val_or_ptr_t<T>> __tpy_async_ret = std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>{4, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x))};
-        return ::tpystd::tpy::Poll<std::tuple<int32_t, ::tpy::val_or_ptr_t<T>>>::ready(std::move(__tpy_async_ret));
+        std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>> __tpy_async_ret = std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>{4, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x))};
+        return ::tpystd::tpy::Poll<std::tuple<int32_t, ::tpy::val_or_ptr_t<__tpy_tp_T>>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -249,9 +249,9 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_Holder_wrap<T> Holder::wrap(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_Holder_wrap<T>(*this, ::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+inline __coro_Holder_wrap<__tpy_tp_T> Holder::wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_Holder_wrap<__tpy_tp_T>(*this, ::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def __anext__(self) -> tuple[int32, Box]:
@@ -375,11 +375,11 @@ struct __coro_pair {
 };
 
 // async def solo[T](x: T) -> tuple[T, int32]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_solo {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -388,15 +388,15 @@ struct __coro_solo {
         S_DONE = 2,
     };
 
-    __coro_solo(::tpy::param_val_or_ref_t<T> x_)
+    __coro_solo(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_solo<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_solo<__tpy_tp_T>&) {
         return os << "<coroutine solo>";
     }
 };
@@ -404,8 +404,8 @@ struct __coro_solo {
 // async def solo[T](x: T) -> tuple[T, int32]:
 //     await asyncio.sleep(0)                   # -> S_RESUME_0
 //     return (x, 1)
-template <typename T>
-::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>> __coro_solo<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>> __coro_solo<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -415,12 +415,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        std::tuple<::tpy::val_or_ptr_t<T>, int32_t> __tpy_async_ret = std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x)), 1};
-        return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>>::ready(std::move(__tpy_async_ret));
+        std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> __tpy_async_ret = std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x)), 1};
+        return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -429,9 +429,9 @@ template <typename T>
 
 
 // async def solo[T](x: T) -> tuple[T, int32]:
-template <typename T>
-__coro_solo<T> solo(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_solo<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_solo<__tpy_tp_T> solo(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_solo<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def mk_fn(c: Callable[[int32], int32]) -> Callable[[int32], int32]:
@@ -530,14 +530,14 @@ struct __coro_fin_inline {
 };
 
 // async def fin_suspend[T](x: T) -> tuple[T, int32]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_fin_suspend {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     std::exception_ptr __finally_exc_0;
     bool __finally_pending_0 = false;
-    std::tuple<::tpy::val_or_ptr_t<T>, int32_t> __finally_ret_0;
+    std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> __finally_ret_0;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_1;
 
@@ -551,15 +551,15 @@ struct __coro_fin_suspend {
         S_DONE = 6,
     };
 
-    __coro_fin_suspend(::tpy::param_val_or_ref_t<T> x_)
+    __coro_fin_suspend(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_fin_suspend<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_fin_suspend<__tpy_tp_T>&) {
         return os << "<coroutine fin_suspend>";
     }
 };
@@ -571,16 +571,16 @@ struct __coro_fin_suspend {
 //     finally:
 //         await asyncio.sleep(0)                      # -> S_RESUME_1
 //         print("fin_suspend finally")
-template <typename T>
-::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>> __coro_fin_suspend<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>> __coro_fin_suspend<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         try {
             auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-            if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>>::pending();
+            if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>>::pending();
             (void)std::move(__r0).value();
             __sub_0.reset();
-            this->__finally_ret_0 = std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(x), 6};
+            this->__finally_ret_0 = std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(x), 6};
             this->__finally_pending_0 = true;
             __state = S_JOIN_2;
             continue;
@@ -593,7 +593,7 @@ template <typename T>
     }
     case S_RESUME_1: {  // after: await asyncio.sleep(0)
         auto __r1 = ::tpy::poll_with_cancel(__sub_1, __cancel_pending, waker);
-        if (__r1.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>>::pending();
+        if (__r1.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>>::pending();
         (void)std::move(__r1).value();
         __sub_1.reset();
         std::cout << "fin_suspend finally" << "\n" << ::tpy::check_signals;
@@ -605,7 +605,7 @@ template <typename T>
             this->__finally_pending_0 = false;
             this->__finally_exc_0 = nullptr;
             __state = S_DONE;
-            return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<T>, int32_t>>::ready(std::move(this->__finally_ret_0));
+            return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>>::ready(std::move(this->__finally_ret_0));
         }
         if (this->__finally_exc_0) {
             std::exception_ptr __tmp = this->__finally_exc_0;
@@ -640,9 +640,9 @@ template <typename T>
 
 
 // async def fin_suspend[T](x: T) -> tuple[T, int32]:
-template <typename T>
-__coro_fin_suspend<T> fin_suspend(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_fin_suspend<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_fin_suspend<__tpy_tp_T> fin_suspend(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_fin_suspend<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def fwd(b: Box) -> tuple[int32, Box]:
@@ -724,13 +724,13 @@ struct __coro_ro_pair {
 };
 
 // async def task_fwd[T: ValueType](x: T) -> tuple[T, int32]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_task_fwd {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::storage_t<T> x;
-    ::tpy::frame_slot<::tpystd::asyncio::_executor::Task<std::tuple<::tpy::storage_t<T>, int32_t>>> tk;
-    ::tpystd::asyncio::_executor::Task<std::tuple<::tpy::storage_t<T>, int32_t>>* __sub_0 = nullptr;
+    ::tpy::storage_t<__tpy_tp_T> x;
+    ::tpy::frame_slot<::tpystd::asyncio::_executor::Task<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>> tk;
+    ::tpystd::asyncio::_executor::Task<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>* __sub_0 = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -738,15 +738,15 @@ struct __coro_task_fwd {
         S_DONE = 2,
     };
 
-    __coro_task_fwd(::tpy::param_val_or_ref_t<T> x_)
+    __coro_task_fwd(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, int32_t>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_task_fwd<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_task_fwd<__tpy_tp_T>&) {
         return os << "<coroutine task_fwd>";
     }
 };
@@ -755,23 +755,23 @@ struct __coro_task_fwd {
 // async def task_fwd[T: ValueType](x: T) -> tuple[T, int32]:
 //     tk = asyncio.create_task(solo(x))
 //     return await tk                                         # -> S_RESUME_0
-template <typename T>
-::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, int32_t>> __coro_task_fwd<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>> __coro_task_fwd<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        tk.emplace(::tpystd::asyncio::create_task<std::tuple<::tpy::storage_t<T>, int32_t>>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::tuple<::tpy::storage_t<T>, int32_t>>>(::tpyapp::main::solo<::tpy::unowned_t<T>>(x))));
+        tk.emplace(::tpystd::asyncio::create_task<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>>(::tpyapp::main::solo<::tpy::unowned_t<__tpy_tp_T>>(x))));
         __sub_0 = &((*tk));
         __state = S_RESUME_0;
         continue;
     }
     case S_RESUME_0: {  // after: return await tk
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, int32_t>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>::pending();
         auto __ret0 = std::move(__r0).value();
         __sub_0 = nullptr;
         __state = S_DONE;
-        return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, int32_t>>::ready(std::move(__ret0));
+        return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>::ready(std::move(__ret0));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -780,18 +780,18 @@ template <typename T>
 
 
 // async def task_fwd[T: ValueType](x: T) -> tuple[T, int32]:
-template <typename T>
-__coro_task_fwd<T> task_fwd(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_task_fwd<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_task_fwd<__tpy_tp_T> task_fwd(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_task_fwd<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def wait_fwd[T: ValueType](x: T) -> tuple[T, int32]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_wait_fwd {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::storage_t<T> x;
-    std::optional<::tpystd::asyncio::__coro_wait_for<std::tuple<::tpy::storage_t<T>, int32_t>>> __sub_0;
+    ::tpy::storage_t<__tpy_tp_T> x;
+    std::optional<::tpystd::asyncio::__coro_wait_for<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>> __sub_0;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -799,37 +799,37 @@ struct __coro_wait_fwd {
         S_DONE = 2,
     };
 
-    __coro_wait_fwd(::tpy::param_val_or_ref_t<T> x_)
+    __coro_wait_fwd(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, int32_t>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_wait_fwd<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_wait_fwd<__tpy_tp_T>&) {
         return os << "<coroutine wait_fwd>";
     }
 };
 // # generic forward of a wait_for tuple payload
 // async def wait_fwd[T: ValueType](x: T) -> tuple[T, int32]:
 //     return await asyncio.wait_for(solo(x), 1.0)             # -> S_RESUME_0
-template <typename T>
-::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, int32_t>> __coro_wait_fwd<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>> __coro_wait_fwd<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(::tpy::make_adapter<::tpystd::coro::Cancellable<std::tuple<::tpy::storage_t<T>, int32_t>>>(::tpyapp::main::solo<::tpy::unowned_t<T>>(x)), 1.0);
+        __sub_0.emplace(::tpy::make_adapter<::tpystd::coro::Cancellable<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>>(::tpyapp::main::solo<::tpy::unowned_t<__tpy_tp_T>>(x)), 1.0);
         __state = S_RESUME_0;
         continue;
     }
     case S_RESUME_0: {  // after: return await asyncio.wait_for(solo(x), 1.0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, int32_t>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>::pending();
         auto __ret0 = std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, int32_t>>::ready(std::move(__ret0));
+        return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>::ready(std::move(__ret0));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -838,9 +838,9 @@ template <typename T>
 
 
 // async def wait_fwd[T: ValueType](x: T) -> tuple[T, int32]:
-template <typename T>
-__coro_wait_fwd<T> wait_fwd(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_wait_fwd<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_wait_fwd<__tpy_tp_T> wait_fwd(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_wait_fwd<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def lit() -> tuple[Literal["abc"], int32]:
@@ -868,11 +868,11 @@ struct __coro_lit {
 };
 
 // async def opt_solo[T](x: T) -> tuple[T, int32 | None]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_opt_solo {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -881,15 +881,15 @@ struct __coro_opt_solo {
         S_DONE = 2,
     };
 
-    __coro_opt_solo(::tpy::param_val_or_ref_t<T> x_)
+    __coro_opt_solo(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, std::optional<int32_t>>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, std::optional<int32_t>>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_opt_solo<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_opt_solo<__tpy_tp_T>&) {
         return os << "<coroutine opt_solo>";
     }
 };
@@ -897,8 +897,8 @@ struct __coro_opt_solo {
 // async def opt_solo[T](x: T) -> tuple[T, int32 | None]:
 //     await asyncio.sleep(0)                              # -> S_RESUME_0
 //     return (x, None)
-template <typename T>
-::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, std::optional<int32_t>>> __coro_opt_solo<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, std::optional<int32_t>>> __coro_opt_solo<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -908,12 +908,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, std::optional<int32_t>>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, std::optional<int32_t>>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        std::tuple<::tpy::storage_t<T>, std::optional<int32_t>> __tpy_async_ret = std::tuple<::tpy::val_or_ptr_t<T>, std::optional<int32_t>>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x)), std::nullopt};
-        return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<T>, std::optional<int32_t>>>::ready(std::move(__tpy_async_ret));
+        std::tuple<::tpy::storage_t<__tpy_tp_T>, std::optional<int32_t>> __tpy_async_ret = std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, std::optional<int32_t>>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x)), std::nullopt};
+        return ::tpystd::tpy::Poll<std::tuple<::tpy::storage_t<__tpy_tp_T>, std::optional<int32_t>>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -922,9 +922,9 @@ template <typename T>
 
 
 // async def opt_solo[T](x: T) -> tuple[T, int32 | None]:
-template <typename T>
-__coro_opt_solo<T> opt_solo(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_opt_solo<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_opt_solo<__tpy_tp_T> opt_solo(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_opt_solo<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def amain() -> None:

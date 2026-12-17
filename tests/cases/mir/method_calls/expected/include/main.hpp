@@ -34,7 +34,7 @@ struct Temp;
 struct Pair;
 struct Tally;
 struct Outer;
-template<typename T> struct Cell;
+template<typename __tpy_tp_T> struct Cell;
 struct Scaler;
 struct Animal;
 struct Dog;
@@ -347,23 +347,23 @@ inline std::ostream& operator<<(std::ostream& os, const Outer& obj) {
 }
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, val: Own[T]) -> None:
     Cell() = default;
-    explicit Cell(::tpy::own_param_t<T> val);
+    explicit Cell(::tpy::own_param_t<__tpy_tp_T> val);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get();
+    ::tpy::val_or_ref_t<__tpy_tp_T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -377,8 +377,8 @@ struct Scaler {
     explicit Scaler(int32_t k);
 
     // def same[T](self, x: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> x);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> same(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def finish(self: Own[Self]) -> int32:
     int32_t finish() &&;
@@ -801,21 +801,21 @@ inline Dog::Dog() : Animal(4) {}
 
 // def __init__(self, val: Own[T]) -> None:
 //     self.val = val
-template<typename T>
-inline Cell<T>::Cell(::tpy::own_param_t<T> val) : val(std::move(val)) {}
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::own_param_t<__tpy_tp_T> val) : val(std::move(val)) {}
 
 // def get(self) -> T:
 //     return self.val
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::get() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::get() {
     return this->val;
 }
 
 // def same[T](self, x: T) -> T:
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Scaler::same(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Scaler::same(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

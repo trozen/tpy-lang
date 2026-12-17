@@ -109,12 +109,12 @@ int32_t total_ro__P__int32(const P& p, int32_t k);
 void literals();
 // @overload
 // def vbound[T: ValueType](x: T) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T>
-int32_t vbound__T(::tpy::param_val_or_ref_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+int32_t vbound__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @overload
 // def vbound[T: ValueType](x: T, k: int32) -> int32: ...
-template<::tpy::ValueType T>
-int32_t vbound__T__int32(::tpy::param_val_or_ref_t<T> x, int32_t k);
+template<::tpy::ValueType __tpy_tp_T>
+int32_t vbound__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t k);
 // @overload
 // def maybe(p: readonly[P]) -> int32: ...
 int32_t maybe__P(const P& p);
@@ -502,15 +502,15 @@ int32_t area_ro__HasArea__int32(const T_x& x, int32_t n) {
 // # readonly protects nothing in a value, so no stub needs it.
 // @overload
 // def vbound[T: ValueType](x: T) -> int32: ...  # tpyc: ok
-template<::tpy::ValueType T>
-int32_t vbound__T(::tpy::param_val_or_ref_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+int32_t vbound__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     int32_t k = 0;
     return k;
 }
 // @overload
 // def vbound[T: ValueType](x: T, k: int32) -> int32: ...
-template<::tpy::ValueType T>
-int32_t vbound__T__int32(::tpy::param_val_or_ref_t<T> x, int32_t k) {
+template<::tpy::ValueType __tpy_tp_T>
+int32_t vbound__T__int32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t k) {
     return k;
 }
 

@@ -8,21 +8,21 @@
 namespace tpyapp::shapes {
 
 struct Tree;
-template<typename T> struct GTree;
+template<typename __tpy_tp_T> struct GTree;
 struct Circle;
 struct Rect;
 
 inline constexpr std::string_view __name__ = "shapes";
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct GTree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<GTree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<GTree<__tpy_tp_T>>>;
     variant_type value;
 
     GTree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    GTree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    GTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const GTree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -75,9 +75,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 

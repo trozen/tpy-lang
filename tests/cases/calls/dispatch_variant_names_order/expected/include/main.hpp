@@ -21,8 +21,8 @@ template<HasLen T_x>
 int32_t head__HasLen(T_x&& x);
 // @dispatch
 // def head[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> head__list_T(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> head__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def head_section() -> None:
 void head_section();
 // def main() -> None:
@@ -38,8 +38,8 @@ int32_t head__HasLen(T_x&& x) {
 // @dispatch
 // def head[T](xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-::tpy::val_or_ref_t<T> head__list_T(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> head__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 

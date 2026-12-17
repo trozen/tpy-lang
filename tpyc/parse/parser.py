@@ -41,7 +41,7 @@ from .nodes import (
     TpyExpr, TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral, TpyBytesLiteral,
     TpyFStringValue, TpyFString, FSTRING_CONV_ASCII, FormatSpecFields,
     TpyBoolLiteral,
-    TpyNoneLiteral, TpyName, TpyBinOp, TpyChainedCompare, TpyUnaryOp, TpyTypeParamConstruct,
+    TpyNoneLiteral, TpyName, TpyBinOp, TpyChainedCompare, TpyUnaryOp,
     TpyStarUnpack, TpyCall, TpyMethodCall,
     TpyFieldAccess, TpyArrayLiteral, TpyTupleLiteral, TpyDictLiteral, TpySetLiteral, TpyListRepeat,
     TpyComprehensionGenerator, TpyListComprehension, TpyDictComprehension, TpySetComprehension, TpyGeneratorExpression,
@@ -55,7 +55,8 @@ from .nodes import (
     TpyLiteralPattern, TpyValuePattern, TpyOrPattern, TpyAsPattern,
     TpyMatchCase, TpyMatch,
     RelativeImportKey, TpyImport, ContractMap, TpyFunction, TpyRecord, TpyProtocol, TpyEnum, TpyModule,
-    AllUpdate, RunNode, RunStatement, ModuleDirectives, stamp_stands_for,
+    AllUpdate, ImportRecord, RunNode, RunStatement, ModuleDirectives, stamp_stands_for,
+    visible_type_params,
 )
 from .imports import (
     ImportProcessor, _PRIVATE_MODULE_PUBLIC_NAMES, _IMPLICIT_MODULES,
@@ -1007,6 +1008,11 @@ class Parser:
                 if len(self._imports.records) > recorded:
                     run_node = self._imports.records[-1]
                     run_node.anchor = top_level_stmts[-1] if top_level_stmts else None
+                elif node.module == "__future__":
+                    # It loads nothing, but binds its names.
+                    run_node = ImportRecord(
+                        self._loc(node), "__future__",
+                        tuple((a.name, a.asname or a.name) for a in node.names))
             elif isinstance(node, ast.Import):
                 self._imports.process_import(node, imports, user_module_imports, top_level_stmts, module_aliases, bare_module_imports)
                 # Rebuild reverse alias mapping after each import
@@ -2881,11 +2887,9 @@ class Parser:
             )
 
         # Merge class-level and method-level type param scopes
-        if method_type_params:
-            merged_scope = dict(type_param_scope) if type_param_scope else {}
-            merged_scope.update(zip(method_type_params, method_type_param_kinds,
-                                    strict=True))
-            type_param_scope = merged_scope
+        type_param_scope = visible_type_params(
+            type_param_scope,
+            dict(zip(method_type_params, method_type_param_kinds)))
 
         params = []
         # A @classmethod occupies the same implicit first slot as `self`, named
@@ -2985,7 +2989,6 @@ class Parser:
 
         # Parse default parameter values (the receiver slot has no params entry)
         defaults = self._parse_param_defaults(node, params, skip_receiver=has_receiver,
-                                              type_param_scope=type_param_scope,
                                               kw_defaults=node.args.kw_defaults,
                                               n_kwonly=len(node.args.kwonlyargs))
 
@@ -3011,15 +3014,19 @@ class Parser:
         self._check_stub_only_kwarg(checks_signals_dec, node, "checks_signals")
         is_stub_body = self._is_stub_body(node.body)
         is_stub = is_stub_body or cpp_template is not None
-        if overload_form is not None:
-            body, is_stub = self._overload_variant_body(
-                node, overload_form,
-                has_native_impl=(method_linkage != FunctionLinkage.DEFAULT
-                                 or cpp_template is not None))
-        elif is_stub:
-            body = []
-        else:
-            body = self._parse_body(node.body)
+        # The body sees the method's own type params too.
+        class_scope, self._type_param_scope = (self._type_param_scope,
+                                               type_param_scope)
+        try:
+            if overload_form is not None:
+                body, is_stub = self._overload_variant_body(
+                    node, overload_form,
+                    has_native_impl=(method_linkage != FunctionLinkage.DEFAULT
+                                     or cpp_template is not None))
+            else:
+                body = [] if is_stub else self._parse_body(node.body)
+        finally:
+            self._type_param_scope = class_scope
 
         # Detect generator methods (yield in body)
         is_generator = _body_contains_yield(body)
@@ -3285,10 +3292,8 @@ class Parser:
         # def's or class's type params stay in scope, as the resolver reads
         # them (`resolve_refs`), so they shadow an import of the same name.
         old_scope = self._type_param_scope
-        type_param_scope = {
-            **(old_scope or {}),
-            **{tp: kind for tp, kind in zip(type_params, type_param_kinds)},
-        } or None
+        type_param_scope = visible_type_params(
+            old_scope, dict(zip(type_params, type_param_kinds)))
         self._type_param_scope = type_param_scope
 
         params = []
@@ -3355,7 +3360,6 @@ class Parser:
 
         # Parse default parameter values
         defaults = self._parse_param_defaults(node, params, skip_receiver=False,
-                                              type_param_scope=type_param_scope,
                                               kw_defaults=node.args.kw_defaults,
                                               n_kwonly=len(node.args.kwonlyargs))
 
@@ -3850,12 +3854,7 @@ class Parser:
         `resolve_refs` pass. Top-level functions leave refs in place for
         that pass to resolve.
         """
-        scope: dict[str, TypeParamKind] = dict(outer_scope or {})
-        if func.type_params:
-            kinds = func.type_param_kinds or []
-            for i, name in enumerate(func.type_params):
-                scope[name] = kinds[i] if i < len(kinds) else TypeParamKind.TYPE
-        resolve_scope = scope or None
+        resolve_scope = visible_type_params(outer_scope, func)
 
         ref_types = (TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef)
         new_params: list = []
@@ -5021,24 +5020,8 @@ class Parser:
             n -= 1
         return n
 
-    @staticmethod
-    def _type_param_construct(expr: TpyExpr,
-                              type_param_scope: dict | None) -> TpyExpr:
-        """A default `T()` of a type parameter `T` -- a bare name called
-        with an empty argument layout: no type arguments, subscript or
-        unpacking -- as the construction it is."""
-        if (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
-                and not expr.args and not expr.kwargs
-                and expr.double_star_unpack is None
-                and not expr.type_args and expr.subscript_callee is None
-                and expr.call_type is None
-                and type_param_scope and expr.func.name in type_param_scope):
-            return TpyTypeParamConstruct(expr.func.name, loc=expr.loc)
-        return expr
-
     def _parse_param_defaults(self, node: ast.FunctionDef, params: list,
                               skip_receiver: bool = False,
-                              type_param_scope: dict | None = None,
                               kw_defaults: list | None = None,
                               n_kwonly: int = 0,
                               ) -> list['TpyExpr | None']:
@@ -5047,13 +5030,22 @@ class Parser:
         Returns a list aligned with params: None for params without defaults.
         Python's ast.arguments.defaults is right-aligned with args, so we
         left-pad with None. kw_defaults is 1:1 aligned with kwonlyargs.
+        A default on the receiver (`skip_receiver`) is refused.
         """
         n_positional = len(params) - n_kwonly
         ast_defaults = node.args.defaults
 
         # In methods the receiver (self / cls) is skipped from params but
         # still counted here. Defaults right-align over posonlyargs + args.
-        num_ast_args = len(_positional_ast_args(node))
+        positional = _positional_ast_args(node)
+        num_ast_args = len(positional)
+        if skip_receiver and positional and len(ast_defaults) == num_ast_args:
+            # No call passes it, so TPy has nowhere to evaluate it.
+            receiver = positional[0].arg
+            raise ParseError(
+                f"TPy does not support a default value for `{receiver}`; "
+                f"Python evaluates it when it defines the method. Remove the "
+                f"default.", ast_defaults[0])
         # defaults are right-aligned with the full args list
         num_no_default = num_ast_args - len(ast_defaults) if ast_defaults else num_ast_args
 
@@ -5063,10 +5055,8 @@ class Parser:
             ast_idx = i + param_offset  # index into node.args.args
             default_idx = ast_idx - num_no_default
             if ast_defaults and default_idx >= 0 and default_idx < len(ast_defaults):
-                expr = self._type_param_construct(
-                    self._parse_expr(ast_defaults[default_idx]),
-                    type_param_scope)
-                defaults.append(own_default(expr))
+                defaults.append(own_default(
+                    self._parse_expr(ast_defaults[default_idx])))
             else:
                 defaults.append(None)
 
@@ -5074,9 +5064,7 @@ class Parser:
         if kw_defaults and n_kwonly > 0:
             for kw_default in kw_defaults:
                 if kw_default is not None:
-                    expr = self._type_param_construct(
-                        self._parse_expr(kw_default), type_param_scope)
-                    defaults.append(own_default(expr))
+                    defaults.append(own_default(self._parse_expr(kw_default)))
                 else:
                     defaults.append(None)
         elif n_kwonly > 0:
@@ -5206,13 +5194,9 @@ class FragmentParser(Parser):
                 # `resolve_refs` per-record). Resolve it here
                 # under the method's own type-param scope so expand_methods
                 # sees TpyType.
-                scope: dict[str, TypeParamKind] = {}
-                if func.type_params:
-                    kinds = func.type_param_kinds or []
-                    for i, name in enumerate(func.type_params):
-                        scope[name] = kinds[i] if i < len(kinds) else TypeParamKind.TYPE
                 func.self_annotation = parser._resolve_type_ref_impl(
-                    func.self_annotation, scope or None, is_type_arg=True)
+                    func.self_annotation, visible_type_params(func),
+                    is_type_arg=True)
             return func
         elif kind == "statements":
             return parser._parse_body(tree.body)

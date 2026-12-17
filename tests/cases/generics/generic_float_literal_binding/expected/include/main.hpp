@@ -10,7 +10,7 @@
 namespace tpyapp::main {
 
 struct C;
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 
 extern std::vector<double>* X;
 inline constexpr std::string_view __name__ = "__main__";
@@ -19,17 +19,17 @@ struct __gen_gen;
 struct __coro_co;
 
 // def first_of[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> first_of(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def ident[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def pair_first[A, B](a: A, b: B) -> A:
-template<typename A, typename B>
-::tpy::val_or_ref_t<A> pair_first(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+::tpy::val_or_ref_t<__tpy_tp_A> pair_first(::tpy::param_val_or_ref_t<__tpy_tp_A> a, ::tpy::param_val_or_ref_t<__tpy_tp_B> b);
 // def apply[T](x: T, f: Callable[[T], T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> apply(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> apply(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def swap(t: tuple[int32, int32]) -> tuple[int32, int32]:
 std::tuple<int32_t, int32_t> swap(const std::tuple<int32_t, int32_t>& t);
 // def triple(v: int32) -> int32:
@@ -52,8 +52,8 @@ struct C {
     C();
 
     // def pick[T](self, xs: list[T]) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> pick(std::vector<::tpy::storage_t<T>>& xs);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> pick(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 
     // def body(self) -> float:
     double body();
@@ -66,22 +66,22 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Bag();
 
     // def add(self, v: T) -> None:
-    void add(::tpy::param_val_or_ref_t<T> v);
+    void add(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -142,48 +142,48 @@ inline double C::body() {
 
 // def pick[T](self, xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-inline ::tpy::val_or_ref_t<T> C::pick(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> C::pick(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Bag<T>::Bag() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def add(self, v: T) -> None:
 //     # right: at a reference-type T the list stores a copy where CPython
 //     # stores the caller's object
 //     self.items.append(v)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-inline void Bag<T>::add(::tpy::param_val_or_ref_t<T> v) {
-    this->items.push_back(::tpy::param_consume<T>(v));
+template<typename __tpy_tp_T>
+inline void Bag<__tpy_tp_T>::add(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(v));
 }
 
 // def first_of[T](xs: list[T]) -> T:
 //     return xs[0]
-template<typename T>
-::tpy::val_or_ref_t<T> first_of(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> first_of(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 // def ident[T](x: T) -> T:
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> ident(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def pair_first[A, B](a: A, b: B) -> A:
 //     return a
-template<typename A, typename B>
-::tpy::val_or_ref_t<A> pair_first(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b) {
-    return ::tpy::param_to_return<A>(::tpy::param_handoff<A>(a));
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+::tpy::val_or_ref_t<__tpy_tp_A> pair_first(::tpy::param_val_or_ref_t<__tpy_tp_A> a, ::tpy::param_val_or_ref_t<__tpy_tp_B> b) {
+    return ::tpy::param_to_return<__tpy_tp_A>(::tpy::param_handoff<__tpy_tp_A>(a));
 }
 // def apply[T](x: T, f: Callable[[T], T]) -> T:
 //     return f(x)
-template<typename T>
-::tpy::val_or_ref_t<T> apply(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
-    return f(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> apply(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

@@ -1,0 +1,1 @@
+main.py:11: error: A parameter default cannot construct the type parameter `T` of `outer`; CPython evaluates `T()` when it defines the function. Pass the value explicitly.

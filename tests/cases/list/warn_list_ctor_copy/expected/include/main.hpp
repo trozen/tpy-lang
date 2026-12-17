@@ -24,8 +24,8 @@ void test_list_ctor_last_use_no_warn();
 // def test_list_ctor_rvalue_no_warn() -> None:
 void test_list_ctor_rvalue_no_warn();
 // def test_list_ctor_generic_warns[T](b: list[T]) -> None:
-template<typename T>
-void test_list_ctor_generic_warns(std::vector<::tpy::storage_t<T>>& b);
+template<typename __tpy_tp_T>
+void test_list_ctor_generic_warns(std::vector<::tpy::storage_t<__tpy_tp_T>>& b);
 
 // class Node:
 struct Node {
@@ -51,9 +51,9 @@ inline Node::Node(int32_t val) : val(val) {}
 //     """Generic T: warn 'may copy' since T might not be a value type."""
 //     a = list(b)  # tpyc: warning(/may copy T elements/)
 //     print(len(b))
-template<typename T>
-void test_list_ctor_generic_warns(std::vector<::tpy::storage_t<T>>& b) {
-    std::vector<::tpy::storage_t<T>> a = ::tpy::construct<std::vector<::tpy::storage_t<T>>>(b);
+template<typename __tpy_tp_T>
+void test_list_ctor_generic_warns(std::vector<::tpy::storage_t<__tpy_tp_T>>& b) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> a = ::tpy::construct<std::vector<::tpy::storage_t<__tpy_tp_T>>>(b);
     std::cout << ::tpy::__len__(b) << "\n" << ::tpy::check_signals;
 }
 

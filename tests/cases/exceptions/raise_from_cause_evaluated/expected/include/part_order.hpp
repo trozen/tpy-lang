@@ -25,8 +25,8 @@ void value_operand();
 // def both_classes() -> None:
 void both_classes();
 // def generic_classes[T](x: T, k: int) -> None:
-template<typename T>
-void generic_classes(::tpy::param_val_or_ref_t<T> x, const ::tpy::BigInt& k);
+template<typename __tpy_tp_T>
+void generic_classes(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const ::tpy::BigInt& k);
 // def make_err(tag: str) -> Own[Loud]:
 ::tpyapp::fixtures::Loud make_err(std::string_view tag);
 // def call_result() -> None:
@@ -61,8 +61,8 @@ inline Keeper::Keeper() : err(::tpyapp::fixtures::Loud("kept")) {}
 //     if k == 0:
 //         raise Quiet from Loud(note("generic cause"))  # tpyc: warning(/the cause is evaluated but not attached/)
 //     raise Quiet from ModErr  # tpyc: warning(/the cause is evaluated but not attached/)
-template<typename T>
-void generic_classes(::tpy::param_val_or_ref_t<T> x, const ::tpy::BigInt& k) {
+template<typename __tpy_tp_T>
+void generic_classes(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const ::tpy::BigInt& k) {
     if ((k == 0)) {
         (void)(::tpyapp::fixtures::Loud(::tpyapp::fixtures::note("generic cause")));
         throw ::tpyapp::fixtures::Quiet();

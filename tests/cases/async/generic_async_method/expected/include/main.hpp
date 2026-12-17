@@ -14,9 +14,9 @@ struct Container;
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __coro_main_coro;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Container_echo;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Container_labeled;
 
 // async def main_coro() -> None:
@@ -33,11 +33,11 @@ struct Container {
     Container() = default;
     explicit Container(std::string_view label);
 
-    template <typename T>
-    __coro_Container_echo<T> echo(::tpy::param_val_or_ref_t<T> x);
+    template <typename __tpy_tp_T>
+    __coro_Container_echo<__tpy_tp_T> echo(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
-    template <typename T>
-    __coro_Container_labeled<T> labeled(::tpy::param_val_or_ref_t<T> x);
+    template <typename __tpy_tp_T>
+    __coro_Container_labeled<__tpy_tp_T> labeled(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -47,43 +47,43 @@ inline std::ostream& operator<<(std::ostream& os, const Container& obj) {
 }
 
 // async def echo[T](self, x: T) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Container_echo {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     Container& __self;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Container_echo(Container& __self, ::tpy::param_val_or_ref_t<T> x_)
+    __coro_Container_echo(Container& __self, ::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Container_echo<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Container_echo<__tpy_tp_T>&) {
         return os << "<coroutine Container.echo>";
     }
 };
 
 // async def echo[T](self, x: T) -> T:
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_Container_echo<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_Container_echo<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -91,49 +91,49 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_Container_echo<T> Container::echo(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_Container_echo<T>(*this, ::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+inline __coro_Container_echo<__tpy_tp_T> Container::echo(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_Container_echo<__tpy_tp_T>(*this, ::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def labeled[T](self, x: T) -> tuple[str, T]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Container_labeled {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     Container& __self;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Container_labeled(Container& __self, ::tpy::param_val_or_ref_t<T> x_)
+    __coro_Container_labeled(Container& __self, ::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<std::tuple<std::string, ::tpy::val_or_ptr_t<T>>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::tuple<std::string, ::tpy::val_or_ptr_t<__tpy_tp_T>>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Container_labeled<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Container_labeled<__tpy_tp_T>&) {
         return os << "<coroutine Container.labeled>";
     }
 };
 
 // async def labeled[T](self, x: T) -> tuple[str, T]:
 //     return (self.label, x)
-template <typename T>
-::tpystd::tpy::Poll<std::tuple<std::string, ::tpy::val_or_ptr_t<T>>> __coro_Container_labeled<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::tuple<std::string, ::tpy::val_or_ptr_t<__tpy_tp_T>>> __coro_Container_labeled<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        std::tuple<std::string, ::tpy::val_or_ptr_t<T>> __tpy_async_ret = std::tuple<std::string, ::tpy::val_or_ptr_t<T>>{__self.label, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x))};
-        return ::tpystd::tpy::Poll<std::tuple<std::string, ::tpy::val_or_ptr_t<T>>>::ready(std::move(__tpy_async_ret));
+        std::tuple<std::string, ::tpy::val_or_ptr_t<__tpy_tp_T>> __tpy_async_ret = std::tuple<std::string, ::tpy::val_or_ptr_t<__tpy_tp_T>>{__self.label, ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x))};
+        return ::tpystd::tpy::Poll<std::tuple<std::string, ::tpy::val_or_ptr_t<__tpy_tp_T>>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -141,9 +141,9 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_Container_labeled<T> Container::labeled(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_Container_labeled<T>(*this, ::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+inline __coro_Container_labeled<__tpy_tp_T> Container::labeled(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_Container_labeled<__tpy_tp_T>(*this, ::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def main_coro() -> None:

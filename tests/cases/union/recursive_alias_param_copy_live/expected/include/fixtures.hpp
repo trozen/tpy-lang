@@ -8,9 +8,9 @@
 namespace tpyapp::fixtures {
 
 struct Tree;
-template<typename T> struct GTree;
+template<typename __tpy_tp_T> struct GTree;
 struct A;
-template<typename T> struct C;
+template<typename __tpy_tp_T> struct C;
 struct M;
 
 inline constexpr std::string_view __name__ = "fixtures";
@@ -22,15 +22,15 @@ int32_t gbump(GTree<A>& t);
 // def obump(t: Tree | None) -> int32:
 int32_t obump(Tree* t);
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct GTree {
-    using variant_type = ::tpy::Union<C<T>, std::vector<GTree<T>>>;
+    using variant_type = ::tpy::Union<C<__tpy_tp_T>, std::vector<GTree<__tpy_tp_T>>>;
     variant_type value;
 
     GTree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    GTree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    GTree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const GTree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -63,19 +63,19 @@ inline std::ostream& operator<<(std::ostream& os, const A& obj) {
 }
 
 // class C[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct C {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     C();
     static constexpr std::string_view __tpy_class_name__ = "fixtures.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -102,9 +102,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -137,8 +137,8 @@ inline int32_t M::bump(Tree& t) {
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline C<T>::C() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline C<__tpy_tp_T>::C() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 void __tpy_init();
 } // namespace tpyapp::fixtures

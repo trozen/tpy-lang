@@ -15,7 +15,7 @@ struct Bag;
 struct Other;
 struct Wrap;
 struct Shelf;
-template<typename T> struct Pair;
+template<typename __tpy_tp_T> struct Pair;
 struct Builder;
 struct Picker;
 struct Shell;
@@ -39,8 +39,8 @@ void capture_union(Shelf& s);
 // def capture_then_clear(d: dict[str, Item], fallback: Item) -> None:
 void capture_then_clear(::tpy::ordered_map<std::string, Item>& d, Item& fallback);
 // def pair_count[T](p: Pair[T]) -> int32:
-template<typename T>
-int32_t pair_count(Pair<T>& p);
+template<typename __tpy_tp_T>
+int32_t pair_count(Pair<__tpy_tp_T>& p);
 // def gen(c: Bag) -> Iterator[int32]:
 __gen_gen gen(Bag& c);
 // async def agen(c: Bag) -> int32:
@@ -194,23 +194,23 @@ inline std::ostream& operator<<(std::ostream& os, const Shelf& obj) {
 }
 
 // class Pair[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Pair {
     // x: T
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[T]) -> None:
     Pair() = default;
-    explicit Pair(::tpy::own_param_t<T> x);
+    explicit Pair(::tpy::own_param_t<__tpy_tp_T> x);
 
     // def pair(self) -> tuple[T, int32]:
-    std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair();
+    std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> pair();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Pair<T>& obj) {
-    ::tpy::print_object_default(os, Pair<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -648,22 +648,22 @@ inline void Shell::set_size(int32_t v) {
 
 // def __init__(self, x: Own[T]) -> None:
 //     self.x = x
-template<typename T>
-inline Pair<T>::Pair(::tpy::own_param_t<T> x) : x(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline Pair<__tpy_tp_T>::Pair(::tpy::own_param_t<__tpy_tp_T> x) : x(std::move(x)) {}
 
 // def pair(self) -> tuple[T, int32]:
 //     return (self.x, 1)
-template<typename T>
-inline std::tuple<::tpy::val_or_ptr_t<T>, int32_t> Pair<T>::pair() {
-    return std::tuple<::tpy::val_or_ptr_t<T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(this->x), 1};
+template<typename __tpy_tp_T>
+inline std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> Pair<__tpy_tp_T>::pair() {
+    return std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(this->x), 1};
 }
 
 // def pair_count[T](p: Pair[T]) -> int32:
 //     # open-T tuple result of a method in a generic body.
 //     t = p.pair()  # tpyc: ok
 //     return t[1]
-template<typename T>
-int32_t pair_count(Pair<T>& p) {
+template<typename __tpy_tp_T>
+int32_t pair_count(Pair<__tpy_tp_T>& p) {
     auto t = p.pair();
     return std::get<1>(t);
 }

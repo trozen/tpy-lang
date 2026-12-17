@@ -26,7 +26,7 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Greeter> : std::true_t
 
 namespace tpyapp::main {
 
-template<typename T> struct Tagged;
+template<typename __tpy_tp_T> struct Tagged;
 struct Owner;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -35,7 +35,7 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Tagged[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tagged {
     // tag: int32
     int32_t tag;
@@ -46,9 +46,9 @@ struct Tagged {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tagged";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Tagged<T>& obj) {
-    ::tpy::print_object_default(os, Tagged<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Tagged<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Tagged<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -94,8 +94,8 @@ inline Owner::Owner(Tagged<Greeter>&& item) : item(std::move(item)) {}
 
 // def __init__(self, tag: int32):
 //     self.tag = tag
-template<typename T>
-inline Tagged<T>::Tagged(int32_t tag) : tag(tag) {}
+template<typename __tpy_tp_T>
+inline Tagged<__tpy_tp_T>::Tagged(int32_t tag) : tag(tag) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

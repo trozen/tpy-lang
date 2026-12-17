@@ -7,7 +7,7 @@
 
 namespace tpyapp::part_generic {
 
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 struct Node;
 
 inline constexpr std::string_view __name__ = "part_generic";
@@ -16,10 +16,10 @@ inline constexpr std::string_view __name__ = "part_generic";
 void main();
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // xs: list[T]
-    std::vector<::tpy::storage_t<T>> xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs;
     // k: int32
     int32_t k;
 
@@ -27,9 +27,9 @@ struct G {
     static constexpr std::string_view __tpy_class_name__ = "part_generic.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 

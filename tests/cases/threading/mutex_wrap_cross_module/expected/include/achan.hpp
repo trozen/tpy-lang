@@ -13,22 +13,22 @@ namespace tpyapp::achan {
 
 using ::tpystd::tplib::arc::Arc;
 
-template<typename T> struct Cell;
-template<typename T> struct Chan;
-template<typename T> struct Producer;
+template<typename __tpy_tp_T> struct Cell;
+template<typename __tpy_tp_T> struct Chan;
+template<typename __tpy_tp_T> struct Producer;
 
 inline constexpr std::string_view __name__ = "achan";
 
 // def make_producer[T: Send]() -> Own[Producer[T]]:
-template<typename T>
-Producer<T> make_producer();
+template<typename __tpy_tp_T>
+Producer<__tpy_tp_T> make_producer();
 
 // @nocopy
 // class Cell[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // _buf: UninitHeapStorage[T]
-    ::tpy::UninitHeapStorage<::tpy::storage_t<T>> _buf;
+    ::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>> _buf;
     // _cap: uint32
     uint32_t _cap;
 
@@ -43,18 +43,18 @@ struct Cell {
     static constexpr std::string_view __tpy_class_name__ = "achan.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class Chan[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Chan {
     // m: Mutex[Cell[T]]
-    ::tpystd::tpy::sync::Mutex<Cell<T>> m;
+    ::tpystd::tpy::sync::Mutex<Cell<__tpy_tp_T>> m;
     // cv: Condvar
     ::tpystd::tpy::sync::Condvar cv;
 
@@ -68,22 +68,22 @@ struct Chan {
     static constexpr std::string_view __tpy_class_name__ = "achan.Chan";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Chan<T>& obj) {
-    ::tpy::print_object_default(os, Chan<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Chan<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Chan<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class Producer[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Producer {
     // c: Arc[Chan[T]]
-    ::tpystd::tplib::arc::Arc<Chan<T>> c;
+    ::tpystd::tplib::arc::Arc<Chan<__tpy_tp_T>> c;
 
     // def __init__(self, c: Own[Arc[Chan[T]]]) -> None:
     Producer() = default;
-    explicit Producer(::tpystd::tplib::arc::Arc<Chan<T>>&& c);
+    explicit Producer(::tpystd::tplib::arc::Arc<Chan<__tpy_tp_T>>&& c);
     // non-copyable (@nocopy)
     Producer(const Producer&) = delete;
     Producer& operator=(const Producer&) = delete;
@@ -95,9 +95,9 @@ struct Producer {
     static constexpr std::string_view __tpy_class_name__ = "achan.Producer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Producer<T>& obj) {
-    ::tpy::print_object_default(os, Producer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Producer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Producer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -105,31 +105,31 @@ inline std::ostream& operator<<(std::ostream& os, const Producer<T>& obj) {
 // def __init__(self, cap: uint32) -> None:
 //     self._buf = UninitHeapStorage[T](cap)
 //     self._cap = cap
-template<typename T>
-inline Cell<T>::Cell(uint32_t cap)
-    : _buf(::tpy::UninitHeapStorage<::tpy::storage_t<T>>(cap)),
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(uint32_t cap)
+    : _buf(::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>>(cap)),
       _cap(cap) {}
 
 // def __init__(self) -> None:
 //     self.m = Mutex.new(Cell[T](uint32(4)))
 //     self.cv = Condvar()
-template<typename T>
-inline Chan<T>::Chan()
-    : m(::tpystd::tpy::sync::Mutex<Cell<T>>::new_(Cell<T>(4))),
+template<typename __tpy_tp_T>
+inline Chan<__tpy_tp_T>::Chan()
+    : m(::tpystd::tpy::sync::Mutex<Cell<__tpy_tp_T>>::new_(Cell<__tpy_tp_T>(4))),
       cv(::tpystd::tpy::sync::Condvar()) {}
 
 // def __init__(self, c: Own[Arc[Chan[T]]]) -> None:
 //     self.c = c
-template<typename T>
-inline Producer<T>::Producer(::tpystd::tplib::arc::Arc<Chan<T>>&& c) : c(std::move(c)) {}
+template<typename __tpy_tp_T>
+inline Producer<__tpy_tp_T>::Producer(::tpystd::tplib::arc::Arc<Chan<__tpy_tp_T>>&& c) : c(std::move(c)) {}
 
 // def capacity(self) -> uint32:
 //     chan = self.c.get()
 //     with chan.m.lock() as g:
 //         return g.get()._cap
-template<typename T>
-inline uint32_t Producer<T>::capacity() {
-    Chan<T>& chan = this->c.get();
+template<typename __tpy_tp_T>
+inline uint32_t Producer<__tpy_tp_T>::capacity() {
+    Chan<__tpy_tp_T>& chan = this->c.get();
     auto __ctx_1 = chan.m.lock();
     auto& g = __ctx_1.__enter__();
     bool __fin_ran_1 = false;
@@ -151,9 +151,9 @@ inline uint32_t Producer<T>::capacity() {
 
 // def make_producer[T: Send]() -> Own[Producer[T]]:
 //     return Producer[T](Arc.new(Chan[T]()))
-template<typename T>
-Producer<T> make_producer() {
-    return Producer<T>(Arc<Chan<T>>::template new_<Chan<T>>(Chan<T>()));
+template<typename __tpy_tp_T>
+Producer<__tpy_tp_T> make_producer() {
+    return Producer<__tpy_tp_T>(Arc<Chan<__tpy_tp_T>>::template new_<Chan<__tpy_tp_T>>(Chan<__tpy_tp_T>()));
 }
 
 void __tpy_init();

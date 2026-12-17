@@ -28,7 +28,7 @@ namespace tpyapp::errs {
 
 struct Carrier;
 struct ModErr;
-template<typename T> struct ModBox;
+template<typename __tpy_tp_T> struct ModBox;
 
 inline constexpr std::string_view __name__ = "errs";
 
@@ -73,14 +73,14 @@ inline std::ostream& operator<<(std::ostream& os, const ModErr& obj) {
 }
 
 // class ModBox[T](Carrier):
-template<typename T>
+template<typename __tpy_tp_T>
 struct ModBox : Carrier {
     // self.v = v
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     ModBox() = default;
-    explicit ModBox(::tpy::own_param_t<T> v);
+    explicit ModBox(::tpy::own_param_t<__tpy_tp_T> v);
 
     // @readonly
     // def show(self) -> str:
@@ -92,9 +92,9 @@ struct ModBox : Carrier {
     static constexpr std::string_view __tpy_class_name__ = "errs.ModBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const ModBox<T>& obj) {
-    ::tpy::print_object_default(os, ModBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const ModBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, ModBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -135,16 +135,16 @@ inline ModErr::ModErr(int32_t code)
 // def __init__(self, v: Own[T]) -> None:
 //     super().__init__("modbox")
 //     self.v = v
-template<typename T>
-inline ModBox<T>::ModBox(::tpy::own_param_t<T> v)
+template<typename __tpy_tp_T>
+inline ModBox<__tpy_tp_T>::ModBox(::tpy::own_param_t<__tpy_tp_T> v)
     : Carrier("modbox"),
       v(std::move(v)) {}
 
 // @readonly
 // def show(self) -> str:
 //     return str(self.v)
-template<typename T>
-inline std::string ModBox<T>::show() const {
+template<typename __tpy_tp_T>
+inline std::string ModBox<__tpy_tp_T>::show() const {
     return std::string(::tpy::__str__(this->v));
 }
 

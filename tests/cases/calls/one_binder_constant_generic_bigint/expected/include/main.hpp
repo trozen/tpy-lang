@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<std::size_t N> struct Box;
+template<std::size_t __tpy_tp_N> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -19,7 +19,7 @@ std::string pick__int32(int32_t x);
 std::string pick__int(const ::tpy::BigInt& x);
 
 // class Box[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Box {
 
     Box() = default;
@@ -29,9 +29,9 @@ struct Box {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Box<N>& obj) {
-    ::tpy::print_object_default(os, Box<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -53,17 +53,17 @@ inline std::ostream& operator<<(std::ostream& os, const Box<N>& obj) {
 //         return N  # tpyc: ok
 //
 //     print("nested", inner())
-template<std::size_t N>
-inline void Box<N>::run() {
-    std::cout << "read" << " " << ::tpy::BigInt(static_cast<uint64_t>(N)) << "\n" << ::tpy::check_signals;
-    std::cout << "ctor" << " " << std::string(::tpy::__str__(::tpy::BigInt(static_cast<uint64_t>(N)))) << "\n" << ::tpy::check_signals;
-    std::cout << "fn" << " " << ::tpyapp::main::pick__int(::tpy::BigInt(static_cast<uint64_t>(N))) << "\n" << ::tpy::check_signals;
-    std::cout << "op" << " " << ((::tpy::BigInt(static_cast<uint64_t>(N))) + (::tpy::BigInt(1))) << " " << -(::tpy::BigInt(static_cast<uint64_t>(N))) << " " << ~(::tpy::BigInt(static_cast<uint64_t>(N))) << " " << ::tpy::print_bool((::tpy::BigInt(static_cast<uint64_t>(N)) < 5)) << "\n" << ::tpy::check_signals;
+template<std::size_t __tpy_tp_N>
+inline void Box<__tpy_tp_N>::run() {
+    std::cout << "read" << " " << ::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N)) << "\n" << ::tpy::check_signals;
+    std::cout << "ctor" << " " << std::string(::tpy::__str__(::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N)))) << "\n" << ::tpy::check_signals;
+    std::cout << "fn" << " " << ::tpyapp::main::pick__int(::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N))) << "\n" << ::tpy::check_signals;
+    std::cout << "op" << " " << ((::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N))) + (::tpy::BigInt(1))) << " " << -(::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N))) << " " << ~(::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N))) << " " << ::tpy::print_bool((::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N)) < 5)) << "\n" << ::tpy::check_signals;
     ::tpy::BigInt x = ::tpy::BigInt(0);
-    x = (x) + (::tpy::BigInt(static_cast<uint64_t>(N)));
+    x = (x) + (::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N)));
     std::cout << "aug" << " " << x << "\n" << ::tpy::check_signals;
     auto inner = []() -> ::tpy::BigInt {
-        return ::tpy::BigInt(static_cast<uint64_t>(N));
+        return ::tpy::BigInt(static_cast<uint64_t>(__tpy_tp_N));
     };
     std::cout << "nested" << " " << inner() << "\n" << ::tpy::check_signals;
 }

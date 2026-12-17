@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct W;
+template<typename __tpy_tp_T> struct W;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,16 +15,16 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class W[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct W {
     // tag: int32
     int32_t tag;
     // via_union: int32 | T
-    ::tpy::Union<::tpy::storage_t<T>, int32_t> via_union;
+    ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, int32_t> via_union;
     // via_callable: Callable[[T], int32]
-    std::function<int32_t(::tpy::param_val_or_ref_t<T>)> via_callable;
+    std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> via_callable;
     // direct: T
-    ::tpy::storage_t<T> direct;
+    ::tpy::storage_t<__tpy_tp_T> direct;
 
     // def __init__(self, t: int32) -> None:
     W() = default;
@@ -32,17 +32,17 @@ struct W {
     static constexpr std::string_view __tpy_class_name__ = "__main__.W";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const W<T>& obj) {
-    ::tpy::print_object_default(os, W<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const W<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, W<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, t: int32) -> None:
 //     self.tag = t
-template<typename T>
-inline W<T>::W(int32_t t) : tag(t) {}
+template<typename __tpy_tp_T>
+inline W<__tpy_tp_T>::W(int32_t t) : tag(t) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

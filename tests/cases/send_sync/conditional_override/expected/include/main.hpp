@@ -7,8 +7,8 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Shared;
-template<typename T> struct SendCell;
+template<typename __tpy_tp_T> struct Shared;
+template<typename __tpy_tp_T> struct SendCell;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -18,52 +18,52 @@ void main();
 // @unsafe_send(if_params_send=True, if_params_sync=True)
 // @unsafe_sync(if_params_send=True, if_params_sync=True)
 // class Shared[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Shared {
     // p: Ptr[T]
-    ::tpy::storage_t<T>* p;
+    ::tpy::storage_t<__tpy_tp_T>* p;
 
     // def __init__(self, p: Ptr[T]) -> None:
     Shared() = default;
-    explicit Shared(::tpy::storage_t<T>* p);
+    explicit Shared(::tpy::storage_t<__tpy_tp_T>* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shared";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Shared<T>& obj) {
-    ::tpy::print_object_default(os, Shared<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Shared<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Shared<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @unsafe_send(if_params_send=True)
 // class SendCell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct SendCell {
     // p: Ptr[T]
-    ::tpy::storage_t<T>* p;
+    ::tpy::storage_t<__tpy_tp_T>* p;
 
     // def __init__(self, p: Ptr[T]) -> None:
     SendCell() = default;
-    explicit SendCell(::tpy::storage_t<T>* p);
+    explicit SendCell(::tpy::storage_t<__tpy_tp_T>* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SendCell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const SendCell<T>& obj) {
-    ::tpy::print_object_default(os, SendCell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const SendCell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, SendCell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, p: Ptr[T]) -> None:
 //     self.p = p
-template<typename T>
-inline Shared<T>::Shared(::tpy::storage_t<T>* p) : p(p) {}
+template<typename __tpy_tp_T>
+inline Shared<__tpy_tp_T>::Shared(::tpy::storage_t<__tpy_tp_T>* p) : p(p) {}
 
 // def __init__(self, p: Ptr[T]) -> None:
 //     self.p = p
-template<typename T>
-inline SendCell<T>::SendCell(::tpy::storage_t<T>* p) : p(p) {}
+template<typename __tpy_tp_T>
+inline SendCell<__tpy_tp_T>::SendCell(::tpy::storage_t<__tpy_tp_T>* p) : p(p) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

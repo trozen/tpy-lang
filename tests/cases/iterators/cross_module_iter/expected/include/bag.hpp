@@ -7,50 +7,50 @@
 
 namespace tpyapp::bag {
 
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 
 inline constexpr std::string_view __name__ = "bag";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_Bag___iter__;
 
 // def make_bag[T](items: Own[list[T]]) -> Own[Bag[T]]:
-template<typename T>
-Bag<T> make_bag(std::vector<::tpy::storage_t<T>>&& items);
+template<typename __tpy_tp_T>
+Bag<__tpy_tp_T> make_bag(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
 
 // @nocopy
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // _items: list[T]
-    std::vector<::tpy::storage_t<T>> _items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> _items;
 
     // def __init__(self, items: Own[list[T]]) -> None:
     Bag() = default;
-    explicit Bag(std::vector<::tpy::storage_t<T>>&& items);
+    explicit Bag(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
     // non-copyable (@nocopy)
     Bag(const Bag&) = delete;
     Bag& operator=(const Bag&) = delete;
     Bag(Bag&&) = default;
     Bag& operator=(Bag&&) = default;
 
-    __gen_Bag___iter__<T> __iter__();
+    __gen_Bag___iter__<__tpy_tp_T> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "bag.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // def __iter__(self) -> Iterator[T]:
-template <typename T>
-struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    Bag<T>& __self;
+    Bag<__tpy_tp_T>& __self;
     using __for_src_0_t = decltype((__self._items));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -61,14 +61,14 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__<T>,
         S_DONE = 3,
     };
 
-    __gen_Bag___iter__(Bag<T>& __self)
+    __gen_Bag___iter__(Bag<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_Bag___iter__& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Bag___iter__<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Bag___iter__<__tpy_tp_T>&) {
         return os << "<generator Bag.__iter__>";
     }
 };
@@ -76,8 +76,8 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__<T>,
 // def __iter__(self) -> Iterator[T]:
 //     for x in self._items:
 //         yield x                     # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Bag___iter__<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_Bag___iter__<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -103,22 +103,22 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Bag___iter__<T
 }
 
 
-template <typename T>
-inline __gen_Bag___iter__<T> Bag<T>::__iter__() {
-    return __gen_Bag___iter__<T>(*this);
+template <typename __tpy_tp_T>
+inline __gen_Bag___iter__<__tpy_tp_T> Bag<__tpy_tp_T>::__iter__() {
+    return __gen_Bag___iter__<__tpy_tp_T>(*this);
 }
 
 
 // def __init__(self, items: Own[list[T]]) -> None:
 //     self._items = items
-template<typename T>
-inline Bag<T>::Bag(std::vector<::tpy::storage_t<T>>&& items) : _items(std::move(items)) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) : _items(std::move(items)) {}
 
 // def make_bag[T](items: Own[list[T]]) -> Own[Bag[T]]:
 //     return Bag[T](items)
-template<typename T>
-Bag<T> make_bag(std::vector<::tpy::storage_t<T>>&& items) {
-    return Bag<T>(std::move(items));
+template<typename __tpy_tp_T>
+Bag<__tpy_tp_T> make_bag(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) {
+    return Bag<__tpy_tp_T>(std::move(items));
 }
 
 void __tpy_init();

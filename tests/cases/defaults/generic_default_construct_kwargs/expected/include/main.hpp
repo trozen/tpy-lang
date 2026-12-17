@@ -9,21 +9,39 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
-// def three_params[T](a: T, b: T = T(), c: T = T()) -> None:
-template<typename T>
-void three_params(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, ::tpy::param_val_or_ref_t<T> c);
+// def show[T: Default](v: T | None) -> None:
+template<::tpy::Default __tpy_tp_T>
+void show(::tpy::opt_val_or_ptr_t<__tpy_tp_T> v);
+// def three_params[T: Default](a: T, b: T | None = None, c: T | None = None) -> None:
+template<::tpy::Default __tpy_tp_T>
+void three_params(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> b = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(), ::tpy::opt_val_or_ptr_t<__tpy_tp_T> c = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 // def main() -> None:
 void main();
 
-// def three_params[T](a: T, b: T = T(), c: T = T()) -> None:
+// def show[T: Default](v: T | None) -> None:
+//     if v is None:
+//         d: T = make_default()
+//         print(d)
+//     else:
+//         print(v)
+template<::tpy::Default __tpy_tp_T>
+void show(::tpy::opt_val_or_ptr_t<__tpy_tp_T> v) {
+    if ((!::tpy::opt_has_value(v))) {
+        ::tpy::storage_t<__tpy_tp_T> d = ::tpy::storage_t<::tpy::unowned_t<__tpy_tp_T>>{};
+        std::cout << ::tpy::ValuePrinter(d) << "\n" << ::tpy::check_signals;
+    } else {
+        std::cout << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(v) << "\n" << ::tpy::check_signals;
+    }
+}
+// def three_params[T: Default](a: T, b: T | None = None, c: T | None = None) -> None:
 //     print(a)
-//     print(b)
-//     print(c)
-template<typename T>
-void three_params(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, ::tpy::param_val_or_ref_t<T> c) {
+//     show(b)
+//     show(c)
+template<::tpy::Default __tpy_tp_T>
+void three_params(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> b, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> c) {
     std::cout << ::tpy::ValuePrinter(a) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::ValuePrinter(b) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::ValuePrinter(c) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::show<::tpy::unowned_t<__tpy_tp_T>>(b);
+    ::tpyapp::main::show<::tpy::unowned_t<__tpy_tp_T>>(c);
 }
 
 void __tpy_init();

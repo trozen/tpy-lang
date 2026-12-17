@@ -12,7 +12,7 @@ namespace tpyapp::tpkg::_b {
 using Foreign = ::tpyapp::tpkg::_a::Base;
 
 struct Base;
-template<typename N> struct Box;
+template<typename __tpy_tp_N> struct Box;
 
 
 // def main() -> None:
@@ -31,28 +31,28 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 }
 
 // class Box[N](Base):  # tpyc: ok
-template<typename N>
+template<typename __tpy_tp_N>
 struct Box : Base {
 
     Box() = default;
 
     // def get(self, v: N) -> N:
-    ::tpy::val_or_ref_t<N> get(::tpy::param_val_or_ref_t<N> v);
+    ::tpy::val_or_ref_t<__tpy_tp_N> get(::tpy::param_val_or_ref_t<__tpy_tp_N> v);
     static constexpr std::string_view __tpy_class_name__ = "tpkg._b.Box";
 };
 
-template<typename N>
-inline std::ostream& operator<<(std::ostream& os, const Box<N>& obj) {
-    ::tpy::print_object_default(os, Box<N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def get(self, v: N) -> N:
 //     return v
-template<typename N>
-inline ::tpy::val_or_ref_t<N> Box<N>::get(::tpy::param_val_or_ref_t<N> v) {
-    return ::tpy::param_to_return<N>(::tpy::param_handoff<N>(v));
+template<typename __tpy_tp_N>
+inline ::tpy::val_or_ref_t<__tpy_tp_N> Box<__tpy_tp_N>::get(::tpy::param_val_or_ref_t<__tpy_tp_N> v) {
+    return ::tpy::param_to_return<__tpy_tp_N>(::tpy::param_handoff<__tpy_tp_N>(v));
 }
 
 void __tpy_init();

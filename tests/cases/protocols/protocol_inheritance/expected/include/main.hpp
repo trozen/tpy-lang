@@ -33,16 +33,16 @@ concept SendSized = requires(const ::tpy::storage_t<T>& t) {
 };
 
 struct Message;
-template<PrintableAndSized T> struct Container;
+template<PrintableAndSized __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def top[T: OrdVal](xs: list[T]) -> T:  # tpyc: ok
-template<OrdVal T>
-::tpy::val_or_ref_t<T> top(std::vector<::tpy::storage_t<T>>& xs);
+template<OrdVal __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> top(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def size_of[T: SendSized](x: T) -> int:  # tpyc: ok
-template<SendSized T>
-::tpy::BigInt size_of(::tpy::param_val_or_ref_t<T> x);
+template<SendSized __tpy_tp_T>
+::tpy::BigInt size_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -71,23 +71,23 @@ inline std::ostream& operator<<(std::ostream& os, const Message& obj) {
 }
 
 // class Container[T: PrintableAndSized]:
-template<PrintableAndSized T>
+template<PrintableAndSized __tpy_tp_T>
 struct Container {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_ref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def describe(self) -> None:
     void describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -116,14 +116,14 @@ inline size_t Message::size() const {
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
-template<PrintableAndSized T>
-inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<PrintableAndSized __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def describe(self) -> None:
 //     print(self.value.to_str())
 //     print(len(self.value))
-template<PrintableAndSized T>
-inline void Container<T>::describe() {
+template<PrintableAndSized __tpy_tp_T>
+inline void Container<__tpy_tp_T>::describe() {
     std::cout << this->value.to_str() << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__len__(this->value) << "\n" << ::tpy::check_signals;
 }
@@ -136,26 +136,26 @@ inline void Container<T>::describe() {
 //         if best < x:
 //             best = x
 //     return best
-template<OrdVal T>
-::tpy::val_or_ref_t<T> top(std::vector<::tpy::storage_t<T>>& xs) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
-    std::optional<::tpy::storage_t<T>> __slot_2;
+template<OrdVal __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> top(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        if (::tpy::value_lt<T, T>((*best), x)) {
-            ::tpy::reseat_result<T>(best, __slot_2, x);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        if (::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>((*best), x)) {
+            ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, x);
         }
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*best)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*best)));
 }
 // def size_of[T: SendSized](x: T) -> int:  # tpyc: ok
 //     return len(x)
-template<SendSized T>
-::tpy::BigInt size_of(::tpy::param_val_or_ref_t<T> x) {
+template<SendSized __tpy_tp_T>
+::tpy::BigInt size_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return ::tpy::BigInt(::tpy::__len__(x));
 }
 

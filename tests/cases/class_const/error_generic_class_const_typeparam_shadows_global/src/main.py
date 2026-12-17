@@ -1,8 +1,7 @@
-# A type-parameter name that shadows a module-level Final still triggers
-# the Phase 9 rejection -- not because TPy's sema can't distinguish, but
-# because in C++ the template parameter shadows the surrounding namespace
-# inside the template body, so emitting `BASE` would resolve to the type
-# parameter (a type) and fail to compile. Workaround: rename the type param.
+# A class constant whose initializer names a type parameter that is also a
+# module-level Final is refused: inside the class body the name is the type
+# parameter (CPython reads the TypeVar there too), so the constant would
+# depend on the type argument. Workaround: rename the type param.
 from typing import Final
 from tpy import int32
 

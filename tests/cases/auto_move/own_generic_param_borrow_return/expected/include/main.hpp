@@ -11,31 +11,31 @@
 namespace tpyapp::main {
 
 struct P;
-template<::tpy::ValueType T> struct C;
+template<::tpy::ValueType __tpy_tp_T> struct C;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_aback;
 struct __coro_run_async;
 
 // def churn() -> int32:
 int32_t churn();
 // def passthrough[T: ValueType](x: Own[T]) -> T:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> passthrough(::tpy::storage_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> passthrough(::tpy::storage_t<__tpy_tp_T> x);
 // def ro_back[T: ValueType](x: Own[T]) -> readonly[T]:
-template<::tpy::ValueType T>
-::tpy::storage_t<T> ro_back(::tpy::storage_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> ro_back(::tpy::storage_t<__tpy_tp_T> x);
 // def opt_back[T: ValueType](x: Own[T]) -> T | None:
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> opt_back(::tpy::storage_t<T> x);
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt_back(::tpy::storage_t<__tpy_tp_T> x);
 // def back[T](x: Own[T]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> back(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> back(::tpy::own_param_t<__tpy_tp_T> x);
 // async def aback[T: ValueType](x: Own[T]) -> T:
-template <typename T>
-__coro_aback<T> aback(::tpy::storage_t<T> x);
+template <typename __tpy_tp_T>
+__coro_aback<__tpy_tp_T> aback(::tpy::storage_t<__tpy_tp_T> x);
 // async def run_async() -> None:
 __coro_run_async run_async();
 // def main() -> None:
@@ -58,28 +58,28 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class C[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct C {
 
     C() = default;
 
     // def opt(self, x: Own[T]) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::storage_t<T> x);
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::storage_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const C<T>& obj) {
-    ::tpy::print_object_default(os, C<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const C<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, C<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def aback[T: ValueType](x: Own[T]) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_aback {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -88,15 +88,15 @@ struct __coro_aback {
         S_DONE = 2,
     };
 
-    __coro_aback(::tpy::storage_t<T>&& x_)
+    __coro_aback(::tpy::storage_t<__tpy_tp_T>&& x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           x(std::move(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::storage_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_aback<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_aback<__tpy_tp_T>&) {
         return os << "<coroutine aback>";
     }
 };
@@ -104,8 +104,8 @@ struct __coro_aback {
 // async def aback[T: ValueType](x: Own[T]) -> T:
 //     await asyncio.sleep(0)                      # -> S_RESUME_0
 //     return x  # tpyc: ok
-template <typename T>
-::tpystd::tpy::Poll<::tpy::storage_t<T>> __coro_aback<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __coro_aback<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -115,12 +115,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::storage_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::storage_t<T> __tpy_async_ret = x;
-        return ::tpystd::tpy::Poll<::tpy::storage_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::storage_t<__tpy_tp_T> __tpy_async_ret = x;
+        return ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -129,9 +129,9 @@ template <typename T>
 
 
 // async def aback[T: ValueType](x: Own[T]) -> T:
-template <typename T>
-__coro_aback<T> aback(::tpy::storage_t<T> x) {
-    return __coro_aback<T>(std::move(x));
+template <typename __tpy_tp_T>
+__coro_aback<__tpy_tp_T> aback(::tpy::storage_t<__tpy_tp_T> x) {
+    return __coro_aback<__tpy_tp_T>(std::move(x));
 }
 
 // async def run_async() -> None:
@@ -166,37 +166,37 @@ inline P::P(int32_t v) : v(v) {}
 
 // def opt(self, x: Own[T]) -> T | None:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> C<T>::opt(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::opt_val_or_ptr_t<__tpy_tp_T> C<__tpy_tp_T>::opt(::tpy::storage_t<__tpy_tp_T> x) {
     return x;
 }
 
 // # free function: a ValueType-bounded owned T returns by value
 // def passthrough[T: ValueType](x: Own[T]) -> T:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::storage_t<T> passthrough(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> passthrough(::tpy::storage_t<__tpy_tp_T> x) {
     return x;
 }
 // # readonly: a ValueType-bounded owned T returned readonly is a value too
 // def ro_back[T: ValueType](x: Own[T]) -> readonly[T]:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::storage_t<T> ro_back(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::storage_t<__tpy_tp_T> ro_back(::tpy::storage_t<__tpy_tp_T> x) {
     return x;
 }
 // # free function: a ValueType-bounded owned T into its own T | None return
 // def opt_back[T: ValueType](x: Own[T]) -> T | None:
 //     return x  # tpyc: ok
-template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> opt_back(::tpy::storage_t<T> x) {
+template<::tpy::ValueType __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt_back(::tpy::storage_t<__tpy_tp_T> x) {
     return x;
 }
 // # Own[T] return: the owned value moves out, at a value and a class T
 // def back[T](x: Own[T]) -> Own[T]:
 //     return x  # tpyc: ok
-template<typename T>
-::tpy::own_return_t<T> back(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> back(::tpy::own_param_t<__tpy_tp_T> x) {
     return x;
 }
 

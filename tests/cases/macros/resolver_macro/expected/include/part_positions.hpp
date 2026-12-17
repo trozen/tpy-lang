@@ -27,12 +27,12 @@ __coro_coro coro(Counter& c);
 ::tpy::BigInt name_counter(Counter& c);
 // @dispatch
 // def run[R](f: Callable[[Counter], R]) -> R:
-template<typename R>
-::tpy::val_or_ref_t<R> run__Callable_Counter_R(const std::function<::tpy::val_or_ref_t<R>(Counter&)>& f);
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> run__Callable_Counter_R(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(Counter&)>& f);
 // @dispatch
 // def run[R](f: Callable[[str], R]) -> R:
-template<typename R>
-::tpy::val_or_ref_t<R> run__Callable_str_R(const std::function<::tpy::val_or_ref_t<R>(std::string_view)>& f);
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> run__Callable_str_R(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(std::string_view)>& f);
 // def main() -> None:
 void main();
 
@@ -125,17 +125,17 @@ inline Counter& Counter::inc() {
 // @dispatch
 // def run[R](f: Callable[[Counter], R]) -> R:
 //     return f(Counter(4))
-template<typename R>
-::tpy::val_or_ref_t<R> run__Callable_Counter_R(const std::function<::tpy::val_or_ref_t<R>(Counter&)>& f) {
-    ::tpy::fresh_return<R>();
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> run__Callable_Counter_R(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(Counter&)>& f) {
+    ::tpy::fresh_return<__tpy_tp_R>();
     return f(::tpy::as_mut_lvalue(Counter(::tpy::BigInt(4))));
 }
 // @dispatch
 // def run[R](f: Callable[[str], R]) -> R:
 //     return f("abc")
-template<typename R>
-::tpy::val_or_ref_t<R> run__Callable_str_R(const std::function<::tpy::val_or_ref_t<R>(std::string_view)>& f) {
-    ::tpy::fresh_return<R>();
+template<typename __tpy_tp_R>
+::tpy::val_or_ref_t<__tpy_tp_R> run__Callable_str_R(const std::function<::tpy::val_or_ref_t<__tpy_tp_R>(std::string_view)>& f) {
+    ::tpy::fresh_return<__tpy_tp_R>();
     return f("abc");
 }
 

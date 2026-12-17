@@ -9,15 +9,15 @@
 
 namespace tpyapp::part_frames {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct Outer;
 
 inline constexpr std::string_view __name__ = "part_frames";
 
 struct __coro_run;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_Box_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Box_work;
 
 // async def run(b: Box[int32]) -> None:
@@ -26,7 +26,7 @@ __coro_run run(Box<int32_t>& b);
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // K: Final[int32] = 4
     static constexpr int32_t K = 4;
@@ -34,25 +34,25 @@ struct Box {
     // def __init__(self) -> None:
     Box();
 
-    __gen_Box_gen<T> gen(int32_t x = ::tpyapp::part_frames::Box<T>::K);
+    __gen_Box_gen<__tpy_tp_T> gen(int32_t x = ::tpyapp::part_frames::Box<__tpy_tp_T>::K);
 
-    __coro_Box_work<T> work(int32_t x = ::tpyapp::part_frames::Box<T>::K);
+    __coro_Box_work<__tpy_tp_T> work(int32_t x = ::tpyapp::part_frames::Box<__tpy_tp_T>::K);
     static constexpr std::string_view __tpy_class_name__ = "part_frames.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Outer:
 struct Outer {
     // class Inner[T]:
-    template<typename T>
+    template<typename __tpy_tp_T>
     struct Inner {
         // v: int32 = K  # tpyc: ok
-        int32_t v{::tpyapp::part_frames::Outer::Inner<T>::K};
+        int32_t v{::tpyapp::part_frames::Outer::Inner<__tpy_tp_T>::K};
         // K: Final[int32] = 5
         static constexpr int32_t K = 5;
 
@@ -60,7 +60,7 @@ struct Outer {
         Inner();
 
         // def get(self, x: int32 = K) -> int32:  # tpyc: ok
-        int32_t get(int32_t x = ::tpyapp::part_frames::Outer::Inner<T>::K);
+        int32_t get(int32_t x = ::tpyapp::part_frames::Outer::Inner<__tpy_tp_T>::K);
         static constexpr std::string_view __tpy_class_name__ = "part_frames.Outer.Inner";
     };
 
@@ -74,18 +74,18 @@ inline std::ostream& operator<<(std::ostream& os, const Outer& obj) {
     return os;
 }
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Outer::Inner<T>& obj) {
-    ::tpy::print_object_default(os, Outer::Inner<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Outer::Inner<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Outer::Inner<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def work(self, x: int32 = K) -> int32:  # tpyc: ok
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Box_work {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Box<T>& __self;
+    Box<__tpy_tp_T>& __self;
     int32_t x;
 
     enum : int32_t {
@@ -93,7 +93,7 @@ struct __coro_Box_work {
         S_DONE = 1,
     };
 
-    __coro_Box_work(Box<T>& __self, int32_t x_ = ::tpyapp::part_frames::Box<T>::K)
+    __coro_Box_work(Box<__tpy_tp_T>& __self, int32_t x_ = ::tpyapp::part_frames::Box<__tpy_tp_T>::K)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -102,15 +102,15 @@ struct __coro_Box_work {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Box_work<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Box_work<__tpy_tp_T>&) {
         return os << "<coroutine Box.work>";
     }
 };
 
 // async def work(self, x: int32 = K) -> int32:  # tpyc: ok
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<int32_t> __coro_Box_work<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<int32_t> __coro_Box_work<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
@@ -125,9 +125,9 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_Box_work<T> Box<T>::work(int32_t x) {
-    return __coro_Box_work<T>(*this, x);
+template <typename __tpy_tp_T>
+inline __coro_Box_work<__tpy_tp_T> Box<__tpy_tp_T>::work(int32_t x) {
+    return __coro_Box_work<__tpy_tp_T>(*this, x);
 }
 
 // async def run(b: Box[int32]) -> None:
@@ -161,10 +161,10 @@ struct __coro_run {
 };
 
 // def gen(self, x: int32 = K) -> Iterator[int32]:  # tpyc: ok
-template <typename T>
-struct __gen_Box_gen : public ::tpy::next_iter_mixin<__gen_Box_gen<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_Box_gen : public ::tpy::next_iter_mixin<__gen_Box_gen<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    Box<T>& __self;
+    Box<__tpy_tp_T>& __self;
     int32_t x;
 
     enum : int32_t {
@@ -173,7 +173,7 @@ struct __gen_Box_gen : public ::tpy::next_iter_mixin<__gen_Box_gen<T>, int32_t> 
         S_DONE = 2,
     };
 
-    __gen_Box_gen(Box<T>& __self, int32_t x_ = ::tpyapp::part_frames::Box<T>::K)
+    __gen_Box_gen(Box<__tpy_tp_T>& __self, int32_t x_ = ::tpyapp::part_frames::Box<__tpy_tp_T>::K)
         : __state(S_INITIAL),
           __self(__self),
           x(std::move(x_)) {}
@@ -181,15 +181,15 @@ struct __gen_Box_gen : public ::tpy::next_iter_mixin<__gen_Box_gen<T>, int32_t> 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_Box_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Box_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Box_gen<__tpy_tp_T>&) {
         return os << "<generator Box.gen>";
     }
 };
 
 // def gen(self, x: int32 = K) -> Iterator[int32]:  # tpyc: ok
 //     yield x                                                  # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_Box_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_Box_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -206,28 +206,28 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Box_gen<T>::__next__() {
 }
 
 
-template <typename T>
-inline __gen_Box_gen<T> Box<T>::gen(int32_t x) {
-    return __gen_Box_gen<T>(*this, x);
+template <typename __tpy_tp_T>
+inline __gen_Box_gen<__tpy_tp_T> Box<__tpy_tp_T>::gen(int32_t x) {
+    return __gen_Box_gen<__tpy_tp_T>(*this, x);
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Box<T>::Box() {
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box() {
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Outer::Inner<T>::Inner() {
+template<typename __tpy_tp_T>
+inline Outer::Inner<__tpy_tp_T>::Inner() {
 }
 
 // def get(self, x: int32 = K) -> int32:  # tpyc: ok
 //     return x
-template<typename T>
-inline int32_t Outer::Inner<T>::get(int32_t x) {
+template<typename __tpy_tp_T>
+inline int32_t Outer::Inner<__tpy_tp_T>::get(int32_t x) {
     return x;
 }
 

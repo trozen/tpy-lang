@@ -10,11 +10,11 @@ namespace tpyapp::part_resolve {
 
 struct T;
 struct Limits;
-template<std::size_t N> struct Buf;
-template<std::size_t M> struct Reader;
-template<std::size_t N> struct Applier;
-template<typename T> struct Holder;
-template<typename T> struct ListReader;
+template<std::size_t __tpy_tp_N> struct Buf;
+template<std::size_t __tpy_tp_M> struct Reader;
+template<std::size_t __tpy_tp_N> struct Applier;
+template<typename __tpy_tp_T> struct Holder;
+template<typename __tpy_tp_T> struct ListReader;
 struct Wrapped;
 
 extern int32_t G;
@@ -27,8 +27,8 @@ inline constexpr int32_t _ = K;
 inline constexpr int32_t F_S = 8;
 
 // def count_of[T](x: T) -> int32:
-template<typename T>
-int32_t count_of(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t count_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def nullable(p: Ptr[int32]) -> None:
 void nullable(int32_t* p);
 // def five(a: Ptr[int32], b: Ptr[int32]) -> int32:
@@ -36,17 +36,17 @@ int32_t five(int32_t* a, int32_t* b);
 // def two_sites() -> None:
 void two_sites();
 // def none_only[V](x: V | None) -> int32:
-template<typename V>
-int32_t none_only(::tpy::opt_val_or_ptr_t<V> x);
+template<typename __tpy_tp_V>
+int32_t none_only(::tpy::opt_val_or_ptr_t<__tpy_tp_V> x);
 // def ro_none[V](x: readonly[V | None], y: V) -> V:
-template<typename V>
-::tpy::val_or_ref_t<V> ro_none(::tpy::opt_val_or_cptr_t<V> x, ::tpy::param_val_or_ref_t<V> y);
+template<typename __tpy_tp_V>
+::tpy::val_or_ref_t<__tpy_tp_V> ro_none(::tpy::opt_val_or_cptr_t<__tpy_tp_V> x, ::tpy::param_val_or_ref_t<__tpy_tp_V> y);
 // def list_none[V](x: list[int32] | None, v: V) -> V:
-template<typename V>
-::tpy::val_or_ref_t<V> list_none(std::vector<int32_t>* x, ::tpy::param_val_or_ref_t<V> v);
+template<typename __tpy_tp_V>
+::tpy::val_or_ref_t<__tpy_tp_V> list_none(std::vector<int32_t>* x, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
 // def nested_none[V](x: Optional[Optional[V]]) -> int32:
-template<typename V>
-int32_t nested_none(std::optional<::tpy::storage_t<V>>* x);
+template<typename __tpy_tp_V>
+int32_t nested_none(std::optional<::tpy::storage_t<__tpy_tp_V>>* x);
 // def int_params() -> None:
 void int_params();
 // def main() -> None:
@@ -86,7 +86,7 @@ inline std::ostream& operator<<(std::ostream& os, const Limits& obj) {
 }
 
 // class Buf[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Buf {
     // n: int32
     int32_t n;
@@ -95,60 +95,60 @@ struct Buf {
     Buf();
 
     // def fill(self, a: Array[int32, N]) -> int:
-    ::tpy::BigInt fill(std::array<int32_t, N>& a);
+    ::tpy::BigInt fill(std::array<int32_t, __tpy_tp_N>& a);
     static constexpr std::string_view __tpy_class_name__ = "part_resolve.Buf";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Buf<N>& obj) {
-    ::tpy::print_object_default(os, Buf<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Buf<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Buf<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Reader[M: int]:
-template<std::size_t M>
+template<std::size_t __tpy_tp_M>
 struct Reader {
 
     Reader() = default;
 
     // def run(self, b: Buf[M]) -> int32:
-    int32_t run(Buf<M>& b);
+    int32_t run(Buf<__tpy_tp_M>& b);
     static constexpr std::string_view __tpy_class_name__ = "part_resolve.Reader";
 };
 
-template<std::size_t M>
-inline std::ostream& operator<<(std::ostream& os, const Reader<M>& obj) {
-    ::tpy::print_object_default(os, Reader<M>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_M>
+inline std::ostream& operator<<(std::ostream& os, const Reader<__tpy_tp_M>& obj) {
+    ::tpy::print_object_default(os, Reader<__tpy_tp_M>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Applier[N: int]:
-template<std::size_t N>
+template<std::size_t __tpy_tp_N>
 struct Applier {
 
     Applier() = default;
 
     // def apply[V](self, xs: Array[int32, N], value: V) -> V:
-    template<typename V>
-    ::tpy::val_or_ref_t<V> apply(std::array<int32_t, N>& xs, ::tpy::param_val_or_ref_t<V> value);
+    template<typename __tpy_tp_V>
+    ::tpy::val_or_ref_t<__tpy_tp_V> apply(std::array<int32_t, __tpy_tp_N>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_V> value);
 
     // def apply_row[V](self, r: Buf[N], value: V) -> V:
-    template<typename V>
-    ::tpy::val_or_ref_t<V> apply_row(Buf<N>& r, ::tpy::param_val_or_ref_t<V> value);
+    template<typename __tpy_tp_V>
+    ::tpy::val_or_ref_t<__tpy_tp_V> apply_row(Buf<__tpy_tp_N>& r, ::tpy::param_val_or_ref_t<__tpy_tp_V> value);
 
     // def outer(self, xs: Array[int32, N], r: Buf[N]) -> int32:
-    int32_t outer(std::array<int32_t, N>& xs, Buf<N>& r);
+    int32_t outer(std::array<int32_t, __tpy_tp_N>& xs, Buf<__tpy_tp_N>& r);
     static constexpr std::string_view __tpy_class_name__ = "part_resolve.Applier";
 };
 
-template<std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Applier<N>& obj) {
-    ::tpy::print_object_default(os, Applier<N>::__tpy_class_name__, obj);
+template<std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Applier<__tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Applier<__tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // nones: int32
     int32_t nones;
@@ -157,20 +157,20 @@ struct Holder {
     Holder();
 
     // def apply[V](self, x: T | None, value: V) -> V:
-    template<typename V>
-    ::tpy::val_or_ref_t<V> apply(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<V> value);
+    template<typename __tpy_tp_V>
+    ::tpy::val_or_ref_t<__tpy_tp_V> apply(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_V> value);
 
     // def pick[V](self, x: V | None, value: V) -> V:
-    template<typename V>
-    ::tpy::val_or_ref_t<V> pick(::tpy::opt_val_or_ptr_t<V> x, ::tpy::param_val_or_ref_t<V> value);
+    template<typename __tpy_tp_V>
+    ::tpy::val_or_ref_t<__tpy_tp_V> pick(::tpy::opt_val_or_ptr_t<__tpy_tp_V> x, ::tpy::param_val_or_ref_t<__tpy_tp_V> value);
 
     // def apply_own[V](self, x: Own[T | None], value: V) -> V:  # tpyc: warning(/never consumed/)
-    template<typename V>
-    ::tpy::val_or_ref_t<V> apply_own(std::optional<::tpy::storage_t<T>>&& x, ::tpy::param_val_or_ref_t<V> value);
+    template<typename __tpy_tp_V>
+    ::tpy::val_or_ref_t<__tpy_tp_V> apply_own(std::optional<::tpy::storage_t<__tpy_tp_T>>&& x, ::tpy::param_val_or_ref_t<__tpy_tp_V> value);
 
     // def apply_ro[V](self, x: readonly[T | None], value: V) -> V:
-    template<typename V>
-    ::tpy::val_or_ref_t<V> apply_ro(::tpy::opt_val_or_cptr_t<T> x, ::tpy::param_val_or_ref_t<V> value);
+    template<typename __tpy_tp_V>
+    ::tpy::val_or_ref_t<__tpy_tp_V> apply_ro(::tpy::opt_val_or_cptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_V> value);
 
     // def run(self) -> int32:
     int32_t run();
@@ -180,30 +180,30 @@ struct Holder {
     static constexpr std::string_view __tpy_class_name__ = "part_resolve.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class ListReader[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct ListReader {
 
     ListReader() = default;
 
     // def apply[V](self, x: list[T] | None, v: V) -> V:
-    template<typename V>
-    ::tpy::val_or_ref_t<V> apply(std::vector<::tpy::storage_t<T>>* x, ::tpy::param_val_or_ref_t<V> v);
+    template<typename __tpy_tp_V>
+    ::tpy::val_or_ref_t<__tpy_tp_V> apply(std::vector<::tpy::storage_t<__tpy_tp_T>>* x, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
 
     // def run(self) -> int32:
     int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "part_resolve.ListReader";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const ListReader<T>& obj) {
-    ::tpy::print_object_default(os, ListReader<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const ListReader<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, ListReader<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -213,12 +213,12 @@ struct Wrapped {
     Wrapped() = default;
 
     // def ro[V](self, x: readonly[V | None], y: V) -> V:
-    template<typename V>
-    ::tpy::val_or_ref_t<V> ro(::tpy::opt_val_or_cptr_t<V> x, ::tpy::param_val_or_ref_t<V> y);
+    template<typename __tpy_tp_V>
+    ::tpy::val_or_ref_t<__tpy_tp_V> ro(::tpy::opt_val_or_cptr_t<__tpy_tp_V> x, ::tpy::param_val_or_ref_t<__tpy_tp_V> y);
 
     // def own[V](self, x: Own[V | None], y: V) -> V:  # tpyc: warning(/never consumed/)
-    template<typename V>
-    ::tpy::val_or_ref_t<V> own(std::optional<::tpy::storage_t<V>>&& x, ::tpy::param_val_or_ref_t<V> y);
+    template<typename __tpy_tp_V>
+    ::tpy::val_or_ref_t<__tpy_tp_V> own(std::optional<::tpy::storage_t<__tpy_tp_V>>&& x, ::tpy::param_val_or_ref_t<__tpy_tp_V> y);
     static constexpr std::string_view __tpy_class_name__ = "part_resolve.Wrapped";
 };
 
@@ -235,19 +235,19 @@ inline Limits::Limits() {
 
 // def __init__(self) -> None:
 //     self.n = 0
-template<std::size_t N>
-inline Buf<N>::Buf() : n(0) {}
+template<std::size_t __tpy_tp_N>
+inline Buf<__tpy_tp_N>::Buf() : n(0) {}
 
 // def fill(self, a: Array[int32, N]) -> int:
 //     b: Array[int32, _] = a  # tpyc: type(/Array\[int32, N\]/)
 //     b[0] = 9
 //     b_t: Array[int32, N] = a
 //     return len(b) + len(b_t)
-template<std::size_t N>
-inline ::tpy::BigInt Buf<N>::fill(std::array<int32_t, N>& a) {
-    std::array<int32_t, N>& b = a;
+template<std::size_t __tpy_tp_N>
+inline ::tpy::BigInt Buf<__tpy_tp_N>::fill(std::array<int32_t, __tpy_tp_N>& a) {
+    std::array<int32_t, __tpy_tp_N>& b = a;
     ::tpy::__setitem__(b, 0, 9);
-    std::array<int32_t, N>& b_t = a;
+    std::array<int32_t, __tpy_tp_N>& b_t = a;
     return ::tpy::BigInt((::tpy::add_check<int32_t>(::tpy::__len__(b), ::tpy::__len__(b_t))));
 }
 
@@ -255,9 +255,9 @@ inline ::tpy::BigInt Buf<N>::fill(std::array<int32_t, N>& a) {
 //     inferred: Buf[_] = b  # tpyc: type(/Buf\[M\]/)
 //     inferred.n = 17
 //     return b.n
-template<std::size_t M>
-inline int32_t Reader<M>::run(Buf<M>& b) {
-    Buf<M>& inferred = b;
+template<std::size_t __tpy_tp_M>
+inline int32_t Reader<__tpy_tp_M>::run(Buf<__tpy_tp_M>& b) {
+    Buf<__tpy_tp_M>& inferred = b;
     inferred.n = 17;
     return b.n;
 }
@@ -265,115 +265,115 @@ inline int32_t Reader<M>::run(Buf<M>& b) {
 // def apply[V](self, xs: Array[int32, N], value: V) -> V:
 //     xs[0] = 5
 //     return value
-template<std::size_t N>
-template<typename V>
-inline ::tpy::val_or_ref_t<V> Applier<N>::apply(std::array<int32_t, N>& xs, ::tpy::param_val_or_ref_t<V> value) {
+template<std::size_t __tpy_tp_N>
+template<typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Applier<__tpy_tp_N>::apply(std::array<int32_t, __tpy_tp_N>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_V> value) {
     ::tpy::__setitem__(xs, 0, 5);
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(value));
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(value));
 }
 
 // def apply_row[V](self, r: Buf[N], value: V) -> V:
 //     r.n = 6
 //     return value
-template<std::size_t N>
-template<typename V>
-inline ::tpy::val_or_ref_t<V> Applier<N>::apply_row(Buf<N>& r, ::tpy::param_val_or_ref_t<V> value) {
+template<std::size_t __tpy_tp_N>
+template<typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Applier<__tpy_tp_N>::apply_row(Buf<__tpy_tp_N>& r, ::tpy::param_val_or_ref_t<__tpy_tp_V> value) {
     r.n = 6;
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(value));
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(value));
 }
 
 // def outer(self, xs: Array[int32, N], r: Buf[N]) -> int32:
 //     return self.apply(xs, 82) + self.apply_row(r, 1)  # tpyc: ok
-template<std::size_t N>
-inline int32_t Applier<N>::outer(std::array<int32_t, N>& xs, Buf<N>& r) {
+template<std::size_t __tpy_tp_N>
+inline int32_t Applier<__tpy_tp_N>::outer(std::array<int32_t, __tpy_tp_N>& xs, Buf<__tpy_tp_N>& r) {
     return (::tpy::add_check<int32_t>(this->apply<int32_t>(xs, 82), this->apply_row<int32_t>(r, 1)));
 }
 
 // def __init__(self) -> None:
 //     self.nones = 0
-template<typename T>
-inline Holder<T>::Holder() : nones(0) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder() : nones(0) {}
 
 // def apply[V](self, x: T | None, value: V) -> V:
 //     if x is None:
 //         self.nones += 1
 //     return value
-template<typename T>
-template<typename V>
-inline ::tpy::val_or_ref_t<V> Holder<T>::apply(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<V> value) {
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Holder<__tpy_tp_T>::apply(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_V> value) {
     if ((!::tpy::opt_has_value(x))) {
         this->nones = ::tpy::add_check<int32_t>(this->nones, 1);
     }
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(value));
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(value));
 }
 
 // def pick[V](self, x: V | None, value: V) -> V:
 //     return value
-template<typename T>
-template<typename V>
-inline ::tpy::val_or_ref_t<V> Holder<T>::pick(::tpy::opt_val_or_ptr_t<V> x, ::tpy::param_val_or_ref_t<V> value) {
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(value));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Holder<__tpy_tp_T>::pick(::tpy::opt_val_or_ptr_t<__tpy_tp_V> x, ::tpy::param_val_or_ref_t<__tpy_tp_V> value) {
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(value));
 }
 
 // # Right to warn: the body drops the `None` it was handed to own.
 // def apply_own[V](self, x: Own[T | None], value: V) -> V:  # tpyc: warning(/never consumed/)
 //     return value
-template<typename T>
-template<typename V>
-inline ::tpy::val_or_ref_t<V> Holder<T>::apply_own(std::optional<::tpy::storage_t<T>>&& x, ::tpy::param_val_or_ref_t<V> value) {
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(value));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Holder<__tpy_tp_T>::apply_own(std::optional<::tpy::storage_t<__tpy_tp_T>>&& x, ::tpy::param_val_or_ref_t<__tpy_tp_V> value) {
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(value));
 }
 
 // def apply_ro[V](self, x: readonly[T | None], value: V) -> V:
 //     return value
-template<typename T>
-template<typename V>
-inline ::tpy::val_or_ref_t<V> Holder<T>::apply_ro(::tpy::opt_val_or_cptr_t<T> x, ::tpy::param_val_or_ref_t<V> value) {
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(value));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Holder<__tpy_tp_T>::apply_ro(::tpy::opt_val_or_cptr_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_V> value) {
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(value));
 }
 
 // def run(self) -> int32:
 //     return self.apply(None, 7) + self.pick(None, 1)  # tpyc: ok
-template<typename T>
-inline int32_t Holder<T>::run() {
-    return (::tpy::add_check<int32_t>(this->apply<int32_t>(::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>(), 7), this->pick<int32_t>(std::nullopt, 1)));
+template<typename __tpy_tp_T>
+inline int32_t Holder<__tpy_tp_T>::run() {
+    return (::tpy::add_check<int32_t>(this->apply<int32_t>(::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(), 7), this->pick<int32_t>(std::nullopt, 1)));
 }
 
 // def run_wrapped(self) -> int32:
 //     return self.apply_own(None, 7) + self.apply_ro(None, 20)  # tpyc: ok
-template<typename T>
-inline int32_t Holder<T>::run_wrapped() {
-    return (::tpy::add_check<int32_t>(this->apply_own<int32_t>(std::nullopt, 7), this->apply_ro<int32_t>(::tpy::none_of<::tpy::opt_val_or_cptr_t<T>>(), 20)));
+template<typename __tpy_tp_T>
+inline int32_t Holder<__tpy_tp_T>::run_wrapped() {
+    return (::tpy::add_check<int32_t>(this->apply_own<int32_t>(std::nullopt, 7), this->apply_ro<int32_t>(::tpy::none_of<::tpy::opt_val_or_cptr_t<__tpy_tp_T>>(), 20)));
 }
 
 // def apply[V](self, x: list[T] | None, v: V) -> V:
 //     return v
-template<typename T>
-template<typename V>
-inline ::tpy::val_or_ref_t<V> ListReader<T>::apply(std::vector<::tpy::storage_t<T>>* x, ::tpy::param_val_or_ref_t<V> v) {
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(v));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> ListReader<__tpy_tp_T>::apply(std::vector<::tpy::storage_t<__tpy_tp_T>>* x, ::tpy::param_val_or_ref_t<__tpy_tp_V> v) {
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(v));
 }
 
 // def run(self) -> int32:
 //     return self.apply(None, 42)  # tpyc: ok
-template<typename T>
-inline int32_t ListReader<T>::run() {
+template<typename __tpy_tp_T>
+inline int32_t ListReader<__tpy_tp_T>::run() {
     return this->apply<int32_t>(nullptr, 42);
 }
 
 // def ro[V](self, x: readonly[V | None], y: V) -> V:
 //     return y
-template<typename V>
-inline ::tpy::val_or_ref_t<V> Wrapped::ro(::tpy::opt_val_or_cptr_t<V> x, ::tpy::param_val_or_ref_t<V> y) {
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(y));
+template<typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Wrapped::ro(::tpy::opt_val_or_cptr_t<__tpy_tp_V> x, ::tpy::param_val_or_ref_t<__tpy_tp_V> y) {
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(y));
 }
 
 // # Right to warn: the body drops the `None` it was handed to own.
 // def own[V](self, x: Own[V | None], y: V) -> V:  # tpyc: warning(/never consumed/)
 //     return y
-template<typename V>
-inline ::tpy::val_or_ref_t<V> Wrapped::own(std::optional<::tpy::storage_t<V>>&& x, ::tpy::param_val_or_ref_t<V> y) {
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(y));
+template<typename __tpy_tp_V>
+inline ::tpy::val_or_ref_t<__tpy_tp_V> Wrapped::own(std::optional<::tpy::storage_t<__tpy_tp_V>>&& x, ::tpy::param_val_or_ref_t<__tpy_tp_V> y) {
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(y));
 }
 
 // # The enclosing type parameter `T`, not the module's class `T`. Both warn
@@ -382,17 +382,17 @@ inline ::tpy::val_or_ref_t<V> Wrapped::own(std::optional<::tpy::storage_t<V>>&& 
 //     d: dict[_, list[T]] = {1: [x]}  # tpyc: type(/dict\[int32, list\[T\]\]/) warning(/may copy T/)
 //     d_t: dict[int32, list[T]] = {1: [x]}  # tpyc: warning(/may copy T/)
 //     return len(d[1]) + len(d_t[1])
-template<typename T>
-int32_t count_of(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::ordered_map<int32_t, std::vector<::tpy::storage_t<T>>> d = ::tpy::ordered_map<int32_t, std::vector<::tpy::storage_t<T>>>({{1, ::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(x))}});
-    ::tpy::ordered_map<int32_t, std::vector<::tpy::storage_t<T>>> d_t = ::tpy::ordered_map<int32_t, std::vector<::tpy::storage_t<T>>>({{1, ::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(x))}});
+template<typename __tpy_tp_T>
+int32_t count_of(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::ordered_map<int32_t, std::vector<::tpy::storage_t<__tpy_tp_T>>> d = ::tpy::ordered_map<int32_t, std::vector<::tpy::storage_t<__tpy_tp_T>>>({{1, ::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(::tpy::param_to_storage<__tpy_tp_T>(x))}});
+    ::tpy::ordered_map<int32_t, std::vector<::tpy::storage_t<__tpy_tp_T>>> d_t = ::tpy::ordered_map<int32_t, std::vector<::tpy::storage_t<__tpy_tp_T>>>({{1, ::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(::tpy::param_to_storage<__tpy_tp_T>(x))}});
     return (::tpy::add_check<int32_t>(::tpy::__len__(::tpy::__getitem__(d, 1)), ::tpy::__len__(::tpy::__getitem__(d_t, 1))));
 }
 // # A `None` alone at the callee's own `V | None` still binds `V`.
 // def none_only[V](x: V | None) -> int32:
 //     return 2
-template<typename V>
-int32_t none_only(::tpy::opt_val_or_ptr_t<V> x) {
+template<typename __tpy_tp_V>
+int32_t none_only(::tpy::opt_val_or_ptr_t<__tpy_tp_V> x) {
     return 2;
 }
 // # A `None` at the callee's own `V | None` under `readonly` / `Own` fills
@@ -400,22 +400,22 @@ int32_t none_only(::tpy::opt_val_or_ptr_t<V> x) {
 // # at an Optional whose payload names no type parameter (`list[int32]`).
 // def ro_none[V](x: readonly[V | None], y: V) -> V:
 //     return y
-template<typename V>
-::tpy::val_or_ref_t<V> ro_none(::tpy::opt_val_or_cptr_t<V> x, ::tpy::param_val_or_ref_t<V> y) {
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(y));
+template<typename __tpy_tp_V>
+::tpy::val_or_ref_t<__tpy_tp_V> ro_none(::tpy::opt_val_or_cptr_t<__tpy_tp_V> x, ::tpy::param_val_or_ref_t<__tpy_tp_V> y) {
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(y));
 }
 // def list_none[V](x: list[int32] | None, v: V) -> V:
 //     return v
-template<typename V>
-::tpy::val_or_ref_t<V> list_none(std::vector<int32_t>* x, ::tpy::param_val_or_ref_t<V> v) {
-    return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(v));
+template<typename __tpy_tp_V>
+::tpy::val_or_ref_t<__tpy_tp_V> list_none(std::vector<int32_t>* x, ::tpy::param_val_or_ref_t<__tpy_tp_V> v) {
+    return ::tpy::param_to_return<__tpy_tp_V>(::tpy::param_handoff<__tpy_tp_V>(v));
 }
 // # A `None` at a nested Optional binds the parameter only it names, as at
 // # `V | None`.
 // def nested_none[V](x: Optional[Optional[V]]) -> int32:
 //     return 17
-template<typename V>
-int32_t nested_none(std::optional<::tpy::storage_t<V>>* x) {
+template<typename __tpy_tp_V>
+int32_t nested_none(std::optional<::tpy::storage_t<__tpy_tp_V>>* x) {
     return 17;
 }
 

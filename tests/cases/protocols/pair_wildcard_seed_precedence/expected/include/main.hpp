@@ -31,7 +31,7 @@ template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Pet> : std::true_type 
 namespace tpyapp::main {
 
 struct Dog;
-template<typename A, typename B> struct Pair;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Pair;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -58,22 +58,22 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 }
 
 // class Pair[A, B]:
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Pair {
     // a: A
-    ::tpy::storage_t<A> a;
+    ::tpy::storage_t<__tpy_tp_A> a;
     // b: B
-    ::tpy::storage_t<B> b;
+    ::tpy::storage_t<__tpy_tp_B> b;
 
     // def __init__(self, a: Own[A], b: Own[B]) -> None:
     Pair() = default;
-    explicit Pair(::tpy::own_param_t<A> a, ::tpy::own_param_t<B> b);
+    explicit Pair(::tpy::own_param_t<__tpy_tp_A> a, ::tpy::own_param_t<__tpy_tp_B> b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename A, typename B>
-inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
-    ::tpy::print_object_default(os, Pair<A, B>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_A, __tpy_tp_B>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_A, __tpy_tp_B>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -110,8 +110,8 @@ inline std::string Dog::name() {
 // def __init__(self, a: Own[A], b: Own[B]) -> None:
 //     self.a = a
 //     self.b = b
-template<typename A, typename B>
-inline Pair<A, B>::Pair(::tpy::own_param_t<A> a, ::tpy::own_param_t<B> b)
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline Pair<__tpy_tp_A, __tpy_tp_B>::Pair(::tpy::own_param_t<__tpy_tp_A> a, ::tpy::own_param_t<__tpy_tp_B> b)
     : a(std::move(a)),
       b(std::move(b)) {}
 

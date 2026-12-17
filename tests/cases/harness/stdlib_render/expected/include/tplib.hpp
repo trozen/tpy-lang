@@ -11,10 +11,10 @@
 
 namespace tpystd::tplib {
 
-namespace array_list { template<typename T, std::size_t N> struct ArrayList; }
-namespace box { template<typename T> struct Box; }
-namespace fix_str { template<std::size_t N> struct FixStr; }
-namespace rc { template<typename T> struct Rc; }
+namespace array_list { template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct ArrayList; }
+namespace box { template<typename __tpy_tp_T> struct Box; }
+namespace fix_str { template<std::size_t __tpy_tp_N> struct FixStr; }
+namespace rc { template<typename __tpy_tp_T> struct Rc; }
 
 using ::tpystd::tplib::array_list::ArrayList;
 using ::tpystd::tplib::box::Box;

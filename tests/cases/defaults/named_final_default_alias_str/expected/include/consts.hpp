@@ -21,9 +21,9 @@ struct N {
     variant_type value;
 
     N() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    N(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    N(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const N&) const = default;
 
@@ -43,9 +43,9 @@ struct S {
     variant_type value;
 
     S() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    S(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    S(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const S&) const = default;
 

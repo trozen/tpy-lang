@@ -25,11 +25,11 @@ using ::tpystd::tplib::box::Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def wrap[T](x: T) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> wrap(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def wrap_spelled[T](x: T) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> wrap_spelled(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> wrap_spelled(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -37,17 +37,17 @@ void main();
 // def wrap[T](x: T) -> Own[list[T]]:
 //     xs: list[_] = [x]  # tpyc: type(/list\[T\]/) warning(/may copy T/)
 //     return xs
-template<typename T>
-std::vector<::tpy::storage_t<T>> wrap(::tpy::param_val_or_ref_t<T> x) {
-    std::vector<::tpy::storage_t<T>> xs = ::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(x));
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> wrap(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs = ::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(::tpy::param_to_storage<__tpy_tp_T>(x));
     return xs;
 }
 // def wrap_spelled[T](x: T) -> Own[list[T]]:
 //     xs: list[T] = [x]  # tpyc: warning(/may copy T/)
 //     return xs
-template<typename T>
-std::vector<::tpy::storage_t<T>> wrap_spelled(::tpy::param_val_or_ref_t<T> x) {
-    std::vector<::tpy::storage_t<T>> xs = ::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(x));
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> wrap_spelled(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    std::vector<::tpy::storage_t<__tpy_tp_T>> xs = ::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(::tpy::param_to_storage<__tpy_tp_T>(x));
     return xs;
 }
 

@@ -10,8 +10,8 @@ namespace tpyapp::part_wrapper {
 
 inline auto& DEFAULT_GREETING = ::tpyapp::consts::DEFAULT_GREETING;
 
-template<typename T> struct Tree;
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct Tree;
+template<typename __tpy_tp_T> struct G;
 struct D;
 struct Inner;
 struct Holder;
@@ -23,22 +23,22 @@ using ::tpyapp::consts::S;
 // def show(x: S) -> str:
 std::string show(::tpyapp::consts::S& x);
 // def g[T](a: T, x: S = DEFAULT_GREETING) -> str:
-template<typename T>
-std::string g(::tpy::param_val_or_ref_t<T> a, ::tpyapp::consts::S& x = ::tpy::as_mut_lvalue(::tpyapp::consts::S(std::string(::tpyapp::consts::DEFAULT_GREETING))));
+template<typename __tpy_tp_T>
+std::string g(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpyapp::consts::S& x = ::tpy::as_mut_lvalue(::tpyapp::consts::S(std::string(::tpyapp::consts::DEFAULT_GREETING))));
 // def leaf_count(t: Tree[int32]) -> str:
 std::string leaf_count(Tree<int32_t>& t);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -55,7 +55,7 @@ struct Tree {
 };
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // V: Final[str] = "gv"
     static constexpr std::string_view V = "gv";
@@ -63,16 +63,16 @@ struct G {
     G() = default;
 
     // def m(self, a: T, x: readonly[S] = V) -> str:
-    std::string m(::tpy::param_val_or_ref_t<T> a, const ::tpyapp::consts::S& x = std::string(::tpyapp::part_wrapper::G<T>::V));
+    std::string m(::tpy::param_val_or_ref_t<__tpy_tp_T> a, const ::tpyapp::consts::S& x = std::string(::tpyapp::part_wrapper::G<__tpy_tp_T>::V));
 
     // def twin(self, a: T) -> str:
-    std::string twin(::tpy::param_val_or_ref_t<T> a);
+    std::string twin(::tpy::param_val_or_ref_t<__tpy_tp_T> a);
     static constexpr std::string_view __tpy_class_name__ = "part_wrapper.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -153,8 +153,8 @@ inline Holder::Holder(Inner&& inner) : inner(std::move(inner)) {}
 //     if isinstance(x, str):
 //         return x
 //     return "list"
-template<typename T>
-inline std::string G<T>::m(::tpy::param_val_or_ref_t<T> a, const ::tpyapp::consts::S& x) {
+template<typename __tpy_tp_T>
+inline std::string G<__tpy_tp_T>::m(::tpy::param_val_or_ref_t<__tpy_tp_T> a, const ::tpyapp::consts::S& x) {
     if (std::holds_alternative<std::string>(x.value)) {
         const auto& __x = std::get<std::string>(x.value);
         return __x;
@@ -165,16 +165,16 @@ inline std::string G<T>::m(::tpy::param_val_or_ref_t<T> a, const ::tpyapp::const
 
 // def twin(self, a: T) -> str:
 //     return self.m(a, self.V)  # tpyc: ok
-template<typename T>
-inline std::string G<T>::twin(::tpy::param_val_or_ref_t<T> a) {
-    return this->m(::tpy::param_pass_last<T>(a), std::string(G<T>::V));
+template<typename __tpy_tp_T>
+inline std::string G<__tpy_tp_T>::twin(::tpy::param_val_or_ref_t<__tpy_tp_T> a) {
+    return this->m(::tpy::param_pass_last<__tpy_tp_T>(a), std::string(G<__tpy_tp_T>::V));
 }
 
 // # The subject: an imported Final str default at a generic function.
 // def g[T](a: T, x: S = DEFAULT_GREETING) -> str:
 //     return show(x)
-template<typename T>
-std::string g(::tpy::param_val_or_ref_t<T> a, ::tpyapp::consts::S& x) {
+template<typename __tpy_tp_T>
+std::string g(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpyapp::consts::S& x) {
     return ::tpyapp::part_wrapper::show(x);
 }
 

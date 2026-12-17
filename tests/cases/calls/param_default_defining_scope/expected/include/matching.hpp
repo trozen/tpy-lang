@@ -22,18 +22,18 @@ using ::tpyapp::defs::Pt;
 inline auto& K = ::tpyapp::defs::K;
 inline auto& PAIR = ::tpyapp::defs::PAIR;
 
-template<typename K> struct TG;
+template<typename __tpy_tp_K> struct TG;
 
 inline constexpr std::string_view __name__ = "matching";
 
 // def run() -> None:
 void run();
 // def tg[K](v: K) -> int32:
-template<typename K>
-int32_t tg(::tpy::param_val_or_ref_t<K> v);
+template<typename __tpy_tp_K>
+int32_t tg(::tpy::param_val_or_ref_t<__tpy_tp_K> v);
 
 // class TG[K]:
-template<typename K>
+template<typename __tpy_tp_K>
 struct TG {
 
     // def __init__(self) -> None:
@@ -44,30 +44,30 @@ struct TG {
     static constexpr std::string_view __tpy_class_name__ = "matching.TG";
 };
 
-template<typename K>
-inline std::ostream& operator<<(std::ostream& os, const TG<K>& obj) {
-    ::tpy::print_object_default(os, TG<K>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K>
+inline std::ostream& operator<<(std::ostream& os, const TG<__tpy_tp_K>& obj) {
+    ::tpy::print_object_default(os, TG<__tpy_tp_K>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename K>
-inline TG<K>::TG() {
+template<typename __tpy_tp_K>
+inline TG<__tpy_tp_K>::TG() {
 }
 
 // def run(self) -> int32:
 //     return f(1, c=9)  # tpyc: ok
-template<typename K>
-inline int32_t TG<K>::run() {
+template<typename __tpy_tp_K>
+inline int32_t TG<__tpy_tp_K>::run() {
     return ::tpyapp::defs::f(1, ::tpyapp::defs::K, 9);
 }
 
 // def tg[K](v: K) -> int32:
 //     return f(1, c=9)  # tpyc: ok
-template<typename K>
-int32_t tg(::tpy::param_val_or_ref_t<K> v) {
+template<typename __tpy_tp_K>
+int32_t tg(::tpy::param_val_or_ref_t<__tpy_tp_K> v) {
     return ::tpyapp::defs::f(1, ::tpyapp::defs::K, 9);
 }
 

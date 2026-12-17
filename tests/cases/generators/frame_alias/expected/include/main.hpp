@@ -32,14 +32,14 @@ namespace tpyapp::main {
 struct Src;
 struct Holder;
 struct ParseError;
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 struct Val;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __gen_counter;
 struct __gen_evens;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_pairs;
 struct __gen_gen_body;
 struct __coro_async_body;
@@ -62,7 +62,7 @@ struct __gen_walrus_bound;
 struct __gen_from_getter;
 struct __gen_relay_getter;
 struct __gen_Src_items;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_Bag_items;
 
 // def counter(start: int32) -> Iterator[int32]:
@@ -70,8 +70,8 @@ __gen_counter counter(int32_t start);
 // def evens(start: int32) -> Iterator[int32]:
 __gen_evens evens(int32_t start);
 // def pairs[T](a: T, b: T) -> Iterator[T]:
-template <typename T>
-__gen_pairs<T> pairs(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
+template <typename __tpy_tp_T>
+__gen_pairs<__tpy_tp_T> pairs(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b);
 // def first(g: Iterator[int32]) -> int32:
 template<::tpystd::typing::Iterator<int32_t> T_g>
 int32_t first(T_g&& g);
@@ -230,27 +230,27 @@ inline std::ostream& operator<<(std::ostream& os, const ParseError& obj) {
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // a: T
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
     // b: T
-    ::tpy::storage_t<T> b;
+    ::tpy::storage_t<__tpy_tp_T> b;
 
     // def __init__(self, a: Own[T], b: Own[T]) -> None:
     Bag() = default;
-    explicit Bag(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b);
+    explicit Bag(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b);
 
-    __gen_Bag_items<T> items();
+    __gen_Bag_items<__tpy_tp_T> items();
 
     // def count(self) -> int32:
     int32_t count();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -456,11 +456,11 @@ struct __gen_evens : public ::tpy::next_iter_mixin<__gen_evens, int32_t> {
 };
 
 // def pairs[T](a: T, b: T) -> Iterator[T]:
-template <typename T>
-struct __gen_pairs : public ::tpy::next_iter_mixin<__gen_pairs<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_pairs : public ::tpy::next_iter_mixin<__gen_pairs<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> a;
-    ::tpy::val_or_ref_t<T> b;
+    ::tpy::val_or_ref_t<__tpy_tp_T> a;
+    ::tpy::val_or_ref_t<__tpy_tp_T> b;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -469,32 +469,32 @@ struct __gen_pairs : public ::tpy::next_iter_mixin<__gen_pairs<T>, ::tpy::yield_
         S_DONE = 3,
     };
 
-    __gen_pairs(::tpy::param_val_or_ref_t<T> a_, ::tpy::param_val_or_ref_t<T> b_)
+    __gen_pairs(::tpy::param_val_or_ref_t<__tpy_tp_T> a_, ::tpy::param_val_or_ref_t<__tpy_tp_T> b_)
         : __state(S_INITIAL),
-          a(::tpy::param_handoff<T>(a_)),
-          b(::tpy::param_handoff<T>(b_)) {}
+          a(::tpy::param_handoff<__tpy_tp_T>(a_)),
+          b(::tpy::param_handoff<__tpy_tp_T>(b_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_pairs& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_pairs<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_pairs<__tpy_tp_T>&) {
         return os << "<generator pairs>";
     }
 };
 // def pairs[T](a: T, b: T) -> Iterator[T]:
 //     yield a                               # -> S_RESUME_0
 //     yield b                               # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_pairs<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_pairs<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(a);
+        return ::tpy::yield_from_local<__tpy_tp_T>(a);
     }
     case S_RESUME_0: {  // after: yield a
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>(b);
+        return ::tpy::yield_from_local<__tpy_tp_T>(b);
     }
     case S_RESUME_1: {  // after: yield b
         __state = S_DONE;
@@ -507,9 +507,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_pairs<T>::__ne
 
 
 // def pairs[T](a: T, b: T) -> Iterator[T]:
-template <typename T>
-__gen_pairs<T> pairs(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return __gen_pairs<T>(::tpy::param_pass_last<T>(a), ::tpy::param_pass_last<T>(b));
+template <typename __tpy_tp_T>
+__gen_pairs<__tpy_tp_T> pairs(::tpy::param_val_or_ref_t<__tpy_tp_T> a, ::tpy::param_val_or_ref_t<__tpy_tp_T> b) {
+    return __gen_pairs<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(a), ::tpy::param_pass_last<__tpy_tp_T>(b));
 }
 
 // def gen_body() -> Iterator[int32]:
@@ -1021,10 +1021,10 @@ inline __gen_Src_items Src::items() {
 }
 
 // def items(self) -> Iterator[T]:
-template <typename T>
-struct __gen_Bag_items : public ::tpy::next_iter_mixin<__gen_Bag_items<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_Bag_items : public ::tpy::next_iter_mixin<__gen_Bag_items<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    Bag<T>& __self;
+    Bag<__tpy_tp_T>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1033,14 +1033,14 @@ struct __gen_Bag_items : public ::tpy::next_iter_mixin<__gen_Bag_items<T>, ::tpy
         S_DONE = 3,
     };
 
-    __gen_Bag_items(Bag<T>& __self)
+    __gen_Bag_items(Bag<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_Bag_items& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Bag_items<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Bag_items<__tpy_tp_T>&) {
         return os << "<generator Bag.items>";
     }
 };
@@ -1048,8 +1048,8 @@ struct __gen_Bag_items : public ::tpy::next_iter_mixin<__gen_Bag_items<T>, ::tpy
 // def items(self) -> Iterator[T]:
 //     yield self.a                 # -> S_RESUME_0
 //     yield self.b                 # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Bag_items<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_Bag_items<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -1070,9 +1070,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Bag_items<T>::
 }
 
 
-template <typename T>
-inline __gen_Bag_items<T> Bag<T>::items() {
-    return __gen_Bag_items<T>(*this);
+template <typename __tpy_tp_T>
+inline __gen_Bag_items<__tpy_tp_T> Bag<__tpy_tp_T>::items() {
+    return __gen_Bag_items<__tpy_tp_T>(*this);
 }
 
 
@@ -1128,8 +1128,8 @@ inline int32_t Val::get() {
 // def __init__(self, a: Own[T], b: Own[T]) -> None:
 //     self.a = a
 //     self.b = b
-template<typename T>
-inline Bag<T>::Bag(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b)
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b)
     : a(std::move(a)),
       b(std::move(b)) {}
 
@@ -1141,8 +1141,8 @@ inline Bag<T>::Bag(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b)
 //     for v in h:
 //         n += 1
 //     return n
-template<typename T>
-inline int32_t Bag<T>::count() {
+template<typename __tpy_tp_T>
+inline int32_t Bag<__tpy_tp_T>::count() {
     auto g = this->items();
     auto& h = g;
     int32_t n = 0;
@@ -1151,7 +1151,7 @@ inline int32_t Bag<T>::count() {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> v = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> v = ::tpy::unwrap_ref(*__r_1);
         n = ::tpy::add_check<int32_t>(n, 1);
     }
     return n;

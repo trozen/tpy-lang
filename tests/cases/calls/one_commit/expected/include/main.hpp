@@ -11,22 +11,22 @@ namespace tpyapp::main {
 
 struct Bad;
 struct P;
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 struct Opt;
 struct K;
-template<typename T> struct Cb;
-template<typename T> struct CbFixed;
+template<typename __tpy_tp_T> struct Cb;
+template<typename __tpy_tp_T> struct CbFixed;
 struct Sink;
 struct Store;
 struct Ap;
-template<typename T> struct DBag;
-template<typename T> struct Wipe;
-template<typename T> struct WipeKw;
+template<typename __tpy_tp_T> struct DBag;
+template<typename __tpy_tp_T> struct Wipe;
+template<typename __tpy_tp_T> struct WipeKw;
 struct WipeKwN;
 struct Dropper;
 struct Box;
 struct Num;
-template<typename T> struct KwC;
+template<typename __tpy_tp_T> struct KwC;
 struct Maker;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -136,22 +136,22 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // a: T
-    ::tpy::storage_t<T> a;
+    ::tpy::storage_t<__tpy_tp_T> a;
     // b: int32
     int32_t b;
 
     // def __init__(self, a: T, *, b: int32 = 0) -> None:
     G() = default;
-    explicit G(::tpy::param_val_or_ref_t<T> a, int32_t b = 0);
+    explicit G(::tpy::param_val_or_ref_t<__tpy_tp_T> a, int32_t b = 0);
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -184,38 +184,38 @@ inline std::ostream& operator<<(std::ostream& os, const K& obj) {
 }
 
 // class Cb[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cb {
     // r: str
     std::string r;
 
     // def __init__(self, cb: Callable[[T], T], x: T) -> None:
     Cb() = default;
-    explicit Cb(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& cb, ::tpy::param_val_or_ref_t<T> x);
+    explicit Cb(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& cb, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cb";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cb<T>& obj) {
-    ::tpy::print_object_default(os, Cb<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cb<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cb<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class CbFixed[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct CbFixed {
     // r: str
     std::string r;
 
     // def __init__(self, cb: Callable[[int32], int32], x: T) -> None:
     CbFixed() = default;
-    explicit CbFixed(const std::function<int32_t(int32_t)>& cb, ::tpy::param_val_or_ref_t<T> x);
+    explicit CbFixed(const std::function<int32_t(int32_t)>& cb, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CbFixed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const CbFixed<T>& obj) {
-    ::tpy::print_object_default(os, CbFixed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const CbFixed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, CbFixed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -258,8 +258,8 @@ struct Ap {
     Ap();
 
     // def ap[T, U](self, f: Callable[[T], U], v: T) -> U:
-    template<typename T, typename U>
-    ::tpy::val_or_ref_t<U> ap(const std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> v);
+    template<typename __tpy_tp_T, typename __tpy_tp_U>
+    ::tpy::val_or_ref_t<__tpy_tp_U> ap(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ap";
 };
 
@@ -269,18 +269,18 @@ inline std::ostream& operator<<(std::ostream& os, const Ap& obj) {
 }
 
 // class DBag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct DBag {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, v: T = 0) -> None:
-    explicit DBag(::tpy::param_val_or_ref_t<T> v = 0);
+    explicit DBag(::tpy::param_val_or_ref_t<__tpy_tp_T> v = 0);
 
     // def put(self, x: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> x);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 
     // def touch(self, xs: list[int32]) -> None:
     void touch(std::vector<int32_t>& xs);
@@ -294,51 +294,51 @@ struct DBag {
     static constexpr std::string_view __tpy_class_name__ = "__main__.DBag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const DBag<T>& obj) {
-    ::tpy::print_object_default(os, DBag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const DBag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, DBag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Wipe[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wipe {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, xs: list[Sink]) -> None:
     Wipe() = default;
     explicit Wipe(std::vector<Sink>& xs);
 
     // def put(self, v: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wipe";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wipe<T>& obj) {
-    ::tpy::print_object_default(os, Wipe<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wipe<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wipe<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class WipeKw[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct WipeKw {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, k: int32 = 0, *, xs: list[Sink]) -> None:
     WipeKw() = default;
     explicit WipeKw(int32_t k, std::vector<Sink>& xs);
 
     // def put(self, v: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.WipeKw";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const WipeKw<T>& obj) {
-    ::tpy::print_object_default(os, WipeKw<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const WipeKw<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, WipeKw<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -402,20 +402,20 @@ inline std::ostream& operator<<(std::ostream& os, const Num& obj) {
 }
 
 // class KwC[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct KwC {
 
     // def __init__(self, **kw: Unpack[Num]) -> None:
     explicit KwC(Num& kw);
 
     // def put(self, v: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.KwC";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const KwC<T>& obj) {
-    ::tpy::print_object_default(os, KwC<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const KwC<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, KwC<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -580,54 +580,54 @@ inline void Maker::go() {
 // def __init__(self, a: T, *, b: int32 = 0) -> None:
 //     self.a = copy(a)
 //     self.b = b
-template<typename T>
-inline G<T>::G(::tpy::param_val_or_ref_t<T> a, int32_t b)
-    : a(::tpy::param_consume<T>(a)),
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T>::G(::tpy::param_val_or_ref_t<__tpy_tp_T> a, int32_t b)
+    : a(::tpy::param_consume<__tpy_tp_T>(a)),
       b(b) {}
 
 // def __init__(self, cb: Callable[[T], T], x: T) -> None:
 //     self.r = f"{cb(x)}"
-template<typename T>
-inline Cb<T>::Cb(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& cb, ::tpy::param_val_or_ref_t<T> x) : r(std::format("{}", ::tpy::__str__(cb(::tpy::param_pass_last<T>(x))))) {}
+template<typename __tpy_tp_T>
+inline Cb<__tpy_tp_T>::Cb(const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& cb, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) : r(std::format("{}", ::tpy::__str__(cb(::tpy::param_pass_last<__tpy_tp_T>(x))))) {}
 
 // def __init__(self, cb: Callable[[int32], int32], x: T) -> None:
 //     self.r = f"{cb(5)}:{x}"
-template<typename T>
-inline CbFixed<T>::CbFixed(const std::function<int32_t(int32_t)>& cb, ::tpy::param_val_or_ref_t<T> x) : r(std::format("{}:{}", cb(5), ::tpy::__str__(x))) {}
+template<typename __tpy_tp_T>
+inline CbFixed<__tpy_tp_T>::CbFixed(const std::function<int32_t(int32_t)>& cb, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) : r(std::format("{}:{}", cb(5), ::tpy::__str__(x))) {}
 
 // def ap[T, U](self, f: Callable[[T], U], v: T) -> U:
 //     return f(v)
-template<typename T, typename U>
-inline ::tpy::val_or_ref_t<U> Ap::ap(const std::function<::tpy::val_or_ref_t<U>(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> v) {
-    return f(::tpy::param_pass_last<T>(v));
+template<typename __tpy_tp_T, typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> Ap::ap(const std::function<::tpy::val_or_ref_t<__tpy_tp_U>(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return f(::tpy::param_pass_last<__tpy_tp_T>(v));
 }
 
 // def __init__(self, v: T = 0) -> None:
 //     self.v = copy(v)
 //     self.items = []
-template<typename T>
-inline DBag<T>::DBag(::tpy::param_val_or_ref_t<T> v)
-    : v(::tpy::param_consume<T>(v)),
-      items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline DBag<__tpy_tp_T>::DBag(::tpy::param_val_or_ref_t<__tpy_tp_T> v)
+    : v(::tpy::param_consume<__tpy_tp_T>(v)),
+      items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def put(self, x: T) -> None:
 //     self.items.append(copy(x))
-template<typename T>
-inline void DBag<T>::put(::tpy::param_val_or_ref_t<T> x) {
-    this->items.push_back(::tpy::storage_t<T>(x));
+template<typename __tpy_tp_T>
+inline void DBag<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    this->items.push_back(::tpy::storage_t<__tpy_tp_T>(x));
 }
 
 // def touch(self, xs: list[int32]) -> None:
 //     xs.append(9)
-template<typename T>
-inline void DBag<T>::touch(std::vector<int32_t>& xs) {
+template<typename __tpy_tp_T>
+inline void DBag<__tpy_tp_T>::touch(std::vector<int32_t>& xs) {
     xs.push_back(9);
 }
 
 // def wipe(self, xs: list[Sink]) -> None:
 //     xs.clear()
-template<typename T>
-inline void DBag<T>::wipe(std::vector<Sink>& xs) {
+template<typename __tpy_tp_T>
+inline void DBag<__tpy_tp_T>::wipe(std::vector<Sink>& xs) {
     xs.clear();
 }
 
@@ -636,8 +636,8 @@ inline void DBag<T>::wipe(std::vector<Sink>& xs) {
 //     if n < 0:
 //         raise Bad
 //     return n
-template<typename T>
-inline std::expected<int32_t, Bad> DBag<T>::check(int32_t n) {
+template<typename __tpy_tp_T>
+inline std::expected<int32_t, Bad> DBag<__tpy_tp_T>::check(int32_t n) {
     if ((n < 0)) {
         return ::tpy::make_unexpected(Bad{});
     }
@@ -647,47 +647,47 @@ inline std::expected<int32_t, Bad> DBag<T>::check(int32_t n) {
 // def __init__(self, xs: list[Sink]) -> None:
 //     xs.clear()
 //     self.items = []
-template<typename T>
-inline Wipe<T>::Wipe(std::vector<Sink>& xs) {
+template<typename __tpy_tp_T>
+inline Wipe<__tpy_tp_T>::Wipe(std::vector<Sink>& xs) {
     xs.clear();
-    this->items = std::vector<::tpy::storage_t<T>>{};
+    this->items = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 
 // def put(self, v: T) -> None:
 //     self.items.append(copy(v))
-template<typename T>
-inline void Wipe<T>::put(::tpy::param_val_or_ref_t<T> v) {
-    this->items.push_back(::tpy::storage_t<T>(v));
+template<typename __tpy_tp_T>
+inline void Wipe<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->items.push_back(::tpy::storage_t<__tpy_tp_T>(v));
 }
 
 // def __init__(self, k: int32 = 0, *, xs: list[Sink]) -> None:
 //     # Drops the last element: a borrow of the first stays valid.
 //     del xs[len(xs) - 1]
 //     self.items = []
-template<typename T>
-inline WipeKw<T>::WipeKw(int32_t k, std::vector<Sink>& xs) {
+template<typename __tpy_tp_T>
+inline WipeKw<__tpy_tp_T>::WipeKw(int32_t k, std::vector<Sink>& xs) {
     ::tpy::__delitem__(xs, (::tpy::sub_check<int32_t>(::tpy::__len__(xs), 1)));
-    this->items = std::vector<::tpy::storage_t<T>>{};
+    this->items = std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 
 // def put(self, v: T) -> None:
 //     self.items.append(copy(v))
-template<typename T>
-inline void WipeKw<T>::put(::tpy::param_val_or_ref_t<T> v) {
-    this->items.push_back(::tpy::storage_t<T>(v));
+template<typename __tpy_tp_T>
+inline void WipeKw<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->items.push_back(::tpy::storage_t<__tpy_tp_T>(v));
 }
 
 // def __init__(self, **kw: Unpack[Num]) -> None:
 //     kw["n"] += 1
-template<typename T>
-inline KwC<T>::KwC(Num& kw) {
+template<typename __tpy_tp_T>
+inline KwC<__tpy_tp_T>::KwC(Num& kw) {
     kw.n = ::tpy::add_check<int32_t>(kw.n, 1);
 }
 
 // def put(self, v: T) -> None:
 //     pass
-template<typename T>
-inline void KwC<T>::put(::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+inline void KwC<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
 }
 
 void __tpy_init();

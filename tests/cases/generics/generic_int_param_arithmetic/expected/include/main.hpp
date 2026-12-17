@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct Container;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Container[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Container {
 
     Container() = default;
@@ -31,32 +31,32 @@ struct Container {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Container<T, N>& obj) {
-    ::tpy::print_object_default(os, Container<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def get_double(self) -> int32:
 //     return int32(N * 2)
-template<typename T, std::size_t N>
-inline int32_t Container<T, N>::get_double() {
-    return (::tpy::mul_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 2));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline int32_t Container<__tpy_tp_T, __tpy_tp_N>::get_double() {
+    return (::tpy::mul_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), 2));
 }
 
 // def get_plus_one(self) -> int32:
 //     return int32(N + 1)
-template<typename T, std::size_t N>
-inline int32_t Container<T, N>::get_plus_one() {
-    return (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 1));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline int32_t Container<__tpy_tp_T, __tpy_tp_N>::get_plus_one() {
+    return (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), 1));
 }
 
 // def get_minus_five(self) -> int32:
 //     return int32(N - 5)
-template<typename T, std::size_t N>
-inline int32_t Container<T, N>::get_minus_five() {
-    return (::tpy::sub_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 5));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline int32_t Container<__tpy_tp_T, __tpy_tp_N>::get_minus_five() {
+    return (::tpy::sub_check<int32_t>(::tpy::int_cast_check<int32_t>(__tpy_tp_N), 5));
 }
 
 void __tpy_init();

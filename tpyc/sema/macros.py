@@ -23,11 +23,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..parse.nodes import RecordLinkage, TpyCall, TpyMethodCall
+from ..parse.nodes import (RecordLinkage, TpyCall, TpyMethodCall,
+                           visible_type_params)
 from dataclasses import replace as dc_replace
 
-from ..parse.resolve_refs import (_merged_method_scope, _record_scope, _walk_body,
-                                  promote_bare_nominals, resolve_method_body_refs)
+from ..parse.resolve_refs import (_walk_body, promote_bare_nominals,
+                                  resolve_method_body_refs)
 from ..macro_api import ClassConstantView, ClassInfo
 from ..macro_loader import validate_and_call_macro, call_macro_field_function
 from ..diagnostics import SemanticError
@@ -271,7 +272,7 @@ def promote_macro_types(ctx: 'SemanticContext', records: 'Iterable[TpyRecord]',
     for record in records:
         for method in record.methods:
             _promote_method_signature(method, registry)
-            scope = _merged_method_scope(_record_scope(record), method)
+            scope = visible_type_params(record, method)
             _walk_body(method.body, scope, resolver, promote_registry=registry)
         info = registry.get_record(record.name)
         if info is None:

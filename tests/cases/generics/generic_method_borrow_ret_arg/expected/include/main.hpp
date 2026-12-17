@@ -15,7 +15,7 @@ concept Bump = requires(::tpy::storage_t<T>& t) {
 
 struct Cell;
 struct Holder;
-template<Bump T> struct Bumper;
+template<Bump __tpy_tp_T> struct Bumper;
 struct Owner;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -68,19 +68,19 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class Bumper[T: Bump]:
-template<Bump T>
+template<Bump __tpy_tp_T>
 struct Bumper {
 
     Bumper() = default;
 
     // def bump_it(self, v: T) -> None:
-    void bump_it(::tpy::param_val_or_ref_t<T> v);
+    void bump_it(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bumper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bumper<T>& obj) {
-    ::tpy::print_object_default(os, Bumper<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bumper<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bumper<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -139,8 +139,8 @@ inline void Owner::run() {
 
 // def bump_it(self, v: T) -> None:
 //     v.bump()
-template<Bump T>
-inline void Bumper<T>::bump_it(::tpy::param_val_or_ref_t<T> v) {
+template<Bump __tpy_tp_T>
+inline void Bumper<__tpy_tp_T>::bump_it(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     v.bump();
 }
 

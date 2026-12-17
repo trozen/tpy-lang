@@ -7,78 +7,78 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
-template<typename T> struct Wrap;
+template<typename __tpy_tp_T> struct Box;
+template<typename __tpy_tp_T> struct Wrap;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def sink[T: Send](x: Own[T]) -> None:
-template<typename T>
-void sink(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+void sink(::tpy::own_param_t<__tpy_tp_T> x);
 // def forward[T: Send](x: Own[T]) -> None:
-template<typename T>
-void forward(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+void forward(::tpy::own_param_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // class Box[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]) -> None:
     Box() = default;
-    explicit Box(::tpy::own_param_t<T> item);
+    explicit Box(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Wrap[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Wrap {
     // inner: Box[T]
-    Box<T> inner;
+    Box<__tpy_tp_T> inner;
 
     // def __init__(self, item: Own[T]) -> None:
     Wrap() = default;
-    explicit Wrap(::tpy::own_param_t<T> item);
+    explicit Wrap(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrap";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrap<T>& obj) {
-    ::tpy::print_object_default(os, Wrap<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrap<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrap<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item
-template<typename T>
-inline Box<T>::Box(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.inner = Box[T](item)
-template<typename T>
-inline Wrap<T>::Wrap(::tpy::own_param_t<T> item) : inner(Box<T>(std::move(item))) {}
+template<typename __tpy_tp_T>
+inline Wrap<__tpy_tp_T>::Wrap(::tpy::own_param_t<__tpy_tp_T> item) : inner(Box<__tpy_tp_T>(std::move(item))) {}
 
 // def sink[T: Send](x: Own[T]) -> None:
 //     print("sink")
-template<typename T>
-void sink(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+void sink(::tpy::own_param_t<__tpy_tp_T> x) {
     std::cout << "sink" << "\n" << ::tpy::check_signals;
 }
 // def forward[T: Send](x: Own[T]) -> None:
 //     sink(x)
-template<typename T>
-void forward(::tpy::own_param_t<T> x) {
-    ::tpyapp::main::sink<::tpy::unowned_t<T>>(std::move(x));
+template<typename __tpy_tp_T>
+void forward(::tpy::own_param_t<__tpy_tp_T> x) {
+    ::tpyapp::main::sink<::tpy::unowned_t<__tpy_tp_T>>(std::move(x));
 }
 
 void __tpy_init();

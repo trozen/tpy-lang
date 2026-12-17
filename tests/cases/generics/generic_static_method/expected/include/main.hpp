@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Container;
+template<typename __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,30 +15,30 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Container[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Container {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: Own[T]):
     Container() = default;
-    explicit Container(::tpy::own_param_t<T> value);
+    explicit Container(::tpy::own_param_t<__tpy_tp_T> value);
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
 
     // @staticmethod
     // def create(v: Own[T]) -> Own[Container[T]]:
-    static Container<T> create(::tpy::own_param_t<T> v);
+    static Container<__tpy_tp_T> create(::tpy::own_param_t<__tpy_tp_T> v);
 
     // @staticmethod
     // def wrap_optional(v: Own[T] | None) -> Own[Container[T]] | None:
-    static std::optional<Container<T>> wrap_optional(std::optional<::tpy::storage_t<T>> v);
+    static std::optional<Container<__tpy_tp_T>> wrap_optional(std::optional<::tpy::storage_t<__tpy_tp_T>> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
     os << obj.__repr__();
     return os;
 }
@@ -46,22 +46,22 @@ inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
 
 // def __init__(self, value: Own[T]):
 //     self.value = value
-template<typename T>
-inline Container<T>::Container(::tpy::own_param_t<T> value) : value(std::move(value)) {}
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::own_param_t<__tpy_tp_T> value) : value(std::move(value)) {}
 
 // def __repr__(self) -> str:
 //     return f"Container(value={self.value!r})"
-template<typename T>
-inline std::string Container<T>::__repr__() const {
+template<typename __tpy_tp_T>
+inline std::string Container<__tpy_tp_T>::__repr__() const {
     return std::format("Container(value={})", ::tpy::repr_of(this->value));
 }
 
 // @staticmethod
 // def create(v: Own[T]) -> Own[Container[T]]:
 //     return Container(v)
-template<typename T>
-inline Container<T> Container<T>::create(::tpy::own_param_t<T> v) {
-    return Container<T>(std::move(v));
+template<typename __tpy_tp_T>
+inline Container<__tpy_tp_T> Container<__tpy_tp_T>::create(::tpy::own_param_t<__tpy_tp_T> v) {
+    return Container<__tpy_tp_T>(std::move(v));
 }
 
 // @staticmethod
@@ -69,10 +69,10 @@ inline Container<T> Container<T>::create(::tpy::own_param_t<T> v) {
 //     if v is not None:
 //         return Container(v)
 //     return None
-template<typename T>
-inline std::optional<Container<T>> Container<T>::wrap_optional(std::optional<::tpy::storage_t<T>> v) {
+template<typename __tpy_tp_T>
+inline std::optional<Container<__tpy_tp_T>> Container<__tpy_tp_T>::wrap_optional(std::optional<::tpy::storage_t<__tpy_tp_T>> v) {
     if ((::tpy::opt_has_value(v))) {
-        return Container<::tpy::unowned_t<T>>(std::move((*v)));
+        return Container<::tpy::unowned_t<__tpy_tp_T>>(std::move((*v)));
     }
     return std::nullopt;
 }

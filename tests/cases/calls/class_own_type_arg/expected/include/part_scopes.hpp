@@ -10,45 +10,45 @@ namespace tpyapp::part_scopes {
 
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct Keep;
+template<typename __tpy_tp_T> struct Keep;
 
 inline constexpr std::string_view __name__ = "part_scopes";
 
 // def mkf[T](x: T) -> Callable[[], T]:
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> mkf(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> mkf(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
 // class Keep[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Keep {
     // f: Callable[[], T]
-    std::function<::tpy::val_or_ref_t<T>()> f;
+    std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> f;
 
     // def __init__(self, x: T) -> None:
     Keep() = default;
-    explicit Keep(::tpy::param_val_or_ref_t<T> x);
+    explicit Keep(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_scopes.Keep";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Keep<T>& obj) {
-    ::tpy::print_object_default(os, Keep<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Keep<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Keep<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, x: T) -> None:
 //     self.f = lambda: x  # tpyc: warning(/lambda at line 17 may keep its own copy of 'x'/)
-template<typename T>
-inline Keep<T>::Keep(::tpy::param_val_or_ref_t<T> x) : f([x]() mutable -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); }) {}
+template<typename __tpy_tp_T>
+inline Keep<__tpy_tp_T>::Keep(::tpy::param_val_or_ref_t<__tpy_tp_T> x) : f([x]() mutable -> ::tpy::storage_t<__tpy_tp_T> { return ::tpy::param_to_return<__tpy_tp_T>(x); }) {}
 
 // def mkf[T](x: T) -> Callable[[], T]:
 //     return lambda: x  # tpyc: warning(/lambda at line 10 may keep its own copy of 'x'/)
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> mkf(::tpy::param_val_or_ref_t<T> x) {
-    return [x]() mutable -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); };
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> mkf(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return [x]() mutable -> ::tpy::storage_t<__tpy_tp_T> { return ::tpy::param_to_return<__tpy_tp_T>(x); };
 }
 
 void __tpy_init();

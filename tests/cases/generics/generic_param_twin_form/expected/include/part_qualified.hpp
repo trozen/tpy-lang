@@ -21,82 +21,82 @@ concept Rich = requires(::tpy::storage_t<T>& t) {
     { t.read() } -> std::convertible_to<int32_t>;
 };
 
-template<typename T> struct MutBag;
+template<typename __tpy_tp_T> struct MutBag;
 struct Reads;
 
 inline constexpr std::string_view __name__ = "part_qualified";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_send;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_send;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_aret_ro;
 struct __coro_co_main;
 
 // def g_send[T](x: Send[T], b: Box) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> g_send(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> g_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b);
 // def bump_c(c: C) -> None:
 void bump_c(::tpyapp::fixtures::C& c);
 // def bump_sync[T](x: Sync[T], f: Callable[[T], None]) -> None:
-template<typename T>
-void bump_sync(::tpy::param_val_or_ref_t<T> x, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+void bump_sync(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def ret_ro[T](x: readonly[T]) -> readonly[T]:
-template<typename T>
-::tpy::val_or_cref_t<T> ret_ro(::tpy::param_val_or_cref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> ret_ro(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // def ref_inner[T: ReferenceType](v: T) -> int32:
-template<::tpy::ReferenceType T>
-int32_t ref_inner(::tpy::param_val_or_ref_t<T> v);
+template<::tpy::ReferenceType __tpy_tp_T>
+int32_t ref_inner(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def ref_outer[U: ReferenceType](v: readonly[U]) -> int32:
-template<::tpy::ReferenceType U>
-int32_t ref_outer(::tpy::param_val_or_cref_t<U> v);
+template<::tpy::ReferenceType __tpy_tp_U>
+int32_t ref_outer(::tpy::param_val_or_cref_t<__tpy_tp_U> v);
 // def rich_outer[U: Rich](v: readonly[U]) -> int32:
-template<::tpyapp::part_qualified::Rich U>
-int32_t rich_outer(::tpy::param_val_or_cref_t<U> v);
+template<::tpyapp::part_qualified::Rich __tpy_tp_U>
+int32_t rich_outer(::tpy::param_val_or_cref_t<__tpy_tp_U> v);
 // def default_inner[T: Default](v: T) -> int32:
-template<::tpy::Default T>
-int32_t default_inner(::tpy::param_val_or_ref_t<T> v);
+template<::tpy::Default __tpy_tp_T>
+int32_t default_inner(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def default_outer[U: Default](v: readonly[U]) -> int32:
-template<::tpy::Default U>
-int32_t default_outer(::tpy::param_val_or_cref_t<U> v);
+template<::tpy::Default __tpy_tp_U>
+int32_t default_outer(::tpy::param_val_or_cref_t<__tpy_tp_U> v);
 // def fixed_inner[T: AnyFixedInt](v: T) -> int32:
-template<::tpy::AnyFixedInt T>
-int32_t fixed_inner(::tpy::param_val_or_ref_t<T> v);
+template<::tpy::AnyFixedInt __tpy_tp_T>
+int32_t fixed_inner(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def fixed_outer[U: AnyFixedInt](v: readonly[U]) -> int32:
-template<::tpy::AnyFixedInt U>
-int32_t fixed_outer(::tpy::param_val_or_cref_t<U> v);
+template<::tpy::AnyFixedInt __tpy_tp_U>
+int32_t fixed_outer(::tpy::param_val_or_cref_t<__tpy_tp_U> v);
 // def pick_send[T](x: Send[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick_send(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def ro_send[T](x: readonly[Send[T]]) -> readonly[T]:
-template<typename T>
-::tpy::val_or_cref_t<T> ro_send(const ::tpy::storage_t<T>& x);
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> ro_send(const ::tpy::storage_t<__tpy_tp_T>& x);
 // def send_ro[T](x: Send[readonly[T]]) -> readonly[T]:
-template<typename T>
-::tpy::val_or_cref_t<T> send_ro(const ::tpy::storage_t<T>& x);
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> send_ro(const ::tpy::storage_t<__tpy_tp_T>& x);
 // def gen_send[T](x: Send[T]) -> Iterator[T]:  # tpyc: frame_send(no)
-template <typename T>
-__gen_gen_send<T> gen_send(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_gen_send<__tpy_tp_T> gen_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def opt[T](x: T) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def own_ret[T](x: T) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> own_ret(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> own_ret(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def co_send[T](x: Send[T]) -> T:  # tpyc: frame_send(no)
-template <typename T>
-__coro_co_send<T> co_send(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_co_send<__tpy_tp_T> co_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def aret_ro[T](x: readonly[T]) -> readonly[T]:
-template <typename T>
-__coro_aret_ro<T> aret_ro(::tpy::param_val_or_cref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_aret_ro<__tpy_tp_T> aret_ro(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // async def co_main(c: C) -> None:
 __coro_co_main co_main(::tpyapp::fixtures::C& c);
 // def main() -> None:
 void main();
 
 // class MutBag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct MutBag {
     // self.n = n
     int32_t n;
@@ -106,15 +106,15 @@ struct MutBag {
     explicit MutBag(int32_t n);
 
     // def __call__(self, k: Send[T]) -> int32:
-    int32_t __call__(::tpy::param_val_or_ref_t<T> k);
+    int32_t __call__(::tpy::param_val_or_ref_t<__tpy_tp_T> k);
 
-    int32_t operator()(::tpy::param_val_or_ref_t<T> k);
+    int32_t operator()(::tpy::param_val_or_ref_t<__tpy_tp_T> k);
     static constexpr std::string_view __tpy_class_name__ = "part_qualified.MutBag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const MutBag<T>& obj) {
-    ::tpy::print_object_default(os, MutBag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const MutBag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, MutBag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -139,11 +139,11 @@ inline std::ostream& operator<<(std::ostream& os, const Reads& obj) {
 }
 
 // async def co_send[T](x: Send[T]) -> T:  # tpyc: frame_send(no)
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_co_send {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -152,23 +152,23 @@ struct __coro_co_send {
         S_DONE = 2,
     };
 
-    __coro_co_send(::tpy::param_val_or_ref_t<T> x_)
+    __coro_co_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_co_send<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_co_send<__tpy_tp_T>&) {
         return os << "<coroutine co_send>";
     }
 };
 // async def co_send[T](x: Send[T]) -> T:  # tpyc: frame_send(no)
 //     await asyncio.sleep(0)                                      # -> S_RESUME_0
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_co_send<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_co_send<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -178,12 +178,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -192,46 +192,46 @@ template <typename T>
 
 
 // async def co_send[T](x: Send[T]) -> T:  # tpyc: frame_send(no)
-template <typename T>
-__coro_co_send<T> co_send(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_co_send<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_co_send<__tpy_tp_T> co_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_co_send<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def aret_ro[T](x: readonly[T]) -> readonly[T]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_aret_ro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::val_or_cref_t<T> x;
+    ::tpy::val_or_cref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_aret_ro(::tpy::param_val_or_cref_t<T> x_)
+    __coro_aret_ro(::tpy::param_val_or_cref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_aret_ro<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_aret_ro<__tpy_tp_T>&) {
         return os << "<coroutine aret_ro>";
     }
 };
 // async def aret_ro[T](x: readonly[T]) -> readonly[T]:
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>> __coro_aret_ro<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>> __coro_aret_ro<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::val_or_cptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_cptr_t<T>>(::tpy::param_pass_last<T>(x));
-        return ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_cptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_cptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
+        return ::tpystd::tpy::Poll<::tpy::val_or_cptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -240,9 +240,9 @@ template <typename T>
 
 
 // async def aret_ro[T](x: readonly[T]) -> readonly[T]:
-template <typename T>
-__coro_aret_ro<T> aret_ro(::tpy::param_val_or_cref_t<T> x) {
-    return __coro_aret_ro<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_aret_ro<__tpy_tp_T> aret_ro(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
+    return __coro_aret_ro<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def co_main(c: C) -> None:
@@ -280,10 +280,10 @@ struct __coro_co_main {
 };
 
 // def gen_send[T](x: Send[T]) -> Iterator[T]:  # tpyc: frame_send(no)
-template <typename T>
-struct __gen_gen_send : public ::tpy::next_iter_mixin<__gen_gen_send<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_send : public ::tpy::next_iter_mixin<__gen_gen_send<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::val_or_ref_t<T> x;
+    ::tpy::val_or_ref_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -291,26 +291,26 @@ struct __gen_gen_send : public ::tpy::next_iter_mixin<__gen_gen_send<T>, ::tpy::
         S_DONE = 2,
     };
 
-    __gen_gen_send(::tpy::param_val_or_ref_t<T> x_)
+    __gen_gen_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_send& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_send<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_send<__tpy_tp_T>&) {
         return os << "<generator gen_send>";
     }
 };
 // def gen_send[T](x: Send[T]) -> Iterator[T]:  # tpyc: frame_send(no)
 //     yield x                                                          # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_send<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_send<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::yield_from_local<T>(x);
+        return ::tpy::yield_from_local<__tpy_tp_T>(x);
     }
     case S_RESUME_0: {  // after: yield x
         __state = S_DONE;
@@ -323,9 +323,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_send<T>::_
 
 
 // def gen_send[T](x: Send[T]) -> Iterator[T]:  # tpyc: frame_send(no)
-template <typename T>
-__gen_gen_send<T> gen_send(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_gen_send<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_gen_send<__tpy_tp_T> gen_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_gen_send<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 
@@ -342,108 +342,108 @@ inline int32_t Reads::read() const {
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
-template<typename T>
-inline MutBag<T>::MutBag(int32_t n) : n(n) {}
+template<typename __tpy_tp_T>
+inline MutBag<__tpy_tp_T>::MutBag(int32_t n) : n(n) {}
 
 // def __call__(self, k: Send[T]) -> int32:
 //     self.n += 1
 //     return self.n
-template<typename T>
-inline int32_t MutBag<T>::__call__(::tpy::param_val_or_ref_t<T> k) {
+template<typename __tpy_tp_T>
+inline int32_t MutBag<__tpy_tp_T>::__call__(::tpy::param_val_or_ref_t<__tpy_tp_T> k) {
     this->n = ::tpy::add_check<int32_t>(this->n, 1);
     return this->n;
 }
 
-template<typename T>
-inline int32_t MutBag<T>::operator()(::tpy::param_val_or_ref_t<T> k) {
-    return __call__(::tpy::param_handoff<T>(k));
+template<typename __tpy_tp_T>
+inline int32_t MutBag<__tpy_tp_T>::operator()(::tpy::param_val_or_ref_t<__tpy_tp_T> k) {
+    return __call__(::tpy::param_handoff<__tpy_tp_T>(k));
 }
 
 // def g_send[T](x: Send[T], b: Box) -> T:
 //     b.n = 9
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> g_send(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> g_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpyapp::fixtures::Box& b) {
     b.n = 9;
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def bump_sync[T](x: Sync[T], f: Callable[[T], None]) -> None:
 //     # a `Sync[T]` parameter at a class is the caller's object: the write
 //     # through it shows in the caller (a method call through `Sync[T]` is
 //     # refused, BUGS.md#generic-t-marker-spellings-not-unified)
 //     f(x)
-template<typename T>
-void bump_sync(::tpy::param_val_or_ref_t<T> x, const std::function<void(::tpy::param_val_or_ref_t<T>)>& f) {
+template<typename __tpy_tp_T>
+void bump_sync(::tpy::param_val_or_ref_t<__tpy_tp_T> x, const std::function<void(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
     f(x);
 }
 // def ret_ro[T](x: readonly[T]) -> readonly[T]:
 //     return x  # tpyc: ok
-template<typename T>
-::tpy::val_or_cref_t<T> ret_ro(::tpy::param_val_or_cref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> ret_ro(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def ref_inner[T: ReferenceType](v: T) -> int32:
 //     return 17
-template<::tpy::ReferenceType T>
-int32_t ref_inner(::tpy::param_val_or_ref_t<T> v) {
+template<::tpy::ReferenceType __tpy_tp_T>
+int32_t ref_inner(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return 17;
 }
 // def ref_outer[U: ReferenceType](v: readonly[U]) -> int32:
 //     return ref_inner(v)  # tpyc: ok
-template<::tpy::ReferenceType U>
-int32_t ref_outer(::tpy::param_val_or_cref_t<U> v) {
-    return ::tpyapp::part_qualified::ref_inner<::tpy::readonly_arg_t<U>>(::tpy::param_pass_last<U>(v));
+template<::tpy::ReferenceType __tpy_tp_U>
+int32_t ref_outer(::tpy::param_val_or_cref_t<__tpy_tp_U> v) {
+    return ::tpyapp::part_qualified::ref_inner<::tpy::readonly_arg_t<__tpy_tp_U>>(::tpy::param_pass_last<__tpy_tp_U>(v));
 }
 // def rich_outer[U: Rich](v: readonly[U]) -> int32:
 //     # the requirement met is the memberless `ReferenceType`, whatever the
 //     # source bound declares
 //     return ref_inner(v)  # tpyc: ok
-template<::tpyapp::part_qualified::Rich U>
-int32_t rich_outer(::tpy::param_val_or_cref_t<U> v) {
-    return ::tpyapp::part_qualified::ref_inner<::tpy::readonly_arg_t<U>>(::tpy::param_pass_last<U>(v));
+template<::tpyapp::part_qualified::Rich __tpy_tp_U>
+int32_t rich_outer(::tpy::param_val_or_cref_t<__tpy_tp_U> v) {
+    return ::tpyapp::part_qualified::ref_inner<::tpy::readonly_arg_t<__tpy_tp_U>>(::tpy::param_pass_last<__tpy_tp_U>(v));
 }
 // def default_inner[T: Default](v: T) -> int32:
 //     return 18
-template<::tpy::Default T>
-int32_t default_inner(::tpy::param_val_or_ref_t<T> v) {
+template<::tpy::Default __tpy_tp_T>
+int32_t default_inner(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return 18;
 }
 // def default_outer[U: Default](v: readonly[U]) -> int32:
 //     return default_inner(v)  # tpyc: ok
-template<::tpy::Default U>
-int32_t default_outer(::tpy::param_val_or_cref_t<U> v) {
-    return ::tpyapp::part_qualified::default_inner<::tpy::readonly_arg_t<U>>(::tpy::param_pass_last<U>(v));
+template<::tpy::Default __tpy_tp_U>
+int32_t default_outer(::tpy::param_val_or_cref_t<__tpy_tp_U> v) {
+    return ::tpyapp::part_qualified::default_inner<::tpy::readonly_arg_t<__tpy_tp_U>>(::tpy::param_pass_last<__tpy_tp_U>(v));
 }
 // def fixed_inner[T: AnyFixedInt](v: T) -> int32:
 //     return 19
-template<::tpy::AnyFixedInt T>
-int32_t fixed_inner(::tpy::param_val_or_ref_t<T> v) {
+template<::tpy::AnyFixedInt __tpy_tp_T>
+int32_t fixed_inner(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     return 19;
 }
 // def fixed_outer[U: AnyFixedInt](v: readonly[U]) -> int32:
 //     return fixed_inner(v)  # tpyc: ok
-template<::tpy::AnyFixedInt U>
-int32_t fixed_outer(::tpy::param_val_or_cref_t<U> v) {
-    return ::tpyapp::part_qualified::fixed_inner<::tpy::readonly_arg_t<U>>(::tpy::param_pass_last<U>(v));
+template<::tpy::AnyFixedInt __tpy_tp_U>
+int32_t fixed_outer(::tpy::param_val_or_cref_t<__tpy_tp_U> v) {
+    return ::tpyapp::part_qualified::fixed_inner<::tpy::readonly_arg_t<__tpy_tp_U>>(::tpy::param_pass_last<__tpy_tp_U>(v));
 }
 // def pick_send[T](x: Send[T]) -> T:
 //     # a `Send[T]` parameter's direct return, as a bare `T`'s
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> pick_send(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def ro_send[T](x: readonly[Send[T]]) -> readonly[T]:
 //     return x
-template<typename T>
-::tpy::val_or_cref_t<T> ro_send(const ::tpy::storage_t<T>& x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> ro_send(const ::tpy::storage_t<__tpy_tp_T>& x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def send_ro[T](x: Send[readonly[T]]) -> readonly[T]:
 //     return x
-template<typename T>
-::tpy::val_or_cref_t<T> send_ro(const ::tpy::storage_t<T>& x) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> send_ro(const ::tpy::storage_t<__tpy_tp_T>& x) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def opt[T](x: T) -> T | None:
 //     # the result aliases the caller's object at a class; a by-value
@@ -451,18 +451,18 @@ template<typename T>
 //     # (generics/generic_optional_result_twin_form), so the class is the
 //     # instantiation this section aliases through
 //     return x
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def own_ret[T](x: T) -> Own[T]:
 //     # the direct return moves at a value `T`, as the twin's `return x;`; at a
 //     # class `T` the parameter is the caller's object, so the owned result is
 //     # a real copy, hence the hedged warning
 //     return x  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-::tpy::own_return_t<T> own_ret(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> own_ret(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::param_to_storage<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 void __tpy_init();

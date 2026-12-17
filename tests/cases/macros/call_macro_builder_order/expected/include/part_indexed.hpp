@@ -24,8 +24,8 @@ struct P {
     explicit P(int32_t n);
 
     // def pick[T](self, v: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> v);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_indexed.P";
 };
 
@@ -42,10 +42,10 @@ inline P::P(int32_t n) : n(n) {}
 // def pick[T](self, v: T) -> T:
 //     self.n += 1
 //     return v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> P::pick(::tpy::param_val_or_ref_t<T> v) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> P::pick(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     this->n = ::tpy::add_check<int32_t>(this->n, 1);
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(v));
 }
 
 void __tpy_init();

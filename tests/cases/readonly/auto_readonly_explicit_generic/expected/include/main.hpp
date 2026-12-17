@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Vec;
+template<typename __tpy_tp_T> struct Vec;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -17,59 +17,59 @@ void read_vec(const Vec<int32_t>& v);
 void main();
 
 // class Vec[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Vec {
     // _data: list[T]
-    std::vector<::tpy::storage_t<T>> _data;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> _data;
 
     // def __init__(self) -> None:
     Vec();
 
     // def push(self, v: T) -> None:
-    void push(::tpy::param_val_or_ref_t<T> v);
+    void push(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // @auto_readonly
     // def data(self) -> Span[auto_readonly[T]]:
-    std::span<::tpy::unowned_t<T>> data();
+    std::span<::tpy::unowned_t<__tpy_tp_T>> data();
 
     // @auto_readonly
     // def data(self) -> Span[auto_readonly[T]]:
-    std::span<const ::tpy::unowned_t<T>> data() const;
+    std::span<const ::tpy::unowned_t<__tpy_tp_T>> data() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Vec";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Vec<T>& obj) {
-    ::tpy::print_object_default(os, Vec<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Vec<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Vec<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self._data = []
-template<typename T>
-inline Vec<T>::Vec() : _data(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Vec<__tpy_tp_T>::Vec() : _data(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def push(self, v: T) -> None:
 //     self._data.append(v)
-template<typename T>
-inline void Vec<T>::push(::tpy::param_val_or_ref_t<T> v) {
-    this->_data.push_back(::tpy::param_consume<T>(v));
+template<typename __tpy_tp_T>
+inline void Vec<__tpy_tp_T>::push(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->_data.push_back(::tpy::param_consume<__tpy_tp_T>(v));
 }
 
 // @auto_readonly
 // def data(self) -> Span[auto_readonly[T]]:
 //     return self._data
-template<typename T>
-inline std::span<::tpy::unowned_t<T>> Vec<T>::data() {
+template<typename __tpy_tp_T>
+inline std::span<::tpy::unowned_t<__tpy_tp_T>> Vec<__tpy_tp_T>::data() {
     return ::tpy::as_mut_span(this->_data);
 }
 
 // @auto_readonly
 // def data(self) -> Span[auto_readonly[T]]:
 //     return self._data
-template<typename T>
-inline std::span<const ::tpy::unowned_t<T>> Vec<T>::data() const {
+template<typename __tpy_tp_T>
+inline std::span<const ::tpy::unowned_t<__tpy_tp_T>> Vec<__tpy_tp_T>::data() const {
     return ::tpy::as_span(this->_data);
 }
 

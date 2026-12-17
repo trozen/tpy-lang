@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Pair;
-template<::tpystd::tpy::Stringable T> struct Wrapper;
+template<::tpystd::tpy::Stringable __tpy_tp_T> struct Wrapper;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -37,14 +37,14 @@ inline std::ostream& operator<<(std::ostream& os, const Pair& obj) {
 }
 
 // class Wrapper[T: Stringable]:
-template<::tpystd::tpy::Stringable T>
+template<::tpystd::tpy::Stringable __tpy_tp_T>
 struct Wrapper {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Wrapper() = default;
-    explicit Wrapper(::tpy::param_val_or_ref_t<T> value);
+    explicit Wrapper(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -54,8 +54,8 @@ struct Wrapper {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrapper<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrapper<__tpy_tp_T>& obj) {
     os << obj.__str__();
     return os;
 }
@@ -76,20 +76,20 @@ inline std::string Pair::__str__() const {
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
-template<::tpystd::tpy::Stringable T>
-inline Wrapper<T>::Wrapper(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+inline Wrapper<__tpy_tp_T>::Wrapper(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def __str__(self) -> str:
 //     return f"Wrapper({self.value})"
-template<::tpystd::tpy::Stringable T>
-inline std::string Wrapper<T>::__str__() const {
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+inline std::string Wrapper<__tpy_tp_T>::__str__() const {
     return std::format("Wrapper({})", ::tpy::__str__(this->value));
 }
 
 // def __repr__(self) -> str:
 //     return f"Wrapper(value={self.value})"
-template<::tpystd::tpy::Stringable T>
-inline std::string Wrapper<T>::__repr__() const {
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+inline std::string Wrapper<__tpy_tp_T>::__repr__() const {
     return std::format("Wrapper(value={})", ::tpy::__str__(this->value));
 }
 

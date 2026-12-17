@@ -34,8 +34,8 @@ struct A;
 inline constexpr std::string_view __name__ = "part_slots";
 
 // def mko[T](x: T | None) -> Callable[[], None]:
-template<typename T>
-std::function<void()> mko(::tpy::opt_val_or_ptr_t<T> x);
+template<typename __tpy_tp_T>
+std::function<void()> mko(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // def mkc(x: C | None) -> Callable[[], None]:
 std::function<void()> mkc(::tpyapp::fixtures::C* x);
 // def mku(x: C | V) -> Callable[[], None]:
@@ -89,9 +89,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -121,10 +121,10 @@ inline int32_t A::get() {
 //     def g() -> None:  # tpyc: ok
 //         print("opt.T", x)  # the trait's slot is copied, not referenced
 //     return g
-template<typename T>
-std::function<void()> mko(::tpy::opt_val_or_ptr_t<T> x) {
+template<typename __tpy_tp_T>
+std::function<void()> mko(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     auto g = [x]() mutable {
-        std::cout << "opt.T" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
+        std::cout << "opt.T" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(x) << "\n" << ::tpy::check_signals;
     };
     return g;
 }

@@ -16,17 +16,17 @@ using ::tpystd::coro::same_task;
 using ::tpystd::tplib::rc::Rc;
 
 struct ChannelClosed;
-template<typename T> struct _ChanState;
-template<typename T> struct _Recv;
-template<typename T> struct _Send;
-template<typename T> struct Sender;
-template<typename T> struct Receiver;
+template<typename __tpy_tp_T> struct _ChanState;
+template<typename __tpy_tp_T> struct _Recv;
+template<typename __tpy_tp_T> struct _Send;
+template<typename __tpy_tp_T> struct Sender;
+template<typename __tpy_tp_T> struct Receiver;
 
 inline constexpr std::string_view __name__ = "tpy.channel";
 
 // def channel[T: Send](capacity: int32) -> tuple[Own[Sender[T]], Own[Receiver[T]]]:
-template<typename T>
-std::tuple<Sender<T>, Receiver<T>> channel(int32_t capacity);
+template<typename __tpy_tp_T>
+std::tuple<Sender<__tpy_tp_T>, Receiver<__tpy_tp_T>> channel(int32_t capacity);
 
 // class ChannelClosed(Exception):
 struct ChannelClosed : ::tpy::Exception {
@@ -46,10 +46,10 @@ inline std::ostream& operator<<(std::ostream& os, const ChannelClosed& obj) {
 
 // @nocopy
 // class _ChanState[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct _ChanState {
     // _buf: UninitHeapStorage[T]
-    ::tpy::UninitHeapStorage<::tpy::storage_t<T>> _buf;
+    ::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>> _buf;
     // _cap: uint32
     uint32_t _cap;
     // _head: uint32
@@ -88,34 +88,34 @@ struct _ChanState {
     bool _is_empty() const;
 
     // def _push(self, value: Own[T]) -> None:
-    void _push(::tpy::own_param_t<T> value);
+    void _push(::tpy::own_param_t<__tpy_tp_T> value);
 
     // def _pop(self) -> Own[T]:
-    ::tpy::own_return_t<T> _pop();
+    ::tpy::own_return_t<__tpy_tp_T> _pop();
 
     // def _close(self) -> None:
     void _close();
     static constexpr std::string_view __tpy_class_name__ = "tpy.channel._ChanState";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const _ChanState<T>& obj) {
-    ::tpy::print_object_default(os, _ChanState<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const _ChanState<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, _ChanState<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class _Recv[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct _Recv {
     // _state: Rc[_ChanState[T]]
-    ::tpystd::tplib::rc::Rc<_ChanState<T>> _state;
+    ::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>> _state;
     // _cancelled: bool
     bool _cancelled;
 
     // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
     _Recv() = default;
-    explicit _Recv(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state);
+    explicit _Recv(::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>>&& state);
     // non-copyable (@nocopy)
     _Recv(const _Recv&) = delete;
     _Recv& operator=(const _Recv&) = delete;
@@ -126,30 +126,30 @@ struct _Recv {
     void cancel();
 
     // def __poll__(self, waker: Waker) -> Own[Poll[T]]:
-    ::tpystd::tpy::Poll<T> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<__tpy_tp_T> __poll__(::tpystd::coro::Waker waker);
     static constexpr std::string_view __tpy_class_name__ = "tpy.channel._Recv";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const _Recv<T>& obj) {
-    ::tpy::print_object_default(os, _Recv<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const _Recv<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, _Recv<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class _Send[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct _Send {
     // _state: Rc[_ChanState[T]]
-    ::tpystd::tplib::rc::Rc<_ChanState<T>> _state;
+    ::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>> _state;
     // _cancelled: bool
     bool _cancelled;
     // _value: UninitStorage[T]
-    ::tpy::UninitStorage<::tpy::storage_t<T>> _value;
+    ::tpy::UninitStorage<::tpy::storage_t<__tpy_tp_T>> _value;
     bool __tpy_owned_ = true;
 
     // def __init__(self, state: Own[Rc[_ChanState[T]]], value: Own[T]) -> None:
-    explicit _Send(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state, ::tpy::own_param_t<T> value);
+    explicit _Send(::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>>&& state, ::tpy::own_param_t<__tpy_tp_T> value);
     // non-copyable (@nocopy)
     _Send(const _Send&) = delete;
     _Send& operator=(const _Send&) = delete;
@@ -167,22 +167,22 @@ struct _Send {
     static constexpr std::string_view __tpy_class_name__ = "tpy.channel._Send";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const _Send<T>& obj) {
-    ::tpy::print_object_default(os, _Send<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const _Send<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, _Send<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class Sender[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Sender {
     // _state: Rc[_ChanState[T]]
-    ::tpystd::tplib::rc::Rc<_ChanState<T>> _state;
+    ::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>> _state;
     bool __tpy_owned_ = true;
 
     // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
-    explicit Sender(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state);
+    explicit Sender(::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>>&& state);
     // non-copyable (@nocopy)
     Sender(const Sender&) = delete;
     Sender& operator=(const Sender&) = delete;
@@ -193,29 +193,29 @@ struct Sender {
     ~Sender();
 
     // def send(self, value: Own[T]) -> Own[_Send[T]]:
-    _Send<T> send(::tpy::own_param_t<T> value);
+    _Send<__tpy_tp_T> send(::tpy::own_param_t<__tpy_tp_T> value);
 
     // def close(self) -> None:
     void close();
     static constexpr std::string_view __tpy_class_name__ = "tpy.channel.Sender";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Sender<T>& obj) {
-    ::tpy::print_object_default(os, Sender<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Sender<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Sender<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // @nocopy
 // class Receiver[T: Send]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Receiver {
     // _state: Rc[_ChanState[T]]
-    ::tpystd::tplib::rc::Rc<_ChanState<T>> _state;
+    ::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>> _state;
     bool __tpy_owned_ = true;
 
     // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
-    explicit Receiver(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state);
+    explicit Receiver(::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>>&& state);
     // non-copyable (@nocopy)
     Receiver(const Receiver&) = delete;
     Receiver& operator=(const Receiver&) = delete;
@@ -226,13 +226,13 @@ struct Receiver {
     ~Receiver();
 
     // def recv(self) -> Own[_Recv[T]]:
-    _Recv<T> recv();
+    _Recv<__tpy_tp_T> recv();
     static constexpr std::string_view __tpy_class_name__ = "tpy.channel.Receiver";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Receiver<T>& obj) {
-    ::tpy::print_object_default(os, Receiver<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Receiver<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Receiver<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -247,9 +247,9 @@ inline std::ostream& operator<<(std::ostream& os, const Receiver<T>& obj) {
 //     self._has_send_waiter = False
 //     self._recv_waker = Waker()
 //     self._has_recv_waiter = False
-template<typename T>
-inline _ChanState<T>::_ChanState(uint32_t capacity)
-    : _buf(::tpy::UninitHeapStorage<::tpy::storage_t<T>>(capacity)),
+template<typename __tpy_tp_T>
+inline _ChanState<__tpy_tp_T>::_ChanState(uint32_t capacity)
+    : _buf(::tpy::UninitHeapStorage<::tpy::storage_t<__tpy_tp_T>>(capacity)),
       _cap(capacity),
       _head(0),
       _count(0),
@@ -259,8 +259,8 @@ inline _ChanState<T>::_ChanState(uint32_t capacity)
       _recv_waker(::tpystd::coro::Waker()),
       _has_recv_waiter(false) {}
 
-template<typename T>
-inline _ChanState<T>::_ChanState(_ChanState&& other) noexcept
+template<typename __tpy_tp_T>
+inline _ChanState<__tpy_tp_T>::_ChanState(_ChanState&& other) noexcept
     : _buf(std::move(other._buf)),
       _cap(std::move(other._cap)),
       _head(std::move(other._head)),
@@ -272,8 +272,8 @@ inline _ChanState<T>::_ChanState(_ChanState&& other) noexcept
       _has_recv_waiter(std::move(other._has_recv_waiter)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline _ChanState<T>& _ChanState<T>::operator=(_ChanState&& other) noexcept {
+template<typename __tpy_tp_T>
+inline _ChanState<__tpy_tp_T>& _ChanState<__tpy_tp_T>::operator=(_ChanState&& other) noexcept {
     if (this != &other) {
         this->~_ChanState();
         new (this) _ChanState(std::move(other));
@@ -288,8 +288,8 @@ inline _ChanState<T>& _ChanState<T>::operator=(_ChanState&& other) noexcept {
 //     while i < self._count:
 //         self._buf.take((self._head + i) % self._cap)
 //         i += 1
-template<typename T>
-inline _ChanState<T>::~_ChanState() {
+template<typename __tpy_tp_T>
+inline _ChanState<__tpy_tp_T>::~_ChanState() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     uint32_t i = 0;
@@ -302,16 +302,16 @@ inline _ChanState<T>::~_ChanState() {
 // @readonly
 // def _is_full(self) -> bool:
 //     return self._count >= self._cap
-template<typename T>
-inline bool _ChanState<T>::_is_full() const {
+template<typename __tpy_tp_T>
+inline bool _ChanState<__tpy_tp_T>::_is_full() const {
     return (this->_count >= this->_cap);
 }
 
 // @readonly
 // def _is_empty(self) -> bool:
 //     return self._count == 0
-template<typename T>
-inline bool _ChanState<T>::_is_empty() const {
+template<typename __tpy_tp_T>
+inline bool _ChanState<__tpy_tp_T>::_is_empty() const {
     return (this->_count == 0);
 }
 
@@ -322,8 +322,8 @@ inline bool _ChanState<T>::_is_empty() const {
 //     if self._has_recv_waiter:
 //         self._has_recv_waiter = False
 //         self._recv_waker.wake()
-template<typename T>
-inline void _ChanState<T>::_push(::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T>
+inline void _ChanState<__tpy_tp_T>::_push(::tpy::own_param_t<__tpy_tp_T> value) {
     this->_buf.init((::tpy::mod_check<uint32_t>((::tpy::add_check<uint32_t>(this->_head, this->_count)), this->_cap)), std::move(value));
     this->_count = ::tpy::add_check<uint32_t>(this->_count, 1);
     if (this->_has_recv_waiter) {
@@ -341,9 +341,9 @@ inline void _ChanState<T>::_push(::tpy::own_param_t<T> value) {
 //         self._has_send_waiter = False
 //         self._send_waker.wake()
 //     return value
-template<typename T>
-inline ::tpy::own_return_t<T> _ChanState<T>::_pop() {
-    ::tpy::storage_t<T> value = this->_buf.take(this->_head);
+template<typename __tpy_tp_T>
+inline ::tpy::own_return_t<__tpy_tp_T> _ChanState<__tpy_tp_T>::_pop() {
+    ::tpy::storage_t<__tpy_tp_T> value = this->_buf.take(this->_head);
     this->_head = (::tpy::mod_check<uint32_t>((::tpy::add_check<uint32_t>(this->_head, 1)), this->_cap));
     this->_count = ::tpy::sub_check<uint32_t>(this->_count, 1);
     if (this->_has_send_waiter) {
@@ -361,8 +361,8 @@ inline ::tpy::own_return_t<T> _ChanState<T>::_pop() {
 //     if self._has_send_waiter:
 //         self._has_send_waiter = False
 //         self._send_waker.wake()
-template<typename T>
-inline void _ChanState<T>::_close() {
+template<typename __tpy_tp_T>
+inline void _ChanState<__tpy_tp_T>::_close() {
     this->_closed = true;
     if (this->_has_recv_waiter) {
         this->_has_recv_waiter = false;
@@ -377,8 +377,8 @@ inline void _ChanState<T>::_close() {
 // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
 //     self._state = state
 //     self._cancelled = False
-template<typename T>
-inline _Recv<T>::_Recv(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state)
+template<typename __tpy_tp_T>
+inline _Recv<__tpy_tp_T>::_Recv(::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>>&& state)
     : _state(std::move(state)),
       _cancelled(false) {}
 
@@ -389,8 +389,8 @@ inline _Recv<T>::_Recv(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state)
 // # the value that woke it stays for the next recv.
 // def cancel(self) -> None:
 //     self._cancelled = True
-template<typename T>
-inline void _Recv<T>::cancel() {
+template<typename __tpy_tp_T>
+inline void _Recv<__tpy_tp_T>::cancel() {
     this->_cancelled = true;
 }
 
@@ -407,8 +407,8 @@ inline void _Recv<T>::cancel() {
 //     self._state._recv_waker = waker
 //     self._state._has_recv_waiter = True
 //     return poll_pending()
-template<typename T>
-inline ::tpystd::tpy::Poll<T> _Recv<T>::__poll__(::tpystd::coro::Waker waker) {
+template<typename __tpy_tp_T>
+inline ::tpystd::tpy::Poll<__tpy_tp_T> _Recv<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     if (this->_cancelled) {
         if ((this->_state.__deref__()._has_recv_waiter && ::tpystd::coro::same_task(this->_state.__deref__()._recv_waker, waker))) {
             this->_state.__deref__()._has_recv_waiter = false;
@@ -416,14 +416,14 @@ inline ::tpystd::tpy::Poll<T> _Recv<T>::__poll__(::tpystd::coro::Waker waker) {
         throw ::tpy::CancelledError("");
     }
     if ((!(this->_state.__deref__()._is_empty()))) {
-        return ::tpystd::coro::poll_ready<::tpy::unowned_t<T>>(this->_state.__deref__()._pop());
+        return ::tpystd::coro::poll_ready<::tpy::unowned_t<__tpy_tp_T>>(this->_state.__deref__()._pop());
     }
     if (this->_state.__deref__()._closed) {
         throw ChannelClosed("recv on closed channel");
     }
     this->_state.__deref__()._recv_waker = waker;
     this->_state.__deref__()._has_recv_waiter = true;
-    return ::tpystd::coro::poll_pending<::tpy::unowned_t<T>>();
+    return ::tpystd::coro::poll_pending<::tpy::unowned_t<__tpy_tp_T>>();
 }
 
 // def __init__(self, state: Own[Rc[_ChanState[T]]], value: Own[T]) -> None:
@@ -431,23 +431,23 @@ inline ::tpystd::tpy::Poll<T> _Recv<T>::__poll__(::tpystd::coro::Waker waker) {
 //     self._cancelled = False
 //     self._value = UninitStorage[T]()
 //     self._value.construct(value)
-template<typename T>
-inline _Send<T>::_Send(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state, ::tpy::own_param_t<T> value)
+template<typename __tpy_tp_T>
+inline _Send<__tpy_tp_T>::_Send(::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>>&& state, ::tpy::own_param_t<__tpy_tp_T> value)
     : _state(std::move(state)),
       _cancelled(false),
-      _value(::tpy::UninitStorage<::tpy::storage_t<T>>()) {
+      _value(::tpy::UninitStorage<::tpy::storage_t<__tpy_tp_T>>()) {
     this->_value.construct(std::move(value));
 }
 
-template<typename T>
-inline _Send<T>::_Send(_Send&& other) noexcept
+template<typename __tpy_tp_T>
+inline _Send<__tpy_tp_T>::_Send(_Send&& other) noexcept
     : _state(std::move(other._state)),
       _cancelled(std::move(other._cancelled)),
       _value(std::move(other._value)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline _Send<T>& _Send<T>::operator=(_Send&& other) noexcept {
+template<typename __tpy_tp_T>
+inline _Send<__tpy_tp_T>& _Send<__tpy_tp_T>::operator=(_Send&& other) noexcept {
     if (this != &other) {
         this->~_Send();
         new (this) _Send(std::move(other));
@@ -459,8 +459,8 @@ inline _Send<T>& _Send<T>::operator=(_Send&& other) noexcept {
 //     # Drop the value if it was never pushed (closed channel / cancel).
 //     if self._value.has():
 //         self._value.reset()
-template<typename T>
-inline _Send<T>::~_Send() {
+template<typename __tpy_tp_T>
+inline _Send<__tpy_tp_T>::~_Send() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     if (static_cast<bool>(this->_value.has())) {
@@ -471,8 +471,8 @@ inline _Send<T>::~_Send() {
 // # As `_Recv.cancel`; the unsent value is dropped with the awaitable.
 // def cancel(self) -> None:
 //     self._cancelled = True
-template<typename T>
-inline void _Send<T>::cancel() {
+template<typename __tpy_tp_T>
+inline void _Send<__tpy_tp_T>::cancel() {
     this->_cancelled = true;
 }
 
@@ -490,8 +490,8 @@ inline void _Send<T>::cancel() {
 //     self._state._send_waker = waker
 //     self._state._has_send_waiter = True
 //     return poll_pending()
-template<typename T>
-inline ::tpystd::tpy::Poll<std::monostate> _Send<T>::__poll__(::tpystd::coro::Waker waker) {
+template<typename __tpy_tp_T>
+inline ::tpystd::tpy::Poll<std::monostate> _Send<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     if (this->_cancelled) {
         if ((this->_state.__deref__()._has_send_waiter && ::tpystd::coro::same_task(this->_state.__deref__()._send_waker, waker))) {
             this->_state.__deref__()._has_send_waiter = false;
@@ -512,15 +512,15 @@ inline ::tpystd::tpy::Poll<std::monostate> _Send<T>::__poll__(::tpystd::coro::Wa
 
 // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
 //     self._state = state
-template<typename T>
-inline Sender<T>::Sender(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state) : _state(std::move(state)) {}
+template<typename __tpy_tp_T>
+inline Sender<__tpy_tp_T>::Sender(::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>>&& state) : _state(std::move(state)) {}
 
-template<typename T>
-inline Sender<T>::Sender(Sender&& other) noexcept : _state(std::move(other._state)) {
+template<typename __tpy_tp_T>
+inline Sender<__tpy_tp_T>::Sender(Sender&& other) noexcept : _state(std::move(other._state)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline Sender<T>& Sender<T>::operator=(Sender&& other) noexcept {
+template<typename __tpy_tp_T>
+inline Sender<__tpy_tp_T>& Sender<__tpy_tp_T>::operator=(Sender&& other) noexcept {
     if (this != &other) {
         this->~Sender();
         new (this) Sender(std::move(other));
@@ -533,8 +533,8 @@ inline Sender<T>& Sender<T>::operator=(Sender&& other) noexcept {
 //     # close() is the contract -- destructor timing is executor-driven
 //     # (see docs/CHANNEL_DESIGN.md "Destructor backstop").
 //     self._state._close()
-template<typename T>
-inline Sender<T>::~Sender() {
+template<typename __tpy_tp_T>
+inline Sender<__tpy_tp_T>::~Sender() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     this->_state.__deref__()._close();
@@ -542,29 +542,29 @@ inline Sender<T>::~Sender() {
 
 // def send(self, value: Own[T]) -> Own[_Send[T]]:
 //     return _Send[T](self._state.clone(), value)
-template<typename T>
-inline _Send<T> Sender<T>::send(::tpy::own_param_t<T> value) {
-    return _Send<T>(this->_state.clone(), std::move(value));
+template<typename __tpy_tp_T>
+inline _Send<__tpy_tp_T> Sender<__tpy_tp_T>::send(::tpy::own_param_t<__tpy_tp_T> value) {
+    return _Send<__tpy_tp_T>(this->_state.clone(), std::move(value));
 }
 
 // def close(self) -> None:
 //     self._state._close()
-template<typename T>
-inline void Sender<T>::close() {
+template<typename __tpy_tp_T>
+inline void Sender<__tpy_tp_T>::close() {
     this->_state.__deref__()._close();
 }
 
 // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
 //     self._state = state
-template<typename T>
-inline Receiver<T>::Receiver(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state) : _state(std::move(state)) {}
+template<typename __tpy_tp_T>
+inline Receiver<__tpy_tp_T>::Receiver(::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>>&& state) : _state(std::move(state)) {}
 
-template<typename T>
-inline Receiver<T>::Receiver(Receiver&& other) noexcept : _state(std::move(other._state)) {
+template<typename __tpy_tp_T>
+inline Receiver<__tpy_tp_T>::Receiver(Receiver&& other) noexcept : _state(std::move(other._state)) {
     other.__tpy_owned_ = false;
 }
-template<typename T>
-inline Receiver<T>& Receiver<T>::operator=(Receiver&& other) noexcept {
+template<typename __tpy_tp_T>
+inline Receiver<__tpy_tp_T>& Receiver<__tpy_tp_T>::operator=(Receiver&& other) noexcept {
     if (this != &other) {
         this->~Receiver();
         new (this) Receiver(std::move(other));
@@ -575,8 +575,8 @@ inline Receiver<T>& Receiver<T>::operator=(Receiver&& other) noexcept {
 // def __del__(self) -> None:
 //     # Receiver gone -> the sender's next send sees a closed channel.
 //     self._state._close()
-template<typename T>
-inline Receiver<T>::~Receiver() {
+template<typename __tpy_tp_T>
+inline Receiver<__tpy_tp_T>::~Receiver() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     this->_state.__deref__()._close();
@@ -584,9 +584,9 @@ inline Receiver<T>::~Receiver() {
 
 // def recv(self) -> Own[_Recv[T]]:
 //     return _Recv[T](self._state.clone())
-template<typename T>
-inline _Recv<T> Receiver<T>::recv() {
-    return _Recv<T>(this->_state.clone());
+template<typename __tpy_tp_T>
+inline _Recv<__tpy_tp_T> Receiver<__tpy_tp_T>::recv() {
+    return _Recv<__tpy_tp_T>(this->_state.clone());
 }
 
 // def channel[T: Send](capacity: int32) -> tuple[Own[Sender[T]], Own[Receiver[T]]]:
@@ -595,14 +595,14 @@ inline _Recv<T> Receiver<T>::recv() {
 //     state = Rc.new(_ChanState[T](uint32(capacity)))
 //     state_for_sender = state.clone()
 //     return (Sender[T](state_for_sender), Receiver[T](state))
-template<typename T>
-std::tuple<Sender<T>, Receiver<T>> channel(int32_t capacity) {
+template<typename __tpy_tp_T>
+std::tuple<Sender<__tpy_tp_T>, Receiver<__tpy_tp_T>> channel(int32_t capacity) {
     if ((capacity < 1)) {
         throw ::tpy::ValueError("channel capacity must be >= 1");
     }
-    ::tpystd::tplib::rc::Rc<_ChanState<T>> state = Rc<_ChanState<T>>::template new_<_ChanState<T>>(_ChanState<T>(static_cast<uint32_t>(capacity)));
-    ::tpystd::tplib::rc::Rc<_ChanState<T>> state_for_sender = state.clone();
-    return std::tuple<Sender<T>, Receiver<T>>{Sender<T>(std::move(state_for_sender)), Receiver<T>(std::move(state))};
+    ::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>> state = Rc<_ChanState<__tpy_tp_T>>::template new_<_ChanState<__tpy_tp_T>>(_ChanState<__tpy_tp_T>(static_cast<uint32_t>(capacity)));
+    ::tpystd::tplib::rc::Rc<_ChanState<__tpy_tp_T>> state_for_sender = state.clone();
+    return std::tuple<Sender<__tpy_tp_T>, Receiver<__tpy_tp_T>>{Sender<__tpy_tp_T>(std::move(state_for_sender)), Receiver<__tpy_tp_T>(std::move(state))};
 }
 
 void __tpy_init();

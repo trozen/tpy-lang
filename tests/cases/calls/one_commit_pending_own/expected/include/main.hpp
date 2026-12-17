@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,25 +15,25 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // names: list[int32]
     std::vector<int32_t> names;
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, names: Own[list[int32]]) -> None:
     Bag() = default;
     explicit Bag(std::vector<int32_t>&& names);
 
     // def put(self, v: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -41,17 +41,17 @@ inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
 // def __init__(self, names: Own[list[int32]]) -> None:
 //     self.names = names
 //     self.items = []
-template<typename T>
-inline Bag<T>::Bag(std::vector<int32_t>&& names)
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag(std::vector<int32_t>&& names)
     : names(std::move(names)),
-      items(std::vector<::tpy::storage_t<T>>{}) {}
+      items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def put(self, v: T) -> None:
 //     # Scaffolding: the element store's own generic copy warning.
 //     self.items.append(v)  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-inline void Bag<T>::put(::tpy::param_val_or_ref_t<T> v) {
-    this->items.push_back(::tpy::param_consume<T>(v));
+template<typename __tpy_tp_T>
+inline void Bag<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(v));
 }
 
 void __tpy_init();

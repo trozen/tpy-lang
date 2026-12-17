@@ -10,16 +10,16 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def identity[T: Sized](item: T) -> T:
-template<::tpystd::typing::Sized T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> item);
+template<::tpystd::typing::Sized __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> item);
 // def main() -> None:
 void main();
 
 // def identity[T: Sized](item: T) -> T:
 //     return item
-template<::tpystd::typing::Sized T>
-::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> item) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(item));
+template<::tpystd::typing::Sized __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> identity(::tpy::param_val_or_ref_t<__tpy_tp_T> item) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(item));
 }
 
 void __tpy_init();

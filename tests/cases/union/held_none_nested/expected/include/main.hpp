@@ -18,8 +18,8 @@ using ::tpyapp::part_optfield::optfield_main;
 using ::tpyapp::part_ptr::ptr_main;
 using ::tpyapp::part_void::void_main;
 
-template<typename T> struct Tree;
-template<typename T> struct Inner;
+template<typename __tpy_tp_T> struct Tree;
+template<typename __tpy_tp_T> struct Inner;
 struct Outer;
 struct Outer2;
 
@@ -42,20 +42,20 @@ std::string check_opt2(Outer2* x);
 // def check_opt(x: Outer | None) -> str:
 std::string check_opt(Outer& x);
 // def absent[T](x: T | None) -> bool:
-template<typename T>
-bool absent(::tpy::opt_val_or_ptr_t<T> x);
+template<typename __tpy_tp_T>
+bool absent(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Inner {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Inner<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Inner<__tpy_tp_T>>>;
     variant_type value;
 
     Inner() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Inner(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Inner(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Inner&) const requires std::equality_comparable<variant_type> = default;
 
@@ -70,15 +70,15 @@ struct Inner {
         return os << v.__str__();
     }
 };
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -99,9 +99,9 @@ struct Outer {
     variant_type value;
 
     Outer() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Outer(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Outer(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Outer&) const = default;
 
@@ -121,9 +121,9 @@ struct Outer2 {
     variant_type value;
 
     Outer2() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Outer2(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Outer2(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Outer2&) const = default;
 
@@ -141,8 +141,8 @@ struct Outer2 {
 
 // def absent[T](x: T | None) -> bool:
 //     return x is None
-template<typename T>
-bool absent(::tpy::opt_val_or_ptr_t<T> x) {
+template<typename __tpy_tp_T>
+bool absent(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) {
     return (!::tpy::opt_has_value(x));
 }
 

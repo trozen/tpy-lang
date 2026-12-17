@@ -19,7 +19,7 @@ struct Node;
 struct Noisy;
 struct Cur;
 struct Acc;
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 struct Ledger;
 struct Shelf;
 
@@ -39,9 +39,9 @@ struct __coro_aio;
 struct __genexpr___init___3_frame;
 template <typename F_self>
 struct __genexpr_tot_4_frame;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __genexpr_count_5_frame;
-template <typename T, typename F_lim>
+template <typename __tpy_tp_T, typename F_lim>
 struct __genexpr_first_big_12_frame;
 template <typename F_k>
 struct __genexpr_walk_22_frame;
@@ -79,8 +79,8 @@ template<typename __F0>
   }
 int32_t apply(__F0&& f, int32_t v);
 // def first_big[T: Comparable](xs: list[T], lim: T) -> bool:
-template<::tpystd::tpy::Comparable T>
-bool first_big(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> lim);
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool first_big(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> lim);
 // def narrowed(xs: list[int32], k: int32 | None) -> int32:
 int32_t narrowed(std::vector<int32_t>& xs, std::optional<int32_t> k);
 // def narrowed_for_head(xs: list[int32], k: int32 | None) -> None:
@@ -117,11 +117,11 @@ __genexpr___init___3_frame __genexpr___init___3(std::vector<int32_t>& __src);
 template <typename F_self>
 __genexpr_tot_4_frame<F_self> __genexpr_tot_4(std::vector<int32_t>& __src, F_self&& self);
 // return sum(1 for v in self.items)  # tpyc: ok
-template <typename T>
-__genexpr_count_5_frame<T> __genexpr_count_5(std::vector<::tpy::storage_t<T>>& __src);
+template <typename __tpy_tp_T>
+__genexpr_count_5_frame<__tpy_tp_T> __genexpr_count_5(std::vector<::tpy::storage_t<__tpy_tp_T>>& __src);
 // return any(lim < x for x in xs)  # tpyc: ok
-template <typename T, typename F_lim>
-__genexpr_first_big_12_frame<T, F_lim> __genexpr_first_big_12(std::vector<::tpy::storage_t<T>>& __src, F_lim&& lim);
+template <typename __tpy_tp_T, typename F_lim>
+__genexpr_first_big_12_frame<__tpy_tp_T, F_lim> __genexpr_first_big_12(std::vector<::tpy::storage_t<__tpy_tp_T>>& __src, F_lim&& lim);
 // yield sum(y * k for y in xs)  # tpyc: ok
 template <typename F_k>
 __genexpr_walk_22_frame<F_k> __genexpr_walk_22(std::vector<int32_t>& __src, F_k&& k);
@@ -221,23 +221,23 @@ inline std::ostream& operator<<(std::ostream& os, const Acc& obj) {
 }
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, items: Own[list[T]]) -> None:
     Bag() = default;
-    explicit Bag(std::vector<::tpy::storage_t<T>>&& items);
+    explicit Bag(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
 
     // def count(self) -> int32:
     int32_t count();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -578,12 +578,12 @@ __genexpr_tot_4_frame<F_self> __genexpr_tot_4(std::vector<int32_t>& __src, F_sel
 }
 
 // return sum(1 for v in self.items)  # tpyc: ok
-template <typename T>
-struct __genexpr_count_5_frame : public ::tpy::next_iter_mixin<__genexpr_count_5_frame<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __genexpr_count_5_frame : public ::tpy::next_iter_mixin<__genexpr_count_5_frame<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& __src;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& __src;
     using __for_src_0_t = decltype((__src));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* v = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* v = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -594,21 +594,21 @@ struct __genexpr_count_5_frame : public ::tpy::next_iter_mixin<__genexpr_count_5
         S_DONE = 3,
     };
 
-    __genexpr_count_5_frame(std::vector<::tpy::storage_t<T>>& __src)
+    __genexpr_count_5_frame(std::vector<::tpy::storage_t<__tpy_tp_T>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __genexpr_count_5_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_count_5_frame<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_count_5_frame<__tpy_tp_T>&) {
         return os << "<generator __genexpr_count_5>";
     }
 };
 // # a method of a GENERIC class: the frame takes the class's type params.
 // return sum(1 for v in self.items)  # tpyc: ok  # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __genexpr_count_5_frame<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __genexpr_count_5_frame<__tpy_tp_T>::__next__() {
     while (!((*__for_it_0) == (*__for_end_0))) {
         v = &(*((*__for_it_0))++);
         return 1;
@@ -618,19 +618,19 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_count_5_frame<T>::__next_
 
 
 // return sum(1 for v in self.items)  # tpyc: ok
-template <typename T>
-__genexpr_count_5_frame<T> __genexpr_count_5(std::vector<::tpy::storage_t<T>>& __src) {
-    return __genexpr_count_5_frame<T>(__src);
+template <typename __tpy_tp_T>
+__genexpr_count_5_frame<__tpy_tp_T> __genexpr_count_5(std::vector<::tpy::storage_t<__tpy_tp_T>>& __src) {
+    return __genexpr_count_5_frame<__tpy_tp_T>(__src);
 }
 
 // return any(lim < x for x in xs)  # tpyc: ok
-template <typename T, typename F_lim>
-struct __genexpr_first_big_12_frame : public ::tpy::next_iter_mixin<__genexpr_first_big_12_frame<T, F_lim>, bool> {
+template <typename __tpy_tp_T, typename F_lim>
+struct __genexpr_first_big_12_frame : public ::tpy::next_iter_mixin<__genexpr_first_big_12_frame<__tpy_tp_T, F_lim>, bool> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& __src;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& __src;
     F_lim lim;
     using __for_src_0_t = decltype((__src));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -641,7 +641,7 @@ struct __genexpr_first_big_12_frame : public ::tpy::next_iter_mixin<__genexpr_fi
         S_DONE = 3,
     };
 
-    __genexpr_first_big_12_frame(std::vector<::tpy::storage_t<T>>& __src, F_lim&& lim_)
+    __genexpr_first_big_12_frame(std::vector<::tpy::storage_t<__tpy_tp_T>>& __src, F_lim&& lim_)
         : __state(S_INITIAL),
           __src(__src),
           lim(std::forward<F_lim>(lim_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -649,26 +649,26 @@ struct __genexpr_first_big_12_frame : public ::tpy::next_iter_mixin<__genexpr_fi
     std::expected<bool, ::tpy::StopIteration> __next__();
     __genexpr_first_big_12_frame& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __genexpr_first_big_12_frame<T, F_lim>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __genexpr_first_big_12_frame<__tpy_tp_T, F_lim>&) {
         return os << "<generator __genexpr_first_big_12>";
     }
 };
 // # generic function: the frame takes the enclosing type params.
 // return any(lim < x for x in xs)  # tpyc: ok  # -> S_RESUME_0
-template <typename T, typename F_lim>
-std::expected<bool, ::tpy::StopIteration> __genexpr_first_big_12_frame<T, F_lim>::__next__() {
+template <typename __tpy_tp_T, typename F_lim>
+std::expected<bool, ::tpy::StopIteration> __genexpr_first_big_12_frame<__tpy_tp_T, F_lim>::__next__() {
     while (!((*__for_it_0) == (*__for_end_0))) {
         x = &(*((*__for_it_0))++);
-        return ::tpy::value_lt<T, T>(lim, (*x));
+        return ::tpy::value_lt<__tpy_tp_T, __tpy_tp_T>(lim, (*x));
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
 
 // return any(lim < x for x in xs)  # tpyc: ok
-template <typename T, typename F_lim>
-__genexpr_first_big_12_frame<T, F_lim> __genexpr_first_big_12(std::vector<::tpy::storage_t<T>>& __src, F_lim&& lim) {
-    return __genexpr_first_big_12_frame<T, F_lim>(__src, std::forward<F_lim>(lim));
+template <typename __tpy_tp_T, typename F_lim>
+__genexpr_first_big_12_frame<__tpy_tp_T, F_lim> __genexpr_first_big_12(std::vector<::tpy::storage_t<__tpy_tp_T>>& __src, F_lim&& lim) {
+    return __genexpr_first_big_12_frame<__tpy_tp_T, F_lim>(__src, std::forward<F_lim>(lim));
 }
 
 // yield sum(y * k for y in xs)  # tpyc: ok
@@ -896,15 +896,15 @@ inline Shelf::Box::Box()
 
 // def __init__(self, items: Own[list[T]]) -> None:
 //     self.items = items
-template<typename T>
-inline Bag<T>::Bag(std::vector<::tpy::storage_t<T>>&& items) : items(std::move(items)) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) : items(std::move(items)) {}
 
 // def count(self) -> int32:
 //     # a method of a GENERIC class: the frame takes the class's type params.
 //     return sum(1 for v in self.items)  # tpyc: ok
-template<typename T>
-inline int32_t Bag<T>::count() {
-    return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_count_5<T>(this->items));
+template<typename __tpy_tp_T>
+inline int32_t Bag<__tpy_tp_T>::count() {
+    return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_count_5<__tpy_tp_T>(this->items));
 }
 
 // def total(it: Iterable[int32]) -> int32:
@@ -937,9 +937,9 @@ int32_t apply(__F0&& f, int32_t v) {
 // def first_big[T: Comparable](xs: list[T], lim: T) -> bool:
 //     # generic function: the frame takes the enclosing type params.
 //     return any(lim < x for x in xs)  # tpyc: ok
-template<::tpystd::tpy::Comparable T>
-bool first_big(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> lim) {
-    return ::tpy::builtin_any(::tpyapp::main::__genexpr_first_big_12<T>(xs, lim));
+template<::tpystd::tpy::Comparable __tpy_tp_T>
+bool first_big(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> lim) {
+    return ::tpy::builtin_any(::tpyapp::main::__genexpr_first_big_12<__tpy_tp_T>(xs, lim));
 }
 
 void __tpy_init();

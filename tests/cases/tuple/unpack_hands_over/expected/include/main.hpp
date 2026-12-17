@@ -10,7 +10,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Tree;
+template<typename __tpy_tp_T> struct Tree;
 struct A;
 struct N;
 struct H;
@@ -21,7 +21,7 @@ struct Node;
 struct StepIt;
 struct AStepIt;
 struct B;
-template<typename T> struct GCell;
+template<typename __tpy_tp_T> struct GCell;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -236,24 +236,24 @@ void comp_owned_optional();
 // def walrus_ptr(xs: list[tuple[A, int32]]) -> None:
 void walrus_ptr(std::vector<std::tuple<A, int32_t>>& xs);
 // def open_t[T](ps: list[tuple[T, int32]], first: T) -> int32:
-template<typename T>
-int32_t open_t(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ps, ::tpy::param_val_or_ref_t<T> first);
+template<typename __tpy_tp_T>
+int32_t open_t(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& ps, ::tpy::param_val_or_ref_t<__tpy_tp_T> first);
 // def open_composite_rebind[T](ps: list[tuple[GCell[T], int32]],
 //                              q: GCell[T]) -> int32:
-template<typename T>
-int32_t open_composite_rebind(std::vector<std::tuple<GCell<T>, int32_t>>& ps, GCell<T>& q);
+template<typename __tpy_tp_T>
+int32_t open_composite_rebind(std::vector<std::tuple<GCell<__tpy_tp_T>, int32_t>>& ps, GCell<__tpy_tp_T>& q);
 // def readonly_else_rebind[T](xs: readonly[list[tuple[T, int32]]],
 //                             y: readonly[T]) -> readonly[T]:
-template<typename T>
-::tpy::val_or_cref_t<T> readonly_else_rebind(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y);
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> readonly_else_rebind(const std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> y);
 // def readonly_break_else[T](xs: readonly[list[tuple[T, int32]]],
 //                            y: readonly[T]) -> readonly[T]:
-template<typename T>
-::tpy::val_or_cref_t<T> readonly_break_else(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y);
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> readonly_break_else(const std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> y);
 // def readonly_unpack_rebind[T](xs: readonly[list[tuple[T, int32]]],
 //                               y: readonly[T]) -> readonly[T]:
-template<typename T>
-::tpy::val_or_cref_t<T> readonly_unpack_rebind(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y);
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> readonly_unpack_rebind(const std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> y);
 // def wrapper_elem(s: Tree[int32]) -> None:
 void wrapper_elem(Tree<int32_t>& s);
 // def combinators_owning() -> None:
@@ -268,15 +268,15 @@ void comp_twice_ref(std::vector<std::tuple<A, A>>& ps);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<Tree<__tpy_tp_T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    Tree(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const requires std::equality_comparable<variant_type> = default;
 
@@ -476,22 +476,22 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 }
 
 // class GCell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GCell {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
     // k: int32
     int32_t k;
 
     // def __init__(self, v: Own[T]) -> None:
     GCell() = default;
-    explicit GCell(::tpy::own_param_t<T> v);
+    explicit GCell(::tpy::own_param_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GCell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GCell<T>& obj) {
-    ::tpy::print_object_default(os, GCell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GCell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GCell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1354,8 +1354,8 @@ inline B::B(int32_t v) : items(std::vector<int32_t>{v}) {}
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
 //     self.k = 0
-template<typename T>
-inline GCell<T>::GCell(::tpy::own_param_t<T> v)
+template<typename __tpy_tp_T>
+inline GCell<__tpy_tp_T>::GCell(::tpy::own_param_t<__tpy_tp_T> v)
     : v(std::move(v)),
       k(0) {}
 
@@ -1368,19 +1368,19 @@ inline GCell<T>::GCell(::tpy::own_param_t<T> v)
 //     # storing the open-T parameter copies it at a reference instantiation
 //     keep = [first]  # tpyc: warning(/may copy T into owned storage/)
 //     return s + len(keep)
-template<typename T>
-int32_t open_t(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ps, ::tpy::param_val_or_ref_t<T> first) {
+template<typename __tpy_tp_T>
+int32_t open_t(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& ps, ::tpy::param_val_or_ref_t<__tpy_tp_T> first) {
     int32_t s = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& __for_tup_52 = *__beg_0;
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<0>(__for_tup_52)))&&> x = std::get<0>(__for_tup_52);
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((std::get<0>(__for_tup_52)))&&> x = std::get<0>(__for_tup_52);
         int32_t n = std::get<1>(__for_tup_52);
         s = ::tpy::add_check<int32_t>(s, n);
     }
-    std::array<::tpy::storage_t<T>, 1> keep = {::tpy::param_to_storage<T>(first)};
+    std::array<::tpy::storage_t<__tpy_tp_T>, 1> keep = {::tpy::param_to_storage<__tpy_tp_T>(first)};
     return (::tpy::add_check<int32_t>(s, ::tpy::__len__(keep)));
 }
 // def open_composite_rebind[T](ps: list[tuple[GCell[T], int32]],
@@ -1392,8 +1392,8 @@ int32_t open_t(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ps, ::tpy:
 //         c.k += 10
 //         s += n
 //     return s
-template<typename T>
-int32_t open_composite_rebind(std::vector<std::tuple<GCell<T>, int32_t>>& ps, GCell<T>& q) {
+template<typename __tpy_tp_T>
+int32_t open_composite_rebind(std::vector<std::tuple<GCell<__tpy_tp_T>, int32_t>>& ps, GCell<__tpy_tp_T>& q) {
     int32_t s = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
@@ -1418,10 +1418,10 @@ int32_t open_composite_rebind(std::vector<std::tuple<GCell<T>, int32_t>>& ps, GC
 //     else:
 //         x = y  # tpyc: ok
 //     return x
-template<typename T>
-::tpy::val_or_cref_t<T> readonly_else_rebind(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    const ::tpy::unowned_t<T>* x;
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> readonly_else_rebind(const std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> y) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    const ::tpy::unowned_t<__tpy_tp_T>* x;
     auto& __obj_1 = xs;
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
@@ -1431,10 +1431,10 @@ template<typename T>
         int32_t n = std::get<1>(__for_tup_54);
     }
     {
-        ::tpy::reseat_result<T>(x, __slot_1, y);
+        ::tpy::reseat_result<__tpy_tp_T>(x, __slot_1, y);
     }
     __after_else_0:;
-    return ::tpy::param_to_return<T>((*x));
+    return ::tpy::param_to_return<__tpy_tp_T>((*x));
 }
 // # for head + `break`, `readonly[T]` element at a value `T`: the target
 // # points the local at the caller's element, so the return copies the element
@@ -1447,10 +1447,10 @@ template<typename T>
 //     else:
 //         x = y
 //     return x  # tpyc: ok
-template<typename T>
-::tpy::val_or_cref_t<T> readonly_break_else(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    const ::tpy::unowned_t<T>* x;
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> readonly_break_else(const std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> y) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    const ::tpy::unowned_t<__tpy_tp_T>* x;
     auto& __obj_1 = xs;
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
@@ -1463,10 +1463,10 @@ template<typename T>
         }
     }
     {
-        ::tpy::reseat_result<T>(x, __slot_1, y);
+        ::tpy::reseat_result<__tpy_tp_T>(x, __slot_1, y);
     }
     __after_else_0:;
-    return ::tpy::param_to_return<T>((*x));
+    return ::tpy::param_to_return<__tpy_tp_T>((*x));
 }
 // # tuple-unpack target over a declared `readonly[T]` local: the same copy at
 // # the return
@@ -1475,14 +1475,14 @@ template<typename T>
 //     x = y
 //     x, n = xs[0]  # tpyc: ok
 //     return x
-template<typename T>
-::tpy::val_or_cref_t<T> readonly_unpack_rebind(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    const ::tpy::unowned_t<T>* x = ::tpy::init_result<T>(__slot_1, y);
+template<typename __tpy_tp_T>
+::tpy::val_or_cref_t<__tpy_tp_T> readonly_unpack_rebind(const std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> y) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    const ::tpy::unowned_t<__tpy_tp_T>* x = ::tpy::init_result<__tpy_tp_T>(__slot_1, y);
     auto&& __tup_1 = ::tpy::__getitem__(xs, 0);
     x = &(std::get<0>(__tup_1));
     int32_t n = std::get<1>(__tup_1);
-    return ::tpy::param_to_return<T>((*x));
+    return ::tpy::param_to_return<__tpy_tp_T>((*x));
 }
 
 void __tpy_init();

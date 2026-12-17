@@ -18,13 +18,13 @@ using ::tpyapp::part_records::R;
 
 struct Pairs;
 struct Counts;
-template<typename T> struct GenCounts;
+template<typename __tpy_tp_T> struct GenCounts;
 struct SizedIter;
 struct SizedBag;
 
 inline constexpr std::string_view __name__ = "part_record_frames";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_owned_box;
 struct __gen_gen_fresh;
 struct __gen_gen_dead;
@@ -33,12 +33,12 @@ struct __gen_gen_comp;
 struct __coro_a_comp;
 struct __gen_Pairs___iter__;
 struct __gen_Counts___iter__;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_GenCounts___iter__;
 
 // def gen_owned_box[T](b: Own[GenCounts[T]]) -> Iterator[Own[T]]:  # tpyc: frame_send(no)
-template <typename T>
-__gen_gen_owned_box<T> gen_owned_box(GenCounts<T> b);
+template <typename __tpy_tp_T>
+__gen_gen_owned_box<__tpy_tp_T> gen_owned_box(GenCounts<__tpy_tp_T> b);
 // def gen_fresh() -> Iterator[Own[R]]:
 __gen_gen_fresh gen_fresh();
 // def gen_dead(keep: list[R]) -> Iterator[int32]:
@@ -97,22 +97,22 @@ inline std::ostream& operator<<(std::ostream& os, const Counts& obj) {
 }
 
 // class GenCounts[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GenCounts {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, items: Own[list[T]]) -> None:
     GenCounts() = default;
-    explicit GenCounts(std::vector<::tpy::storage_t<T>>&& items);
+    explicit GenCounts(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
 
-    __gen_GenCounts___iter__<T> __iter__() &&;
+    __gen_GenCounts___iter__<__tpy_tp_T> __iter__() &&;
     static constexpr std::string_view __tpy_class_name__ = "part_record_frames.GenCounts";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GenCounts<T>& obj) {
-    ::tpy::print_object_default(os, GenCounts<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GenCounts<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GenCounts<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -348,10 +348,10 @@ inline __gen_Counts___iter__ Counts::__iter__() && {
 }
 
 // def __iter__(self: Own[Self]) -> Iterator[Own[T]]:  # tpyc: frame_send(no)
-template <typename T>
-struct __gen_GenCounts___iter__ : public ::tpy::next_iter_mixin<__gen_GenCounts___iter__<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_GenCounts___iter__ : public ::tpy::next_iter_mixin<__gen_GenCounts___iter__<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    GenCounts<T> __self;
+    GenCounts<__tpy_tp_T> __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -360,14 +360,14 @@ struct __gen_GenCounts___iter__ : public ::tpy::next_iter_mixin<__gen_GenCounts_
         S_DONE = 3,
     };
 
-    __gen_GenCounts___iter__(GenCounts<T>&& __self_)
+    __gen_GenCounts___iter__(GenCounts<__tpy_tp_T>&& __self_)
         : __state(S_INITIAL),
           __self(std::move(__self_)) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_GenCounts___iter__& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_GenCounts___iter__<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_GenCounts___iter__<__tpy_tp_T>&) {
         return os << "<generator GenCounts.__iter__>";
     }
 };
@@ -377,8 +377,8 @@ struct __gen_GenCounts___iter__ : public ::tpy::next_iter_mixin<__gen_GenCounts_
 // def __iter__(self: Own[Self]) -> Iterator[Own[T]]:  # tpyc: frame_send(no)
 //     while self.items:
 //         yield self.items.pop(0)                                             # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_GenCounts___iter__<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_GenCounts___iter__<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL:  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -399,17 +399,17 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_GenCounts___iter_
 }
 
 
-template <typename T>
-inline __gen_GenCounts___iter__<T> GenCounts<T>::__iter__() && {
-    return __gen_GenCounts___iter__<T>(std::move(*this));
+template <typename __tpy_tp_T>
+inline __gen_GenCounts___iter__<__tpy_tp_T> GenCounts<__tpy_tp_T>::__iter__() && {
+    return __gen_GenCounts___iter__<__tpy_tp_T>(std::move(*this));
 }
 
 // def gen_owned_box[T](b: Own[GenCounts[T]]) -> Iterator[Own[T]]:  # tpyc: frame_send(no)
-template <typename T>
-struct __gen_gen_owned_box : public ::tpy::next_iter_mixin<__gen_gen_owned_box<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_gen_owned_box : public ::tpy::next_iter_mixin<__gen_gen_owned_box<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    GenCounts<T> b;
-    ::tpy::frame_slot<::tpy::storage_t<T>> x;
+    GenCounts<__tpy_tp_T> b;
+    ::tpy::frame_slot<::tpy::storage_t<__tpy_tp_T>> x;
     using __for_src_0_t = decltype((::tpy::own_iter(std::move(b))));
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
@@ -421,14 +421,14 @@ struct __gen_gen_owned_box : public ::tpy::next_iter_mixin<__gen_gen_owned_box<T
         S_DONE = 3,
     };
 
-    __gen_gen_owned_box(GenCounts<T>&& b_)
+    __gen_gen_owned_box(GenCounts<__tpy_tp_T>&& b_)
         : __state(S_INITIAL),
           b(std::move(b_)) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_gen_owned_box& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_owned_box<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_owned_box<__tpy_tp_T>&) {
         return os << "<generator gen_owned_box>";
     }
 };
@@ -436,8 +436,8 @@ struct __gen_gen_owned_box : public ::tpy::next_iter_mixin<__gen_gen_owned_box<T
 // def gen_owned_box[T](b: Own[GenCounts[T]]) -> Iterator[Own[T]]:  # tpyc: frame_send(no)
 //     for x in b:
 //         yield x                                                                          # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_gen_owned_box<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_gen_owned_box<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -463,9 +463,9 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_gen_owned_box<T>:
 
 
 // def gen_owned_box[T](b: Own[GenCounts[T]]) -> Iterator[Own[T]]:  # tpyc: frame_send(no)
-template <typename T>
-__gen_gen_owned_box<T> gen_owned_box(GenCounts<T> b) {
-    return __gen_gen_owned_box<T>(std::move(b));
+template <typename __tpy_tp_T>
+__gen_gen_owned_box<__tpy_tp_T> gen_owned_box(GenCounts<__tpy_tp_T> b) {
+    return __gen_gen_owned_box<__tpy_tp_T>(std::move(b));
 }
 
 
@@ -514,8 +514,8 @@ inline SizedIter SizedBag::__iter__() && {
 
 // def __init__(self, items: Own[list[T]]) -> None:
 //     self.items = items
-template<typename T>
-inline GenCounts<T>::GenCounts(std::vector<::tpy::storage_t<T>>&& items) : items(std::move(items)) {}
+template<typename __tpy_tp_T>
+inline GenCounts<__tpy_tp_T>::GenCounts(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) : items(std::move(items)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_record_frames

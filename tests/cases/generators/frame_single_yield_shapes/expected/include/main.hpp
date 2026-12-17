@@ -7,14 +7,14 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Labels;
+template<typename __tpy_tp_T> struct Labels;
 
 extern std::vector<int32_t>* xs;
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __gen_drain;
 struct __gen_over_global;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_Labels_gen_it;
 
 // def drain(items: Own[list[int32]]) -> Iterator[int32]:  # tpyc: warning(/never consumed/)
@@ -27,22 +27,22 @@ int32_t value_instantiation_in_head();
 void main();
 
 // class Labels[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Labels {
     // self.first = first
-    ::tpy::storage_t<T> first;
+    ::tpy::storage_t<__tpy_tp_T> first;
 
     // def __init__(self, first: T) -> None:
     Labels() = default;
-    explicit Labels(::tpy::param_val_or_ref_t<T> first);
+    explicit Labels(::tpy::param_val_or_ref_t<__tpy_tp_T> first);
 
-    __gen_Labels_gen_it<T> gen_it(::tpy::param_val_or_ref_t<T> v);
+    __gen_Labels_gen_it<__tpy_tp_T> gen_it(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Labels";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Labels<T>& obj) {
-    ::tpy::print_object_default(os, Labels<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Labels<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Labels<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -101,11 +101,11 @@ struct __gen_over_global : public ::tpy::next_iter_mixin<__gen_over_global, int3
 };
 
 // def gen_it(self, v: T) -> Iterator[T]:
-template <typename T>
-struct __gen_Labels_gen_it : public ::tpy::next_iter_mixin<__gen_Labels_gen_it<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_Labels_gen_it : public ::tpy::next_iter_mixin<__gen_Labels_gen_it<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    Labels<T>& __self;
-    ::tpy::val_or_ref_t<T> v;
+    Labels<__tpy_tp_T>& __self;
+    ::tpy::val_or_ref_t<__tpy_tp_T> v;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -114,15 +114,15 @@ struct __gen_Labels_gen_it : public ::tpy::next_iter_mixin<__gen_Labels_gen_it<T
         S_DONE = 3,
     };
 
-    __gen_Labels_gen_it(Labels<T>& __self, ::tpy::param_val_or_ref_t<T> v_)
+    __gen_Labels_gen_it(Labels<__tpy_tp_T>& __self, ::tpy::param_val_or_ref_t<__tpy_tp_T> v_)
         : __state(S_INITIAL),
           __self(__self),
-          v(::tpy::param_handoff<T>(v_)) {}
+          v(::tpy::param_handoff<__tpy_tp_T>(v_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_Labels_gen_it& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Labels_gen_it<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Labels_gen_it<__tpy_tp_T>&) {
         return os << "<generator Labels.gen_it>";
     }
 };
@@ -130,8 +130,8 @@ struct __gen_Labels_gen_it : public ::tpy::next_iter_mixin<__gen_Labels_gen_it<T
 // def gen_it(self, v: T) -> Iterator[T]:
 //     yield self.first                    # -> S_RESUME_0
 //     yield v                             # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Labels_gen_it<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_Labels_gen_it<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -140,7 +140,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Labels_gen_it<
     }
     case S_RESUME_0: {  // after: yield self.first
         __state = S_RESUME_1;
-        return ::tpy::yield_from_local<T>(v);
+        return ::tpy::yield_from_local<__tpy_tp_T>(v);
     }
     case S_RESUME_1: {  // after: yield v
         __state = S_DONE;
@@ -152,16 +152,16 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Labels_gen_it<
 }
 
 
-template <typename T>
-inline __gen_Labels_gen_it<T> Labels<T>::gen_it(::tpy::param_val_or_ref_t<T> v) {
-    return __gen_Labels_gen_it<T>(*this, ::tpy::param_pass_last<T>(v));
+template <typename __tpy_tp_T>
+inline __gen_Labels_gen_it<__tpy_tp_T> Labels<__tpy_tp_T>::gen_it(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return __gen_Labels_gen_it<__tpy_tp_T>(*this, ::tpy::param_pass_last<__tpy_tp_T>(v));
 }
 
 
 // def __init__(self, first: T) -> None:
 //     self.first = first
-template<typename T>
-inline Labels<T>::Labels(::tpy::param_val_or_ref_t<T> first) : first(::tpy::param_consume<T>(first)) {}
+template<typename __tpy_tp_T>
+inline Labels<__tpy_tp_T>::Labels(::tpy::param_val_or_ref_t<__tpy_tp_T> first) : first(::tpy::param_consume<__tpy_tp_T>(first)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

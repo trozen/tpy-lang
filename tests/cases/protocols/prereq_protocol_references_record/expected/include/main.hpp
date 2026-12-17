@@ -50,7 +50,7 @@ inline std::ostream& operator<<(std::ostream& os, const Message& obj) {
     return os;
 }
 
-template<Convertible T> struct Wrapper;
+template<Convertible __tpy_tp_T> struct Wrapper;
 
 // class WrapperMaker(Protocol):
 template<typename T>
@@ -59,7 +59,7 @@ concept WrapperMaker = requires(::tpy::storage_t<T>& t) {
 };
 
 struct DefaultWrapperMaker;
-template<WrapperMaker T> struct Container;
+template<WrapperMaker __tpy_tp_T> struct Container;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -67,23 +67,23 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Wrapper[T: Convertible]:
-template<Convertible T>
+template<Convertible __tpy_tp_T>
 struct Wrapper {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: T) -> None:
     Wrapper() = default;
-    explicit Wrapper(::tpy::param_val_or_ref_t<T> value);
+    explicit Wrapper(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def get_result(self) -> Own[Result]:
     Result get_result();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Wrapper<T>& obj) {
-    ::tpy::print_object_default(os, Wrapper<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Wrapper<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Wrapper<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -103,23 +103,23 @@ inline std::ostream& operator<<(std::ostream& os, const DefaultWrapperMaker& obj
 }
 
 // class Container[T: WrapperMaker]:
-template<WrapperMaker T>
+template<WrapperMaker __tpy_tp_T>
 struct Container {
     // factory: T
-    ::tpy::storage_t<T> factory;
+    ::tpy::storage_t<__tpy_tp_T> factory;
 
     // def __init__(self, factory: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_ref_t<T> factory);
+    explicit Container(::tpy::param_val_or_ref_t<__tpy_tp_T> factory);
 
     // def create_wrapper(self, text: str) -> Own[Wrapper[Message]]:
     Wrapper<Message> create_wrapper(std::string_view text);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
-    ::tpy::print_object_default(os, Container<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Container<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Container<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -146,25 +146,25 @@ inline Wrapper<Message> DefaultWrapperMaker::make(std::string_view text) {
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
-template<Convertible T>
-inline Wrapper<T>::Wrapper(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+template<Convertible __tpy_tp_T>
+inline Wrapper<__tpy_tp_T>::Wrapper(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def get_result(self) -> Own[Result]:
 //     return self.value.to_result()
-template<Convertible T>
-inline Result Wrapper<T>::get_result() {
+template<Convertible __tpy_tp_T>
+inline Result Wrapper<__tpy_tp_T>::get_result() {
     return this->value.to_result();
 }
 
 // def __init__(self, factory: T) -> None:
 //     self.factory = factory
-template<WrapperMaker T>
-inline Container<T>::Container(::tpy::param_val_or_ref_t<T> factory) : factory(::tpy::param_consume<T>(factory)) {}
+template<WrapperMaker __tpy_tp_T>
+inline Container<__tpy_tp_T>::Container(::tpy::param_val_or_ref_t<__tpy_tp_T> factory) : factory(::tpy::param_consume<__tpy_tp_T>(factory)) {}
 
 // def create_wrapper(self, text: str) -> Own[Wrapper[Message]]:
 //     return self.factory.make(text)
-template<WrapperMaker T>
-inline Wrapper<Message> Container<T>::create_wrapper(std::string_view text) {
+template<WrapperMaker __tpy_tp_T>
+inline Wrapper<Message> Container<__tpy_tp_T>::create_wrapper(std::string_view text) {
     return this->factory.make(text);
 }
 

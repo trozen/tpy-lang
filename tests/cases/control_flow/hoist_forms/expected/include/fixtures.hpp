@@ -10,7 +10,7 @@ namespace tpyapp::fixtures {
 
 struct P;
 struct AH;
-template<typename T> struct Box2;
+template<typename __tpy_tp_T> struct Box2;
 struct CM;
 struct LendCM;
 
@@ -65,20 +65,20 @@ inline std::ostream& operator<<(std::ostream& os, const AH& obj) {
 }
 
 // class Box2[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box2 {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]) -> None:
     Box2() = default;
-    explicit Box2(::tpy::own_param_t<T> item);
+    explicit Box2(::tpy::own_param_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Box2";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box2<T>& obj) {
-    ::tpy::print_object_default(os, Box2<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box2<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box2<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -169,8 +169,8 @@ inline void LendCM::__exit__(std::monostate et, ::tpy::BaseException* ev, std::m
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item
-template<typename T>
-inline Box2<T>::Box2(::tpy::own_param_t<T> item) : item(std::move(item)) {}
+template<typename __tpy_tp_T>
+inline Box2<__tpy_tp_T>::Box2(::tpy::own_param_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 void __tpy_init();
 } // namespace tpyapp::fixtures

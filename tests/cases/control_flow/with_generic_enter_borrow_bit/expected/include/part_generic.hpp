@@ -8,7 +8,7 @@
 namespace tpyapp::part_generic {
 
 struct Res;
-template<typename T> struct CM;
+template<typename __tpy_tp_T> struct CM;
 struct Plain;
 
 extern Res* SHARED;
@@ -47,14 +47,14 @@ inline std::ostream& operator<<(std::ostream& os, const Res& obj) {
 }
 
 // class CM[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct CM {
     // tag: T
-    ::tpy::storage_t<T> tag;
+    ::tpy::storage_t<__tpy_tp_T> tag;
 
     // def __init__(self, tag: T) -> None:
     CM() = default;
-    explicit CM(::tpy::param_val_or_ref_t<T> tag);
+    explicit CM(::tpy::param_val_or_ref_t<__tpy_tp_T> tag);
 
     // def __enter__(self) -> Res:
     Res& __enter__();
@@ -64,9 +64,9 @@ struct CM {
     static constexpr std::string_view __tpy_class_name__ = "part_generic.CM";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const CM<T>& obj) {
-    ::tpy::print_object_default(os, CM<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const CM<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, CM<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -242,20 +242,20 @@ inline void Plain::__exit__(std::monostate et, ::tpy::BaseException* ev, std::mo
 // def __init__(self, tag: T) -> None:
 //     # Warned rightly: a reference-type T is copied where CPython aliases.
 //     self.tag = tag  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline CM<T>::CM(::tpy::param_val_or_ref_t<T> tag) : tag(::tpy::param_consume<T>(tag)) {}
+template<typename __tpy_tp_T>
+inline CM<__tpy_tp_T>::CM(::tpy::param_val_or_ref_t<__tpy_tp_T> tag) : tag(::tpy::param_consume<__tpy_tp_T>(tag)) {}
 
 // def __enter__(self) -> Res:
 //     return SHARED
-template<typename T>
-inline Res& CM<T>::__enter__() {
+template<typename __tpy_tp_T>
+inline Res& CM<__tpy_tp_T>::__enter__() {
     return (*SHARED);
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-template<typename T>
-inline void CM<T>::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
+template<typename __tpy_tp_T>
+inline void CM<__tpy_tp_T>::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 void __tpy_init();

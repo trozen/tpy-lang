@@ -14,11 +14,11 @@ inline constexpr std::string_view __name__ = "__main__";
 // def consume(x: Own[Box]) -> int32:
 int32_t consume(Box&& x);
 // def sink[T](x: Own[T]) -> None:
-template<typename T>
-void sink(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+void sink(::tpy::own_param_t<__tpy_tp_T> x);
 // def wrapper[T](x: Own[T]) -> None:
-template<typename T>
-void wrapper(::tpy::own_param_t<T> x);
+template<typename __tpy_tp_T>
+void wrapper(::tpy::own_param_t<__tpy_tp_T> x);
 // def main():
 void main();
 
@@ -38,14 +38,14 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 
 // def sink[T](x: Own[T]) -> None:
 //     pass
-template<typename T>
-void sink(::tpy::own_param_t<T> x) {
+template<typename __tpy_tp_T>
+void sink(::tpy::own_param_t<__tpy_tp_T> x) {
 }
 // def wrapper[T](x: Own[T]) -> None:
 //     sink[T](x)  # std::move(x) at last use
-template<typename T>
-void wrapper(::tpy::own_param_t<T> x) {
-    ::tpyapp::main::sink<T>(std::move(x));
+template<typename __tpy_tp_T>
+void wrapper(::tpy::own_param_t<__tpy_tp_T> x) {
+    ::tpyapp::main::sink<__tpy_tp_T>(std::move(x));
 }
 
 void __tpy_init();

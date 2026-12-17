@@ -10,25 +10,25 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 struct IntBox;
-template<typename U> struct Mid;
+template<typename __tpy_tp_U> struct Mid;
 struct Leaf;
-template<typename T> struct Guard;
+template<typename __tpy_tp_T> struct Guard;
 struct IntGuard;
-template<typename T> struct Counter;
+template<typename __tpy_tp_T> struct Counter;
 struct IntCounter;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __coro_main_coro;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Box_fetch;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Guard___aenter__;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Guard___aexit__;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Counter___anext__;
 
 // async def main_coro() -> None:
@@ -37,76 +37,76 @@ __coro_main_coro main_coro();
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def put(self, v: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
-    __coro_Box_fetch<T> fetch();
+    __coro_Box_fetch<__tpy_tp_T> fetch();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Guard[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Guard {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
     // entered: int32
     int32_t entered;
 
     // def __init__(self, val: T) -> None:
     Guard() = default;
-    explicit Guard(::tpy::param_val_or_ref_t<T> val);
+    explicit Guard(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
-    __coro_Guard___aenter__<T> __aenter__();
+    __coro_Guard___aenter__<__tpy_tp_T> __aenter__();
 
-    __coro_Guard___aexit__<T> __aexit__(std::monostate et, std::monostate ev, std::monostate tb);
+    __coro_Guard___aexit__<__tpy_tp_T> __aexit__(std::monostate et, std::monostate ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Guard<T>& obj) {
-    ::tpy::print_object_default(os, Guard<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Guard<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Guard<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Counter[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Counter {
     // cur: int32
     int32_t cur;
     // limit: int32
     int32_t limit;
     // seed: T
-    ::tpy::storage_t<T> seed;
+    ::tpy::storage_t<__tpy_tp_T> seed;
 
     // def __init__(self, limit: int32, seed: T) -> None:
     Counter() = default;
-    explicit Counter(int32_t limit, ::tpy::param_val_or_ref_t<T> seed);
+    explicit Counter(int32_t limit, ::tpy::param_val_or_ref_t<__tpy_tp_T> seed);
 
     // def __aiter__(self) -> "Counter[T]":
-    Counter<T>& __aiter__();
+    Counter<__tpy_tp_T>& __aiter__();
 
-    __coro_Counter___anext__<T> __anext__();
+    __coro_Counter___anext__<__tpy_tp_T> __anext__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Counter<T>& obj) {
-    ::tpy::print_object_default(os, Counter<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Counter<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Counter<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -125,18 +125,18 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 }
 
 // class Mid[U](Box[U]):
-template<typename U>
-struct Mid : Box<U> {
+template<typename __tpy_tp_U>
+struct Mid : Box<__tpy_tp_U> {
 
     // def __init__(self, v: U) -> None:
     Mid() = default;
-    explicit Mid(::tpy::param_val_or_ref_t<U> v);
+    explicit Mid(::tpy::param_val_or_ref_t<__tpy_tp_U> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mid";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const Mid<U>& obj) {
-    ::tpy::print_object_default(os, Mid<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Mid<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Mid<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -183,11 +183,11 @@ inline std::ostream& operator<<(std::ostream& os, const Leaf& obj) {
 }
 
 // async def fetch(self) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Box_fetch {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Box<T>& __self;
+    Box<__tpy_tp_T>& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -196,15 +196,15 @@ struct __coro_Box_fetch {
         S_DONE = 2,
     };
 
-    __coro_Box_fetch(Box<T>& __self)
+    __coro_Box_fetch(Box<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Box_fetch<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Box_fetch<__tpy_tp_T>&) {
         return os << "<coroutine Box.fetch>";
     }
 };
@@ -212,8 +212,8 @@ struct __coro_Box_fetch {
 // async def fetch(self) -> T:
 //     await asyncio.sleep(0.001)  # -> S_RESUME_0
 //     return self.v
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_Box_fetch<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_Box_fetch<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -223,12 +223,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0.001)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(__self.v);
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(__self.v);
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -236,17 +236,17 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_Box_fetch<T> Box<T>::fetch() {
-    return __coro_Box_fetch<T>(*this);
+template <typename __tpy_tp_T>
+inline __coro_Box_fetch<__tpy_tp_T> Box<__tpy_tp_T>::fetch() {
+    return __coro_Box_fetch<__tpy_tp_T>(*this);
 }
 
 // async def __aenter__(self) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Guard___aenter__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Guard<T>& __self;
+    Guard<__tpy_tp_T>& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -255,15 +255,15 @@ struct __coro_Guard___aenter__ {
         S_DONE = 2,
     };
 
-    __coro_Guard___aenter__(Guard<T>& __self)
+    __coro_Guard___aenter__(Guard<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Guard___aenter__<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Guard___aenter__<__tpy_tp_T>&) {
         return os << "<coroutine Guard.__aenter__>";
     }
 };
@@ -272,8 +272,8 @@ struct __coro_Guard___aenter__ {
 //     await asyncio.sleep(0.001)    # -> S_RESUME_0
 //     self.entered += 1
 //     return self.val
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_Guard___aenter__<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_Guard___aenter__<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -283,13 +283,13 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0.001)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __self.entered = ::tpy::add_check<int32_t>(__self.entered, 1);
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(__self.val);
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(__self.val);
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -297,17 +297,17 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_Guard___aenter__<T> Guard<T>::__aenter__() {
-    return __coro_Guard___aenter__<T>(*this);
+template <typename __tpy_tp_T>
+inline __coro_Guard___aenter__<__tpy_tp_T> Guard<__tpy_tp_T>::__aenter__() {
+    return __coro_Guard___aenter__<__tpy_tp_T>(*this);
 }
 
 // async def __aexit__(self, et: None, ev: None, tb: None) -> None:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Guard___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Guard<T>& __self;
+    Guard<__tpy_tp_T>& __self;
     std::monostate et;
     std::monostate ev;
     std::monostate tb;
@@ -319,7 +319,7 @@ struct __coro_Guard___aexit__ {
         S_DONE = 2,
     };
 
-    __coro_Guard___aexit__(Guard<T>& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
+    __coro_Guard___aexit__(Guard<__tpy_tp_T>& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -330,15 +330,15 @@ struct __coro_Guard___aexit__ {
     ::tpystd::tpy::Poll<::std::monostate> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Guard___aexit__<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Guard___aexit__<__tpy_tp_T>&) {
         return os << "<coroutine Guard.__aexit__>";
     }
 };
 
 // async def __aexit__(self, et: None, ev: None, tb: None) -> None:
 //     await asyncio.sleep(0.001)                                    # -> S_RESUME_0
-template <typename T>
-::tpystd::tpy::Poll<::std::monostate> __coro_Guard___aexit__<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::std::monostate> __coro_Guard___aexit__<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -360,17 +360,17 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_Guard___aexit__<T> Guard<T>::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) {
-    return __coro_Guard___aexit__<T>(*this, et, ev, tb);
+template <typename __tpy_tp_T>
+inline __coro_Guard___aexit__<__tpy_tp_T> Guard<__tpy_tp_T>::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) {
+    return __coro_Guard___aexit__<__tpy_tp_T>(*this, et, ev, tb);
 }
 
 // async def __anext__(self) -> T:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_Counter___anext__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    Counter<T>& __self;
+    Counter<__tpy_tp_T>& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -379,15 +379,15 @@ struct __coro_Counter___anext__ {
         S_DONE = 2,
     };
 
-    __coro_Counter___anext__(Counter<T>& __self)
+    __coro_Counter___anext__(Counter<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
 
-    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_Counter___anext__<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_Counter___anext__<__tpy_tp_T>&) {
         return os << "<coroutine Counter.__anext__>";
     }
 };
@@ -398,8 +398,8 @@ struct __coro_Counter___anext__ {
 //         raise StopAsyncIteration
 //     self.cur += 1
 //     return self.seed
-template <typename T>
-::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>> __coro_Counter___anext__<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>> __coro_Counter___anext__<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -409,7 +409,7 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0.001)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         if ((__self.cur >= __self.limit)) {
@@ -417,8 +417,8 @@ template <typename T>
         }
         __self.cur = ::tpy::add_check<int32_t>(__self.cur, 1);
         __state = S_DONE;
-        ::tpy::val_or_ptr_t<T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(__self.seed);
-        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::val_or_ptr_t<__tpy_tp_T> __tpy_async_ret = ::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(__self.seed);
+        return ::tpystd::tpy::Poll<::tpy::val_or_ptr_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -426,9 +426,9 @@ template <typename T>
 }
 
 
-template <typename T>
-inline __coro_Counter___anext__<T> Counter<T>::__anext__() {
-    return __coro_Counter___anext__<T>(*this);
+template <typename __tpy_tp_T>
+inline __coro_Counter___anext__<__tpy_tp_T> Counter<__tpy_tp_T>::__anext__() {
+    return __coro_Counter___anext__<__tpy_tp_T>(*this);
 }
 
 // async def main_coro() -> None:
@@ -505,45 +505,45 @@ inline Leaf::Leaf(int32_t v) : Mid<int32_t>(v) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def put(self, v: T) -> None:
 //     self.v = v
-template<typename T>
-inline void Box<T>::put(::tpy::param_val_or_ref_t<T> v) {
-    this->v = ::tpy::param_consume<T>(v);
+template<typename __tpy_tp_T>
+inline void Box<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->v = ::tpy::param_consume<__tpy_tp_T>(v);
 }
 
 // def __init__(self, val: T) -> None:
 //     self.val = val
 //     self.entered = 0
-template<typename T>
-inline Guard<T>::Guard(::tpy::param_val_or_ref_t<T> val)
-    : val(::tpy::param_consume<T>(val)),
+template<typename __tpy_tp_T>
+inline Guard<__tpy_tp_T>::Guard(::tpy::param_val_or_ref_t<__tpy_tp_T> val)
+    : val(::tpy::param_consume<__tpy_tp_T>(val)),
       entered(0) {}
 
 // def __init__(self, limit: int32, seed: T) -> None:
 //     self.cur = 0
 //     self.limit = limit
 //     self.seed = seed
-template<typename T>
-inline Counter<T>::Counter(int32_t limit, ::tpy::param_val_or_ref_t<T> seed)
+template<typename __tpy_tp_T>
+inline Counter<__tpy_tp_T>::Counter(int32_t limit, ::tpy::param_val_or_ref_t<__tpy_tp_T> seed)
     : cur(0),
       limit(limit),
-      seed(::tpy::param_consume<T>(seed)) {}
+      seed(::tpy::param_consume<__tpy_tp_T>(seed)) {}
 
 // def __aiter__(self) -> "Counter[T]":
 //     return self
-template<typename T>
-inline Counter<T>& Counter<T>::__aiter__() {
+template<typename __tpy_tp_T>
+inline Counter<__tpy_tp_T>& Counter<__tpy_tp_T>::__aiter__() {
     return (*this);
 }
 
 // def __init__(self, v: U) -> None:
 //     super().__init__(v)
-template<typename U>
-inline Mid<U>::Mid(::tpy::param_val_or_ref_t<U> v) : Box<U>(::tpy::param_pass_last<U>(v)) {}
+template<typename __tpy_tp_U>
+inline Mid<__tpy_tp_U>::Mid(::tpy::param_val_or_ref_t<__tpy_tp_U> v) : Box<__tpy_tp_U>(::tpy::param_pass_last<__tpy_tp_U>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

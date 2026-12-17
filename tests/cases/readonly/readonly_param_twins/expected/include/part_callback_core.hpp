@@ -11,13 +11,13 @@
 namespace tpyapp::part_callback_core {
 
 struct P;
-template<typename T> struct CbBox;
+template<typename __tpy_tp_T> struct CbBox;
 
 inline constexpr std::string_view __name__ = "part_callback_core";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_hold;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_hold1;
 struct __coro_awaited_pair;
 struct __coro_awaited_optional_arg;
@@ -34,25 +34,25 @@ int32_t pair_ro(const P& a, const P& b);
 // def pair_ex(a: readonly[P], b: readonly[P]) -> int32:
 int32_t pair_ex(const P& a, const P& b);
 // def bind[T](f: Callable[[T, T], int32]) -> Callable[[T, T], int32]:
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> bind(const std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)> bind(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // async def hold[T](f: Callable[[T, T], int32]) -> Callable[[T, T], int32]:
-template <typename T>
-__coro_hold<T> hold(std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> f);
+template <typename __tpy_tp_T>
+__coro_hold<__tpy_tp_T> hold(std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)> f);
 // def make[T](f: Callable[[T], int32]) -> Own[list[T]]:
-template<typename T>
-std::vector<::tpy::storage_t<T>> make(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def keep1[T](f: Callable[[T], int32]) -> Callable[[T], int32]:
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>)> keep1(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> keep1(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // def count_ex(xs: list[readonly[P]]) -> int32:
 int32_t count_ex(std::vector<P>& xs);
 // @readonly
 // def count_ro(xs: list[P]) -> int32:
 int32_t count_ro(const std::vector<P>& xs);
 // def keep_seq[T](f: Callable[[list[T]], int32]) -> Callable[[list[T]], int32]:
-template<typename T>
-std::function<int32_t(std::vector<::tpy::storage_t<T>>&)> keep_seq(const std::function<int32_t(std::vector<::tpy::storage_t<T>>&)>& f);
+template<typename __tpy_tp_T>
+std::function<int32_t(std::vector<::tpy::storage_t<__tpy_tp_T>>&)> keep_seq(const std::function<int32_t(std::vector<::tpy::storage_t<__tpy_tp_T>>&)>& f);
 // @readonly
 // def count_inner_ro(xs: list[readonly[P]]) -> int32:
 int32_t count_inner_ro(const std::vector<P>& xs);
@@ -61,35 +61,35 @@ int32_t count_inner_ex(const std::vector<P>& xs);
 // def box_w(b: CbBox[readonly[P]]) -> int32:
 int32_t box_w(CbBox<const P>& b);
 // def on_box[T](fn: Fn[[CbBox[T]], int32]) -> int32:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, CbBox<T>& __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, CbBox<__tpy_tp_T>& __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
 int32_t on_box(__F0&& fn);
 // def outer_cb(cb: Callable[[readonly[P]], int32]) -> int32:
 int32_t outer_cb(const std::function<int32_t(const P&)>& cb);
 // def on_outer[T](fn: Callable[[Callable[[T], int32]], int32]) -> int32:
-template<typename T>
-int32_t on_outer(const std::function<int32_t(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>&)>& fn);
+template<typename __tpy_tp_T>
+int32_t on_outer(const std::function<int32_t(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>&)>& fn);
 // @overload
 // def ov_apply[T](f: Callable[[T], int32], x: T) -> int32: ...
-template<typename T>
-int32_t ov_apply__Callable_T_int32__T(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+int32_t ov_apply__Callable_T_int32__T(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @overload
 // def ov_apply[T](f: Callable[[T], int32], x: T, n: int32) -> int32: ...
-template<typename T>
-int32_t ov_apply__Callable_T_int32__T__int32(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x, int32_t n);
+template<typename __tpy_tp_T>
+int32_t ov_apply__Callable_T_int32__T__int32(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t n);
 // @overload
 // def ov_keep[T](f: Callable[[T], int32]) -> Callable[[T], int32]: ...
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>)> ov_keep__Callable_T_int32(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f);
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> ov_keep__Callable_T_int32(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f);
 // @overload
 // def ov_keep[T](f: Callable[[T], int32], n: int32) -> Callable[[T], int32]: ...
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>)> ov_keep__Callable_T_int32__int32(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f, int32_t n);
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> ov_keep__Callable_T_int32__int32(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, int32_t n);
 // async def hold1[T](f: Callable[[T], int32]) -> Callable[[T], int32]:
-template <typename T>
-__coro_hold1<T> hold1(std::function<int32_t(::tpy::param_val_or_ref_t<T>)> f);
+template <typename __tpy_tp_T>
+__coro_hold1<__tpy_tp_T> hold1(std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> f);
 // def consume_opt(cb: Callable[[readonly[P]], int32] | None, p: readonly[P]) -> int32:
 int32_t consume_opt(std::optional<std::function<int32_t(const P&)>> cb, const P& p);
 // @overload
@@ -99,29 +99,29 @@ int32_t consume__Callable_readonly_P_int32__P(const std::function<int32_t(const 
 // def consume(cb: Callable[[readonly[P]], int32], p: readonly[P], n: int32) -> int32: ...
 int32_t consume__Callable_readonly_P_int32__P__int32(const std::function<int32_t(const P&)>& cb, const P& p, int32_t n);
 // def f_k_e_p[T](key: Fn[[T], int32], xs: list[T], p: T) -> int32:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t f_k_e_p(__F0&& key, std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> p);
+int32_t f_k_e_p(__F0&& key, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> p);
 // def f_k_p_e[T](key: Fn[[T], int32], p: T, xs: list[T]) -> int32:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t f_k_p_e(__F0&& key, ::tpy::param_val_or_ref_t<T> p, std::vector<::tpy::storage_t<T>>& xs);
+int32_t f_k_p_e(__F0&& key, ::tpy::param_val_or_ref_t<__tpy_tp_T> p, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def f_e_k_p[T](xs: list[T], key: Fn[[T], int32], p: T) -> int32:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t f_e_k_p(std::vector<::tpy::storage_t<T>>& xs, __F0&& key, ::tpy::param_val_or_ref_t<T> p);
+int32_t f_e_k_p(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, __F0&& key, ::tpy::param_val_or_ref_t<__tpy_tp_T> p);
 // def f_e_p_k[T](xs: list[T], p: T, key: Fn[[T], int32]) -> int32:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t f_e_p_k(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> p, __F0&& key);
+int32_t f_e_p_k(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> p, __F0&& key);
 // def optional_pair(x: P, q: readonly[P]) -> None:
 void optional_pair(P& x, const P& q);
 // async def awaited_pair(x: P, q: readonly[P]) -> None:
@@ -172,29 +172,29 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 }
 
 // class CbBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct CbBox {
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: Own[T]) -> None:
     CbBox() = default;
-    explicit CbBox(::tpy::own_param_t<T> x);
+    explicit CbBox(::tpy::own_param_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_callback_core.CbBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const CbBox<T>& obj) {
-    ::tpy::print_object_default(os, CbBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const CbBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, CbBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // async def hold[T](f: Callable[[T, T], int32]) -> Callable[[T, T], int32]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_hold {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> f;
+    std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)> f;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -203,23 +203,23 @@ struct __coro_hold {
         S_DONE = 2,
     };
 
-    __coro_hold(std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> f_)
+    __coro_hold(std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)> f_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           f(std::move(f_)) {}
 
-    ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_hold<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_hold<__tpy_tp_T>&) {
         return os << "<coroutine hold>";
     }
 };
 // async def hold[T](f: Callable[[T, T], int32]) -> Callable[[T, T], int32]:
 //     await asyncio.sleep(0.0)                                               # -> S_RESUME_0
 //     return f
-template <typename T>
-::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>> __coro_hold<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>> __coro_hold<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -229,12 +229,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0.0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> __tpy_async_ret = f;
-        return ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>>::ready(std::move(__tpy_async_ret));
+        std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)> __tpy_async_ret = f;
+        return ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -243,17 +243,17 @@ template <typename T>
 
 
 // async def hold[T](f: Callable[[T, T], int32]) -> Callable[[T, T], int32]:
-template <typename T>
-__coro_hold<T> hold(std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> f) {
-    return __coro_hold<T>(f);
+template <typename __tpy_tp_T>
+__coro_hold<__tpy_tp_T> hold(std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)> f) {
+    return __coro_hold<__tpy_tp_T>(f);
 }
 
 // async def hold1[T](f: Callable[[T], int32]) -> Callable[[T], int32]:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_hold1 {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::function<int32_t(::tpy::param_val_or_ref_t<T>)> f;
+    std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> f;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -262,23 +262,23 @@ struct __coro_hold1 {
         S_DONE = 2,
     };
 
-    __coro_hold1(std::function<int32_t(::tpy::param_val_or_ref_t<T>)> f_)
+    __coro_hold1(std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> f_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           f(std::move(f_)) {}
 
-    ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<T>)>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_hold1<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_hold1<__tpy_tp_T>&) {
         return os << "<coroutine hold1>";
     }
 };
 // async def hold1[T](f: Callable[[T], int32]) -> Callable[[T], int32]:
 //     await asyncio.sleep(0.0)                                          # -> S_RESUME_0
 //     return f
-template <typename T>
-::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<T>)>> __coro_hold1<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>> __coro_hold1<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -288,12 +288,12 @@ template <typename T>
     }
     case S_RESUME_0: {  // after: await asyncio.sleep(0.0)
         auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<T>)>>::pending();
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        std::function<int32_t(::tpy::param_val_or_ref_t<T>)> __tpy_async_ret = f;
-        return ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<T>)>>::ready(std::move(__tpy_async_ret));
+        std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> __tpy_async_ret = f;
+        return ::tpystd::tpy::Poll<std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -302,9 +302,9 @@ template <typename T>
 
 
 // async def hold1[T](f: Callable[[T], int32]) -> Callable[[T], int32]:
-template <typename T>
-__coro_hold1<T> hold1(std::function<int32_t(::tpy::param_val_or_ref_t<T>)> f) {
-    return __coro_hold1<T>(f);
+template <typename __tpy_tp_T>
+__coro_hold1<__tpy_tp_T> hold1(std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> f) {
+    return __coro_hold1<__tpy_tp_T>(f);
 }
 
 // async def awaited_pair(x: P, q: readonly[P]) -> None:
@@ -418,37 +418,37 @@ inline P::P(int32_t w) : w(w) {}
 
 // def __init__(self, x: Own[T]) -> None:
 //     self.x = x
-template<typename T>
-inline CbBox<T>::CbBox(::tpy::own_param_t<T> x) : x(std::move(x)) {}
+template<typename __tpy_tp_T>
+inline CbBox<__tpy_tp_T>::CbBox(::tpy::own_param_t<__tpy_tp_T> x) : x(std::move(x)) {}
 
 // def bind[T](f: Callable[[T, T], int32]) -> Callable[[T, T], int32]:
 //     return f
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> bind(const std::function<int32_t(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& f) {
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)> bind(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>, ::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
     return f;
 }
 // def make[T](f: Callable[[T], int32]) -> Own[list[T]]:
 //     return []
-template<typename T>
-std::vector<::tpy::storage_t<T>> make(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f) {
-    return std::vector<::tpy::storage_t<T>>{};
+template<typename __tpy_tp_T>
+std::vector<::tpy::storage_t<__tpy_tp_T>> make(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
+    return std::vector<::tpy::storage_t<__tpy_tp_T>>{};
 }
 // def keep1[T](f: Callable[[T], int32]) -> Callable[[T], int32]:
 //     return f
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>)> keep1(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f) {
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> keep1(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
     return f;
 }
 // def keep_seq[T](f: Callable[[list[T]], int32]) -> Callable[[list[T]], int32]:
 //     return f
-template<typename T>
-std::function<int32_t(std::vector<::tpy::storage_t<T>>&)> keep_seq(const std::function<int32_t(std::vector<::tpy::storage_t<T>>&)>& f) {
+template<typename __tpy_tp_T>
+std::function<int32_t(std::vector<::tpy::storage_t<__tpy_tp_T>>&)> keep_seq(const std::function<int32_t(std::vector<::tpy::storage_t<__tpy_tp_T>>&)>& f) {
     return f;
 }
 // def on_box[T](fn: Fn[[CbBox[T]], int32]) -> int32:
 //     return 7
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, CbBox<T>& __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, CbBox<__tpy_tp_T>& __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
 int32_t on_box(__F0&& fn) {
@@ -456,74 +456,74 @@ int32_t on_box(__F0&& fn) {
 }
 // def on_outer[T](fn: Callable[[Callable[[T], int32]], int32]) -> int32:
 //     return 7
-template<typename T>
-int32_t on_outer(const std::function<int32_t(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>&)>& fn) {
+template<typename __tpy_tp_T>
+int32_t on_outer(const std::function<int32_t(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>&)>& fn) {
     return 7;
 }
 // # An @overload generic: a function named at its Callable slot ranks by its
 // # own signature.
 // @overload
 // def ov_apply[T](f: Callable[[T], int32], x: T) -> int32: ...
-template<typename T>
-int32_t ov_apply__Callable_T_int32__T(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+int32_t ov_apply__Callable_T_int32__T(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     int32_t n = 0;
-    return (::tpy::add_check<int32_t>(f(::tpy::param_pass_last<T>(x)), n));
+    return (::tpy::add_check<int32_t>(f(::tpy::param_pass_last<__tpy_tp_T>(x)), n));
 }
 // @overload
 // def ov_apply[T](f: Callable[[T], int32], x: T, n: int32) -> int32: ...
-template<typename T>
-int32_t ov_apply__Callable_T_int32__T__int32(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f, ::tpy::param_val_or_ref_t<T> x, int32_t n) {
-    return (::tpy::add_check<int32_t>(f(::tpy::param_pass_last<T>(x)), n));
+template<typename __tpy_tp_T>
+int32_t ov_apply__Callable_T_int32__T__int32(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, int32_t n) {
+    return (::tpy::add_check<int32_t>(f(::tpy::param_pass_last<__tpy_tp_T>(x)), n));
 }
 // @overload
 // def ov_keep[T](f: Callable[[T], int32]) -> Callable[[T], int32]: ...
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>)> ov_keep__Callable_T_int32(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f) {
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> ov_keep__Callable_T_int32(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f) {
     int32_t n = 0;
     return f;
 }
 // @overload
 // def ov_keep[T](f: Callable[[T], int32], n: int32) -> Callable[[T], int32]: ...
-template<typename T>
-std::function<int32_t(::tpy::param_val_or_ref_t<T>)> ov_keep__Callable_T_int32__int32(const std::function<int32_t(::tpy::param_val_or_ref_t<T>)>& f, int32_t n) {
+template<typename __tpy_tp_T>
+std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)> ov_keep__Callable_T_int32__int32(const std::function<int32_t(::tpy::param_val_or_ref_t<__tpy_tp_T>)>& f, int32_t n) {
     return f;
 }
 // # An empty list beside the callable and the argument, in every order.
 // def f_k_e_p[T](key: Fn[[T], int32], xs: list[T], p: T) -> int32:
 //     return key(p) + len(xs)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t f_k_e_p(__F0&& key, std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> p) {
-    return (::tpy::add_check<int32_t>(key(::tpy::param_pass_last<T>(p)), ::tpy::__len__(xs)));
+int32_t f_k_e_p(__F0&& key, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> p) {
+    return (::tpy::add_check<int32_t>(key(::tpy::param_pass_last<__tpy_tp_T>(p)), ::tpy::__len__(xs)));
 }
 // def f_k_p_e[T](key: Fn[[T], int32], p: T, xs: list[T]) -> int32:
 //     return key(p) + len(xs)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t f_k_p_e(__F0&& key, ::tpy::param_val_or_ref_t<T> p, std::vector<::tpy::storage_t<T>>& xs) {
-    return (::tpy::add_check<int32_t>(key(::tpy::param_pass_last<T>(p)), ::tpy::__len__(xs)));
+int32_t f_k_p_e(__F0&& key, ::tpy::param_val_or_ref_t<__tpy_tp_T> p, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return (::tpy::add_check<int32_t>(key(::tpy::param_pass_last<__tpy_tp_T>(p)), ::tpy::__len__(xs)));
 }
 // def f_e_k_p[T](xs: list[T], key: Fn[[T], int32], p: T) -> int32:
 //     return key(p) + len(xs)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t f_e_k_p(std::vector<::tpy::storage_t<T>>& xs, __F0&& key, ::tpy::param_val_or_ref_t<T> p) {
-    return (::tpy::add_check<int32_t>(key(::tpy::param_pass_last<T>(p)), ::tpy::__len__(xs)));
+int32_t f_e_k_p(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, __F0&& key, ::tpy::param_val_or_ref_t<__tpy_tp_T> p) {
+    return (::tpy::add_check<int32_t>(key(::tpy::param_pass_last<__tpy_tp_T>(p)), ::tpy::__len__(xs)));
 }
 // def f_e_p_k[T](xs: list[T], p: T, key: Fn[[T], int32]) -> int32:
 //     return key(p) + len(xs)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> std::convertible_to<int32_t>;
   }
-int32_t f_e_p_k(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> p, __F0&& key) {
-    return (::tpy::add_check<int32_t>(key(::tpy::param_pass_last<T>(p)), ::tpy::__len__(xs)));
+int32_t f_e_p_k(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> p, __F0&& key) {
+    return (::tpy::add_check<int32_t>(key(::tpy::param_pass_last<__tpy_tp_T>(p)), ::tpy::__len__(xs)));
 }
 
 void __tpy_init();

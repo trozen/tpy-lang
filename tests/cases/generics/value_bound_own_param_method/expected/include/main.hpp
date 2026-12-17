@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<::tpy::ValueType T> struct Cell;
+template<::tpy::ValueType __tpy_tp_T> struct Cell;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,37 +15,37 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Cell[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Cell {
     // item: T
-    ::tpy::storage_t<T> item;
+    ::tpy::storage_t<__tpy_tp_T> item;
 
     // def __init__(self, item: Own[T]) -> None:
     Cell() = default;
-    explicit Cell(::tpy::storage_t<T> item);
+    explicit Cell(::tpy::storage_t<__tpy_tp_T> item);
 
     // def replace(self, item: Own[T]) -> int32:
-    int32_t replace(::tpy::storage_t<T> item);
+    int32_t replace(::tpy::storage_t<__tpy_tp_T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item  # tpyc: ok
-template<::tpy::ValueType T>
-inline Cell<T>::Cell(::tpy::storage_t<T> item) : item(std::move(item)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::storage_t<__tpy_tp_T> item) : item(std::move(item)) {}
 
 // def replace(self, item: Own[T]) -> int32:
 //     self.item = item  # tpyc: ok
 //     return 1
-template<::tpy::ValueType T>
-inline int32_t Cell<T>::replace(::tpy::storage_t<T> item) {
+template<::tpy::ValueType __tpy_tp_T>
+inline int32_t Cell<__tpy_tp_T>::replace(::tpy::storage_t<__tpy_tp_T> item) {
     this->item = std::move(item);
     return 1;
 }

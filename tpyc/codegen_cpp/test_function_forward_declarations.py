@@ -107,12 +107,12 @@ def early_sync(n: int) -> int:
     for name, frame in (("coro", "__coro_coro"), ("gen", "__gen_gen"),
                         ("generic", "__coro_generic"), ("generic_gen", "__gen_generic_gen")):
         assert hpp.index(f"struct {frame};") < outer
-        declarations = list(re.finditer(rf"^{frame}(?:<T>)? {name}\(.*\);$", hpp, re.M))
+        declarations = list(re.finditer(rf"^{frame}(?:<__tpy_tp_T>)? {name}\(.*\);$", hpp, re.M))
         assert len(declarations) == 1, name
         declaration = declarations[0]
         assert declaration.start() > complete, name
         if name.startswith("generic"):
-            assert hpp[:declaration.start()].endswith("template <typename T>\n")
+            assert hpp[:declaration.start()].endswith("template <typename __tpy_tp_T>\n")
         else:
             assert "n = ::tpy::BigInt(3)" in declaration.group(), name
     assert hpp.index("::tpy::BigInt sync(") > complete

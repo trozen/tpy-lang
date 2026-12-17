@@ -10,21 +10,21 @@
 namespace tpyapp::part_recursive {
 
 // class Chain[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Chain = requires(const ::tpy::storage_t<T>& t) {
     t.descend();
 };
 
 // class SelfChain[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept SelfChain = requires(const ::tpy::storage_t<T>& t) {
     t.again();
 };
 
 // class Peer[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Peer = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 // class Both(Protocol):
@@ -35,9 +35,9 @@ concept Both = requires(const ::tpy::storage_t<T>& t) {
 };
 
 // class Cell[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Cell = requires(const ::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
     t.link();
 };
 

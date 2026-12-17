@@ -7,36 +7,36 @@
 
 namespace tpyapp::main {
 
-template<typename A, typename B> struct Pair;
+template<typename __tpy_tp_A, typename __tpy_tp_B> struct Pair;
 
 extern Pair<int32_t, std::string>* p1;
 extern Pair<std::string, int32_t>* p2;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def swap_pair[A, B](p: Pair[A, B]) -> Own[Pair[B, A]]:
-template<typename A, typename B>
-Pair<B, A> swap_pair(Pair<A, B>& p);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+Pair<__tpy_tp_B, __tpy_tp_A> swap_pair(Pair<__tpy_tp_A, __tpy_tp_B>& p);
 // def create_pair[A, B](a: A, b: B) -> Own[Pair[A, B]]:
-template<typename A, typename B>
-Pair<A, B> create_pair(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+Pair<__tpy_tp_A, __tpy_tp_B> create_pair(::tpy::param_val_or_ref_t<__tpy_tp_A> a, ::tpy::param_val_or_ref_t<__tpy_tp_B> b);
 
 // class Pair[A, B]:
-template<typename A, typename B>
+template<typename __tpy_tp_A, typename __tpy_tp_B>
 struct Pair {
     // first: A
-    ::tpy::storage_t<A> first;
+    ::tpy::storage_t<__tpy_tp_A> first;
     // second: B
-    ::tpy::storage_t<B> second;
+    ::tpy::storage_t<__tpy_tp_B> second;
 
     // def __init__(self, first: A, second: B) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_ref_t<A> first, ::tpy::param_val_or_ref_t<B> second);
+    explicit Pair(::tpy::param_val_or_ref_t<__tpy_tp_A> first, ::tpy::param_val_or_ref_t<__tpy_tp_B> second);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
-template<typename A, typename B>
-inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
-    ::tpy::print_object_default(os, Pair<A, B>::__tpy_class_name__, obj);
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline std::ostream& operator<<(std::ostream& os, const Pair<__tpy_tp_A, __tpy_tp_B>& obj) {
+    ::tpy::print_object_default(os, Pair<__tpy_tp_A, __tpy_tp_B>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -44,22 +44,22 @@ inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
 // def __init__(self, first: A, second: B) -> None:
 //     self.first = first
 //     self.second = second
-template<typename A, typename B>
-inline Pair<A, B>::Pair(::tpy::param_val_or_ref_t<A> first, ::tpy::param_val_or_ref_t<B> second)
-    : first(::tpy::param_consume<A>(first)),
-      second(::tpy::param_consume<B>(second)) {}
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+inline Pair<__tpy_tp_A, __tpy_tp_B>::Pair(::tpy::param_val_or_ref_t<__tpy_tp_A> first, ::tpy::param_val_or_ref_t<__tpy_tp_B> second)
+    : first(::tpy::param_consume<__tpy_tp_A>(first)),
+      second(::tpy::param_consume<__tpy_tp_B>(second)) {}
 
 // def swap_pair[A, B](p: Pair[A, B]) -> Own[Pair[B, A]]:
 //     return Pair[B, A](p.second, p.first)
-template<typename A, typename B>
-Pair<B, A> swap_pair(Pair<A, B>& p) {
-    return Pair<B, A>(::tpy::param_pass<B>(p.second), ::tpy::param_pass<A>(p.first));
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+Pair<__tpy_tp_B, __tpy_tp_A> swap_pair(Pair<__tpy_tp_A, __tpy_tp_B>& p) {
+    return Pair<__tpy_tp_B, __tpy_tp_A>(::tpy::param_pass<__tpy_tp_B>(p.second), ::tpy::param_pass<__tpy_tp_A>(p.first));
 }
 // def create_pair[A, B](a: A, b: B) -> Own[Pair[A, B]]:
 //     return Pair[A, B](a, b)
-template<typename A, typename B>
-Pair<A, B> create_pair(::tpy::param_val_or_ref_t<A> a, ::tpy::param_val_or_ref_t<B> b) {
-    return Pair<A, B>(::tpy::param_pass_last<A>(a), ::tpy::param_pass_last<B>(b));
+template<typename __tpy_tp_A, typename __tpy_tp_B>
+Pair<__tpy_tp_A, __tpy_tp_B> create_pair(::tpy::param_val_or_ref_t<__tpy_tp_A> a, ::tpy::param_val_or_ref_t<__tpy_tp_B> b) {
+    return Pair<__tpy_tp_A, __tpy_tp_B>(::tpy::param_pass_last<__tpy_tp_A>(a), ::tpy::param_pass_last<__tpy_tp_B>(b));
 }
 
 void __tpy_init();

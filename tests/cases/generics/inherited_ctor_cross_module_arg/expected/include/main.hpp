@@ -10,7 +10,7 @@ namespace tpyapp::main {
 
 using ::tpyapp::other::Key;
 
-template<typename K, typename V> struct Holder;
+template<typename __tpy_tp_K, typename __tpy_tp_V> struct Holder;
 struct Sub;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -19,22 +19,22 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Holder[K, V]:
-template<typename K, typename V>
+template<typename __tpy_tp_K, typename __tpy_tp_V>
 struct Holder {
     // _k: K
-    ::tpy::storage_t<K> _k;
+    ::tpy::storage_t<__tpy_tp_K> _k;
     // _v: V
-    ::tpy::storage_t<V> _v;
+    ::tpy::storage_t<__tpy_tp_V> _v;
 
     // def __init__(self, k: K, v: V):
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v);
+    explicit Holder(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename K, typename V>
-inline std::ostream& operator<<(std::ostream& os, const Holder<K, V>& obj) {
-    ::tpy::print_object_default(os, Holder<K, V>::__tpy_class_name__, obj);
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_K, __tpy_tp_V>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_K, __tpy_tp_V>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -54,10 +54,10 @@ inline std::ostream& operator<<(std::ostream& os, const Sub& obj) {
 // def __init__(self, k: K, v: V):
 //     self._k = k
 //     self._v = v
-template<typename K, typename V>
-inline Holder<K, V>::Holder(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v)
-    : _k(::tpy::param_consume<K>(k)),
-      _v(::tpy::param_consume<V>(v)) {}
+template<typename __tpy_tp_K, typename __tpy_tp_V>
+inline Holder<__tpy_tp_K, __tpy_tp_V>::Holder(::tpy::param_val_or_ref_t<__tpy_tp_K> k, ::tpy::param_val_or_ref_t<__tpy_tp_V> v)
+    : _k(::tpy::param_consume<__tpy_tp_K>(k)),
+      _v(::tpy::param_consume<__tpy_tp_V>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

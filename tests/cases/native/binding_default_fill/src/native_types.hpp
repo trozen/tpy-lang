@@ -31,22 +31,26 @@ template<class B> int32_t sized(int32_t x, const B& d) { return x * 100 + (int32
 inline int32_t opt(int32_t x, std::optional<int32_t> y = 9) { return x * 10 + y.value_or(0); }
 inline int32_t own_s(int32_t x, std::string t = "cpp default") { return x * 100 + (int32_t)t.size(); }
 template<class B> int32_t sink(B&& b) { return (int32_t)b.size(); }
-template<class T> T generic(T x, T y = T{9}) { return x + y; }
 inline int32_t add2(int32_t a, int32_t b) { return a * 1000 + b; }
-struct RD {
-    int32_t v;
-    explicit RD(int32_t b, int32_t k = 100) : v(b * 1000 + k) {}
-    int32_t get(int32_t n = 100) const { return v + n; }
-};
-inline int32_t ff(const RD& r, int32_t n = 100) { return r.v + n * 10; }
+template<class T> T generic(T x, int32_t k = 9) { return x + k; }
+template<class T> T add3(T x, int32_t y = 8, int32_t z = 9) { return x * 100 + y * 10 + z; }
 template<class T> struct GBox {
     T v;
     GBox(T x, T y = T{9}) : v(x * 1000 + y) {}
     T get() const { return v; }
 };
 struct GM {
-    template<class T> T pick(T x, T y = T{9}) const { return x * 1000 + y; }
+    template<class T> T pick(T x, int32_t k = 9) const { return x * 1000 + k; }
 };
+inline std::string joined(std::string_view x, std::string_view y = "cpp") {
+    return std::string(x) + "/" + std::string(y);
+}
+struct RD {
+    int32_t v;
+    explicit RD(int32_t b, int32_t k = 100) : v(b * 1000 + k) {}
+    int32_t get(int32_t n = 100) const { return v + n; }
+};
+inline int32_t ff(const RD& r, int32_t n = 100) { return r.v + n * 10; }
 struct DM {
     int32_t f(int32_t x, int32_t k = 100) const { return x * 1000 + k; }
     int32_t f(std::string_view s, int32_t k = 100) const { return (int32_t)s.size() * 1000 + k; }
@@ -95,10 +99,6 @@ template<class V> int32_t total(V xs, int32_t k = 100) {
     return s * 100 + k;
 }
 inline int32_t w(int32_t x, int32_t k = 100) { return x * 1000 + k; }
-template<class T> T add3(T x, T y = T{8}, T z = T{9}) { return x * 100 + y * 10 + z; }
-inline std::string joined(std::string_view x, std::string_view y = "cpp") {
-    return std::string(x) + "/" + std::string(y);
-}
 // An aggregate whose member initializers differ from the TPy defaults.
 struct Agg { int32_t a = 40, b = 50; };
 template<class T> struct GEx : ::tpy::Exception {

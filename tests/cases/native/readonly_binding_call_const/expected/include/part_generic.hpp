@@ -12,45 +12,45 @@ namespace tpyapp::part_generic {
 
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct TwinG;
+template<typename __tpy_tp_T> struct TwinG;
 
 inline constexpr std::string_view __name__ = "part_generic";
 
 // def at[U](p: U) -> None:
-template<typename U>
-void at(::tpy::param_val_or_ref_t<U> p);
+template<typename __tpy_tp_U>
+void at(::tpy::param_val_or_ref_t<__tpy_tp_U> p);
 // def main() -> None:
 void main();
 
 // class TwinG[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct TwinG {
 
     // def __init__(self) -> None:
     TwinG();
 
     // def empty(self, o: T | None) -> bool:
-    bool empty(::tpy::opt_val_or_ptr_t<T> o);
+    bool empty(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
     static constexpr std::string_view __tpy_class_name__ = "part_generic.TwinG";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const TwinG<T>& obj) {
-    ::tpy::print_object_default(os, TwinG<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const TwinG<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, TwinG<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline TwinG<T>::TwinG() {
+template<typename __tpy_tp_T>
+inline TwinG<__tpy_tp_T>::TwinG() {
 }
 
 // def empty(self, o: T | None) -> bool:
 //     return o is None
-template<typename T>
-inline bool TwinG<T>::empty(::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+inline bool TwinG<__tpy_tp_T>::empty(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     return (!::tpy::opt_has_value(o));
 }
 
@@ -59,11 +59,11 @@ inline bool TwinG<T>::empty(::tpy::opt_val_or_ptr_t<T> o) {
 //     h = TwinG[readonly[U]]()
 //     # The subject: the None takes the binding's declared `T | None` slot.
 //     print("generic none:", g.empty(None), h.empty(None))  # tpyc: ok
-template<typename U>
-void at(::tpy::param_val_or_ref_t<U> p) {
-    ::G<::tpy::storage_t<U>> g = ::G<::tpy::storage_t<U>>();
-    TwinG<::tpy::readonly_arg_t<U>> h = TwinG<::tpy::readonly_arg_t<U>>();
-    std::cout << "generic none:" << " " << ::tpy::print_bool(static_cast<bool>(g.empty(::tpy::none_of<::tpy::opt_val_or_ptr_t<U>>()))) << " " << ::tpy::print_bool(h.empty(::tpy::none_of<::tpy::opt_val_or_ptr_t<U>>())) << "\n" << ::tpy::check_signals;
+template<typename __tpy_tp_U>
+void at(::tpy::param_val_or_ref_t<__tpy_tp_U> p) {
+    ::G<::tpy::storage_t<__tpy_tp_U>> g = ::G<::tpy::storage_t<__tpy_tp_U>>();
+    TwinG<::tpy::readonly_arg_t<__tpy_tp_U>> h = TwinG<::tpy::readonly_arg_t<__tpy_tp_U>>();
+    std::cout << "generic none:" << " " << ::tpy::print_bool(static_cast<bool>(g.empty(::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_U>>()))) << " " << ::tpy::print_bool(h.empty(::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_U>>())) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init();

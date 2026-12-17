@@ -8,16 +8,16 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Bag;
+template<typename __tpy_tp_T> struct Bag;
 struct Gen;
 struct Opts;
 struct M;
 struct Base;
 struct Child;
-template<typename T> struct Opt;
+template<typename __tpy_tp_T> struct Opt;
 struct KwPick;
 struct OptPick;
-template<typename T> struct OptBox;
+template<typename __tpy_tp_T> struct OptBox;
 struct Scaler;
 struct Outer;
 struct Coded;
@@ -31,11 +31,11 @@ int64_t combine(int64_t a, int64_t b = 10, int64_t c = 20);
 // def partial(a: int64, b: int64 = 10, c: int64 = 30, *, d: int64 = 40) -> int64:
 int64_t partial(int64_t a, int64_t b = 10, int64_t c = 30, int64_t d = 40);
 // def total[T](*xs: T, k: int64 = 5) -> int64:
-template<typename T>
-int64_t total(::tpy::varargs<T> xs, int64_t k = 5);
+template<typename __tpy_tp_T>
+int64_t total(::tpy::varargs<__tpy_tp_T> xs, int64_t k = 5);
 // def total2[T](*xs: T, k: str = "") -> str:
-template<typename T>
-std::string total2(::tpy::varargs<T> xs, std::string_view k = "");
+template<typename __tpy_tp_T>
+std::string total2(::tpy::varargs<__tpy_tp_T> xs, std::string_view k = "");
 // def g(a: int64, *, k: int64 = 5) -> int64:
 int64_t g(int64_t a, int64_t k = 5);
 // @dispatch
@@ -46,42 +46,42 @@ int64_t outer__int64(int64_t x);
 int64_t outer__str(std::string_view x);
 // @dispatch
 // def apply[U](f: Fn[[int64], U], x: int64) -> U:
-template<typename U, typename __F0>
+template<typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, int64_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> apply__Fn_int64_U__int64(__F0&& f, int64_t x);
+::tpy::val_or_ref_t<__tpy_tp_U> apply__Fn_int64_U__int64(__F0&& f, int64_t x);
 // @dispatch
 // def apply[U](f: Fn[[str], U], x: str) -> U:
-template<typename U, typename __F0>
+template<typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, std::string_view __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> apply__Fn_str_U__str(__F0&& f, std::string_view x);
+::tpy::val_or_ref_t<__tpy_tp_U> apply__Fn_str_U__str(__F0&& f, std::string_view x);
 // def kw_sum(**kw: Unpack[Opts]) -> int64:
 int64_t kw_sum(Opts& kw);
 // def kw_infer[T](x: T, *, k: T = 1) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> kw_infer(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> k = 1);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> kw_infer(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> k = 1);
 // def kw_only[T](*, k: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> kw_only(::tpy::param_val_or_ref_t<T> k);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> kw_only(::tpy::param_val_or_ref_t<__tpy_tp_T> k);
 // def kw_after_args[T](*xs: T, k: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> kw_after_args(::tpy::varargs<T> xs, ::tpy::param_val_or_ref_t<T> k);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> kw_after_args(::tpy::varargs<__tpy_tp_T> xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> k);
 // def opt[T](x: T, *, k: T | None = None) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> opt(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 // def optp[T](x: T, k: T | None = None) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> optp(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> optp(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 // @dispatch
 // def fk[T](*, k: T, fn: Fn[[int64], int64]) -> T:
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, int64_t __a0) {
       { __fn(__a0) } -> std::convertible_to<int64_t>;
   }
-::tpy::val_or_ref_t<T> fk__T__Fn_int64_int64(::tpy::param_val_or_ref_t<T> k, __F0&& fn);
+::tpy::val_or_ref_t<__tpy_tp_T> fk__T__Fn_int64_int64(::tpy::param_val_or_ref_t<__tpy_tp_T> k, __F0&& fn);
 // @dispatch
 // def fk(*, k: str, fn: Fn[[str], str]) -> str:
 template<typename __F0>
@@ -90,11 +90,11 @@ template<typename __F0>
   }
 std::string fk__str__Fn_str_str(std::string_view k, __F0&& fn);
 // def apply_opt[T](maybe: T | None, value: T, fn: Fn[[T], T]) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> apply_opt(::tpy::opt_val_or_ptr_t<T> maybe, ::tpy::param_val_or_ref_t<T> value, __F0&& fn);
+::tpy::val_or_ref_t<__tpy_tp_T> apply_opt(::tpy::opt_val_or_ptr_t<__tpy_tp_T> maybe, ::tpy::param_val_or_ref_t<__tpy_tp_T> value, __F0&& fn);
 // def none_arm_and_trials() -> None:
 void none_arm_and_trials();
 // @dispatch
@@ -138,20 +138,20 @@ void sections_reentry();
 void main();
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
 
     // def __init__(self) -> None:
     Bag();
 
     // def put(self, v: T, *, n: int64 = 2) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v, int64_t n = 2);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v, int64_t n = 2);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -161,8 +161,8 @@ struct Gen {
     Gen() = default;
 
     // def pick[T](self, x: T, y: int64 = 7) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, int64_t y = 7);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t y = 7);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gen";
 };
 
@@ -215,7 +215,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
 }
 
 // class Opt[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Opt {
 
     // def __init__(self) -> None:
@@ -226,9 +226,9 @@ struct Opt {
     static constexpr std::string_view __tpy_class_name__ = "__main__.Opt";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Opt<T>& obj) {
-    ::tpy::print_object_default(os, Opt<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Opt<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Opt<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -238,8 +238,8 @@ struct KwPick {
     KwPick() = default;
 
     // def pick[T](self, x: T, *, k: T) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> k);
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.KwPick";
 };
 
@@ -254,8 +254,8 @@ struct OptPick {
     OptPick() = default;
 
     // def pick[T](self, x: T, *, k: T | None = None) -> T:
-    template<typename T>
-    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
+    template<typename __tpy_tp_T>
+    ::tpy::val_or_ref_t<__tpy_tp_T> pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptPick";
 };
 
@@ -265,20 +265,20 @@ inline std::ostream& operator<<(std::ostream& os, const OptPick& obj) {
 }
 
 // class OptBox[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct OptBox {
     // self.x = x
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     // def __init__(self, x: T, *, k: T | None = None) -> None:
     OptBox() = default;
-    explicit OptBox(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
+    explicit OptBox(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> k = ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const OptBox<T>& obj) {
-    ::tpy::print_object_default(os, OptBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const OptBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, OptBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -479,108 +479,108 @@ inline int64_t Child::run() {
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Bag<T>::Bag() {
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag() {
 }
 
 // def put(self, v: T, *, n: int64 = 2) -> None:
 //     print("pending", v, n)
-template<typename T>
-inline void Bag<T>::put(::tpy::param_val_or_ref_t<T> v, int64_t n) {
+template<typename __tpy_tp_T>
+inline void Bag<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v, int64_t n) {
     std::cout << "pending" << " " << ::tpy::ValuePrinter(v) << " " << n << "\n" << ::tpy::check_signals;
 }
 
 // def pick[T](self, x: T, y: int64 = 7) -> T:
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Gen::pick(::tpy::param_val_or_ref_t<T> x, int64_t y) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Gen::pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t y) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // def __init__(self) -> None:
 //     pass
-template<typename T>
-inline Opt<T>::Opt() {
+template<typename __tpy_tp_T>
+inline Opt<__tpy_tp_T>::Opt() {
 }
 
 // def f(self, x: int64 | None = 0, *, k: int64 = 2) -> None:
 //     print("method-optional-default", x, k)
-template<typename T>
-inline void Opt<T>::f(std::optional<int64_t> x, int64_t k) {
+template<typename __tpy_tp_T>
+inline void Opt<__tpy_tp_T>::f(std::optional<int64_t> x, int64_t k) {
     std::cout << "method-optional-default" << " " << ::tpy::print_optional_val(x) << " " << k << "\n" << ::tpy::check_signals;
 }
 
 // def pick[T](self, x: T, *, k: T) -> T:
 //     return k
-template<typename T>
-inline ::tpy::val_or_ref_t<T> KwPick::pick(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> k) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(k));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> KwPick::pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> k) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(k));
 }
 
 // def pick[T](self, x: T, *, k: T | None = None) -> T:
 //     return x
-template<typename T>
-inline ::tpy::val_or_ref_t<T> OptPick::pick(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> OptPick::pick(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> k) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 
 // def __init__(self, x: T, *, k: T | None = None) -> None:
 //     self.x = x
-template<typename T>
-inline OptBox<T>::OptBox(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k) : x(::tpy::param_consume<T>(x)) {}
+template<typename __tpy_tp_T>
+inline OptBox<__tpy_tp_T>::OptBox(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> k) : x(::tpy::param_consume<__tpy_tp_T>(x)) {}
 
 // # generic *args: the keyword-only parameter after the pack is no element.
 // def total[T](*xs: T, k: int64 = 5) -> int64:
 //     return len(xs) * 100 + k
-template<typename T>
-int64_t total(::tpy::varargs<T> xs, int64_t k) {
+template<typename __tpy_tp_T>
+int64_t total(::tpy::varargs<__tpy_tp_T> xs, int64_t k) {
     return (::tpy::add_check<int64_t>(static_cast<int64_t>((::tpy::mul_check<int32_t>(::tpy::__len__(xs), 100))), k));
 }
 // def total2[T](*xs: T, k: str = "") -> str:
 //     return str(len(xs)) + k
-template<typename T>
-std::string total2(::tpy::varargs<T> xs, std::string_view k) {
+template<typename __tpy_tp_T>
+std::string total2(::tpy::varargs<__tpy_tp_T> xs, std::string_view k) {
     return (::tpy::str_concat(std::string(::tpy::__str__(::tpy::__len__(xs))), k));
 }
 // @dispatch
 // def apply[U](f: Fn[[int64], U], x: int64) -> U:
 //     return f(x)
-template<typename U, typename __F0>
+template<typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, int64_t __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> apply__Fn_int64_U__int64(__F0&& f, int64_t x) {
+::tpy::val_or_ref_t<__tpy_tp_U> apply__Fn_int64_U__int64(__F0&& f, int64_t x) {
     return f(x);
 }
 // @dispatch
 // def apply[U](f: Fn[[str], U], x: str) -> U:
 //     return f(x)
-template<typename U, typename __F0>
+template<typename __tpy_tp_U, typename __F0>
   requires requires(__F0& __fn, std::string_view __a0) {
-      { __fn(__a0) } -> ::tpy::returns_form<U>;
+      { __fn(__a0) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
-::tpy::val_or_ref_t<U> apply__Fn_str_U__str(__F0&& f, std::string_view x) {
+::tpy::val_or_ref_t<__tpy_tp_U> apply__Fn_str_U__str(__F0&& f, std::string_view x) {
     return f(x);
 }
 // # Keyword-only arguments are inference evidence, as positional ones are: an
 // # argument that agrees with `x` infers `T`, and one alone decides it.
 // def kw_infer[T](x: T, *, k: T = 1) -> T:
 //     return k
-template<typename T>
-::tpy::val_or_ref_t<T> kw_infer(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> k) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(k));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> kw_infer(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::param_val_or_ref_t<__tpy_tp_T> k) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(k));
 }
 // def kw_only[T](*, k: T) -> T:
 //     return k
-template<typename T>
-::tpy::val_or_ref_t<T> kw_only(::tpy::param_val_or_ref_t<T> k) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(k));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> kw_only(::tpy::param_val_or_ref_t<__tpy_tp_T> k) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(k));
 }
 // def kw_after_args[T](*xs: T, k: T) -> T:
 //     return k
-template<typename T>
-::tpy::val_or_ref_t<T> kw_after_args(::tpy::varargs<T> xs, ::tpy::param_val_or_ref_t<T> k) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(k));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> kw_after_args(::tpy::varargs<__tpy_tp_T> xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> k) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(k));
 }
 // # A `None` at a `T | None` parameter fills its None arm: no evidence for `T`
 // # beside an argument that is, keyword or positional.
@@ -588,34 +588,34 @@ template<typename T>
 //     if k is not None:
 //         return k
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> opt(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> k) {
     if ((::tpy::opt_has_value(k))) {
         return (*k);
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def optp[T](x: T, k: T | None = None) -> T:
 //     if k is not None:
 //         return k
 //     return x
-template<typename T>
-::tpy::val_or_ref_t<T> optp(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> optp(::tpy::param_val_or_ref_t<__tpy_tp_T> x, ::tpy::opt_val_or_ptr_t<__tpy_tp_T> k) {
     if ((::tpy::opt_has_value(k))) {
         return (*k);
     }
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // # A candidate tried per lambda infers `T` from its keyword-only `k`.
 // @dispatch
 // def fk[T](*, k: T, fn: Fn[[int64], int64]) -> T:
 //     return k
-template<typename T, typename __F0>
+template<typename __tpy_tp_T, typename __F0>
   requires requires(__F0& __fn, int64_t __a0) {
       { __fn(__a0) } -> std::convertible_to<int64_t>;
   }
-::tpy::val_or_ref_t<T> fk__T__Fn_int64_int64(::tpy::param_val_or_ref_t<T> k, __F0&& fn) {
-    return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(k));
+::tpy::val_or_ref_t<__tpy_tp_T> fk__T__Fn_int64_int64(::tpy::param_val_or_ref_t<__tpy_tp_T> k, __F0&& fn) {
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(k));
 }
 // @dispatch
 // def fk(*, k: str, fn: Fn[[str], str]) -> str:
@@ -631,12 +631,12 @@ std::string fk__str__Fn_str_str(std::string_view k, __F0&& fn) {
 // # the `None`.
 // def apply_opt[T](maybe: T | None, value: T, fn: Fn[[T], T]) -> T:
 //     return fn(value)
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> apply_opt(::tpy::opt_val_or_ptr_t<T> maybe, ::tpy::param_val_or_ref_t<T> value, __F0&& fn) {
-    return fn(::tpy::param_pass_last<T>(value));
+::tpy::val_or_ref_t<__tpy_tp_T> apply_opt(::tpy::opt_val_or_ptr_t<__tpy_tp_T> maybe, ::tpy::param_val_or_ref_t<__tpy_tp_T> value, __F0&& fn) {
+    return fn(::tpy::param_pass_last<__tpy_tp_T>(value));
 }
 
 void __tpy_init();

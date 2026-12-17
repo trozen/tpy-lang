@@ -1,10 +1,20 @@
-# T() default with kwargs gap-filling: f(1, c=3) skips b: T = T()
-from tpy import int32
+# Keyword gap-filling past generic `None` defaults: f(1, c=3) skips
+# `b: T | None = None`, which the body replaces by the type's default value.
+from tpy import Default, int32, make_default
 
-def three_params[T](a: T, b: T = T(), c: T = T()) -> None:
+
+def show[T: Default](v: T | None) -> None:
+    if v is None:
+        d: T = make_default()
+        print(d)
+    else:
+        print(v)
+
+
+def three_params[T: Default](a: T, b: T | None = None, c: T | None = None) -> None:
     print(a)
-    print(b)
-    print(c)
+    show(b)
+    show(c)
 
 def main() -> None:
     three_params[int32](10, c=5)

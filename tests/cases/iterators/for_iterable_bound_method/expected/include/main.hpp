@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 struct RangeIter;
 struct MyRange;
-template<::tpystd::typing::Iterable<int32_t> T> struct Summer;
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T> struct Summer;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -61,23 +61,23 @@ inline std::ostream& operator<<(std::ostream& os, const MyRange& obj) {
 }
 
 // class Summer[T: Iterable[int32]]:
-template<::tpystd::typing::Iterable<int32_t> T>
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
 struct Summer {
     // items: T
-    ::tpy::storage_t<T> items;
+    ::tpy::storage_t<__tpy_tp_T> items;
 
     // def __init__(self, items: T) -> None:
     Summer() = default;
-    explicit Summer(::tpy::param_val_or_ref_t<T> items);
+    explicit Summer(::tpy::param_val_or_ref_t<__tpy_tp_T> items);
 
     // def total(self) -> int32:
     int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Summer<T>& obj) {
-    ::tpy::print_object_default(os, Summer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Summer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Summer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -119,16 +119,16 @@ inline RangeIter MyRange::__iter__() {
 
 // def __init__(self, items: T) -> None:
 //     self.items = items
-template<::tpystd::typing::Iterable<int32_t> T>
-inline Summer<T>::Summer(::tpy::param_val_or_ref_t<T> items) : items(::tpy::param_consume<T>(items)) {}
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+inline Summer<__tpy_tp_T>::Summer(::tpy::param_val_or_ref_t<__tpy_tp_T> items) : items(::tpy::param_consume<__tpy_tp_T>(items)) {}
 
 // def total(self) -> int32:
 //     result: int32 = 0
 //     for x in self.items:
 //         result += x
 //     return result
-template<::tpystd::typing::Iterable<int32_t> T>
-inline int32_t Summer<T>::total() {
+template<::tpystd::typing::Iterable<int32_t> __tpy_tp_T>
+inline int32_t Summer<__tpy_tp_T>::total() {
     int32_t result = 0;
     auto& __src_0 = this->items;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

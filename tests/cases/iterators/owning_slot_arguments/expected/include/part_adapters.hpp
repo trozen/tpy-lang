@@ -8,19 +8,19 @@
 namespace tpyapp::part_adapters {
 
 // class Rows[T](Iterable[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Rows = requires(::tpy::storage_t<T>& t) {
     ::tpy::handover_iter<T>(t);
 };
 
 // class OwnRows[T](Iterable[Own[T]], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept OwnRows = requires(::tpy::storage_t<T>& t) {
     ::tpy::handover_iter<T>(t);
 };
 
 // class Pairs[T](Iterable[tuple[T, T]], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Pairs = requires(::tpy::storage_t<T>& t) {
     ::tpy::__iter__(t);
 };
@@ -32,14 +32,14 @@ concept FixedRows = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Steps[T](Iterator[T], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Steps = requires(::tpy::storage_t<T>& t) {
     t.__next__();
     ::tpy::__iter__(t);
 };
 
 // class Stepper[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Stepper = requires(::tpy::storage_t<T>& t) {
     t.__next__();
 };
@@ -51,7 +51,7 @@ concept Walk = requires(::tpy::storage_t<T>& t) {
 };
 
 // class Tagged[T](Iterable[Own[T]], Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Tagged = requires(::tpy::storage_t<T>& t) {
     ::tpy::handover_iter<T>(t);
     { t.tag } -> std::convertible_to<int32_t>;
@@ -70,10 +70,10 @@ int32_t total(T_rs&& rs);
 template<::tpyapp::part_adapters::OwnRows<R> T_rs>
 int32_t take(T_rs&& rs);
 // def count_own[T](rs: OwnRows[T]) -> int32:
-template<typename T, ::tpyapp::part_adapters::OwnRows<T> T_rs>
+template<typename __tpy_tp_T, ::tpyapp::part_adapters::OwnRows<__tpy_tp_T> T_rs>
 int32_t count_own(T_rs&& rs);
 // def count_pairs[T](rs: Pairs[T]) -> int32:
-template<typename T, ::tpyapp::part_adapters::Pairs<T> T_rs>
+template<typename __tpy_tp_T, ::tpyapp::part_adapters::Pairs<__tpy_tp_T> T_rs>
 int32_t count_pairs(T_rs&& rs);
 // def total_fixed(rs: FixedRows) -> int32:
 template<::tpyapp::part_adapters::FixedRows T_rs>
@@ -82,8 +82,8 @@ int32_t total_fixed(T_rs&& rs);
 template<::tpyapp::part_adapters::Steps<int32_t> T_s>
 int32_t sum_steps(T_s&& s);
 // def first[T](s: Stepper[T], d: T) -> T:
-template<typename T, ::tpyapp::part_adapters::Stepper<T> T_s>
-::tpy::val_or_ref_t<T> first(T_s&& s, ::tpy::param_val_or_ref_t<T> d);
+template<typename __tpy_tp_T, ::tpyapp::part_adapters::Stepper<__tpy_tp_T> T_s>
+::tpy::val_or_ref_t<__tpy_tp_T> first(T_s&& s, ::tpy::param_val_or_ref_t<__tpy_tp_T> d);
 // def count(it: Iterable[int32]) -> int32:
 template<::tpystd::typing::Iterable<int32_t> T_it>
 int32_t count(T_it&& it);
@@ -226,7 +226,7 @@ int32_t take(T_rs&& rs) {
 //     for _ in rs:
 //         n += 1
 //     return n
-template<typename T, ::tpyapp::part_adapters::OwnRows<T> T_rs>
+template<typename __tpy_tp_T, ::tpyapp::part_adapters::OwnRows<__tpy_tp_T> T_rs>
 int32_t count_own(T_rs&& rs) {
     int32_t n = 0;
     auto& __src_0 = rs;
@@ -244,7 +244,7 @@ int32_t count_own(T_rs&& rs) {
 //     for _ in rs:
 //         n += 1
 //     return n
-template<typename T, ::tpyapp::part_adapters::Pairs<T> T_rs>
+template<typename __tpy_tp_T, ::tpyapp::part_adapters::Pairs<__tpy_tp_T> T_rs>
 int32_t count_pairs(T_rs&& rs) {
     int32_t n = 0;
     auto& __src_0 = rs;
@@ -298,14 +298,14 @@ int32_t sum_steps(T_s&& s) {
 //         return s.__next__()
 //     except StopIteration:
 //         return d
-template<typename T, ::tpyapp::part_adapters::Stepper<T> T_s>
-::tpy::val_or_ref_t<T> first(T_s&& s, ::tpy::param_val_or_ref_t<T> d) {
+template<typename __tpy_tp_T, ::tpyapp::part_adapters::Stepper<__tpy_tp_T> T_s>
+::tpy::val_or_ref_t<__tpy_tp_T> first(T_s&& s, ::tpy::param_val_or_ref_t<__tpy_tp_T> d) {
     {
         return (*({ auto __er_2 = s.__next__(); if (!__er_2.has_value()) goto __except_1; &::tpy::unwrap_ref(*__er_2); }));
         goto __after_try_1;
         // except StopIteration:
         __except_1:;
-        return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(d));
+        return ::tpy::param_to_return<__tpy_tp_T>(::tpy::param_handoff<__tpy_tp_T>(d));
         __after_try_1:;
     }
 }

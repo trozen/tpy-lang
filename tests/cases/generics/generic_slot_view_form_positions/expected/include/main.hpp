@@ -10,12 +10,12 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Boxed;
-template<typename T> struct OwnBoxed;
+template<typename __tpy_tp_T> struct Boxed;
+template<typename __tpy_tp_T> struct OwnBoxed;
 struct MyErr;
 struct Ctx;
 struct Holder;
-template<typename T> struct Labels;
+template<typename __tpy_tp_T> struct Labels;
 
 extern std::vector<std::string>* NAMES;
 extern std::string KEY;
@@ -25,13 +25,13 @@ struct __gen_gen_body;
 struct __coro_async_body;
 
 // def has_item[T: Equatable](xs: list[T], v: T) -> bool:
-template<::tpystd::tpy::Equatable T>
-bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+template<::tpystd::tpy::Equatable __tpy_tp_T>
+bool has_item(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def has_item_str(xs: list[str], v: str) -> bool:
 bool has_item_str(std::vector<std::string>& xs, std::string_view v);
 // def peek[T](xs: list[T], v: readonly[T]) -> bool:
-template<typename T>
-bool peek(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v);
+template<typename __tpy_tp_T>
+bool peek(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> v);
 // def peek_str(xs: list[str], v: readonly[str]) -> bool:
 bool peek_str(std::vector<std::string>& xs, std::string_view v);
 // def peek_bytes(xs: list[bytes], v: readonly[bytes]) -> bool:
@@ -74,41 +74,41 @@ void inverse(std::string_view k, const ::tpy::BigInt& n);
 void main();
 
 // class Boxed[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Boxed {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, value: T) -> None:
     Boxed() = default;
-    explicit Boxed(::tpy::param_val_or_ref_t<T> value);
+    explicit Boxed(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Boxed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Boxed<T>& obj) {
-    ::tpy::print_object_default(os, Boxed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Boxed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Boxed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class OwnBoxed[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct OwnBoxed {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, value: Own[T]) -> None:
     OwnBoxed() = default;
-    explicit OwnBoxed(::tpy::own_param_t<T> value);
+    explicit OwnBoxed(::tpy::own_param_t<__tpy_tp_T> value);
 
     // def put(self, value: Own[T]) -> None:
-    void put(::tpy::own_param_t<T> value);
+    void put(::tpy::own_param_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OwnBoxed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const OwnBoxed<T>& obj) {
-    ::tpy::print_object_default(os, OwnBoxed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const OwnBoxed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, OwnBoxed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -161,23 +161,23 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class Labels[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Labels {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self, first: T) -> None:
     Labels() = default;
-    explicit Labels(::tpy::param_val_or_ref_t<T> first);
+    explicit Labels(::tpy::param_val_or_ref_t<__tpy_tp_T> first);
 
     // def has(self, value: T) -> bool:
-    bool has(::tpy::param_val_or_ref_t<T> value);
+    bool has(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Labels";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Labels<T>& obj) {
-    ::tpy::print_object_default(os, Labels<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Labels<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Labels<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -258,40 +258,40 @@ inline void Holder::method(std::string_view k) {
 
 // def __init__(self, value: T) -> None:
 //     self.v = value  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Boxed<T>::Boxed(::tpy::param_val_or_ref_t<T> value) : v(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T>
+inline Boxed<__tpy_tp_T>::Boxed(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : v(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def __init__(self, value: Own[T]) -> None:
 //     # An Own[T] source MOVES into the field, so no copy warning here.
 //     self.v = value  # tpyc: ok
-template<typename T>
-inline OwnBoxed<T>::OwnBoxed(::tpy::own_param_t<T> value) : v(std::move(value)) {}
+template<typename __tpy_tp_T>
+inline OwnBoxed<__tpy_tp_T>::OwnBoxed(::tpy::own_param_t<__tpy_tp_T> value) : v(std::move(value)) {}
 
 // def put(self, value: Own[T]) -> None:
 //     self.v = value  # tpyc: ok
-template<typename T>
-inline void OwnBoxed<T>::put(::tpy::own_param_t<T> value) {
+template<typename __tpy_tp_T>
+inline void OwnBoxed<__tpy_tp_T>::put(::tpy::own_param_t<__tpy_tp_T> value) {
     this->v = std::move(value);
 }
 
 // def __init__(self, first: T) -> None:
 //     self.items = [first]  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-inline Labels<T>::Labels(::tpy::param_val_or_ref_t<T> first) : items(::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(first))) {}
+template<typename __tpy_tp_T>
+inline Labels<__tpy_tp_T>::Labels(::tpy::param_val_or_ref_t<__tpy_tp_T> first) : items(::tpy::make_vector<::tpy::storage_t<__tpy_tp_T>>(::tpy::param_to_storage<__tpy_tp_T>(first))) {}
 
 // def has(self, value: T) -> bool:
 //     for it in self.items:
 //         if it == value:
 //             return True
 //     return False
-template<typename T>
-inline bool Labels<T>::has(::tpy::param_val_or_ref_t<T> value) {
+template<typename __tpy_tp_T>
+inline bool Labels<__tpy_tp_T>::has(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
     auto& __obj_0 = this->items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> it = *__beg_0;
-        if (::tpy::value_eq<T, T>(it, value)) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> it = *__beg_0;
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(it, value)) {
             return true;
         }
     }
@@ -303,14 +303,14 @@ inline bool Labels<T>::has(::tpy::param_val_or_ref_t<T> value) {
 //         if x == v:
 //             return True
 //     return False
-template<::tpystd::tpy::Equatable T>
-bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+template<::tpystd::tpy::Equatable __tpy_tp_T>
+bool has_item(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        if (::tpy::value_eq<T, T>(x, v)) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(x, v)) {
             return true;
         }
     }
@@ -323,14 +323,14 @@ bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T>
 //         if x == v:
 //             return True
 //     return False
-template<typename T>
-bool peek(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v) {
+template<typename __tpy_tp_T>
+bool peek(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_cref_t<__tpy_tp_T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        if (::tpy::value_eq<T, T>(x, v)) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(x, v)) {
             return true;
         }
     }

@@ -9,22 +9,22 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_doubled;
 
 // def doubled[T](xs: list[T]) -> Iterator[T]:  # tpyc: ok
-template <typename T>
-__gen_doubled<T> doubled(std::vector<::tpy::storage_t<T>>& xs);
+template <typename __tpy_tp_T>
+__gen_doubled<__tpy_tp_T> doubled(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def main() -> None:
 void main();
 
 // def doubled[T](xs: list[T]) -> Iterator[T]:  # tpyc: ok
-template <typename T>
-struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled<T>, ::tpy::yield_slot_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -36,14 +36,14 @@ struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled<T>, ::tpy::yi
         S_DONE = 4,
     };
 
-    __gen_doubled(std::vector<::tpy::storage_t<T>>& xs)
+    __gen_doubled(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_doubled& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_doubled<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_doubled<__tpy_tp_T>&) {
         return os << "<generator doubled>";
     }
 };
@@ -51,8 +51,8 @@ struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled<T>, ::tpy::yi
 //     for x in xs:
 //         yield x                                          # -> S_RESUME_0
 //         yield x                                          # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_doubled<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_doubled<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -83,9 +83,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_doubled<T>::__
 
 
 // def doubled[T](xs: list[T]) -> Iterator[T]:  # tpyc: ok
-template <typename T>
-__gen_doubled<T> doubled(std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_doubled<T>(xs);
+template <typename __tpy_tp_T>
+__gen_doubled<__tpy_tp_T> doubled(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_doubled<__tpy_tp_T>(xs);
 }
 
 void __tpy_init();

@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct MyBag;
+template<typename __tpy_tp_T> struct MyBag;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,40 +15,40 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class MyBag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct MyBag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     MyBag();
 
     // def add(self, value: T) -> None:
-    void add(::tpy::param_val_or_ref_t<T> value);
+    void add(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def __contains__[T: Equatable](self, value: T) -> bool:
-    bool __contains__(::tpy::param_val_or_cref_t<T> value) const
-      requires ::tpystd::tpy::Equatable<T>;
+    bool __contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> value) const
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyBag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const MyBag<T>& obj) {
-    ::tpy::print_object_default(os, MyBag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const MyBag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, MyBag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline MyBag<T>::MyBag() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline MyBag<__tpy_tp_T>::MyBag() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def add(self, value: T) -> None:
 //     self.items.append(value)
-template<typename T>
-inline void MyBag<T>::add(::tpy::param_val_or_ref_t<T> value) {
-    this->items.push_back(::tpy::param_consume<T>(value));
+template<typename __tpy_tp_T>
+inline void MyBag<__tpy_tp_T>::add(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    this->items.push_back(::tpy::param_consume<__tpy_tp_T>(value));
 }
 
 // def __contains__[T: Equatable](self, value: T) -> bool:
@@ -56,15 +56,15 @@ inline void MyBag<T>::add(::tpy::param_val_or_ref_t<T> value) {
 //         if it == value:
 //             return True
 //     return False
-template<typename T>
-inline bool MyBag<T>::__contains__(::tpy::param_val_or_cref_t<T> value) const
-  requires ::tpystd::tpy::Equatable<T> {
+template<typename __tpy_tp_T>
+inline bool MyBag<__tpy_tp_T>::__contains__(::tpy::param_val_or_cref_t<__tpy_tp_T> value) const
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
     auto& __obj_0 = this->items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> it = *__beg_0;
-        if (::tpy::value_eq<T, T>(it, value)) {
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> it = *__beg_0;
+        if (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(it, value)) {
             return true;
         }
     }

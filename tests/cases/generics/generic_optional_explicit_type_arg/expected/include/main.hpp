@@ -13,17 +13,17 @@ struct C;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def empty[T]() -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> empty();
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> empty();
 // def is_def[T](o: T | None) -> bool:
-template<typename T>
-bool is_def(::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+bool is_def(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def show[T](o: T | None) -> None:
-template<typename T>
-void show(::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+void show(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def relay[T](x: T) -> None:
-template<typename T>
-void relay(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+void relay(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -49,14 +49,14 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 inline C::C(int32_t n) : n(n) {}
 // def empty[T]() -> T | None:
 //     return None  # the trait form's empty value  # tpyc: ok
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> empty() {
-    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>();
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> empty() {
+    return ::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>();
 }
 // def is_def[T](o: T | None) -> bool:
 //     return o is not None
-template<typename T>
-bool is_def(::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+bool is_def(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     return (::tpy::opt_has_value(o));
 }
 // def show[T](o: T | None) -> None:
@@ -64,19 +64,19 @@ bool is_def(::tpy::opt_val_or_ptr_t<T> o) {
 //         print("none")
 //     else:
 //         print("some", o)
-template<typename T>
-void show(::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+void show(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     if ((!::tpy::opt_has_value(o))) {
         std::cout << "none" << "\n" << ::tpy::check_signals;
     } else {
-        std::cout << "some" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(o) << "\n" << ::tpy::check_signals;
+        std::cout << "some" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(o) << "\n" << ::tpy::check_signals;
     }
 }
 // def relay[T](x: T) -> None:
 //     show[T](None)  # None at the trait parameter, T fixed explicitly  # tpyc: ok
-template<typename T>
-void relay(::tpy::param_val_or_ref_t<T> x) {
-    ::tpyapp::main::show<T>(::tpy::none_of<::tpy::opt_val_or_ptr_t<T>>());
+template<typename __tpy_tp_T>
+void relay(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpyapp::main::show<__tpy_tp_T>(::tpy::none_of<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>());
 }
 
 void __tpy_init();

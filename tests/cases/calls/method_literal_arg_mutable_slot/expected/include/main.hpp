@@ -17,8 +17,8 @@ int32_t sink(int32_t n);
 // def mk() -> Own[list[int32]]:
 std::vector<int32_t> mk();
 // def push_gen[T](x: T, xs: list[int32]) -> int32:
-template<typename T>
-int32_t push_gen(::tpy::param_val_or_ref_t<T> x, std::vector<int32_t>& xs);
+template<typename __tpy_tp_T>
+int32_t push_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<int32_t>& xs);
 // def push_free(xs: list[int32]) -> int32:
 int32_t push_free(std::vector<int32_t>& xs);
 // def main() -> None:
@@ -208,8 +208,8 @@ inline int32_t K::fill_static_dict(::tpy::ordered_map<std::string, int32_t>& d) 
 // def push_gen[T](x: T, xs: list[int32]) -> int32:
 //     xs.append(9)
 //     return len(xs)
-template<typename T>
-int32_t push_gen(::tpy::param_val_or_ref_t<T> x, std::vector<int32_t>& xs) {
+template<typename __tpy_tp_T>
+int32_t push_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x, std::vector<int32_t>& xs) {
     xs.push_back(9);
     return ::tpy::__len__(xs);
 }

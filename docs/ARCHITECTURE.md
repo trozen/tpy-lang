@@ -805,6 +805,22 @@ keyed by name -- they share-point the underlying Info objects
 module's `exports.records`) but do not carry attribution; the
 table is where defining_module / canonical_name live.
 
+A generic's type parameters are bindings in sema's `Namespace` chain: a
+`BindingKind.TYPE_PARAM` level (its `type_params_of` is the class or
+function declaration) between the scope enclosing the declaration and
+the body's own level -- a method's root hangs under its class's level
+and its own, a nested def's under the enclosing body's namespace and its
+own level, a generator expression's frame under the levels visible where
+it is written, rebuilt from their declarations, and a level of its own
+for the type parameters the frame is generic over -- every one visible
+there, those of the generics a nested def is written in included, so a
+read in the frame reaches the same binding as one written beside it
+(`SemanticContext.type_param_levels`). Every read
+(`resolve_name`, calls, type heads, bounds, `global` / `nonlocal`)
+decides from the binding it reaches; the declaration side (parser,
+`resolve_refs`, the level builder) reads the visible type parameters
+from one function, `parse.nodes.visible_type_params`.
+
 Every dotted name of a class or enum (`m.Outer.Inner`, `pkg.sub.mod.Kind`,
 `Outer.Err`) resolves through one walk over these tables,
 `resolve_type_path`: each layer resolves the path's HEAD in its own scope

@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Holder;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,41 +15,41 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // _p: Ptr[T]
-    ::tpy::storage_t<T>* _p;
+    ::tpy::storage_t<__tpy_tp_T>* _p;
 
     // def __init__(self, p: Ptr[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::storage_t<T>* p);
+    explicit Holder(::tpy::storage_t<__tpy_tp_T>* p);
 
     // @staticmethod
     // def make[U: T](p: Ptr[U]) -> Own[Holder[T]]:
-    template<typename U>
-    static Holder<T> make(::tpy::storage_t<U>* p);
+    template<typename __tpy_tp_U>
+    static Holder<__tpy_tp_T> make(::tpy::storage_t<__tpy_tp_U>* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, p: Ptr[T]) -> None:
 //     self._p = p
-template<typename T>
-inline Holder<T>::Holder(::tpy::storage_t<T>* p) : _p(p) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::storage_t<__tpy_tp_T>* p) : _p(p) {}
 
 // @staticmethod
 // def make[U: T](p: Ptr[U]) -> Own[Holder[T]]:
 //     return Holder[T](p)  # tpyc: ok
-template<typename T>
-template<typename U>
-inline Holder<T> Holder<T>::make(::tpy::storage_t<U>* p) {
-    return Holder<T>(p);
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline Holder<__tpy_tp_T> Holder<__tpy_tp_T>::make(::tpy::storage_t<__tpy_tp_U>* p) {
+    return Holder<__tpy_tp_T>(p);
 }
 
 void __tpy_init();

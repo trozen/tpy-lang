@@ -8,7 +8,7 @@
 namespace tpyapp::main {
 
 struct Node;
-template<::tpy::ReferenceType T> struct Shelf;
+template<::tpy::ReferenceType __tpy_tp_T> struct Shelf;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -32,28 +32,28 @@ inline std::ostream& operator<<(std::ostream& os, const Node& obj) {
 }
 
 // class Shelf[T: ReferenceType]:
-template<::tpy::ReferenceType T>
+template<::tpy::ReferenceType __tpy_tp_T>
 struct Shelf {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Shelf();
 
     // def put(self, v: Own[T]) -> None:
-    void put(::tpy::own_param_t<T> v);
+    void put(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def first(self) -> T:
-    ::tpy::val_or_ref_t<T> first();
+    ::tpy::val_or_ref_t<__tpy_tp_T> first();
 
     // def first_is(self, v: T) -> bool:
-    bool first_is(::tpy::param_val_or_ref_t<T> v);
+    bool first_is(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelf";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Shelf<T>& obj) {
-    ::tpy::print_object_default(os, Shelf<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Shelf<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Shelf<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -64,20 +64,20 @@ inline Node::Node(int32_t n) : n(n) {}
 
 // def __init__(self) -> None:
 //     self.items = []
-template<::tpy::ReferenceType T>
-inline Shelf<T>::Shelf() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<::tpy::ReferenceType __tpy_tp_T>
+inline Shelf<__tpy_tp_T>::Shelf() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def put(self, v: Own[T]) -> None:
 //     self.items.append(v)
-template<::tpy::ReferenceType T>
-inline void Shelf<T>::put(::tpy::own_param_t<T> v) {
+template<::tpy::ReferenceType __tpy_tp_T>
+inline void Shelf<__tpy_tp_T>::put(::tpy::own_param_t<__tpy_tp_T> v) {
     this->items.push_back(std::move(v));
 }
 
 // def first(self) -> T:
 //     return self.items[0]
-template<::tpy::ReferenceType T>
-inline ::tpy::val_or_ref_t<T> Shelf<T>::first() {
+template<::tpy::ReferenceType __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Shelf<__tpy_tp_T>::first() {
     return ::tpy::__getitem__(this->items, 0);
 }
 
@@ -85,9 +85,9 @@ inline ::tpy::val_or_ref_t<T> Shelf<T>::first() {
 // def first_is(self, v: T) -> bool:
 //     r = self.first()
 //     return r is v  # tpyc: ok
-template<::tpy::ReferenceType T>
-inline bool Shelf<T>::first_is(::tpy::param_val_or_ref_t<T> v) {
-    ::tpy::val_or_ref_t<T> r = this->first();
+template<::tpy::ReferenceType __tpy_tp_T>
+inline bool Shelf<__tpy_tp_T>::first_is(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    ::tpy::val_or_ref_t<__tpy_tp_T> r = this->first();
     return ::tpy::same_object_checked(&(r), &(v));
 }
 

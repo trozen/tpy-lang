@@ -1,13 +1,19 @@
 # field(default_factory=...) with generic user type
 from dataclasses import dataclass, field
-from tpy import int32
+from tpy import Default, int32, make_default
 
-class Pair[T]:
+class Pair[T: Default]:
     first: T
     second: T
-    def __init__(self, first: T = T(), second: T = T()) -> None:
-        self.first = first
-        self.second = second
+    def __init__(self, first: T | None = None, second: T | None = None) -> None:
+        if first is None:
+            self.first = make_default()
+        else:
+            self.first = first
+        if second is None:
+            self.second = make_default()
+        else:
+            self.second = second
     def __eq__(self, other: Pair[T]) -> bool:
         return self.first == other.first and self.second == other.second
 

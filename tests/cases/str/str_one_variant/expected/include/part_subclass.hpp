@@ -25,8 +25,8 @@ struct PlainAny;
 inline constexpr std::string_view __name__ = "part_subclass";
 
 // def gs[T: Stringable](x: T) -> str:
-template<::tpystd::tpy::Stringable T>
-std::string gs(::tpy::param_val_or_ref_t<T> x);
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+std::string gs(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def show(s: str) -> str:
 std::string show(std::string_view s);
 // def text() -> None:
@@ -300,8 +300,8 @@ inline ::tpy::Any PlainAny::__repr__() const {
 }
 // def gs[T: Stringable](x: T) -> str:
 //     return str(x)
-template<::tpystd::tpy::Stringable T>
-std::string gs(::tpy::param_val_or_ref_t<T> x) {
+template<::tpystd::tpy::Stringable __tpy_tp_T>
+std::string gs(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return std::string(::tpy::__str__(x));
 }
 

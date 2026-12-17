@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Cell;
+template<typename __tpy_tp_T> struct Cell;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,38 +15,38 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // value: T
-    ::tpy::storage_t<T> value;
+    ::tpy::storage_t<__tpy_tp_T> value;
 
     // def __init__(self, value: Own[T]) -> None:
     Cell() = default;
-    explicit Cell(::tpy::own_param_t<T> value);
+    explicit Cell(::tpy::own_param_t<__tpy_tp_T> value);
 
     // def duplicate[T: Copyable](self) -> T:
-    ::tpy::val_or_ref_t<T> duplicate()
-      requires ::tpy::Copyable<T>;
+    ::tpy::val_or_ref_t<__tpy_tp_T> duplicate()
+      requires ::tpy::Copyable<__tpy_tp_T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, value: Own[T]) -> None:
 //     self.value = value
-template<typename T>
-inline Cell<T>::Cell(::tpy::own_param_t<T> value) : value(std::move(value)) {}
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::own_param_t<__tpy_tp_T> value) : value(std::move(value)) {}
 
 // def duplicate[T: Copyable](self) -> T:
 //     return self.value
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::duplicate()
-  requires ::tpy::Copyable<T> {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::duplicate()
+  requires ::tpy::Copyable<__tpy_tp_T> {
     return this->value;
 }
 

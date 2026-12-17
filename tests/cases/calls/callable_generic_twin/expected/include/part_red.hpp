@@ -16,11 +16,11 @@ using ::tpyapp::fixtures::P;
 inline constexpr std::string_view __name__ = "part_red";
 
 // def red[T](func: Fn[[T, T], T], xs: list[T]) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> red(__F0&& func, std::vector<::tpy::storage_t<T>>& xs);
+::tpy::val_or_ref_t<__tpy_tp_T> red(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def red_touch(func: Fn[[P, P], P], xs: list[P]) -> P:
 template<typename __F0>
   requires requires(__F0& __fn, ::tpyapp::fixtures::P& __a0, ::tpyapp::fixtures::P& __a1) {
@@ -29,16 +29,16 @@ template<typename __F0>
   }
 ::tpyapp::fixtures::P& red_touch(__F0&& func, std::vector<::tpyapp::fixtures::P>& xs);
 // def red_snapshot[T](func: Fn[[T, T], T], xs: list[T], v: T) -> T:
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> red_snapshot(__F0&& func, std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+::tpy::val_or_ref_t<__tpy_tp_T> red_snapshot(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 // def concat(a: str, b: str) -> str:
 std::string concat(std::string_view a, std::string_view b);
 // def fin[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> fin(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fin(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -47,19 +47,19 @@ void main();
 //     for i in range(1, len(xs)):
 //         acc = func(acc, xs[i])  # tpyc: ok
 //     return acc
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> red(__F0&& func, std::vector<::tpy::storage_t<T>>& xs) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
-    std::optional<::tpy::storage_t<T>> __slot_2;
+::tpy::val_or_ref_t<__tpy_tp_T> red(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        ::tpy::reseat_result<T>(acc, __slot_2, func(::tpy::param_pass<T>((*acc)), ::tpy::param_pass<T>(::tpy::__getitem__(xs, i))));
+        ::tpy::reseat_result<__tpy_tp_T>(acc, __slot_2, func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, i))));
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*acc)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*acc)));
 }
 // def red_touch(func: Fn[[P, P], P], xs: list[P]) -> P:
 //     return red(func, xs)
@@ -78,20 +78,20 @@ template<typename __F0>
 //     for i in range(1, len(xs)):
 //         acc = func(acc, xs[i])
 //     return acc
-template<typename T, typename __F0>
-  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0, ::tpy::param_val_or_ref_t<T> __a1) {
-      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<T>;
+template<typename __tpy_tp_T, typename __F0>
+  requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a0, ::tpy::param_val_or_ref_t<__tpy_tp_T> __a1) {
+      { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_T>;
   }
-::tpy::val_or_ref_t<T> red_snapshot(__F0&& func, std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* acc = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
-    ::tpy::__setitem__(xs, 0, ::tpy::param_consume<T>(v));
-    std::optional<::tpy::storage_t<T>> __slot_2;
+::tpy::val_or_ref_t<__tpy_tp_T> red_snapshot(__F0&& func, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, ::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* acc = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    ::tpy::__setitem__(xs, 0, ::tpy::param_consume<__tpy_tp_T>(v));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        ::tpy::reseat_result<T>(acc, __slot_2, func(::tpy::param_pass<T>((*acc)), ::tpy::param_pass<T>(::tpy::__getitem__(xs, i))));
+        ::tpy::reseat_result<__tpy_tp_T>(acc, __slot_2, func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(xs, i))));
     }
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*acc)));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*acc)));
 }
 // def fin[T](x: T) -> T:
 //     try:
@@ -99,15 +99,15 @@ template<typename T, typename __F0>
 //         return x
 //     finally:
 //         print("red-fin finally")
-template<typename T>
-::tpy::val_or_ref_t<T> fin(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fin(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     {
         bool __fin_ran_1 = false;
         try {
             auto* __tpy_retp_0 = &(x);
             __fin_ran_1 = true;
             std::cout << "red-fin finally" << "\n" << ::tpy::check_signals;
-            return ::tpy::param_to_return_last<T>(*__tpy_retp_0);
+            return ::tpy::param_to_return_last<__tpy_tp_T>(*__tpy_retp_0);
         } catch (...) {
             if (!__fin_ran_1) {
                 std::cout << "red-fin finally" << "\n" << ::tpy::check_signals;

@@ -7,123 +7,123 @@
 
 namespace tpyapp::bags {
 
-template<typename T> struct Bag;
-template<typename T> struct Cell;
-template<::tpystd::tpy::Hashable T> struct Keyed;
-template<typename T, std::size_t N> struct Mat;
+template<typename __tpy_tp_T> struct Bag;
+template<typename __tpy_tp_T> struct Cell;
+template<::tpystd::tpy::Hashable __tpy_tp_T> struct Keyed;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Mat;
 
 inline constexpr std::string_view __name__ = "bags";
 
 // class Bag[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Bag {
     // items: list[T]
-    std::vector<::tpy::storage_t<T>> items;
+    std::vector<::tpy::storage_t<__tpy_tp_T>> items;
 
     // def __init__(self) -> None:
     Bag();
 
     // def put(self, v: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> v);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "bags.Bag";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
-    ::tpy::print_object_default(os, Bag<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Bag<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Bag<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_ref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "bags.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Keyed[T: Hashable]:
-template<::tpystd::tpy::Hashable T>
+template<::tpystd::tpy::Hashable __tpy_tp_T>
 struct Keyed {
     // keys: set[T]
-    ::tpy::ordered_set<::tpy::storage_t<T>> keys;
+    ::tpy::ordered_set<::tpy::storage_t<__tpy_tp_T>> keys;
 
     // def __init__(self) -> None:
     Keyed();
 
     // def put(self, k: T) -> None:
-    void put(::tpy::param_val_or_ref_t<T> k);
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> k);
     static constexpr std::string_view __tpy_class_name__ = "bags.Keyed";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Keyed<T>& obj) {
-    ::tpy::print_object_default(os, Keyed<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Keyed<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Keyed<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Mat[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Mat {
     // a: Array[T, N]
-    std::array<::tpy::storage_t<T>, N> a;
+    std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N> a;
 
     // def __init__(self, a: Array[T, N]) -> None:
     Mat() = default;
-    explicit Mat(std::array<::tpy::storage_t<T>, N>& a);
+    explicit Mat(std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>& a);
     static constexpr std::string_view __tpy_class_name__ = "bags.Mat";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Mat<T, N>& obj) {
-    ::tpy::print_object_default(os, Mat<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Mat<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Mat<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self) -> None:
 //     self.items = []
-template<typename T>
-inline Bag<T>::Bag() : items(std::vector<::tpy::storage_t<T>>{}) {}
+template<typename __tpy_tp_T>
+inline Bag<__tpy_tp_T>::Bag() : items(std::vector<::tpy::storage_t<__tpy_tp_T>>{}) {}
 
 // def put(self, v: T) -> None:
 //     self.items.append(copy(v))
-template<typename T>
-inline void Bag<T>::put(::tpy::param_val_or_ref_t<T> v) {
-    this->items.push_back(::tpy::storage_t<T>(v));
+template<typename __tpy_tp_T>
+inline void Bag<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    this->items.push_back(::tpy::storage_t<__tpy_tp_T>(v));
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = copy(v)
-template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def __init__(self) -> None:
 //     self.keys = set()
-template<::tpystd::tpy::Hashable T>
-inline Keyed<T>::Keyed() : keys(::tpy::ordered_set<::tpy::storage_t<T>>()) {}
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline Keyed<__tpy_tp_T>::Keyed() : keys(::tpy::ordered_set<::tpy::storage_t<__tpy_tp_T>>()) {}
 
 // def put(self, k: T) -> None:
 //     self.keys.add(copy(k))
-template<::tpystd::tpy::Hashable T>
-inline void Keyed<T>::put(::tpy::param_val_or_ref_t<T> k) {
-    this->keys.insert(::tpy::storage_t<T>(k));
+template<::tpystd::tpy::Hashable __tpy_tp_T>
+inline void Keyed<__tpy_tp_T>::put(::tpy::param_val_or_ref_t<__tpy_tp_T> k) {
+    this->keys.insert(::tpy::storage_t<__tpy_tp_T>(k));
 }
 
 // def __init__(self, a: Array[T, N]) -> None:
 //     self.a = copy(a)
-template<typename T, std::size_t N>
-inline Mat<T, N>::Mat(std::array<::tpy::storage_t<T>, N>& a) : a(a) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Mat<__tpy_tp_T, __tpy_tp_N>::Mat(std::array<::tpy::storage_t<__tpy_tp_T>, __tpy_tp_N>& a) : a(a) {}
 
 void __tpy_init();
 } // namespace tpyapp::bags

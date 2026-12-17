@@ -10,19 +10,19 @@ namespace tpyapp::part_members {
 
 using ::tpyapp::fixtures::P;
 
-template<typename T> struct Cell;
-template<typename T> struct Agg;
-template<typename T> struct Nest;
-template<typename T> struct Keep;
+template<typename __tpy_tp_T> struct Cell;
+template<typename __tpy_tp_T> struct Agg;
+template<typename __tpy_tp_T> struct Nest;
+template<typename __tpy_tp_T> struct Keep;
 
 inline constexpr std::string_view __name__ = "part_members";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_Cell_each;
 
 // def mkf[T](x: T) -> Callable[[], T]:
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> mkf(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> mkf(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def first_ro(ro: readonly[Cell[Own[P]]]) -> int32:
 int32_t first_ro(const Cell<::tpy::own_arg<::tpyapp::fixtures::P>>& ro);
 // def members() -> None:
@@ -37,113 +37,113 @@ void lambdas();
 void main();
 
 // class Cell[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Cell {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_ref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // @property
     // def val(self) -> T:
-    ::tpy::val_or_ref_t<T> val();
+    ::tpy::val_or_ref_t<__tpy_tp_T> val();
 
     // @property
     // def val(self) -> T:
-    ::tpy::val_or_cref_t<T> val() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> val() const;
 
     // def peek(self) -> readonly[T]:
-    ::tpy::val_or_cref_t<T> peek();
+    ::tpy::val_or_cref_t<__tpy_tp_T> peek();
 
     // def __getitem__(self, i: int32) -> T:
-    ::tpy::val_or_ref_t<T> __getitem__(int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> __getitem__(int32_t i);
 
     // def __getitem__(self, i: int32) -> T:
-    ::tpy::val_or_cref_t<T> __getitem__(int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> __getitem__(int32_t i) const;
 
     // @auto_readonly
     // def first(self) -> auto_readonly[T]:
-    ::tpy::val_or_ref_t<T> first();
+    ::tpy::val_or_ref_t<__tpy_tp_T> first();
 
     // @auto_readonly
     // def first(self) -> auto_readonly[T]:
-    ::tpy::val_or_cref_t<T> first() const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> first() const;
 
-    __gen_Cell_each<T> each();
+    __gen_Cell_each<__tpy_tp_T> each();
 
     // @staticmethod
     // def make(v: T) -> Own[Cell[T]]:
-    static Cell<T> make(::tpy::param_val_or_ref_t<T> v);
+    static Cell<__tpy_tp_T> make(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
-    ::tpy::val_or_cref_t<T> operator[](int32_t i) const;
+    ::tpy::val_or_cref_t<__tpy_tp_T> operator[](int32_t i) const;
 
-    ::tpy::val_or_ref_t<T> operator[](int32_t i);
+    ::tpy::val_or_ref_t<__tpy_tp_T> operator[](int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "part_members.Cell";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
-    ::tpy::print_object_default(os, Cell<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Cell<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Cell<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Agg[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Agg {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     Agg() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_members.Agg";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Agg<T>& obj) {
-    ::tpy::print_object_default(os, Agg<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Agg<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Agg<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Nest[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Nest {
     // a: Agg[T]
-    Agg<T> a;
+    Agg<__tpy_tp_T> a;
 
     Nest() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_members.Nest";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Nest<T>& obj) {
-    ::tpy::print_object_default(os, Nest<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Nest<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Nest<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Keep[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Keep {
     // f: Callable[[], T]
-    std::function<::tpy::val_or_ref_t<T>()> f;
+    std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> f;
 
     // def __init__(self, x: T) -> None:
     Keep() = default;
-    explicit Keep(::tpy::param_val_or_ref_t<T> x);
+    explicit Keep(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_members.Keep";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Keep<T>& obj) {
-    ::tpy::print_object_default(os, Keep<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Keep<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Keep<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // def each(self) -> Iterator[readonly[T]]:
-template <typename T>
-struct __gen_Cell_each : public ::tpy::next_iter_mixin<__gen_Cell_each<T>, ::tpy::yield_slot_t<const T>> {
+template <typename __tpy_tp_T>
+struct __gen_Cell_each : public ::tpy::next_iter_mixin<__gen_Cell_each<__tpy_tp_T>, ::tpy::yield_slot_t<const __tpy_tp_T>> {
     ::tpy::frame_state __state;
-    Cell<T>& __self;
+    Cell<__tpy_tp_T>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -151,22 +151,22 @@ struct __gen_Cell_each : public ::tpy::next_iter_mixin<__gen_Cell_each<T>, ::tpy
         S_DONE = 2,
     };
 
-    __gen_Cell_each(Cell<T>& __self)
+    __gen_Cell_each(Cell<__tpy_tp_T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
-    std::expected<::tpy::yield_slot_t<const T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<const __tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_Cell_each& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Cell_each<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Cell_each<__tpy_tp_T>&) {
         return os << "<generator Cell.each>";
     }
 };
 
 // def each(self) -> Iterator[readonly[T]]:
 //     yield self.v                          # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::yield_slot_t<const T>, ::tpy::StopIteration> __gen_Cell_each<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<const __tpy_tp_T>, ::tpy::StopIteration> __gen_Cell_each<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -183,98 +183,98 @@ std::expected<::tpy::yield_slot_t<const T>, ::tpy::StopIteration> __gen_Cell_eac
 }
 
 
-template <typename T>
-inline __gen_Cell_each<T> Cell<T>::each() {
-    return __gen_Cell_each<T>(*this);
+template <typename __tpy_tp_T>
+inline __gen_Cell_each<__tpy_tp_T> Cell<__tpy_tp_T>::each() {
+    return __gen_Cell_each<__tpy_tp_T>(*this);
 }
 
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T>::Cell(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // @property
 // def val(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::val() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::val() {
     return this->v;
 }
 
 // @property
 // def val(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Cell<T>::val() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Cell<__tpy_tp_T>::val() const {
     return this->v;
 }
 
 // def peek(self) -> readonly[T]:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Cell<T>::peek() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Cell<__tpy_tp_T>::peek() {
     return this->v;
 }
 
 // def __getitem__(self, i: int32) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::__getitem__(int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::__getitem__(int32_t i) {
     return this->v;
 }
 
 // def __getitem__(self, i: int32) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Cell<T>::__getitem__(int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Cell<__tpy_tp_T>::__getitem__(int32_t i) const {
     return this->v;
 }
 
 // @auto_readonly
 // def first(self) -> auto_readonly[T]:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::first() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::first() {
     return this->v;
 }
 
 // @auto_readonly
 // def first(self) -> auto_readonly[T]:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Cell<T>::first() const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Cell<__tpy_tp_T>::first() const {
     return this->v;
 }
 
 // @staticmethod
 // def make(v: T) -> Own[Cell[T]]:
 //     return Cell[T](v)
-template<typename T>
-inline Cell<T> Cell<T>::make(::tpy::param_val_or_ref_t<T> v) {
-    return Cell<T>(::tpy::param_pass_last<T>(v));
+template<typename __tpy_tp_T>
+inline Cell<__tpy_tp_T> Cell<__tpy_tp_T>::make(::tpy::param_val_or_ref_t<__tpy_tp_T> v) {
+    return Cell<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(v));
 }
 
-template<typename T>
-inline ::tpy::val_or_cref_t<T> Cell<T>::operator[](int32_t i) const {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_cref_t<__tpy_tp_T> Cell<__tpy_tp_T>::operator[](int32_t i) const {
     return __getitem__(i);
 }
 
-template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::operator[](int32_t i) {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Cell<__tpy_tp_T>::operator[](int32_t i) {
     return __getitem__(i);
 }
 
 // def __init__(self, x: T) -> None:
 //     self.f = lambda: x  # tpyc: warning(/lambda at line 51 may keep its own copy of 'x'/)
-template<typename T>
-inline Keep<T>::Keep(::tpy::param_val_or_ref_t<T> x) : f([x]() mutable -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); }) {}
+template<typename __tpy_tp_T>
+inline Keep<__tpy_tp_T>::Keep(::tpy::param_val_or_ref_t<__tpy_tp_T> x) : f([x]() mutable -> ::tpy::storage_t<__tpy_tp_T> { return ::tpy::param_to_return<__tpy_tp_T>(x); }) {}
 
 // def mkf[T](x: T) -> Callable[[], T]:
 //     return lambda: x  # tpyc: warning(/lambda at line 55 may keep its own copy of 'x'/)
-template<typename T>
-std::function<::tpy::val_or_ref_t<T>()> mkf(::tpy::param_val_or_ref_t<T> x) {
-    return [x]() mutable -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); };
+template<typename __tpy_tp_T>
+std::function<::tpy::val_or_ref_t<__tpy_tp_T>()> mkf(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return [x]() mutable -> ::tpy::storage_t<__tpy_tp_T> { return ::tpy::param_to_return<__tpy_tp_T>(x); };
 }
 
 void __tpy_init();

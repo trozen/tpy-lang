@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T, std::size_t N> struct Grid;
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N> struct Grid;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,47 +15,47 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Grid[T, N: int]:
-template<typename T, std::size_t N>
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
 struct Grid {
     // _value: T
-    ::tpy::storage_t<T> _value;
+    ::tpy::storage_t<__tpy_tp_T> _value;
 
     // def __init__(self, value: T) -> None:
     Grid() = default;
-    explicit Grid(::tpy::param_val_or_ref_t<T> value);
+    explicit Grid(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
 
     // def copy(self) -> Own[Grid[T, N]]:
-    Grid<T, N> copy();
+    Grid<__tpy_tp_T, __tpy_tp_N> copy();
 
     // def with_value(self, value: T) -> Own[Grid[T, N]]:
-    Grid<T, N> with_value(::tpy::param_val_or_ref_t<T> value);
+    Grid<__tpy_tp_T, __tpy_tp_N> with_value(::tpy::param_val_or_ref_t<__tpy_tp_T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grid";
 };
 
-template<typename T, std::size_t N>
-inline std::ostream& operator<<(std::ostream& os, const Grid<T, N>& obj) {
-    ::tpy::print_object_default(os, Grid<T, N>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline std::ostream& operator<<(std::ostream& os, const Grid<__tpy_tp_T, __tpy_tp_N>& obj) {
+    ::tpy::print_object_default(os, Grid<__tpy_tp_T, __tpy_tp_N>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, value: T) -> None:
 //     self._value = value
-template<typename T, std::size_t N>
-inline Grid<T, N>::Grid(::tpy::param_val_or_ref_t<T> value) : _value(::tpy::param_consume<T>(value)) {}
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Grid<__tpy_tp_T, __tpy_tp_N>::Grid(::tpy::param_val_or_ref_t<__tpy_tp_T> value) : _value(::tpy::param_consume<__tpy_tp_T>(value)) {}
 
 // def copy(self) -> Own[Grid[T, N]]:
 //     return Grid[T, N](self._value)
-template<typename T, std::size_t N>
-inline Grid<T, N> Grid<T, N>::copy() {
-    return Grid<T, N>(::tpy::param_pass<T>(this->_value));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Grid<__tpy_tp_T, __tpy_tp_N> Grid<__tpy_tp_T, __tpy_tp_N>::copy() {
+    return Grid<__tpy_tp_T, __tpy_tp_N>(::tpy::param_pass<__tpy_tp_T>(this->_value));
 }
 
 // def with_value(self, value: T) -> Own[Grid[T, N]]:
 //     return Grid[T, N](value)
-template<typename T, std::size_t N>
-inline Grid<T, N> Grid<T, N>::with_value(::tpy::param_val_or_ref_t<T> value) {
-    return Grid<T, N>(::tpy::param_pass_last<T>(value));
+template<typename __tpy_tp_T, std::size_t __tpy_tp_N>
+inline Grid<__tpy_tp_T, __tpy_tp_N> Grid<__tpy_tp_T, __tpy_tp_N>::with_value(::tpy::param_val_or_ref_t<__tpy_tp_T> value) {
+    return Grid<__tpy_tp_T, __tpy_tp_N>(::tpy::param_pass_last<__tpy_tp_T>(value));
 }
 
 void __tpy_init();

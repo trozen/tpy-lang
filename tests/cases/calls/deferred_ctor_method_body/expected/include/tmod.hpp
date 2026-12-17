@@ -8,8 +8,8 @@
 
 namespace tpyapp::tmod {
 
-template<typename T_>
-using T = ::tpyapp::bags::Bag<T_>;
+template<typename __tpy_tp_T>
+using T = ::tpyapp::bags::Bag<__tpy_tp_T>;
 
 struct TUser;
 

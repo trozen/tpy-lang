@@ -13,17 +13,17 @@ using ::tpyapp::fixtures::C;
 inline constexpr std::string_view __name__ = "part_copy";
 
 // def own_opt[T](o: T | None) -> Own[T | None]:
-template<typename T>
-std::optional<::tpy::storage_t<T>> own_opt(::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+std::optional<::tpy::storage_t<__tpy_tp_T>> own_opt(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def own_plain[T](o: T | None) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> own_plain(::tpy::opt_val_or_ptr_t<T> o);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> own_plain(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o);
 // def local_copy[T](o: T | None, out: list[T]) -> None:
-template<typename T>
-void local_copy(::tpy::opt_val_or_ptr_t<T> o, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void local_copy(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def append_copy[T](o: T | None, out: list[T]) -> None:
-template<typename T>
-void append_copy(::tpy::opt_val_or_ptr_t<T> o, std::vector<::tpy::storage_t<T>>& out);
+template<typename __tpy_tp_T>
+void append_copy(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o, std::vector<::tpy::storage_t<__tpy_tp_T>>& out);
 // def main() -> None:
 void main();
 
@@ -32,34 +32,34 @@ void main();
 //     if o is None:
 //         return None
 //     return copy(o)  # the payload's copy  # tpyc: ok
-template<typename T>
-std::optional<::tpy::storage_t<T>> own_opt(::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+std::optional<::tpy::storage_t<__tpy_tp_T>> own_opt(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     if ((!::tpy::opt_has_value(o))) {
-        return ::tpy::none_of<std::optional<::tpy::storage_t<T>>>();
+        return ::tpy::none_of<std::optional<::tpy::storage_t<__tpy_tp_T>>>();
     }
-    return ::tpy::storage_t<T>((*o));
+    return ::tpy::storage_t<__tpy_tp_T>((*o));
 }
 // # `-> Own[T]` result.
 // def own_plain[T](o: T | None) -> Own[T]:
 //     if o is None:
 //         raise ValueError("absent")
 //     return copy(o)  # the payload's copy  # tpyc: ok
-template<typename T>
-::tpy::own_return_t<T> own_plain(::tpy::opt_val_or_ptr_t<T> o) {
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> own_plain(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o) {
     if ((!::tpy::opt_has_value(o))) {
         throw ::tpy::ValueError("absent");
     }
-    return ::tpy::storage_t<T>((*o));
+    return ::tpy::storage_t<__tpy_tp_T>((*o));
 }
 // # A local bound to the copy.
 // def local_copy[T](o: T | None, out: list[T]) -> None:
 //     if o is not None:
 //         c = copy(o)  # the payload's copy  # tpyc: ok
 //         out.append(c)
-template<typename T>
-void local_copy(::tpy::opt_val_or_ptr_t<T> o, std::vector<::tpy::storage_t<T>>& out) {
+template<typename __tpy_tp_T>
+void local_copy(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
     if ((::tpy::opt_has_value(o))) {
-        ::tpy::storage_t<T> c = ::tpy::storage_t<T>((*o));
+        ::tpy::storage_t<__tpy_tp_T> c = ::tpy::storage_t<__tpy_tp_T>((*o));
         out.push_back(std::move(c));
     }
 }
@@ -67,10 +67,10 @@ void local_copy(::tpy::opt_val_or_ptr_t<T> o, std::vector<::tpy::storage_t<T>>& 
 // def append_copy[T](o: T | None, out: list[T]) -> None:
 //     if o is not None:
 //         out.append(copy(o))  # the payload's copy  # tpyc: ok
-template<typename T>
-void append_copy(::tpy::opt_val_or_ptr_t<T> o, std::vector<::tpy::storage_t<T>>& out) {
+template<typename __tpy_tp_T>
+void append_copy(::tpy::opt_val_or_ptr_t<__tpy_tp_T> o, std::vector<::tpy::storage_t<__tpy_tp_T>>& out) {
     if ((::tpy::opt_has_value(o))) {
-        out.push_back(::tpy::storage_t<T>((*o)));
+        out.push_back(::tpy::storage_t<__tpy_tp_T>((*o)));
     }
 }
 

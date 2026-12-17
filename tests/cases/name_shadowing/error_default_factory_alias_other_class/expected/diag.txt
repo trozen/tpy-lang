@@ -1,0 +1,1 @@
+main.py:10: error: default_factory 'Rows' does not match field type 'list[int32]'

@@ -8,10 +8,10 @@
 namespace tpyapp::main {
 
 // class Container[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Container = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
-    { t.set(std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> std::convertible_to<void>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
+    { t.set(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_T>>()) } -> std::convertible_to<void>;
 };
 
 struct IntBox;
@@ -20,14 +20,14 @@ struct StrBox;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def extract[C: Container[int32]](c: C) -> int32:
-template<Container<int32_t> C>
-int32_t extract(::tpy::param_val_or_ref_t<C> c);
+template<Container<int32_t> __tpy_tp_C>
+int32_t extract(::tpy::param_val_or_ref_t<__tpy_tp_C> c);
 // def update[C: Container[int32]](c: C, v: int32) -> None:
-template<Container<int32_t> C>
-void update(::tpy::param_val_or_ref_t<C> c, int32_t v);
+template<Container<int32_t> __tpy_tp_C>
+void update(::tpy::param_val_or_ref_t<__tpy_tp_C> c, int32_t v);
 // def extract_str[C: Container[str]](c: C) -> str:
-template<Container<std::string> C>
-std::string extract_str(::tpy::param_val_or_ref_t<C> c);
+template<Container<std::string> __tpy_tp_C>
+std::string extract_str(::tpy::param_val_or_ref_t<__tpy_tp_C> c);
 // def main() -> None:
 void main();
 
@@ -109,20 +109,20 @@ inline void StrBox::set(std::string_view value) {
 }
 // def extract[C: Container[int32]](c: C) -> int32:
 //     return c.get()
-template<Container<int32_t> C>
-int32_t extract(::tpy::param_val_or_ref_t<C> c) {
+template<Container<int32_t> __tpy_tp_C>
+int32_t extract(::tpy::param_val_or_ref_t<__tpy_tp_C> c) {
     return c.get();
 }
 // def update[C: Container[int32]](c: C, v: int32) -> None:
 //     c.set(v)
-template<Container<int32_t> C>
-void update(::tpy::param_val_or_ref_t<C> c, int32_t v) {
+template<Container<int32_t> __tpy_tp_C>
+void update(::tpy::param_val_or_ref_t<__tpy_tp_C> c, int32_t v) {
     c.set(v);
 }
 // def extract_str[C: Container[str]](c: C) -> str:
 //     return c.get()
-template<Container<std::string> C>
-std::string extract_str(::tpy::param_val_or_ref_t<C> c) {
+template<Container<std::string> __tpy_tp_C>
+std::string extract_str(::tpy::param_val_or_ref_t<__tpy_tp_C> c) {
     return c.get();
 }
 

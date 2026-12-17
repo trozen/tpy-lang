@@ -31,8 +31,8 @@ __coro_touch_async touch_async(Cell& c);
 // def tuple_loop(ts: list[tuple[Cell, int]]) -> None:
 void tuple_loop(std::vector<std::tuple<Cell, ::tpy::BigInt>>& ts);
 // def via_bound[T: Get](g: T) -> int:
-template<::tpyapp::part_positions::Get T>
-::tpy::BigInt via_bound(::tpy::param_val_or_ref_t<T> g);
+template<::tpyapp::part_positions::Get __tpy_tp_T>
+::tpy::BigInt via_bound(::tpy::param_val_or_ref_t<__tpy_tp_T> g);
 // def bound_readonly(r: readonly[Reads]) -> int:
 ::tpy::BigInt bound_readonly(const Reads& r);
 // def ptr_of(c: readonly[Cell]) -> Ptr[readonly[Cell]]:
@@ -168,8 +168,8 @@ inline void Pt::push_to(std::vector<int32_t>& out) const {
 }
 // def via_bound[T: Get](g: T) -> int:
 //     return g.get()
-template<::tpyapp::part_positions::Get T>
-::tpy::BigInt via_bound(::tpy::param_val_or_ref_t<T> g) {
+template<::tpyapp::part_positions::Get __tpy_tp_T>
+::tpy::BigInt via_bound(::tpy::param_val_or_ref_t<__tpy_tp_T> g) {
     return g.get();
 }
 

@@ -12,82 +12,82 @@
 namespace tpyapp::main {
 
 // class Sized[T: ValueType](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Sized = requires(::tpy::storage_t<T>& t) {
     { t.size() } -> std::convertible_to<int32_t>;
-    { t.item() } -> ::tpy::proto_result<_T0>;
+    { t.item() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
 // class Measured[U: ValueType](Sized[U], Protocol):  # tpyc: ok
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_U>
 concept Measured = requires(::tpy::storage_t<T>& t) {
     { t.count() } -> std::convertible_to<int32_t>;
     { t.size() } -> std::convertible_to<int32_t>;
-    { t.item() } -> ::tpy::proto_result<_T0>;
+    { t.item() } -> ::tpy::proto_result<__tpy_tp_U>;
 };
 
 // class Paired[U: ValueType, V: Sized[U]](Protocol):  # tpyc: ok
-template<typename T, typename _T0, typename _T1>
+template<typename T, typename __tpy_tp_U, typename __tpy_tp_V>
 concept Paired = requires(::tpy::storage_t<T>& t) {
     { t.pair() } -> std::convertible_to<int32_t>;
 };
 
 // class Comparable[T](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Comparable = requires(::tpy::storage_t<T>& t) {
-    { t.compare(std::declval<::tpy::param_val_or_ref_t<_T0>>()) } -> std::convertible_to<int32_t>;
+    { t.compare(std::declval<::tpy::param_val_or_ref_t<__tpy_tp_T>>()) } -> std::convertible_to<int32_t>;
 };
 
 // class Ranked[T: Comparable[T]](Protocol):  # tpyc: ok
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept Ranked = requires(::tpy::storage_t<T>& t) {
     { t.rank() } -> std::convertible_to<int32_t>;
 };
 
-template<typename T> struct Src;
+template<typename __tpy_tp_T> struct Src;
 // @dynamic
 // class Src[T: ValueType](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Src_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> std::convertible_to<::tpy::storage_t<_T0>>;
+    { t.get() } -> std::convertible_to<::tpy::storage_t<__tpy_tp_T>>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Src {
-    virtual ::tpy::storage_t<T> get() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> get() = 0;
     virtual ~Src() = default;
 };
 
-template<typename T> struct Sink;
+template<typename __tpy_tp_T> struct Sink;
 // @dynamic
 // class Sink[T: ValueType](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Sink_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.get() } -> ::tpy::proto_result<_T0>;
-    { t.put(std::declval<::tpy::storage_t<_T0>>()) } -> std::convertible_to<void>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_T>;
+    { t.put(std::declval<::tpy::storage_t<__tpy_tp_T>>()) } -> std::convertible_to<void>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Sink {
-    virtual ::tpy::storage_t<T> get() = 0;
-    virtual void put(::tpy::param_val_or_ref_t<T> v) = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> get() = 0;
+    virtual void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) = 0;
     virtual ~Sink() = default;
 };
 
 // class Mid[U: ValueType](Src[U], Sink[U], Protocol):  # tpyc: ok
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_U>
 concept Mid = requires(::tpy::storage_t<T>& t) {
     { t.tag() } -> std::convertible_to<int32_t>;
-    { t.get() } -> std::convertible_to<::tpy::storage_t<_T0>>;
-    { t.put(std::declval<::tpy::storage_t<_T0>>()) } -> std::convertible_to<void>;
+    { t.get() } -> std::convertible_to<::tpy::storage_t<__tpy_tp_U>>;
+    { t.put(std::declval<::tpy::storage_t<__tpy_tp_U>>()) } -> std::convertible_to<void>;
 };
 
 // class MidRev[U: ValueType](Sink[U], Src[U], Protocol):  # tpyc: ok
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_U>
 concept MidRev = requires(::tpy::storage_t<T>& t) {
     { t.tag() } -> std::convertible_to<int32_t>;
-    { t.get() } -> ::tpy::proto_result<_T0>;
-    { t.put(std::declval<::tpy::storage_t<_T0>>()) } -> std::convertible_to<void>;
+    { t.get() } -> ::tpy::proto_result<__tpy_tp_U>;
+    { t.put(std::declval<::tpy::storage_t<__tpy_tp_U>>()) } -> std::convertible_to<void>;
 };
 
 struct Top;
@@ -109,44 +109,44 @@ struct Top {
     virtual ~Top() = default;
 };
 
-template<typename T> struct Peek;
+template<typename __tpy_tp_T> struct Peek;
 // @dynamic
 // class Peek[T: ValueType](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Peek_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.f() } -> ::tpy::proto_result<_T0>;
+    { t.f() } -> ::tpy::proto_result<__tpy_tp_T>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Peek {
-    virtual ::tpy::storage_t<T> f() = 0;
+    virtual ::tpy::storage_t<__tpy_tp_T> f() = 0;
     virtual ~Peek() = default;
 };
 
-template<typename U> struct OwnPeek;
+template<typename __tpy_tp_U> struct OwnPeek;
 // @dynamic
 // class OwnPeek[U: ValueType](Peek[U], Protocol):  # tpyc: ok
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_U>
 concept __OwnPeek_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.f() } -> std::convertible_to<::tpy::storage_t<_T0>>;
+    { t.f() } -> std::convertible_to<::tpy::storage_t<__tpy_tp_U>>;
 };
 
-template<typename U>
-struct OwnPeek : Peek<U> {
+template<typename __tpy_tp_U>
+struct OwnPeek : Peek<__tpy_tp_U> {
     virtual ~OwnPeek() = default;
 };
 
-template<typename T> struct Taker;
+template<typename __tpy_tp_T> struct Taker;
 // @dynamic
 // class Taker[T: ValueType](Protocol):
-template<typename T, typename _T0>
+template<typename T, typename __tpy_tp_T>
 concept __Taker_Concept__ = requires(::tpy::storage_t<T>& t) {
-    { t.take(std::declval<std::optional<::tpy::storage_t<_T0>>>()) } -> std::convertible_to<int32_t>;
+    { t.take(std::declval<std::optional<::tpy::storage_t<__tpy_tp_T>>>()) } -> std::convertible_to<int32_t>;
 };
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct Taker {
-    virtual int32_t take(::tpy::opt_val_or_ptr_t<T> x) = 0;
+    virtual int32_t take(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) = 0;
     virtual ~Taker() = default;
 };
 
@@ -158,52 +158,52 @@ concept Late = requires(::tpy::storage_t<T>& t) {
 
 } // namespace tpyapp::main
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Src<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Src<__tpy_tp_T>> : std::true_type {};
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Sink<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Sink<__tpy_tp_T>> : std::true_type {};
 
 template<> struct tpy::is_dyn_protocol_base<tpyapp::main::Top> : std::true_type {};
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Peek<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Peek<__tpy_tp_T>> : std::true_type {};
 
-template<typename U>
-struct tpy::is_dyn_protocol_base<tpyapp::main::OwnPeek<U>> : std::true_type {};
+template<typename __tpy_tp_U>
+struct tpy::is_dyn_protocol_base<tpyapp::main::OwnPeek<__tpy_tp_U>> : std::true_type {};
 
-template<typename T>
-struct tpy::is_dyn_protocol_base<tpyapp::main::Taker<T>> : std::true_type {};
+template<typename __tpy_tp_T>
+struct tpy::is_dyn_protocol_base<tpyapp::main::Taker<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
-template<::tpy::ValueType T> struct Box;
+template<::tpy::ValueType __tpy_tp_T> struct Box;
 struct Bag;
 struct Holder;
-template<::tpy::ValueType U> struct Keeps;
-template<::tpy::ValueType U> struct SubBox;
-template<::tpy::ValueType T> struct Outer;
+template<::tpy::ValueType __tpy_tp_U> struct Keeps;
+template<::tpy::ValueType __tpy_tp_U> struct SubBox;
+template<::tpy::ValueType __tpy_tp_T> struct Outer;
 struct Score;
 struct SubScore;
 struct Counter;
 struct Ticker;
 struct TakeImpl;
-template<::tpy::ValueType T> struct Slot;
-template<Late T> struct Early;
-template<::tpy::ValueType T> struct Gen;
-template<::tpystd::tpy::Equatable T> struct EqBox;
-template<::tpy::ValueType T> struct Shadow;
+template<::tpy::ValueType __tpy_tp_T> struct Slot;
+template<Late __tpy_tp_T> struct Early;
+template<::tpy::ValueType __tpy_tp_T> struct Gen;
+template<::tpystd::tpy::Equatable __tpy_tp_T> struct EqBox;
+template<::tpy::ValueType __tpy_tp_T> struct Shadow;
 
 extern Box<int32_t>* g_box;
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __gen_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_bounded_gen;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_bounded_async;
 struct __coro_boxed_async;
-template <::tpy::ValueType T>
+template <::tpy::ValueType __tpy_tp_T>
 struct __gen_Gen_each;
 
 // def at_param(p: Sized[int32]) -> int32:  # tpyc: ok
@@ -218,18 +218,18 @@ Box<int32_t> at_return(int32_t n);
 // def positions() -> None:
 void positions();
 // def forward[U: ValueType](p: Sized[U], b: Box[U]) -> int32:  # tpyc: ok
-template<::tpy::ValueType U, Sized<U> T_p>
-int32_t forward(T_p&& p, Box<U>& b);
+template<::tpy::ValueType __tpy_tp_U, Sized<__tpy_tp_U> T_p>
+int32_t forward(T_p&& p, Box<__tpy_tp_U>& b);
 // def sibling[U: ValueType, V: Sized[U]](v: V) -> int32:  # tpyc: ok
-template<::tpy::ValueType U, Sized<U> V>
-int32_t sibling(::tpy::param_val_or_ref_t<V> v);
+template<::tpy::ValueType __tpy_tp_U, Sized<__tpy_tp_U> __tpy_tp_V>
+int32_t sibling(::tpy::param_val_or_ref_t<__tpy_tp_V> v);
 // def chain[T: ValueType, U: T](x: T, b: Box[U]) -> int32:  # tpyc: ok
-template<::tpy::ValueType T, typename U>
-int32_t chain(::tpy::param_val_or_ref_t<T> x, Box<U>& b);
+template<::tpy::ValueType __tpy_tp_T, typename __tpy_tp_U>
+int32_t chain(::tpy::param_val_or_ref_t<__tpy_tp_T> x, Box<__tpy_tp_U>& b);
 // @overload
 // def first[T: ValueType](b: Box[T]) -> int32: ...
-template<::tpy::ValueType T>
-int32_t first__Box_T(Box<T>& b);
+template<::tpy::ValueType __tpy_tp_T>
+int32_t first__Box_T(Box<__tpy_tp_T>& b);
 // @overload
 // def first(b: str) -> int32: ...
 int32_t first__str(std::string_view b);
@@ -257,8 +257,8 @@ int32_t take_none(Taker<int32_t>& p);
 // def optional_t() -> None:
 void optional_t();
 // def show_slot[T: ValueType](s: Slot[T]) -> None:
-template<::tpy::ValueType T>
-void show_slot(Slot<T> s);
+template<::tpy::ValueType __tpy_tp_T>
+void show_slot(Slot<__tpy_tp_T> s);
 // def slots() -> None:
 void slots();
 // def forward_ref() -> None:
@@ -266,11 +266,11 @@ void forward_ref();
 // def gen() -> Iterator[int32]:
 __gen_gen gen();
 // def bounded_gen[T: ValueType](x: T) -> Iterator[T]:  # tpyc: ok
-template <typename T>
-__gen_bounded_gen<T> bounded_gen(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__gen_bounded_gen<__tpy_tp_T> bounded_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // async def bounded_async[T: ValueType](x: T) -> T:  # tpyc: ok
-template <typename T>
-__coro_bounded_async<T> bounded_async(::tpy::param_val_or_ref_t<T> x);
+template <typename __tpy_tp_T>
+__coro_bounded_async<__tpy_tp_T> bounded_async(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def nested() -> int32:
 int32_t nested();
 // async def boxed_async(b: Box[int32]) -> int32:  # tpyc: ok
@@ -282,20 +282,20 @@ int32_t cycle(T_c&& c);
 void main();
 
 // class Box[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Box {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -341,42 +341,42 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 }
 
 // class Keeps[U: ValueType]:
-template<::tpy::ValueType U>
+template<::tpy::ValueType __tpy_tp_U>
 struct Keeps {
     // b: Box[U]  # tpyc: ok
-    Box<U> b;
+    Box<__tpy_tp_U> b;
 
     // def __init__(self, b: Own[Box[U]]) -> None:
     Keeps() = default;
-    explicit Keeps(Box<U>&& b);
+    explicit Keeps(Box<__tpy_tp_U>&& b);
 
     // def measure[V: ValueType](self, p: Sized[V]) -> int32:  # tpyc: ok
-    template<::tpy::ValueType V, Sized<V> T_p>
+    template<::tpy::ValueType __tpy_tp_V, Sized<__tpy_tp_V> T_p>
     int32_t measure(T_p&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keeps";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const Keeps<U>& obj) {
-    ::tpy::print_object_default(os, Keeps<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const Keeps<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, Keeps<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Outer[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Outer {
 
     Outer() = default;
 
     // def use[U: Sized[T]](self, x: U) -> int32:  # tpyc: ok
-    template<Sized<T> U>
-    int32_t use(::tpy::param_val_or_ref_t<U> x);
+    template<Sized<__tpy_tp_T> __tpy_tp_U>
+    int32_t use(::tpy::param_val_or_ref_t<__tpy_tp_U> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Outer<T>& obj) {
-    ::tpy::print_object_default(os, Outer<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Outer<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Outer<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -463,124 +463,124 @@ inline std::ostream& operator<<(std::ostream& os, const TakeImpl& obj) {
 }
 
 // class Slot[T: ValueType](ValueType):
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Slot {
     // x: T | None
-    std::optional<::tpy::storage_t<T>> x;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> x;
 
     // def __init__(self, x: T | None) -> None:
     Slot() = default;
-    explicit Slot(::tpy::opt_val_or_ptr_t<T> x);
+    explicit Slot(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x);
 
     // def show_other(self, s: 'Slot[T]') -> None:
-    void show_other(Slot<T> s) const;
+    void show_other(Slot<__tpy_tp_T> s) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Slot";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Slot<T>& obj) {
-    ::tpy::print_object_default(os, Slot<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Slot<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Slot<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 } // namespace tpyapp::main
 
-template<typename T> struct tpy::is_value_type<::tpyapp::main::Slot<T>> : std::true_type {};
+template<typename __tpy_tp_T> struct tpy::is_value_type<::tpyapp::main::Slot<__tpy_tp_T>> : std::true_type {};
 
 namespace tpyapp::main {
 
 
 // class Early[T: Late]:  # tpyc: ok
-template<Late T>
+template<Late __tpy_tp_T>
 struct Early {
     // t: T
-    ::tpy::storage_t<T> t;
+    ::tpy::storage_t<__tpy_tp_T> t;
 
     // def __init__(self, t: Own[T]) -> None:
     Early() = default;
-    explicit Early(::tpy::own_param_t<T> t);
+    explicit Early(::tpy::own_param_t<__tpy_tp_T> t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Early";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Early<T>& obj) {
-    ::tpy::print_object_default(os, Early<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Early<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Early<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Gen[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Gen {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Gen() = default;
-    explicit Gen(::tpy::param_val_or_ref_t<T> v);
+    explicit Gen(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
-    __gen_Gen_each<T> each(::tpy::param_val_or_ref_t<T> x);
+    __gen_Gen_each<__tpy_tp_T> each(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gen";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Gen<T>& obj) {
-    ::tpy::print_object_default(os, Gen<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Gen<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Gen<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class EqBox[T: Equatable]:
-template<::tpystd::tpy::Equatable T>
+template<::tpystd::tpy::Equatable __tpy_tp_T>
 struct EqBox {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     EqBox() = default;
-    explicit EqBox(::tpy::own_param_t<T> v);
+    explicit EqBox(::tpy::own_param_t<__tpy_tp_T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.EqBox";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const EqBox<T>& obj) {
-    ::tpy::print_object_default(os, EqBox<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const EqBox<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, EqBox<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Shadow[T: ValueType]:
-template<::tpy::ValueType T>
+template<::tpy::ValueType __tpy_tp_T>
 struct Shadow {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: T) -> None:
     Shadow() = default;
-    explicit Shadow(::tpy::param_val_or_ref_t<T> v);
+    explicit Shadow(::tpy::param_val_or_ref_t<__tpy_tp_T> v);
 
     // def take[T](self, b: Box[T]) -> T:  # tpyc: ok
-    ::tpy::val_or_ref_t<T> take(Box<T>& b);
+    ::tpy::val_or_ref_t<__tpy_tp_T> take(Box<__tpy_tp_T>& b);
 
     // def same[T: Equatable](self, b: Box[T], e: EqBox[T]) -> bool:  # tpyc: ok
-    bool same(Box<T>& b, EqBox<T>& e)
-      requires ::tpystd::tpy::Equatable<T>;
+    bool same(Box<__tpy_tp_T>& b, EqBox<__tpy_tp_T>& e)
+      requires ::tpystd::tpy::Equatable<__tpy_tp_T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shadow";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Shadow<T>& obj) {
-    ::tpy::print_object_default(os, Shadow<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Shadow<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Shadow<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class SubBox[U: ValueType](Box[U]):  # tpyc: ok
-template<::tpy::ValueType U>
-struct SubBox : Box<U> {
+template<::tpy::ValueType __tpy_tp_U>
+struct SubBox : Box<__tpy_tp_U> {
 
-    using Box<U>::Box;
+    using Box<__tpy_tp_U>::Box;
     static constexpr std::string_view __tpy_class_name__ = "__main__.SubBox";
 };
 
-template<typename U>
-inline std::ostream& operator<<(std::ostream& os, const SubBox<U>& obj) {
-    ::tpy::print_object_default(os, SubBox<U>::__tpy_class_name__, obj);
+template<typename __tpy_tp_U>
+inline std::ostream& operator<<(std::ostream& os, const SubBox<__tpy_tp_U>& obj) {
+    ::tpy::print_object_default(os, SubBox<__tpy_tp_U>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -598,36 +598,36 @@ inline std::ostream& operator<<(std::ostream& os, const SubScore& obj) {
 
 } // namespace tpyapp::main
 
-template<typename T, tpyapp::main::__Src_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Src<T>, __tpy_Impl> : tpyapp::main::Src<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Src_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Src<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Src<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> get() override { return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { return inner.get(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Src_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Src<T>, __tpy_Impl> : tpyapp::main::Src<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Src_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Src<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Src<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
 };
 
-template<typename T, tpyapp::main::__Sink_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Sink<T>, __tpy_Impl> : tpyapp::main::Sink<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Sink_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Sink<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Sink<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> get() override { return inner.get(); }
-    void put(::tpy::param_val_or_ref_t<T> v) override { inner.put(::tpy::param_handoff<T>(v)); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { return inner.get(); }
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) override { inner.put(::tpy::param_handoff<__tpy_tp_T>(v)); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Sink_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Sink<T>, __tpy_Impl> : tpyapp::main::Sink<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Sink_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Sink<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Sink<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
-    void put(::tpy::param_val_or_ref_t<T> v) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else inner.put(::tpy::param_handoff<T>(v)); }
+    ::tpy::storage_t<__tpy_tp_T> get() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.get(); }
+    void put(::tpy::param_val_or_ref_t<__tpy_tp_T> v) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else inner.put(::tpy::param_handoff<__tpy_tp_T>(v)); }
 };
 
 template<tpyapp::main::__Top_Concept__ T>
@@ -651,88 +651,88 @@ struct tpy::RefAdapter<tpyapp::main::Top, T> : tpyapp::main::Top {
     void put(int32_t v) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else inner.put(v); }
 };
 
-template<typename T, tpyapp::main::__Peek_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Peek<T>, __tpy_Impl> : tpyapp::main::Peek<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Peek_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Peek<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Peek<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<T> f() override { return inner.f(); }
+    ::tpy::storage_t<__tpy_tp_T> f() override { return inner.f(); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Peek_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Peek<T>, __tpy_Impl> : tpyapp::main::Peek<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Peek_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Peek<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Peek<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<T> f() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.f(); }
+    ::tpy::storage_t<__tpy_tp_T> f() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.f(); }
 };
 
-template<typename U, tpyapp::main::__OwnPeek_Concept__<U> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::OwnPeek<U>, __tpy_Impl> : tpyapp::main::OwnPeek<U> {
+template<typename __tpy_tp_U, tpyapp::main::__OwnPeek_Concept__<__tpy_tp_U> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::OwnPeek<__tpy_tp_U>, __tpy_Impl> : tpyapp::main::OwnPeek<__tpy_tp_U> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    ::tpy::storage_t<U> f() override { return inner.f(); }
+    ::tpy::storage_t<__tpy_tp_U> f() override { return inner.f(); }
 };
 
-template<typename U, typename __tpy_Impl> requires tpyapp::main::__OwnPeek_Concept__<std::remove_const_t<__tpy_Impl>, U>
-struct tpy::RefAdapter<tpyapp::main::OwnPeek<U>, __tpy_Impl> : tpyapp::main::OwnPeek<U> {
+template<typename __tpy_tp_U, typename __tpy_Impl> requires tpyapp::main::__OwnPeek_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_U>
+struct tpy::RefAdapter<tpyapp::main::OwnPeek<__tpy_tp_U>, __tpy_Impl> : tpyapp::main::OwnPeek<__tpy_tp_U> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    ::tpy::storage_t<U> f() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.f(); }
+    ::tpy::storage_t<__tpy_tp_U> f() override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.f(); }
 };
 
-template<typename T, tpyapp::main::__Taker_Concept__<T> __tpy_Impl>
-struct tpy::Adapter<tpyapp::main::Taker<T>, __tpy_Impl> : tpyapp::main::Taker<T> {
+template<typename __tpy_tp_T, tpyapp::main::__Taker_Concept__<__tpy_tp_T> __tpy_Impl>
+struct tpy::Adapter<tpyapp::main::Taker<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Taker<__tpy_tp_T> {
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t take(::tpy::opt_val_or_ptr_t<T> x) override { return inner.take(x); }
+    int32_t take(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) override { return inner.take(x); }
 };
 
-template<typename T, typename __tpy_Impl> requires tpyapp::main::__Taker_Concept__<std::remove_const_t<__tpy_Impl>, T>
-struct tpy::RefAdapter<tpyapp::main::Taker<T>, __tpy_Impl> : tpyapp::main::Taker<T> {
+template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Taker_Concept__<std::remove_const_t<__tpy_Impl>, __tpy_tp_T>
+struct tpy::RefAdapter<tpyapp::main::Taker<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Taker<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    int32_t take(::tpy::opt_val_or_ptr_t<T> x) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.take(x); }
+    int32_t take(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) override { if constexpr (std::is_const_v<__tpy_Impl>) ::tpy::unreachable_override(); else return inner.take(x); }
 };
 
 namespace tpyapp::main {
 
 // async def bounded_async[T: ValueType](x: T) -> T:  # tpyc: ok
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_bounded_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_bounded_async(::tpy::param_val_or_ref_t<T> x_)
+    __coro_bounded_async(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    ::tpystd::tpy::Poll<::tpy::storage_t<T>> __poll__(::tpystd::coro::Waker waker);
+    ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_bounded_async<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_bounded_async<__tpy_tp_T>&) {
         return os << "<coroutine bounded_async>";
     }
 };
 // async def bounded_async[T: ValueType](x: T) -> T:  # tpyc: ok
 //     return x
-template <typename T>
-::tpystd::tpy::Poll<::tpy::storage_t<T>> __coro_bounded_async<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>> __coro_bounded_async<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     (void)waker;
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        ::tpy::storage_t<T> __tpy_async_ret = x;
-        return ::tpystd::tpy::Poll<::tpy::storage_t<T>>::ready(std::move(__tpy_async_ret));
+        ::tpy::storage_t<__tpy_tp_T> __tpy_async_ret = x;
+        return ::tpystd::tpy::Poll<::tpy::storage_t<__tpy_tp_T>>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -741,9 +741,9 @@ template <typename T>
 
 
 // async def bounded_async[T: ValueType](x: T) -> T:  # tpyc: ok
-template <typename T>
-__coro_bounded_async<T> bounded_async(::tpy::param_val_or_ref_t<T> x) {
-    return __coro_bounded_async<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__coro_bounded_async<__tpy_tp_T> bounded_async(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __coro_bounded_async<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // async def boxed_async(b: Box[int32]) -> int32:  # tpyc: ok
@@ -792,10 +792,10 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 };
 
 // def bounded_gen[T: ValueType](x: T) -> Iterator[T]:  # tpyc: ok
-template <typename T>
-struct __gen_bounded_gen : public ::tpy::next_iter_mixin<__gen_bounded_gen<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_bounded_gen : public ::tpy::next_iter_mixin<__gen_bounded_gen<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    ::tpy::storage_t<T> x;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -804,22 +804,22 @@ struct __gen_bounded_gen : public ::tpy::next_iter_mixin<__gen_bounded_gen<T>, :
         S_DONE = 3,
     };
 
-    __gen_bounded_gen(::tpy::param_val_or_ref_t<T> x_)
+    __gen_bounded_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_bounded_gen& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_bounded_gen<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_bounded_gen<__tpy_tp_T>&) {
         return os << "<generator bounded_gen>";
     }
 };
 // def bounded_gen[T: ValueType](x: T) -> Iterator[T]:  # tpyc: ok
 //     yield x                                                      # -> S_RESUME_0
 //     yield x                                                      # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_bounded_gen<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_bounded_gen<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -841,17 +841,17 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_bounded_gen<T>::_
 
 
 // def bounded_gen[T: ValueType](x: T) -> Iterator[T]:  # tpyc: ok
-template <typename T>
-__gen_bounded_gen<T> bounded_gen(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_bounded_gen<T>(::tpy::param_pass_last<T>(x));
+template <typename __tpy_tp_T>
+__gen_bounded_gen<__tpy_tp_T> bounded_gen(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_bounded_gen<__tpy_tp_T>(::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 // def each(self, x: T) -> Iterator[T]:  # tpyc: ok
-template <::tpy::ValueType T>
-struct __gen_Gen_each : public ::tpy::next_iter_mixin<__gen_Gen_each<T>, ::tpy::yield_slot_t<T>> {
+template <::tpy::ValueType __tpy_tp_T>
+struct __gen_Gen_each : public ::tpy::next_iter_mixin<__gen_Gen_each<__tpy_tp_T>, ::tpy::yield_slot_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    Gen<T>& __self;
-    ::tpy::storage_t<T> x;
+    Gen<__tpy_tp_T>& __self;
+    ::tpy::storage_t<__tpy_tp_T> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -859,23 +859,23 @@ struct __gen_Gen_each : public ::tpy::next_iter_mixin<__gen_Gen_each<T>, ::tpy::
         S_DONE = 2,
     };
 
-    __gen_Gen_each(Gen<T>& __self, ::tpy::param_val_or_ref_t<T> x_)
+    __gen_Gen_each(Gen<__tpy_tp_T>& __self, ::tpy::param_val_or_ref_t<__tpy_tp_T> x_)
         : __state(S_INITIAL),
           __self(__self),
-          x(::tpy::param_handoff<T>(x_)) {}
+          x(::tpy::param_handoff<__tpy_tp_T>(x_)) {}
 
-    std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_Gen_each& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_Gen_each<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Gen_each<__tpy_tp_T>&) {
         return os << "<generator Gen.each>";
     }
 };
 
 // def each(self, x: T) -> Iterator[T]:  # tpyc: ok
 //     yield x                                       # -> S_RESUME_0
-template <::tpy::ValueType T>
-std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Gen_each<T>::__next__() {
+template <::tpy::ValueType __tpy_tp_T>
+std::expected<::tpy::yield_slot_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_Gen_each<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -892,9 +892,9 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Gen_each<T>::_
 }
 
 
-template <::tpy::ValueType T>
-inline __gen_Gen_each<T> Gen<T>::each(::tpy::param_val_or_ref_t<T> x) {
-    return __gen_Gen_each<T>(*this, ::tpy::param_pass_last<T>(x));
+template <::tpy::ValueType __tpy_tp_T>
+inline __gen_Gen_each<__tpy_tp_T> Gen<__tpy_tp_T>::each(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return __gen_Gen_each<__tpy_tp_T>(*this, ::tpy::param_pass_last<__tpy_tp_T>(x));
 }
 
 
@@ -993,78 +993,78 @@ inline int32_t TakeImpl::take(std::optional<int32_t> x) {
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
-template<::tpy::ValueType T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def __init__(self, b: Own[Box[U]]) -> None:
 //     self.b = b
-template<::tpy::ValueType U>
-inline Keeps<U>::Keeps(Box<U>&& b) : b(std::move(b)) {}
+template<::tpy::ValueType __tpy_tp_U>
+inline Keeps<__tpy_tp_U>::Keeps(Box<__tpy_tp_U>&& b) : b(std::move(b)) {}
 
 // def measure[V: ValueType](self, p: Sized[V]) -> int32:  # tpyc: ok
 //     return p.size()
-template<::tpy::ValueType U>
-template<::tpy::ValueType V, Sized<V> T_p>
-inline int32_t Keeps<U>::measure(T_p&& p) {
+template<::tpy::ValueType __tpy_tp_U>
+template<::tpy::ValueType __tpy_tp_V, Sized<__tpy_tp_V> T_p>
+inline int32_t Keeps<__tpy_tp_U>::measure(T_p&& p) {
     return p.size();
 }
 
 // def use[U: Sized[T]](self, x: U) -> int32:  # tpyc: ok
 //     return x.size()
-template<::tpy::ValueType T>
-template<Sized<T> U>
-inline int32_t Outer<T>::use(::tpy::param_val_or_ref_t<U> x) {
+template<::tpy::ValueType __tpy_tp_T>
+template<Sized<__tpy_tp_T> __tpy_tp_U>
+inline int32_t Outer<__tpy_tp_T>::use(::tpy::param_val_or_ref_t<__tpy_tp_U> x) {
     return x.size();
 }
 
 // def __init__(self, x: T | None) -> None:
 //     self.x = x
-template<::tpy::ValueType T>
-inline Slot<T>::Slot(::tpy::opt_val_or_ptr_t<T> x) : x(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(x)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Slot<__tpy_tp_T>::Slot(::tpy::opt_val_or_ptr_t<__tpy_tp_T> x) : x(::tpy::to_opt_form<std::optional<::tpy::storage_t<__tpy_tp_T>>>(x)) {}
 
 // def show_other(self, s: 'Slot[T]') -> None:
 //     if s.x is not None:
 //         print("slot method", s.x)  # the narrowed field prints
-template<::tpy::ValueType T>
-inline void Slot<T>::show_other(Slot<T> s) const {
+template<::tpy::ValueType __tpy_tp_T>
+inline void Slot<__tpy_tp_T>::show_other(Slot<__tpy_tp_T> s) const {
     if ((::tpy::opt_has_value(s.x))) {
-        std::cout << "slot method" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(s.x) << "\n" << ::tpy::check_signals;
+        std::cout << "slot method" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(s.x) << "\n" << ::tpy::check_signals;
     }
 }
 
 // def __init__(self, t: Own[T]) -> None:
 //     self.t = t
-template<Late T>
-inline Early<T>::Early(::tpy::own_param_t<T> t) : t(std::move(t)) {}
+template<Late __tpy_tp_T>
+inline Early<__tpy_tp_T>::Early(::tpy::own_param_t<__tpy_tp_T> t) : t(std::move(t)) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
-template<::tpy::ValueType T>
-inline Gen<T>::Gen(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Gen<__tpy_tp_T>::Gen(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<::tpystd::tpy::Equatable T>
-inline EqBox<T>::EqBox(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<::tpystd::tpy::Equatable __tpy_tp_T>
+inline EqBox<__tpy_tp_T>::EqBox(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
-template<::tpy::ValueType T>
-inline Shadow<T>::Shadow(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+template<::tpy::ValueType __tpy_tp_T>
+inline Shadow<__tpy_tp_T>::Shadow(::tpy::param_val_or_ref_t<__tpy_tp_T> v) : v(::tpy::param_consume<__tpy_tp_T>(v)) {}
 
 // def take[T](self, b: Box[T]) -> T:  # tpyc: ok
 //     return b.v
-template<::tpy::ValueType T>
-inline ::tpy::val_or_ref_t<T> Shadow<T>::take(Box<T>& b) {
+template<::tpy::ValueType __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> Shadow<__tpy_tp_T>::take(Box<__tpy_tp_T>& b) {
     return b.v;
 }
 
 // def same[T: Equatable](self, b: Box[T], e: EqBox[T]) -> bool:  # tpyc: ok
 //     return self.v == b.v and b.v == e.v
-template<::tpy::ValueType T>
-inline bool Shadow<T>::same(Box<T>& b, EqBox<T>& e)
-  requires ::tpystd::tpy::Equatable<T> {
-    return (::tpy::value_eq<T, T>(this->v, b.v) && ::tpy::value_eq<T, T>(b.v, e.v));
+template<::tpy::ValueType __tpy_tp_T>
+inline bool Shadow<__tpy_tp_T>::same(Box<__tpy_tp_T>& b, EqBox<__tpy_tp_T>& e)
+  requires ::tpystd::tpy::Equatable<__tpy_tp_T> {
+    return (::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(this->v, b.v) && ::tpy::value_eq<__tpy_tp_T, __tpy_tp_T>(b.v, e.v));
 }
 
 // # positions: a bounded protocol at a param and an Optional param; a bounded
@@ -1086,28 +1086,28 @@ int32_t at_optional(T_p* p) {
 // # function, a record field, a record base, a protocol parent, a generic method
 // def forward[U: ValueType](p: Sized[U], b: Box[U]) -> int32:  # tpyc: ok
 //     return p.size()
-template<::tpy::ValueType U, Sized<U> T_p>
-int32_t forward(T_p&& p, Box<U>& b) {
+template<::tpy::ValueType __tpy_tp_U, Sized<__tpy_tp_U> T_p>
+int32_t forward(T_p&& p, Box<__tpy_tp_U>& b) {
     return p.size();
 }
 // def sibling[U: ValueType, V: Sized[U]](v: V) -> int32:  # tpyc: ok
 //     return v.size()
-template<::tpy::ValueType U, Sized<U> V>
-int32_t sibling(::tpy::param_val_or_ref_t<V> v) {
+template<::tpy::ValueType __tpy_tp_U, Sized<__tpy_tp_U> __tpy_tp_V>
+int32_t sibling(::tpy::param_val_or_ref_t<__tpy_tp_V> v) {
     return v.size();
 }
 // # a type-parameter bound (`U: T`) passes on the bound it names
 // def chain[T: ValueType, U: T](x: T, b: Box[U]) -> int32:  # tpyc: ok
 //     return 7
-template<::tpy::ValueType T, typename U>
-int32_t chain(::tpy::param_val_or_ref_t<T> x, Box<U>& b) {
+template<::tpy::ValueType __tpy_tp_T, typename __tpy_tp_U>
+int32_t chain(::tpy::param_val_or_ref_t<__tpy_tp_T> x, Box<__tpy_tp_U>& b) {
     return 7;
 }
 // # an overload implementation passing its bounded T into Box[T]
 // @overload
 // def first[T: ValueType](b: Box[T]) -> int32: ...
-template<::tpy::ValueType T>
-int32_t first__Box_T(Box<T>& b) {
+template<::tpy::ValueType __tpy_tp_T>
+int32_t first__Box_T(Box<__tpy_tp_T>& b) {
     if (false) {
     }
     return 1;
@@ -1133,10 +1133,10 @@ int32_t sub_top(T_r&& r) {
 // def show_slot[T: ValueType](s: Slot[T]) -> None:
 //     if s.x is not None:
 //         print("slot function", s.x)  # the narrowed field prints
-template<::tpy::ValueType T>
-void show_slot(Slot<T> s) {
+template<::tpy::ValueType __tpy_tp_T>
+void show_slot(Slot<__tpy_tp_T> s) {
     if ((::tpy::opt_has_value(s.x))) {
-        std::cout << "slot function" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(s.x) << "\n" << ::tpy::check_signals;
+        std::cout << "slot function" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<__tpy_tp_T>>, ::tpy::storage_t<__tpy_tp_T>>(s.x) << "\n" << ::tpy::check_signals;
     }
 }
 // # an import cycle: a bounded protocol extends its peer's bounded protocol

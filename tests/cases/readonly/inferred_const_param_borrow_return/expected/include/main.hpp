@@ -10,7 +10,7 @@ namespace tpyapp::main {
 struct Rec;
 struct B;
 struct K;
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -87,8 +87,8 @@ struct K {
     Rec& second(B& first, B& other);
 
     // def echo[U](self, v: U) -> U:
-    template<typename U>
-    ::tpy::val_or_ref_t<U> echo(::tpy::param_val_or_ref_t<U> v);
+    template<typename __tpy_tp_U>
+    ::tpy::val_or_ref_t<__tpy_tp_U> echo(::tpy::param_val_or_ref_t<__tpy_tp_U> v);
 
     // @readonly
     // def peek(self, other: B) -> readonly[Rec]:
@@ -102,23 +102,23 @@ inline std::ostream& operator<<(std::ostream& os, const K& obj) {
 }
 
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // tag: T
-    ::tpy::storage_t<T> tag;
+    ::tpy::storage_t<__tpy_tp_T> tag;
 
     // def __init__(self, tag: T) -> None:
     G() = default;
-    explicit G(::tpy::param_val_or_ref_t<T> tag);
+    explicit G(::tpy::param_val_or_ref_t<__tpy_tp_T> tag);
 
     // def rec(self, other: B) -> Rec:
     Rec& rec(B& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
-    ::tpy::print_object_default(os, G<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, G<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -201,22 +201,22 @@ inline const Rec& K::peek(const B& other) const {
 // # only a REFERENCE instantiation mutated through the result can tell apart
 // def echo[U](self, v: U) -> U:
 //     return v
-template<typename U>
-inline ::tpy::val_or_ref_t<U> K::echo(::tpy::param_val_or_ref_t<U> v) {
-    return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(v));
+template<typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> K::echo(::tpy::param_val_or_ref_t<__tpy_tp_U> v) {
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::param_handoff<__tpy_tp_U>(v));
 }
 
 // def __init__(self, tag: T) -> None:
 //     # the field owns its value, and a reference-typed T would be copied in
 //     self.tag = tag  # tpyc: warning(/may copy T into field/)
-template<typename T>
-inline G<T>::G(::tpy::param_val_or_ref_t<T> tag) : tag(::tpy::param_consume<T>(tag)) {}
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T>::G(::tpy::param_val_or_ref_t<__tpy_tp_T> tag) : tag(::tpy::param_consume<__tpy_tp_T>(tag)) {}
 
 // # method of a generic record
 // def rec(self, other: B) -> Rec:
 //     return other.m
-template<typename T>
-inline Rec& G<T>::rec(B& other) {
+template<typename __tpy_tp_T>
+inline Rec& G<__tpy_tp_T>::rec(B& other) {
     return other.m;
 }
 

@@ -13,8 +13,8 @@ struct Other;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def held[T](x: T) -> str:
-template<typename T>
-std::string held(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string held(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def main() -> None:
 void main();
 
@@ -57,8 +57,8 @@ inline Other::Other() {
 }
 // def held[T](x: T) -> str:
 //     return "held"
-template<typename T>
-std::string held(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string held(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "held";
 }
 

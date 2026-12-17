@@ -37,15 +37,15 @@ template<Named T_x>
 std::string gp__Named(T_x&& x);
 // @dispatch
 // def gp[T](x: T) -> str:
-template<typename T>
-std::string gp__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string gp__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def gb(x: Animal) -> str:
 std::string gb__Animal(Animal& x);
 // @dispatch
 // def gb[T](x: T) -> str:
-template<typename T>
-std::string gb__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string gb__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def bp(x: Animal) -> str:
 std::string bp__Animal(Animal& x);
@@ -68,34 +68,34 @@ template<Named T_x>
 std::string sp__Named(T_x&& x);
 // @dispatch
 // def sh[T](x: list[T]) -> str:
-template<typename T>
-std::string sh__list_T(std::vector<::tpy::storage_t<T>>& x);
+template<typename __tpy_tp_T>
+std::string sh__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& x);
 // @dispatch
 // def sh[T](x: T) -> str:
-template<typename T>
-std::string sh__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string sh__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def ec(x: int32) -> str:
 std::string ec__int32(int32_t x);
 // @dispatch
 // def ec[T](x: T) -> str:
-template<typename T>
-std::string ec__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string ec__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def mx(x: list[int32], y: int32) -> str:
 std::string mx__list_int32__int32(std::vector<int32_t>& x, int32_t y);
 // @dispatch
 // def mx[T](x: list[T], y: T) -> str:
-template<typename T>
-std::string mx__list_T__T(std::vector<::tpy::storage_t<T>>& x, ::tpy::param_val_or_ref_t<T> y);
+template<typename __tpy_tp_T>
+std::string mx__list_T__T(std::vector<::tpy::storage_t<__tpy_tp_T>>& x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y);
 // @dispatch
 // def gr(x: Named) -> str:
 template<Named T_x>
 std::string gr__Named(T_x&& x);
 // @dispatch
 // def gr[T](x: readonly[T]) -> str:
-template<typename T>
-std::string gr__T(::tpy::param_val_or_cref_t<T> x);
+template<typename __tpy_tp_T>
+std::string gr__T(::tpy::param_val_or_cref_t<__tpy_tp_T> x);
 // @dispatch
 // def mb(x: MA) -> str:
 std::string mb__MA(MA& x);
@@ -125,25 +125,25 @@ std::string cn__Animal__float(Animal& a, double x);
 std::string ob__Animal_None(Animal* x);
 // @dispatch
 // def ob[T](x: T) -> str:
-template<typename T>
-std::string ob__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string ob__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def ow(x: Own[Animal]) -> str:  # tpyc: warning(/never consumed/)
 std::string ow__Own_Animal(Animal&& x);
 // @dispatch
 // def ow[T](x: T) -> str:
-template<typename T>
-std::string ow__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string ow__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def cb(a: Animal, n: int64) -> str:
 std::string cb__Animal__int64(Animal& a, int64_t n);
 // @dispatch
 // def cb[T](a: T, n: int64) -> str:
-template<typename T>
-std::string cb__T__int64(::tpy::param_val_or_ref_t<T> a, int64_t n);
+template<typename __tpy_tp_T>
+std::string cb__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> a, int64_t n);
 // @dispatch
 // def pi[T](x: T) -> str:
-template<typename T>
-std::string pi__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string pi__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // @dispatch
 // def pi(x: int) -> str:
 std::string pi__int(const ::tpy::BigInt& x);
@@ -152,8 +152,8 @@ std::string pi__int(const ::tpy::BigInt& x);
 int32_t apply__list_Rec__Callable_Rec_int32(std::vector<Rec>& xs, const std::function<int32_t(Rec&)>& f);
 // @dispatch
 // def apply[T](xs: list[Rec], f: Callable[[Rec], T]) -> int32:
-template<typename T>
-int32_t apply__list_Rec__Callable_Rec_T(std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<T>(Rec&)>& f);
+template<typename __tpy_tp_T>
+int32_t apply__list_Rec__Callable_Rec_T(std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(Rec&)>& f);
 // def proto_vs_t() -> None:
 void proto_vs_t();
 // def base_vs_t() -> None:
@@ -195,8 +195,8 @@ void receiver_twins();
 std::string oq__Own_Animal(Animal&& x);
 // @dispatch
 // def oq[T](x: T) -> str:
-template<typename T>
-std::string oq__T(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+std::string oq__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def peek(a: readonly["Animal"] | None) -> bool:
 bool peek(const Animal* a);
 // def own_base() -> None:
@@ -240,7 +240,7 @@ template<::tpystd::typing::Iterable<int64_t> T_xs>
 std::string cew__Iterable_int64__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def ceg[T: AnyFixedInt](xs: Iterable[T], n: int64) -> str:
-template<::tpy::AnyFixedInt T, ::tpystd::typing::Iterable<T> T_xs>
+template<::tpy::AnyFixedInt __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 std::string ceg__Iterable_T__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def ceg(xs: Iterable[int32], n: int64) -> str:
@@ -248,12 +248,12 @@ template<::tpystd::typing::Iterable<int32_t> T_xs>
 std::string ceg__Iterable_int32__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def cgt[T](x: Iterable[T], n: int64) -> str:
-template<typename T, ::tpystd::typing::Iterable<T> T_x>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_x>
 std::string cgt__Iterable_T__int64(T_x&& x, int64_t n);
 // @dispatch
 // def cgt[T](x: T, n: int64) -> str:
-template<typename T>
-std::string cgt__T__int64(::tpy::param_val_or_ref_t<T> x, int64_t n);
+template<typename __tpy_tp_T>
+std::string cgt__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t n);
 // @dispatch
 // def cls(x: Literal["r", "w"], n: int64) -> str:
 std::string cls__lit_r__w(std::string_view x, int64_t n);
@@ -271,8 +271,8 @@ std::string clf__str__float32(std::string_view x, float y);
 std::string cob__Animal_None__int64(Animal* x, int64_t n);
 // @dispatch
 // def cob[T](x: T, n: int64) -> str:
-template<typename T>
-std::string cob__T__int64(::tpy::param_val_or_ref_t<T> x, int64_t n);
+template<typename __tpy_tp_T>
+std::string cob__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t n);
 // @dispatch
 // def cwi(x: int64) -> str:
 std::string cwi__int64(int64_t x);
@@ -285,34 +285,34 @@ template<Named T_x>
 std::string cpt__Named__int64(T_x&& x, int64_t n);
 // @dispatch
 // def cpt[T](x: T, n: int64) -> str:
-template<typename T>
-std::string cpt__T__int64(::tpy::param_val_or_ref_t<T> x, int64_t n);
+template<typename __tpy_tp_T>
+std::string cpt__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t n);
 // def cpt_via(d: Dog, n: int8) -> str:
 std::string cpt_via(Dog& d, int8_t n);
 // @dispatch
 // def csg[T](x: list[T], n: int64) -> str:
-template<typename T>
-std::string csg__list_T__int64(std::vector<::tpy::storage_t<T>>& x, int64_t n);
+template<typename __tpy_tp_T>
+std::string csg__list_T__int64(std::vector<::tpy::storage_t<__tpy_tp_T>>& x, int64_t n);
 // @dispatch
 // def csg[T](x: Iterable[T], n: int64) -> str:
-template<typename T, ::tpystd::typing::Iterable<T> T_x>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_x>
 std::string csg__Iterable_T__int64(T_x&& x, int64_t n);
 // @dispatch
 // def cst[T](x: list[T], n: int64) -> str:
-template<typename T>
-std::string cst__list_T__int64(std::vector<::tpy::storage_t<T>>& x, int64_t n);
+template<typename __tpy_tp_T>
+std::string cst__list_T__int64(std::vector<::tpy::storage_t<__tpy_tp_T>>& x, int64_t n);
 // @dispatch
 // def cst[T](x: T, n: int64) -> str:
-template<typename T>
-std::string cst__T__int64(::tpy::param_val_or_ref_t<T> x, int64_t n);
+template<typename __tpy_tp_T>
+std::string cst__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t n);
 // @dispatch
 // def csf[T](x: list[T], y: float32) -> str:
-template<typename T>
-std::string csf__list_T__float32(std::vector<::tpy::storage_t<T>>& x, float y);
+template<typename __tpy_tp_T>
+std::string csf__list_T__float32(std::vector<::tpy::storage_t<__tpy_tp_T>>& x, float y);
 // @dispatch
 // def csf[T](x: T, y: float32) -> str:
-template<typename T>
-std::string csf__T__float32(::tpy::param_val_or_ref_t<T> x, float y);
+template<typename __tpy_tp_T>
+std::string csf__T__float32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, float y);
 // @dispatch
 // def csp(x: Dog, n: int64) -> str:
 std::string csp__Dog__int64(Dog& x, int64_t n);
@@ -356,8 +356,8 @@ std::string cfn__Callable_int32_int32__Named__int64(const std::function<int32_t(
 std::string cfb__Callable_int32_int32__Animal__int64(const std::function<int32_t(int32_t)>& g, Animal& x, int64_t n);
 // @dispatch
 // def cfb[T](g: Callable[[int32], int32], x: T, n: int64) -> str:
-template<typename T>
-std::string cfb__Callable_int32_int32__T__int64(const std::function<int32_t(int32_t)>& g, ::tpy::param_val_or_ref_t<T> x, int64_t n);
+template<typename __tpy_tp_T>
+std::string cfb__Callable_int32_int32__T__int64(const std::function<int32_t(int32_t)>& g, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t n);
 // @dispatch
 // def cli(x: Animal, y: Animal, v: int64, n: int64) -> str:
 std::string cli__Animal__Animal__int64__int64(Animal& x, Animal& y, int64_t v, int64_t n);
@@ -827,15 +827,15 @@ std::string gp__Named(T_x&& x) {
 // @dispatch
 // def gp[T](x: T) -> str:
 //     return "bare"
-template<typename T>
-std::string gp__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string gp__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "bare";
 }
 // @dispatch
 // def gb[T](x: T) -> str:
 //     return "bare"
-template<typename T>
-std::string gb__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string gb__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "bare";
 }
 // @dispatch
@@ -860,30 +860,30 @@ std::string sp__Named(T_x&& x) {
 // def sh[T](x: list[T]) -> str:
 //     x.clear()
 //     return "shape"
-template<typename T>
-std::string sh__list_T(std::vector<::tpy::storage_t<T>>& x) {
+template<typename __tpy_tp_T>
+std::string sh__list_T(std::vector<::tpy::storage_t<__tpy_tp_T>>& x) {
     x.clear();
     return "shape";
 }
 // @dispatch
 // def sh[T](x: T) -> str:
 //     return "bare"
-template<typename T>
-std::string sh__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string sh__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "bare";
 }
 // @dispatch
 // def ec[T](x: T) -> str:
 //     return "bare"
-template<typename T>
-std::string ec__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string ec__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "bare";
 }
 // @dispatch
 // def mx[T](x: list[T], y: T) -> str:
 //     return "shape+bare"
-template<typename T>
-std::string mx__list_T__T(std::vector<::tpy::storage_t<T>>& x, ::tpy::param_val_or_ref_t<T> y) {
+template<typename __tpy_tp_T>
+std::string mx__list_T__T(std::vector<::tpy::storage_t<__tpy_tp_T>>& x, ::tpy::param_val_or_ref_t<__tpy_tp_T> y) {
     return "shape+bare";
 }
 // @dispatch
@@ -898,50 +898,50 @@ std::string gr__Named(T_x&& x) {
 // @dispatch
 // def gr[T](x: readonly[T]) -> str:
 //     return "bare"
-template<typename T>
-std::string gr__T(::tpy::param_val_or_cref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string gr__T(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
     return "bare";
 }
 // @dispatch
 // def ob[T](x: T) -> str:
 //     return "bare"
-template<typename T>
-std::string ob__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string ob__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "bare";
 }
 // @dispatch
 // def ow[T](x: T) -> str:
 //     return "bare"
-template<typename T>
-std::string ow__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string ow__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "bare";
 }
 // @dispatch
 // def cb[T](a: T, n: int64) -> str:
 //     return "bare"
-template<typename T>
-std::string cb__T__int64(::tpy::param_val_or_ref_t<T> a, int64_t n) {
+template<typename __tpy_tp_T>
+std::string cb__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> a, int64_t n) {
     return "bare";
 }
 // @dispatch
 // def pi[T](x: T) -> str:
 //     return "bare"
-template<typename T>
-std::string pi__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string pi__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "bare";
 }
 // @dispatch
 // def apply[T](xs: list[Rec], f: Callable[[Rec], T]) -> int32:
 //     return len(xs)
-template<typename T>
-int32_t apply__list_Rec__Callable_Rec_T(std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<T>(Rec&)>& f) {
+template<typename __tpy_tp_T>
+int32_t apply__list_Rec__Callable_Rec_T(std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<__tpy_tp_T>(Rec&)>& f) {
     return ::tpy::__len__(xs);
 }
 // @dispatch
 // def oq[T](x: T) -> str:
 //     return "bare"
-template<typename T>
-std::string oq__T(::tpy::param_val_or_ref_t<T> x) {
+template<typename __tpy_tp_T>
+std::string oq__T(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
     return "bare";
 }
 // @dispatch
@@ -988,7 +988,7 @@ std::string cew__Iterable_int64__int64(T_xs&& xs, int64_t n) {
 // @dispatch
 // def ceg[T: AnyFixedInt](xs: Iterable[T], n: int64) -> str:
 //     return "generic"
-template<::tpy::AnyFixedInt T, ::tpystd::typing::Iterable<T> T_xs>
+template<::tpy::AnyFixedInt __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_xs>
 std::string ceg__Iterable_T__int64(T_xs&& xs, int64_t n) {
     return "generic";
 }
@@ -1002,22 +1002,22 @@ std::string ceg__Iterable_int32__int64(T_xs&& xs, int64_t n) {
 // @dispatch
 // def cgt[T](x: Iterable[T], n: int64) -> str:
 //     return "genproto"
-template<typename T, ::tpystd::typing::Iterable<T> T_x>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_x>
 std::string cgt__Iterable_T__int64(T_x&& x, int64_t n) {
     return "genproto";
 }
 // @dispatch
 // def cgt[T](x: T, n: int64) -> str:
 //     return "bare"
-template<typename T>
-std::string cgt__T__int64(::tpy::param_val_or_ref_t<T> x, int64_t n) {
+template<typename __tpy_tp_T>
+std::string cgt__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t n) {
     return "bare";
 }
 // @dispatch
 // def cob[T](x: T, n: int64) -> str:
 //     return "bare"
-template<typename T>
-std::string cob__T__int64(::tpy::param_val_or_ref_t<T> x, int64_t n) {
+template<typename __tpy_tp_T>
+std::string cob__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t n) {
     return "bare";
 }
 // @dispatch
@@ -1032,23 +1032,23 @@ std::string cpt__Named__int64(T_x&& x, int64_t n) {
 // @dispatch
 // def cpt[T](x: T, n: int64) -> str:
 //     return "bare"
-template<typename T>
-std::string cpt__T__int64(::tpy::param_val_or_ref_t<T> x, int64_t n) {
+template<typename __tpy_tp_T>
+std::string cpt__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t n) {
     return "bare";
 }
 // @dispatch
 // def csg[T](x: list[T], n: int64) -> str:
 //     x.clear()
 //     return "shape"
-template<typename T>
-std::string csg__list_T__int64(std::vector<::tpy::storage_t<T>>& x, int64_t n) {
+template<typename __tpy_tp_T>
+std::string csg__list_T__int64(std::vector<::tpy::storage_t<__tpy_tp_T>>& x, int64_t n) {
     x.clear();
     return "shape";
 }
 // @dispatch
 // def csg[T](x: Iterable[T], n: int64) -> str:
 //     return "genproto"
-template<typename T, ::tpystd::typing::Iterable<T> T_x>
+template<typename __tpy_tp_T, ::tpystd::typing::Iterable<__tpy_tp_T> T_x>
 std::string csg__Iterable_T__int64(T_x&& x, int64_t n) {
     return "genproto";
 }
@@ -1056,32 +1056,32 @@ std::string csg__Iterable_T__int64(T_x&& x, int64_t n) {
 // def cst[T](x: list[T], n: int64) -> str:
 //     x.clear()
 //     return "shape"
-template<typename T>
-std::string cst__list_T__int64(std::vector<::tpy::storage_t<T>>& x, int64_t n) {
+template<typename __tpy_tp_T>
+std::string cst__list_T__int64(std::vector<::tpy::storage_t<__tpy_tp_T>>& x, int64_t n) {
     x.clear();
     return "shape";
 }
 // @dispatch
 // def cst[T](x: T, n: int64) -> str:
 //     return "bare"
-template<typename T>
-std::string cst__T__int64(::tpy::param_val_or_ref_t<T> x, int64_t n) {
+template<typename __tpy_tp_T>
+std::string cst__T__int64(::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t n) {
     return "bare";
 }
 // @dispatch
 // def csf[T](x: list[T], y: float32) -> str:
 //     x.clear()
 //     return "shape"
-template<typename T>
-std::string csf__list_T__float32(std::vector<::tpy::storage_t<T>>& x, float y) {
+template<typename __tpy_tp_T>
+std::string csf__list_T__float32(std::vector<::tpy::storage_t<__tpy_tp_T>>& x, float y) {
     x.clear();
     return "shape";
 }
 // @dispatch
 // def csf[T](x: T, y: float32) -> str:
 //     return "bare"
-template<typename T>
-std::string csf__T__float32(::tpy::param_val_or_ref_t<T> x, float y) {
+template<typename __tpy_tp_T>
+std::string csf__T__float32(::tpy::param_val_or_ref_t<__tpy_tp_T> x, float y) {
     return "bare";
 }
 // @dispatch
@@ -1105,8 +1105,8 @@ std::string cfn__Callable_int32_int32__Named__int64(const std::function<int32_t(
 // @dispatch
 // def cfb[T](g: Callable[[int32], int32], x: T, n: int64) -> str:
 //     return "bare"
-template<typename T>
-std::string cfb__Callable_int32_int32__T__int64(const std::function<int32_t(int32_t)>& g, ::tpy::param_val_or_ref_t<T> x, int64_t n) {
+template<typename __tpy_tp_T>
+std::string cfb__Callable_int32_int32__T__int64(const std::function<int32_t(int32_t)>& g, ::tpy::param_val_or_ref_t<__tpy_tp_T> x, int64_t n) {
     return "bare";
 }
 

@@ -8,11 +8,11 @@
 namespace tpyapp::main {
 
 // class Triple[A, B, C](Protocol):
-template<typename T, typename _T0, typename _T1, typename _T2>
+template<typename T, typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C>
 concept Triple = requires(::tpy::storage_t<T>& t) {
-    { t.a() } -> ::tpy::proto_result<_T0>;
-    { t.b() } -> ::tpy::proto_result<_T1>;
-    { t.c() } -> ::tpy::proto_result<_T2>;
+    { t.a() } -> ::tpy::proto_result<__tpy_tp_A>;
+    { t.b() } -> ::tpy::proto_result<__tpy_tp_B>;
+    { t.c() } -> ::tpy::proto_result<__tpy_tp_C>;
 };
 
 struct Rec;
@@ -20,14 +20,14 @@ struct Rec;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def get_a[A, B, C, T: Triple[A, B, C]](t: T) -> A:      # tpyc: ok
-template<typename A, typename B, typename C, Triple<A, B, C> T>
-::tpy::val_or_ref_t<A> get_a(::tpy::param_val_or_ref_t<T> t);
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, Triple<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C> __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_A> get_a(::tpy::param_val_or_ref_t<__tpy_tp_T> t);
 // def get_b[A, B, C, T: Triple[A, B, C]](t: T) -> B:      # tpyc: ok
-template<typename A, typename B, typename C, Triple<A, B, C> T>
-::tpy::val_or_ref_t<B> get_b(::tpy::param_val_or_ref_t<T> t);
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, Triple<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C> __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_B> get_b(::tpy::param_val_or_ref_t<__tpy_tp_T> t);
 // def get_c[A, B, C, T: Triple[A, B, C]](t: T) -> C:      # tpyc: ok
-template<typename A, typename B, typename C, Triple<A, B, C> T>
-::tpy::val_or_ref_t<C> get_c(::tpy::param_val_or_ref_t<T> t);
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, Triple<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C> __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_C> get_c(::tpy::param_val_or_ref_t<__tpy_tp_T> t);
 // def main() -> None:
 void main();
 
@@ -89,20 +89,20 @@ inline bool Rec::c() {
 }
 // def get_a[A, B, C, T: Triple[A, B, C]](t: T) -> A:      # tpyc: ok
 //     return t.a()
-template<typename A, typename B, typename C, Triple<A, B, C> T>
-::tpy::val_or_ref_t<A> get_a(::tpy::param_val_or_ref_t<T> t) {
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, Triple<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C> __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_A> get_a(::tpy::param_val_or_ref_t<__tpy_tp_T> t) {
     return t.a();
 }
 // def get_b[A, B, C, T: Triple[A, B, C]](t: T) -> B:      # tpyc: ok
 //     return t.b()
-template<typename A, typename B, typename C, Triple<A, B, C> T>
-::tpy::val_or_ref_t<B> get_b(::tpy::param_val_or_ref_t<T> t) {
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, Triple<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C> __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_B> get_b(::tpy::param_val_or_ref_t<__tpy_tp_T> t) {
     return t.b();
 }
 // def get_c[A, B, C, T: Triple[A, B, C]](t: T) -> C:      # tpyc: ok
 //     return t.c()
-template<typename A, typename B, typename C, Triple<A, B, C> T>
-::tpy::val_or_ref_t<C> get_c(::tpy::param_val_or_ref_t<T> t) {
+template<typename __tpy_tp_A, typename __tpy_tp_B, typename __tpy_tp_C, Triple<__tpy_tp_A, __tpy_tp_B, __tpy_tp_C> __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_C> get_c(::tpy::param_val_or_ref_t<__tpy_tp_T> t) {
     return t.c();
 }
 

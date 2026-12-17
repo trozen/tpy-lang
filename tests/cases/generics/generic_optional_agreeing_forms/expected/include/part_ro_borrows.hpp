@@ -20,96 +20,96 @@ struct C;
 
 inline constexpr std::string_view __name__ = "part_ro_borrows";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_loop;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_gen_local;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_a_gen_loop;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_a_gen_local;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_a_coro_local;
 
 // def elem_local[T: Get](xs: list[T]) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t elem_local(std::vector<::tpy::storage_t<T>>& xs);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t elem_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def rebound[T: Get](xs: list[T]) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t rebound(std::vector<::tpy::storage_t<T>>& xs);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t rebound(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def joined[T: Get](xs: list[T], k: bool) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t joined(std::vector<::tpy::storage_t<T>>& xs, bool k);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t joined(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool k);
 // def loop[T: Get](xs: list[T]) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t loop(std::vector<::tpy::storage_t<T>>& xs);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def enum[T: Get](xs: list[T]) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t enum_(std::vector<::tpy::storage_t<T>>& xs);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t enum_(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def unpack[T: Get](ts: list[tuple[T, int32]]) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t unpack(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ts);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t unpack(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& ts);
 // def gen_loop[T: Get](xs: list[T]) -> Iterator[int32]:
-template <typename T>
-__gen_gen_loop<T> gen_loop(std::vector<::tpy::storage_t<T>>& xs);
+template <typename __tpy_tp_T>
+__gen_gen_loop<__tpy_tp_T> gen_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def gen_local[T: Get](xs: list[T]) -> Iterator[int32]:
-template <typename T>
-__gen_gen_local<T> gen_local(std::vector<::tpy::storage_t<T>>& xs);
+template <typename __tpy_tp_T>
+__gen_gen_local<__tpy_tp_T> gen_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def a_elem_local[T: Get](xs: list[T], m: C) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_elem_local(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_elem_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def a_rebound[T: Get](xs: list[T], m: C) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_rebound(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_rebound(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def a_joined[T: Get](xs: list[T], k: bool, m: C) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_joined(std::vector<::tpy::storage_t<T>>& xs, bool k, C& m);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_joined(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool k, C& m);
 // def a_loop[T: Get](xs: list[T], m: C) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_loop(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def a_enum[T: Get](xs: list[T], m: C) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_enum(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_enum(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def a_unpack[T: Get](ts: list[tuple[T, int32]],
 //                      us: list[tuple[C, int32]]) -> int32:
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_unpack(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ts, std::vector<std::tuple<C, int32_t>>& us);
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_unpack(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& ts, std::vector<std::tuple<C, int32_t>>& us);
 // def a_gen_loop[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_a_gen_loop<T> a_gen_loop(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template <typename __tpy_tp_T>
+__gen_a_gen_loop<__tpy_tp_T> a_gen_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def a_gen_local[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_a_gen_local<T> a_gen_local(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template <typename __tpy_tp_T>
+__gen_a_gen_local<__tpy_tp_T> a_gen_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // async def a_coro_local[T: Get](xs: list[T], m: C) -> int32:
-template <typename T>
-__coro_a_coro_local<T> a_coro_local(std::vector<::tpy::storage_t<T>>& xs, C& m);
+template <typename __tpy_tp_T>
+__coro_a_coro_local<__tpy_tp_T> a_coro_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m);
 // def pick_elem[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick_elem(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_elem(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def fwd_elem[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> fwd_elem(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fwd_elem(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def dup[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> dup(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def dup_local[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> dup_local(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def dup_staged[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> dup_staged(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup_staged(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def dup_branch[T](x: T, k: bool) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> dup_branch(::tpy::param_val_or_ref_t<T> x, bool k);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup_branch(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool k);
 // def dup_rebound[T](x: T) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> dup_rebound(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup_rebound(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def dup_send[T](x: Send[T]) -> Send[T]:
-template<typename T>
-::tpy::val_or_ref_t<T> dup_send(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def pick_local[T](xs: list[T]) -> T:
-template<typename T>
-::tpy::val_or_ref_t<T> pick_local(std::vector<::tpy::storage_t<T>>& xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def run_results(xs: list[readonly[C]], m: C) -> None:
 void run_results(std::vector<C>& xs, C& m);
 // def run_alias(xs: list[readonly[C]], ts: list[tuple[readonly[C], int32]],
@@ -141,13 +141,13 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 }
 
 // async def a_coro_local[T: Get](xs: list[T], m: C) -> int32:
-template <typename T>
+template <typename __tpy_tp_T>
 struct __coro_a_coro_local {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     C& m;
-    ::tpy::unowned_t<T>* h = nullptr;
+    ::tpy::unowned_t<__tpy_tp_T>* h = nullptr;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -156,7 +156,7 @@ struct __coro_a_coro_local {
         S_DONE = 2,
     };
 
-    __coro_a_coro_local(std::vector<::tpy::storage_t<T>>& xs, C& m)
+    __coro_a_coro_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs),
@@ -165,7 +165,7 @@ struct __coro_a_coro_local {
     ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     void cancel() { __cancel_pending = true; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __coro_a_coro_local<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __coro_a_coro_local<__tpy_tp_T>&) {
         return os << "<coroutine a_coro_local>";
     }
 };
@@ -174,8 +174,8 @@ struct __coro_a_coro_local {
 //     await asyncio.sleep(0)                                        # -> S_RESUME_0
 //     m.n += 100
 //     return h.get()
-template <typename T>
-::tpystd::tpy::Poll<int32_t> __coro_a_coro_local<T>::__poll__(::tpystd::coro::Waker waker) {
+template <typename __tpy_tp_T>
+::tpystd::tpy::Poll<int32_t> __coro_a_coro_local<__tpy_tp_T>::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -201,18 +201,18 @@ template <typename T>
 
 
 // async def a_coro_local[T: Get](xs: list[T], m: C) -> int32:
-template <typename T>
-__coro_a_coro_local<T> a_coro_local(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    return __coro_a_coro_local<T>(xs, m);
+template <typename __tpy_tp_T>
+__coro_a_coro_local<__tpy_tp_T> a_coro_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
+    return __coro_a_coro_local<__tpy_tp_T>(xs, m);
 }
 
 // def gen_loop[T: Get](xs: list[T]) -> Iterator[int32]:
-template <typename T>
-struct __gen_gen_loop : public ::tpy::next_iter_mixin<__gen_gen_loop<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_gen_loop : public ::tpy::next_iter_mixin<__gen_gen_loop<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -223,22 +223,22 @@ struct __gen_gen_loop : public ::tpy::next_iter_mixin<__gen_gen_loop<T>, int32_t
         S_DONE = 3,
     };
 
-    __gen_gen_loop(std::vector<::tpy::storage_t<T>>& xs)
+    __gen_gen_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_gen_loop& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_loop<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_loop<__tpy_tp_T>&) {
         return os << "<generator gen_loop>";
     }
 };
 // def gen_loop[T: Get](xs: list[T]) -> Iterator[int32]:
 //     for x in xs:  # a generator frame's loop pointer  # tpyc: ok
 //         yield x.get()                                             # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_gen_loop<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen_loop<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -265,17 +265,17 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_loop<T>::__next__() {
 
 
 // def gen_loop[T: Get](xs: list[T]) -> Iterator[int32]:
-template <typename T>
-__gen_gen_loop<T> gen_loop(std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_gen_loop<T>(xs);
+template <typename __tpy_tp_T>
+__gen_gen_loop<__tpy_tp_T> gen_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_gen_loop<__tpy_tp_T>(xs);
 }
 
 // def gen_local[T: Get](xs: list[T]) -> Iterator[int32]:
-template <typename T>
-struct __gen_gen_local : public ::tpy::next_iter_mixin<__gen_gen_local<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_gen_local : public ::tpy::next_iter_mixin<__gen_gen_local<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
-    ::tpy::unowned_t<T>* head = nullptr;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
+    ::tpy::unowned_t<__tpy_tp_T>* head = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -283,22 +283,22 @@ struct __gen_gen_local : public ::tpy::next_iter_mixin<__gen_gen_local<T>, int32
         S_DONE = 2,
     };
 
-    __gen_gen_local(std::vector<::tpy::storage_t<T>>& xs)
+    __gen_gen_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_gen_local& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_local<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_local<__tpy_tp_T>&) {
         return os << "<generator gen_local>";
     }
 };
 // def gen_local[T: Get](xs: list[T]) -> Iterator[int32]:
 //     head = xs[0]  # a generator frame's element pointer  # tpyc: ok
 //     yield head.get()                                                 # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_gen_local<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen_local<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -317,19 +317,19 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_local<T>::__next__() {
 
 
 // def gen_local[T: Get](xs: list[T]) -> Iterator[int32]:
-template <typename T>
-__gen_gen_local<T> gen_local(std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_gen_local<T>(xs);
+template <typename __tpy_tp_T>
+__gen_gen_local<__tpy_tp_T> gen_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_gen_local<__tpy_tp_T>(xs);
 }
 
 // def a_gen_loop[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-struct __gen_a_gen_loop : public ::tpy::next_iter_mixin<__gen_a_gen_loop<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_a_gen_loop : public ::tpy::next_iter_mixin<__gen_a_gen_loop<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     C& m;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -340,7 +340,7 @@ struct __gen_a_gen_loop : public ::tpy::next_iter_mixin<__gen_a_gen_loop<T>, int
         S_DONE = 3,
     };
 
-    __gen_a_gen_loop(std::vector<::tpy::storage_t<T>>& xs, C& m)
+    __gen_a_gen_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m)
         : __state(S_INITIAL),
           xs(xs),
           m(m) {}
@@ -348,7 +348,7 @@ struct __gen_a_gen_loop : public ::tpy::next_iter_mixin<__gen_a_gen_loop<T>, int
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_a_gen_loop& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_a_gen_loop<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_a_gen_loop<__tpy_tp_T>&) {
         return os << "<generator a_gen_loop>";
     }
 };
@@ -356,8 +356,8 @@ struct __gen_a_gen_loop : public ::tpy::next_iter_mixin<__gen_a_gen_loop<T>, int
 //     for x in xs:  # tpyc: ok
 //         m.n += 100
 //         yield x.get()                                          # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_a_gen_loop<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_a_gen_loop<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -385,18 +385,18 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_a_gen_loop<T>::__next__() {
 
 
 // def a_gen_loop[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_a_gen_loop<T> a_gen_loop(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    return __gen_a_gen_loop<T>(xs, m);
+template <typename __tpy_tp_T>
+__gen_a_gen_loop<__tpy_tp_T> a_gen_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
+    return __gen_a_gen_loop<__tpy_tp_T>(xs, m);
 }
 
 // def a_gen_local[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-struct __gen_a_gen_local : public ::tpy::next_iter_mixin<__gen_a_gen_local<T>, int32_t> {
+template <typename __tpy_tp_T>
+struct __gen_a_gen_local : public ::tpy::next_iter_mixin<__gen_a_gen_local<__tpy_tp_T>, int32_t> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     C& m;
-    ::tpy::unowned_t<T>* head = nullptr;
+    ::tpy::unowned_t<__tpy_tp_T>* head = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -404,7 +404,7 @@ struct __gen_a_gen_local : public ::tpy::next_iter_mixin<__gen_a_gen_local<T>, i
         S_DONE = 2,
     };
 
-    __gen_a_gen_local(std::vector<::tpy::storage_t<T>>& xs, C& m)
+    __gen_a_gen_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m)
         : __state(S_INITIAL),
           xs(xs),
           m(m) {}
@@ -412,7 +412,7 @@ struct __gen_a_gen_local : public ::tpy::next_iter_mixin<__gen_a_gen_local<T>, i
     std::expected<int32_t, ::tpy::StopIteration> __next__();
     __gen_a_gen_local& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_a_gen_local<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_a_gen_local<__tpy_tp_T>&) {
         return os << "<generator a_gen_local>";
     }
 };
@@ -420,8 +420,8 @@ struct __gen_a_gen_local : public ::tpy::next_iter_mixin<__gen_a_gen_local<T>, i
 //     head = xs[0]  # tpyc: ok
 //     m.n += 100
 //     yield head.get()                                            # -> S_RESUME_0
-template <typename T>
-std::expected<int32_t, ::tpy::StopIteration> __gen_a_gen_local<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<int32_t, ::tpy::StopIteration> __gen_a_gen_local<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -441,9 +441,9 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_a_gen_local<T>::__next__() {
 
 
 // def a_gen_local[T: Get](xs: list[T], m: C) -> Iterator[int32]:
-template <typename T>
-__gen_a_gen_local<T> a_gen_local(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    return __gen_a_gen_local<T>(xs, m);
+template <typename __tpy_tp_T>
+__gen_a_gen_local<__tpy_tp_T> a_gen_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
+    return __gen_a_gen_local<__tpy_tp_T>(xs, m);
 }
 
 
@@ -460,22 +460,22 @@ inline int32_t C::get() const {
 // def elem_local[T: Get](xs: list[T]) -> int32:
 //     best = xs[0]  # an element reference local: `unowned_t<T>&`  # tpyc: ok
 //     return best.get()
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t elem_local(std::vector<::tpy::storage_t<T>>& xs) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t elem_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
     return best->get();
 }
 // def rebound[T: Get](xs: list[T]) -> int32:
 //     best = xs[1]
 //     best = xs[0]  # a rebound element pointer: `unowned_t<T>*`  # tpyc: ok
 //     return best.get()
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t rebound(std::vector<::tpy::storage_t<T>>& xs) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 1));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 0));
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t rebound(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 1));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, ::tpy::__getitem__(xs, 0));
     return best->get();
 }
 // def joined[T: Get](xs: list[T], k: bool) -> int32:
@@ -484,15 +484,15 @@ int32_t rebound(std::vector<::tpy::storage_t<T>>& xs) {
 //     else:
 //         best = xs[1]
 //     return best.get()  # a branch-joined pointer: `unowned_t<T>*`  # tpyc: ok
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t joined(std::vector<::tpy::storage_t<T>>& xs, bool k) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best;
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t joined(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool k) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best;
     if (k) {
-        ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
     } else {
-        ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
     }
     return best->get();
 }
@@ -501,14 +501,14 @@ int32_t joined(std::vector<::tpy::storage_t<T>>& xs, bool k) {
 //     for x in xs:  # a deduced loop variable, const as `T`'s borrow form  # tpyc: ok
 //         s += x.get()
 //     return s
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t loop(std::vector<::tpy::storage_t<T>>& xs) {
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     int32_t s = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
         s = ::tpy::add_check<int32_t>(s, x.get());
     }
     return s;
@@ -518,8 +518,8 @@ int32_t loop(std::vector<::tpy::storage_t<T>>& xs) {
 //     for i, x in enumerate(xs):  # an enumerate head  # tpyc: ok
 //         s += (i + 1) * x.get()
 //     return s
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t enum_(std::vector<::tpy::storage_t<T>>& xs) {
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t enum_(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     int32_t s = 0;
     {
         auto __src_0 = ::tpy::builtin_enumerate(xs);
@@ -529,7 +529,7 @@ int32_t enum_(std::vector<::tpy::storage_t<T>>& xs) {
             if (!__r_1.has_value()) break;
             auto&& __for_tup_0 = ::tpy::unwrap_ref(*__r_1);
             int32_t i = std::get<0>(__for_tup_0);
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<1>(__for_tup_0)))&&> x = std::get<1>(__for_tup_0);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((std::get<1>(__for_tup_0)))&&> x = std::get<1>(__for_tup_0);
             s = ::tpy::add_check<int32_t>(s, (::tpy::mul_check<int32_t>((::tpy::add_check<int32_t>(i, 1)), x.get())));
         }
     }
@@ -538,10 +538,10 @@ int32_t enum_(std::vector<::tpy::storage_t<T>>& xs) {
 // def unpack[T: Get](ts: list[tuple[T, int32]]) -> int32:
 //     a, k = ts[0]  # a tuple-unpack target  # tpyc: ok
 //     return a.get() + k
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t unpack(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ts) {
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t unpack(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& ts) {
     auto&& __tup_1 = ::tpy::__getitem__(ts, 0);
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<0>(__tup_1)))&&> a = std::get<0>(__tup_1);
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((std::get<0>(__tup_1)))&&> a = std::get<0>(__tup_1);
     int32_t k = std::get<1>(__tup_1);
     return (::tpy::add_check<int32_t>(a.get(), k));
 }
@@ -551,10 +551,10 @@ int32_t unpack(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ts) {
 //     best = xs[0]
 //     m.n += 100  # tpyc: ok
 //     return best.get()
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_elem_local(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_elem_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 0));
     m.n = ::tpy::add_check<int32_t>(m.n, 100);
     return best->get();
 }
@@ -563,12 +563,12 @@ int32_t a_elem_local(std::vector<::tpy::storage_t<T>>& xs, C& m) {
 //     best = xs[0]  # tpyc: ok
 //     m.n += 100
 //     return best.get()
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_rebound(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 1));
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 0));
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_rebound(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* best = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 1));
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, ::tpy::__getitem__(xs, 0));
     m.n = ::tpy::add_check<int32_t>(m.n, 100);
     return best->get();
 }
@@ -579,15 +579,15 @@ int32_t a_rebound(std::vector<::tpy::storage_t<T>>& xs, C& m) {
 //         best = xs[1]
 //     m.n += 100
 //     return best.get()  # tpyc: ok
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_joined(std::vector<::tpy::storage_t<T>>& xs, bool k, C& m) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* best;
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_joined(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, bool k, C& m) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* best;
     if (k) {
-        ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
     } else {
-        ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
+        ::tpy::reseat_result<__tpy_tp_T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
     }
     m.n = ::tpy::add_check<int32_t>(m.n, 100);
     return best->get();
@@ -598,14 +598,14 @@ int32_t a_joined(std::vector<::tpy::storage_t<T>>& xs, bool k, C& m) {
 //         m.n += 100
 //         s += x.get()
 //     return s
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_loop(std::vector<::tpy::storage_t<T>>& xs, C& m) {
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_loop(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
     int32_t s = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((*__beg_0))&&> x = *__beg_0;
         m.n = ::tpy::add_check<int32_t>(m.n, 100);
         s = ::tpy::add_check<int32_t>(s, x.get());
     }
@@ -617,8 +617,8 @@ int32_t a_loop(std::vector<::tpy::storage_t<T>>& xs, C& m) {
 //         m.n += 100
 //         s += (i + 1) * x.get()
 //     return s
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_enum(std::vector<::tpy::storage_t<T>>& xs, C& m) {
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_enum(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs, C& m) {
     int32_t s = 0;
     {
         auto __src_0 = ::tpy::builtin_enumerate(xs);
@@ -628,7 +628,7 @@ int32_t a_enum(std::vector<::tpy::storage_t<T>>& xs, C& m) {
             if (!__r_1.has_value()) break;
             auto&& __for_tup_1 = ::tpy::unwrap_ref(*__r_1);
             int32_t i = std::get<0>(__for_tup_1);
-            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<1>(__for_tup_1)))&&> x = std::get<1>(__for_tup_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((std::get<1>(__for_tup_1)))&&> x = std::get<1>(__for_tup_1);
             m.n = ::tpy::add_check<int32_t>(m.n, 100);
             s = ::tpy::add_check<int32_t>(s, (::tpy::mul_check<int32_t>((::tpy::add_check<int32_t>(i, 1)), x.get())));
         }
@@ -640,40 +640,40 @@ int32_t a_enum(std::vector<::tpy::storage_t<T>>& xs, C& m) {
 //     a, k = ts[0]  # tpyc: ok
 //     us[0][0].n += 100
 //     return a.get() + k
-template<::tpyapp::part_ro_borrows::Get T>
-int32_t a_unpack(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ts, std::vector<std::tuple<C, int32_t>>& us) {
+template<::tpyapp::part_ro_borrows::Get __tpy_tp_T>
+int32_t a_unpack(std::vector<std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t>>& ts, std::vector<std::tuple<C, int32_t>>& us) {
     auto&& __tup_1 = ::tpy::__getitem__(ts, 0);
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<0>(__tup_1)))&&> a = std::get<0>(__tup_1);
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((std::get<0>(__tup_1)))&&> a = std::get<0>(__tup_1);
     int32_t k = std::get<1>(__tup_1);
     std::get<0>(::tpy::__getitem__(us, 0)).n = ::tpy::add_check<int32_t>(std::get<0>(::tpy::__getitem__(us, 0)).n, 100);
     return (::tpy::add_check<int32_t>(a.get(), k));
 }
 // def pick_elem[T](xs: list[T]) -> T:
 //     return xs[1]  # a borrow return: no fresh-result check  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> pick_elem(std::vector<::tpy::storage_t<T>>& xs) {
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_elem(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
     return ::tpy::__getitem__(xs, 1);
 }
 // def fwd_elem[T](xs: list[T]) -> T:
 //     return pick_elem(xs)  # a forwarded borrow call  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> fwd_elem(std::vector<::tpy::storage_t<T>>& xs) {
-    return ::tpyapp::part_ro_borrows::pick_elem<::tpy::unowned_t<T>>(xs);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> fwd_elem(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return ::tpyapp::part_ro_borrows::pick_elem<::tpy::unowned_t<__tpy_tp_T>>(xs);
 }
 // def dup[T](x: T) -> T:
 //     return copy(x)  # a fresh result: built at a value `T` only  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> dup(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::fresh_return<T>();
-    return ::tpy::storage_t<T>(x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::fresh_return<__tpy_tp_T>();
+    return ::tpy::storage_t<__tpy_tp_T>(x);
 }
 // def dup_local[T](x: T) -> T:
 //     c = copy(x)
 //     return c  # a fresh local: the same check as `dup`  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> dup_local(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::storage_t<T> c = ::tpy::storage_t<T>(x);
-    ::tpy::fresh_return<T>();
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup_local(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::storage_t<__tpy_tp_T> c = ::tpy::storage_t<__tpy_tp_T>(x);
+    ::tpy::fresh_return<__tpy_tp_T>();
     return c;
 }
 // def dup_staged[T](x: T) -> T:
@@ -682,14 +682,14 @@ template<typename T>
 //         return c  # a fresh local through a `finally`  # tpyc: ok
 //     finally:
 //         print("borrows results staged finally")
-template<typename T>
-::tpy::val_or_ref_t<T> dup_staged(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::storage_t<T> c = ::tpy::storage_t<T>(x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup_staged(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::storage_t<__tpy_tp_T> c = ::tpy::storage_t<__tpy_tp_T>(x);
     {
         bool __fin_ran_1 = false;
         try {
-            ::tpy::fresh_return<T>();
-            ::tpy::val_or_ref_t<T> __tpy_ret_0 = c;
+            ::tpy::fresh_return<__tpy_tp_T>();
+            ::tpy::val_or_ref_t<__tpy_tp_T> __tpy_ret_0 = c;
             __fin_ran_1 = true;
             std::cout << "borrows results staged finally" << "\n" << ::tpy::check_signals;
             return __tpy_ret_0;
@@ -707,47 +707,47 @@ template<typename T>
 //     else:
 //         c = copy(x)
 //     return c  # a branch-hoisted fresh local (moved out)  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> dup_branch(::tpy::param_val_or_ref_t<T> x, bool k) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    ::tpy::unowned_t<T>* c;
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup_branch(::tpy::param_val_or_ref_t<__tpy_tp_T> x, bool k) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    ::tpy::unowned_t<__tpy_tp_T>* c;
     if (k) {
-        c = &*(__slot_1 = ::tpy::storage_t<T>(x));
+        c = &*(__slot_1 = ::tpy::storage_t<__tpy_tp_T>(x));
     } else {
-        c = &*(__slot_2 = ::tpy::storage_t<T>(x));
+        c = &*(__slot_2 = ::tpy::storage_t<__tpy_tp_T>(x));
     }
-    ::tpy::fresh_return<T>();
+    ::tpy::fresh_return<__tpy_tp_T>();
     return std::move((*c));
 }
 // def dup_rebound[T](x: T) -> T:
 //     c = copy(x)
 //     c = copy(x)
 //     return c  # a rebound fresh local (moved out)  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> dup_rebound(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::storage_t<T> __slot_1 = ::tpy::storage_t<T>(x);
-    ::tpy::storage_t<T>* c = &__slot_1;
-    std::optional<::tpy::storage_t<T>> __slot_2;
-    c = &*(__slot_2 = ::tpy::storage_t<T>(x));
-    ::tpy::fresh_return<T>();
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup_rebound(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::storage_t<__tpy_tp_T> __slot_1 = ::tpy::storage_t<__tpy_tp_T>(x);
+    ::tpy::storage_t<__tpy_tp_T>* c = &__slot_1;
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
+    c = &*(__slot_2 = ::tpy::storage_t<__tpy_tp_T>(x));
+    ::tpy::fresh_return<__tpy_tp_T>();
     return std::move((*c));
 }
 // def dup_send[T](x: Send[T]) -> Send[T]:
 //     return copy(x)  # a fresh `Send[T]` result  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> dup_send(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::fresh_return<T>();
-    return ::tpy::storage_t<T>(x);
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> dup_send(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::fresh_return<__tpy_tp_T>();
+    return ::tpy::storage_t<__tpy_tp_T>(x);
 }
 // def pick_local[T](xs: list[T]) -> T:
 //     y = xs[1]
 //     return y  # a borrowed element local: no fresh-result check  # tpyc: ok
-template<typename T>
-::tpy::val_or_ref_t<T> pick_local(std::vector<::tpy::storage_t<T>>& xs) {
-    std::optional<::tpy::storage_t<T>> __slot_1;
-    ::tpy::unowned_t<T>* y = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 1));
-    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*y)));
+template<typename __tpy_tp_T>
+::tpy::val_or_ref_t<__tpy_tp_T> pick_local(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_1;
+    ::tpy::unowned_t<__tpy_tp_T>* y = ::tpy::init_result<__tpy_tp_T>(__slot_1, ::tpy::__getitem__(xs, 1));
+    return ::tpy::param_to_return<__tpy_tp_T>(::tpy::open_local_handoff<__tpy_tp_T>((*y)));
 }
 
 void __tpy_init();

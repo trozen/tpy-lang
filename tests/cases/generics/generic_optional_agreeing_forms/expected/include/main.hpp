@@ -41,11 +41,11 @@ struct C;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def opt[T](x: T) -> T | None:
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def held[T](x: T) -> bool:
-template<typename T>
-bool held(::tpy::param_val_or_ref_t<T> x);
+template<typename __tpy_tp_T>
+bool held(::tpy::param_val_or_ref_t<__tpy_tp_T> x);
 // def three() -> int32:
 int32_t three();
 // def main() -> None:
@@ -121,16 +121,16 @@ inline int32_t Sq::area() {
 inline C::C(int32_t n) : n(n) {}
 // def opt[T](x: T) -> T | None:
 //     return x
-template<typename T>
-::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_handoff<T>(x));
+template<typename __tpy_tp_T>
+::tpy::opt_val_or_ptr_t<__tpy_tp_T> opt(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_handoff<__tpy_tp_T>(x));
 }
 // def held[T](x: T) -> bool:
 //     p: T | None = x
 //     return p is not None
-template<typename T>
-bool held(::tpy::param_val_or_ref_t<T> x) {
-    ::tpy::opt_val_or_ptr_t<T> p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x));
+template<typename __tpy_tp_T>
+bool held(::tpy::param_val_or_ref_t<__tpy_tp_T> x) {
+    ::tpy::opt_val_or_ptr_t<__tpy_tp_T> p = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<__tpy_tp_T>>(::tpy::param_pass_last<__tpy_tp_T>(x));
     return (::tpy::opt_has_value(p));
 }
 

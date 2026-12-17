@@ -13,7 +13,7 @@ namespace tpyapp::main {
 struct P;
 struct Ctx;
 struct LentCtx;
-template<typename T> struct GCtx;
+template<typename __tpy_tp_T> struct GCtx;
 struct Res;
 struct Cl;
 struct ClCtx;
@@ -177,26 +177,26 @@ inline std::ostream& operator<<(std::ostream& os, const LentCtx& obj) {
 }
 
 // class GCtx[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct GCtx {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     GCtx() = default;
-    explicit GCtx(::tpy::own_param_t<T> v);
+    explicit GCtx(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def __enter__(self) -> T:
-    ::tpy::val_or_ref_t<T> __enter__();
+    ::tpy::val_or_ref_t<__tpy_tp_T> __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
     void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GCtx";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const GCtx<T>& obj) {
-    ::tpy::print_object_default(os, GCtx<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const GCtx<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, GCtx<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -1412,20 +1412,20 @@ inline void ClCtx::__exit__(std::monostate kind, ::tpy::BaseException* value, st
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline GCtx<T>::GCtx(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline GCtx<__tpy_tp_T>::GCtx(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def __enter__(self) -> T:
 //     return self.v
-template<typename T>
-inline ::tpy::val_or_ref_t<T> GCtx<T>::__enter__() {
+template<typename __tpy_tp_T>
+inline ::tpy::val_or_ref_t<__tpy_tp_T> GCtx<__tpy_tp_T>::__enter__() {
     return this->v;
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-template<typename T>
-inline void GCtx<T>::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
+template<typename __tpy_tp_T>
+inline void GCtx<__tpy_tp_T>::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 void __tpy_init();

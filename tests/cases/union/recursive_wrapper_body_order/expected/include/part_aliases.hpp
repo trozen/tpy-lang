@@ -12,7 +12,7 @@ using Foreign = ::tpyapp::part_item::Item;
 
 struct Tree;
 struct Deep;
-template<typename T> struct GT;
+template<typename __tpy_tp_T> struct GT;
 struct Before;
 struct Outer;
 struct Inner;
@@ -23,8 +23,8 @@ concept HasSize = requires(::tpy::storage_t<T>& t) {
     { t.size() } -> std::convertible_to<int32_t>;
 };
 
-template<::tpyapp::part_aliases::HasSize T> struct Checked;
-template<typename T> struct Holder;
+template<::tpyapp::part_aliases::HasSize __tpy_tp_T> struct Checked;
+template<typename __tpy_tp_T> struct Holder;
 
 inline constexpr std::string_view __name__ = "part_aliases";
 
@@ -51,15 +51,15 @@ int32_t take_late(::tpyapp::part_item::Item& x);
 // def main() -> None:
 void main();
 
-template<typename T>
+template<typename __tpy_tp_T>
 struct GT {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<GT<T>>, std::vector<int32_t>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<__tpy_tp_T>, std::vector<GT<__tpy_tp_T>>, std::vector<int32_t>>;
     variant_type value;
 
     GT() requires std::default_initializable<variant_type> = default;
-    template<typename _TpyAliasCtorArg>
-        requires std::constructible_from<variant_type, _TpyAliasCtorArg&&>
-    GT(_TpyAliasCtorArg&& v) : value(std::forward<_TpyAliasCtorArg>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    GT(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const GT&) const requires std::equality_comparable<variant_type> = default;
 
@@ -76,7 +76,7 @@ struct GT {
 };
 
 // class Checked[T: HasSize]:
-template<::tpyapp::part_aliases::HasSize T>
+template<::tpyapp::part_aliases::HasSize __tpy_tp_T>
 struct Checked {
     // n: int32
     int32_t n;
@@ -86,30 +86,30 @@ struct Checked {
     static constexpr std::string_view __tpy_class_name__ = "part_aliases.Checked";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Checked<T>& obj) {
-    ::tpy::print_object_default(os, Checked<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Checked<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Checked<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 // class Holder[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Holder {
     // v: T
-    ::tpy::storage_t<T> v;
+    ::tpy::storage_t<__tpy_tp_T> v;
 
     // def __init__(self, v: Own[T]) -> None:
     Holder() = default;
-    explicit Holder(::tpy::own_param_t<T> v);
+    explicit Holder(::tpy::own_param_t<__tpy_tp_T> v);
 
     // def size(self) -> int32:
     int32_t size();
     static constexpr std::string_view __tpy_class_name__ = "part_aliases.Holder";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
-    ::tpy::print_object_default(os, Holder<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Holder<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Holder<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
@@ -118,9 +118,9 @@ struct Before {
     variant_type value;
 
     Before() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Before(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Before(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Before&) const = default;
 
@@ -140,9 +140,9 @@ struct Deep {
     variant_type value;
 
     Deep() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Deep(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Deep(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Deep&) const = default;
 
@@ -162,9 +162,9 @@ struct Inner {
     variant_type value;
 
     Inner() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Inner(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Inner(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Inner&) const = default;
 
@@ -184,9 +184,9 @@ struct Outer {
     variant_type value;
 
     Outer() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Outer(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Outer(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Outer&) const = default;
 
@@ -206,9 +206,9 @@ struct Tree {
     variant_type value;
 
     Tree() = default;
-    template<typename T>
-        requires std::constructible_from<variant_type, T&&>
-    Tree(T&& v) : value(std::forward<T>(v)) {}
+    template<typename __tpy_Arg>
+        requires std::constructible_from<variant_type, __tpy_Arg&&>
+    Tree(__tpy_Arg&& v) : value(std::forward<__tpy_Arg>(v)) {}
 
     bool operator==(const Tree&) const = default;
 
@@ -243,18 +243,18 @@ using Zz = std::string;
 
 // def __init__(self) -> None:
 //     self.n = 0
-template<::tpyapp::part_aliases::HasSize T>
-inline Checked<T>::Checked() : n(0) {}
+template<::tpyapp::part_aliases::HasSize __tpy_tp_T>
+inline Checked<__tpy_tp_T>::Checked() : n(0) {}
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
-template<typename T>
-inline Holder<T>::Holder(::tpy::own_param_t<T> v) : v(std::move(v)) {}
+template<typename __tpy_tp_T>
+inline Holder<__tpy_tp_T>::Holder(::tpy::own_param_t<__tpy_tp_T> v) : v(std::move(v)) {}
 
 // def size(self) -> int32:
 //     return 1
-template<typename T>
-inline int32_t Holder<T>::size() {
+template<typename __tpy_tp_T>
+inline int32_t Holder<__tpy_tp_T>::size() {
     return 1;
 }
 

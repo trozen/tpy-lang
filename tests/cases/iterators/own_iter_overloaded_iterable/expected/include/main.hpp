@@ -11,17 +11,17 @@ struct Item;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_each;
-template <typename T>
+template <typename __tpy_tp_T>
 struct __gen_each_twice;
 
 // def each[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
-template <typename T>
-__gen_each<T> each(std::vector<::tpy::storage_t<T>>& xs);
+template <typename __tpy_tp_T>
+__gen_each<__tpy_tp_T> each(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // def each_twice[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
-template <typename T>
-__gen_each_twice<T> each_twice(std::vector<::tpy::storage_t<T>>& xs);
+template <typename __tpy_tp_T>
+__gen_each_twice<__tpy_tp_T> each_twice(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs);
 // @overload
 // def total(xs: Iterable[Own[int32]]) -> int32: ...
 template<::tpystd::typing::Iterable<int32_t> T_xs>
@@ -63,12 +63,12 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 }
 
 // def each[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
-template <typename T>
-struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -79,22 +79,22 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T>, ::tpy::storage_
         S_DONE = 3,
     };
 
-    __gen_each(std::vector<::tpy::storage_t<T>>& xs)
+    __gen_each(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_each& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_each<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_each<__tpy_tp_T>&) {
         return os << "<generator each>";
     }
 };
 // def each[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
 //     for x in xs:
 //         yield copy(x)                                      # -> S_RESUME_0
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_each<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_each<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -112,7 +112,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_each<T>::__next__
         }
         x = &(*((*__for_it_0))++);
         __state = S_RESUME_0;
-        return ::tpy::storage_t<T>((*x));
+        return ::tpy::storage_t<__tpy_tp_T>((*x));
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -121,18 +121,18 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_each<T>::__next__
 
 
 // def each[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
-template <typename T>
-__gen_each<T> each(std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_each<T>(xs);
+template <typename __tpy_tp_T>
+__gen_each<__tpy_tp_T> each(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_each<__tpy_tp_T>(xs);
 }
 
 // def each_twice[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
-template <typename T>
-struct __gen_each_twice : public ::tpy::next_iter_mixin<__gen_each_twice<T>, ::tpy::storage_t<T>> {
+template <typename __tpy_tp_T>
+struct __gen_each_twice : public ::tpy::next_iter_mixin<__gen_each_twice<__tpy_tp_T>, ::tpy::storage_t<__tpy_tp_T>> {
     ::tpy::frame_state __state;
-    std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<__tpy_tp_T>>& xs;
     using __for_src_0_t = decltype((xs));
-    ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
+    ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -144,14 +144,14 @@ struct __gen_each_twice : public ::tpy::next_iter_mixin<__gen_each_twice<T>, ::t
         S_DONE = 4,
     };
 
-    __gen_each_twice(std::vector<::tpy::storage_t<T>>& xs)
+    __gen_each_twice(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
-    std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
+    std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __next__();
     __gen_each_twice& __iter__() { return *this; }
 
-    friend std::ostream& operator<<(std::ostream& os, const __gen_each_twice<T>&) {
+    friend std::ostream& operator<<(std::ostream& os, const __gen_each_twice<__tpy_tp_T>&) {
         return os << "<generator each_twice>";
     }
 };
@@ -161,8 +161,8 @@ struct __gen_each_twice : public ::tpy::next_iter_mixin<__gen_each_twice<T>, ::t
 //     for x in xs:
 //         yield copy(x)  # tpyc: ok                                # -> S_RESUME_0
 //         yield copy(x)  # tpyc: ok                                # -> S_RESUME_1
-template <typename T>
-std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_each_twice<T>::__next__() {
+template <typename __tpy_tp_T>
+std::expected<::tpy::storage_t<__tpy_tp_T>, ::tpy::StopIteration> __gen_each_twice<__tpy_tp_T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
@@ -174,7 +174,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_each_twice<T>::__
     }
     case S_RESUME_0: {  // after: yield copy(x)  # tpyc: ok
         __state = S_RESUME_1;
-        return ::tpy::storage_t<T>((*x));
+        return ::tpy::storage_t<__tpy_tp_T>((*x));
     }
     case S_RESUME_1:  // after: yield copy(x)  # tpyc: ok
     case S_JOIN_0: {
@@ -184,7 +184,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_each_twice<T>::__
         }
         x = &(*((*__for_it_0))++);
         __state = S_RESUME_0;
-        return ::tpy::storage_t<T>((*x));
+        return ::tpy::storage_t<__tpy_tp_T>((*x));
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
@@ -193,9 +193,9 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_each_twice<T>::__
 
 
 // def each_twice[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
-template <typename T>
-__gen_each_twice<T> each_twice(std::vector<::tpy::storage_t<T>>& xs) {
-    return __gen_each_twice<T>(xs);
+template <typename __tpy_tp_T>
+__gen_each_twice<__tpy_tp_T> each_twice(std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
+    return __gen_each_twice<__tpy_tp_T>(xs);
 }
 
 

@@ -50,7 +50,8 @@ from ..type_def_registry import (is_str_type, is_big_int_type,
 from . import emit_prims
 from .context import (INDENT, escape_cpp_name, CodeGenError, FinallyContext)
 from .forms import binds_handed_over_step
-from .protocols import protocol_param_template_name, fn_param_template_name
+from ..cpp_names import (fn_param_template_name, protocol_param_template_name,
+                         type_param_cpp_args)
 from ..emitted_members import frame_struct_is_template
 from .functions import DefaultSite, declared_as_member, default_emittable
 from ..resumable_shape import ResumableShape
@@ -657,8 +658,8 @@ class AsyncCoroCodegen:
                   if p.kind is FrameCaptureKind.STATIC_PROTOCOL]
         extras += [p.field_type for p in cparams
                    if p.kind in (FrameCaptureKind.FN, FrameCaptureKind.CAPTURE)]
-        all_args = (list(self.functions.protocols.record_template_args(record_name))
-                    + list(func.type_params) + extras)
+        all_args = (self.functions.protocols.record_template_args(record_name)
+                    + type_param_cpp_args(func.type_params) + extras)
         if not all_args:
             return bare
         return f"{bare}<{', '.join(all_args)}>"
@@ -1477,7 +1478,8 @@ class AsyncCoroCodegen:
         parts = self._own_type_param_parts(func)
         parts.append(f"typename F_{make}")
         parts.extend(f"typename {p.field_type}" for p in rest)
-        targs = (list(func.type_params) + [f"std::invoke_result_t<F_{make}>"]
+        targs = (type_param_cpp_args(func.type_params)
+                 + [f"std::invoke_result_t<F_{make}>"]
                  + [p.field_type for p in rest])
         ret = f"{self.gen_struct_name(func, None)}<{', '.join(targs)}>"
         params = ", ".join(["std::in_place_t", f"F_{make}&& {make}"]

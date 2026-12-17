@@ -12,14 +12,14 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first_val[T](items: Own[list[T]]) -> Own[T]:
-template<typename T>
-::tpy::own_return_t<T> first_val(std::vector<::tpy::storage_t<T>>&& items);
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> first_val(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
 // def consume_list[T](items: Own[list[T]]) -> None:
-template<typename T>
-void consume_list(std::vector<::tpy::storage_t<T>>&& items);
+template<typename __tpy_tp_T>
+void consume_list(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items);
 // def consume_both[T](a: Own[T], b: Own[T]) -> None:
-template<typename T>
-void consume_both(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b);
+template<typename __tpy_tp_T>
+void consume_both(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b);
 // def main():
 void main();
 
@@ -42,19 +42,19 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 // # Own[T]: an element of a list that dies here is copied out at a class T.
 // def first_val[T](items: Own[list[T]]) -> Own[T]:
 //     return items[0]  # tpyc: warning(/may copy T into owned storage/)
-template<typename T>
-::tpy::own_return_t<T> first_val(std::vector<::tpy::storage_t<T>>&& items) {
-    return ::tpy::storage_t<T>(::tpy::__getitem__(items, 0));
+template<typename __tpy_tp_T>
+::tpy::own_return_t<__tpy_tp_T> first_val(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) {
+    return ::tpy::storage_t<__tpy_tp_T>(::tpy::__getitem__(items, 0));
 }
 // def consume_list[T](items: Own[list[T]]) -> None:
 //     pass
-template<typename T>
-void consume_list(std::vector<::tpy::storage_t<T>>&& items) {
+template<typename __tpy_tp_T>
+void consume_list(std::vector<::tpy::storage_t<__tpy_tp_T>>&& items) {
 }
 // def consume_both[T](a: Own[T], b: Own[T]) -> None:
 //     pass
-template<typename T>
-void consume_both(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b) {
+template<typename __tpy_tp_T>
+void consume_both(::tpy::own_param_t<__tpy_tp_T> a, ::tpy::own_param_t<__tpy_tp_T> b) {
 }
 
 void __tpy_init();

@@ -7,7 +7,7 @@
 
 namespace tpyapp::main {
 
-template<typename T> struct Box;
+template<typename __tpy_tp_T> struct Box;
 
 inline constexpr std::string_view __name__ = "__main__";
 
@@ -15,39 +15,39 @@ inline constexpr std::string_view __name__ = "__main__";
 void main();
 
 // class Box[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct Box {
     // val: T
-    ::tpy::storage_t<T> val;
+    ::tpy::storage_t<__tpy_tp_T> val;
 
     // def __init__(self, val: T):
     Box() = default;
-    explicit Box(::tpy::param_val_or_ref_t<T> val);
+    explicit Box(::tpy::param_val_or_ref_t<__tpy_tp_T> val);
 
     // def transform[U](self, other: U) -> U:
-    template<typename U>
-    ::tpy::val_or_ref_t<U> transform(::tpy::param_val_or_ref_t<U> other);
+    template<typename __tpy_tp_U>
+    ::tpy::val_or_ref_t<__tpy_tp_U> transform(::tpy::param_val_or_ref_t<__tpy_tp_U> other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
-    ::tpy::print_object_default(os, Box<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const Box<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, Box<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __init__(self, val: T):
 //     self.val = val
-template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+template<typename __tpy_tp_T>
+inline Box<__tpy_tp_T>::Box(::tpy::param_val_or_ref_t<__tpy_tp_T> val) : val(::tpy::param_consume<__tpy_tp_T>(val)) {}
 
 // def transform[U](self, other: U) -> U:
 //     return other
-template<typename T>
-template<typename U>
-inline ::tpy::val_or_ref_t<U> Box<T>::transform(::tpy::param_val_or_ref_t<U> other) {
-    return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(other));
+template<typename __tpy_tp_T>
+template<typename __tpy_tp_U>
+inline ::tpy::val_or_ref_t<__tpy_tp_U> Box<__tpy_tp_T>::transform(::tpy::param_val_or_ref_t<__tpy_tp_U> other) {
+    return ::tpy::param_to_return<__tpy_tp_U>(::tpy::param_handoff<__tpy_tp_U>(other));
 }
 
 void __tpy_init();

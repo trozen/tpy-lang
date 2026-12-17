@@ -15,7 +15,7 @@ struct K;
 struct KH;
 struct R;
 struct Q;
-template<typename T> struct G;
+template<typename __tpy_tp_T> struct G;
 struct O;
 struct UQ;
 
@@ -239,28 +239,28 @@ inline std::ostream& operator<<(std::ostream& os, const Q& obj) {
 
 // @dataclass
 // class G[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct G {
     // pair: tuple[T, int32]
-    std::tuple<::tpy::storage_t<T>, int32_t> pair;
+    std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> pair;
 
     G() = default;
-    explicit G(std::tuple<::tpy::storage_t<T>, int32_t> pair);
+    explicit G(std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> pair);
 
     // def __eq__(self, other: "G[T]") -> bool:
-    bool __eq__(const G<T>& other) const;
+    bool __eq__(const G<__tpy_tp_T>& other) const;
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
 
-    friend decltype(auto) operator==(const G& lhs, const G<T>& other) {
+    friend decltype(auto) operator==(const G& lhs, const G<__tpy_tp_T>& other) {
         return lhs.__eq__(other);
     }
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const G<T>& obj) {
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const G<__tpy_tp_T>& obj) {
     os << obj.__repr__();
     return os;
 }
@@ -441,22 +441,22 @@ inline std::string UQ::__repr__() const {
     return "UQ";
 }
 
-template<typename T>
-inline G<T>::G(std::tuple<::tpy::storage_t<T>, int32_t> pair) : pair(std::move(pair)) {}
+template<typename __tpy_tp_T>
+inline G<__tpy_tp_T>::G(std::tuple<::tpy::storage_t<__tpy_tp_T>, int32_t> pair) : pair(std::move(pair)) {}
 
 // # Written out: a generic dataclass's generated methods reject
 // # (BUGS.md#generic-dataclass-rejects).
 // def __eq__(self, other: "G[T]") -> bool:
 //     return True
-template<typename T>
-inline bool G<T>::__eq__(const G<T>& other) const {
+template<typename __tpy_tp_T>
+inline bool G<__tpy_tp_T>::__eq__(const G<__tpy_tp_T>& other) const {
     return true;
 }
 
 // def __repr__(self) -> str:
 //     return "G"
-template<typename T>
-inline std::string G<T>::__repr__() const {
+template<typename __tpy_tp_T>
+inline std::string G<__tpy_tp_T>::__repr__() const {
     return "G";
 }
 

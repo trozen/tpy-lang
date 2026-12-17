@@ -1,0 +1,1 @@
+main.py:9: error: TPy does not support a default value for `self`; Python evaluates it when it defines the method. Remove the default.

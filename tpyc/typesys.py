@@ -17,7 +17,7 @@ from enum import Enum, auto
 from types import MappingProxyType
 from typing import Any, Callable, ClassVar, Collection, Iterable, Iterator, Mapping, NamedTuple, NoReturn, Optional, Sequence, TYPE_CHECKING, TypeVar
 
-from .cpp_names import escape_cpp_name
+from .cpp_names import escape_cpp_name, type_param_cpp_name
 from .module_names import public_module_name
 from .compilation_context import compiled_module, get_current_compiler, require_current_compiler
 from .identity_map import IdentityMap, IdentitySet
@@ -1303,16 +1303,20 @@ class TypeParamRef(TpyType):
     def __hash__(self) -> int:
         return hash((self.name, self.kind))
 
+    @property
+    def cpp_name(self) -> str:
+        return type_param_cpp_name(self.name)
+
     def to_cpp(self) -> str:
         # Every object position -- a local, a slot, an element, a member of
         # an Optional / union / tuple, a pointee -- holds the storage form,
         # a complete type at `T = Own[X]` where the tag is not.
         if self.kind is TypeParamKind.INT:
-            return self.name
-        return f"::tpy::storage_t<{self.name}>"
+            return self.cpp_name
+        return f"::tpy::storage_t<{self.cpp_name}>"
 
     def to_cpp_tag(self) -> str:
-        return self.name
+        return self.cpp_name
 
     def substituted(self, replacement: 'TpyType') -> 'TpyType':
         """This parameter replaced by its binding `replacement`."""
@@ -1498,7 +1502,7 @@ class UnownedParam(TypeParamRef):
     def to_cpp_tag(self) -> str:
         # As a type argument: `X` at `own_arg<X>`, but `const C` (`T :=
         # readonly[C]`) stays const, where storage (`to_cpp`) owns a `C`.
-        return f"::tpy::unowned_t<{self.name}>"
+        return f"::tpy::unowned_t<{self.cpp_name}>"
 
     def substituted(self, replacement: 'TpyType') -> 'TpyType':
         return unowned(replacement)
@@ -1563,7 +1567,7 @@ def type_arg_cpp(arg: 'TpyType', pos: ArgPos,
         if pos is ArgPos.FUNCTION:
             return arg.to_cpp_tag()
         if pos is ArgPos.BORROW:
-            return f"::tpy::unowned_t<{arg.name}>"
+            return f"::tpy::unowned_t<{arg.cpp_name}>"
         return arg.to_cpp()
     if isinstance(arg, ReadonlyType) and (
             pos is ArgPos.BORROW or arg.stored_form_differs()):
@@ -3828,7 +3832,7 @@ class RefType(TpyType):
 
     def to_cpp_param_type(self) -> str:
         if (tp := self._open_param()) is not None:
-            return f"::tpy::param_val_or_ref_t<{tp.name}>"
+            return f"::tpy::param_val_or_ref_t<{tp.cpp_name}>"
         return f"{self.wrapped.to_cpp()}&"
 
     def param_passing(self, signature_const: bool = False) -> 'ParamPassing':
@@ -7514,7 +7518,7 @@ class TupleType(TpyType):
         if self._element_is_val_or_ptr(t):
             peeled = unwrap_ref_type(t)
             is_const = const or isinstance(peeled, ReadonlyType)
-            return f"{pointer_trait_cpp('val_or_ptr_t', is_const)}<{core.name}>"
+            return f"{pointer_trait_cpp('val_or_ptr_t', is_const)}<{core.cpp_name}>"
         # A pointer-variant union element always borrows as the const pointer
         # variant: std::variant has no mutable->const converting ctor, so the
         # call-site slot (which uses union_convert (ref, read borrow)) and this param/return
@@ -9658,7 +9662,6 @@ DefaultSlot = tuple[TpyType, Any]
 
 def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
                          is_member: bool, emits_defaults: bool, *,
-                         initializes: bool,
                          module: 'str | None',
                          frame: bool = False,
                          per_call: bool = True) -> bool:
@@ -9693,12 +9696,6 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
     A one-character `str` default at a type-parameter slot is filled too
     (`_spelled_per_instantiation`).
 
-    A `T()` default of a callable that does not initialize a type
-    (`initializes`) is filled too: the omitted argument is the construction
-    a caller writes, lent, seated or moved as that argument is at the
-    instantiation. A constructor keeps it, since it consumes the value into
-    its storage and keeps its class default-constructible.
-
     A default evaluated at each call (`per_call_default`) is never a C++
     default argument, nor is any default before it: every TPy call passes
     it, and C++ host code passes it too. `per_call`: False for a signature
@@ -9709,10 +9706,6 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
         return False
     if per_call and any(d is not None and per_call_default(d)
                         for _t, d in slots[i:]):
-        return False
-    # A slot may hold a non-expression marker (an empty `*args`).
-    if not initializes and any(getattr(d, "constructs_type_param", False)
-                               for _t, d in slots[i:]):
         return False
     if any(d is not None
            and (default_needs_call_site_fill(t, d, module) if not is_member
@@ -9740,7 +9733,6 @@ def _spelled_per_instantiation(default: Any) -> bool:
 
 def any_default_suppressed(slots: Iterable[DefaultSlot],
                            is_member: bool, emits_defaults: bool, *,
-                           initializes: bool,
                            module: 'str | None',
                            frame: bool = False,
                            per_call: bool = True) -> bool:
@@ -9749,7 +9741,6 @@ def any_default_suppressed(slots: Iterable[DefaultSlot],
     slots = list(slots)
     return any(d is not None
                and not default_emittable_at(slots, i, is_member, emits_defaults,
-                                            initializes=initializes,
                                             module=module, frame=frame,
                                             per_call=per_call)
                for i, (_t, d) in enumerate(slots))
@@ -10242,9 +10233,7 @@ NO_VALUE: object = _NoValue()
 
 @dataclass(frozen=True)
 class JudgedDefault:
-    """What the analyzer judged a default to be: its analyzed `type`
-    (None for a `T()` default, which `constructs` a type parameter's
-    value); its folded Python `value` (int, float, bool, str, bytes or
+    """What the analyzer judged a default to be: its analyzed `type`; its folded Python `value` (int, float, bool, str, bytes or
     None; `NO_VALUE` when it folds to none); `ref`, the stamped read of the
     constant it is, when it reads one (an enum member, a `Final`, a class
     constant; its type `ref_type`), alone or under a widening numeric
@@ -10258,7 +10247,6 @@ class JudgedDefault:
     ref: 'Any | None' = None  # TpyExpr (avoid circular import)
     ref_type: 'TpyType | None' = None
     ref_class: 'TpyType | None' = None
-    constructs: bool = False
     fresh: bool = False
     # Judged at a type parameter's slot, its value alone.
     generic: bool = False
@@ -10323,8 +10311,7 @@ class DefaultLanding:
     materialized node `source`, whose boundary holds the union member the
     analyzer landed it in. `default` is the default the slot holds;
     `callee` / `index` name the parameter, `record` the field's class;
-    `module` is the module that analyzed it. A `T()` default
-    (`constructs`) has no twin: each instantiation constructs its own. A
+    `module` is the module that analyzed it. A
     `default_factory` call is the call every construction runs, analyzed
     as that call written at the slot; at a field a user-written
     `__init__` owns (`init_owned`) it runs in no initializer: CPython's
@@ -10338,7 +10325,6 @@ class DefaultLanding:
     callee: 'FunctionInfo | None' = None
     index: int = -1
     record: str | None = None
-    constructs: bool = False
     init_owned: bool = False
     # The class a `default_factory` constructs with no argument
     # (`field(default_factory=K)`) when that construction fills a default
@@ -11769,7 +11755,6 @@ class FunctionInfo:
         return idx is not None and default_emittable_at(
             [(p.type, p.default_expr) for p in self.params], idx,
             self.is_method, self.emits_cpp_defaults,
-            initializes=self.initializes_type,
             module=self.defaults_module, frame=self.builds_frame)
 
     @property
@@ -11788,7 +11773,6 @@ class FunctionInfo:
         return any_default_suppressed(
             ((p.type, p.default_expr) for p in self.params),
             self.is_method, self.emits_cpp_defaults,
-            initializes=self.initializes_type,
             module=self.defaults_module, frame=self.builds_frame,
             per_call=not signature_only(self))
 

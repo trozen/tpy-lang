@@ -11,64 +11,64 @@ namespace tpyapp::main {
 using ::tpystd::coro::poll_once;
 using ::tpystd::coro::poll_pending;
 
-template<typename T> struct MyTask;
+template<typename __tpy_tp_T> struct MyTask;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def drive_implicit[T](aw: Awaitable[T]) -> Own[Poll[T]]:
-template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
-::tpystd::tpy::Poll<T> drive_implicit(T_aw&& aw);
+template<typename __tpy_tp_T, ::tpystd::coro::Awaitable<__tpy_tp_T> T_aw>
+::tpystd::tpy::Poll<__tpy_tp_T> drive_implicit(T_aw&& aw);
 // def use_shadowed[T](t: MyTask[T]) -> Own[Poll[T]]:
-template<typename T>
-::tpystd::tpy::Poll<T> use_shadowed(MyTask<T>& t);
+template<typename __tpy_tp_T>
+::tpystd::tpy::Poll<__tpy_tp_T> use_shadowed(MyTask<__tpy_tp_T>& t);
 // def use_renamed[U](t: MyTask[U]) -> Own[Poll[U]]:
-template<typename U>
-::tpystd::tpy::Poll<U> use_renamed(MyTask<U>& t);
+template<typename __tpy_tp_U>
+::tpystd::tpy::Poll<__tpy_tp_U> use_renamed(MyTask<__tpy_tp_U>& t);
 // def main() -> None:
 void main();
 
 // class MyTask[T]:
-template<typename T>
+template<typename __tpy_tp_T>
 struct MyTask {
 
     MyTask() = default;
 
     // def __poll__(self, w: Waker) -> Own[Poll[T]]:
-    ::tpystd::tpy::Poll<T> __poll__(::tpystd::coro::Waker w);
+    ::tpystd::tpy::Poll<__tpy_tp_T> __poll__(::tpystd::coro::Waker w);
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyTask";
 };
 
-template<typename T>
-inline std::ostream& operator<<(std::ostream& os, const MyTask<T>& obj) {
-    ::tpy::print_object_default(os, MyTask<T>::__tpy_class_name__, obj);
+template<typename __tpy_tp_T>
+inline std::ostream& operator<<(std::ostream& os, const MyTask<__tpy_tp_T>& obj) {
+    ::tpy::print_object_default(os, MyTask<__tpy_tp_T>::__tpy_class_name__, obj);
     return os;
 }
 
 
 // def __poll__(self, w: Waker) -> Own[Poll[T]]:
 //     return poll_pending()
-template<typename T>
-inline ::tpystd::tpy::Poll<T> MyTask<T>::__poll__(::tpystd::coro::Waker w) {
-    return ::tpystd::coro::poll_pending<::tpy::unowned_t<T>>();
+template<typename __tpy_tp_T>
+inline ::tpystd::tpy::Poll<__tpy_tp_T> MyTask<__tpy_tp_T>::__poll__(::tpystd::coro::Waker w) {
+    return ::tpystd::coro::poll_pending<::tpy::unowned_t<__tpy_tp_T>>();
 }
 
 // def drive_implicit[T](aw: Awaitable[T]) -> Own[Poll[T]]:
 //     return poll_once(aw)
-template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
-::tpystd::tpy::Poll<T> drive_implicit(T_aw&& aw) {
-    return ::tpystd::coro::poll_once<::tpy::unowned_t<T>>(aw);
+template<typename __tpy_tp_T, ::tpystd::coro::Awaitable<__tpy_tp_T> T_aw>
+::tpystd::tpy::Poll<__tpy_tp_T> drive_implicit(T_aw&& aw) {
+    return ::tpystd::coro::poll_once<::tpy::unowned_t<__tpy_tp_T>>(aw);
 }
 // def use_shadowed[T](t: MyTask[T]) -> Own[Poll[T]]:
 //     return drive_implicit(t)
-template<typename T>
-::tpystd::tpy::Poll<T> use_shadowed(MyTask<T>& t) {
-    return ::tpyapp::main::drive_implicit<::tpy::unowned_t<T>>(t);
+template<typename __tpy_tp_T>
+::tpystd::tpy::Poll<__tpy_tp_T> use_shadowed(MyTask<__tpy_tp_T>& t) {
+    return ::tpyapp::main::drive_implicit<::tpy::unowned_t<__tpy_tp_T>>(t);
 }
 // def use_renamed[U](t: MyTask[U]) -> Own[Poll[U]]:
 //     return drive_implicit(t)
-template<typename U>
-::tpystd::tpy::Poll<U> use_renamed(MyTask<U>& t) {
-    return ::tpyapp::main::drive_implicit<::tpy::unowned_t<U>>(t);
+template<typename __tpy_tp_U>
+::tpystd::tpy::Poll<__tpy_tp_U> use_renamed(MyTask<__tpy_tp_U>& t) {
+    return ::tpyapp::main::drive_implicit<::tpy::unowned_t<__tpy_tp_U>>(t);
 }
 
 void __tpy_init();
