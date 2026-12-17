@@ -23,7 +23,7 @@ void from_readonly(const std::vector<std::optional<P>>& items) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            auto&& v = *__beg_0;
+            const auto& v = *__beg_0;
             __result.push_back((((v.has_value())) ? ((*v).x) : (-1)));
         }
         std::move(__result);
@@ -35,7 +35,7 @@ void from_readonly(const std::vector<std::optional<P>>& items) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            auto&& v = *__beg_1;
+            const auto& v = *__beg_1;
             __result.push_back(::tpyapp::main::peek(::tpy::optional_to_ptr(v)));
         }
         std::move(__result);

@@ -333,7 +333,7 @@ void readonly_loop(const std::vector<std::optional<R>>& xs) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& x = *__beg_0;
+        const auto& x = *__beg_0;
         if ((x.has_value())) {
             const R& y = (*x);
             std::cout << "readonly alias" << " " << y.n << " " << ::tpy::print_bool(::tpy::same_object(&((*x)), &(y))) << "\n" << ::tpy::check_signals;

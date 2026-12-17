@@ -1009,7 +1009,7 @@ struct __gen_readonly_view_src : public ::tpy::next_iter_mixin<__gen_readonly_vi
     ::tpy::frame_state __state;
     const ::tpy::ordered_map<std::string, Cell>& d;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::dict_values(d)))>;
-    ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
+    const ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
@@ -1038,7 +1038,7 @@ struct __gen_const_method_src : public ::tpy::next_iter_mixin<__gen_const_method
     ::tpy::frame_state __state;
     const Bag& b;
     using __for_src_0_t = decltype((b.items_m()));
-    ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
+    const ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -1432,7 +1432,7 @@ struct __gen_shared_var_src : public ::tpy::next_iter_mixin<__gen_shared_var_src
     ::tpy::frame_slot<std::array<Cell, 1>> a;
     using __for_src_0_t = decltype((b));
     using __for_src_1_t = decltype(((*a)));
-    ::tpy::const_join_t<::tpy::begin_elem_t<__for_src_0_t>, ::tpy::begin_elem_t<__for_src_1_t>>* c = nullptr;
+    const ::tpy::const_join_t<::tpy::begin_elem_t<__for_src_0_t>, ::tpy::begin_elem_t<__for_src_1_t>>* c = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_1_t>> __for_it_1;

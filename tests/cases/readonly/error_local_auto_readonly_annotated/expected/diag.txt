@@ -1,0 +1,1 @@
+main.py:19: error: Cannot pass readonly[A] as mutable A in variable 'y' -- in an @auto_readonly body, drop the annotation

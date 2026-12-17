@@ -1789,7 +1789,9 @@ declared-global rule and its comprehension exception
 `Scope.lambda_node`; a capture past a nested def's or a lambda's root;
 module storage for a declared global, a statement's target of it included).
 Fact 2, `TypeCompatibility.name_moves`, is the record's MOVE: the binding
-owns the leaf, and the read is its final last use (`all_last_uses`, a hidden
+owns the leaf, the read's type does not hold it readonly (`read_gives`,
+recorded per read for the lowering as `SemanticContext.read_keeps`), and
+the read is its final last use (`all_last_uses`, a hidden
 borrower's demotion retracted), its comprehension clause's move
 (`comp_moves`, which the lowering's last-sink move reads too) or the whole
 return of an ownership-transfer parameter or of a lambda's parameter. There

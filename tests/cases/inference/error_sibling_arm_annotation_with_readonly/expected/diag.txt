@@ -1,1 +1,1 @@
-main.py:30: error: Cannot mutate readonly reference
+main.py:29: error: Cannot pass readonly[A] as mutable A in variable 'x' -- declare it 'readonly[A]' or drop the annotation

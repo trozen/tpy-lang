@@ -27,7 +27,6 @@ COPY 8
 COPY 8
 lam_or lam_select 1 1 2
 COPY 10
-COPY 10
 lam_pointer_local 1 2
 COPY 16
 COPY 17

@@ -31,7 +31,7 @@ from ...identity_map import IdentityMap
 from ..nodes import SeatLifetime
 from ...emitted_members import resolve_protocol_type
 from ...typesys import (
-    OwnType, PendingViewType, param_takes_ownership,
+    OwnType, PendingViewType, param_takes_ownership, readonly_object,
     protocol_param_alternatives,
     peel_binding, unwrap_qualifiers, unwrap_readonly, unwrap_send_sync,
 )
@@ -1195,7 +1195,8 @@ class IterStep(NamedTuple):
     comprehension clause's: the one place that states how a clause
     differs -- it never hoists its variable or consumes its source, its
     const is its own verdict (`const_loop_var`) and its element is the one
-    its route resolved."""
+    its route resolved. A variable over elements held readonly binds
+    const whatever the verdict: its C++ spelling is its TPy access."""
     node: 'TpyForEach | TpyComprehensionGenerator'
     iterable: 'TpyExpr'
     # The element as the source yields it, and the one the variable binds
@@ -1223,15 +1224,22 @@ def iter_step(node: 'TpyForEach | TpyComprehensionGenerator',
     if isinstance(node, TpyForEach):
         et = (node.enum_iterable if node.enum_iterable is not None
               else resolved_loop_elem_type(node, analyzer))
+        bound = _bound_element(et, node)
         return IterStep(node, node.iterable, node.elem_type,
-                        _bound_element(et, node), node.const_loop_var,
+                        bound, node.const_loop_var or readonly_object(bound),
                         PlacementTable.assigns(node), None,
                         binds_handed_over_step(node), node.copies_var,
                         node.is_tuple_unpack)
-    et = elem if elem is not None else loop_element_type(node.iterable,
-                                                         analyzer)
-    return IterStep(node, node.iterable, et, _bound_element(et, node),
-                    bool(node.const_loop_var), False, False, False,
+    # The access is the element's as sema types the source, as a `for`
+    # statement's `elem_type` is; the route resolves the element it
+    # spells, its readonly dropped.
+    held = loop_element_type(node.iterable, analyzer)
+    et = elem if elem is not None else held
+    bound = _bound_element(et, node)
+    return IterStep(node, node.iterable, et, bound,
+                    bool(node.const_loop_var)
+                    or readonly_object(_bound_element(held, node)),
+                    False, False, False,
                     node.copies_var, node.unpack_vars is not None)
 
 

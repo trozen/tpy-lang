@@ -558,6 +558,7 @@ NOT_NAME_KEYED_FIELDS = (
     "pending_view_storage_checks",
     "current_call_edges", "current_self_mutated",
     "current_self_struct_mutated", "current_awaited_subframes",
+    "kept_reads",
 )
 # The annotation spellings of a key derived from a variable's name.
 NAME_DERIVED_KEYS = ("str", "StorageKey", "BorrowTracker", "LiteralLocals")

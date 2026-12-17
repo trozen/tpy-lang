@@ -1,0 +1,1 @@
+main.py:29: error: Cannot pass readonly[list[A]] into an owning iterable in argument 'it'

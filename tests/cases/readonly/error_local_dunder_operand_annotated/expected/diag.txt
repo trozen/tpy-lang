@@ -1,0 +1,1 @@
+main.py:17: error: Cannot pass readonly[Cell] as mutable Cell | None in variable 'p' -- declare it 'readonly[Cell] | None' or drop the annotation

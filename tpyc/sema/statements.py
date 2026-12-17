@@ -14,9 +14,11 @@ from typing import TYPE_CHECKING, Callable, Iterator, NamedTuple
 
 from ..compilation_context import get_current_compiler
 from ..holders import Holder, IterHolder
-from ..typesys import pending_view_of, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
+from ..typesys import peel_slot, readonly_object, pending_view_of, readonly_protects, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
 from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, contains_reference_type, holds_reference_object, unwrap_value_own, drop_own_marker, pointer_repr_optional, union_borrow_form,
-                       holds_result_member, holds_readonly,
+                       holds_result_member, holds_readonly, canonical_readonly,
+                       local_readonly_form,
+                       readonly_spelling,
                        ResolvedBinop, store_slot_type, store_takes_elements, answers_as_call,
                        BASIC_SLICE, SLICE, per_call_default)
 from ..typesys import (
@@ -802,6 +804,45 @@ def _handle_pinned_view_rebind(ctx: SemanticContext, name: str, stmt: TpyStmt) -
             views.discard(name)
             if not views:
                 del aliases[source]
+
+
+def _hole_access(pattern: TpyType, filled: TpyType) -> TpyType:
+    """`filled`, the type a holed local annotation `pattern` filled from a
+    readonly value, with the value's readonly at each hole: a part spelled
+    whole keeps its own access, and readonly projects onto a tuple's
+    elements (`tuple[A, _]` is `tuple[A, readonly[A]]`)."""
+    if not contains_hole(pattern):
+        return filled
+    if not _spells_mutable(pattern):
+        return canonical_readonly(make_readonly(filled))
+    if isinstance(pattern, OptionalType) and isinstance(filled, OptionalType):
+        return OptionalType(_hole_access(pattern.inner, filled.inner))
+    if isinstance(pattern, TupleType) and isinstance(filled, TupleType):
+        return TupleType(tuple(
+            _hole_access(p, f)
+            for p, f in zip(pattern.element_types, filled.element_types)))
+    return canonical_readonly(make_readonly(filled))
+
+
+def _spells_mutable(pattern: TpyType) -> bool:
+    """Whether a holed annotation spells a reference position mutable, so
+    readonly reaches its holes only; otherwise the whole value takes it
+    (`tuple[_, int32]` is `readonly[tuple[A, int32]]`)."""
+    if isinstance(pattern, (TypeHole, ReadonlyType)):
+        return False
+    if isinstance(pattern, TupleType):
+        return any(_spells_mutable(e) for e in pattern.element_types)
+    if isinstance(pattern, OptionalType):
+        return _spells_mutable(pattern.inner)
+    return not contains_hole(pattern) and readonly_protects(pattern)
+
+
+def readonly_per_element(t: TupleType) -> str:
+    """Tuple `t` with each reference element readonly: the borrow tuple a
+    tuple literal binds without a copy."""
+    return str(TupleType(tuple(
+        make_readonly(e) if readonly_protects(e) else e
+        for e in t.element_types)))
 
 
 def global_rebind_message(name: str, t: TpyType) -> str:
@@ -1843,7 +1884,7 @@ class StatementAnalyzer:
                                         DeferredCapture.OWN_STORAGE)
             return
         if not (value in self.ctx.finally_return_candidates
-                and self._defers_to_settlement(value.name)):
+                and self._defers_to_settlement(value)):
             return
         exp = unwrap_ref_type(expected)
         val = unwrap_readonly(unwrap_own(unwrap_ref_type(ret_type)))
@@ -1889,12 +1930,17 @@ class StatementAnalyzer:
             value.name, value, stmt, None,
             restored_last_use=restored))
 
-    def _defers_to_settlement(self, name: str) -> bool:
+    def _defers_to_settlement(self, read: TpyName) -> bool:
         """A returned name whose finally-deferred capture is marked now: a
         body local's, which settlement confirms from what its binding owns
-        (`_settle_finally_capture`), or an owned parameter's."""
-        return (self.compat.settles_body_local(name)
-                or self.compat._is_owned_var(name))
+        (`_settle_finally_capture`), or an owned parameter's. A read that
+        gives nothing away (`read_gives`) defers nothing: the return
+        copies its readonly object before the `finally` runs, as a
+        borrowed name's does."""
+        if not self.compat.gives_some(read):
+            return False
+        return (self.compat.settles_body_local(read.name)
+                or self.compat._is_owned_var(read.name))
 
     def _denotes_owned_binding(self, expr: TpyExpr) -> bool:
         """Whether `expr` is a whole binding that owns its value -- a name,
@@ -2027,7 +2073,7 @@ class StatementAnalyzer:
                 continue
             if not (isinstance(leaf, TpyName)
                     and leaf in self.ctx.finally_return_candidates
-                    and self._defers_to_settlement(leaf.name)):
+                    and self._defers_to_settlement(leaf)):
                 continue
             slot = self._tuple_slot_at(exp, path)
             if slot is None:
@@ -2081,7 +2127,7 @@ class StatementAnalyzer:
                 for et in exp.element_types)):
             return False
         if not (value in self.ctx.finally_return_candidates
-                and self._defers_to_settlement(value.name)
+                and self._defers_to_settlement(value)
                 and isinstance(self._declared_binding(value.name),
                                TupleType)):
             return False
@@ -2344,16 +2390,8 @@ class StatementAnalyzer:
             if current is None:
                 continue
             if self._group_declared(name):
-                # One declared type, whichever arm bound last: a store
-                # spells a readonly Optional `readonly[A] | None`, a
-                # declaration `readonly[A | None]`.
-                declared = self.declared_local_type(name)
-                assert declared is not None
-                if any(holds_readonly(arm.get(name)) for arm in arms):
-                    merged = make_readonly(declared)
-                    if merged != current:
-                        self.ctx.func.current_scope.define(name, merged)
-                        self._sync_ns_var_type(name, merged)
+                # One declared type, whichever arm bound last: the
+                # annotation's access, never an arm's source's.
                 continue
             if isinstance(current, ReadonlyType):
                 continue
@@ -3199,7 +3237,7 @@ class StatementAnalyzer:
                 finally:
                     self.ctx.for_head_bodies.pop()
                 self.ctx.consume_traversal(stmt.iterable, stmt)
-                is_readonly_iterable = isinstance(iterable_type, ReadonlyType)
+                is_readonly_iterable = readonly_object(iterable_type)
                 inner_iterable_type = unwrap_readonly(unwrap_own(unwrap_ref_type(iterable_type)))
                 # Resolve TypeParamRef to its bound for element type extraction
                 resolved_for_iter = inner_iterable_type
@@ -4734,7 +4772,7 @@ class StatementAnalyzer:
                 declared = self.declared_local_type(item.target)
                 if declared is not None:
                     resolved = self._with_target_declared_type(
-                        item, stmt, resolved, declared, enter_method)
+                        item, stmt, declared, enter_method)
                 if fresh:
                     # The C++ variable is declared at the `with` statement.
                     self.ctx.func.fresh_bindings.setdefault(
@@ -6841,12 +6879,57 @@ class StatementAnalyzer:
             return None
         return declared
 
+    def check_declared_member_copy(self, name: str, value: TpyExpr,
+                                   value_type: TpyType,
+                                   boundary: Boundary | None,
+                                   declared: TpyType | None = None) -> None:
+        """A member built into a recursive-alias local an annotation
+        declares (`declared`, else its recorded annotation) copies it, at
+        every binding, as at the parameter declared so
+        (`check_alias_member_arg`)."""
+        if declared is None:
+            declared = self.declared_local_type(name)
+        if declared is not None:
+            self.expr.calls.check_alias_member_arg(
+                value, value_type, declared, f"variable '{name}'", boundary)
+
+    def refuse_readonly_tuple_literal(self, name: str, declared: TpyType,
+                                      value: TpyExpr, at: TpyStmt) -> None:
+        """A tuple literal bound to a local declared readonly as a whole is
+        not lowered yet: the local's tuple would copy its reference
+        elements, where a parameter declared so binds them by pointer
+        (BUGS.md#readonly-tuple-literal-local-copies)."""
+        bare = unwrap_readonly(declared)
+        opt = isinstance(bare, OptionalType)
+        tup = bare.inner if opt else bare
+        if not (isinstance(declared, ReadonlyType)
+                and isinstance(tup, TupleType)
+                and isinstance(value, TpyTupleLiteral)
+                and readonly_protects(tup)):
+            return
+        ro_elem = self.compat.readonly_literal_element(value)
+        # A tuple name binds a record element only
+        # (BUGS.md#declared-tuple-local-container-element-rejects); a
+        # literal over a readonly element lowers at no local, so it binds
+        # a copy of the element.
+        copied = ("" if ro_elem is None else
+                  f"copy the readonly element (copy({ro_elem})) and ")
+        remedy = (f"{copied}drop the annotation" if opt and copied else
+                  "drop the annotation, or bind the tuple to a name first "
+                  "when its reference elements are records" if opt else
+                  f"{copied}declare the readonly per element "
+                  f"('{readonly_per_element(tup)}') or drop the annotation")
+        raise self.ctx.error(
+            f"A tuple literal cannot bind '{name}' declared "
+            f"'{readonly_spelling(declared)}' yet: the local would copy its "
+            f"reference elements; {remedy}", at)
+
     def _with_target_declared_type(self, item: TpyWithItem, stmt: TpyWith,
-                                   resolved: TpyType, declared: TpyType,
+                                   declared: TpyType,
                                    enter_method: str) -> TpyType:
         """The type a `with` target writing the declared local binds at:
-        the declared type, readonly where `__enter__` lends a readonly
-        result, as a declaration inherits its value's. The with-bind stores
+        the declared type, which a readonly entered value meets as at a
+        parameter. The with-bind stores
         the entered value as it is, with no place for a conversion, so a
         value that needs one is refused."""
         name = item.target
@@ -6859,9 +6942,9 @@ class StatementAnalyzer:
                 and self._reference_rebind_unsupported("with", declared)):
             raise self._reference_rebind_error(name, "with", stmt)
         self.compat.check_type_compatible(
-            entered, declared, f"variable '{name}'", loc=stmt.loc,
+            item.enter_type, declared, f"variable '{name}'", loc=stmt.loc,
             coercion_ctx=CoercionContext.ASSIGN,
-            source_expr=item.context_expr)
+            source_expr=item.context_expr, local=declared)
         bare = unwrap_readonly(unwrap_ref_type(declared))
         if entered.is_value_type() and entered != bare:
             raise self.ctx.error(
@@ -6871,8 +6954,7 @@ class StatementAnalyzer:
                 f"conversion the with-statement cannot apply; bind the "
                 f"entered value to a new name and assign that to "
                 f"'{name}'", stmt)
-        return (make_readonly(declared) if isinstance(resolved, ReadonlyType)
-                else declared)
+        return declared
 
     def _reference_rebind_unsupported(self, binder: str,
                                       existing: TpyType) -> bool:
@@ -7137,12 +7219,9 @@ class StatementAnalyzer:
                     f"position: parameter / return types.",
                     stmt
                 )
-            if isinstance(stmt.type, ReadonlyType):
-                raise self.ctx.error(
-                    f"readonly[{stmt.type.wrapped}] cannot be used as a variable type. "
-                    f"Readonly on locals is deduced from initialization",
-                    stmt
-                )
+            # A readonly annotation is the local's type, in the parameter's
+            # canonical form (`readonly[int32]` is `int32`).
+            stmt.type = local_readonly_form(canonical_readonly(stmt.type))
             try:
                 # An init-only function-local `p: Optional[Pet] = Dog()` lowers
                 # to a `const Pet*` pointing at the materialized rvalue, same
@@ -7208,6 +7287,11 @@ class StatementAnalyzer:
         whole = isinstance(stmt.type, TypeHole)
         filled = self.deduce_holes(stmt.init, stmt.type, stmt.type,
                                    stmt.written_annotation, stmt)
+        if holds_readonly(unwrap_ref_type(self.ctx.get_expr_type(stmt.init))):
+            # A local's hole takes the value's access where it stands: the
+            # spelled twin of `x: _ = ro` is `x: readonly[A] = ro`.
+            filled = local_readonly_form(
+                _hole_access(stmt.type, local_readonly_form(filled)))
         stmt.type = filled
         if (not whole and self.ctx.is_module_slot_stmt(stmt)
                 and stmt.name not in self.ctx.annotated_globals):
@@ -7306,14 +7390,29 @@ class StatementAnalyzer:
 
         # Protocol types can only be used for function parameters, not variables
         # Exception: @dynamic protocols can be used as variable types
-        if stmt.type and is_protocol_type(stmt.type):
-            protocol_info = protocol_info_of(stmt.type)
+        declared_bare = unwrap_readonly(stmt.type) if stmt.type else None
+        if declared_bare and is_protocol_type(declared_bare):
+            protocol_info = protocol_info_of(declared_bare)
             if not protocol_info or not protocol_info.is_dynamic:
                 raise self.ctx.error(
-                    f"Protocol type '{stmt.type.name}' cannot be used as a variable type. "
+                    f"Protocol type '{declared_bare.name}' cannot be used as a variable type. "
                     f"Only @dynamic protocols can be used as variable types",
                     stmt
                 )
+        here = self.ctx.func.current_function
+        frame_union = (declared_bare.inner if isinstance(declared_bare, OptionalType)
+                       else declared_bare)
+        if (isinstance(stmt.type, ReadonlyType)
+                and isinstance(frame_union, UnionType)
+                and not frame_union.is_value_type()
+                and isinstance(here, TpyFunction)
+                and (here.is_generator or here.is_async)):
+            # Its frame field is the storage form, a copy
+            # (BUGS.md#frame-union-local-copies).
+            raise self.ctx.error(
+                f"A union local declared '{stmt.type}' is not supported in a "
+                f"generator or coroutine yet: its frame would copy the object",
+                stmt)
 
         # Detect native global import: x: T = native_global("name")
         if self.is_native_global_call(stmt.init):
@@ -7483,6 +7582,8 @@ class StatementAnalyzer:
                 # (A filled declaration's value was analyzed already: it is
                 # met again at the filled type below, as any annotated one.)
                 # Check if annotation matches the constructor's generic type
+                # (a local declared readonly holds a fresh value as it is).
+                made = unwrap_readonly(ann)
                 annotation_matches = False
                 # An empty `[]` can also target a recursive-union annotation
                 # through its list member (e.g. `x: JsonValue = []`), not just
@@ -7490,21 +7591,21 @@ class StatementAnalyzer:
                 union_list_member = None
                 if ctor_td is not None:
                     annotation_matches = (
-                        ann.qualified_name() == ctor_td.qname)
-                elif is_list(ann):
+                        made.qualified_name() == ctor_td.qname)
+                elif is_list(made):
                     annotation_matches = True
-                elif ann.needs_wrapper():
-                    union_list_member = _find_list_member(ann)
+                elif made.needs_wrapper():
+                    union_list_member = _find_list_member(made)
                     annotation_matches = union_list_member is not None
 
                 if annotation_matches:
-                    list_ann = ann if is_list(ann) else union_list_member
+                    list_ann = made if is_list(made) else union_list_member
                     if list_ann is not None:
                         # list[T]: Use PendingListType for potential Array optimization
                         elem_type = list_ann.get_element_type()
                         # Set call_type so codegen generates explicit type (e.g., std::vector<int>())
                         if is_generic_constructor:
-                            stmt.init.call_type = ann  # type: ignore
+                            stmt.init.call_type = made  # type: ignore
                         if self.ctx.func.current_function is None:
                             # Global context: return ListType directly
                             init_type = make_list(elem_type)
@@ -7526,10 +7627,10 @@ class StatementAnalyzer:
                             init_type = PendingListType(elem_type, 0, literal_id)
                     else:
                         # Other generic types (Array, etc.): use annotation directly
-                        init_type = ann
+                        init_type = made
                         # Set call_type so codegen knows the concrete template type
                         if is_generic_constructor:
-                            stmt.init.call_type = ann  # type: ignore
+                            stmt.init.call_type = made  # type: ignore
                     # Cache expr_type since we bypassed _analyze_expr
                     self.ctx.set_expr_type(stmt.init, init_type)
                 else:
@@ -7643,14 +7744,17 @@ class StatementAnalyzer:
                     if ann and isinstance(stmt.init, (TpyArrayLiteral, TpyListComprehension)):
                         info = self.ctx.container_literals[init_type.literal_id]
                         info.has_explicit_annotation = True
+                        # The literal builds the value a local declared
+                        # readonly holds as it is.
+                        made = unwrap_readonly(ann)
                         # A wrapper union whose list member holds another
                         # alias keeps the member the literal was analyzed
                         # against (`_analyze_hinted_shape`).
-                        lm = (_find_list_member(ann)
-                              if ann.needs_wrapper() else None)
+                        lm = (_find_list_member(made)
+                              if made.needs_wrapper() else None)
                         if (lm is None or self.ctx.registry.resolve_recursive_refs(
-                                lm.get_element_type()) == ann):
-                            info.explicit_type = ann
+                                lm.get_element_type()) == made):
+                            info.explicit_type = made
 
             # Track pending generic instance to variable mapping
             if isinstance(init_type, PendingGenericInstanceType):
@@ -7674,15 +7778,21 @@ class StatementAnalyzer:
                     # renders as a C++ char, no coercion exists.
                     pass
                 else:
-                    # Unwrap ReadonlyType for coercion -- readonly is tracked
-                    # via type deduction, not the compatibility check.
-                    inner_init = unwrap_readonly(init_type)
+                    # The annotation is the local's type: a readonly value
+                    # meets it as at a parameter declared so.
+                    inner_init = init_type
+                    init_expr = stmt.init
+                    self.refuse_readonly_tuple_literal(
+                        stmt.name, ann, stmt.init, stmt)
                     try:
                         stmt.init = self.compat.coerce_expr(
                             stmt.init, inner_init, ann,
                             f"variable '{stmt.name}'",
                             coercion_ctx=CoercionContext.INIT,
-                            boundary=boundary_of(stmt, "init"))
+                            boundary=boundary_of(stmt, "init"), local=ann)
+                        self.check_declared_member_copy(
+                            stmt.name, init_expr, inner_init,
+                            boundary_of(stmt, "init"), ann)
                     except TypeMismatchError as e:
                         # Only the whole value of another type is told by
                         # the later annotation; any other refusal (a literal
@@ -7696,9 +7806,6 @@ class StatementAnalyzer:
                             stmt.name, ann, earlier_than_ann, expected, got,
                             e.loc) from e
                 var_type = ann
-                # Inherit ReadonlyType from init expression
-                if isinstance(init_type, ReadonlyType):
-                    var_type = make_readonly(var_type)
                 if stmt.name not in self.ctx.func.authoritative_types:
                     self.deduction.set_authoritative_annotation(
                         stmt.name,
@@ -7752,14 +7859,27 @@ class StatementAnalyzer:
                         # re-points it rather than copying into it, so it
                         # checks against the pointee, and the binding keeps
                         # its owning type.
+                        value = stmt.init
                         _pointee, stmt.init = self.compat.coerce_reassignment(
                             stmt.name, existing_type.wrapped, init_type,
-                            stmt.init, stmt)
+                            stmt.init, stmt,
+                            self.declared_local_type(stmt.name))
+                        self.check_declared_member_copy(
+                            stmt.name, value, init_type,
+                            binding_boundary(stmt))
                         var_type = existing_type
                     else:
+                        declared = self.declared_local_type(stmt.name)
+                        if declared is not None:
+                            self.refuse_readonly_tuple_literal(
+                                stmt.name, declared, stmt.init, stmt)
+                        value = stmt.init
                         var_type, stmt.init = self.compat.coerce_reassignment(
                             stmt.name, existing_type, init_type, stmt.init,
-                            stmt)
+                            stmt, declared)
+                        self.check_declared_member_copy(
+                            stmt.name, value, init_type,
+                            binding_boundary(stmt))
                 self.deduction.join_rebind(
                     stmt.name, existing_type, var_type,
                     self.ctx.func.current_scope,
@@ -7965,7 +8085,7 @@ class StatementAnalyzer:
             if isinstance(stmt.init, TpyTupleLiteral) and isinstance(var_type, TupleType):
                 self._annotate_tuple_elem_capture(stmt.init, var_type)
         elif ann:
-            if isinstance(ann, OptionalType):
+            if isinstance(unwrap_readonly(ann), OptionalType):
                 # Optional without initializer is allowed (defaults to None/nullptr)
                 var_type = ann
             elif not ann.is_value_type():
@@ -8218,9 +8338,13 @@ class StatementAnalyzer:
         self.deduction.refuse_int_float_rebind(
             name, existing, elem_type, elem_expr, site=stmt)
         target = existing
+        boundary = boundary_of(stmt, "unpack", index)
         coercion = self.compat.check_type_compatible(
             elem_type, target, "tuple unpacking", loc=stmt.loc, source_expr=stmt,
-            boundary=boundary_of(stmt, "unpack", index))
+            boundary=boundary, local=self.declared_local_type(name))
+        if elem_expr is not None:
+            self.check_declared_member_copy(name, elem_expr, elem_type,
+                                            boundary)
         if coercion is not None and coercion.narrows_checked:
             raise self.ctx.error(
                 f"Type mismatch in tuple unpacking: element {index} is "
@@ -8294,11 +8418,17 @@ class StatementAnalyzer:
             source_consumed = False
         else:
             # Unpacking an owned-element tuple by NAME consumes the whole
-            # source: the targets take the elements it owns.
-            takes = any(unwrap_optional_own(et) is not None
-                        and i not in borrowed_elems
-                        for i, et in enumerate(rhs_type.element_types))
-            if takes:
+            # source: the targets take the elements it owns. A leaf the
+            # source holds readonly (`read_gives`) is no object to hand
+            # over: its target binds it by reference, as a borrowed one.
+            borrowed_elems = borrowed_elems | frozenset(
+                i for i in range(len(rhs_type.element_types))
+                if not self.compat.read_gives(stmt.value, ((i,),)))
+            taken = (any(
+                unwrap_optional_own(et) is not None
+                and i not in borrowed_elems
+                for i, et in enumerate(rhs_type.element_types)))
+            if taken:
                 # The targets own the elements the source hands over where
                 # the read consumes it: the read's record says which move.
                 self.compat.register_sink(stmt.value, rhs_type,
@@ -9459,12 +9589,33 @@ class StatementAnalyzer:
             if not is_external and name not in self.ctx.func.definitely_assigned:
                 self.ctx.resolve_name(name, stmt, verb="deleted")
                 raise self.ctx.error(not_assigned_message(name), stmt)
+            if not is_external:
+                self._note_del_keeps(stmt, name)
             # Both spellings of "assigned", so use-after-del is caught
             self.ctx.func.definitely_assigned.discard(name)
             self.ctx.func.loop_bound_assigned.discard(name)
             # Clear narrowing facts
             self.ctx.func.narrowed_types.pop(name, None)
             self.ctx.func.non_null_ptr_vars.discard(name)
+
+    def _note_del_keeps(self, stmt: TpyDelVar, name: str) -> None:
+        """`del` only unbinds `name` where its value here holds a readonly
+        leaf (`kept_leaves`): no sink takes a readonly object (`del_keeps`,
+        per statement, so each flow point answers for its own binding).
+        The second recording site of a kept leaf, beside a name read's
+        (`record_read_keeps`), asking the same decider."""
+        scope = self.ctx.func.current_scope
+        bound = scope.bound_type(name) if scope is not None else None
+        if bound is None:
+            return
+        t = self.narrowing.narrow_name_type(name, bound)
+        # A narrowing to a member keeps the access the binding holds it at.
+        held = ((t, bound) if isinstance(peel_slot(bound),
+                                         (UnionType, OptionalType))
+                else (t,))
+        if any(self.compat.kept_leaves(h) for h in held):
+            kept = self.ctx.del_keeps.get(stmt, frozenset())
+            self.ctx.del_keeps[stmt] = kept | {name}
 
     def _apply_aug_assign_writeback(
         self,
@@ -10011,7 +10162,8 @@ class StatementAnalyzer:
                 if result.method.params:
                     _, param_type = result.method.params[0]
                     self.compat.check_type_compatible(
-                        value_type, param_type, f"'{op_spelling(stmt.op)}=' operand", source_expr=stmt.value,
+                        value_type, param_type, f"'{op_spelling(stmt.op)}=' operand",
+                        loc=stmt.loc, source_expr=stmt.value,
                         boundary=boundary_of(stmt, "value"),
                     )
                 return

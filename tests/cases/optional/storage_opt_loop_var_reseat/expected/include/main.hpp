@@ -64,7 +64,8 @@ inline Holder::Holder() : pairs(std::vector<std::optional<Point>>{Point(1), std:
 
 // @readonly
 // def probe(self) -> int32:
-//     first: Point | None = None
+//     # `self` is readonly here, so the local holding its elements is too.
+//     first: readonly[Point] | None = None
 //     for it in self.pairs:
 //         first = it  # reseats through the optional-to-pointer lift
 //         if first is not None:
@@ -76,7 +77,7 @@ inline int32_t Holder::probe() const {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& it = *__beg_0;
+        const auto& it = *__beg_0;
         first = ::tpy::optional_to_ptr(it);
         if ((first != nullptr)) {
             return first->x;

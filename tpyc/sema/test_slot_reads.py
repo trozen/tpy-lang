@@ -49,6 +49,7 @@ _HINTED_ONLY = {
     "TpyBinOp": "an and/or joins under a hint only; unhinted, its operands decide",
     "TpyIfExpr": "a ternary joins under a hint only; unhinted, its arms decide",
     "TpyTupleLiteral": "per-element hints only; unhinted, its elements decide",
+    "TpyListRepeat": "an element hint only; unhinted, its elements decide",
 }
 
 

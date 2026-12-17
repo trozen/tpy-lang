@@ -1,0 +1,84 @@
+local return 3
+local finally
+local finally 3
+local del
+local closure 5
+last use copy 6
+fresh keep 8
+fresh list 9
+fresh named 10
+fresh for 11
+fresh for 12
+fresh copy 101
+fresh nocopy keep 11
+fresh nocopy local 12
+fresh nocopy list 13
+param del
+param finally
+param finally 14
+owning slot named 43
+owning slot copy 47
+owning slot extend 25
+literal list 1
+literal dict 2
+literal set 1
+literal repeat 4
+comp inferred 1
+comp annotated 1
+comp dict 1
+select 6 7
+walrus 1
+loop del 7
+list holder take 2
+list holder 2
+list holder 3
+branch 4 5
+with take 6
+match 8 -1
+tuple closure 18
+method 1
+constructor 7
+comprehension 2
+field of mutable 3
+field of holder 6
+box return 24
+return ro opt 22
+return mut opt 23
+return unnarrowed True True
+return union True
+param opt 27 -1
+param opt return True
+absent none
+absent take 30
+named opt 31 -1
+named opt return True True
+named opt test 33
+named opt test none
+gen 0
+gen 1
+await return 2
+tuple fwd 6
+tuple unpack 3
+tuple unpack n 4
+tuple mixed 15
+tuple owned return 15 16
+tuple opt elem return True 17
+fresh unpack 6
+tuple fresh unpack 16
+tuple finally
+tuple finally 9
+pin opt param 2 0
+pin loop 2
+pin comprehension [2]
+pin unpack 3
+pin gen [2]
+pin gen enumerate [2, -1]
+pin async 2
+pin match 2 2 2
+mixed local return 6 6
+mixed local store 5 6
+mixed nested 3 6 6 2
+mixed nested moves 13 16 16 12
+mixed nested copies 23 26 26 22
+mixed param whole 65
+mixed param elems 69

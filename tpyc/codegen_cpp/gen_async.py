@@ -1254,12 +1254,11 @@ class AsyncCoroCodegen:
         elif kind is FrameLocalKind.OWNED_STR:
             out.write(f"{INDENT}std::string {cpp_name};\n")
         elif kind is FrameLocalKind.PTR_ALIAS:
-            # A payload is spelled from the source and carries its
-            # own const.
-            inner_cpp = (verdict.payload
-                         or const_pfx + type_arg_cpp(
-                             unwrap_readonly(ltype_inner), ArgPos.BORROW,
-                             self.types.type_to_cpp))
+            # The pointer's const is the layout's verdict, whether the
+            # pointee is spelled from the source or from the local's type.
+            inner_cpp = const_pfx + (verdict.payload or type_arg_cpp(
+                unwrap_readonly(ltype_inner), ArgPos.BORROW,
+                self.types.type_to_cpp))
             out.write(f"{INDENT}{inner_cpp}* {cpp_name} = nullptr;\n")
         elif kind is FrameLocalKind.OWNING_TUPLE_SLOT:
             storage_cpp = ltype_inner.to_cpp_stored()

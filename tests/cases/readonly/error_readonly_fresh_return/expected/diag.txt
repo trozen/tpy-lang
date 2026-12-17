@@ -1,0 +1,1 @@
+main.py:18: error: Cannot return readonly[A] as mutable A in return value -- use copy(...) for a mutable copy, or bind it to a name first

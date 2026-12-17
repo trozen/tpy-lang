@@ -1,0 +1,4 @@
+Pins a known parity divergence: the dict literal reads its name key after
+the value's call changed it, so TPy prints `key call False True` where
+CPython prints `key call True False`
+(BUGS.md#dict-literal-name-key-read-after-value).

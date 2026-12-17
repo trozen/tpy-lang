@@ -485,7 +485,7 @@ void main() {
         for (;;) {
             auto __r_35 = __itr_34.__next__();
             if (!__r_35.has_value()) break;
-            auto&& ro = ::tpy::unwrap_ref(*__r_35);
+            const auto& ro = ::tpy::unwrap_ref(*__r_35);
             ::tpy::__getitem__(rp, 1).n = ::tpy::add_check<int32_t>(::tpy::__getitem__(rp, 1).n, 100);
             std::cout << "ro-id" << " " << ro.n << "\n" << ::tpy::check_signals;
         }
@@ -496,7 +496,7 @@ void main() {
         for (;;) {
             auto __r_37 = __itr_36.__next__();
             if (!__r_37.has_value()) break;
-            auto&& q = ::tpy::unwrap_ref(*__r_37);
+            const auto& q = ::tpy::unwrap_ref(*__r_37);
             ::tpy::__getitem__(rp, 0).n = ::tpy::add_check<int32_t>(::tpy::__getitem__(rp, 0).n, 1);
             std::cout << "ro-map" << " " << 1 << "\n" << ::tpy::check_signals;
         }

@@ -1,0 +1,1 @@
+main.py:12: error: Cannot pass readonly[A] as mutable A in variable 'y' (tuple element 0.0)

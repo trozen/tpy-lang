@@ -487,7 +487,7 @@ void ctor_arg_fn() {
     ::tpyapp::main::bump(::tpy::min_key(a, P(::tpy::BigInt(0)), key_of));
     ::tpyapp::main::bump(::tpy::min_key(a, P(::tpy::BigInt(9)), key_of));
     std::cout << "mixed arg" << " " << a.v << "\n" << ::tpy::check_signals;
-    P t = P(::tpy::min_key(a, P(::tpy::BigInt(0)), key_of));
+    P t = P(::tpy::as_lvalue(::tpy::min_key(a, P(::tpy::BigInt(0)), key_of)));
     t.v = ::tpy::BigInt(5);
     std::cout << "copy" << " " << t.v << " " << a.v << "\n" << ::tpy::check_signals;
 }

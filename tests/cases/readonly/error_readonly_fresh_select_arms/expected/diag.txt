@@ -1,0 +1,2 @@
+main.py:19: warning: Own[C] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:24: error: Cannot pass readonly[C] as mutable C in argument 'x' -- use copy(...) for a mutable copy, or bind it to a name first

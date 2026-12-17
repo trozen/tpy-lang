@@ -427,7 +427,7 @@ class OperatorResolver:
         if found is None:
             return None
         return found._replace(const_receiver=pins_const_receiver(
-            cands[pick.winner], cands, readonly))
+            cands[pick.winner], cands))
 
     def bind_winner(
         self, method: FunctionInfo,

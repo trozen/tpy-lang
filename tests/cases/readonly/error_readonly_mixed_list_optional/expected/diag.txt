@@ -1,0 +1,1 @@
+main.py:31: error: List literal has mixed types: element 2 is B | None, but earlier elements are readonly[A]

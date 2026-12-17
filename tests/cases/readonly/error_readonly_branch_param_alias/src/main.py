@@ -1,5 +1,6 @@
-# @readonly: alias initialized from param, then one branch reassigns to param
-# again -- after merge, alias is still readonly.
+# @readonly: a local declared mutable bound from the readonly param is refused
+# at the binding (LANGUAGE_FEATURES "Readonly locals"); the unannotated alias
+# would stay readonly after the branch merge.
 from tpy import int32, readonly
 
 class Box:
@@ -12,9 +13,9 @@ def mutate(b: Box) -> None:
 
 @readonly
 def observe(flag: bool, p: Box) -> None:
-    x: Box = p
+    x: Box = p  # tpyc: error(/Cannot pass readonly\[Box\] as mutable Box in variable 'x' -- declare it 'readonly\[Box\]'/)
     if flag:
         x = p
     else:
         x = Box(int32(1))
-    mutate(x)  # tpyc: error(/readonly/)
+    mutate(x)

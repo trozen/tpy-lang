@@ -78,11 +78,12 @@ int32_t borrow_call(Cell& a) {
 }
 
 // def dunder() -> int32:
-//     # a borrow-returning dunder's result is an operand: the local aliases
-//     # it, so a write to the operand shows through the local
+//     # a borrow-returning dunder's result is an operand, lent readonly: the
+//     # local declared readonly aliases it, so a write to the operand shows
+//     # through the local
 //     a = Cell(5)
 //     b = Cell(4)
-//     p: Cell | None = None
+//     p: readonly[Cell] | None = None
 //     p = a + b  # tpyc: ok
 //     a.value = 12
 //     first = 0 if p is None else p.value
@@ -95,10 +96,10 @@ int32_t dunder() {
     const Cell* p = nullptr;
     p = &(((a) + (b)));
     a.value = 12;
-    int32_t first = (((p == nullptr)) ? (0) : (p->value));
+    int32_t first = p->value;
     p = &(-(b));
     b.value = 13;
-    return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(first, 100)), (((p == nullptr)) ? (0) : (p->value))));
+    return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(first, 100)), p->value));
 }
 
 

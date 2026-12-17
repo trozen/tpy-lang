@@ -1,0 +1,27 @@
+fixtures.py:17: warning: Own[A] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_alias.py:18: warning: copies list[Tree] into Tree variable 't'; use copy() to make this explicit
+part_alias.py:26: warning: copies list[Tree] into Tree variable 't'; use copy() to make this explicit
+part_alias.py:33: warning: copies list[Tree] into Tree variable 't'; use copy() to make this explicit
+part_alias.py:41: warning: copies list[Tree] into Tree variable 't'; use copy() to make this explicit
+part_alias.py:48: warning: may copy T into GTree[T] variable 't' if not a value type; use copy() to make this explicit
+part_alias.py:54: warning: copies list[GTree[T]] into GTree[T] variable 't'; use copy() to make this explicit
+part_alias.py:60: warning: copies list[int32] into GTree[list[int32]] variable 't'; use copy() to make this explicit
+part_async.py:75: warning: copies A into owned storage; use copy() to make this explicit
+part_frames.py:61: warning: copies A into owned storage; use copy() to make this explicit
+part_holes.py:86: warning: `readonly[Ptr[int32]] | None` is redundant -- `readonly[Ptr[int32]]` is already nullable; drop the `| None`
+part_holes.py:87: warning: `Optional[readonly[Ptr[int32]]]` is redundant -- `readonly[Ptr[int32]]` is already nullable; use `readonly[Ptr[int32]]` directly
+part_positions.py:118: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:122: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:130: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:134: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:140: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:147: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:161: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:166: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:169: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:180: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:187: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:200: warning: copies A into owned storage; use copy() to make this explicit ('p' is bound to existing storage at line 199)
+part_shapes.py:69: warning: copies A into owned storage (tuple element 0.0); use copy() to make this explicit
+part_shapes.py:162: warning: copies list[Tree] into Tree variable 't2'; use copy() to make this explicit
+main.py:79: warning: 'h' will not keep the object it was given -- 'g' is rebound on each iteration and both names share its storage; use copy(g) for an independent value

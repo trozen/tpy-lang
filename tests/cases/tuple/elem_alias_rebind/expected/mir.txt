@@ -1,46 +1,49 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::first@55:0: uncovered (generic body)
+fixtures::Box.__iadd__@12:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::Box.__enter__@16:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::Box.__exit__@19:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+fixtures::H.get_b@39:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::H.get_c@42:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::H.rebind@46:4: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+fixtures::Box.__init__@8:4: covered (storage: no_proof_required), summary: known
+fixtures::BoxErr.__init__@26:4: uncovered (missing record layout)
+fixtures::H.__init__@35:4: covered (storage: no_proof_required), summary: known
 main::__tpy_init: uncovered (module initialization)
-main::first@59:0: uncovered (generic body)
-main::tuple_local@64:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
-main::param_rebind@74:0: certified, summary: known
-main::inline_elem@83:0: certified, summary: opaque (summary storage or value shape)
-main::own_param@93:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::elem_reseat@102:0: certified, summary: known
-main::readonly_reseat@111:0: certified, summary: known
-main::closure@120:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::match_arm@133:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::loop_body@148:0: certified, summary: known
-main::gen@158:0: uncovered (unsupported pointer capture)
-main::try_finally@169:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::del_own_then_borrow@180:0: certified, summary: known
-main::del_unpack@189:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
-main::del_list_elem@199:0: certified, summary: known
-main::del_borrow_call@208:0: certified, summary: known
-main::del_max_min@216:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
-main::del_generic@224:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
-main::del_tuple_elem@232:0: certified, summary: known
-main::del_nonlocal@243:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::del_fresh_only@255:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::del_alias@264:0: certified, summary: known
-main::del_keep@274:0: uncovered (unsupported container element), summary: opaque (unsupported container element)
-main::del_nested_record@285:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::del_nested_elem@296:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::del_aug@309:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
-main::del_with@316:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::del_except@325:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::del_walrus@335:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
-main::coro@344:0: uncovered (async body)
-main::gen_del@357:0: uncovered (unsupported pointer capture)
-main::gen_except@372:0: uncovered (try across a suspension)
-main::opt_reseat@382:0: uncovered (unsupported optional reseat), summary: opaque (unsupported optional reseat)
-main::single@393:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
-main::scalar_twin@401:0: certified, summary: known
-main::main@409:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::Box.__iadd__@16:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-main::Box.__enter__@20:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-main::Box.__exit__@23:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::H.get_b@43:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-main::H.get_c@46:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-main::H.rebind@50:4: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
-main::Box.__init__@12:4: covered (storage: no_proof_required), summary: known
-main::BoxErr.__init__@30:4: uncovered (missing record layout)
-main::H.__init__@39:4: covered (storage: no_proof_required), summary: known
+main::tuple_local@12:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+main::param_rebind@22:0: certified, summary: known
+main::inline_elem@31:0: certified, summary: opaque (summary storage or value shape)
+main::own_param@41:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::elem_reseat@50:0: certified, summary: known
+main::readonly_reseat@59:0: certified, summary: known
+main::closure@68:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::match_arm@81:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::loop_body@96:0: certified, summary: known
+main::gen@106:0: uncovered (unsupported pointer capture)
+main::try_finally@117:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::opt_reseat@128:0: uncovered (unsupported optional reseat), summary: opaque (unsupported optional reseat)
+main::single@139:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+main::scalar_twin@147:0: certified, summary: known
+main::main@155:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_del::__tpy_init: uncovered (module initialization)
+part_del::del_own_then_borrow@12:0: certified, summary: known
+part_del::del_unpack@21:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+part_del::del_list_elem@31:0: certified, summary: known
+part_del::del_borrow_call@40:0: certified, summary: known
+part_del::del_max_min@48:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_del::del_generic@56:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_del::del_tuple_elem@64:0: certified, summary: known
+part_del::del_nonlocal@75:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_del::del_fresh_only@87:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_del::del_alias@96:0: certified, summary: known
+part_del::del_keep@106:0: uncovered (unsupported container element), summary: opaque (unsupported container element)
+part_del::del_nested_record@117:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_del::del_nested_elem@128:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_del::del_aug@141:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_del::del_with@148:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_del::del_except@157:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_del::del_walrus@167:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_del::coro@176:0: uncovered (async body)
+part_del::gen_del@189:0: uncovered (unsupported pointer capture)
+part_del::gen_except@204:0: uncovered (try across a suspension)
+part_del::main@213:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

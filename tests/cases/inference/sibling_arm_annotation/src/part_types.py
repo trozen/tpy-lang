@@ -51,9 +51,9 @@ def list_generic[T](c: bool, xs: list[T], w: T) -> int:
 def ro_generic[T](xs: readonly[list[T]], keep: bool) -> bool:
     # readonly generic: both arms annotated, the readonly element fits.
     if keep:
-        p: T | None = xs[0]  # tpyc: ok
+        p: readonly[T] | None = xs[0]  # tpyc: ok
     else:
-        p: T | None = None
+        p: readonly[T] | None = None
     return p is not None
 
 

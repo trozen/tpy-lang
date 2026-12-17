@@ -115,7 +115,7 @@ void run() {
     std::cout << "unit function: " << ::tpy::check_signals;
     std::cout << ga->x << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::graph::pointtype> __slot_8;
-    ga = &*(__slot_8 = ::tpyapp::graph::pointtype(::tpyapp::pointsource::makepoint()));
+    ga = &*(__slot_8 = ::tpyapp::graph::pointtype(::tpy::as_lvalue(::tpyapp::pointsource::makepoint())));
     std::cout << "own factory: " << ::tpy::check_signals;
     std::cout << ga->x << "\n" << ::tpy::check_signals;
     ::tpyapp::main::from_var(&b);

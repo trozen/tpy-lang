@@ -878,8 +878,7 @@ class NarrowingTracker:
         # Peel readonly/own/ref wrappers on the RHS to mirror the LHS unwrap
         # above -- a readonly Optional field read produces an Optional under
         # a wrapper, and that's still possibly-None.
-        rhs_unwrapped = unwrap_qualifiers(rhs_type)
-        if isinstance(rhs_unwrapped, (NoneType, OptionalType)) or isinstance(rhs_expr, TpyNoneLiteral):
+        if self._may_be_none(rhs_type) or isinstance(rhs_expr, TpyNoneLiteral):
             return
         self.ctx.func.narrowed_types[name] = self._optional_inner_type(target_type)
 
@@ -1114,7 +1113,10 @@ class NarrowingTracker:
 
     @staticmethod
     def _may_be_none(typ: TpyType) -> bool:
+        # Every wrapper, in any nesting (`Own[readonly[X | None]]`).
         t = unwrap_qualifiers(typ)
+        while (u := unwrap_qualifiers(t)) is not t:
+            t = u
         return (isinstance(t, (NoneType, OptionalType))
                 or (isinstance(t, UnionType) and t.has_none_member()))
 

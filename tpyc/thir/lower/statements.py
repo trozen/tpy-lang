@@ -3677,9 +3677,11 @@ def refuse_const_fresh_decl(stmt: TpyVarDecl, const: bool,
     alone takes one (`_decl_opt_storage_call`): the pointer local's rvalue
     rows and the generic `T | None` local alike. A call row whose storage
     takes the value only for a mutable local (`fresh_decl_mutable_only`)
-    is no such slot."""
-    if const and (rec.fresh_decl_row is not OptSlotRow.CALL
-                  or rec.fresh_decl_mutable_only):
+    is no such slot. A slot const by its declared type points at the
+    fresh value's own storage."""
+    if (const and not rec.declared_const
+            and (rec.fresh_decl_row is not OptSlotRow.CALL
+                 or rec.fresh_decl_mutable_only)):
         note_detail("decl.opt_slot_const")
         raise ThirUnsupported(stmt_reject_reason(stmt))
 
@@ -3872,9 +3874,9 @@ def _lower_record_ptr_slot_decl(stmt: TpyVarDecl, vtype: TpyType,
         _witness("decl.record_slot_rvalue")
     return THIRPtrLocalDecl(
         name=stmt.name, resolved_type=vtype, kind=kind, init=init,
-        owned_storage=borrowed_record(vtype, False, lc.analyzer),
+        owned_storage=borrowed_record(vtype, rec.const, lc.analyzer),
         cpp_type=lc.render_type(vtype), rebuild=frame_object_slot(vtype),
-        loc=loc)
+        is_const=rec.const, loc=loc)
 
 
 def _lower_container_ptr_slot_decl(stmt: TpyVarDecl, rec: BindingRepr,
@@ -3907,7 +3909,7 @@ def _lower_container_ptr_slot_decl(stmt: TpyVarDecl, rec: BindingRepr,
     _witness("decl.container_slot_rvalue")
     return THIRPtrLocalDecl(
         name=stmt.name, resolved_type=vtu, kind=PtrSlotKind.RECORD_RVALUE,
-        init=init, cpp_type=lc.render_type(vtu), loc=loc)
+        init=init, cpp_type=lc.render_type(vtu), is_const=rec.const, loc=loc)
 
 
 def _lower_global_slot_write(stmt: TpyVarDecl, lc: _LowerCtx,
@@ -8941,7 +8943,7 @@ def _decl_opt_storage_call(stmt, vtype, rec, scope, loc):
         kind=PtrSlotKind.OPT_STORAGE_CALL, init=src,
         cpp_type=lc.render_type(
             unwrap_readonly(pointer_repr_optional(vtype).inner)),
-        loc=loc)
+        is_const=rec.const, loc=loc)
 
 
 def _decl_opt_ptr(stmt, vtype, rec, scope, loc):
@@ -9277,11 +9279,17 @@ def _decl_btuple_alias(stmt, vtype, rec, scope, loc):
     declared[stmt.name] = src_bt
     _witness("decl.btuple_alias")
     ref = rec.construct is BindingConstruct.BTUPLE_REF_ALIAS
+    cpp_type = "auto&" if ref else "auto"
+    if rec.const and not ref:
+        # `auto` would copy whatever element pointers the source has; the
+        # const alias's own (`std::tuple<const T*, ..>`) is what its
+        # reads and its method calls' const overloads assume.
+        cpp_type = src_bt.to_cpp_return_const()
     return THIRVarDecl(
         name=stmt.name, resolved_type=src_bt, init=init,
         tuple_layout=tuple_layout(src_bt, an, borrow=True,
                                   readonly=rec.const),
-        cpp_type="auto&" if ref else "auto", form=Form.BORROW, loc=loc)
+        cpp_type=cpp_type, form=Form.BORROW, loc=loc)
 
 
 def _decl_btuple_inline_arms(stmt, vtype, rec, scope, loc):
@@ -12075,7 +12083,8 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 # is pinned before its callee resolves on it.
                 assert not _inp_rb.is_reverse
                 if _inp_rb.const_receiver:
-                    recv = _const_receiver(recv, _inp_rb.receiver_type, lc)
+                    recv = _const_receiver(recv, _inp_rb.receiver_type,
+                                           stmt.target, lc)
                 _inp_bc = _bound_call_of(_inp_fi, _inp_fi.name)
                 call = with_method_callees(THIRMethodCall(
                     result_type=VoidType(),
@@ -12200,8 +12209,9 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 _lower_expr(stmt.value, lc, declared,
                             use=replace(aug_value_use, slot_target=aug_rview)),
                 aug_rslot, lc)
-            left, aug_right = _operator_receiver_pinned(stmt.resolved_binop,
-                                                        left, aug_right, lc)
+            left, aug_right = _operator_receiver_pinned(
+                stmt.resolved_binop, left, aug_right, lc,
+                (stmt.target, stmt.value))
             left, aug_right = _landed_operands(
                 stmt.resolved_binop, left, aug_right, stmt, lc, declared,
                 role=("target" if stmt.resolved_binop is not None
@@ -12734,7 +12744,12 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
             globals_ = analyzer.function_global_decls.get(lc.func, set())
             sinks: list[tuple[str, bool]] = []
             closes: list[str] = []
+            kept = analyzer.ctx.del_keeps.get(stmt, frozenset())
             for name in stmt.names:
+                if name in kept:
+                    # A readonly object is never given away: `del` only
+                    # unbinds the name, the object dies at scope end.
+                    continue
                 # A narrowed binding has no sink render here; an unknown
                 # name has no binding to sink; an `auto&&` storage-tuple
                 # alias would sink THROUGH the alias, gutting the source's

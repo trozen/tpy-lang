@@ -24,7 +24,7 @@ void ro(const C& c, const ::tpystd::tplib::rc::Rc<C>& r) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            auto&& x = ::tpy::unwrap_ref(*__r_1);
+            const auto& x = ::tpy::unwrap_ref(*__r_1);
             std::cout << "ro gen" << " " << x.n << "\n" << ::tpy::check_signals;
         }
     }

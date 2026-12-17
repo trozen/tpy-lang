@@ -360,7 +360,7 @@ inline void Kennel::show() const {
     auto& __match_subject_1 = ::tpy::assert_lent(::tpy::deref_check(this->pet));
     if (const Dog* __mpoly_0 = dynamic_cast<const Dog*>(&__match_subject_1)) {
         const Dog& __case_0 = *__mpoly_0;
-        auto& d = __case_0;
+        const auto& d = __case_0;
         std::cout << "deref_readonly:" << " " << d.bark() << "\n" << ::tpy::check_signals;
     } else {
         std::cout << "deref_readonly: other" << "\n" << ::tpy::check_signals;

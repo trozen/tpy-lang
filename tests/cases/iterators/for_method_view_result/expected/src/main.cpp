@@ -102,7 +102,7 @@ void spans() {
     auto __beg_4 = __obj_4.begin();
     auto __end_4 = __obj_4.end();
     for (; __beg_4 != __end_4; ++__beg_4) {
-        auto&& r = *__beg_4;
+        const auto& r = *__beg_4;
         t = ::tpy::add_check<int32_t>(t, r.n);
     }
     std::cout << "ro_rec:" << " " << t << "\n" << ::tpy::check_signals;
@@ -111,7 +111,7 @@ void spans() {
     auto __beg_5 = __obj_5.begin();
     auto __end_5 = __obj_5.end();
     for (; __beg_5 != __end_5; ++__beg_5) {
-        auto&& o = *__beg_5;
+        const auto& o = *__beg_5;
         if ((o.has_value())) {
             t = ::tpy::add_check<int32_t>(t, (*o).n);
         }

@@ -1,0 +1,1 @@
+main.py:24: error: Cannot pass readonly[Node | None] as mutable Node | None in variable 'cur' -- declare it 'readonly[Node] | None' or drop the annotation

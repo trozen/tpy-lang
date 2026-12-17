@@ -1,0 +1,1 @@
+main.py:21: error: non-copyable type 'tuple[Own[readonly[N]], int32]' cannot be copied into 't'. A readonly object is never moved out, and a @nocopy one cannot be copied: it can only be borrowed.

@@ -1,0 +1,1 @@
+main.py:17: error: Cannot pass readonly[A] as mutable A in container literal element -- use copy(...) for a mutable copy, or bind it to a name first

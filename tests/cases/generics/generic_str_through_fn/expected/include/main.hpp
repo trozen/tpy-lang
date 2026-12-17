@@ -31,7 +31,7 @@ template<typename __tpy_tp_U, typename __F0>
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
 ::tpy::own_return_t<__tpy_tp_U> apply(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_U> init) {
-    return ::tpy::storage_t<__tpy_tp_U>(f(::tpy::param_pass_last<__tpy_tp_U>(init)));
+    return ::tpy::storage_t<__tpy_tp_U>(::tpy::as_lvalue(f(::tpy::param_pass_last<__tpy_tp_U>(init))));
 }
 // def reduce2[U](f: Fn[[U, U], U], a: U, b: U) -> Own[U]:
 //     return copy(f(a, b))
@@ -40,7 +40,7 @@ template<typename __tpy_tp_U, typename __F0>
       { __fn(static_cast<decltype(__a0)&&>(__a0), static_cast<decltype(__a1)&&>(__a1)) } -> ::tpy::returns_form<__tpy_tp_U>;
   }
 ::tpy::own_return_t<__tpy_tp_U> reduce2(__F0&& f, ::tpy::param_val_or_ref_t<__tpy_tp_U> a, ::tpy::param_val_or_ref_t<__tpy_tp_U> b) {
-    return ::tpy::storage_t<__tpy_tp_U>(f(::tpy::param_pass_last<__tpy_tp_U>(a), ::tpy::param_pass_last<__tpy_tp_U>(b)));
+    return ::tpy::storage_t<__tpy_tp_U>(::tpy::as_lvalue(f(::tpy::param_pass_last<__tpy_tp_U>(a), ::tpy::param_pass_last<__tpy_tp_U>(b))));
 }
 
 void __tpy_init();

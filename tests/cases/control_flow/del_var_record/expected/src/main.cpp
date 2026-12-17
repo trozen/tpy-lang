@@ -10,6 +10,12 @@ namespace tpyapp::main {
 //     del p
 //     p = Point(3, 4)
 //     print(p.x)
+//     one_arm(True)
+//     one_arm(False)
+//     rebound_none(True)
+//     rebound_none(False)
+//     readonly_rebound(True)
+//     readonly_rebound(False)
 void main() {
     Point __slot_1 = Point(::tpy::BigInt(1), ::tpy::BigInt(2));
     Point* p = &__slot_1;
@@ -18,9 +24,82 @@ void main() {
     std::optional<Point> __slot_2;
     p = &*(__slot_2 = Point(::tpy::BigInt(3), ::tpy::BigInt(4)));
     std::cout << p->x << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::one_arm(true);
+    ::tpyapp::main::one_arm(false);
+    ::tpyapp::main::rebound_none(true);
+    ::tpyapp::main::rebound_none(false);
+    ::tpyapp::main::readonly_rebound(true);
+    ::tpyapp::main::readonly_rebound(false);
 }
 
-// # del on record type locals
+// # An Optional bound on one arm may still hold None at the `del`: it only
+// # unbinds the name.
+// def one_arm(c: bool) -> None:
+//     q: Point | None = None
+//     if c:
+//         q = Point(5, 6)
+//     del q  # tpyc: ok
+//     print("one_arm", c)
+void one_arm(bool c) {
+    Point* q = nullptr;
+    std::optional<Point> __slot_1;
+    if (c) {
+        q = &*(__slot_1 = Point(::tpy::BigInt(5), ::tpy::BigInt(6)));
+    }
+    std::cout << "one_arm" << " " << ::tpy::print_bool(c) << "\n" << ::tpy::check_signals;
+}
+
+// # Rebound to None on one path: the same.
+// def rebound_none(c: bool) -> None:
+//     q: Point | None = Point(7, 8)
+//     if c:
+//         q = None
+//     del q  # tpyc: ok
+//     print("rebound_none", c)
+void rebound_none(bool c) {
+    Point __slot_1 = Point(::tpy::BigInt(7), ::tpy::BigInt(8));
+    Point* q = &__slot_1;
+    if (c) {
+        q = nullptr;
+    }
+    std::cout << "rebound_none" << " " << ::tpy::print_bool(c) << "\n" << ::tpy::check_signals;
+}
+
+// # A readonly local never gives the object it holds away, rebound fresh or
+// # not: `del` only unbinds the name, and the object dies at the end of the
+// # scope.
+// def readonly_rebound(c: bool) -> None:
+//     p: readonly[N] = N(1)
+//     if c:
+//         p = N(2)
+//     print("readonly_rebound", p.v)
+//     del p  # tpyc: ok
+//     q: readonly[N] | None = N(3)
+//     if c:
+//         q = N(4)
+//     if q is not None:
+//         print("readonly_opt_rebound", q.v)
+//     del q  # tpyc: ok
+void readonly_rebound(bool c) {
+    N __slot_1 = N(::tpy::BigInt(1));
+    const N* p = &__slot_1;
+    std::optional<N> __slot_2;
+    if (c) {
+        p = &*(__slot_2 = N(::tpy::BigInt(2)));
+    }
+    std::cout << "readonly_rebound" << " " << p->v << "\n" << ::tpy::check_signals;
+    N __slot_3 = N(::tpy::BigInt(3));
+    const N* q = &__slot_3;
+    std::optional<N> __slot_4;
+    if (c) {
+        q = &*(__slot_4 = N(::tpy::BigInt(4)));
+    }
+    if (true) {
+        std::cout << "readonly_opt_rebound" << " " << q->v << "\n" << ::tpy::check_signals;
+    }
+}
+
+// # del on record type locals, an Optional one that may hold None included
 // from dataclasses import dataclass
 //
 // main()

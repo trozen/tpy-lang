@@ -593,6 +593,10 @@ class ValueCategoryAnalyzer(Protocol):
 
     def read_owns_storage(self, read: TpyName) -> bool: ...
 
+    def read_gives(self, read: TpyExpr) -> bool: ...
+
+    def recorded_handover(self, arg: TpyExpr) -> 'OwningArg | None': ...
+
     @property
     def head_kept_args(self) -> Any: ...
 
@@ -2333,7 +2337,7 @@ def _twin_in_place(proto: NominalType, arg: TpyExpr, t: TpyType,
     (`owning_element_slot`) a container handed over (`owning_arg`) is moved
     in itself; a lent one binds in place as anywhere else."""
     if (owning_element_slot(proto, analyzer.registry)
-            and owning_arg(analyzer, arg) is OwningArg.HANDED_OVER):
+            and settled_owning_arg(analyzer, arg) is OwningArg.HANDED_OVER):
         return False
     return (_reference_object(t, records=True)
             and not is_rvalue_source(analyzer, arg))
@@ -2370,6 +2374,16 @@ class OwningArg(Enum):
     LENT = "lent"
 
 
+def settled_owning_arg(analyzer: 'ValueCategoryAnalyzer',
+                       arg: TpyExpr) -> OwningArg:
+    """`owning_arg` as settlement recorded it on the argument's record
+    (`SourceRecord.handover`) once published -- what the lowering reads,
+    which `recorded_handover` asserts exists -- else as the walk asks
+    it."""
+    recorded = analyzer.recorded_handover(arg)
+    return recorded if recorded is not None else owning_arg(analyzer, arg)
+
+
 def owning_arg(analyzer: 'ValueCategoryAnalyzer',
                arg: TpyExpr) -> OwningArg:
     """THE verdict on argument `arg` of an owning element slot: handed over
@@ -2385,7 +2399,9 @@ def owning_arg(analyzer: 'ValueCategoryAnalyzer',
     src = peel_coerce(arg)
     dead = (isinstance(src, TpyName) and analyzer.read_owns_storage(src)
             and analyzer.is_last_use(src))
-    if handed_over_iter(analyzer, src, dead=dead) is not None:
+    # A readonly object is never handed over, by a holder or a temporary.
+    if (analyzer.read_gives(src)
+            and handed_over_iter(analyzer, src, dead=dead) is not None):
         return OwningArg.HANDED_OVER
     if iteration_object(analyzer, src):
         return OwningArg.ITERATOR

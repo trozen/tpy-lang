@@ -68,8 +68,9 @@ void ptr_hop(Deep* p) {
 }
 
 // def readonly_member(a: readonly[Cell]) -> int32:
-//     # A readonly record into a union local binds the const pointer union.
-//     current: Cell | Other = a  # tpyc: ok
+//     # A readonly record into a union local declared readonly binds the const
+//     # pointer union.
+//     current: readonly[Cell | Other] = a  # tpyc: ok
 //     if isinstance(current, Cell):
 //         return current.value
 //     return -1

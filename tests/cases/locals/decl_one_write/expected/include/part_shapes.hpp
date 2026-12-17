@@ -187,8 +187,9 @@ inline int32_t Cell::wrapper() {
 
 // @readonly
 // def peek(self) -> int32:
-//     # A union local bound to a readonly receiver binds const.
-//     saved: Cell | Other = self  # tpyc: ok
+//     # A union local declared readonly bound to the readonly receiver
+//     # binds const.
+//     saved: readonly[Cell | Other] = self  # tpyc: ok
 //     if isinstance(saved, Cell):
 //         return saved.value
 //     return -1

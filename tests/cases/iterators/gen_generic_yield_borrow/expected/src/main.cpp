@@ -218,7 +218,7 @@ void main() {
         for (;;) {
             auto __r_5 = __itr_4.__next__();
             if (!__r_5.has_value()) break;
-            auto&& t = ::tpy::unwrap_ref(*__r_5);
+            const auto& t = ::tpy::unwrap_ref(*__r_5);
             std::cout << "ro" << " " << t.n << "\n" << ::tpy::check_signals;
         }
     }

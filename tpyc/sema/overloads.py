@@ -1385,18 +1385,20 @@ def filter_receiver_overloads(
     return overloads
 
 
-def pins_const_receiver(winner: FunctionInfo, overloads: list[FunctionInfo],
-                        readonly_receiver: bool) -> bool:
+def pins_const_receiver(winner: FunctionInfo,
+                        overloads: list[FunctionInfo]) -> bool:
     """Whether a method call passes its receiver const so C++ runs
-    `winner`, the variant ranked: a readonly one on a mutable receiver --
-    ranked only because no mutating variant applied
-    (`rank_overload_candidates`) -- beside mutating variants of the same
-    C++ name, which C++ would prefer for the mutable receiver whenever it
-    can convert the arguments. A named variant shares its C++ name with
-    its clone family only (`variant_cpp_name`), a native one with the
-    variants bound to the same C++ symbol (`cpp_overload_name`)."""
+    `winner`, the variant ranked: a readonly one beside mutating variants
+    of the same C++ name, which C++ would prefer for a receiver in mutable
+    storage whenever it can convert the arguments. A readonly receiver
+    pins too: readonly in TPy is not const C++ storage (an owned
+    `readonly[T]` local is a plain `T`); lowering drops the pin where the
+    receiver's storage is const (`receiver_storage_const`). A named
+    variant shares its C++ name with its clone family only
+    (`variant_cpp_name`), a native one with the variants bound to the same
+    C++ symbol (`cpp_overload_name`)."""
     name = cpp_overload_name(winner)
-    return (winner.emits_const and not readonly_receiver
+    return (winner.emits_const
             and any(not m.emits_const
                     and (name is None or cpp_overload_name(m) in (name, None))
                     for m in overloads))

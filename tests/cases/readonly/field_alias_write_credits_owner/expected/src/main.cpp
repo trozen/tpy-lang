@@ -614,7 +614,7 @@ const Cell& ro_loop(Outer& p) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& c = *__beg_0;
+        const auto& c = *__beg_0;
         return c;
     }
     return p.inner.cell;

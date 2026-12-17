@@ -1,0 +1,1 @@
+main.py:13: error: Cannot pass readonly[A] as mutable A | None in reassignment to 'p' -- declare it 'readonly[A] | None' or drop the annotation

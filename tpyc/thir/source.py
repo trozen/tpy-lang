@@ -133,6 +133,14 @@ class BindingForm(Enum):
     FRAME_SLOT = "frame_slot"
 
 
+# The forms whose C++ storage is the object itself
+# (`BindingRepr.holds_object`).
+_OBJECT_FORMS = frozenset({
+    BindingForm.VALUE, BindingForm.VALUE_OPT, BindingForm.STORAGE_OPT,
+    BindingForm.OWNED_SLOT, BindingForm.STORAGE_TUPLE,
+    BindingForm.FRAME_SLOT})
+
+
 class BindingConstruct(Enum):
     """How a first declaration's or a walrus's first binding's initializer
     becomes its `BindingForm`, where one form has several constructions:
@@ -414,6 +422,13 @@ class BindingRepr:
     # borrow tuple holding one is `const T*` (`const`): a slot holding a
     # mutable source too rejects at planning.
     const_source: bool = False
+    # A slot const by its local's declared type (`readonly[T]`,
+    # `readonly[T] | None`), whatever is bound into it: the const fixpoint's
+    # seed. Follows sema's const-storage fact
+    # (`function_declared_readonly_locals`, `_declared_const`) -- what the
+    # C++ storage is, not whether a read may give its object away
+    # (`SemanticContext.read_keeps`).
+    declared_const: bool = False
     # A loop variable bound const: a const reference, or a reference over
     # an iteration that yields const elements (`auto&&` deduces const).
     const_loop_var: bool = False
@@ -542,6 +557,43 @@ class BindingRepr:
         return self.storage_opt or (self.optional_storage and self.owned)
 
     @property
+    def mutable_spelling(self) -> bool:
+        """The C++ binding is spelled mutable where its TPy access may be
+        readonly: an owned Optional parameter, held as a `std::optional<T>`
+        in either spelling (`Own[T | None]`'s optional storage, `Own[T] |
+        None`'s value Optional), a reference local (`auto&`) not spelled
+        const (`spelled_const`). A receiver rooted in it is no const
+        storage."""
+        if self.spelled_const:
+            return False
+        if self.is_param:
+            return self.owned and (self.optional_storage
+                                   or self.value_opt is not None)
+        return self.form is BindingForm.REFERENCE
+
+    @property
+    def spelled_const(self) -> bool:
+        """The C++ binding is spelled const -- a const declaration or
+        parameter, a const loop variable, a frame field the frame holds
+        const, a local declared readonly -- so a receiver rooted in it binds
+        a const overload without a pin. A storage property: not the
+        binding's TPy access, which a mutable spelling may hold readonly."""
+        return (self.const or self.const_loop_var or self.frame_const
+                or self.declared_const)
+
+    @property
+    def holds_object(self) -> bool:
+        """The C++ storage is the object itself rather than a pointer or a
+        reference to one: a value local, an owned tuple or Optional, a
+        resumable frame's value slot, an `Own[T]` parameter. A storage
+        shape, not the ownership fact `owns` (sema's, which a return's
+        implicit move reads): an owning `const T*` slot local owns what it
+        points at without holding it."""
+        if self.is_param:
+            return isinstance(self.param_type, OwnType)
+        return not self.reads_as_pointer and self.form in _OBJECT_FORMS
+
+    @property
     def owned_slot_object(self) -> bool:
         """An owned `std::optional<T>` slot engaged wherever it is read (a
         walrus's, a hoist's), read as the object it holds through its deref
@@ -632,6 +684,11 @@ class Source:
     # or `self` at sema's last use, movable where the sink sits. A FRESH
     # value is an rvalue already and needs no move.
     movable: bool = False
+    # A tuple element the sink moves some leaves of and copies the rest
+    # (`Disposition.MIXED` under it): it moves no whole (`movable` False),
+    # its own `elems` carry the verdict per element -- the element's third
+    # state beside moving and copying whole.
+    mixed: bool = False
     # The C++ value is a raw pointer (`T*`): a pointer binding read without
     # its deref, a borrowed element of a pointer-repr tuple. On a node it is
     # the node's own `reads_raw_pointer`, rewritten whenever the node is
@@ -719,6 +776,10 @@ class Source:
     # constant -- as sema resolved it (`SemanticContext.final_reads`): its
     # value cannot change while a call it is passed to runs.
     final_read: bool = False
+    # A NAME read's leaves sema keeps from every transfer
+    # (`SemanticContext.read_keeps`): the ones its type holds readonly. A
+    # read keeping any leaf is never moved whole.
+    keeps: frozenset = frozenset()
 
     @property
     def name(self) -> str | None:

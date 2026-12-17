@@ -2188,7 +2188,10 @@ def _emit_expr_node(e: THIRExpr, state: _EmitState) -> str:
             inner = f"::tpy::as_mut_lvalue({inner})"
         return f"&{inner}" if e.addr_of else inner
     if isinstance(e, THIRCopy):
-        return f"{e.cpp_type}({_emit_expr(e.value, state)})"
+        value = _emit_expr(e.value, state)
+        if e.as_lvalue:
+            value = f"::tpy::as_lvalue({value})"
+        return f"{e.cpp_type}({value})"
     if isinstance(e, THIRConsumingIter):
         return f"::tpy::own_iter({_emit_expr(e.value, state)})"
     if isinstance(e, THIRMove):
@@ -3618,7 +3621,11 @@ def _emit_match_binding(out: TextIO, binding: 'THIRMatchBinding | None',
     elif binding.mode == "copy":
         out.write(f"{inner}auto {name} = {rhs};\n")
     else:
-        out.write(f"{inner}auto& {name} = {rhs};\n")
+        # A capture const by its record is spelled const: the subject the
+        # alias reads may be mutable storage holding a readonly value.
+        rec = binding.binding
+        const = "const " if rec is not None and rec.const else ""
+        out.write(f"{inner}{const}auto& {name} = {rhs};\n")
 
 
 def _emit_match_whole_bindings(out: TextIO, entry: THIRMatchArmEntry,

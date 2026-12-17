@@ -1,1 +1,1 @@
-main.py:15: error: in function 'g': this construct is not yet supported by C++ code generation (stmt.var_decl:decl.reseat_source)
+main.py:16: error: Cannot pass readonly[A] as mutable A | None in variable 'x' -- declare it 'readonly[A] | None' or drop the annotation

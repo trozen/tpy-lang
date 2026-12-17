@@ -26,7 +26,7 @@ int32_t total(const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d) {
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        auto&& v = *__beg_1;
+        const auto& v = *__beg_1;
         n = (::tpy::add_check<int32_t>(n, ::tpy::__getitem__(v, 0)));
     }
     return n;

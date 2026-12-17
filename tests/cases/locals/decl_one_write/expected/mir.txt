@@ -81,25 +81,25 @@ part_positions::Guard.__exit__@69:4: uncovered (unsupported parameter type), sum
 part_positions::Ctor.__init__@15:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
 part_shapes::__tpy_init: uncovered (module initialization)
 part_shapes::mk_json@10:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_shapes::neg_field@71:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
-part_shapes::wrapper_alias@79:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_shapes::tuple_hop@88:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
-part_shapes::ptr_hop@96:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_shapes::readonly_member@103:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
-part_shapes::or_pointers@111:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
-part_shapes::or_mixed@124:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
-part_shapes::and_pointers@139:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
-part_shapes::or_const@152:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
-part_shapes::main@158:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_shapes::neg_field@72:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_shapes::wrapper_alias@80:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shapes::tuple_hop@89:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+part_shapes::ptr_hop@97:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shapes::readonly_member@104:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+part_shapes::or_pointers@113:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_shapes::or_mixed@126:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_shapes::and_pointers@141:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_shapes::or_const@154:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_shapes::main@160:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_shapes::Cell.__bool__@21:4: covered (storage: no_proof_required), summary: known
 part_shapes::Cell.wrapper@24:4: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
 part_shapes::Cell.peek@32:4: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
-part_shapes::Neg.__neg__@67:4: covered (storage: no_proof_required)
+part_shapes::Neg.__neg__@68:4: covered (storage: no_proof_required)
 part_shapes::Cell.__init__@18:4: covered (storage: no_proof_required), summary: known
-part_shapes::Other.__init__@43:4: covered (storage: no_proof_required), summary: known
-part_shapes::Outer.__init__@50:4: covered (storage: no_proof_required), summary: known
-part_shapes::Deep.__init__@57:4: covered (storage: no_proof_required), summary: known
-part_shapes::Neg.__init__@64:4: covered (storage: no_proof_required), summary: known
+part_shapes::Other.__init__@44:4: covered (storage: no_proof_required), summary: known
+part_shapes::Outer.__init__@51:4: covered (storage: no_proof_required), summary: known
+part_shapes::Deep.__init__@58:4: covered (storage: no_proof_required), summary: known
+part_shapes::Neg.__init__@65:4: covered (storage: no_proof_required), summary: known
 part_sources::__tpy_init: uncovered (module initialization)
 part_sources::mk_box@40:0: covered (storage: no_proof_required), summary: known
 part_sources::from_global@44:0: uncovered (unknown reference source), summary: opaque (unknown reference source)

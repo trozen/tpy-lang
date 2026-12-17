@@ -172,7 +172,7 @@ void map_ro(std::vector<C>& cs) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            auto&& c = ::tpy::unwrap_ref(*__r_1);
+            const auto& c = ::tpy::unwrap_ref(*__r_1);
             std::cout << "form map ro" << " " << std::string(::tpy::__str__(c)) << "\n" << ::tpy::check_signals;
         }
     }

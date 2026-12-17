@@ -199,7 +199,7 @@ int32_t read_param_subscript(const std::vector<std::vector<Point>>& rows, int32_
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& p = *__beg_0;
+        const auto& p = *__beg_0;
         total = (::tpy::add_check<int32_t>(total, p.value()));
     }
     return total;
@@ -498,7 +498,7 @@ int32_t read_ro_chain(const Shelf& s) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& p = *__beg_0;
+        const auto& p = *__beg_0;
         total = (::tpy::add_check<int32_t>(total, p.value()));
     }
     return total;

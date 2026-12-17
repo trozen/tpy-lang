@@ -1,0 +1,1 @@
+main.py:14: error: Cannot pass readonly[A] as mutable A in tuple unpacking -- declare it 'readonly[A]' or drop the annotation

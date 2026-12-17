@@ -1,0 +1,1 @@
+main.py:16: error: Type mismatch in variable 's': expected Span[int32], got Span[readonly[int32]]

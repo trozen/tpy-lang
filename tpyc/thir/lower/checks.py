@@ -169,7 +169,7 @@ from ..faces import witness as _witness
 from ..reject import note_detail
 from .arg_table import (_ArgReq, _ArgRow, _ArgSink, arg_ok, register_sink)
 from ..scalar_leaves import storage_leaf
-from .storage import tuple_layout
+from .storage import record_copy_hook, tuple_layout
 from .generics import expand_fi_template
 from ..nodes import (
     PrintForm,
@@ -3281,7 +3281,10 @@ def _record_ctor_arg(arg: 'TpyExpr | None', analyzer) -> 'TpyCall | None':
     copy-construct classifier declines it."""
     if not isinstance(arg, TpyCall) or not isinstance(arg.func, TpyName):
         return None
+    # A copy running a user `__copy__` is observable: the constructor's
+    # prvalue is not the copy.
     return (arg if analyzer.registry.get_record(arg.func_name) is not None
+            and not record_copy_hook(analyzer.get_expr_type(arg), analyzer)
             else None)
 
 
@@ -6170,7 +6173,8 @@ def _is_move_source_facts(value: TpyExpr,
             and verdict(analyzer.ctx, value).moves_whole):
         return True
     return (inner.name in movable_locals
-            and analyzer.ctx.is_last_use(inner))
+            and analyzer.ctx.is_last_use(inner)
+            and not analyzer.ctx.keeps(inner))
 
 
 def record_disposition(value: TpyExpr, analyzer) -> 'Disposition | None':
@@ -6556,7 +6560,7 @@ def _own_move_arg(a: TpyExpr, ptype: TpyType | None,
         return False
     if record_disposition(a, analyzer) is not None:
         return verdict(analyzer.ctx, a).moves_whole
-    return analyzer.ctx.is_last_use(a)
+    return analyzer.ctx.is_last_use(a) and not analyzer.ctx.keeps(a)
 
 def _own_lvalue_arg(a: TpyExpr, ptype: TpyType | None,
                     locals_: dict[str, TpyType],

@@ -1,0 +1,1 @@
+main.py:13: error: Cannot pass readonly[A] as mutable A in variable 't' (tuple element 0) -- use copy(ro_a) to store a mutable copy of the element

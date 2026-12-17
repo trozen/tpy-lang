@@ -192,14 +192,14 @@ def ro_sync[T](x: readonly[T]) -> bool:
 
 def ro_branch[T](xs: readonly[list[T]], keep: bool) -> bool:
     if keep:
-        p: T | None = xs[0]  # predeclared const before the branch  # tpyc: ok
+        p: readonly[T] | None = xs[0]  # predeclared const before the branch  # tpyc: ok
     else:
         p = None
     return p is not None
 
 
 def ro_gen[T](xs: readonly[list[T]]) -> Iterator[bool]:
-    p: T | None = None
+    p: readonly[T] | None = None
     yield p is None
     if len(xs) > 0:
         p = xs[0]  # a const frame field  # tpyc: ok

@@ -94,6 +94,7 @@ from .checks import (
     view_slot_shape_ok,
 )
 from .predicates import (
+    copies_temporary,
     tuple_stores_into,
     _eligible_char,
     _eligible_ptr_union,
@@ -112,7 +113,7 @@ from .predicates import (
     copy_call_arg,
     copy_ptr_optional_peel,
 )
-from ...value_category import CONTAINER_LITERAL_NODES, is_rvalue_source
+from ...value_category import CONTAINER_LITERAL_NODES
 from . import comprehensions as _comprehensions
 from .expressions import (
     _flush_witness,
@@ -942,11 +943,11 @@ def lower_member_init_value(stmt: TpyAssign, lc: _LowerCtx,
         slot = _field_slot(stmt, lc, declared, SlotConstruct.DIRECT_INIT)
         loc = getattr(stmt, "loc", None)
         arg = copy_call_arg(_peel_coerce(stmt.value), lc.analyzer)
-        if arg is not None and not is_rvalue_source(lc.analyzer, arg):
+        if arg is not None and not copies_temporary(arg, lc.analyzer):
             # A direct-init copy-constructs from an existing object
             # already, so an explicit `copy(x)` adds nothing: the
-            # member-init is `f(x)`. A fresh argument keeps its copy row,
-            # which constructs it in place.
+            # member-init is `f(x)`. A temporary keeps its copy row
+            # (`copies_temporary`), which copies it as `copy()` does.
             stmt = replace(stmt, value=arg)
         for classify, lower, _target_first in _FAMILIES:
             plan = classify(stmt, slot, lc, declared, lc.names_with("pointer"))

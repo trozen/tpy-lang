@@ -232,7 +232,7 @@ int32_t ro_tuple(std::tuple<P, int32_t>&& t) {
 int32_t ro_payload(std::tuple<P, int32_t>&& t) {
     const P& a = std::get<0>(t);
     int32_t n = std::get<1>(t);
-    P c = std::move(std::get<0>(t));
+    const P& c = std::get<0>(t);
     int32_t m = std::get<1>(t);
     if (true) {
         return (::tpy::add_check<int32_t>(c.x, m));

@@ -15,7 +15,7 @@ from ..compilation_context import get_current_compiler, rendering, require_curre
 
 import math
 from ..module_names import public_module_name
-from ..typesys import (active_render_env, alias_declared_in_tpy, contains_pending_leaf,
+from ..typesys import (copied_value_type, owned_leaf_parts, active_render_env, alias_declared_in_tpy, contains_pending_leaf,
                        nested_recursive_alias_member,
     RecursiveAliasInstanceType, TypeAliasInfo,
     judged_of, judged_now, record_self_type, signature_only,
@@ -86,7 +86,7 @@ from ..parse.nodes import (DefaultCallee, DefaultReferent, QuotedLocation,
                           become, bound_callee, callee_display, name_path)
 from .literal_utils import (enriched_literal, is_char_literal_init, is_number,
                             ranks_literals)
-from ..diagnostics import NOCOPY_REMEDIATION_HINT, SemanticError
+from ..diagnostics import NOCOPY_REMEDIATION_HINT, READONLY_NEVER_MOVED, SemanticError
 from ..value_category import (declared_result_is_value, frame_factory_callee, is_rvalue_source,
                               consuming_iter_of,
                               is_iterator_protocol,
@@ -130,7 +130,7 @@ from .elem_paths import owned_slot_paths
 from .compatibility import ArgParam, InferredSlot, TupleSink
 from .default_judge import default_parts_copy
 from .landings import (Boundary, boundary_of, builds_member_wrapper,
-                       param_boundary)
+                       holds_slot_wrapper, landing_exempt, param_boundary)
 from .defining_module import defined_in_library
 from .protocols import (readonly_receiver_of, 
     readonly_fill_note, dynamic_dispatch_type_conforms, handle_payload_may_be,
@@ -2864,6 +2864,15 @@ class CallAnalyzer:
         if len(expr.args) != 1:
             raise self.ctx.error("own_iter() takes exactly 1 argument", expr)
         arg_type = self.expr.analyze_expr(expr.args[0])
+        if not self.compat.read_gives(expr.args[0], t=arg_type):
+            # A holder of a readonly object never gives it away, nor does a
+            # fresh one: a plain for-loop lends it.
+            arg = peel_coerce(expr.args[0])
+            what = f"'{arg.name}'" if isinstance(arg, TpyName) else "its argument"
+            raise self.ctx.error(
+                f"own_iter() takes ownership of {what}, which holds a "
+                f"readonly object it never gives up; iterate it with a plain "
+                f"for-loop instead", expr)
         if isinstance(arg_type, OwnType):
             arg_type = arg_type.wrapped
         source_type = unwrap_readonly(unwrap_ref_type(arg_type))
@@ -4029,20 +4038,22 @@ class CallAnalyzer:
             self.compat.check_own_consumption(arg)
             return
         if self._is_nocopy_type(arg_type):
-            reason = self.ctx.nocopy_reason(arg_type)
+            reason = self.ctx.nocopy_reason(copied_value_type(arg_type))
 
             def text(_note: str) -> str:
                 # Asked at settlement, when the read's binding is known.
-                if self.compat.read_owns(arg):
+                gives = self.compat.read_gives(arg)
+                if self.compat.read_owns(arg) and gives:
                     # Movable owner, but not at last use (used later)
                     return (f"{reason} is used after this point and cannot "
                             f"be moved into '{pname}: Own[{ptype.wrapped}]'. "
                             f"Remove later uses or restructure the code.")
                 # Not movable (T& alias, readonly param, etc.)
+                tail = (READONLY_NEVER_MOVED if not gives
+                        else "Only the original owner can be moved at its "
+                        "last use")
                 return (f"{reason} cannot be copied into "
-                        f"'{pname}: Own[{ptype.wrapped}]'. "
-                        f"Only the original owner can be moved at its last "
-                        f"use.")
+                        f"'{pname}: Own[{ptype.wrapped}]'. {tail}.")
             # Held for settlement: the read's record says whether it copies.
             self.ctx.copy_error(text, arg, arg)
         # Non-nocopy implicit copy: warning is emitted by the coercion
@@ -4140,13 +4151,26 @@ class CallAnalyzer:
             if self.ctx.is_type_non_copyable(arg_type):
                 reason = (self.ctx.nocopy_reason(arg_type)
                           or f"owned tuple '{arg.name}'")
-                self.ctx.copy_error(
-                    f"{reason} is used after this point and cannot be "
-                    f"moved into '{pname}'. Remove later uses or use "
-                    f"copy().", arg, arg)
-            # A mixed slot's owned element is warned by the
-            # element-wise check the argument coercion runs.
-            elif bare.is_owned_movable():
+
+                def text(_note: str) -> str:
+                    # Asked at settlement, as the scalar `Own[T]` arg's.
+                    gives = self.compat.read_gives(arg)
+                    if self.compat.read_owns(arg) and gives:
+                        return (f"{reason} is used after this point and "
+                                f"cannot be moved into '{pname}'. Remove "
+                                f"later uses or use copy().")
+                    tail = (READONLY_NEVER_MOVED if not gives
+                            else "Only the original owner can be moved at "
+                            "its last use")
+                    return (f"{reason} cannot be copied into "
+                            f"'{pname}'. {tail}.")
+                self.ctx.copy_error(text, arg, arg)
+            # A readonly leaf the read keeps, and a mixed slot's owned
+            # element, are warned by the element-wise check the argument
+            # coercion runs. Asked of the leaves the tuple's type owns: a
+            # local's ownership settles with the body.
+            elif bare.is_owned_movable() and self.compat.read_gives(
+                    arg, owned_leaf_parts(arg_type)):
                 self.ctx.copy_warning(
                     f"copies {bare} into owned storage; use "
                     f"copy() to make this explicit", arg, arg)
@@ -4188,26 +4212,34 @@ class CallAnalyzer:
         self._warn_unnecessary_copy(arg)
 
     def check_alias_member_arg(self, arg: TpyExpr, arg_type: TpyType,
-                               ptype: TpyType, label: str,
+                               ptype: TpyType, where: str,
                                boundary: 'Boundary | None') -> None:
-        """A recursive-alias parameter (`t: Tree`, or its pointer form
-        `t: Tree | None`) given a reference-typed member builds the alias
+        """A recursive-alias parameter or annotated local (`t: Tree`, or its
+        pointer form `t: Tree | None`) given a reference-typed member builds the alias
         from it (`builds_member_wrapper`), which holds a copy of the member:
         an owning sink, asking the source rule a field store asks -- moved
         at the name's last use, silent for a fresh value or an explicit
-        `copy()` (BUGS.md#record-at-recursive-alias-param-copied)."""
+        `copy()` (BUGS.md#record-at-recursive-alias-param-copied). `where`
+        names the slot (`parameter 'a'`, `variable 't'`)."""
         if not self.ctx.slot_step_commits():
             return
         slot = unwrap_readonly(unwrap_send_sync(unwrap_ref_type(ptype)))
-        if (isinstance(slot, OwnType)
-                or not builds_member_wrapper(self.ctx, arg, boundary, ptype)):
+        if isinstance(slot, OwnType) or slot_wrapper(slot) is None:
             return
         inner = unwrap_readonly(unwrap_own(unwrap_send_sync(
             unwrap_ref_type(arg_type))))
-        if inner.is_value_type() or isinstance(inner, TypeParamRef):
+        if inner.is_value_type():
             return
         wrapper = self.compat._resolve_recursive_refs(slot_wrapper(slot))
-        where = label if label.startswith("parameter ") else f"parameter {label}"
+        # Over an open `T` the member lands per instantiation
+        # (`landing_exempt`, no entry recorded): any value but the wrapper
+        # itself is a member the wrapper is built from, at every
+        # instantiation where it is a reference type (the deferred copy
+        # verdict).
+        if not (builds_member_wrapper(self.ctx, arg, boundary, ptype)
+                or (landing_exempt(wrapper, inner)
+                    and not holds_slot_wrapper(self.ctx, arg, slot))):
+            return
         sink = SinkCopy(inner, inner, f"{self.compat.diag_type(wrapper)} {where}")
         self.compat.register_sink(arg, OwnType(inner), None)
         moved = (isinstance(arg, TpyName)
@@ -6458,7 +6490,7 @@ class CallAnalyzer:
         winner = takers[pick.winner]
         assert pick.binding is not None
         return (candidate_of(src, pick.binding, winner, winner, pick.subst),
-                pins_const_receiver(winner, views, readonly_receiver))
+                pins_const_receiver(winner, views))
 
     def no_match_hint(self, views: list[FunctionInfo],
                       arg_types: CallSource, args: CallSource) -> str:
@@ -6960,6 +6992,14 @@ class CallAnalyzer:
         return self._param_label_at(self._callee_owner(declared), declared,
                                     pname)
 
+    def param_noun(self, declared: FunctionInfo | None, pname: str) -> str:
+        """`param_label` with its noun: `parameter 'a'`, `parameter
+        'object' of list.append`."""
+        owner = self._callee_owner(declared)
+        label = self._param_label_at(owner, declared, pname)
+        return (label if owner is not None and declared is not None
+                else f"parameter {label}")
+
     def _callee_owner(self, declared: FunctionInfo | None
                       ) -> 'RecordInfo | None':
         if declared is None or not declared.owning_type_qname:
@@ -7080,7 +7120,7 @@ class CallAnalyzer:
         if own_checks:
             # After the coercion, which lands a member value.
             self.check_alias_member_arg(arg, arg_type, check_ptype,
-                                        self.param_label(declared, pname),
+                                        self.param_noun(declared, pname),
                                         boundary)
         # After the coercion: a handle's deref reads the place it points at.
         self.compat.note_open_same_t_arg(args[i], check_ptype)

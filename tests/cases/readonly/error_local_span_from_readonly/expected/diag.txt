@@ -1,0 +1,1 @@
+main.py:7: error: Cannot pass readonly[list[int32]] as mutable Span[int32] in variable 's' -- declare it 'Span[readonly[int32]]' or drop the annotation

@@ -380,8 +380,8 @@ spelling.
 
 ### Local variable deduction
 
-When a local variable is assigned from a readonly expression, it inherits
-readonly status for non-value types:
+An UNANNOTATED local bound from a readonly expression takes its access for
+non-value types:
 
 ```python
 @readonly
@@ -392,21 +392,137 @@ def f(p: Point) -> None:
     inner = p.box       # inner: readonly[Box] (non-value field of readonly)
 ```
 
-Reassignment to a non-readonly source removes readonly status:
+One C++ slot holds one access: an unannotated local bound to a readonly and
+a mutable value (`alias = p; alias = Point(0, 0)`, or sibling arms that
+disagree) is refused (`decl.reseat_source`; TODO.md "An unannotated local with
+readonly and mutable bindings deduces readonly").
+
+### Local annotations
+
+An ANNOTATED local's type is its annotation exactly, readonly included, as a
+parameter's: every binding of it (declaration, rebind, sibling arm, walrus,
+tuple unpack, `for` head, `with ... as`) is checked against the annotation
+with the value's readonly kept, by the parameter's own check
+(`check_type_compatible` / `coerce_expr`, tuple projection and `copy()`
+remedy included):
 
 ```python
-@readonly
-def f(p: Point) -> None:
-    alias = p           # alias: readonly[Point]
-    alias = Point(0, 0) # alias: Point (fresh object, no longer readonly)
-    alias.mutate()      # OK
+def f(ro: readonly[A], m: A, xs: list[A], c: bool) -> None:
+    p: A | None = ro            # ERROR: Cannot pass readonly[A] as mutable A | None
+                                #   in variable 'p' -- declare it 'readonly[A] | None'
+                                #   or drop the annotation
+    r: readonly[A] = m          # const A& r = m;  (a write through r is refused)
+    s: readonly[A] | None = None
+    if c:
+        s = ro
+    else:
+        s = find(xs)            # const A* s: holds readonly and mutable sources
 ```
 
-**Control-flow joins:** When branches assign different readonly status to the
-same variable, the implementation conservatively merges with union semantics --
-if a variable is readonly on either branch, it remains readonly after the join.
-This is sound: a variable that might still hold a readonly-rooted reference on
-any path must be treated as readonly.
+A local's `Optional[readonly[T]]` resolves to `readonly[T | None]`, the form a
+parameter's readonly Optional takes. The fold is local-only: done at the
+declaration (`resolve_decl_type`), and on both sides of the one check a value
+meets a local or parameter at (`check_type_compatible`), so a field's
+`Optional[readonly[A]]` read binds a `readonly[A] | None` local or parameter
+and refuses an `A | None` one with the readonly remedy; inside a readonly slot
+a readonly part is admitted (`readonly[tuple[A, int32]]` takes a
+`tuple[readonly[A], int32]` field). At a field and a container type argument
+the two spellings still differ (BUGS.md#optional-readonly-spellings-diverge-at-fields). `readonly[T]` on a value type is
+`T` (`canonical_readonly`), so `Optional[readonly[int32]]` is `int32 | None`.
+A `_` takes the value's access at its position: a tuple's hole at its own
+element, an element spelled whole keeps its own access. A recursive-alias
+local built from a member value holds a copy of it (the wrapper is built from
+the member) and every binding of an annotated one warns the copy through the
+parameter's check (`check_alias_member_arg`); over an open `T` the landing is
+decided per instantiation, so the deferred copy verdict hedges.
+Sema publishes the declared-readonly locals per function
+(`function_declared_readonly_locals`); the binding planner seeds their slots
+const in its const fixpoint (`_plan_const`), so a slot holding readonly and
+mutable sources is `const T*` and every reader takes the planned record.
+
+An OWNED readonly name -- a local declared readonly bound from a fresh value
+(`r: readonly[Rc[A]] = Rc.new(A(5))`), an `Own[readonly[T]]` parameter, an
+unannotated local of a readonly owned call result -- calls the readonly
+variant of a method set (`r.clone()` runs the `@auto_readonly` const clone,
+`static_cast<const Rc<A>&>(r).clone()`): readonly in TPy is not const C++
+storage, so sema pins the const variant for every receiver
+(`pins_const_receiver`) and lowering drops the cast where the receiver's
+storage is const already (`receiver_storage_const`, which answers a path
+rooted in a name holding its object itself -- a value local, an owned
+tuple, a generator or coroutine frame's value slot, an `Own[T]` parameter
+-- by that name's record, not its readonly type).
+
+A holder of a readonly object never gives it away (2026-12-16): its object
+is readonly by the holder's choice, and moving it out is a change. Every
+owning sink copies from it as from a borrowed readonly -- warned, or
+refused for a `@nocopy` type -- last use or not, into storage declared
+readonly too. The verdict is per READ and per LEAF: one decider,
+`read_gives` (`tpyc/sema/compatibility.py`, over `typesys.readonly_at` of
+the read's unpeeled flow type), answers whether a read may hand a leaf on;
+it leaves the ownership fact (`BindingOwnership`) as it is, since the
+holder still owns its storage, and since readonly-ness is per flow point
+(one arm of an `if` binding a readonly result, the other a mutable one)
+it is no per-name fact. The owning sinks ask it per leaf through the
+record builder (`name_moves`), the whole-name claims ask whether some leaf
+may go (`gives_some`), and an unpack binds a kept leaf by reference. Sema
+records each name read's kept leaves once, beside its last use
+(`SemanticContext.read_keeps`, settled to the leaves the binding owns), and
+a `del` statement's unbound-only names (`del_keeps`); the lowering reads
+those facts -- `_moves_here`, the movable-locals fallbacks, the per-path
+`check_record_move` and the THIR validator (`Source.keeps`) -- and never
+decides readonly-ness itself. A mixed tuple (`tuple[Own[readonly[A]],
+Own[N]]`) hands its mutable leaf on: the record is MIXED and the existing
+element-by-element conversion (`elementwise_plan`) copies the kept leaf and
+moves the other.
+
+A FRESH `Own[readonly[T]]` result never reaches mutable owning storage
+(2026-12-16, "refuse"): ONE check at `_check_type_compatible`, at the
+committed slot only, refuses it through the readonly-to-mutable message
+builder (`fresh_readonly_leaf`, judged per supplier leaf -- a select's arm,
+a value `and` / `or` operand, a tuple literal's member -- each NEW by
+`origin`), with the remedy `copy(...)` or a name of its own -- none for a
+fresh tuple source, nor for a container an owning element slot declared
+readonly takes over (*into an owning iterable*), whose copy and holder do
+not lower at every sink yet; a name bound to it is a holder. Every owning sink presents its unpeeled (source, slot)
+pair to it: an argument, a return, a field or element store, an `Any` box,
+a container element (`stored_elem_type`, which decides what an inferred
+container holds: its own mutable copy of what a holder lends, a new
+readonly leaf as it is, and asks the same check through
+`fresh_readonly_refusal`). An owning element slot (`owning_element_slot`)
+consumes the container it is given, so it owns its root: a mutable one
+refuses a readonly container at its access check, named or fresh (an
+`Own[readonly[X]]` reaching a slot that does not take it over owned is held
+readonly, as a name holding it is); one viewed readonly
+(`readonly[Iterable[Own[A]]]`) copies a holder's elements, and the fresh
+check refuses a fresh readonly container there. Storage declared readonly
+takes a fresh value directly, and an unannotated container keeps its
+readonly elements. An
+`Own[X]` tuple leaf under an outer readonly is not held readonly, as the
+scalar `readonly[Own[X]]` is not
+(BUGS.md#outer-readonly-over-own-not-readonly). A generic `Own[T]` at
+`T = readonly[X]` still collapses the readonly (TODO.md "Keep readonly
+through generic substitution").
+
+Cost: a field read off `self` in a `@readonly` method -- and in the
+implicitly readonly dunders (`__len__`, `__eq__` and the other comparisons,
+arithmetic, `__hash__`, `__repr__`), where the user wrote no `readonly` -- is
+readonly, so `cur: Node | None = self.head` there is refused where the
+unannotated `cur = self.head` works. An operator whose dunder returns an
+operand lends it readonly, so `p: Cell | None = a + b` is refused where
+`p = a + b` works. In an `@auto_readonly` body the const
+clone sees `self` readonly, so only the unannotated local fits both clones
+(the hint says "drop the annotation").
+
+Refused: a `match` capture into a local declared readonly (no capture
+lowering); in a generator or coroutine, a union local declared readonly
+(`v: readonly[A | B]`), whose frame field would copy the object
+(BUGS.md#frame-union-local-copies); and a tuple literal holding a reference element into a tuple
+declared readonly as a whole, Optional or not: the local's tuple would copy
+the element, where a parameter declared so binds it by pointer -- a lowering
+gap, not a rule (BUGS.md#readonly-tuple-literal-local-copies). The
+per-element spelling `tuple[readonly[X], int32]` aliases, and so does a tuple
+name whose reference elements are records
+(BUGS.md#declared-tuple-local-container-element-rejects).
 
 ### Dual const/non-const overloads
 
@@ -553,13 +669,16 @@ Allowed:
     on field/subscript write targets
   - Type compatibility rejects `readonly[T]` -> `T` for non-value types
   - Passing readonly arg to mutable param caught by `check_type_compatible()`
-- Local alias deduction: `alias = readonly_param` inherits `ReadonlyType` for
-  non-value types through variable type deduction
-- Control flow merging: if/else and while use scope type snapshots; readonly
-  on either branch -> readonly after join (conservative union)
-- `readonly[T]` rejected as variable type annotation (deduced from init)
+- Local alias deduction: an unannotated `alias = readonly_param` inherits
+  `ReadonlyType` for non-value types through variable type deduction
+- Control flow merging: an unannotated local bound readonly in one arm and
+  mutable in another is refused at the binding (`decl.reseat_source`); an
+  annotated local takes its annotation in every arm (see "Local annotations")
+- `readonly[T]` as a local annotation is the local's type (see "Local
+  annotations")
 - `readonly[T | None]` and `readonly[T] | None` canonicalized to
-  `ReadonlyType(OptionalType(T))` in parser
+  `ReadonlyType(OptionalType(T))` in parser; a local's `Optional[readonly[T]]`
+  too, at its declaration (`resolve_decl_type`)
 - `readonly[Protocol]` generates `const T_name&` template params in codegen
 - Codegen strips `ReadonlyType` (C++ handles const via method signatures)
 

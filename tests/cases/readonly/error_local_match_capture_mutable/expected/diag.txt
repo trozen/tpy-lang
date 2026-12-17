@@ -1,0 +1,1 @@
+main.py:17: error: Cannot pass readonly[A | None] as mutable A | None in variable 'p' -- bind a fresh name or drop the annotation

@@ -839,6 +839,10 @@ class LocalTypeDeduction:
         parts = list(root.parts())
         for i, (step, (new_type, value)) in enumerate(zip(root.STEPS,
                                                          entry.parts)):
+            if is_parse_node(value):
+                # The container holds its own copy of what a holder lends,
+                # a new readonly value as it is.
+                new_type = self.compat.stored_elem_type(value, new_type, None)
             def annotation(f: str, i: int = i) -> str:
                 shown = [f if j == i else
                          ("..." if isinstance(p, UnknownElementType)

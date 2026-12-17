@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // @readonly
 // def maybe_read(b: Box, flag: bool) -> int32:
-//     x: Box | None = None
+//     x: readonly[Box] | None = None
 //     if flag:
 //         x = b
 //     if x is not None:

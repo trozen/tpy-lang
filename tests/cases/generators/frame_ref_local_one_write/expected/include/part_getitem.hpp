@@ -315,7 +315,7 @@ struct __gen_order_const_sub : public ::tpy::next_iter_mixin<__gen_order_const_s
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
     ::tpy::frame_slot<__gen_inner_ro> g;
     using __for_src_1_t = decltype(((*g)));
-    ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_1_t>>* y = nullptr;
+    const ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_1_t>>* y = nullptr;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_1_t>> __for_r_1;
 
     enum : int32_t {

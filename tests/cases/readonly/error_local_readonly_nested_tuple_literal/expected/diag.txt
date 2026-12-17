@@ -1,0 +1,1 @@
+main.py:12: error: A tuple literal cannot bind 't' declared 'readonly[tuple[tuple[A, int32], int32]]' yet: the local would copy its reference elements; declare the readonly per element ('tuple[readonly[tuple[A, int32]], int32]') or drop the annotation

@@ -76,7 +76,7 @@ struct __coro_total {
     const std::vector<Point>& ps;
     int32_t n;
     using __for_src_0_t = decltype((ps));
-    ::tpy::begin_elem_t<__for_src_0_t>* p = nullptr;
+    const ::tpy::begin_elem_t<__for_src_0_t>* p = nullptr;
     int32_t __await_lift_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;

@@ -31,6 +31,7 @@ from ...codegen_cpp.numeric_literals import render_int_literal_value
 from ...type_def_registry import (is_big_int_type, is_fixed_int_type,
                                   record_info_of)
 from ...sema.own_copy import contains_reference_type
+from ...sema.source_records import Disposition
 from ...type_def_registry import has_view_param_form, owned_from_view_explicit
 from ...typesys import (union_borrow_form, readonly_access,
     AliasRef,
@@ -1928,9 +1929,11 @@ def borrowed_path_element_message(name: str, index: int, *,
 
 def moves_an_object(elems: 'tuple[Source, ...]') -> bool:
     """Whether a tuple source's element facts move an object out of it: a
-    pointee, or an inline reference element (a value element moves with
-    whatever does)."""
-    return any(el.movable and (el.pointer_held or _holds_reference(el))
+    pointee, an inline reference element (a value element moves with
+    whatever does), or one under a mixed element (`Source.mixed`)."""
+    return any((el.movable and (el.pointer_held or _holds_reference(el)))
+               or (el.mixed and el.elems is not None
+                   and moves_an_object(el.elems))
                for el in elems)
 
 
@@ -1966,7 +1969,10 @@ def elementwise_plan(expr: THIRExpr, slot: Slot, types) -> Plan | None:
 def read_moves(s: Source, *, movable: 'bool | None' = None) -> bool:
     """Whether a read moves out of its source: a movable read (`movable`,
     when given, for the read under its coercions), and of a pointer tuple
-    only one whose element verdicts move an object."""
+    only one whose element verdicts move an object; a mixed element
+    (`Source.mixed`) where its own element verdicts move one."""
+    if s.mixed:
+        return s.elems is not None and moves_an_object(s.elems)
     return ((s.movable if movable is None else movable)
             and (s.elems is None
                  or not any(el.pointer_held for el in s.elems)
@@ -2284,6 +2290,17 @@ def _member_plan(expr: THIRExpr, slot: Slot, st: TpyType, m: TpyType,
         implicit_move=return_moves(slot, value)))
 
 
+def _borrow_repr(expr: THIRExpr) -> bool:
+    """`expr` reads its object through a representation of its own -- a
+    pointer-repr Optional's pointer, a pointer-variant union -- which the
+    slot's lift copies out (`ptr_to_optional`, `union_convert`); a copy
+    constructor of the storage type does not take it."""
+    t = expr.uncoerced.result_type
+    return (expr.uncoerced.reads_raw_pointer
+            or (t is not None and union_borrow_form(unwrap_readonly(t))
+                is not None and expr.form is not Form.STORAGE))
+
+
 def _convert(expr: THIRExpr, slot: Slot, types, *,
              explicit_copy: bool = False,
              member_route: bool = False) -> Plan | Refuse:
@@ -2366,7 +2383,13 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
         # member's slot, as its scalar twin does.
         return _member_plan(expr, slot, st, m, types,
                             explicit_copy=explicit_copy)
+    # A tuple whose owning sink moves some leaves and copies the rest
+    # converts element by element, never whole.
+    mixed = (under.record is not None
+             and under.record.disposition is Disposition.MIXED
+             and under.elems is not None)
     if (under.must_copy and under.copy_type is not None
+            and not _borrow_repr(expr) and not mixed
             and slot.construct is SlotConstruct.RETURN
             and holds in (SlotHolds.OWNS, SlotHolds.VALUE)
             and not lends_elements(slot)):
@@ -2388,7 +2411,7 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
                                 implicit=implicit,
                                 explicit_copy=explicit_copy)
     if holds is SlotHolds.VALUE:
-        if lifts_pointees or tuple_forms_differ(expr, slot, types):
+        if lifts_pointees or mixed or tuple_forms_differ(expr, slot, types):
             # Where sema declared that copy; one its record moves some
             # element of converts element by element, each as its leaf
             # says. (A union, open `T` or nested element held in its borrow
@@ -2897,7 +2920,7 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
         return Plan(built.expr, Effect.MOVE if mv else Effect.COPY,
                     copied=built.copied)
 
-    if (tuple_member and tuple_forms_differ(expr, slot, types)
+    if (tuple_member and (mixed or tuple_forms_differ(expr, slot, types))
             and (mv or not any(types.ctx.is_type_nocopy(storage_type(e))
                                for e in member.element_types))):
         # A nested or union element held in its borrow form: no whole

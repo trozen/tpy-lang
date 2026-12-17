@@ -335,7 +335,7 @@ def test_readonly_record_member_declaration_binds_const() -> None:
     # A union declaration from a readonly record member binds the const
     # pointer union, as its reassignment twin converts the member; MIR does
     # not cover the union declaration's address form yet.
-    compiler, modules = _compile(_sample("    current: Cell | Other = a\n", "readonly[Cell]"))
+    compiler, modules = _compile(_sample("    current: readonly[Cell | Other] = a\n", "readonly[Cell]"))
     with activate_compiler(compiler):
         _, ctx = compiler.generate_code_and_thir(_entry(modules))
         fn = next(f for node, f in ctx.thir_functions.items() if node.name == "sample")

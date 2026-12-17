@@ -1,0 +1,1 @@
+main.py:12: error: Cannot pass readonly[A] as mutable A in variable 't' (tuple element 0) -- use copy(rt) to store a mutable copy, declare it 'readonly[tuple[A, int32]]', or drop the annotation

@@ -1,4 +1,5 @@
-# @readonly with explicit Optional[T] annotation and later readonly param assignment.
+# @readonly with an Optional local declared readonly and a later readonly param
+# assignment (a local declared mutable refuses it: LANGUAGE_FEATURES "Readonly locals").
 from tpy import int32, readonly
 
 
@@ -15,7 +16,7 @@ class Box:
 
 @readonly
 def maybe_read(b: Box, flag: bool) -> int32:
-    x: Box | None = None
+    x: readonly[Box] | None = None
     if flag:
         x = b
     if x is not None:

@@ -241,10 +241,10 @@ int32_t ro_tuple(std::tuple<std::optional<P>, int32_t>&& t) {
 int32_t ro_payload(std::tuple<std::optional<P>, int32_t>&& t) {
     const P* a = ::tpy::optional_to_ptr(std::get<0>(t));
     int32_t n = std::get<1>(t);
-    std::optional<P> c = std::move(std::get<0>(t));
+    const P* c = ::tpy::optional_to_ptr(std::get<0>(t));
     int32_t m = std::get<1>(t);
-    if ((c.has_value())) {
-        return (::tpy::add_check<int32_t>((*c).x, m));
+    if ((c != nullptr)) {
+        return (::tpy::add_check<int32_t>(c->x, m));
     }
     return m;
 }

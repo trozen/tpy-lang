@@ -297,7 +297,7 @@ inline ::tpy::val_or_cref_t<__tpy_tp_T> GHolder<__tpy_tp_T>::get() const {
 //     return GHolder(copy(self.get()))  # tpyc: ok
 template<typename __tpy_tp_T>
 inline GHolder<__tpy_tp_T> GHolder<__tpy_tp_T>::cloned() const {
-    return GHolder<__tpy_tp_T>(::tpy::storage_t<__tpy_tp_T>(this->get()));
+    return GHolder<__tpy_tp_T>(::tpy::storage_t<__tpy_tp_T>(::tpy::as_lvalue(this->get())));
 }
 
 void __tpy_init();

@@ -1,0 +1,3 @@
+Pins a filed divergence (BUGS.md#list-literal-record-copy-hook-runs): a
+literal of two new hooked records runs each `__copy__` once, where CPython
+runs none, so the outputs differ.

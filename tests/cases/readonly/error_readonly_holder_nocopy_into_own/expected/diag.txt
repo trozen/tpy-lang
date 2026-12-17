@@ -1,0 +1,1 @@
+main.py:21: error: @nocopy type 'N' cannot be copied into 'x: Own[N]'. A readonly object is never moved out, and a @nocopy one cannot be copied: it can only be borrowed.

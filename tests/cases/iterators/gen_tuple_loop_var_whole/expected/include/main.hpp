@@ -297,7 +297,7 @@ struct __gen_Holder_peek : public ::tpy::next_iter_mixin<__gen_Holder_peek, int3
     ::tpy::frame_state __state;
     const Holder& __self;
     using __for_src_0_t = decltype((__self.xs));
-    ::tpy::begin_elem_t<__for_src_0_t>* t = nullptr;
+    const ::tpy::begin_elem_t<__for_src_0_t>* t = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 

@@ -8,11 +8,18 @@
 namespace tpyapp::main {
 
 struct Point;
+struct N;
 
 inline constexpr std::string_view __name__ = "__main__";
 
 // def main() -> None:
 void main();
+// def one_arm(c: bool) -> None:
+void one_arm(bool c);
+// def rebound_none(c: bool) -> None:
+void rebound_none(bool c);
+// def readonly_rebound(c: bool) -> None:
+void readonly_rebound(bool c);
 
 // @dataclass
 // class Point:
@@ -40,6 +47,28 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
     return os;
 }
 
+// @nocopy
+// class N:
+struct N {
+    // self.v = v
+    ::tpy::BigInt v;
+
+    // def __init__(self, v: int) -> None:
+    N() = default;
+    explicit N(const ::tpy::BigInt& v);
+    // non-copyable (@nocopy)
+    N(const N&) = delete;
+    N& operator=(const N&) = delete;
+    N(N&&) = default;
+    N& operator=(N&&) = default;
+    static constexpr std::string_view __tpy_class_name__ = "__main__.N";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const N& obj) {
+    ::tpy::print_object_default(os, N::__tpy_class_name__, obj);
+    return os;
+}
+
 
 inline Point::Point(const ::tpy::BigInt& x, const ::tpy::BigInt& y)
     : x(x),
@@ -52,5 +81,9 @@ inline bool Point::__eq__(const Point& other) const {
 inline std::string Point::__repr__() const {
     return std::format("Point(x={}, y={})", std::string(::tpy::repr_of(this->x)), std::string(::tpy::repr_of(this->y)));
 }
+
+// def __init__(self, v: int) -> None:
+//     self.v = v
+inline N::N(const ::tpy::BigInt& v) : v(v) {}
 void __tpy_init();
 } // namespace tpyapp::main

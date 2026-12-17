@@ -1,7 +1,7 @@
 # A `with` target off a `__enter__() -> readonly[A]` beside the mutable
-# `x: A` a sibling arm declares, used read-only: the one pointer slot holds
-# a read-only and a mutable object, refused at the read-only binding as
-# every mixed slot is -- BUGS.md#hoist-const-from-name-wide-borrow-bit.
+# `x: A` a sibling arm declares, used read-only: refused at the target, the
+# annotation being the local's type (LANGUAGE_FEATURES "Readonly locals");
+# `x: readonly[A]` is the escape.
 from tpy import int32, readonly
 
 
@@ -27,7 +27,7 @@ class Lender:
 
 def f(c: bool, g: Lender) -> None:
     if c:
-        with g as x:  # tpyc: error(/stmt\.with:decl\.reseat_source/)
+        with g as x:  # tpyc: error(/Cannot pass readonly\[A\] as mutable A in variable 'x'/)
             print(x.n)
     else:
         x: A = A(1)

@@ -1812,9 +1812,12 @@ class THIRCopy(THIRExpr):
     `cpp_type` is the payload's C++ spelling, a record's or a container's.
     The representation-special sources are NOT this node: a pointer-repr
     Optional peels, a ptr-variant union converts, a pointer-repr-element
-    tuple builds per element."""
+    tuple builds per element. `as_lvalue`: the source is a temporary an
+    explicit `copy()` copies, read as an lvalue (`::tpy::as_lvalue`) so the
+    copy runs its copy constructor rather than moving out of it."""
     value: THIRExpr = None  # type: ignore[assignment]
     cpp_type: str = ""
+    as_lvalue: bool = False
 
 
 @dataclass(frozen=True)

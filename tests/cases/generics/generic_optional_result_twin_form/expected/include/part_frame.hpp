@@ -953,7 +953,7 @@ struct __gen_ro_gen : public ::tpy::next_iter_mixin<__gen_ro_gen<__tpy_tp_T>, bo
     }
 };
 // def ro_gen[T](xs: readonly[list[T]]) -> Iterator[bool]:
-//     p: T | None = None
+//     p: readonly[T] | None = None
 //     yield p is None                                      # -> S_RESUME_0
 //     if len(xs) > 0:
 //         p = xs[0]  # a const frame field  # tpyc: ok
@@ -1134,7 +1134,7 @@ bool ro_sync(::tpy::param_val_or_cref_t<__tpy_tp_T> x) {
 }
 // def ro_branch[T](xs: readonly[list[T]], keep: bool) -> bool:
 //     if keep:
-//         p: T | None = xs[0]  # predeclared const before the branch  # tpyc: ok
+//         p: readonly[T] | None = xs[0]  # predeclared const before the branch  # tpyc: ok
 //     else:
 //         p = None
 //     return p is not None

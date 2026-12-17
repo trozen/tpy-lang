@@ -72,7 +72,7 @@ def call(p: Pet) -> int32:
 
 @readonly
 def maybe_read(b: A, flag: bool) -> int32:
-    x: A | None = None
+    x: readonly[A] | None = None
     if flag:
         x = b
     if x is not None:

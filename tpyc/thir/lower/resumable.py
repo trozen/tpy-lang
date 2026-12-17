@@ -443,7 +443,9 @@ def _res_param_ok(t: 'TpyType | None', analyzer, gen_frame: bool) -> bool:
     # OWNED_VALUE move -> a `std::vector<T>` value field); reads are the
     # same bare container rows, so it rides the same admission -- `record_like`
     # peels the Own for both halves.
-    if unwrapped is not None and record_like(unwrapped, analyzer):
+    # (An `Own[readonly[...]]` holds the same payload: readonly is access.)
+    if unwrapped is not None and record_like(
+            unwrap_readonly(unwrap_own(unwrapped)), analyzer):
         return True
     # An `Own[value]` / `Own[T]` param is the bare-value capture with
     # ownership transfer: the frame field is the payload spelling itself

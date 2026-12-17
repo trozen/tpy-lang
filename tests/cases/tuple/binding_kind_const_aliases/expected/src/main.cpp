@@ -126,7 +126,7 @@ namespace tpyapp::main {
 ::tpy::BigInt match_branch(const Holder& h, Box& other, bool f) {
     auto& __match_subject_1 = h;
     {
-        auto& q = __match_subject_1.inner;
+        const auto& q = __match_subject_1.inner;
         const Box* r;
         if (f) {
             r = &(q);

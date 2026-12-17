@@ -10,7 +10,7 @@ from contextlib import AbstractContextManager, contextmanager, nullcontext
 from typing import Any, Callable, Iterator, Optional, Sequence
 
 from .call_binding import ASSERT_CALL_BINDINGS, check_module_call_bindings
-from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals
+from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals, holds_readonly, peel_slot, owned_leaf_parts, copied_value_type, type_component
 from ..typesys import (
     declared_params, param_as_declared,
     TpyType, TypeRegistry, NominalType, AliasRef, UnionType, FinalType, ClassVarType, STR, VoidType,
@@ -569,6 +569,7 @@ class SemanticAnalyzer:
         self.type_ops = TypeOperations(self.ctx)
         self.compat = TypeCompatibility(self.ctx)
         self.ctx.read_owns_storage = self.compat.read_owns_storage
+        self.ctx.read_gives = self.compat.read_gives
         self.iterable = IterableHelper(self.ctx)
         self.deduction = LocalTypeDeduction(self.ctx, self.compat)
 
@@ -669,6 +670,10 @@ class SemanticAnalyzer:
         # Per-function locals ever bound to a fresh rvalue. A name absent here
         # is borrow-only: its storage must alias the source, never own a copy.
         self.function_ever_owned_locals: IdentityMap = IdentityMap()
+
+        # Per-function locals an annotation declares readonly (`readonly[T]`,
+        # `readonly[T] | None`): const whatever is bound into them.
+        self.function_declared_readonly_locals: IdentityMap = IdentityMap()
 
         # Per-function statement-level borrow bindings (name -> any-const),
         # excluding names also bound by non-statement kinds (with-as, for,
@@ -2203,7 +2208,11 @@ class SemanticAnalyzer:
         consumed = self.ctx.func.current_consumed_own_params
         if OwnSlot(pname) in consumed:
             return
-        owned = tuple_type.owned_elements()
+        # A readonly element is never given away, so never consumed.
+        owned = [(i, t) for i, t in tuple_type.owned_elements()
+                 if self.compat.read_gives(None, ((i,),), t=tuple_type)]
+        if not owned:
+            return
         targets = {slot.index: local
                    for local, slot in self.ctx.func.own_consume_aliases.items()
                    if slot.param == pname and slot.index is not None}
@@ -2271,6 +2280,9 @@ class SemanticAnalyzer:
             if self._optional_own_exempt(ptype):
                 continue
             if self._own_payload_exempt(own.wrapped):
+                continue
+            if not self.compat.read_gives(None, t=own):
+                # A holder of a readonly object never gives it away.
                 continue
             self.ctx.warning(
                 f"Own[{own.wrapped}] param '{pname}' is never consumed "
@@ -2757,6 +2769,11 @@ class SemanticAnalyzer:
             self.function_move_through_vars[func] = self.ctx.func.move_through_vars.copy()
         if self.ctx.func.ever_owned_locals:
             self.function_ever_owned_locals[func] = self.ctx.func.ever_owned_locals.copy()
+        declared_ro = frozenset(
+            n for n, t in self.ctx.func.authoritative_types.items()
+            if holds_readonly(t))
+        if declared_ro:
+            self.function_declared_readonly_locals[func] = declared_ro
         borrow_decls = {
             name: const
             for name, const in self.ctx.func.stmt_borrow_decls.items()
@@ -2834,6 +2851,23 @@ class SemanticAnalyzer:
                 cap_type = self.ctx.func.current_scope.bound_type(cap_name) if self.ctx.func.current_scope else None
                 if cap_type is None:
                     continue
+                # A parameter owns only what an `Own` marker in its type
+                # hands it (a tuple's `Own` elements included).
+                borrowed = (cap_name in outer_param_names
+                            and not owned_leaf_parts(cap_type))
+                # A holder of a readonly object never gives it away: the
+                # closure copies it (`_move_or_copy`), which a @nocopy one
+                # has not. A local's type carries no `Own` markers: every
+                # leaf it holds is asked; a parameter's owned leaves.
+                kept = sorted(self.compat.kept_leaves(
+                    cap_type, owned_leaf_parts(cap_type)
+                    if cap_name in outer_param_names else None))
+                gives = borrowed or not kept
+                if not gives and self._nocopy_readonly_capture(
+                        node, cap_name, cap_type, kept):
+                    # Refused: no copy is made, so none is warned.
+                    copy_reasons[cap_name] = CopyReason.REFUSED
+                    continue
                 raw_type = unwrap_readonly(unwrap_send_sync(cap_type))
                 is_own_param = isinstance(raw_type, OwnType)
                 if isinstance(raw_type, OwnType):
@@ -2855,7 +2889,8 @@ class SemanticAnalyzer:
                         # (BUGS.md#escaping-closure-nocopy-capture-no-diagnostic).
                         if self._move_or_copy(node, cap_name,
                                               names_used_after,
-                                              copy_reasons, raw_type):
+                                              copy_reasons, raw_type,
+                                              gives=gives):
                             self.ctx.mark_own_param_consumed(cap_name)
                     elif open_type_param(cap_type) is not None:
                         # The parameter form may be a value or a view the
@@ -2900,7 +2935,7 @@ class SemanticAnalyzer:
                     # Local variable: must copy or move (local dies on return).
                     escaping_locals.add(cap_name)
                     self._move_or_copy(node, cap_name, names_used_after,
-                                       copy_reasons, raw_type)
+                                       copy_reasons, raw_type, gives=gives)
         self._lambda_sibling_reasons(body, def_reasons)
         warn_closure_captures(self.ctx, body, def_reasons)
         func = self.ctx.func.current_function
@@ -2908,6 +2943,24 @@ class SemanticAnalyzer:
             self._record_escaping_captured_locals(func, body,
                                                   outer_param_names,
                                                   escaping_locals)
+
+    def _nocopy_readonly_capture(self, closure: TpyNestedDef, name: str,
+                                 cap_type: TpyType,
+                                 kept: 'list[tuple]') -> bool:
+        """Refuse escaping `closure`'s capture `name`, which holds readonly
+        objects it never gives away (at element paths `kept`), where the
+        capture has no copy (`@nocopy`); True when refused."""
+        if not self.ctx.is_type_non_copyable(peel_slot(cap_type)):
+            return False
+        what = ("a readonly @nocopy object" if any(
+            self.ctx.is_type_non_copyable(copied_value_type(
+                type_component(cap_type, p) or cap_type)) for p in kept)
+            else "a readonly object beside a @nocopy one")
+        self.ctx.emit_error(
+            f"Escaping closure '{closure.func.name}' cannot capture "
+            f"'{name}': it holds {what}, which the closure can neither take "
+            f"over nor copy", closure)
+        return True
 
     def _record_escaping_captured_locals(
             self, func: TpyFunction, body: list[TpyStmt], params: set[str],
@@ -2925,7 +2978,8 @@ class SemanticAnalyzer:
     def _move_or_copy(self, closure: TpyNestedDef | TpyLambda, name: str,
                       used_after: set[str] | None,
                       reasons: dict[str, CopyReason],
-                      raw_type: TpyType | None = None) -> bool:
+                      raw_type: TpyType | None = None, *,
+                      gives: bool = True) -> bool:
         """THE last-use rule of a capture an escaping closure holds by value
         -- a local, an `Own` parameter, a sibling closure (`raw_type`
         None): moved in when nothing reads it after the closure (True),
@@ -2933,9 +2987,15 @@ class SemanticAnalyzer:
         None: the closure is not at the top level, so a later read is not
         ruled out). A lambda never moves; only the copy's reason is
         recorded for it. A local that aliases other storage always copies
-        (moving would steal it), and a cheap value type copies without a
-        warning."""
+        (moving would steal it), as does a holder of a readonly object
+        (`gives` False, `read_gives`), and a cheap value type copies
+        without a warning."""
         if raw_type is not None:
+            if not gives:
+                # A holder of a readonly object -- a tuple holding one
+                # included -- copies it, whatever a move would cost.
+                reasons[name] = CopyReason.READONLY
+                return False
             if not wants_move(raw_type):
                 return False
             if self._capture_aliases_other_storage(name, raw_type):
@@ -4376,6 +4436,18 @@ class SemanticAnalyzer:
         """Whether name read `read`'s binding owns its storage
         (`TypeCompatibility.read_owns_storage`)."""
         return self.compat.read_owns_storage(read)
+
+    def recorded_handover(self, arg: TpyExpr) -> 'OwningArg | None':
+        """`SemanticContext.recorded_handover`."""
+        return self.ctx.recorded_handover(arg)
+
+    def read_gives(self, read: TpyExpr) -> bool:
+        """Whether read `read` may hand its object on as far as its access
+        goes (`TypeCompatibility.read_gives`)."""
+        if isinstance(read, TpyName):
+            # A name read's verdict is the one recorded at the read.
+            return not self.ctx.keeps(read)
+        return self.compat.read_gives(read)
 
     def _register_implicit_module_variable(self, module_name: str,
                                             original_name: str,

@@ -19,13 +19,13 @@ Expr g;
     switch (__match_subject_1.value.index()) {
     case 1: {
         auto& __case_0 = std::get<1>(__match_subject_1.value);
-        auto& branches = __case_0;
+        const auto& branches = __case_0;
         ::tpy::BigInt total = ::tpy::BigInt(0);
         auto& __obj_0 = branches;
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            auto&& child = *__beg_0;
+            const auto& child = *__beg_0;
             total = (total) + (::tpyapp::main::leaf_count(child));
         }
         return total;

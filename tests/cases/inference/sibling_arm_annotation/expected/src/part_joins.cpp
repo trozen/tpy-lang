@@ -5,11 +5,12 @@ namespace tpyapp::part_joins {
 
 
 // def ro_opt(c: bool, ro: readonly[A]) -> int32:
-//     # the readonly value reaches the declared Optional; read after the join.
+//     # the readonly value reaches the Optional declared readonly; read after
+//     # the join.
 //     if c:
 //         p = ro  # tpyc: ok
 //     else:
-//         p: A | None = None
+//         p: readonly[A] | None = None
 //     return -1 if p is None else p.n
 int32_t ro_opt(bool c, const ::tpyapp::fixtures::A& ro) {
     const ::tpyapp::fixtures::A* p;
@@ -24,7 +25,7 @@ int32_t ro_opt(bool c, const ::tpyapp::fixtures::A& ro) {
 // def ro_opt_rev(c: bool, ro: readonly[A]) -> int32:
 //     # the same, the annotated arm first.
 //     if not c:
-//         p: A | None = None
+//         p: readonly[A] | None = None
 //     else:
 //         p = ro  # tpyc: ok
 //     return -1 if p is None else p.n

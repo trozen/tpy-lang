@@ -114,7 +114,7 @@ void readonly_receiver(const std::vector<::tpyapp::fixtures::M>& ms) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& m = *__beg_0;
+        const auto& m = *__beg_0;
         if ((::tpy::__len__(m.items) > 0)) {
             const ::tpyapp::fixtures::Rec* hi = m.first();
             if ((hi != nullptr)) {

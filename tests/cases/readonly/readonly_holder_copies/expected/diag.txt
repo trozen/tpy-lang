@@ -1,0 +1,44 @@
+fixtures.py:86: warning: Own[H] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_bindings.py:24: warning: Own[list[A]] param 'ys' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_bindings.py:30: warning: copies list[A] into owned storage; use copy() to make this explicit
+part_bindings.py:40: warning: copies A into owned storage; use copy() to make this explicit
+part_bindings.py:61: warning: copies A into owned storage; use copy() to make this explicit ('e' is bound to existing storage at line 60)
+part_bindings.py:67: warning: copies A into owned storage; use copy() to make this explicit ('m' is bound to existing storage at line 65)
+part_bindings.py:80: warning: Escaping closure 'g' copies 't' when it is created; later changes to the original are not seen by 'g' (a readonly object is never given away; use copy() to make the copy explicit)
+part_frames.py:14: warning: copies A into owned storage; use copy() to make this explicit
+part_frames.py:23: warning: copies A into owned storage; use copy() to make this explicit
+part_literals.py:49: warning: copies A into owned storage; use copy() to make this explicit
+part_mixed.py:16: warning: copies A into owned storage (tuple element 0); use copy() to make this explicit
+part_mixed.py:25: warning: copies A into owned storage (tuple element 0); use copy() to make this explicit
+part_mixed.py:35: warning: copies A into owned storage (tuple element 0.0); use copy() to make this explicit
+part_mixed.py:55: warning: copies A into owned storage (tuple element 0.0); use copy() to make this explicit
+part_mixed.py:55: warning: copies A into owned storage (tuple element 0.1); use copy() to make this explicit
+part_mixed.py:73: warning: copies A into owned storage (tuple element 0); use copy() to make this explicit
+part_mixed.py:77: warning: copies A into owned storage (tuple element 0); use copy() to make this explicit
+part_optional.py:20: warning: copies A into owned storage; use copy() to make this explicit
+part_optional.py:37: warning: copies A | None into owned storage; use copy() to make this explicit
+part_optional.py:44: warning: copies A | B into owned storage; use copy() to make this explicit
+part_optional.py:54: warning: copies A | None into owned storage; use copy() to make this explicit
+part_optional.py:58: warning: copies A | None into owned storage; use copy() to make this explicit
+part_optional.py:65: warning: copies A | None into owned storage; use copy() to make this explicit
+part_optional.py:70: warning: copies A | None into owned storage; use copy() to make this explicit
+part_optional.py:84: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:22: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:30: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:36: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:43: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:49: warning: copies A into owned storage; use copy() to make this explicit
+part_positions.py:55: warning: copies A into Any; use copy() to make this explicit
+part_tuple.py:10: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_tuple.py:14: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
+part_tuple.py:19: warning: copies tuple[A, Own[A]] into owned storage; use copy() to make this explicit
+part_tuple.py:37: warning: copies A into owned storage; use copy() to make this explicit ('a' is bound to existing storage at line 36)
+part_tuple.py:49: warning: copies A | None into owned storage (tuple element 0); use copy() to make this explicit
+part_tuple.py:67: warning: copies A into owned storage; use copy() to make this explicit
+part_tuple.py:73: warning: copies A into owned storage (tuple element 0); use copy() to make this explicit
+main.py:22: warning: copies A into owned storage; use copy() to make this explicit
+main.py:29: warning: copies A into owned storage; use copy() to make this explicit
+main.py:45: warning: Escaping closure 'g' copies 'p' when it is created; later changes to the original are not seen by 'g' (a readonly object is never given away; use copy() to make the copy explicit)
+main.py:64: warning: copies A into owned storage; use copy() to make this explicit
+main.py:92: warning: copies A into owned storage; use copy() to make this explicit
+main.py:109: warning: copies A elements; use copy_iter() to make this explicit (or copy() to copy the entire container)

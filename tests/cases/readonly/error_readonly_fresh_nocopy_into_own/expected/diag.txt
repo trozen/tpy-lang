@@ -1,0 +1,1 @@
+main.py:23: error: Cannot pass readonly[N] as mutable N in argument 'x' -- it is @nocopy, so only storage declared readonly takes it

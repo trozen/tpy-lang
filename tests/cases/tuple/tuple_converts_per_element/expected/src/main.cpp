@@ -1111,7 +1111,7 @@ void temp_optional() {
 //     ro: list[tuple[A, readonly[A]]] = []
 //     a30 = A(30)
 //     # a mixed call into a container whose tuple declares a readonly element
-//     ro.append(mka(a30))  # tpyc: warning(/copies readonly\[A\] into owned storage/)
+//     ro.append(mka(a30))  # tpyc: warning(/copies A into owned storage/)
 //     print("readonly_elem.mixed", ro[0][0].v, ro[0][1].v)
 //     ys = [(1, A(2))]
 //     ho1 = held_order(ys)

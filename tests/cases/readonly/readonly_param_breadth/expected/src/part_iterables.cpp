@@ -11,7 +11,7 @@ struct __genexpr_combine_1_frame : public ::tpy::next_iter_mixin<__genexpr_combi
     ::tpy::frame_state __state;
     const std::vector<Cell>& __src;
     using __for_src_0_t = decltype((__src));
-    ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
+    const ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 

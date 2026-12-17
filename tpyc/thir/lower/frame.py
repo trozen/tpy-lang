@@ -41,7 +41,7 @@ from ...typesys import (
     ReadonlyType, TupleType, TypeParamRef, VoidType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync,
     varargs_as_const, is_readonly_ptr, is_dyn_protocol,
     pointer_repr_optional, is_protocol_type,
-    coro_struct_owner,
+    coro_struct_owner, readonly_object, readonly_at,
 )
 from ...value_category import (
     const_indirect_local, const_storage_source, unpack_source_const_slots,
@@ -651,7 +651,11 @@ class FrameBuilder:
         crp, dcbp, pack = frame_capture_const_names(
             self.decls, self.deps.is_static_protocol_param, func,
             record_name)
-        mark_frame_const(state, *crp, *dcbp, *pack)
+        # A local an annotation declares readonly is const whatever binds
+        # it, so every binder's field takes the const spelling.
+        mark_frame_const(
+            state, *crp, *dcbp, *pack,
+            *self.analyzer.function_declared_readonly_locals.get(func, ()))
         self.env = FrameBuildEnv(
             analyzer=self.analyzer,
             var_types={pname: unwrap_ref_type(ptype)
@@ -1487,6 +1491,15 @@ class FrameBuilder:
             holder = (info.pointer_form_loop_var
                       or info.borrow_tuple_loop_var
                       or info.opt_ptr_loop_var)
+            # An unpack target over an element held readonly is spelled
+            # const whatever its holder's path: its access is its element's.
+            elem = (unwrap_ref_type(s.elem_type)
+                    if s.elem_type is not None else None)
+            head = s.body[0] if s.is_tuple_unpack and s.body else None
+            if isinstance(head, TpyTupleUnpack) and elem is not None:
+                mark_frame_const(state, *(
+                    t for i, t in enumerate(head.targets)
+                    if t is not None and readonly_at(elem, (i,))))
             if holder is not None:
                 if info.pointer_form_is_const:
                     mark_frame_const(state, holder,
@@ -2791,7 +2804,8 @@ class FrameBuilder:
                 pointer_form_loop_var=pointer_form_var,
                 pointer_form_is_const=(src_is_const
                                        or isinstance(elem_for_form,
-                                                     ReadonlyType)),
+                                                     ReadonlyType)
+                                       or readonly_object(stmt.elem_type)),
                 pointer_form_unpack_targets=pointer_form_targets,
                 pointer_payloads=pointer_payloads,
                 borrow_tuple_loop_var=borrow_tuple_var,

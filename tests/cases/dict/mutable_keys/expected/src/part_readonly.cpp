@@ -22,14 +22,14 @@ void read_all(const ::tpy::ordered_map<R, std::string>& d, const ::tpy::ordered_
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& k = *__beg_0;
+        const auto& k = *__beg_0;
         std::cout << "ro iter" << " " << k.val() << "\n" << ::tpy::check_signals;
     }
     auto __obj_1 = ::tpy::dict_keys(d);
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        auto&& k = *__beg_1;
+        const auto& k = *__beg_1;
         std::cout << "ro keys" << " " << k.val() << "\n" << ::tpy::check_signals;
     }
     auto __obj_2 = ::tpy::dict_items(d);
@@ -47,7 +47,7 @@ void read_all(const ::tpy::ordered_map<R, std::string>& d, const ::tpy::ordered_
     for (;;) {
         auto __r_4 = __itr_3.__next__();
         if (!__r_4.has_value()) break;
-        auto&& k = ::tpy::unwrap_ref(*__r_4);
+        const auto& k = ::tpy::unwrap_ref(*__r_4);
         std::cout << "ro dict __iter__" << " " << k.val() << "\n" << ::tpy::check_signals;
     }
     auto si = ::tpy::__iter__(s);
@@ -56,7 +56,7 @@ void read_all(const ::tpy::ordered_map<R, std::string>& d, const ::tpy::ordered_
     for (;;) {
         auto __r_6 = __itr_5.__next__();
         if (!__r_6.has_value()) break;
-        auto&& e = ::tpy::unwrap_ref(*__r_6);
+        const auto& e = ::tpy::unwrap_ref(*__r_6);
         std::cout << "ro set __iter__" << " " << e.val() << "\n" << ::tpy::check_signals;
     }
 }

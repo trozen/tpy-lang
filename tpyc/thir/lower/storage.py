@@ -10,9 +10,10 @@ from ...parse.nodes import TpyFieldAccess, TpyName, TpySubscript, TupleElemCaptu
 from ...typesys import pointer_repr_optional, union_borrow_form
 from ...typesys import (
     NominalType, OptionalType, ReadonlyType, TupleType, TpyType,
-    UnionType, is_void_like_type, unwrap_readonly, unwrap_ref_type,
+    UnionType, is_void_like_type, unwrap_own, unwrap_readonly,
+    unwrap_ref_type,
 )
-from ..scalar_leaves import (holds_elements, leaf_constant, leaf_global, modeled_hierarchy, record_owner, storage_leaf,
+from ..scalar_leaves import (holds_elements, native_container_type, leaf_constant, leaf_global, modeled_hierarchy, record_owner, storage_leaf,
                              view_leaf)
 from ..nodes import (
     Form, THIRAliasBinding, THIRBorrowedRecord, THIRExpr, THIRFieldAccess, THIRFieldIdentity, THIRName,
@@ -135,6 +136,53 @@ def record_chain(info, registry) -> tuple:
     """A record and its ancestors: a subclass's implicit special members run
     its bases' custom ones, so a special-member fact holds for the chain."""
     return (info, *registry.iter_field_ancestors(info))
+
+
+def record_copy_hook(t: 'TpyType | None', analyzer) -> 'bool | None':
+    """Whether a copy of record type `t` runs a user `__copy__`: its class
+    chain defines one, or a field's copy does (`_copy_runs_hook`) -- an
+    implicit copy constructor copies every field. None where `t` names no
+    known record. The chain itself, not `record_layout` (which leaves out
+    generic records)."""
+    if t is None:
+        return None
+    core = unwrap_readonly(unwrap_ref_type(unwrap_own(t)))
+    if analyzer.registry.get_record_for_type(core) is None:
+        return None
+    return _copy_runs_hook(core, analyzer, set())
+
+
+def copy_runs_hook(t: TpyType, analyzer) -> bool:
+    """Whether copying a value of any type `t` runs a user `__copy__`
+    (`record_copy_hook` at a record)."""
+    return _copy_runs_hook(t, analyzer, set())
+
+
+def _copy_runs_hook(t: TpyType, analyzer, seen: set) -> bool:
+    """Whether copying a value of type `t` runs a user `__copy__`: a record
+    whose chain defines one or one of whose fields' copies does, a tuple,
+    Optional or union member, a native container's element. A handle (a
+    `Ptr`, a view) copies no referent."""
+    t = unwrap_readonly(unwrap_ref_type(unwrap_own(t)))
+    if isinstance(t, (TupleType, UnionType)):
+        return any(_copy_runs_hook(m, analyzer, seen)
+                   for m in t.inner_types())
+    if isinstance(t, OptionalType):
+        return _copy_runs_hook(t.inner, analyzer, seen)
+    if native_container_type(t):
+        return any(_copy_runs_hook(a, analyzer, seen)
+                   for a in t.type_args if isinstance(a, TpyType))
+    registry = analyzer.registry
+    info = registry.get_record_for_type(t)
+    if info is None or t in seen:
+        return False
+    seen.add(t)
+    if any(r.has_copy for r in record_chain(info, registry)):
+        return True
+    return any(
+        _copy_runs_hook(analyzer.type_ops.field_type_of(f.type, t, r),
+                        analyzer, seen)
+        for r, f in registry.construction_order_fields(info))
 
 
 def record_layout(typ: TpyType, analyzer: 'SemanticAnalyzer') -> THIRRecordLayout | None:

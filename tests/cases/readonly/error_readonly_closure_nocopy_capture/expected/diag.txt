@@ -1,0 +1,1 @@
+main.py:19: error: Escaping closure 'g' cannot capture 'p': it holds a readonly @nocopy object, which the closure can neither take over nor copy

@@ -542,7 +542,7 @@ struct __gen_gen_loop_ro : public ::tpy::next_iter_mixin<__gen_gen_loop_ro, int3
     ::tpy::frame_state __state;
     const Grid& g;
     using __for_src_0_t = decltype((g.rows));
-    ::tpy::begin_elem_t<__for_src_0_t>* h = nullptr;
+    const ::tpy::begin_elem_t<__for_src_0_t>* h = nullptr;
     int32_t a;
     const Box* b = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -573,7 +573,7 @@ struct __gen_gen_loop_ptr_ro : public ::tpy::next_iter_mixin<__gen_gen_loop_ptr_
     ::tpy::frame_state __state;
     const Grid* p;
     using __for_src_0_t = decltype((::tpy::none_attr(p, "rows").rows));
-    ::tpy::begin_elem_t<__for_src_0_t>* h = nullptr;
+    const ::tpy::begin_elem_t<__for_src_0_t>* h = nullptr;
     int32_t a;
     const Box* b = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;

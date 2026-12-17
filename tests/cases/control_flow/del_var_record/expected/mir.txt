@@ -1,5 +1,9 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@9:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@11:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::one_arm@27:0: covered (storage: no_proof_required), summary: known
+main::rebound_none@36:0: uncovered (owned temporary needs full-expression boundary), summary: opaque (owned temporary needs full-expression boundary)
+main::readonly_rebound@53:0: uncovered (owned temporary needs full-expression boundary), summary: opaque (owned temporary needs full-expression boundary)
 main::Point.__eq__: covered (storage: no_proof_required)
 main::Point.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::Point.__init__: covered (storage: no_proof_required), summary: known
+main::N.__init__@46:4: covered (storage: no_proof_required), summary: known

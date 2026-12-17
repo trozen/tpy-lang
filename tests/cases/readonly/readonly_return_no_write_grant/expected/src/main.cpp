@@ -90,7 +90,7 @@ void main() {
     ::tpy::__setitem__(xs, 0, 40);
     std::cout << "free after write:" << " " << ::tpy::__getitem__(vs, 0) << " " << ::tpyapp::main::sum_items(xs) << "\n" << ::tpy::check_signals;
     std::vector<Point> ps = {Point(7), Point(8)};
-    auto pair = ::tpyapp::main::first_two(ps);
+    std::tuple<const Point*, const Point*> pair = ::tpyapp::main::first_two(ps);
     std::cout << "tuple:" << " " << std::get<0>(pair)->x << " " << std::get<1>(pair)->x << "\n" << ::tpy::check_signals;
     ::tpy::__getitem__(ps, 0).x = 70;
     std::cout << "tuple after write:" << " " << std::get<0>(pair)->x << "\n" << ::tpy::check_signals;

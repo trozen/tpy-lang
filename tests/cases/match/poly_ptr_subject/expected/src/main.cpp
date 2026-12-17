@@ -100,7 +100,7 @@ int32_t paws(const Pet* p) {
     auto& __match_subject_1 = p;
     if (const Dog* __mpoly_0 = dynamic_cast<const Dog*>(__match_subject_1)) {
         const Dog& __case_0 = *__mpoly_0;
-        auto& d = __case_0;
+        const auto& d = __case_0;
         return d.walks;
     } else {
         return -1;

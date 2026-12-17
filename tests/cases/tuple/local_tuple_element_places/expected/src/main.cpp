@@ -111,7 +111,7 @@ int32_t const_alias(std::vector<std::tuple<Box, int32_t>>& xs) {
 //         return a.n + k
 //     return k
 int32_t readonly_optional_unpack(const std::tuple<const Box*, int32_t>& p) {
-    auto t = p;
+    std::tuple<const Box*, int32_t> t = p;
     const Box* a = std::get<0>(t);
     int32_t k = std::get<1>(t);
     if ((a != nullptr)) {

@@ -202,7 +202,7 @@ inline void Box<__tpy_tp_T>::set(::tpy::own_param_t<__tpy_tp_T> value) {
 template<typename __tpy_tp_T>
 inline Box<__tpy_tp_T> Box<__tpy_tp_T>::clone() const
   requires ::tpy::Copyable<__tpy_tp_T> {
-    return Box<__tpy_tp_T>(::tpy::storage_t<__tpy_tp_T>(this->get()));
+    return Box<__tpy_tp_T>(::tpy::storage_t<__tpy_tp_T>(::tpy::as_lvalue(this->get())));
 }
 
 // def take(self: Own[Self]) -> Own[T]:

@@ -1,0 +1,1 @@
+main.py:19: error: Cannot pass readonly[list[A]] as mutable Iterable[Own[A]] in slice assignment -- 'list.__setitem__' is a library function; pass a mutable value

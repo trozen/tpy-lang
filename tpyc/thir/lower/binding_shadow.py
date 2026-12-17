@@ -10,7 +10,7 @@ C++ as one without.
 
 from __future__ import annotations
 
-from ...typesys import (OptionalType, TpyType, UnionType, unwrap_readonly,
+from ...typesys import (OptionalType, TpyType, UnionType, unwrap_readonly, peel_slot,
                         unwrap_send_sync)
 from ..source import BindingConstruct as BC
 from ..source import BindingForm as F
@@ -189,7 +189,7 @@ def check_read(e, node, lc, declared) -> None:
     ov = lc.prescan.owned_viewfam_params
     # A narrowed read is held as its occurrence's type, a per-read fact the
     # record does not carry; any other read is held as the record says.
-    narrowed = _narrowed_read(rec.type, node.result_type)
+    narrowed = narrowed_read(rec.type, node.result_type)
     if _view_axis_split(rec.type, node.result_type, an):
         # The view / owned axis follows the read's type: a str / bytes
         # record whose declaration resolved the other way
@@ -246,8 +246,11 @@ def _view_axis_split(binding_type: TpyType | None,
     return False
 
 
-def _narrowed_read(binding_type: TpyType | None,
-                   read_t: TpyType | None) -> bool:
+def narrowed_read(binding_type: TpyType | None,
+                  read_t: TpyType | None) -> bool:
+    """Whether a read of a binding of `binding_type`, at its occurrence's
+    type `read_t` (sema's), is narrowed out of the Optional or union the
+    binding holds."""
     if binding_type is None or read_t is None:
         return False
     b = unwrap_readonly(unwrap_send_sync(binding_type))
@@ -255,5 +258,16 @@ def _narrowed_read(binding_type: TpyType | None,
     return b != r and isinstance(b, (OptionalType, UnionType))
 
 
+def narrowed_from_optional(binding_type: TpyType | None,
+                           read_t: TpyType | None) -> bool:
+    """`narrowed_read` to the payload of an Optional binding: the read is
+    no Optional at all, however it is held (`Own`, readonly)."""
+    return (narrowed_read(binding_type, read_t)
+            and isinstance(unwrap_readonly(unwrap_send_sync(binding_type)),
+                           OptionalType)
+            and not isinstance(peel_slot(read_t), OptionalType))
+
+
 __all__ = ["check_read", "check_binding", "check_fresh", "check_records",
+           "narrowed_read", "narrowed_from_optional",
            "FORM_OF_CONSTRUCT", "mapped_form"]

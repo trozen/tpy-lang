@@ -8,7 +8,7 @@ namespace tpyapp::main {
 // def dunder_gen(a: Cell, b: Cell) -> Iterator[int32]:
 //     # a generator: the dunder's result (a `const Cell*` over the unmutated
 //     # parameters) is held across a suspension and still aliases its operand
-//     p: Cell | None = None
+//     p: readonly[Cell] | None = None
 //     yield 1                                                                  # -> S_RESUME_0
 //     p = a + b  # tpyc: ok
 //     yield 2                                                                  # -> S_RESUME_1
@@ -30,7 +30,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_dunder_gen::__next__()
     }
     case S_RESUME_1: {  // after: yield 2
         a.value = 14;
-        if ((p != nullptr)) {
+        if (true) {
             __state = S_RESUME_2;
             return p->value;
         } else {

@@ -13,7 +13,6 @@ main.py:126: warning: Own[P] element 1 of tuple param 't' is never consumed (unp
 main.py:138: warning: copies tuple[Own[P], P] into owned storage; use copy() to make this explicit
 main.py:137: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
 main.py:144: warning: owned tuple param 't' is never consumed (not moved out by an unpack, stored, forwarded, or returned)
-main.py:152: warning: Own[P] element 0 of tuple param 't' is never consumed (unpacked into 'c', which is not stored in a field, forwarded to another Own[T], or returned)
 main.py:161: warning: Own[P] element 0 of tuple param 't' is never consumed (unpacked into 'a', which is not stored in a field, forwarded to another Own[T], or returned)
 main.py:169: warning: copies tuple[Own[P], int32] into owned storage; use copy() to make this explicit
 main.py:168: warning: Own[P] element 0 of tuple param 't' is never consumed (unpacked into 'a', which is not stored in a field, forwarded to another Own[T], or returned)

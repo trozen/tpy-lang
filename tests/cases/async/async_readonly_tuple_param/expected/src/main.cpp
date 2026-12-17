@@ -49,7 +49,7 @@ __gen_gsum gsum(std::tuple<const Tag*, const Tag*> pair) {
 //     t = p1 if c else p2
 //     return t[1].n
 int32_t pick(const std::tuple<const Tag*, const Tag*>& p1, const std::tuple<const Tag*, const Tag*>& p2, bool c) {
-    auto t = ((c) ? (p1) : (p2));
+    std::tuple<const Tag*, const Tag*> t = ((c) ? (p1) : (p2));
     return std::get<1>(t)->n;
 }
 

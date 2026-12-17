@@ -18,7 +18,8 @@ class Holder:
 
     @readonly
     def probe(self) -> int32:
-        first: Point | None = None
+        # `self` is readonly here, so the local holding its elements is too.
+        first: readonly[Point] | None = None
         for it in self.pairs:
             first = it  # reseats through the optional-to-pointer lift
             if first is not None:

@@ -2257,7 +2257,8 @@ def _collapse_readonly_arg(typ: TpyType,
     inner = sub(typ.wrapped)
     if not isinstance(inner, ReadonlyType):
         return None
-    return inner if isinstance(typ, ReadonlyType) else OwnType(inner.wrapped)
+    return (inner if isinstance(typ, ReadonlyType)
+            else OwnType(inner.wrapped, collapsed_readonly=True))
 
 
 def _function_arg_const_qualified(typ: TpyType, pos: ArgPos) -> bool:
@@ -2659,8 +2660,13 @@ class OwnType(TpyType):
 
     Own[T] wraps a type to indicate ownership transfer - the value is
     moved/copied, not referenced. Used for function parameters and returns.
+    `collapsed_readonly`: a generic `Own[T]` substituted at `T =
+    readonly[X]`, whose readonly the substitution dropped
+    (`_collapse_readonly_arg`); a diagnostic says so, the type is `Own[X]`.
     """
     wrapped: TpyType
+    collapsed_readonly: bool = field(default=False, compare=False,
+                                     repr=False)
 
     def _open_param(self) -> 'TypeParamRef | None':
         # `Own[Send[T]]` hands over the `T` as `Own[T]` does.
@@ -3424,6 +3430,174 @@ def holds_readonly(t: 'TpyType | None') -> bool:
     `readonly[A] | None`)."""
     return (isinstance(t, ReadonlyType)
             or (isinstance(t, OptionalType) and isinstance(t.inner, ReadonlyType)))
+
+
+def readonly_object(t: 'TpyType | None') -> bool:
+    """Whether a value of type `t` holds the object it refers to readonly,
+    as a whole (`readonly_at` at the root): its holder never gives that
+    object away, whether it owns it or not."""
+    return readonly_at(t, ())
+
+
+def readonly_at(t: 'TpyType | None', path: tuple = ()) -> bool:
+    """Whether the part at element path `path` of a value of type `t` is
+    held readonly: a `readonly` on the way down -- on the part itself or on
+    an enclosing one (a readonly tuple holds every element readonly) --
+    and readonly protects the part (`readonly_protects`). The holding
+    wrappers (`Own`, `Ref`, Send-Sync) and an Optional are looked
+    through, in either nesting (`Own[readonly[X]] | None`,
+    `Own[readonly[X] | None]`); a union's part is readonly where any
+    member's is. An `Own` boundary starts afresh: an outer readonly does
+    not reach an `Own[X]` part, as the scalar `readonly[Own[X]]` is not
+    readonly (BUGS.md#outer-readonly-over-own-not-readonly). An open type
+    parameter's part is not readonly here: each instantiation of a
+    generic decides its transfer as its `T` is, so `readonly[T]` moves
+    where the concrete twin copies (TODO.md "Keep readonly through
+    generic substitution")."""
+    return t is not None and _readonly_walk(t, tuple(path), False)
+
+
+def _readonly_walk(t: 'TpyType', path: tuple, held: bool) -> bool:
+    while True:
+        if isinstance(t, (ReadonlyType, AutoReadonlyType)):
+            held = True
+        elif isinstance(t, OwnType):
+            held = False
+        elif isinstance(t, OptionalType):
+            pass
+        elif not isinstance(t, (RefType, _MarkerType)):
+            break
+        t = t.inner if isinstance(t, OptionalType) else t.wrapped
+    if isinstance(t, UnionType):
+        return any(_readonly_walk(m, path, held) for m in t.inner_types())
+    if path:
+        part = type_component(t, path[:1]) if isinstance(t, TupleType) else None
+        return part is not None and _readonly_walk(part, path[1:], held)
+    return (held and not isinstance(t, TypeParamRef)
+            and readonly_protects(t))
+
+
+def owned_leaf_parts(t: 'TpyType | None') -> 'list[tuple]':
+    """The element paths of the leaves a value of type `t` owns by its
+    type: every leaf under an `Own` marker (the root's included), through
+    nested tuples; `[()]` for an owned scalar, none for a borrowed one."""
+    out: list[tuple] = []
+
+    def walk(u: 'TpyType', path: tuple, owned: bool) -> None:
+        while isinstance(u, (ReadonlyType, AutoReadonlyType, OwnType,
+                             RefType, _MarkerType, OptionalType)):
+            owned = owned or isinstance(u, OwnType)
+            u = u.inner if isinstance(u, OptionalType) else u.wrapped
+        if isinstance(u, TupleType):
+            for i, e in enumerate(u.element_types):
+                walk(e, path + (i,), owned)
+        elif owned:
+            out.append(path)
+
+    if t is not None:
+        walk(t, (), False)
+    return out
+
+
+def copied_value_type(t: 'TpyType') -> 'TpyType':
+    """The type a diagnostic names for a copy of a value of type `t`: what
+    the copy holds -- `A` for `Own[readonly[A]]`, `A | None` for
+    `Own[readonly[A]] | None` -- not how the source holds it."""
+    t = unwrap_readonly(unwrap_own(unwrap_send_sync(t)))
+    if isinstance(t, OptionalType):
+        return t.with_inner(unwrap_readonly(unwrap_own(t.inner)))
+    return t
+
+
+def readonly_transfer(t: 'TpyType | None') -> bool:
+    """Whether handing on a value of type `t` whole would give away a
+    readonly object: a tuple's leaves its type owns (`owned_leaf_parts`)
+    are what it hands on, each readonly as `readonly_at` says -- its
+    other leaves are pointers to objects it does not own; any other value
+    is held readonly whole (`readonly_object`)."""
+    if not isinstance(peel_slot(t) if t is not None else None, TupleType):
+        return readonly_object(t)
+    return any(readonly_at(t, p) for p in owned_leaf_parts(t))
+
+
+def local_readonly_form(t: 'TpyType') -> 'TpyType':
+    """A local's readonly Optional in the parameter's one form: a field's
+    `Optional[readonly[T]]` (an assignable field over a readonly payload)
+    and `readonly[T | None]` mean one thing for a local; a readonly that
+    protects nothing (`Optional[readonly[int32]]`) is dropped, as at
+    `readonly[int32] | None`."""
+    if isinstance(t, OptionalType) and isinstance(t.inner, ReadonlyType):
+        inner = canonical_readonly(t.inner)
+        if not isinstance(inner, ReadonlyType):
+            return OptionalType(inner)
+        return ReadonlyType(OptionalType(inner.wrapped))
+    return t
+
+
+def owned_readonly_form(t: 'TpyType') -> 'TpyType':
+    """`local_readonly_form` over the owned spellings too: an owned
+    readonly Optional -- `Own[readonly[X]] | None`, `Own[readonly[X] |
+    None]` -- in the one form `Own[readonly[X | None]]`, so an access check
+    reads either spelling alike."""
+    if isinstance(t, OptionalType) and isinstance(t.inner, OwnType):
+        held = local_readonly_form(t.with_inner(t.inner.wrapped))
+        return OwnType(held) if isinstance(held, ReadonlyType) else t
+    if isinstance(t, OwnType) and isinstance(t.wrapped, OptionalType):
+        held = local_readonly_form(t.wrapped)
+        return OwnType(held) if held is not t.wrapped else t
+    return local_readonly_form(t)
+
+
+def readonly_spelling(t: 'TpyType') -> str:
+    """`t` spelled readonly as a user writes it, in a spelling that binds:
+    `readonly[A] | None` for a reference Optional, `Span[readonly[T]]` for a
+    span (its readonly is its element's, which `readonly[...]` does not
+    reach), a tuple holding a span readonly per element, `readonly[T]`
+    otherwise (`t` readonly or not)."""
+    t = unwrap_readonly(t)
+    if isinstance(t, OptionalType) and not t.is_value_type():
+        return f"readonly[{_readonly_parts_dropped(t.inner)}] | None"
+    if _is_span_type(t):
+        return str(make_span(unwrap_readonly(t.type_args[0]),
+                             is_readonly=True))
+    if isinstance(t, TupleType) and holds_span(t):
+        return "tuple[" + ", ".join(
+            readonly_spelling(e) if readonly_protects(e) or holds_span(e)
+            else str(e) for e in t.element_types) + "]"
+    return f"readonly[{_readonly_parts_dropped(t)}]"
+
+
+def holds_span(t: 'TpyType') -> bool:
+    """Whether `t` is a span or a tuple holding one at any depth: its
+    readonly is its element's, which `readonly[...]` does not reach."""
+    t = unwrap_readonly(t)
+    return _is_span_type(t) or (isinstance(t, TupleType)
+                                and any(holds_span(e)
+                                        for e in t.element_types))
+
+
+def nested_reference_tuple(t: 'TpyType') -> bool:
+    """Whether `t` (or its Optional payload) is a tuple with a tuple
+    element holding a reference: a local of it does not lower from a
+    readonly value."""
+    t = unwrap_readonly(t)
+    if isinstance(t, OptionalType):
+        t = unwrap_readonly(t.inner)
+    return isinstance(t, TupleType) and any(
+        isinstance(unwrap_readonly(e), TupleType) and readonly_protects(e)
+        for e in t.element_types)
+
+
+def _readonly_parts_dropped(t: 'TpyType') -> 'TpyType':
+    """`t` with no readonly on a tuple element, which a readonly around the
+    whole spells already."""
+    t = unwrap_readonly(t)
+    if isinstance(t, TupleType):
+        return TupleType(tuple(_readonly_parts_dropped(e)
+                               for e in t.element_types))
+    if isinstance(t, OptionalType):
+        return OptionalType(_readonly_parts_dropped(t.inner))
+    return t
 
 
 def pointer_repr_optional(typ: 'TpyType | None') -> 'OptionalType | None':
@@ -6009,19 +6183,23 @@ def owned_element_type(typ: 'TpyType') -> 'TpyType':
     """The type an inferred container element, key or value is held as: a
     container owns its elements, so neither the ownership marker nor the
     borrow marker of the source survives (a borrow-returning call's
-    `Ref[P]` would spell a container of references), and neither does its
-    `readonly`: the element is the container's own copy, so writing it
-    cannot reach the readonly source. The borrow facts stay on the source
-    expression; only the slot is owned. A not-yet-decided `str` / `bytes`
-    local is held as its family's owned type for the same reason."""
-    inner = unwrap_readonly(unwrap_ref_type(unwrap_readonly(unwrap_own(typ))))
+    `Ref[P]` would spell a container of references). Its access does: what
+    the element is held at -- a copy, mutable, of what a holder lends, a new
+    readonly object as it is -- is decided where the element is stored
+    (`TypeCompatibility.stored_elem_type`). The borrow facts stay on the
+    source expression; only the slot is owned. A not-yet-decided `str` /
+    `bytes` local is held as its family's owned type for the same reason."""
+    t = unwrap_own(typ)
+    ro = (isinstance(t, ReadonlyType)
+          or isinstance(unwrap_ref_type(unwrap_readonly(t)), ReadonlyType))
+    inner = unwrap_readonly(unwrap_ref_type(unwrap_readonly(t)))
     if isinstance(inner, PendingViewType):
         return inner.family.owned_type
     if isinstance(inner, TupleType):
         held = TupleType(tuple(owned_element_type(et)
                                for et in inner.element_types))
-        return held if held != inner else inner
-    return inner
+        inner = held if held != inner else inner
+    return make_readonly(inner) if ro else inner
 
 
 @dataclass(frozen=True)
@@ -9103,6 +9281,7 @@ SLICE = NominalType("slice", (), _module_qname="builtins.slice")
 from tpyc.type_def_registry import TypeCategory as _TypeCategory
 from tpyc.type_def_registry import CppDefaultInit, ParamPassing, get_type_def, int_traits_of, type_def_of
 from tpyc.type_def_registry import is_dict as _is_dict, is_list as _is_list, is_set as _is_set
+from tpyc.type_def_registry import is_span as _is_span_type
 from tpyc.type_def_registry import is_varargs
 _ELEMENT_FROM_FIRST_ARG_CATEGORIES = frozenset({
     _TypeCategory.LIST,

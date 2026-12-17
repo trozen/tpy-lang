@@ -7614,6 +7614,19 @@ def storage_tuple_name_source(e: TpyExpr, analyzer) -> 'TpyName | None':
     return src if isinstance(src, TpyName) else None
 
 
+def copies_temporary(src: TpyExpr, analyzer) -> bool:
+    """THE decision that an explicit `copy()` of `src` copies a temporary:
+    the copy reads it as an lvalue (`::tpy::as_lvalue`), so it runs its
+    copy constructor (a `__copy__` hook included) rather than moving out
+    of a value nothing else holds, and no reader peels the `copy()` off
+    it. A call lending a pointer-repr Optional (`T*` into storage it does
+    not hand over) is no temporary object: the copy reads that storage."""
+    if not is_rvalue_source(analyzer, src):
+        return False
+    return (pointer_repr_optional(analyzer.get_expr_type(src)) is None
+            or _call_storage_optional_return(src, analyzer) is not None)
+
+
 def copy_ptr_optional_peel(e: TpyExpr, analyzer) -> 'TpyExpr | None':
     """`copy(x)` where `x` is a pointer-repr `Optional` -- the identity case,
     which hands the argument straight back and makes
@@ -7621,7 +7634,7 @@ def copy_ptr_optional_peel(e: TpyExpr, analyzer) -> 'TpyExpr | None':
     storage lift is what copies). Returns the inner expression so consumers
     render the bare argument; None when this is not that shape."""
     arg = copy_call_arg(e, analyzer)
-    if arg is None:
+    if arg is None or copies_temporary(arg, analyzer):
         return None
     at = analyzer.get_expr_type(arg)
     return (arg if pointer_repr_optional(at) is not None
@@ -7823,6 +7836,30 @@ def receiver_is_const(obj: TpyExpr, lc) -> bool:
     return receiver_const(obj, lc.analyzer.get_expr_type,
                           lambda r: _walrus_src_is_const(r, lc),
                           lambda h: _const_pack(h, lc))
+
+
+def receiver_storage_const(obj: TpyExpr, lc) -> bool:
+    """Whether a member call's receiver is const C++ storage, so a const
+    pin (`pins_const_receiver`) needs no cast. A path rooted in a name
+    holding its object itself (`BindingRepr.holds_object`) is const by that
+    name's record alone, readonly in TPy leaving such storage a plain `T`;
+    one rooted in a name the C++ spells mutable (`mutable_spelling`: an
+    owned Optional parameter, a mutable reference local) is not const
+    whatever its TPy access; any other receiver as `receiver_is_const`
+    says. Not the receiver's access (`receiver_is_const`): a pinned owned
+    readonly receiver runs at readonly access in mutable storage."""
+    root = obj
+    while isinstance(root, (TpyFieldAccess, TpySubscript)):
+        root = root.obj
+    rec = lc.binding(root.name) if isinstance(root, TpyName) else None
+    if rec is not None and rec.mutable_spelling:
+        return False
+    if not (rec is not None and rec.holds_object):
+        return receiver_is_const(obj, lc)
+    return receiver_const(obj, lc.analyzer.get_expr_type,
+                          lambda r: _f1_const_rooted_source(r, lc),
+                          lambda h: _const_pack(h, lc))
+
 
 def _walrus_src_is_const(src: TpyExpr, lc) -> bool:
     """Whether a value bound into a name is a const borrow: the source

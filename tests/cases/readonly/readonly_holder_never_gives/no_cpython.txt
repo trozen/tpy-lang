@@ -1,0 +1,4 @@
+The owning sinks copy a readonly object where CPython hands it on: each
+copy is warned (a visible difference), and the sections mutate the copies
+or run a `__copy__` hook to show them, so CPython prints other values; the
+readonly-variant pins print what only the readonly variant returns.

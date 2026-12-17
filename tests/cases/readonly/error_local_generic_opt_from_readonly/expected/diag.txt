@@ -1,0 +1,1 @@
+main.py:7: error: Cannot pass readonly[T] as mutable T | None in variable 'p' -- declare it 'readonly[T] | None' or drop the annotation

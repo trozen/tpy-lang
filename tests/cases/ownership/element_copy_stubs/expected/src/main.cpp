@@ -158,7 +158,7 @@ void generic() {
 //     print("hooks:", copy(cs)[0].v, copy({1: C(2)})[1].v)
 void hooks() {
     std::array<C, 1> cs = {C(1)};
-    std::cout << "hooks:" << " " << ::tpy::__getitem__(std::array<C, 1>(cs), 0).v << " " << ::tpy::__getitem__(::tpy::ordered_map<int32_t, C>(::tpy::ordered_map<int32_t, C>({{1, C(2)}})), 1).v << "\n" << ::tpy::check_signals;
+    std::cout << "hooks:" << " " << ::tpy::__getitem__(std::array<C, 1>(cs), 0).v << " " << ::tpy::__getitem__(::tpy::ordered_map<int32_t, C>(::tpy::as_lvalue(::tpy::make_ordered_map<int32_t, C>(1, C(2)))), 1).v << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

@@ -101,7 +101,7 @@ void readonly_loop(const std::vector<Holder>& hs) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& h = *__beg_0;
+        const auto& h = *__beg_0;
         int32_t a = std::get<0>(h.pair);
         const Box& b = std::get<1>(h.pair);
         std::cout << "readonly_loop" << " " << a << " " << b.n << "\n" << ::tpy::check_signals;
@@ -251,7 +251,7 @@ void ptr_ro_loop(const Grid* p) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& h = *__beg_0;
+        const auto& h = *__beg_0;
         int32_t a = std::get<0>(h.pair);
         const Box& b = std::get<1>(h.pair);
         std::cout << "ptr_ro_loop" << " " << a << " " << b.n << "\n" << ::tpy::check_signals;
@@ -270,7 +270,7 @@ void ro_field_loop(const Grid& g) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& h = *__beg_0;
+        const auto& h = *__beg_0;
         int32_t a = std::get<0>(h.pair);
         const Box& b = std::get<1>(h.pair);
         std::cout << "ro_field_loop" << " " << a << " " << b.n << "\n" << ::tpy::check_signals;

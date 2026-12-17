@@ -1,0 +1,1 @@
+main.py:16: error: cannot copy non-copyable type 'N | None' into owned storage (tuple element 0) (a readonly object is never given away, and a @nocopy one has no copy)

@@ -1,0 +1,1 @@
+main.py:19: error: A union local declared 'readonly[A | B]' is not supported in a generator or coroutine yet: its frame would copy the object

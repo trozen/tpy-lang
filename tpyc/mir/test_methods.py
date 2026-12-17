@@ -278,7 +278,7 @@ def test_a_reference_parameter_holder_is_never_reseated(artifacts: Artifacts) ->
     # pointer union (`Union<const Cell*, const Other*> saved = &((*this));`),
     # as its reassignment twin converts it; MIR does not cover the
     # receiver's address there yet.
-    ("saved: Cell | Other = self", True, "unsupported expression form"),
+    ("saved: readonly[Cell | Other] = self", True, "unsupported expression form"),
     # The union local re-points at the receiver, declared from its
     # borrow source as its reassignment twin converts it; MIR does not
     # cover the receiver's address there yet.

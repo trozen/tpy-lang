@@ -1737,9 +1737,13 @@ def _borrow_decl_row(site, name, typ, inp: 'PlanInputs', visible
         return _mk(site, name, typ, F.POINTER_UNION, BC.PTR_VARIANT,
                    rebind_slot=site.storage.pointer)
     if form is F.REFERENCE:
+        # A reference is const by its source, or by the fixpoint's slot
+        # (a local declared readonly).
         return _mk(site, name, typ, F.REFERENCE, BC.REF_ALIAS,
                    ref_alias=True, move_exception=M.ALIAS,
-                   const=_p._walrus_src_is_const(init, ctx), one_write=True)
+                   const=(_p._walrus_src_is_const(init, ctx)
+                          or SlotKey.of(site.node, name) in inp.const_slots),
+                   one_write=True)
     opt = pointer_repr_optional(typ)
     return _mk(site, name, typ, F.POINTER,
                BC.OPTIONAL_TO_PTR if opt is not None else BC.POINTER,
@@ -2474,11 +2478,12 @@ def _reference_leaf_paths(tt: TupleType, at: tuple[int, ...],
 
 
 def _declared_const(rec: BindingRepr, an) -> bool:
-    """A slot whose declared type is read-only points at const whatever
-    is bound into it: a `readonly[T]` type or Optional inner, or sema
-    holding `Optional[readonly[T]]` for a plain-annotated declaration (a
-    readonly-seeded local). A type fact, not a source's, so it seeds the
-    slot's const beside the fixpoint (`_slot_const`)."""
+    """A slot whose type is read-only points at const whatever is bound
+    into it: a `readonly[T]` type or Optional inner, or sema holding
+    `Optional[readonly[T]]` for the declaration of a None-seeded local a
+    readonly source rebinds. A local an annotation declares readonly is the
+    fixpoint's seed (`_plan_const`). A type fact, not a source's, so it
+    seeds the slot's const beside the fixpoint (`_slot_const`)."""
     if _readonly_type(rec.type) or _readonly_opt_pointee(rec.type):
         return True
     svt = (an.var_types.get(rec.site) if isinstance(rec.site, TpyVarDecl)
@@ -4275,6 +4280,8 @@ class _ConstFix:
     # variable, so its const is unproven
     # (BUGS.md#match-capture-loop-var-write-not-credited).
     unproven: tuple = ()
+    # The slots of locals declared readonly, const whatever is bound.
+    declared: frozenset = frozenset()
 
 
 def _answers(pred, src: TpyExpr, ctx: '_PlanCtx') -> bool:
@@ -4307,23 +4314,30 @@ def _plan_const(inp: PlanInputs, table: BindingTable) -> _ConstFix:
             walk_body_stmts(s.func.body, lambda e: None, nested)
     walk_body_stmts(func.body, lambda e: None, nested)
     scope_func: IdentityMap = IdentityMap()
+    # A local declared readonly is const whatever is bound into it: its
+    # slots start const and stay so.
+    declared_ro = inp.analyzer.function_declared_readonly_locals
+    seeded: set[SlotKey] = set()
     for fn, body in bodies:
         for tgt, src, stmt, _w, _b in binding_source_sites(
                 body, all_binders=True, unpack_targets=True):
+            # A with target's record is its item's.
+            at = src if isinstance(src, TpyWithItem) else stmt
+            rec = table.declared_by(at, tgt) or table.visible(at, tgt)
+            if (rec is not None and _slot_family(rec)
+                    and tgt in declared_ro.get(fn, ())):
+                seeded.add(slot_key(rec))
             if isinstance(src, UnpackElem) and stmt.is_loop_head:
                 # A loop head binds through its own iteration step
                 # (BUGS.md#unpack-target-mixed-readonly-reseat-gpp).
                 continue
-            # A with target's record is its item's.
-            at = src if isinstance(src, TpyWithItem) else stmt
-            rec = table.declared_by(at, tgt) or table.visible(at, tgt)
             if rec is not None and not isinstance(src, TpyNoneLiteral):
                 binds.append((slot_key(rec), _slot_family(rec), src, stmt))
                 scope_func[stmt] = fn
                 if (isinstance(stmt, TpyMatch) and src is stmt.subject
                         and _is_slot(rec)):
                     loop_var_captures.append(stmt)
-    slots: set[SlotKey] = set()
+    slots: set[SlotKey] = set(seeded)
 
     def ctx_at(stmt) -> _PlanCtx:
         node = table.scope_at.get(stmt) or table.root
@@ -4351,7 +4365,8 @@ def _plan_const(inp: PlanInputs, table: BindingTable) -> _ConstFix:
     while changed:
         changed = False
         for key, slot, src, stmt in binds:
-            if key in slots and not is_const(src, stmt):
+            if (key in slots and key not in seeded
+                    and not is_const(src, stmt)):
                 slots.discard(key)
                 changed = True
     const_sources: dict[SlotKey, list] = {}
@@ -4363,7 +4378,7 @@ def _plan_const(inp: PlanInputs, table: BindingTable) -> _ConstFix:
         if _rooted_in_const_loop_var(stmt.subject, ctx_at(stmt)))
     return _ConstFix(frozenset(slots),
                      {k: tuple(v) for k, v in const_sources.items()},
-                     unproven)
+                     unproven, declared=frozenset(seeded))
 
 
 def _rooted_in_const_loop_var(expr: TpyExpr, ctx: _PlanCtx) -> bool:
@@ -4415,7 +4430,8 @@ def _mark_const(table: BindingTable, fix: _ConstFix, an) -> None:
                 rec,
                 const=(_slot_const(rec, fix.const_slots, an) if slot
                        else rec.const),
-                const_source=sourced)
+                const_source=sourced,
+                declared_const=slot and key in fix.declared)
             new[id(rec)] = got
         return got
 

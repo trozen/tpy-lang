@@ -689,7 +689,7 @@ void main() {
     A r3 = ::tpyapp::main::lam_select(f, true);
     f.items.push_back(9);
     std::cout << "lam_or lam_select" << " " << ::tpy::__len__(r2.items) << " " << ::tpy::__len__(r3.items) << " " << ::tpy::__len__(f.items) << "\n" << ::tpy::check_signals;
-    std::vector<A> ys = {A(10)};
+    std::vector<A> ys = ::tpy::make_vector<A>(A(10));
     std::function<A()> g = ::tpyapp::main::lam_pointer_local(ys, true);
     A r4 = g();
     ::tpy::__getitem__(ys, 0).items.push_back(9);

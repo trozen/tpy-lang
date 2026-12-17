@@ -1,0 +1,112 @@
+module 2
+plain 10
+optional 20
+show 11
+fresh 3
+mixed 20
+mixed 204
+mixed_rev 205
+mixed_rev 20
+rebind 7
+walrus 5
+walrus 6
+unpack 7 1
+tuple_unpack 8 2
+for_unpack 11
+for_unpack 21
+with 9
+match_capture 7
+match_capture 10
+opt_param 7 7 10 -1
+sibling_spellings 7
+sibling_spellings 12
+ctor 10
+method 11 7
+union 2
+dynproto 4
+list 0
+list 2
+tuple 3 1
+value 5
+opt_src 11
+own_opt 7
+tree True
+tree_copy 3 3
+span 5
+opt_tuple 4
+remedies 2 4 3 2
+owned_rebind 7 2 3
+owned_rebind 2 2 1
+owned_recv 11 11 11 11
+own_param_recv 12
+holes 2 2 1
+opt_holes 13 13 4 5 5
+opt_holes -1 -1 4 5 5
+opt_value 3 3
+tuple_holes 4 6 4 7 4
+readonly_hole 2
+ptr_hole True True
+gen [0, 4] [0, 1]
+gen_noinit [0, 3]
+gen_bare [0, 4]
+gen_fresh [4, 4] [4, 1]
+gen_take [1, 106]
+gen_pins [0, 20, 2]
+gen_binders [1, 11] [0, 1, 21]
+gen_for_unpack [10, 6]
+gen_for_unpack_mut [10, 6, 1]
+async 5 1
+async_for_unpack 601
+generic 7 7
+generic 2 2
+move_take 101
+move_append 3
+move_two_slot 104
+move_unannot 107
+move_take 101
+move_append 3
+move_two_slot 105
+move_unannot 107
+move_plain 101
+move_unpack 101
+move_arms 104
+move_loop 101
+move_unpack 105
+move_arms 103
+move_loop 101
+move_none_seeded 101
+move_none_seeded -1
+move_one_arm 102 -2
+mixed_sink 1 1
+pin_local 20 True
+pin_method 2
+pin_tuple 20 2
+pin_call_tuple 2 True 0
+move_return 3
+try_finally 3
+error_return 11
+error_return raised
+closure 4 31
+match_arm 41
+match_arm -1
+dunder 2 2
+alias_rebind 3
+alias_walrus 3
+alias_unpack 3 1
+alias_mutable 3
+alias_generic_t True
+alias_generic_t True
+alias_generic_list True
+alias_concrete True
+field_ro 3 4 6 1
+field_ro_param 3 4
+field_mut 3 4 6 3 5
+none_seeded 2 2
+none_seeded -1 -1
+async_walrus 111
+async_unpack 121
+async_mixed 21 5
+async_with 9
+async_pins 2 20
+async_move 106
+gen_with [0, 9]

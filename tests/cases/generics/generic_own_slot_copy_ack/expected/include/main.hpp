@@ -184,7 +184,7 @@ inline ::tpy::storage_t<__tpy_tp_T> VHolder<__tpy_tp_T>::borrow() {
 //     xs.append(copy(h.borrow()))  # tpyc: ok
 template<typename __tpy_tp_T>
 void collect_ack(GHolder<__tpy_tp_T>& h, std::vector<::tpy::storage_t<__tpy_tp_T>>& xs) {
-    xs.push_back(::tpy::storage_t<__tpy_tp_T>(h.borrow()));
+    xs.push_back(::tpy::storage_t<__tpy_tp_T>(::tpy::as_lvalue(h.borrow())));
 }
 // # inverse: an Own[T] moved through a generic body is not a copy at all.
 // def relay_owned[T](v: Own[T], xs: list[T]) -> None:

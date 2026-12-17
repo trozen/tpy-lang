@@ -1,5 +1,6 @@
-# readonly[T]: alias from readonly param reassigned inside while loop --
-# after loop, still readonly (loop may not execute).
+# readonly[T]: a local declared mutable bound from a readonly param is refused
+# at the binding, before the loop that rebinds it (LANGUAGE_FEATURES
+# "Readonly locals").
 from tpy import int32, readonly
 
 class Box:
@@ -10,7 +11,7 @@ class Box:
         self.v = v
 
 def observe(p: readonly[Box], flag: bool, q: Box) -> None:
-    alias: Box = p
+    alias: Box = p  # tpyc: error(/Cannot pass readonly\[Box\] as mutable Box in variable 'alias'/)
     while flag:
         alias = q
-    alias.set_v(int32(99))  # tpyc: error(/readonly/)
+    alias.set_v(int32(99))

@@ -1,0 +1,1 @@
+main.py:16: error: own_iter() takes ownership of 'xs', which holds a readonly object it never gives up; iterate it with a plain for-loop instead

@@ -1,0 +1,1 @@
+main.py:15: error: match capture 's' cannot bind 's' declared 'readonly[A] | None'; capture a fresh name and assign it to 's'

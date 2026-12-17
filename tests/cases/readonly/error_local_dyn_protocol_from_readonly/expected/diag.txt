@@ -1,0 +1,1 @@
+main.py:24: error: Cannot pass readonly[Sq] as mutable Shape in variable 's' -- declare it 'readonly[Shape]' or drop the annotation

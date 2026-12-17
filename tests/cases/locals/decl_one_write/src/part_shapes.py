@@ -30,8 +30,9 @@ class Cell:
 
     @readonly
     def peek(self) -> int32:
-        # A union local bound to a readonly receiver binds const.
-        saved: Cell | Other = self  # tpyc: ok
+        # A union local declared readonly bound to the readonly receiver
+        # binds const.
+        saved: readonly[Cell | Other] = self  # tpyc: ok
         if isinstance(saved, Cell):
             return saved.value
         return -1
@@ -101,8 +102,9 @@ def ptr_hop(p: Ptr[Deep]) -> None:
 
 
 def readonly_member(a: readonly[Cell]) -> int32:
-    # A readonly record into a union local binds the const pointer union.
-    current: Cell | Other = a  # tpyc: ok
+    # A readonly record into a union local declared readonly binds the const
+    # pointer union.
+    current: readonly[Cell | Other] = a  # tpyc: ok
     if isinstance(current, Cell):
         return current.value
     return -1

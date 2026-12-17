@@ -500,8 +500,9 @@ def _build_write_value_stmts(
     inner = fld_type.unwrap_optional()
     if inner is not None:
         # Assign to a local var, check "is not None", then assign the
-        # narrowed value to a typed local to work around a narrowing
-        # limitation with method call arguments.
+        # narrowed value to a second local to work around a narrowing
+        # limitation with method call arguments. The second local is
+        # unannotated: it takes the field's access (readonly in an encode).
         field_name = ast.get_field_name(access)
         if field_name is not None:
             opt_var = f"__opt_{field_name}"
@@ -509,9 +510,8 @@ def _build_write_value_stmts(
         else:
             opt_var = "__opt_val"
             val_var = "__unwrap_val"
-        inner_raw = inner.raw_type
         then_body: list[Stmt] = [
-            ast.var_decl(val_var, type=inner_raw, init=ast.name(opt_var)),
+            ast.var_decl(val_var, init=ast.name(opt_var)),
         ]
         then_body.extend(_build_write_value_stmts(ast.name(val_var), inner, writer))
         return [

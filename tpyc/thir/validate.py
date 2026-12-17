@@ -82,7 +82,7 @@ from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_chil
     may_leave_function,
     FLUSHING_REBIND_KINDS, Form, OpenTSink, SeatLifetime,
     THIRArgTemp, THIRAssign, THIRInlineTemp, THIRVarargArray, THIRVarargPack,
-    THIRCall, THIRCoerce, THIRConstructor,
+    THIRCall, THIRCoerce, THIRConstructor, THIRConsumingIter,
     THIRMove, THIRCtorCall, THIRDelItem, THIRErrorReturnBind,
     THIRErrorReturnDiscard, THIRErrorReturnUnwrap, THIRExprStmt,
     THIRFieldAccess, THIRFieldIdentity, THIRFormConvert, THIRBinOp, THIRExpr,
@@ -811,8 +811,59 @@ def _check_record_name(owner: str, node: THIRNode, name: 'str | None',
                            f"whose C++ name {rec.cpp_name!r} it cannot spell")
 
 
+def _given_away(node: THIRNode) -> 'THIRExpr | None':
+    """The value transfer `node` gives away: a move, a consuming
+    iteration's or receiver's object, a moving form conversion's value, a
+    returned id-expression of the body's own object (C++ moves it
+    implicitly, a resumable frame's return too); None for any other
+    node."""
+    if isinstance(node, (THIRMove, THIRConsumingIter)):
+        return node.value
+    if isinstance(node, THIRMethodCall) and node.move_receiver:
+        return node.receiver
+    if isinstance(node, FORM_CONVERSIONS) and node.move:
+        return node.value
+    if isinstance(node, (THIRReturn, THIRResumableReturn)):
+        return _implicit_move(node.value)
+    return None
+
+
+def _implicit_move(value: 'THIRExpr | None') -> 'THIRExpr | None':
+    """`value` where it is an id-expression of the body's own object,
+    which a return or a yield hands on by moving it implicitly. A
+    coercion's template (`make_any(x)`) is a call of its own, which reads
+    the name as the lvalue it is."""
+    read = value
+    while isinstance(read, THIRCoerce) and read.wrap is None:
+        read = read.expr
+    if read is None or read.source is None:
+        return None
+    rec = read.source.binding
+    if (isinstance(read, THIRName) and read.reads_binding
+            and rec is not None and rec.owns):
+        return read
+    return None
+
+
+def _check_readonly_transfer(owner: str, node: THIRNode) -> None:
+    """No transfer gives a readonly object away: a name read keeping a
+    leaf (`Source.keeps`, sema's per-read fact) is never handed on whole --
+    its owning sink copies it, or moves the leaves it does not keep."""
+    _check_given(owner, node, _given_away(node))
+
+
+def _check_given(owner: str, node: object,
+                 value: 'THIRExpr | None') -> None:
+    while isinstance(value, THIRCoerce):
+        value = value.expr
+    if (isinstance(value, THIRName) and value.source is not None
+            and value.source.keeps):
+        _fail(owner, node, "a transfer gives a readonly object away")
+
+
 def _check_node(owner: str, node: THIRNode) -> None:
     _check_binding_contracts(owner, node)
+    _check_readonly_transfer(owner, node)
     _check_own_cpp_name(owner, node)
     if isinstance(node, (THIRWalrus, THIRAssign)):
         _check_opt_trait_record(owner, node, node.binding)
@@ -2334,6 +2385,9 @@ def _validate_resumable_leaves(owner: str, leaves: THIRResumableLeaves,
                       f"{type(leaf).__name__}")
             flush = (leaves.yield_hosts_temps
                      if role is LeafRole.YIELD_VALUE else role.flushes)
+            if role is LeafRole.YIELD_VALUE:
+                # A yielded id-expression of the frame's own object moves.
+                _check_given(owner, leaf, _implicit_move(leaf))
             _walk(owner, leaf, argtemp_ok=flush)
         elif role is LeafRole.AWAIT_ARGS:
             # The tuple IS the emplace's arg list, so it is walked the way

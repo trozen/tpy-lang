@@ -5,7 +5,7 @@
 # local too: a parameter, `self`, a borrow call, a dunder result, a call
 # ternary.
 from typing import Iterator
-from tpy import int32, Own
+from tpy import int32, Own, readonly
 
 
 class Inner:
@@ -83,11 +83,12 @@ def borrow_call(a: Cell) -> int32:
 
 
 def dunder() -> int32:
-    # a borrow-returning dunder's result is an operand: the local aliases
-    # it, so a write to the operand shows through the local
+    # a borrow-returning dunder's result is an operand, lent readonly: the
+    # local declared readonly aliases it, so a write to the operand shows
+    # through the local
     a = Cell(5)
     b = Cell(4)
-    p: Cell | None = None
+    p: readonly[Cell] | None = None
     p = a + b  # tpyc: ok
     a.value = 12
     first = 0 if p is None else p.value
@@ -99,7 +100,7 @@ def dunder() -> int32:
 def dunder_gen(a: Cell, b: Cell) -> Iterator[int32]:
     # a generator: the dunder's result (a `const Cell*` over the unmutated
     # parameters) is held across a suspension and still aliases its operand
-    p: Cell | None = None
+    p: readonly[Cell] | None = None
     yield 1
     p = a + b  # tpyc: ok
     yield 2

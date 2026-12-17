@@ -38,10 +38,9 @@ from ..typesys import (BOOL, FLOAT, FLOAT32, LiteralType, NoneType,
                        RecursiveAliasInstanceType, TpyType, UnionType,
                        contains_type_param, cpp_alternative,
                        members_share_alternative, pointer_repr_optional,
-                       readonly_access, ReadonlyType,
+                       readonly_object,
                        repr_shape, slot_wrapper, unwrap_own, unwrap_readonly,
-                       wrapper_storage,
-                       unwrap_ref_type, unwrap_send_sync)
+                       wrapper_storage)
 from ..value_category import ElemPath, peel_value_wrappers
 
 if TYPE_CHECKING:
@@ -307,16 +306,9 @@ def reads_whole_wrapper(registry: 'TypeRegistry',
     wrapper = slot_wrapper(slot_t)
     if (declared is None or wrapper is None
             or pointer_repr_optional(slot_t) is None
-            or (_readonly_object(declared) and not _readonly_object(slot_t))):
+            or (readonly_object(declared) and not readonly_object(slot_t))):
         return False
     return resolve(wrapper_storage(declared)) == resolve(wrapper)
-
-
-def _readonly_object(t: TpyType) -> bool:
-    """`readonly` on `t` or on the object its Optional holds."""
-    shape = unwrap_readonly(unwrap_send_sync(unwrap_ref_type(t)))
-    return readonly_access(t) or (isinstance(shape, OptionalType)
-                                  and isinstance(shape.inner, ReadonlyType))
 
 
 def builds_member_wrapper(ctx: 'SemanticContext', value: object,

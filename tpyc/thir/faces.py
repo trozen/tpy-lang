@@ -1341,6 +1341,8 @@ THIR_FACES: frozenset[str] = frozenset({
     # A redundant `copy()` dropped at the into_any coerce -- make_any already
     # copy-constructs into the cell (ptr-variant unions excluded).
     "coerce.into_any_copy_peel",
+    # `copy()` of an Optional temporary: its storage copied as an lvalue.
+    "call.copy_optional_temporary",
     # `from_any` auto-coerce: runtime-checked `any_cast_or_panic<T>` extraction
     # at a concrete slot (`n: int = a` / `return a`).
     "coerce.from_any",

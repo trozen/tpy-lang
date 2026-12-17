@@ -3,6 +3,7 @@
 #include "tpystd/io_inl.hpp"
 #include "main_inl.hpp"
 #include "tpystd/os_inl.hpp"
+#include "part_del_inl.hpp"
 
 namespace tpyapp::main {
 
@@ -15,9 +16,9 @@ namespace tpyapp::main {
 //     a = q  # tpyc: ok
 //     a.n = 4
 //     print("tuple_local", b.n, q.n, t[0].n)
-void tuple_local(Box& b, Box& q) {
-    auto t = std::tuple<Box*, int32_t>{&(b), 1};
-    Box* a = std::get<0>(t);
+void tuple_local(::tpyapp::fixtures::Box& b, ::tpyapp::fixtures::Box& q) {
+    auto t = std::tuple<::tpyapp::fixtures::Box*, int32_t>{&(b), 1};
+    ::tpyapp::fixtures::Box* a = std::get<0>(t);
     a->n = 3;
     a = &(q);
     a->n = 4;
@@ -31,8 +32,8 @@ void tuple_local(Box& b, Box& q) {
 //     a = q  # tpyc: ok
 //     a.n = 6
 //     print("param", p[0].n, q.n)
-void param_rebind(const std::tuple<Box*, int32_t>& p, Box& q) {
-    Box* a = std::get<0>(p);
+void param_rebind(const std::tuple<::tpyapp::fixtures::Box*, int32_t>& p, ::tpyapp::fixtures::Box& q) {
+    ::tpyapp::fixtures::Box* a = std::get<0>(p);
     a->n = 5;
     a = &(q);
     a->n = 6;
@@ -47,9 +48,9 @@ void param_rebind(const std::tuple<Box*, int32_t>& p, Box& q) {
 //     a = q
 //     a.n = 8
 //     print("inline", w[0].n, q.n)
-void inline_elem(Box& q) {
-    auto w = std::tuple<Box, int32_t>{Box(2), 1};
-    Box* a = &(std::get<0>(w));
+void inline_elem(::tpyapp::fixtures::Box& q) {
+    auto w = std::tuple<::tpyapp::fixtures::Box, int32_t>{::tpyapp::fixtures::Box(2), 1};
+    ::tpyapp::fixtures::Box* a = &(std::get<0>(w));
     a->n = 7;
     a = &(q);
     a->n = 8;
@@ -63,8 +64,8 @@ void inline_elem(Box& q) {
 //     a = q
 //     a.n = 10
 //     print("own_param", p[0].n, q.n)
-void own_param(std::tuple<Box, int32_t> p, Box& q) {
-    Box* a = &(std::get<0>(p));
+void own_param(std::tuple<::tpyapp::fixtures::Box, int32_t> p, ::tpyapp::fixtures::Box& q) {
+    ::tpyapp::fixtures::Box* a = &(std::get<0>(p));
     a->n = 9;
     a = &(q);
     a->n = 10;
@@ -78,8 +79,8 @@ void own_param(std::tuple<Box, int32_t> p, Box& q) {
 //     a = r[0]  # tpyc: ok
 //     a.n = 14
 //     print("elem_reseat", p[0].n, r[0].n)
-void elem_reseat(const std::tuple<Box*, int32_t>& p, const std::tuple<Box*, int32_t>& r) {
-    Box* a = std::get<0>(p);
+void elem_reseat(const std::tuple<::tpyapp::fixtures::Box*, int32_t>& p, const std::tuple<::tpyapp::fixtures::Box*, int32_t>& r) {
+    ::tpyapp::fixtures::Box* a = std::get<0>(p);
     a->n = 13;
     a = std::get<0>(r);
     a->n = 14;
@@ -93,8 +94,8 @@ void elem_reseat(const std::tuple<Box*, int32_t>& p, const std::tuple<Box*, int3
 //     n0 = a.n
 //     a = r[0]  # tpyc: ok
 //     print("readonly", n0, a.n)
-void readonly_reseat(const std::tuple<const Box*, int32_t>& p, const std::tuple<const Box*, int32_t>& r) {
-    const Box* a = std::get<0>(p);
+void readonly_reseat(const std::tuple<const ::tpyapp::fixtures::Box*, int32_t>& p, const std::tuple<const ::tpyapp::fixtures::Box*, int32_t>& r) {
+    const ::tpyapp::fixtures::Box* a = std::get<0>(p);
     int32_t n0 = a->n;
     a = std::get<0>(r);
     std::cout << "readonly" << " " << n0 << " " << a->n << "\n" << ::tpy::check_signals;
@@ -111,9 +112,9 @@ void readonly_reseat(const std::tuple<const Box*, int32_t>& p, const std::tuple<
 //     a = q
 //     a.n = 16
 //     print("closure", b.n, q.n, show())
-void closure(Box& b, Box& q) {
-    auto t = std::tuple<Box*, int32_t>{&(b), 1};
-    Box* a = std::get<0>(t);
+void closure(::tpyapp::fixtures::Box& b, ::tpyapp::fixtures::Box& q) {
+    auto t = std::tuple<::tpyapp::fixtures::Box*, int32_t>{&(b), 1};
+    ::tpyapp::fixtures::Box* a = std::get<0>(t);
     a->n = 15;
     auto show = [&a]() -> int32_t {
         return a->n;
@@ -135,12 +136,12 @@ void closure(Box& b, Box& q) {
 //         case _:
 //             pass
 //     print("match", b.n, q.n)
-void match_arm(int32_t k, Box& b, Box& q) {
-    auto t = std::tuple<Box*, int32_t>{&(b), 1};
+void match_arm(int32_t k, ::tpyapp::fixtures::Box& b, ::tpyapp::fixtures::Box& q) {
+    auto t = std::tuple<::tpyapp::fixtures::Box*, int32_t>{&(b), 1};
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        Box* a = std::get<0>(t);
+        ::tpyapp::fixtures::Box* a = std::get<0>(t);
         a->n = 17;
         a = &(q);
         a->n = 18;
@@ -162,9 +163,9 @@ void match_arm(int32_t k, Box& b, Box& q) {
 //         a = q
 //         a.n += 10
 //     print("loop", p[0].n, q.n)
-void loop_body(const std::tuple<Box*, int32_t>& p, Box& q) {
+void loop_body(const std::tuple<::tpyapp::fixtures::Box*, int32_t>& p, ::tpyapp::fixtures::Box& q) {
     for (int32_t i = 0; i < 2; ++i) {
-        Box* a = std::get<0>(p);
+        ::tpyapp::fixtures::Box* a = std::get<0>(p);
         a->n = ::tpy::add_check<int32_t>(a->n, 1);
         a = &(q);
         a->n = ::tpy::add_check<int32_t>(a->n, 10);
@@ -174,7 +175,7 @@ void loop_body(const std::tuple<Box*, int32_t>& p, Box& q) {
 
 
 // def gen(p: tuple[Box, int32]) -> Iterator[int32]:
-__gen_gen gen(std::tuple<Box*, int32_t> p) {
+__gen_gen gen(std::tuple<::tpyapp::fixtures::Box*, int32_t> p) {
     return __gen_gen(p);
 }
 
@@ -187,8 +188,8 @@ __gen_gen gen(std::tuple<Box*, int32_t> p) {
 //         a.n = 21
 //     finally:
 //         print("try_finally", p[0].n, q.n)
-void try_finally(const std::tuple<Box*, int32_t>& p, Box& q) {
-    Box* a;
+void try_finally(const std::tuple<::tpyapp::fixtures::Box*, int32_t>& p, ::tpyapp::fixtures::Box& q) {
+    ::tpyapp::fixtures::Box* a;
     {
         try {
             a = std::get<0>(p);
@@ -203,372 +204,24 @@ void try_finally(const std::tuple<Box*, int32_t>& p, Box& q) {
     }
 }
 
-// # del: an owned slot, then re-pointed at a parameter
-// def del_own_then_borrow(q: Box, c: bool) -> None:
-//     a = Box(1)
-//     if c:
-//         a = q
-//     del a  # tpyc: ok
-//     print("del_own_then_borrow", len(q.xs))
-void del_own_then_borrow(Box& q, bool c) {
-    Box __slot_1 = Box(1);
-    Box* a = &__slot_1;
-    if (c) {
-        a = &(q);
-    }
-    std::cout << "del_own_then_borrow" << " " << ::tpy::__len__(q.xs) << "\n" << ::tpy::check_signals;
-}
-
-// # del: an unpack target re-pointed
-// def del_unpack(q: Box) -> None:
-//     b = Box(1)
-//     t = (b, 1)
-//     a, k = t
-//     a = q
-//     del a
-//     print("del_unpack", len(b.xs), len(q.xs), k)
-void del_unpack(Box& q) {
-    Box b = Box(1);
-    auto t = std::tuple<Box*, int32_t>{&(b), 1};
-    Box* a = std::get<0>(t);
-    int32_t k = std::get<1>(t);
-    a = &(q);
-    std::cout << "del_unpack" << " " << ::tpy::__len__(b.xs) << " " << ::tpy::__len__(q.xs) << " " << k << "\n" << ::tpy::check_signals;
-}
-
-// # del: born from a list element
-// def del_list_elem() -> None:
-//     ps = [Box(1), Box(2)]
-//     p = ps[0]
-//     p = ps[1]
-//     del p
-//     print("del_list_elem", len(ps[0].xs), len(ps[1].xs))
-void del_list_elem() {
-    std::array<Box, 2> ps = {Box(1), Box(2)};
-    Box* p = &(::tpy::__getitem__(ps, 0));
-    p = &(::tpy::__getitem__(ps, 1));
-    std::cout << "del_list_elem" << " " << ::tpy::__len__(::tpy::__getitem__(ps, 0).xs) << " " << ::tpy::__len__(::tpy::__getitem__(ps, 1).xs) << "\n" << ::tpy::check_signals;
-}
-
-// # del: born from a borrowing method call
-// def del_borrow_call(h: H) -> None:
-//     a = h.get_b()
-//     a = h.get_c()
-//     del a
-//     print("del_borrow_call", len(h.b.xs), len(h.c.xs))
-void del_borrow_call(H& h) {
-    Box* a = &(h.get_b());
-    a = &(h.get_c());
-    std::cout << "del_borrow_call" << " " << ::tpy::__len__(h.b.xs) << " " << ::tpy::__len__(h.c.xs) << "\n" << ::tpy::check_signals;
-}
-
-// # del: born from max / min, which hand back an operand
-// def del_max_min(x: Box, y: Box) -> None:
-//     a = max(x, y, key=lambda b: b.n)
-//     a = min(x, y, key=lambda b: b.n)
-//     del a
-//     print("del_max_min", len(x.xs), len(y.xs))
-void del_max_min(Box& x, Box& y) {
-    Box* a = &(::tpy::assert_lent(::tpy::max_key(x, y, [](Box& b) -> int32_t { return b.n; })));
-    a = &(::tpy::assert_lent(::tpy::min_key(x, y, [](Box& b) -> int32_t { return b.n; })));
-    std::cout << "del_max_min" << " " << ::tpy::__len__(x.xs) << " " << ::tpy::__len__(y.xs) << "\n" << ::tpy::check_signals;
-}
-
-// # del: born from a generic function returning an element
-// def del_generic(ps: list[Box], qs: list[Box]) -> None:
-//     a = first(ps)
-//     a = first(qs)
-//     del a
-//     print("del_generic", len(ps[0].xs), len(qs[0].xs))
-void del_generic(std::vector<Box>& ps, std::vector<Box>& qs) {
-    Box* a = &(::tpyapp::main::first<Box>(ps));
-    a = &(::tpyapp::main::first<Box>(qs));
-    std::cout << "del_generic" << " " << ::tpy::__len__(::tpy::__getitem__(ps, 0).xs) << " " << ::tpy::__len__(::tpy::__getitem__(qs, 0).xs) << "\n" << ::tpy::check_signals;
-}
-
-// # del: the rebound tuple element itself
-// def del_tuple_elem(p: tuple[Box, int32], q: Box) -> None:
-//     a = p[0]
-//     a = q
-//     del a
-//     print("del_tuple_elem", len(p[0].xs), len(q.xs))
-void del_tuple_elem(const std::tuple<Box*, int32_t>& p, Box& q) {
-    Box* a = std::get<0>(p);
-    a = &(q);
-    std::cout << "del_tuple_elem" << " " << ::tpy::__len__(std::get<0>(p)->xs) << " " << ::tpy::__len__(q.xs) << "\n" << ::tpy::check_signals;
-}
-
-// # del: rebound from a nested def through nonlocal -- a parity section only:
-// # a reference local rebinds through nonlocal only to None
-// # (BUGS.md#nonlocal-reference-rebind-copies), so it does not reach the
-// # pointer arm
-// def del_nonlocal(q: Box) -> None:
-//     a: Box | None = Box(1)
-//
-//     def g() -> None:
-//         nonlocal a
-//         a = None
-//     g()
-//     del a
-//     print("del_nonlocal", len(q.xs))
-void del_nonlocal(Box& q) {
-    Box __slot_1 = Box(1);
-    Box* a = &__slot_1;
-    auto g = [&a]() {
-        a = nullptr;
-    };
-    g();
-    std::cout << "del_nonlocal" << " " << ::tpy::__len__(q.xs) << "\n" << ::tpy::check_signals;
-}
-
-// # del: every binding fresh -- the object is dropped at the del
-// def del_fresh_only(c: bool) -> None:
-//     a = Box(1)
-//     if c:
-//         a = Box(2)
-//     del a
-//     print("del_fresh_only done")
-void del_fresh_only(bool c) {
-    Box __slot_1 = Box(1);
-    Box* a = &__slot_1;
-    std::optional<Box> __slot_2;
-    if (c) {
-        a = &*(__slot_2 = Box(2));
-    }
-    { auto __del_sink = std::move(*a); }
-    std::cout << "del_fresh_only done" << "\n" << ::tpy::check_signals;
-}
-
-// # del: a fresh-only local lent to another name first
-// def del_alias(c: bool) -> None:
-//     a = Box(1)
-//     if c:
-//         a = Box(2)
-//     b = a
-//     del a
-//     print("del_alias", len(b.xs), b.n)
-void del_alias(bool c) {
-    Box __slot_1 = Box(1);
-    Box* a = &__slot_1;
-    std::optional<Box> __slot_2;
-    if (c) {
-        a = &*(__slot_2 = Box(2));
-    }
-    Box& b = (*a);
-    std::cout << "del_alias" << " " << ::tpy::__len__(b.xs) << " " << b.n << "\n" << ::tpy::check_signals;
-}
-
-// # del: a fresh-only local kept in a list first
-// def del_keep(c: bool) -> None:
-//     a = Box(1)
-//     if c:
-//         a = Box(2)
-//     keep = [a]
-//     del a
-//     print("del_keep", len(keep[0].xs), keep[0].n)
-void del_keep(bool c) {
-    Box __slot_1 = Box(1);
-    Box* a = &__slot_1;
-    std::optional<Box> __slot_2;
-    if (c) {
-        a = &*(__slot_2 = Box(2));
-    }
-    std::array<Box, 1> keep = {std::move((*a))};
-    { auto __del_sink = std::move(*a); }
-    std::cout << "del_keep" << " " << ::tpy::__len__(::tpy::__getitem__(keep, 0).xs) << " " << ::tpy::__getitem__(keep, 0).n << "\n" << ::tpy::check_signals;
-}
-
-// # del inside a nested def: its own locals' bindings decide, not the
-// # enclosing body's -- a record local re-pointed at a captured name
-// def del_nested_record(b: Box) -> None:
-//     def inner() -> None:
-//         a = Box(9)
-//         a.n = 1
-//         a = b
-//         del a  # tpyc: ok
-//     inner()
-//     print("del_nested_record", len(b.xs))
-void del_nested_record(Box& b) {
-    auto inner = [&b]() {
-        Box __slot_1 = Box(9);
-        Box* a = &__slot_1;
-        a->n = 1;
-        a = &(b);
-    };
-    inner();
-    std::cout << "del_nested_record" << " " << ::tpy::__len__(b.xs) << "\n" << ::tpy::check_signals;
-}
-
-// # del inside a nested def: a rebound tuple element
-// def del_nested_elem(q: Box) -> None:
-//     def inner() -> None:
-//         t = (q, 1)
-//         a = t[0]
-//         a = q
-//         del a  # tpyc: ok
-//     inner()
-//     print("del_nested_elem", len(q.xs))
-void del_nested_elem(Box& q) {
-    auto inner = [&q]() {
-        auto t = std::tuple<Box*, int32_t>{&(q), 1};
-        Box* a = std::get<0>(t);
-        a = &(q);
-    };
-    inner();
-    std::cout << "del_nested_elem" << " " << ::tpy::__len__(q.xs) << "\n" << ::tpy::check_signals;
-}
-
-// # del after binding targets other than an assignment: an augmented
-// # assignment, a `with` target over an owned slot, an `except` target and a
-// # walrus whose name is then re-pointed
-// def del_aug(q: Box) -> None:
-//     a = q
-//     a += Box(1)
-//     del a  # tpyc: ok
-//     print("del_targets aug", len(q.xs), q.n)
-void del_aug(Box& q) {
-    Box& a = q;
-    a.__iadd__(::tpy::as_mut_lvalue(Box(1)));
-    std::cout << "del_targets aug" << " " << ::tpy::__len__(q.xs) << " " << q.n << "\n" << ::tpy::check_signals;
-}
-
-// def del_with(m: Box) -> None:
-//     a = Box(1)
-//     a = Box(2)
-//     with m as a:  # tpyc: ok
-//         a.n += 1
-//     del a
-//     print("del_targets with", len(m.xs), m.n)
-void del_with(Box& m) {
-    Box __slot_1 = Box(1);
-    Box* a = &__slot_1;
-    std::optional<Box> __slot_2;
-    a = &*(__slot_2 = Box(2));
-    auto& __ctx_1 = m;
-    a = &(__ctx_1.__enter__());
-    try {
-        a->n = ::tpy::add_check<int32_t>(a->n, 1);
-        goto __with_exit_1;
-    } catch (::tpy::BaseException& __exc_1) {
-        __ctx_1.__exit__({}, &__exc_1, {});
-        throw;
-    } catch (...) {
-        __ctx_1.__exit__({}, nullptr, {});
-        throw;
-    }
-    __with_exit_1:
-    __ctx_1.__exit__({}, nullptr, {});
-    std::cout << "del_targets with" << " " << ::tpy::__len__(m.xs) << " " << m.n << "\n" << ::tpy::check_signals;
-}
-
-// def del_except() -> None:
-//     n = 0
-//     try:
-//         raise BoxErr(4)
-//     except BoxErr as a:
-//         n = len(a.xs)
-//         del a  # tpyc: ok
-//     print("del_targets except", n)
-void del_except() {
-    int32_t n = 0;
-    {
-        try {
-            throw BoxErr(4);
-        } catch (BoxErr& __exc_a) {
-            n = ::tpy::__len__(__exc_a.xs);
-        }
-    }
-    std::cout << "del_targets except" << " " << n << "\n" << ::tpy::check_signals;
-}
-
-// def del_walrus(ps: list[Box]) -> None:
-//     if (a := Box(5)).n > 0:
-//         a = ps[0]
-//         del a  # tpyc: ok
-//     print("del_targets walrus", len(ps[0].xs))
-void del_walrus(std::vector<Box>& ps) {
-    std::optional<Box> __slot_1;
-    Box* a = nullptr;
-    if (((a = &*(__slot_1 = Box(5)), *a).n > 0)) {
-        a = &(::tpy::__getitem__(ps, 0));
-    }
-    std::cout << "del_targets walrus" << " " << ::tpy::__len__(::tpy::__getitem__(ps, 0).xs) << "\n" << ::tpy::check_signals;
-}
-
-// # async: an element alias kept across an `await`, re-pointed at a local, then
-// # deleted
-// async def coro(p: tuple[Box, int32]) -> None:
-//     a = p[0]
-//     a.n = 4
-//     await asyncio.sleep(0)                                # -> S_RESUME_0
-//     q = Box(9)
-//     a = q
-//     a.n = 11
-//     del a  # tpyc: ok
-//     print("async", p[0].n, len(p[0].xs), q.n, len(q.xs))
-::tpystd::tpy::Poll<::std::monostate> __coro_coro::__poll__(::tpystd::coro::Waker waker) {
-    while (true) switch (__state) {
-    case S_INITIAL: {  // entry
-        __state = S_DONE;  // until a yield sets where to resume
-        a = std::get<0>(p);
-        a->n = 4;
-        __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
-        __state = S_RESUME_0;
-        continue;
-    }
-    case S_RESUME_0: {  // after: await asyncio.sleep(0)
-        auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
-        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
-        (void)std::move(__r0).value();
-        __sub_0.reset();
-        q.emplace(Box(9));
-        a = &((*q));
-        a->n = 11;
-        std::cout << "async" << " " << std::get<0>(p)->n << " " << ::tpy::__len__(std::get<0>(p)->xs) << " " << (*q).n << " " << ::tpy::__len__((*q).xs) << "\n" << ::tpy::check_signals;
-        __state = S_DONE;
-        return ::tpystd::tpy::Poll<::std::monostate>::ready(::std::monostate{});
-    }
-    case S_DONE: ::tpy::tpy_panic("poll after Ready");
-    }
-    __builtin_unreachable();
-}
-
-
-// async def coro(p: tuple[Box, int32]) -> None:
-__coro_coro coro(std::tuple<Box*, int32_t> p) {
-    return __coro_coro(p);
-}
-
-
-// def gen_del(ps: list[Box], t: tuple[Box, int32]) -> Iterator[int32]:
-__gen_gen_del gen_del(std::vector<Box>& ps, std::tuple<Box*, int32_t> t) {
-    return __gen_gen_del(ps, t);
-}
-
-
-// def gen_except() -> Iterator[int32]:
-__gen_gen_except gen_except() {
-    return __gen_gen_except();
-}
-
 // # an Optional local re-pointed at a container element, mutable and readonly
 // def opt_reseat(items: list[Box], ro: readonly[list[Box]]) -> None:
 //     saved: Box | None = None
 //     saved = items[0]  # tpyc: ok
 //     if saved is not None:
 //         saved.n = 40
-//     r: Box | None = None
+//     r: readonly[Box] | None = None
 //     r = ro[0]  # tpyc: ok
 //     print("opt_reseat", items[0].n, r.n if r is not None else -1)
-void opt_reseat(std::vector<Box>& items, const std::vector<Box>& ro) {
-    Box* saved = nullptr;
+void opt_reseat(std::vector<::tpyapp::fixtures::Box>& items, const std::vector<::tpyapp::fixtures::Box>& ro) {
+    ::tpyapp::fixtures::Box* saved = nullptr;
     saved = &(::tpy::__getitem__(items, 0));
     if ((saved != nullptr)) {
         saved->n = 40;
     }
-    const Box* r = nullptr;
+    const ::tpyapp::fixtures::Box* r = nullptr;
     r = &(::tpy::__getitem__(ro, 0));
-    std::cout << "opt_reseat" << " " << ::tpy::__getitem__(items, 0).n << " " << (((r != nullptr)) ? (r->n) : (-1)) << "\n" << ::tpy::check_signals;
+    std::cout << "opt_reseat" << " " << ::tpy::__getitem__(items, 0).n << " " << r->n << "\n" << ::tpy::check_signals;
 }
 
 // # inverse: a single binding of the element
@@ -577,9 +230,9 @@ void opt_reseat(std::vector<Box>& items, const std::vector<Box>& ro) {
 //     a = t[0]  # tpyc: ok
 //     a.n = 22
 //     print("single", b.n)
-void single(Box& b) {
-    auto t = std::tuple<Box*, int32_t>{&(b), 1};
-    Box& a = (*std::get<0>(t));
+void single(::tpyapp::fixtures::Box& b) {
+    auto t = std::tuple<::tpyapp::fixtures::Box*, int32_t>{&(b), 1};
+    ::tpyapp::fixtures::Box& a = (*std::get<0>(t));
     a.n = 22;
     std::cout << "single" << " " << b.n << "\n" << ::tpy::check_signals;
 }
@@ -591,8 +244,8 @@ void single(Box& b) {
 //     a = q  # tpyc: ok
 //     a.n = 24
 //     print("scalar_twin", b.n, q.n)
-void scalar_twin(Box& b, Box& q) {
-    Box* a = &(b);
+void scalar_twin(::tpyapp::fixtures::Box& b, ::tpyapp::fixtures::Box& q) {
+    ::tpyapp::fixtures::Box* a = &(b);
     a->n = 23;
     a = &(q);
     a->n = 24;
@@ -617,80 +270,37 @@ void scalar_twin(Box& b, Box& q) {
 //     loop_body((b, 1), Box(0))
 //     print("gen", list(gen((b, 1))), b.n)
 //     try_finally((b, 1), Box(0))
-//     del_own_then_borrow(Box(2), True)
-//     del_unpack(Box(2))
-//     del_list_elem()
-//     del_borrow_call(H())
-//     del_max_min(Box(1), Box(2))
-//     del_generic([Box(1)], [Box(2)])
-//     del_tuple_elem((b, 1), Box(2))
-//     del_nonlocal(Box(2))
-//     del_fresh_only(True)
-//     del_alias(True)
-//     del_keep(True)
-//     del_nested_record(Box(2))
-//     del_nested_elem(Box(3))
-//     del_aug(Box(2))
-//     del_with(Box(3))
-//     del_except()
-//     del_walrus([Box(5)])
-//     asyncio.run(coro((b, 1)))
-//     ps = [Box(1), Box(2)]
-//     print("gen_del", list(gen_del(ps, (b, 6))), len(ps[0].xs), len(ps[1].xs),
-//           len(b.xs))
-//     print("gen_except", list(gen_except()))
+//     part_del.main(b)
 //     xs = [Box(1)]
 //     opt_reseat(xs, xs)
 //     single(Box(0))
 //     scalar_twin(Box(0), Box(0))
 void main() {
-    H h = H();
-    Box q0 = Box(0);
+    ::tpyapp::fixtures::H h = ::tpyapp::fixtures::H();
+    ::tpyapp::fixtures::Box q0 = ::tpyapp::fixtures::Box(0);
     h.rebind(q0);
-    ::tpyapp::main::tuple_local(::tpy::as_mut_lvalue(Box(0)), ::tpy::as_mut_lvalue(Box(0)));
-    Box b = Box(0);
-    ::tpyapp::main::param_rebind(std::tuple<Box*, int32_t>{&(b), 1}, ::tpy::as_mut_lvalue(Box(0)));
-    ::tpyapp::main::inline_elem(::tpy::as_mut_lvalue(Box(0)));
-    ::tpyapp::main::own_param(std::tuple<Box, int32_t>{Box(0), 1}, ::tpy::as_mut_lvalue(Box(0)));
-    Box r = Box(0);
-    ::tpyapp::main::elem_reseat(std::tuple<Box*, int32_t>{&(b), 1}, std::tuple<Box*, int32_t>{&(r), 2});
-    ::tpyapp::main::readonly_reseat(std::tuple<const Box*, int32_t>{&(b), 1}, std::tuple<const Box*, int32_t>{&(r), 2});
-    ::tpyapp::main::closure(::tpy::as_mut_lvalue(Box(0)), ::tpy::as_mut_lvalue(Box(0)));
-    ::tpyapp::main::match_arm(1, ::tpy::as_mut_lvalue(Box(0)), ::tpy::as_mut_lvalue(Box(0)));
-    ::tpyapp::main::loop_body(std::tuple<Box*, int32_t>{&(b), 1}, ::tpy::as_mut_lvalue(Box(0)));
-    std::cout << "gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen(std::tuple<Box*, int32_t>{&(b), 1}))) << " " << b.n << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::try_finally(std::tuple<Box*, int32_t>{&(b), 1}, ::tpy::as_mut_lvalue(Box(0)));
-    ::tpyapp::main::del_own_then_borrow(::tpy::as_mut_lvalue(Box(2)), true);
-    ::tpyapp::main::del_unpack(::tpy::as_mut_lvalue(Box(2)));
-    ::tpyapp::main::del_list_elem();
-    ::tpyapp::main::del_borrow_call(::tpy::as_mut_lvalue(H()));
-    ::tpyapp::main::del_max_min(::tpy::as_mut_lvalue(Box(1)), ::tpy::as_mut_lvalue(Box(2)));
-    ::tpyapp::main::del_generic(::tpy::as_mut_lvalue(std::vector<Box>{Box(1)}), ::tpy::as_mut_lvalue(std::vector<Box>{Box(2)}));
-    ::tpyapp::main::del_tuple_elem(std::tuple<Box*, int32_t>{&(b), 1}, ::tpy::as_mut_lvalue(Box(2)));
-    ::tpyapp::main::del_nonlocal(::tpy::as_mut_lvalue(Box(2)));
-    ::tpyapp::main::del_fresh_only(true);
-    ::tpyapp::main::del_alias(true);
-    ::tpyapp::main::del_keep(true);
-    ::tpyapp::main::del_nested_record(::tpy::as_mut_lvalue(Box(2)));
-    ::tpyapp::main::del_nested_elem(::tpy::as_mut_lvalue(Box(3)));
-    ::tpyapp::main::del_aug(::tpy::as_mut_lvalue(Box(2)));
-    ::tpyapp::main::del_with(::tpy::as_mut_lvalue(Box(3)));
-    ::tpyapp::main::del_except();
-    ::tpyapp::main::del_walrus(::tpy::as_mut_lvalue(std::vector<Box>{Box(5)}));
-    ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::coro(std::tuple<Box*, int32_t>{&(b), 1})));
-    std::vector<Box> ps = {Box(1), Box(2)};
-    std::cout << "gen_del" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_del(ps, std::tuple<Box*, int32_t>{&(b), 6}))) << " " << ::tpy::__len__(::tpy::__getitem__(ps, 0).xs) << " " << ::tpy::__len__(::tpy::__getitem__(ps, 1).xs) << " " << ::tpy::__len__(b.xs) << "\n" << ::tpy::check_signals;
-    std::cout << "gen_except" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_except())) << "\n" << ::tpy::check_signals;
-    std::vector<Box> xs = {Box(1)};
+    ::tpyapp::main::tuple_local(::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
+    ::tpyapp::fixtures::Box b = ::tpyapp::fixtures::Box(0);
+    ::tpyapp::main::param_rebind(std::tuple<::tpyapp::fixtures::Box*, int32_t>{&(b), 1}, ::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
+    ::tpyapp::main::inline_elem(::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
+    ::tpyapp::main::own_param(std::tuple<::tpyapp::fixtures::Box, int32_t>{::tpyapp::fixtures::Box(0), 1}, ::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
+    ::tpyapp::fixtures::Box r = ::tpyapp::fixtures::Box(0);
+    ::tpyapp::main::elem_reseat(std::tuple<::tpyapp::fixtures::Box*, int32_t>{&(b), 1}, std::tuple<::tpyapp::fixtures::Box*, int32_t>{&(r), 2});
+    ::tpyapp::main::readonly_reseat(std::tuple<const ::tpyapp::fixtures::Box*, int32_t>{&(b), 1}, std::tuple<const ::tpyapp::fixtures::Box*, int32_t>{&(r), 2});
+    ::tpyapp::main::closure(::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
+    ::tpyapp::main::match_arm(1, ::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
+    ::tpyapp::main::loop_body(std::tuple<::tpyapp::fixtures::Box*, int32_t>{&(b), 1}, ::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
+    std::cout << "gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen(std::tuple<::tpyapp::fixtures::Box*, int32_t>{&(b), 1}))) << " " << b.n << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::try_finally(std::tuple<::tpyapp::fixtures::Box*, int32_t>{&(b), 1}, ::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
+    ::tpyapp::part_del::main(b);
+    std::vector<::tpyapp::fixtures::Box> xs = {::tpyapp::fixtures::Box(1)};
     ::tpyapp::main::opt_reseat(xs, xs);
-    ::tpyapp::main::single(::tpy::as_mut_lvalue(Box(0)));
-    ::tpyapp::main::scalar_twin(::tpy::as_mut_lvalue(Box(0)), ::tpy::as_mut_lvalue(Box(0)));
+    ::tpyapp::main::single(::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
+    ::tpyapp::main::scalar_twin(::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::Box(0)));
 }
 
-// # A local first bound to a record element of a tuple and then rebound
-// # (`a = t[0]; a = q`) re-points as the scalar `a = b; a = q` does, and `del`
-// # of a rebound pointer local never moves out of what another binding owns.
-// import asyncio
+// from fixtures import Box, H
+// import part_del
 //
 // main()
 void __tpy_init() {
@@ -698,7 +308,7 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    ::tpystd::asyncio::__tpy_init();
+    ::tpyapp::part_del::__tpy_init();
     ::tpyapp::main::main();
 }
 

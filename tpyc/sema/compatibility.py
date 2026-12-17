@@ -15,7 +15,7 @@ from typing import (TYPE_CHECKING, Callable, Iterable, Iterator, NamedTuple,
 
 from ..type_def_registry import has_view_param_form, type_def_of
 from ..frame_capture import frame_owns_param_copy
-from ..typesys import (UnownedParam, slot_wrapper, generic_opt_trait_type, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
+from ..typesys import (owned_readonly_form, owned_leaf_parts, type_component, UnownedParam, holds_readonly, readonly_at, readonly_object, readonly_transfer, copied_value_type, holds_span, local_readonly_form, nested_reference_tuple, readonly_protects, readonly_spelling, slot_wrapper, generic_opt_trait_type, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
                       BIGINT, is_primitive_type, protocol_param_alternatives,
                       substitute_type_params_structural, ask_owning_slot,
                       concrete_owning_slot_fits)
@@ -54,7 +54,7 @@ from ..value_category import (
     peel_coerce, peel_value_wrappers, const_place,
     accessor_returns_ref, holds_no_pointer, value_may_point,
     finalized_on_path, place_dies, origin_lends, origin_new, origin_shared,
-    tuple_subscript_index)
+    tuple_subscript_index, select_arms)
 from . import own_copy
 from .alias_rebind import (
     pointer_tuple_names, top_level, tuple_elem_owned, tuple_source_elem_owned,
@@ -118,7 +118,7 @@ from .storage_walk import (Leaf, LeafKind, MarkRequest, StorageKey, Use,
 from .numeric_lattice import (fixed_int_range_contains, numeric_info,
                              smallest_common_int)
 from ..diagnostics import (
-    Diagnostic, DiagnosticLevel, SemanticError, TypeMismatchError, NOCOPY_REMEDIATION_HINT, NOCOPY_NO_AUTO_MOVE_HINT,
+    Diagnostic, DiagnosticLevel, SemanticError, TypeMismatchError, NOCOPY_REMEDIATION_HINT, NOCOPY_NO_AUTO_MOVE_HINT, NOCOPY_READONLY_HINT, READONLY_NEVER_MOVED,
     nocopy_never_handed_over_hint,
     insert_in_source_order,
     CONSUMING_FIELD_MOVE_NOTE, CONSUMING_FIELD_COPY_CLAUSE,
@@ -731,10 +731,11 @@ class ArgParam:
 class CompatError:
     """Type compatibility check failure (returned by _check_compat, not raised)."""
     __slots__ = ('message', 'loc', 'copy_admits', 'tuple_copy_remedy',
-                 'mismatch')
+                 'mismatch', 'readonly_access')
 
     def __init__(self, message: str, loc: SourceLocation | None = None, *,
                  copy_admits: bool = False,
+                 readonly_access: bool = False,
                  mismatch: tuple[str, str] | None = None):
         self.message = message
         self.loc = loc
@@ -743,6 +744,9 @@ class CompatError:
         # A readonly reference met a mutable reference slot, which a `copy()`
         # of the source would fill.
         self.copy_admits = copy_admits
+        # A readonly value refused at a mutable reference slot, which a slot
+        # declared readonly would take.
+        self.readonly_access = readonly_access
         # ...as an element of a readonly tuple: an owning slot names
         # `copy()` of the whole source as the remedy.
         self.tuple_copy_remedy = False
@@ -1065,8 +1069,11 @@ class TypeCompatibility:
             _, msg = own_copy.slot_message(
                 display_type, display_type, "owned storage",
                 own_copy.KIND_ELEMENTS, hint, non_copyable=True,
-                nocopy_hint=self._never_handed_over_hint(source)
-                or NOCOPY_REMEDIATION_HINT)
+                nocopy_hint=(NOCOPY_READONLY_HINT
+                             if source is not None
+                             and not self.read_gives(source)
+                             else self._never_handed_over_hint(source)
+                             or NOCOPY_REMEDIATION_HINT))
             self.ctx.copy_error(msg, loc, source)
             return
         self.ctx.copy_warning(
@@ -1495,6 +1502,9 @@ class TypeCompatibility:
         *,
         param: ArgParam | None = None,
         boundary: 'Boundary | None' = None,
+        local: TpyType | None = None,
+        readonly_escape: bool = True,
+        fresh_decided: bool = False,
     ) -> Optional[Coercion]:
         """Check if actual type is compatible with expected type.
 
@@ -1504,7 +1514,12 @@ class TypeCompatibility:
         the union members the check landed the value in. `boundary`: the
         place receiving the value (`landings`); a committing check records
         its landing there, replacing what an earlier check of the same
-        boundary recorded (an empty landing clears it).
+        boundary recorded (an empty landing clears it). `local`: the type an
+        annotation declares the local receiving the value at; a readonly
+        value it refuses names the readonly declaration as the escape, where
+        the binder takes one (`readonly_escape`). `fresh_decided`: the
+        source's fresh-readonly check ran where its type was decided (a
+        container literal element's, `stored_elem_type`).
 
         A slot step that does not commit (`SemanticContext.slot_step_commits`)
         asks it as a query, as does a caller that opens a `ProbeSlot.QUERY`
@@ -1522,14 +1537,88 @@ class TypeCompatibility:
             result = self._check_type_compatible(
                 actual, expected, context, loc, source_expr, is_return,
                 coercion_ctx, target_is_storage_form, landing, param=param,
-                boundary=boundary)
+                boundary=boundary, local=local,
+                readonly_escape=readonly_escape,
+                fresh_decided=fresh_decided)
             if boundary is not None:
                 self.register_landing(boundary, landing.members)
             return result
         with self.ctx.probe_slot_scope(ProbeSlot.QUERY):
             return self._check_type_compatible(
                 actual, expected, context, loc, source_expr, is_return,
-                coercion_ctx, target_is_storage_form, landing, param=param)
+                coercion_ctx, target_is_storage_form, landing, param=param,
+                local=local, readonly_escape=readonly_escape,
+                fresh_decided=fresh_decided)
+
+    def _local_access_remedy(self, local: TpyType, after: bool,
+                             readonly_escape: bool,
+                             source_expr: TpyExpr | None) -> str:
+        """The lever for a readonly value refused at a local declared
+        mutable: the readonly spelling of its annotation, or dropping it (an
+        unannotated local takes its value's access), each named only where
+        it binds the value. In an `@auto_readonly` body the readonly
+        spelling fits one clone only; a binder with no `readonly_escape` (a
+        match capture) binds a fresh name instead. `after`: another remedy
+        precedes it."""
+        here = self.ctx.func.current_function
+        if getattr(here, "auto_readonly_polarity", None) == "apply":
+            return (", or drop the annotation (an @auto_readonly body)"
+                    if after else
+                    " -- in an @auto_readonly body, drop the annotation")
+        literal = self.readonly_literal_element(source_expr)
+        if literal is not None:
+            # A tuple literal over a readonly element lowers at no local
+            # unannotated, nor declared readonly over a reference
+            # (BUGS.md#readonly-tuple-literal-local-copies); a span's
+            # per-element spelling binds it, else only a copy of the element.
+            if holds_span(local) and readonly_escape:
+                return (f"{', or' if after else ' --'} declare it "
+                        f"'{readonly_spelling(local)}'")
+            return (f"{', or' if after else ' --'} use copy({literal}) to "
+                    f"store a mutable copy of the element")
+        if nested_reference_tuple(local):
+            # No nested tuple local lowers over readonly references.
+            return ""
+        bare = unwrap_readonly(local)
+        bare = bare.inner if isinstance(bare, OptionalType) else bare
+        frame_union = (isinstance(bare, UnionType)
+                       and not bare.is_value_type()
+                       and isinstance(here, TpyFunction)
+                       and (here.is_generator or here.is_async))
+        if readonly_escape and frame_union:
+            # A union local declared readonly is refused in a frame.
+            return (", or drop the annotation" if after
+                    else " -- drop the annotation")
+        declare = (f"declare it '{readonly_spelling(local)}'"
+                   if readonly_escape else "bind a fresh name")
+        return (f", {declare}, or drop the annotation" if after
+                else f" -- {declare} or drop the annotation")
+
+    def readonly_literal_element(self, source_expr: TpyExpr | None
+                                  ) -> str | None:
+        """The spelling of the first element of tuple literal
+        `source_expr` (at any depth) holding a readonly reference, if
+        any."""
+        if not isinstance(source_expr, TpyTupleLiteral):
+            return None
+        for e in source_expr.elements:
+            inner = self.readonly_literal_element(e)
+            if inner is not None:
+                return inner
+            if (not isinstance(e, TpyTupleLiteral)
+                    and holds_readonly(self.ctx.get_expr_type(e))):
+                return self._source_spelling(e)
+        return None
+
+    def _source_spelling(self, e: TpyExpr) -> str:
+        """`e` as the source spells it (`h.a`, `xs[0]`), so a remedy
+        naming it pastes as is; `...` where the tree keeps no one-line
+        text."""
+        if isinstance(e, TpyName):
+            return e.name
+        text = (e.loc.span_text(self.ctx.source_lines)
+                if e.loc is not None else None)
+        return text or "..."
 
     @staticmethod
     def _readonly_arg_remedy(expected: TpyType, is_mutable_span: bool,
@@ -1620,6 +1709,9 @@ class TypeCompatibility:
         *,
         param: ArgParam | None = None,
         boundary: 'Boundary | None' = None,
+        local: TpyType | None = None,
+        readonly_escape: bool = True,
+        fresh_decided: bool = False,
     ) -> Optional[Coercion]:
         """`check_type_compatible`, its writes made only where the slot
         step commits (`SemanticContext.slot_step_commits`)."""
@@ -1653,9 +1745,32 @@ class TypeCompatibility:
             self._check_readonly_return(
                 self._narrowed_member_access(actual, source_expr), expected,
                 loc)
+        if local is not None or param is not None or is_return:
+            # A local, a parameter or a result holds a readonly Optional in
+            # one form, owned or not (`owned_readonly_form`); a field or
+            # element keeps its own.
+            held = owned_readonly_form(actual)
+            if (held is not actual and isinstance(expected, OptionalType)
+                    and isinstance(expected.inner, OwnType)):
+                # The two spellings of an owned Optional read as one: the
+                # readonly one's (`Own[readonly[X | None]]`).
+                expected = OwnType(expected.with_inner(expected.inner.wrapped))
+            actual = held
+            expected = owned_readonly_form(expected)
+        # A fresh readonly value at a mutable owning slot: refused here,
+        # at the committed slot, for every sink alike. A parameter readonly
+        # by declaration is judged as its `readonly[...]` spelling.
+        fresh_slot = (make_readonly(expected)
+                      if param is not None and param.unwritten
+                      and not is_return else expected)
+        fresh_ro = None if fresh_decided else self.fresh_readonly_refusal(
+            source_expr, actual, fresh_slot, context, loc,
+            is_return=is_return,
+            storage=target_is_storage_form and local is None)
         # A check that produces the coercion is where a list literal's
         # element is decided by the typed container it meets.
-        result = self._check_compat(actual, expected, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form, landing=landing, param=param)
+        result = (fresh_ro if fresh_ro is not None else
+                  self._check_compat(actual, expected, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form, landing=landing, param=param))
         if isinstance(result, CompatError):
             # A literal-seeded local takes its type from what is stored in
             # it, never from a use: say what declares the type the use wants.
@@ -1663,13 +1778,20 @@ class TypeCompatibility:
                     if isinstance(source_expr, TpyName)
                     else self.pend.elem_annotation_hint(source_expr, expected,
                                                         coercion_ctx))
-            if result.tuple_copy_remedy and self._sink_owns_its_value(
-                    expected, coercion_ctx, target_is_storage_form):
+            if (result.tuple_copy_remedy
+                    and not nested_reference_tuple(expected)
+                    and self._sink_owns_its_value(
+                        expected, coercion_ctx, target_is_storage_form)):
                 # The store refuses the readonly element as it refuses a
                 # readonly scalar; a copy of the tuple is mutable throughout.
-                src = (source_expr.name if isinstance(source_expr, TpyName)
-                       else "...")
+                src = (self._source_spelling(source_expr)
+                       if source_expr is not None else "...")
                 hint += f" -- use copy({src}) to store a mutable copy"
+            if (result.readonly_access and local is not None
+                    and not holds_readonly(local)):
+                hint += self._local_access_remedy(
+                    local, after=bool(hint), readonly_escape=readonly_escape,
+                    source_expr=source_expr)
             if not hint and result.mismatch is not None:
                 raise TypeMismatchError(result.message, result.loc,
                                         result.mismatch)
@@ -2026,16 +2148,21 @@ class TypeCompatibility:
         # readonly[T] -> readonly[T]: unwrap and check inner types
         # T -> readonly[T]: always OK (adding const is safe)
         if isinstance(expected, ReadonlyType):
-            actual_inner = unwrap_readonly(actual)
+            # Read through the slot, an Optional's readonly payload is the
+            # slot's own readonly (`local_readonly_form`), on either side.
+            actual_inner = unwrap_readonly(
+                local_readonly_form(unwrap_readonly(actual)))
+            expected_inner = unwrap_readonly(
+                local_readonly_form(expected.wrapped))
             if (is_readonly_ptr(actual_inner)
-                    and not isinstance(unwrap_ref_type(expected.wrapped), PtrType)):
+                    and not isinstance(unwrap_ref_type(expected_inner), PtrType)):
                 # A readonly slot takes the pointee of a readonly pointer as
                 # it would a mutable one's: it hands out no write either way.
                 # A readonly POINTER slot (a field that cannot be re-pointed)
                 # keeps the pointee's own access.
                 actual_inner = PtrType(actual_inner.inner_pointee)
             return self._check_compat(
-                actual_inner, expected.wrapped, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form,
+                actual_inner, expected_inner, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form,
                 sink_owns, slot_readonly=True, landing=landing, param=param)
 
         # A static-protocol or type-parameter value's type is the argument's,
@@ -2053,6 +2180,16 @@ class TypeCompatibility:
         # capture's, which owns their message.
         # Note: mutable Span is NOT excepted even for returns -- you cannot
         # construct a mutable span from a const container.
+        if (isinstance(actual, OwnType)
+                and isinstance(actual.wrapped, ReadonlyType)
+                and not isinstance(expected, OwnType)):
+            # An owned readonly object is held readonly as a named holder
+            # of it is: a slot that does not take it over owned meets its
+            # readonly.
+            return self._check_compat(
+                actual.wrapped, expected, context, loc, source_expr,
+                is_return, coercion_ctx, target_is_storage_form, sink_owns,
+                slot_readonly=slot_readonly, landing=landing, param=param)
         if (isinstance(actual, ReadonlyType) and is_callable_type(expected)
                 and isinstance(actual.wrapped, NominalType)):
             overloads = self._call_overloads(actual.wrapped)
@@ -2061,6 +2198,15 @@ class TypeCompatibility:
                     actual.wrapped, overloads, expected, context, loc,
                     source_expr, readonly_receiver=True)
         if isinstance(actual, ReadonlyType) and not isinstance(expected, ReadonlyType):
+            if slot_readonly and readonly_protects(expected):
+                # Inside a readonly slot every part is read readonly: a
+                # readonly part takes nothing from it (a handle -- a `Span`,
+                # a `Ptr` -- keeps its referent's own access).
+                return self._check_compat(
+                    actual.wrapped, expected, context, loc, source_expr,
+                    is_return, coercion_ctx, target_is_storage_form,
+                    sink_owns, slot_readonly=True, landing=landing,
+                    param=param)
             unwritten = (make_readonly(expected) if param is not None and param.unwritten
                          and not is_return else None)
             if isinstance(unwritten, ReadonlyType):
@@ -2085,17 +2231,21 @@ class TypeCompatibility:
             is_mutable_span = is_span(expected) and not is_readonly_span(expected)
             if (not expected.is_value_type() or is_mutable_span) and (not is_return or is_mutable_span):
                 declare = ""
-                if (not is_return and param is not None
+                # A readonly owning-element parameter refuses a fresh
+                # container too, so only a named holder is told to declare it.
+                fresh_owning = (source_expr is not None and param is not None
+                                and not param.library
+                                and owning_element_slot(expected,
+                                                        self.ctx.registry)
+                                and self.new_value(source_expr))
+                if (not is_return and param is not None and not fresh_owning
                         and (is_mutable_span or is_protocol_type(expected))):
                     declare = self._readonly_arg_remedy(
                         expected, is_mutable_span, param)
-                return CompatError(
-                    f"Cannot return readonly[{actual.wrapped}] as mutable {expected}; "
-                    f"use Span[readonly[T]] or annotate return type with auto_readonly[T]"
-                    if is_return else
-                    f"Cannot pass readonly[{actual.wrapped}] as mutable {expected} in {context}{declare}",
-                    loc, copy_admits=not (is_return or is_mutable_span),
-                )
+                return self.readonly_into_mutable_error(
+                    actual.wrapped, expected, context, loc, is_return,
+                    declare=declare, copy_admits=not (is_return
+                                                      or is_mutable_span))
             span_refused = readonly_span_refusal(self.ctx, actual.wrapped,
                                                  expected)
             if span_refused is not None:
@@ -2131,7 +2281,8 @@ class TypeCompatibility:
             # copy of a record/container requires explicit copy(). Suppressed
             # for rvalue sources (no other handle), copy()-wrapped sources,
             # and last-use auto-move (matches the dict.update convention).
-            inner = unwrap_own(unwrap_readonly(actual_for_check))
+            # The box holds a mutable copy of a readonly value.
+            inner = peel_slot(actual_for_check)
             if not self.ctx.slot_step_commits():
                 return INTO_ANY
             if source_expr is not None and self.truth is not None:
@@ -2273,6 +2424,13 @@ class TypeCompatibility:
                 actual_inner = actual.wrapped
             else:
                 actual_inner = actual
+            if slot_readonly:
+                # A readonly slot takes a readonly value as it is, in either
+                # spelling of a readonly Optional.
+                actual_inner = unwrap_readonly(actual_inner)
+                if isinstance(actual_inner, OptionalType):
+                    actual_inner = actual_inner.with_inner(
+                        unwrap_readonly(actual_inner.inner))
             # Own[Optional[T]] -> Optional[T]: exact match after unwrap
             if actual_inner == expected:
                 return None
@@ -2736,10 +2894,13 @@ class TypeCompatibility:
                         and not returned_name and ref_scalar
                         and self.source_copies_into_storage(source_expr,
                                                             is_auto_moved)):
-                    value_type = self.diag_type(self.ctx.get_expr_type(source_expr))
+                    value_type = self.diag_type(
+                        self.ctx.get_expr_type(source_expr))
                     deferred = self.ctx.defer_own_copy_verdict(
                         value_type, expected.wrapped, "owned storage", source_expr,
                         source=source_expr)
+                    # The copy holds the value, however the source holds it.
+                    value_type = copied_value_type(value_type)
                     note = self.binding_note(source_expr)
                     copied = self.pend.list_cells(
                         self.ctx.get_expr_type(source_expr))
@@ -2786,11 +2947,18 @@ class TypeCompatibility:
             if self.ctx.registry.is_subclass_of(actual, expected.wrapped):
                 return CompatError(
                     f"Type mismatch in {context}: expected {expected.wrapped}, got {actual}", loc)
+            if (isinstance(actual, OwnType)
+                    and isinstance(actual.wrapped, ReadonlyType)
+                    and not isinstance(expected.wrapped, ReadonlyType)):
+                # An owned readonly object reaches a mutable owning slot only
+                # as a copy (a fresh one is refused before this), as a
+                # borrowed readonly one does: the copy is mutable.
+                actual = actual.wrapped.wrapped
             return self._check_compat(actual, expected.wrapped, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form, sink_owns, landing=landing, param=param)
 
         # Allow Own[T] -> T coercion (receiving an owned value)
         if isinstance(actual, OwnType):
-            return self._check_compat(actual.wrapped, expected, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form, sink_owns, landing=landing, param=param)
+            return self._check_compat(actual.wrapped, expected, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form, sink_owns, slot_readonly=slot_readonly, landing=landing, param=param)
 
         # Tuple-to-tuple: same length, element-wise compatible
         if isinstance(actual, TupleType) and isinstance(expected, TupleType):
@@ -2826,6 +2994,15 @@ class TypeCompatibility:
                 # checked as an `Own[T]` element is.
                 if isinstance(e, OptionalType) and unwrap_optional_own(e):
                     e = OwnType(drop_own_marker(e))
+                if (sink_owns and isinstance(a, OwnType)
+                        and isinstance(a.wrapped, ReadonlyType)
+                        and not isinstance(e, (OwnType, ReadonlyType))):
+                    # An owning tuple's element is its `Own` slot, as the
+                    # twin `tuple[Own[A], ...]` spells it: it copies an
+                    # owned readonly object, which the source's own check
+                    # warns.
+                    e = OwnType(e)
+                    sub = None
                 # A tuple ELEMENT is an owning storage slot whatever position
                 # the tuple itself sits at: the tuple holds its elements by
                 # value, so a borrowing tuple parameter still owns each one.
@@ -2837,7 +3014,7 @@ class TypeCompatibility:
                     source_expr=None if i in decided else sub,
                     is_return=is_return,
                     coercion_ctx=coercion_ctx, target_is_storage_form=True,
-                    sink_owns=True,
+                    sink_owns=True, slot_readonly=slot_readonly,
                     landing=landing.at(i) if landing is not None else None,
                     param=param)
                 if isinstance(result, CompatError):
@@ -3344,6 +3521,7 @@ class TypeCompatibility:
         *,
         param: ArgParam | None = None,
         boundary: 'Boundary | None' = None,
+        local: TpyType | None = None,
     ) -> TpyExpr:
         """Wrap expr in a coercion node if a conversion is needed.
 
@@ -3354,6 +3532,8 @@ class TypeCompatibility:
         inferred (`site_coercion` refuses a narrowing into it).
         param: the parameter an argument lands in, as a diagnostic names it
         (`'a'`; `parameter 'object' of list.append` for a builtin's).
+        local: the declared type of the local the value binds
+        (`check_type_compatible`).
 
         A slot step that does not commit (`SemanticContext.slot_step_commits`)
         validates the conversion and hands `expr` back untouched: its
@@ -3438,6 +3618,7 @@ class TypeCompatibility:
             landing=landing,
             param=param,
             boundary=boundary,
+            local=local,
         )
         if not commits:
             return source
@@ -3617,11 +3798,16 @@ class TypeCompatibility:
 
     def coerce_reassignment(
         self, name: str, existing_type: TpyType, value_type: TpyType,
-        value_expr: TpyExpr, err_node,
+        value_expr: TpyExpr, err_node, declared: TpyType | None = None,
     ) -> tuple[TpyType, TpyExpr]:
         """Single entry point for local-reassignment compatibility, so the
         per-shape rules can't drift between the var-decl and walrus paths.
         `err_node` is the declaration or walrus, whose value it receives.
+
+        `declared`: the type an annotation declares the local at
+        (`declared_local_type`). An annotated local's type is its
+        annotation: a readonly value meets it as at a parameter, and no
+        access flows in from a value.
 
         Returns (resolved_target_type, coerced_value_expr); raises on an
         incompatible RHS. Callers keep their own var_types / declared-type
@@ -3725,12 +3911,19 @@ class TypeCompatibility:
         elif not (isinstance(inner_existing, IntLiteralType) and is_integer_type(var_type)):
             slot, undecided = self._repointed_tuple_slot(
                 name, var_type, value_expr)
+            if isinstance(declared, ReadonlyType):
+                slot = make_readonly(slot)
             coerced = self.coerce_expr(
-                value_expr, inner_value, slot, ctx,
-                coercion_ctx=CoercionContext.ASSIGN, boundary=boundary)
+                value_expr, inner_value if declared is None else value_type,
+                slot, ctx,
+                coercion_ctx=CoercionContext.ASSIGN, boundary=boundary,
+                local=declared)
             if undecided:
                 self.park_repointed_tuple_check(
                     name, err_node, value_expr, inner_value, var_type, ctx)
+        if declared is not None:
+            return (make_readonly(var_type) if isinstance(declared, ReadonlyType)
+                    else var_type), coerced
         # Readonly status flows from the value expression.
         if isinstance(value_type, ReadonlyType):
             if isinstance(var_type, OptionalType):
@@ -4385,10 +4578,11 @@ class TypeCompatibility:
 
     def _owned_last_use(self, expr: 'TpyExpr | None') -> TypeGuard[TpyName]:
         """A name read carrying the last-use mark of a name that owns its
-        value (`_is_owned_var`)."""
+        value (`_is_owned_var`) and gives it (`read_gives`)."""
         return (isinstance(expr, TpyName)
                 and expr in self.ctx.all_last_uses
-                and self._is_owned_var(expr.name))
+                and self._is_owned_var(expr.name)
+                and self.gives_some(expr))
 
     def claim_name_move(self, expr: 'TpyExpr | None',
                         slot: 'OwnType | None' = None,
@@ -4460,6 +4654,7 @@ class TypeCompatibility:
         copies with the sink's warning, as the local's does."""
         return (expr.name in self.ctx.func.loop_vars
                 and expr in self.ctx.all_last_uses
+                and self.gives_some(expr)
                 and not self.demoted_by_hidden_borrow(expr))
 
     def _settled_name_moves(self, expr: 'TpyExpr | None',
@@ -4506,7 +4701,9 @@ class TypeCompatibility:
         consumes. `deferred_return` False: a parameter's return under a
         `finally` consumes only where it is a real last use (a VALUE leaf,
         whose copy costs nothing observable, `copy_permission`)."""
-        if not self.read_owns_leaf(read, path):
+        # A leaf the read holds readonly is never given away.
+        if not (self.read_owns_leaf(read, path)
+                and self.read_gives(read, (path,))):
             return False
         binding = self.ctx.read_bindings[read]
         comp = self.ctx.comp_moves.get(read)
@@ -4516,6 +4713,251 @@ class TypeCompatibility:
                 or (returned and deferred_return
                     and binding.kind is ReadKind.PARAM
                     and self._return_consumes_param(read)))
+
+    def read_gives(self, read: 'TpyExpr | None',
+                   paths: 'Iterable[ElemPath] | None' = None, *,
+                   t: 'TpyType | None' = None) -> bool:
+        """THE decider of whether read `read` may hand its leaves on to an
+        owning slot, as far as their access goes: never a leaf its type
+        holds readonly (`readonly_at`) -- a holder of a readonly object
+        never gives it away, a temporary neither, so an owning slot copies
+        it as it copies a borrowed one. `paths`: the leaves asked about;
+        None asks about everything the read hands on whole -- a tuple's
+        leaves its binding owns (a borrowed element is a pointer the tuple
+        holds), or a fresh tuple's its type owns (`readonly_transfer`).
+        `t`: the read's type where the walk has not recorded it yet, or
+        where no expression reads it (`read` None: a closure's capture).
+        Asked beside the ownership fact (`read_owns_leaf`), which it does
+        not change: the holder still owns its storage."""
+        read = peel_coerce(read) if read is not None else None
+        if t is None and read is not None:
+            t = self.ctx.get_expr_type(read)
+        if paths is None:
+            binding = (self.ctx.read_bindings.get(read)
+                       if isinstance(read, TpyName) else None)
+            if bare_tuple(t) is None:
+                paths = ((),)
+            elif binding is None:
+                return not readonly_transfer(t)
+            else:
+                paths = read_ownership(self.ctx, binding).owned_among(
+                    t, leaf_paths(t))
+        return not any(readonly_at(t, p) for p in paths)
+
+    def kept_leaves(self, t: TpyType,
+                    among: 'Iterable[ElemPath] | None' = None
+                    ) -> frozenset:
+        """THE walk of the leaves -- every leaf path and the whole -- a
+        holder of a value of type `t` may not give away (`read_gives`),
+        among the ones it owns (`among`; every one where None: a name read
+        settles its binding's ownership later, `settle_read_keeps`)."""
+        paths = leaf_paths(t) | {()} if among is None else among
+        return frozenset(p for p in paths
+                         if not self.read_gives(None, (p,), t=t))
+
+    def record_read_keeps(self, read: TpyName, t: 'TpyType | None') -> None:
+        """Record the leaves name read `read`, of type `t`, may not give
+        away (`read_gives`), for every reader after sema (`read_keeps`)."""
+        if t is None:
+            return
+        kept = self.kept_leaves(t)
+        if kept:
+            self.ctx.read_keeps[read] = kept
+            if self.ctx.func is not None:
+                self.ctx.func.kept_reads.append(read)
+        else:
+            self.ctx.read_keeps.pop(read, None)
+
+    def settle_read_keeps(self) -> None:
+        """Once the ownership fact is complete, each recorded read keeps
+        the readonly leaves its binding owns: a leaf it only borrows is
+        not its to give away."""
+        fs = self.ctx.func
+        reads, fs.kept_reads = fs.kept_reads, []
+        for read in reads:
+            kept = self.ctx.read_keeps.get(read)
+            binding = self.ctx.read_bindings.get(read)
+            if kept is None or binding is None:
+                continue
+            t = self.ctx.get_expr_type(read)
+            owned = read_ownership(self.ctx, binding).owned_among(t, kept)
+            if owned:
+                self.ctx.read_keeps[read] = owned
+            else:
+                self.ctx.read_keeps.pop(read, None)
+
+    def gives_some(self, read: TpyExpr, *,
+                   t: 'TpyType | None' = None) -> bool:
+        """Some leaf read `read` (of type `t` where the walk has not
+        recorded it yet) hands on whole may go (`read_gives` per leaf): a
+        mixed tuple's mutable leaves move while its readonly ones stay, as
+        each leaf's record says. The question of a claim on the whole
+        read."""
+        read = peel_coerce(read)
+        if t is None:
+            t = self.ctx.get_expr_type(read)
+        binding = (self.ctx.read_bindings.get(read)
+                   if isinstance(read, TpyName) else None)
+        if bare_tuple(t) is None:
+            return self.read_gives(read, t=t)
+        # A value leaf's move is its copy: only an object leaf decides.
+        refs = reference_paths(t)
+        paths = (read_ownership(self.ctx, binding).owned_among(t, refs)
+                 if binding is not None
+                 else [p for p in owned_leaf_parts(t) if p in refs])
+        return not paths or any(self.read_gives(read, (p,), t=t)
+                                for p in paths)
+
+    def readonly_into_mutable_error(
+            self, held: TpyType, expected: TpyType, context: str,
+            loc: 'SourceLocation | None', is_return: bool, *,
+            declare: str = "", copy_admits: bool = False,
+            fresh: bool = False, collapsed: bool = False,
+            tuple_source: bool = False,
+            owning_iterable: bool = False) -> CompatError:
+        """THE refusal of a readonly `held` object at mutable `expected`
+        storage. `fresh`: a new value no name holds (`fresh_readonly_leaf`),
+        which a `copy()` or a binding of its own turns into a copy -- but
+        not a tuple (`tuple_source`), nor a container an owning element
+        slot declared readonly takes over (`owning_iterable`), whose copy
+        and holder do not lower at every sink yet: no remedy is named for
+        them.
+        `collapsed`: the storage is a generic `Own[T]` whose readonly `T`
+        its substitution dropped, which no remedy at the call reaches."""
+        if fresh:
+            remedy = ("a generic Own[T] parameter does not keep a "
+                      "readonly T readonly yet" if collapsed
+                      else "it is @nocopy, so only storage declared readonly "
+                      "takes it" if self.ctx.is_type_non_copyable(held)
+                      else "" if tuple_source or owning_iterable
+                      else "use copy(...) for a mutable copy, or bind it to "
+                      "a name first")
+            verb = "return" if is_return else "pass"
+            # A box holds no access of its own: it takes a mutable copy.
+            target = ("into Any" if isinstance(expected, AnyType)
+                      else "into an owning iterable" if owning_iterable
+                      else f"as mutable {expected}")
+            return CompatError(
+                f"Cannot {verb} readonly[{held}] {target} in "
+                f"{context}" + (f" -- {remedy}" if remedy else ""), loc)
+        if is_return:
+            return CompatError(
+                f"Cannot return readonly[{held}] as mutable {expected}; "
+                f"use Span[readonly[T]] or annotate return type with "
+                f"auto_readonly[T]", loc, copy_admits=copy_admits)
+        return CompatError(
+            f"Cannot pass readonly[{held}] as mutable {expected} in "
+            f"{context}{declare}", loc, copy_admits=copy_admits,
+            readonly_access=True)
+
+    def fresh_readonly_refusal(self, src: 'TpyExpr | None',
+                               actual: TpyType, slot: TpyType,
+                               context: str, loc: 'SourceLocation | None',
+                               *, is_return: bool = False,
+                               storage: bool = False) -> 'CompatError | None':
+        """THE refusal of a fresh readonly value at mutable owning `slot`
+        (`fresh_readonly_leaf`, the one check, through the one builder),
+        asked at the committed slot only: by the compatibility check of
+        every sink, and by a container literal deciding its element's
+        type (`stored_elem_type`) before it checks it against its slot."""
+        if not self.ctx.slot_step_commits() or self.ctx.trial_depth:
+            return None
+        leaf = self.fresh_readonly_leaf(src, actual, slot, storage=storage)
+        if leaf is None:
+            return None
+        root_taken = (readonly_at(slot, ())
+                      and owning_element_slot(slot, self.ctx.registry))
+        box = unwrap_own(unwrap_ref_type(slot))
+        own = unwrap_ref_type(slot)
+        src_t = self.ctx.get_expr_type(src) if src is not None else None
+        return self.readonly_into_mutable_error(
+            leaf, box if isinstance(box, AnyType) else leaf, context, loc,
+            is_return, fresh=True,
+            collapsed=isinstance(own, OwnType) and own.collapsed_readonly,
+            tuple_source=src_t is not None
+            and isinstance(peel_slot(src_t), TupleType),
+            owning_iterable=root_taken)
+
+    def stored_elem_type(self, elem: TpyExpr, t: TpyType,
+                         expected: 'TpyType | None') -> TpyType:
+        """The type a container holds element `elem` of type `t` at: a
+        slot declared readonly holds it as it is; a slot declared mutable
+        holds its own mutable copy, which a fresh readonly value is refused
+        (`fresh_readonly_refusal`); an inferred slot holds a copy, mutable,
+        of what a holder lends and a NEW readonly leaf as it is, built in
+        place."""
+        if expected is not None:
+            if readonly_object(expected):
+                return t
+            err = self.fresh_readonly_refusal(
+                elem, t, OwnType(expected), "container literal element",
+                getattr(elem, "loc", None))
+            if err is not None:
+                raise SemanticError(err.message, err.loc)
+            return _mutable_copy(t)
+        keep = frozenset(
+            p for p in leaf_paths(t) if readonly_at(t, p) and any(
+                self.new_value(sup, rel)
+                and readonly_at(self.ctx.get_expr_type(sup), rel)
+                for sup, rel in self._leaf_suppliers(elem, p)))
+        return _held_elem(t, keep, ())
+
+    def fresh_readonly_leaf(self, src: 'TpyExpr | None', actual: TpyType,
+                            slot: TpyType, *, storage: bool = False
+                            ) -> 'TpyType | None':
+        """THE check of a fresh readonly value at mutable owning storage:
+        the type of the first leaf `slot` owns mutable (an `Own` leaf, an
+        `Any` box, every leaf of `storage`) whose supplier in `src` -- a
+        select's arm, a tuple literal's member, the value itself -- holds
+        it readonly and is NEW (`new_value`): no holder hands it on, so no
+        copy is made of it either. Judged per supplier leaf: a named
+        readonly member of a fresh tuple is a holder's, copied."""
+        if src is None:
+            return None
+        core = unwrap_ref_type(slot)
+        if isinstance(core, AnyType):
+            # A box takes the whole value, every leaf of it.
+            paths = sorted(leaf_paths(self.ctx.get_expr_type(src)) | {()})
+        else:
+            paths = (sorted(leaf_paths(slot)) if storage
+                     else owned_leaf_parts(slot))
+        # An owning element slot consumes the container it is given, so it
+        # owns its root: viewed readonly, it still takes the elements over
+        # (a mutable one refuses a readonly root, named or fresh, at its
+        # access check).
+        consumes_root = (readonly_at(slot, ())
+                         and owning_element_slot(slot, self.ctx.registry))
+        if consumes_root:
+            paths = [*paths, ()]
+        for p in paths:
+            if readonly_at(slot, p) and not (consumes_root and p == ()):
+                continue
+            for sup, rel in self._leaf_suppliers(src, p):
+                t = self.ctx.get_expr_type(sup)
+                if (t is not None and readonly_at(t, rel)
+                        and self.new_value(sup, rel)):
+                    return copied_value_type(type_component(t, rel) or t)
+        return None
+
+    def _leaf_suppliers(self, src: TpyExpr, path: ElemPath
+                        ) -> 'Iterator[tuple[TpyExpr, ElemPath]]':
+        """The expressions the leaf at `path` of `src` may come from, each
+        with the path of the leaf in it: a select's arms (`select_arms`, a
+        value `and` / `or` included), a tuple literal's member, the value
+        itself; none under an explicit `copy()`."""
+        e = peel_coerce(src)
+        if self.is_copy_call(e):
+            return
+        arms = select_arms(e)
+        if arms is not None:
+            for arm in arms:
+                yield from self._leaf_suppliers(arm, path)
+            return
+        if (isinstance(e, TpyTupleLiteral) and path
+                and 0 <= path[0] < len(e.elements)):
+            yield from self._leaf_suppliers(e.elements[path[0]], path[1:])
+            return
+        yield e, path
 
     def read_owns_leaf(self, read: TpyName, path: ElemPath) -> bool:
         """The binding name `read` resolved to owns its leaf at `path`
@@ -4581,6 +5023,7 @@ class TypeCompatibility:
             if isinstance(r, ConsumingLoop) and not fs.owns_whole(r.name):
                 r.revert()
         record_body_ownership(self.ctx, body)
+        self.settle_read_keeps()
         start = fs.copies_from
         before = len(self.ctx.diagnostics)
         for r in reads:
@@ -4827,6 +5270,8 @@ class TypeCompatibility:
         inner = elem
         while isinstance(inner, TpyCoerce):
             inner = inner.expr
+        if not self.gives_some(inner):
+            return False
         if binding is not None:
             assert isinstance(inner, TpyName) and is_last_sink
             gens = binding.comp.generators
@@ -4928,6 +5373,7 @@ class TypeCompatibility:
         t = self.ctx.get_expr_type(read)
         # A value leaf held by reference is copied by the bare read too.
         return (read in self.ctx.all_last_uses
+                and self.read_gives(read, leaf_paths(t))
                 and read_ownership(self.ctx, binding).owns(t, leaf_paths(t)))
 
     def _warn_unneeded_copy(self, r: UnneededCopy) -> None:
@@ -5083,7 +5529,11 @@ class TypeCompatibility:
                                        returned=True)
             if moves is not None:
                 return not moves
-        if not self.arrives_borrowed(expr):
+        # A holder of a readonly object copies as a borrowed source does,
+        # into storage declared readonly too (`read_gives`).
+        if not (self.arrives_borrowed(expr)
+                or (isinstance(peel_coerce(expr), TpyName)
+                    and not self.read_gives(expr))):
             return False
         return self._check_own_borrowed_source(
             own_type, expr, context, action, whole_slot=whole_slot)
@@ -5292,7 +5742,9 @@ class TypeCompatibility:
         place = self.ctx.place_reads.get(read) if read is not None else None
         if place is None:
             return None
-        if not place.admits_move:
+        if not place.admits_move or not self.read_gives(read):
+            # A readonly leaf -- its own field's access or its holder's --
+            # is copied, never moved out.
             return False
         root = place.root
         if not isinstance(root, TpyName):
@@ -5450,7 +5902,14 @@ class TypeCompatibility:
         raw_type = self.ctx.get_raw_expr_type(inner)
         if raw_type is not None:
             unwrapped = unwrap_ref_type(raw_type)
-            inner_after_own = unwrapped.wrapped if isinstance(unwrapped, OwnType) else unwrapped
+            # A readonly holder's `Own[X] | None` holds `X | None`, as
+            # `Own[X | None]` does, which it never gives away.
+            owned_opt = (isinstance(unwrapped, OptionalType)
+                         and isinstance(unwrapped.inner, OwnType)
+                         and not self.read_gives(inner))
+            inner_after_own = (unwrapped.wrapped if isinstance(unwrapped, OwnType)
+                               else drop_own_marker(unwrapped) if owned_opt
+                               else unwrapped)
             # A whole tuple source is the owned tuple sink check's, per leaf
             # (`check_owned_tuple_sink`), a plain name read's as any other's;
             # a walrus and a name read behind a wrapper keep the whole-tuple
@@ -5476,7 +5935,7 @@ class TypeCompatibility:
             # verdict says so (`path_moves`), both
             # decided before this.
             if (whole_slot and action == "return"
-                    and isinstance(unwrapped, OwnType)
+                    and (isinstance(unwrapped, OwnType) or owned_opt)
                     and (not origin_shared(self.ctx, inner)
                          or (isinstance(inner, TpyName)
                              and inner not in self.ctx.comp_var_reads))
@@ -5519,20 +5978,23 @@ class TypeCompatibility:
         # could not be built.
         if (expr_type is not None
                 and self.ctx.is_type_non_copyable(expr_type)):
-            reason = (self.ctx.nocopy_reason(expr_type)
+            shown_t = copied_value_type(expr_type)
+            reason = (self.ctx.nocopy_reason(shown_t)
                       if self.ctx.is_type_nocopy(expr_type)
-                      else f"non-copyable type '{unwrap_readonly(expr_type)}'")
+                      else f"non-copyable type '{shown_t}'")
+            gives = self.read_gives(expr)
             verb = "returned" if action == "return" else "passed"
             consuming_field = self.is_consuming_field_borrow(expr)
             owned_name = (isinstance(expr, TpyName)
                           and peel_coerce(expr) not in self.ctx.comp_var_reads)
 
             def nocopy_text(note: str) -> str:
-                if owned_name and self.read_owns(expr):
+                if owned_name and self.read_owns(expr) and gives:
                     return (f"{reason} is used after this point and cannot "
                             f"be moved into {context} Own[{own_type.wrapped}]"
                             f". Remove later uses or restructure the code.")
                 tail = (f": {CONSUMING_FIELD_MOVE_NOTE}" if consuming_field
+                        else f". {READONLY_NEVER_MOVED}{note}" if not gives
                         else ". Only the original owner can be moved at "
                         f"its last use{note}")
                 return (f"{reason} cannot be {verb} as {context} "
@@ -5558,7 +6020,7 @@ class TypeCompatibility:
         if not self.ctx.defer_own_copy_verdict(
                 value_type, payload, f"owned storage{where}", expr,
                 source=expr):
-            shown, remedy = unwrap_readonly(value_type), self.copy_remedy(
+            shown, remedy = copied_value_type(value_type), self.copy_remedy(
                 expr)
             self.ctx.copy_warning(
                 lambda note: f"copies {shown} into owned storage{where}; "
@@ -7358,7 +7820,7 @@ class TypeCompatibility:
         remedy = self.copy_remedy(source)
         for path in sorted(paths):
             et = _element_at(tt, path)
-            leaf = unwrap_readonly(unwrap_ref_type(et))
+            leaf = copied_value_type(unwrap_ref_type(et))
             # A value leaf's copy, or one a `ValueType` bound settles
             # (`T`, `T | int32`), is unobservable.
             if (leaf.is_value_type()
@@ -7375,9 +7837,14 @@ class TypeCompatibility:
                     isinstance(leaf, UnionType)
                     and any(self.ctx.is_type_non_copyable(m)
                             for m in leaf.members)):
+                # A readonly leaf is never given away: no transfer remedy.
+                hint = (NOCOPY_READONLY_HINT
+                        if not self.read_gives(source, (path,))
+                        else nocopy_hint)
                 self.ctx.copy_error(
-                    lambda n, et=et, where=where: f"cannot copy non-copyable "
-                    f"type '{et}' into {where}{nocopy_hint}"
+                    lambda n, et=copied_value_type(et), where=where, hint=hint:
+                    f"cannot copy non-copyable "
+                    f"type '{et}' into {where}{hint}"
                     f"{n if note_errors else ''}", loc_node, source, path,
                     note=note)
                 out.add(path)
@@ -7393,7 +7860,7 @@ class TypeCompatibility:
                         path=path)
                     out.add(path)
                 continue
-            shown = self.diag_type(et)
+            shown = self.diag_type(copied_value_type(et))
             self.ctx.copy_warning(
                 lambda n, shown=shown, where=where: f"copies {shown} into "
                 f"{where}; {remedy()}{n}", loc_node,
@@ -7680,6 +8147,9 @@ class TypeCompatibility:
         inner = expr.expr if isinstance(expr, TpyCoerce) else expr
         if note is None:
             note = self.ownership_note(expr, index)
+        if inner is not None and not self.read_gives(
+                inner, ((index,),) if index is not None else None):
+            return NOCOPY_READONLY_HINT
         if inner is not None and inner in self.ctx.repeated_reads:
             return NOCOPY_NO_AUTO_MOVE_HINT + note
         return NOCOPY_REMEDIATION_HINT + note
@@ -8129,6 +8599,15 @@ class TypeCompatibility:
                     self._slot_owned_paths(reg), (), leaves,
                     returned=reg.sink is TupleSink.RETURN,
                     lends=reg.sink is TupleSink.UNPACK)
+                if (reg.sink is TupleSink.ANY
+                        and not self.read_gives(reg.source)):
+                    # A box takes its value whole: a read keeping a leaf
+                    # copies every leaf it owns.
+                    leaves = {p: (TupleLeaf(True, True, self.copy_permission(
+                                  _element_at(tt, p)))
+                                  if leaf.permission is LeafPermission.MOVE
+                                  else leaf)
+                              for p, leaf in leaves.items()}
                 publish_source_record(self.ctx, reg.source,
                                       SourceRecord(_declared(reg, leaves)))
                 continue
@@ -8983,3 +9462,33 @@ def _storage_arg_flow(actual: TpyType, expected: TpyType,
                 walk(x, y)
     walk(actual, expected)
     return found
+
+
+def _mutable_copy(t: TpyType) -> TpyType:
+    """The type of a copy of a value of type `t`: its own, mutable
+    throughout."""
+    return _held_elem(t, frozenset(), ())
+
+
+def _held_elem(t: TpyType, keep: frozenset[ElemPath],
+               path: ElemPath) -> TpyType:
+    """`t` as a container holds it: its leaves at `keep` (paths into `t`)
+    as they are, every other part a mutable copy."""
+    if path in keep:
+        return unwrap_own(unwrap_ref_type(t))
+    held = unwrap_ref_type(unwrap_own(t))
+    core = unwrap_readonly(unwrap_ref_type(unwrap_readonly(held)))
+    if isinstance(core, TupleType) and any(k[:len(path)] == path
+                                           for k in keep):
+        # A readonly tuple holds each element readonly.
+        ro = holds_readonly(held)
+        return TupleType(tuple(
+            _held_elem(make_readonly(e) if ro else e, keep, path + (i,))
+            for i, e in enumerate(core.element_types)))
+    if isinstance(core, TupleType):
+        return TupleType(tuple(_mutable_copy(e) for e in core.element_types))
+    if isinstance(core, OptionalType):
+        # Either spelling of an owned readonly Optional holds its payload
+        # as the payload's own part.
+        return core.with_inner(_held_elem(core.inner, keep, path))
+    return core

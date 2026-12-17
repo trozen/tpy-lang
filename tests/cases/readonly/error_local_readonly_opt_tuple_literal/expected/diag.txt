@@ -1,0 +1,1 @@
+main.py:12: error: A tuple literal cannot bind 't' declared 'readonly[tuple[A, int32] | None]' yet: the local would copy its reference elements; drop the annotation, or bind the tuple to a name first when its reference elements are records

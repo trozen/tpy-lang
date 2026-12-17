@@ -1,0 +1,21 @@
+dict 102
+set 102
+array 102
+vector 104 2
+call dict 102
+call list 103
+literal 10
+literal dict 11
+literal set 12
+values 3
+temp any 101
+temp optional 105 True
+temp ctor 102
+temp tuple 103 2
+temp list elem 104
+temp dict value 104
+temp generic 106
+hooks member True
+hooks field 102 2
+hooks key copy 1 True
+hooks ctor init 102 105 1

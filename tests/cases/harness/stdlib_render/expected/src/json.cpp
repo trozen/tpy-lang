@@ -244,7 +244,7 @@ void _write_value(const JsonValue& v, ::tpystd::tplib::json::writer::JsonWriter&
     }
     case 4: {
         auto& __case_2 = std::get<4>(__match_subject_1.value);
-        auto& n = __case_2;
+        const auto& n = __case_2;
         w.write_bigint(n);
         break;
     }
@@ -256,19 +256,19 @@ void _write_value(const JsonValue& v, ::tpystd::tplib::json::writer::JsonWriter&
     }
     case 6: {
         auto& __case_4 = std::get<6>(__match_subject_1.value);
-        auto& s = __case_4;
+        const auto& s = __case_4;
         w.write_str(s);
         break;
     }
     case 5: {
         auto& __case_5 = std::get<5>(__match_subject_1.value);
-        auto& items = __case_5;
+        const auto& items = __case_5;
         w.array_start();
         auto& __obj_0 = items;
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            auto&& item = *__beg_0;
+            const auto& item = *__beg_0;
             ::tpystd::json::_write_value(item, w, sort_keys);
         }
         w.array_end();
@@ -276,7 +276,7 @@ void _write_value(const JsonValue& v, ::tpystd::tplib::json::writer::JsonWriter&
     }
     case 2: {
         auto& __case_6 = std::get<2>(__match_subject_1.value);
-        auto& d = __case_6;
+        const auto& d = __case_6;
         w.object_start();
         std::vector<std::string> keys = ((sort_keys) ? (::tpy::builtin_sorted<::tpy::storage_t<std::string>>(::tpy::dict_keys(d))) : (::tpy::construct<std::vector<std::string>>(::tpy::dict_keys(d))));
         auto& __obj_1 = keys;

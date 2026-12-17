@@ -240,7 +240,7 @@ inline ArrayList<__tpy_tp_T, __tpy_tp_N> ArrayList<__tpy_tp_T, __tpy_tp_N>::__co
     ArrayList<__tpy_tp_T, __tpy_tp_N> result = ArrayList<__tpy_tp_T, __tpy_tp_N>();
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
-        result.append(::tpy::storage_t<__tpy_tp_T>(this->_storage.load(ui)));
+        result.append(::tpy::storage_t<__tpy_tp_T>(::tpy::as_lvalue(this->_storage.load(ui))));
     }
     return result;
 }

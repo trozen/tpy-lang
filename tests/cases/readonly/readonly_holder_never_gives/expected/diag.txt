@@ -1,0 +1,26 @@
+fixtures.py:26: warning: copies A into owned storage; use copy() to make this explicit
+fixtures.py:23: warning: Own[A] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+fixtures.py:49: warning: Own[C] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_optional.py:15: warning: copies A into owned storage; use copy() to make this explicit
+part_optional.py:26: warning: copies A into owned storage; use copy() to make this explicit
+part_param.py:11: warning: copies A into owned storage; use copy() to make this explicit
+part_param.py:16: warning: copies A into owned storage; use copy() to make this explicit
+part_param.py:20: warning: copies A into owned storage; use copy() to make this explicit
+part_param.py:25: warning: copies A into owned storage; use copy() to make this explicit
+part_param.py:29: warning: Escaping closure 'g' copies 'a' when it is created; later changes to the original are not seen by 'g' (a readonly object is never given away; use copy() to make the copy explicit)
+part_frames.py:14: warning: copies A into owned storage; use copy() to make this explicit
+part_frames.py:21: warning: copies A into owned storage; use copy() to make this explicit
+part_frames.py:23: warning: copies A into owned storage; use copy() to make this explicit
+part_tuple.py:23: warning: copies B into owned storage (tuple element 0); use copy() to make this explicit
+part_tuple.py:26: warning: Own[B] element 0 of tuple param 'x' is never consumed (unpacked into 'b', which is not stored in a field, forwarded to another Own[T], or returned)
+part_tuple.py:33: warning: copies B into owned storage (tuple element 0); use copy() to make this explicit
+part_tuple.py:39: warning: copies B into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+part_tuple.py:45: warning: copies B into owned storage (argument 't' tuple element 0); use copy() to make this explicit
+main.py:18: warning: copies A into owned storage; use copy() to make this explicit
+main.py:21: warning: copies A into owned storage; use copy() to make this explicit
+main.py:25: warning: copies A into owned storage; use copy() to make this explicit
+main.py:32: warning: copies A into owned storage; use copy() to make this explicit
+main.py:41: warning: copies C into owned storage; use copy() to make this explicit
+main.py:45: warning: copies C into owned storage; use copy() to make this explicit
+main.py:55: warning: copies C into owned storage; use copy() to make this explicit
+main.py:68: warning: copies A elements; use copy_iter() to make this explicit (or copy() to copy the entire container)

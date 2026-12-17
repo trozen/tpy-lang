@@ -340,8 +340,8 @@ void next_param(std::vector<P>& ps, P& d) {
 void copy_arg_fn() {
     std::vector<P> ps = {P(::tpy::BigInt(3)), P(::tpy::BigInt(9)), P(::tpy::BigInt(2))};
     ::tpy::BigInt r = ::tpyapp::main::show_v(::tpy::as_mut_lvalue(::tpy::builtin_max_elem_key(::tpyapp::main::walk(ps), key_of)));
-    ::tpy::BigInt c = ::tpyapp::main::bump_ret(::tpy::as_mut_lvalue(P(::tpy::builtin_max_elem_key(::tpyapp::main::walk(ps), key_of))));
-    P(::tpy::builtin_max_elem_key(::tpyapp::main::walk(ps), key_of)).inc();
+    ::tpy::BigInt c = ::tpyapp::main::bump_ret(::tpy::as_mut_lvalue(P(::tpy::as_lvalue(::tpy::builtin_max_elem_key(::tpyapp::main::walk(ps), key_of)))));
+    P(::tpy::as_lvalue(::tpy::builtin_max_elem_key(::tpyapp::main::walk(ps), key_of))).inc();
     std::cout << "explicit copy" << " " << c << " " << ::tpy::ListPrinter(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = ps;

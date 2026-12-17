@@ -1,0 +1,1 @@
+main.py:22: error: Protocol type 'HasN' cannot be used as a variable type. Only @dynamic protocols can be used as variable types

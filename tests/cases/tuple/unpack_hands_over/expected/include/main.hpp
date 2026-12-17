@@ -1426,7 +1426,7 @@ template<typename __tpy_tp_T>
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        auto&& __for_tup_54 = *__beg_1;
+        const auto& __for_tup_54 = *__beg_1;
         x = &(std::get<0>(__for_tup_54));
         int32_t n = std::get<1>(__for_tup_54);
     }
@@ -1455,7 +1455,7 @@ template<typename __tpy_tp_T>
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        auto&& __for_tup_55 = *__beg_1;
+        const auto& __for_tup_55 = *__beg_1;
         x = &(std::get<0>(__for_tup_55));
         int32_t n = std::get<1>(__for_tup_55);
         if ((n == 1)) {

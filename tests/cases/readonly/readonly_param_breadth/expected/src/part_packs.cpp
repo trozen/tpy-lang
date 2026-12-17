@@ -16,7 +16,7 @@ std::string total_ro(::tpy::varargs<const ::tpyapp::fixtures::P> ps) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& p = *__beg_0;
+        const auto& p = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, p.w);
     }
     return std::format("{} {}", n, ::tpy::bool_to_str(::tpy::same_object(&(::tpy::__getitem__(ps, 0)), &(::tpy::__getitem__(ps, 1)))));
@@ -33,7 +33,7 @@ std::string total_ex(::tpy::varargs<const ::tpyapp::fixtures::P> ps) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        auto&& p = *__beg_0;
+        const auto& p = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, p.w);
     }
     return std::format("{} {}", n, ::tpy::bool_to_str(::tpy::same_object(&(::tpy::__getitem__(ps, 0)), &(::tpy::__getitem__(ps, 1)))));

@@ -527,7 +527,7 @@ struct __gen_readonly_param : public ::tpy::next_iter_mixin<__gen_readonly_param
     ::tpy::frame_state __state;
     const std::vector<Point>& ps;
     using __for_src_0_t = decltype((ps));
-    ::tpy::begin_elem_t<__for_src_0_t>* p = nullptr;
+    const ::tpy::begin_elem_t<__for_src_0_t>* p = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -630,7 +630,7 @@ struct __gen_points : public ::tpy::next_iter_mixin<__gen_points, ::tpy::val_or_
     const std::vector<Point>& ps;
     using __for_src_0_t = decltype((ps));
     using __for_src_1_t = decltype((ps));
-    ::tpy::const_join_t<::tpy::begin_elem_t<__for_src_0_t>, ::tpy::begin_elem_t<__for_src_1_t>>* p = nullptr;
+    const ::tpy::const_join_t<::tpy::begin_elem_t<__for_src_0_t>, ::tpy::begin_elem_t<__for_src_1_t>>* p = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_1_t>> __for_it_1;
@@ -663,7 +663,7 @@ struct __gen_readonly_next : public ::tpy::next_iter_mixin<__gen_readonly_next<T
     ::tpy::frame_state __state;
     T_it it;
     using __for_src_0_t = decltype((it));
-    ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* p = nullptr;
+    const ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* p = nullptr;
     int32_t before;
     int32_t after;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;

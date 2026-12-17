@@ -148,7 +148,7 @@ void main() {
     auto __beg_6 = __obj_6.begin();
     auto __end_6 = __obj_6.end();
     for (; __beg_6 != __end_6; ++__beg_6) {
-        auto&& pair = *__beg_6;
+        const auto& pair = *__beg_6;
         const ::tpyapp::fixtures::Rec* a = &(std::get<0>(pair));
         int32_t b = std::get<1>(pair);
         t = ::tpy::add_check<int32_t>(t, (::tpy::add_check<int32_t>(a->n, b)));
@@ -157,7 +157,7 @@ void main() {
     auto __beg_7 = __obj_7.begin();
     auto __end_7 = __obj_7.end();
     for (; __beg_7 != __end_7; ++__beg_7) {
-        auto&& pair = *__beg_7;
+        const auto& pair = *__beg_7;
         const ::tpyapp::fixtures::Rec* a = &(std::get<0>(pair));
         int32_t b = std::get<1>(pair);
         t = ::tpy::add_check<int32_t>(t, (::tpy::add_check<int32_t>(a->n, b)));

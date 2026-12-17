@@ -1,0 +1,34 @@
+local take 101
+local after take 1
+local after append 1
+local copy 101
+keep 1
+local last 1
+elements after 30
+unannotated take 106
+unannotated after 6
+copy hook 1
+hook named 1001
+copy hook 2
+hook select 1002
+copy hook 4
+hook await 1004
+opt take 120
+opt after 20
+opt none
+result take 121
+result after 21
+result none
+param take 130
+param after 30
+param append 32
+param return 33
+keep 33
+param closure 34
+gen 0
+gen 140
+gen 40
+async take 141
+async return 41
+tuple mixed return 2 2 51
+tuple mixed forward 17 3

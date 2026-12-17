@@ -1,1 +1,1 @@
-main.py:15: error: @nocopy type 'readonly[Handle]' cannot be copied into 'h: Own[Handle]'. Only the original owner can be moved at its last use.
+main.py:15: error: @nocopy type 'Handle' cannot be copied into 'h: Own[Handle]'. A readonly object is never moved out, and a @nocopy one cannot be copied: it can only be borrowed.

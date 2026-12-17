@@ -13,7 +13,7 @@ from typing import Callable, Iterable, Iterator, Literal, NamedTuple, Sequence, 
 
 from ..holders import IterHolder
 from ..identity_map import IdentityMap, IdentitySet
-from ..typesys import canonical_readonly, inner_type_param_names, make_iterable, make_readonly, ElementEffect
+from ..typesys import readonly_object, canonical_readonly, inner_type_param_names, make_iterable, make_readonly, ElementEffect
 from ..typesys import none_identity_of, pointer_repr_optional, readonly_access, repr_shape, pointer_param_form
 from ..typesys import (own_tuple_target, pending_view_of, strip_own_type_args,
                        view_family_for_type, ViewTypeFamily, bare_protocol_param)
@@ -678,9 +678,10 @@ SLOT_READER_KINDS: tuple[type, ...] = (
 # The other shapes `_analyze_hinted_shape` types from a hint: unhinted,
 # their analysis consults nothing (a name or dotted path is a function or
 # class only at a callable slot, an and/or or a ternary joins under a hint
-# only, a tuple takes per-element hints).
+# only, a tuple takes per-element hints, a list repetition its element's).
 HINTED_ONLY_KINDS: tuple[type, ...] = (
-    TpyName, TpyFieldAccess, TpyBinOp, TpyIfExpr, TpyTupleLiteral)
+    TpyName, TpyFieldAccess, TpyBinOp, TpyIfExpr, TpyTupleLiteral,
+    TpyListRepeat)
 
 # Every shape `_analyze_hinted_shape` dispatches on.
 HINTED_SHAPE_KINDS: tuple[type, ...] = (*SLOT_READER_KINDS,
@@ -2528,6 +2529,17 @@ class ExpressionAnalyzer:
                     self.ctx.set_expr_type(expr, result)
                     return result
 
+        # A list repetition with a list type hint: its elements meet the
+        # hint's element as a literal's do.
+        if isinstance(expr, TpyListRepeat):
+            inner = self._bare_hint(slot)
+            if is_list(inner.shape):
+                typ = self._analyze_list_repeat(
+                    expr, expected_elem=_expected_of(
+                        inner.map(type_arg(0))))
+                self.ctx.set_expr_type(expr, typ)
+                return typ
+
         # List comprehension with list type hint: propagate element type
         if isinstance(expr, TpyListComprehension):
             inner = self._bare_hint(slot)
@@ -2606,6 +2618,7 @@ class ExpressionAnalyzer:
         typ = self._name_read_type(expr)
         # Once the read is resolved, or a pending loop variable promoted.
         self.ctx.record_read_binding(expr)
+        self.compat.record_read_keeps(expr, typ)
         return typ
 
     def _name_read_type(self, expr: TpyName) -> TpyType:
@@ -2712,6 +2725,10 @@ class ExpressionAnalyzer:
         non-last-use, bare T at last-use (auto-move).
         """
         name = expr.name
+        if not self.compat.gives_some(expr, t=result):
+            # A holder of a readonly object never gives it away: every
+            # read lends it, the last one included.
+            return unwrap_own(result)
         # Params: FunctionInfo type already carries Ref/Own.
         # Reassigned params fall through to local derivation.
         if name in self.ctx.func.current_param_names:
@@ -3869,7 +3886,7 @@ class ExpressionAnalyzer:
                             obj=expr.right, method="__contains__",
                             args=[expr.left], resolved_function_info=matched,
                             const_receiver=pins_const_receiver(
-                                matched, subst_overloads, readonly_right),
+                                matched, subst_overloads),
                             loc=expr.loc)
                         self.ctx.set_expr_type(expr.contains_call,
                                                matched.return_type)
@@ -5174,9 +5191,13 @@ class ExpressionAnalyzer:
         if bare.is_value_type():
             return
         self.compat.check_unobserved_call_copy(elem, bare, "owned storage")
+        # The element slot keeps the access the container stores at.
+        slot = unwrap_own(unwrap_ref_type(elem_type))
+        # Its fresh check is the literal's, against the declared element
+        # (`stored_elem_type`).
         self.compat.check_type_compatible(
-            bare, OwnType(bare), "container literal element",
-            elem.loc, source_expr=elem)
+            slot, OwnType(slot), "container literal element",
+            elem.loc, source_expr=elem, fresh_decided=True)
 
     def _analyze_array_literal(
         self, expr: TpyArrayLiteral, expected: SlotHint | None = None
@@ -5224,6 +5245,8 @@ class ExpressionAnalyzer:
         # refs as Own[T], but element type compatibility must compare the
         # underlying types (codegen handles the move/copy distinction).
         elem_types = [unwrap_own(t) for t in elem_types]
+        elem_types = [self.compat.stored_elem_type(e, t, expected_elem)
+                      for e, t in zip(expr.elements, elem_types)]
 
         # As for a dict or set literal: an element the hint would convert
         # keeps its own type, and the literal is joined like an unhinted one.
@@ -5309,14 +5332,33 @@ class ExpressionAnalyzer:
                     isinstance(elem_type.element_type, IntLiteralType)):
                     continue
                 if elem_type != first_type:
-                    ft = self._user_type_name(first_type)
-                    et = self._user_type_name(elem_type)
+                    ft = str(self.compat.diag_type(
+                        self._resolve_literal_type(first_type)))
+                    et = str(self.compat.diag_type(
+                        self._resolve_literal_type(elem_type)))
                     common = smallest_common_int(first_type, elem_type)
+                    # A union of an unresolved literal or of an optional
+                    # value is not an annotation the literal fits.
+                    spellable = not any(
+                        contains_pending_leaf(t) or isinstance(
+                            unwrap_readonly(t), (OptionalType, NoneType))
+                        for t in (first_type, elem_type))
+                    if not spellable:
+                        joined = ""
+                    elif readonly_object(first_type) or readonly_object(elem_type):
+                        # A union does not mix readonly and mutable
+                        # members: the readonly slot takes both.
+                        bf = self._user_type_name(unwrap_readonly(first_type))
+                        be = self._user_type_name(unwrap_readonly(elem_type))
+                        joined = (f"readonly[{bf}]" if bf == be
+                                  else f"readonly[{bf} | {be}]")
+                    else:
+                        joined = f"{ft} | {et}"
                     advice = (f"; convert to one type, e.g. "
                               f"{python_type_name(common)}(...) "
                               f"on each element" if common is not None
                               else f". Use a type annotation like "
-                                   f"list[{ft} | {et}]")
+                                   f"list[{joined}]" if joined else "")
                     raise self.ctx.error(
                         f"List literal has mixed types: element {i} is {et}, "
                         f"but earlier elements are {ft}{advice}", expr
@@ -5709,8 +5751,12 @@ class ExpressionAnalyzer:
             # A re-analysis of the walrus that introduced the binding, or a
             # comprehension's walrus over the enclosing body's value local
             # (a reference one is refused above): checked as a reassignment.
+            value = expr.value
             var_type, expr.value = self.compat.coerce_reassignment(
-                name, existing, value_type, expr.value, expr)
+                name, existing, value_type, expr.value, expr,
+                self.stmts.declared_local_type(name))
+            self.stmts.check_declared_member_copy(
+                name, value, value_type, boundary_of(expr, "value"))
             self.compat.deduction.join_rebind(
                 name, existing, var_type, target_scope,
                 expr.loc.line if expr.loc else 0)
@@ -6081,6 +6127,10 @@ class ExpressionAnalyzer:
         if self._converting_element(value_types, value_hint) is not None:
             value_hint = expected_value = None
 
+        key_types = [self.compat.stored_elem_type(k, t, expected_key)
+                     for k, t in zip(expr.keys, key_types)]
+        value_types = [self.compat.stored_elem_type(v, t, expected_value)
+                       for v, t in zip(expr.values, value_types)]
         self._materialize_fresh_value_elements(
             expr.keys, key_types, expected_key, "dict literal key")
         self._materialize_fresh_value_elements(
@@ -6235,6 +6285,8 @@ class ExpressionAnalyzer:
         if self._converting_element(elem_types, elem_hint) is not None:
             elem_hint = expected_elem = None
 
+        elem_types = [self.compat.stored_elem_type(e, t, expected_elem)
+                      for e, t in zip(expr.elements, elem_types)]
         self._materialize_fresh_value_elements(
             expr.elements, elem_types, expected_elem,
             "set literal element")
@@ -6306,7 +6358,8 @@ class ExpressionAnalyzer:
         self.type_ops.validate_hashable_container_elem(elem_type, "set element", expr.loc)
         return make_set(elem_type)
 
-    def _analyze_list_repeat(self, expr: TpyListRepeat) -> TpyType:
+    def _analyze_list_repeat(self, expr: TpyListRepeat,
+                             expected_elem: TpyType | None = None) -> TpyType:
         """Analyze a list repetition: [elements...] * count"""
         count_type = self.analyze_expr(expr.count)
 
@@ -6316,7 +6369,9 @@ class ExpressionAnalyzer:
         # Note: Empty list repetition [] * N is collapsed to [] in the parser
 
         # Analyze all elements
-        elem_types = [self.analyze_expr(e) for e in expr.elements]
+        elem_types = [self.compat.stored_elem_type(
+            e, unwrap_own(self.analyze_expr(e)), expected_elem)
+            for e in expr.elements]
         first_type = elem_types[0]
 
         # Check all elements are compatible (similar to array literal)
@@ -6994,6 +7049,8 @@ class ExpressionAnalyzer:
         expected_elem = _expected_of(expected)
         if self._converting_element([result_elem_type], expected) is not None:
             expected_elem = None
+        result_elem_type = self.compat.stored_elem_type(
+            expr.element_expr, result_elem_type, expected_elem)
 
         if isinstance(result_elem_type, IntLiteralType) and expected_elem is None:
             # A literal-valued element widens past the default int as a
@@ -7157,6 +7214,10 @@ class ExpressionAnalyzer:
         if self._converting_element([value_type], value_hint) is not None:
             expected_value = None
 
+        key_type = self.compat.stored_elem_type(expr.key_expr, key_type,
+                                                expected_key)
+        value_type = self.compat.stored_elem_type(expr.value_expr,
+                                                  value_type, expected_value)
         # As the list/set element: an annotated key / value stays literal for
         # the range-checking coercion below.
         if isinstance(key_type, IntLiteralType) and expected_key is None:
@@ -7236,7 +7297,7 @@ class ExpressionAnalyzer:
             inner, loc=expr.loc)
         # Elements from a readonly iterable inherit readonly status, as the
         # for statement's variable does.
-        if isinstance(iterable_type, ReadonlyType):
+        if readonly_object(iterable_type):
             elem_type = make_readonly(elem_type)
         return elem_type
 

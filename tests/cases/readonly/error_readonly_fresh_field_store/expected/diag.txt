@@ -1,0 +1,1 @@
+main.py:25: error: Cannot pass readonly[A] as mutable A in assignment -- use copy(...) for a mutable copy, or bind it to a name first

@@ -159,7 +159,7 @@ void main() {
             for (;;) {
                 auto __r_2 = __itr_1.__next__();
                 if (!__r_2.has_value()) break;
-                auto&& q = ::tpy::unwrap_ref(*__r_2);
+                const auto& q = ::tpy::unwrap_ref(*__r_2);
                 __result.push_back(q.w);
             }
             std::move(__result);
@@ -170,7 +170,7 @@ void main() {
             for (;;) {
                 auto __r_4 = __itr_3.__next__();
                 if (!__r_4.has_value()) break;
-                auto&& q = ::tpy::unwrap_ref(*__r_4);
+                const auto& q = ::tpy::unwrap_ref(*__r_4);
                 __result.push_back(q.w);
             }
             std::move(__result);

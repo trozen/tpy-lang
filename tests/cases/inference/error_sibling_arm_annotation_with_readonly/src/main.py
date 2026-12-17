@@ -1,6 +1,6 @@
-# A `with` target writing a local a sibling arm declares `A` keeps the
-# readonly of a `__enter__() -> readonly[A]` result, so a mutation through
-# it is refused.
+# A `with` target writing a local a sibling arm declares `A` meets the
+# annotation: a `__enter__() -> readonly[A]` result is refused at the target
+# (LANGUAGE_FEATURES "Readonly locals").
 from tpy import int32, readonly
 
 
@@ -26,8 +26,8 @@ class Lender:
 
 def f(c: bool, g: Lender) -> None:
     if c:
-        with g as x:
-            x.n += 1  # tpyc: error(/Cannot mutate readonly reference/)
+        with g as x:  # tpyc: error(/Cannot pass readonly\[A\] as mutable A in variable 'x' -- declare it 'readonly\[A\]'/)
+            x.n += 1
     else:
         x: A = A(1)
     print(x.n)

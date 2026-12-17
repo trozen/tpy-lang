@@ -13,7 +13,7 @@ from enum import Enum, auto
 from .callables import (CallSignature, callable_signature, call_signature,
                         method_callees, method_signature,
                         resolved_callee, stub_callee, with_method_callees)
-from .storage import borrowed_record, record_chain, direct_field, field_identity, full_expression_record, global_name_binding, module_global_binding, optional_layout, tuple_layout, union_layout
+from .storage import borrowed_record, record_copy_hook, copy_runs_hook, direct_field, field_identity, full_expression_record, global_name_binding, module_global_binding, optional_layout, tuple_layout, union_layout
 from .captures import capture_facts
 from ..scalar_leaves import record_owner
 from ..frame import (HolderRole, THIRFrameHolder, frame_embedding_edge,
@@ -76,7 +76,7 @@ from ...parse.nodes import (
     TpyVarargPack,
 )
 from ...emitted_members import frame_struct_is_template
-from ...typesys import ANY, CallSpellingKind, call_spelling, is_binding, is_binding_record, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly
+from ...typesys import ANY, CallSpellingKind, call_spelling, is_binding, is_binding_record, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly, peel_slot
 from ...typesys import (
     qualify_shadowed_nominals,
     drop_own_marker, dyn_protocol_borrow_result, make_readonly,
@@ -246,7 +246,7 @@ from ...sema.landings import (Boundary, arg_boundary, boundary_of,
                               param_boundary, peek as peek_landing,
                               peek_member, subscript_boundary,
                               union_members)
-from ...sema.source_records import (Disposition, LeafPermission, NO_RECORD,
+from ...sema.source_records import (Disposition, LeafPermission, NO_RECORD, SourceRecord,
                                     handover, moves_place, read_record,
                                     verdict)
 from ...identity_map import IdentityMap
@@ -358,7 +358,7 @@ from . import binding_shadow
 from . import bindings
 from .bindings import (_value_opt_kind, form_of, project_held,
                        walrus_owned_slot)
-from .predicates import (span_result, _resolve_plain_alias,
+from .predicates import (span_result, _resolve_plain_alias, copies_temporary,
     _fresh_narrow_local,
     _subscript_result_form,
     fed_formal,
@@ -372,7 +372,7 @@ from .predicates import (span_result, _resolve_plain_alias,
     _nested_storage_tuple,
     tuple_stores_into,
     _call_storage_optional_return,
-    receiver_is_const,
+    receiver_is_const, receiver_storage_const,
     _value_record_slot,
     _poly_narrow_info,
     _owned_viewfam_slot,
@@ -935,13 +935,14 @@ def _lower_copy_record(e: TpyExpr, lc: '_LowerCtx',
     if crec is None or (exact and crec != slot_type):
         return None
     return lower_copy_construct(e.args[0], crec, lc, declared,
-                                slot_type=slot_type, loc=loc)
+                                slot_type=slot_type, loc=loc, explicit=True)
 
 
 def lower_copy_construct(src: TpyExpr, payload: TpyType, lc: '_LowerCtx',
                          declared: dict[str, TpyType], *,
                          slot_type: 'TpyType | None' = None,
-                         loc: 'SourceLocation | None' = None) -> THIRCopy:
+                         loc: 'SourceLocation | None' = None,
+                         explicit: bool = False) -> THIRCopy:
     """The copy-construct node itself (`T(<source read>)`), shared by the
     explicit `copy()` row and the IMPLICIT copy an owning slot performs on a
     borrowed source. One node either way: the two spellings must not be able
@@ -950,13 +951,25 @@ def lower_copy_construct(src: TpyExpr, payload: TpyType, lc: '_LowerCtx',
     The source's VALUE FORM picks the read, never the sink's convention: the
     sink consumes the `T(...)` construct, and what goes INSIDE it is a borrow
     of the copied object (BORROW_BIND) unless the source is a prvalue, which
-    materializes at the STORAGE sink the construct is."""
+    materializes at the STORAGE sink the construct is. An `explicit`
+    `copy()` reads a prvalue as an lvalue (`as_lvalue`), so the copy runs
+    its copy constructor (a `__copy__` hook included) rather than moving
+    out of it."""
+    rvalue = is_rvalue_source(lc.analyzer, src)
     src_use = (_ExprUse(result=_ExprResultUse.STORAGE)
-               if is_rvalue_source(lc.analyzer, src) else _COPY_SRC_USE)
+               if rvalue else _COPY_SRC_USE)
+    value = _lower_expr(src, lc, declared, use=src_use)
+    as_lvalue = explicit and copies_temporary(src, lc.analyzer)
+    if as_lvalue:
+        # The lvalue read takes no bare brace: a literal spells its type.
+        value = _spell_brace(
+            value, resolve_pending_container(payload, lc.analyzer) or payload,
+            lc)
     return THIRCopy(result_type=payload if slot_type is None else slot_type,
-                    value=_lower_expr(src, lc, declared, use=src_use),
+                    value=value,
                     cpp_type=lc.render_type(payload),
-                    form=Form.STORAGE, loc=loc)
+                    form=Form.STORAGE, as_lvalue=as_lvalue,
+                    loc=loc)
 
 
 # The callee forms whose lowering admits every use itself.
@@ -4578,7 +4591,8 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
             # is value-level -- the needle lift.
             _witness("binop.tuple_ptr_needle")
             needle: THIRExpr = _tuple_literal_copy(e.left, needle_tu, lc,
-                                                   declared, loc)
+                                                   declared, loc,
+                                                   explicit=False)
         elif (protocol_needle := _protocol_lookup_needle(
                 e, lc, declared, temps_ok)) is not None:
             needle = protocol_needle
@@ -5108,7 +5122,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                                                           TpyFieldAccess)),
                 rslot, lc)
         left, right = _operator_receiver_pinned(e.resolved_binop, left,
-                                                right, lc)
+                                                right, lc, (e.left, e.right))
         left, right = _landed_operands(
             e.resolved_binop, left, right, e, lc, declared,
             pinned=left_pin is not None or right_pin is not None)
@@ -6044,11 +6058,11 @@ def _lower_expr(e: TpyExpr, lc: '_LowerCtx',
             # the base class, not the receiver the call runs on.
             and lowered.qualifier is None):
         # So is the receiver's const pin, whichever arm built the call.
-        lowered = replace(
-            lowered, is_arrow=False,
-            receiver=_const_receiver(lowered.receiver,
-                                     lc.analyzer.get_expr_type(e.obj), lc,
-                                     deref=lowered.is_arrow))
+        pinned = _const_receiver(lowered.receiver,
+                                 lc.analyzer.get_expr_type(e.obj), e.obj, lc,
+                                 deref=lowered.is_arrow)
+        if pinned is not lowered.receiver:
+            lowered = replace(lowered, is_arrow=False, receiver=pinned)
     if (isinstance(e, (TpyCall, TpyMethodCall))
             and isinstance(lowered, (THIRCall, THIRMethodCall))
             and lowered.form is Form.VALUE):
@@ -6541,6 +6555,39 @@ def _tuple_layout_elems(e: TpyName, rec: BindingRepr, lc: '_LowerCtx',
                 parent, i, held=Held.BORROWED, pointer=True, const=rec.const,
                 movable=movable and owned[i], pointee_owned=owned[i])
             for i, et in enumerate(ets))
+    held_t = peel_slot(eff if eff is not None else rec.type)
+    if (isinstance(held_t, TupleType) and parent.held is Held.STORAGE
+            and parent.record is not None
+            and parent.record.disposition is Disposition.MIXED
+            and (rec.storage_tuple
+                 or not any(TupleType._element_is_pointer_repr(et)
+                            or TupleType._element_is_val_or_ptr(et)
+                            for et in held_t.element_types))):
+        # An owned tuple some leaves of which its owning sink moves and the
+        # rest it copies (a leaf the read keeps readonly): each element is
+        # held inline -- a storage tuple's whatever its type spells -- and
+        # moves as the record says; a nested element some leaves of which
+        # move and the rest are copied is mixed itself, element by element.
+        def mixed_elems(par: Source, t: TupleType,
+                        record: SourceRecord) -> tuple[Source, ...]:
+            out = []
+            for i, et in enumerate(t.element_types):
+                sub = record.under(i)
+                inner = peel_slot(et)
+                if (movable and sub.disposition is Disposition.MIXED
+                        and isinstance(inner, TupleType)):
+                    el = element_source(par, i, held=Held.STORAGE)
+                    mixed = replace(el, mixed=True,
+                                    elems=mixed_elems(el, inner, sub))
+                    # A mixed element moves no whole: its elems carry it.
+                    assert not (mixed.movable and mixed.mixed)
+                    out.append(mixed)
+                else:
+                    out.append(element_source(
+                        par, i, held=Held.STORAGE,
+                        movable=movable and record.element_moves(i)))
+            return tuple(out)
+        return mixed_elems(parent, held_t, parent.record)
     if rec.tuple_layout is None:
         return None
     out = []
@@ -6855,7 +6902,7 @@ def stamp_source(e: 'TpyExpr | None', lowered: THIRExpr, lc: '_LowerCtx',
             Disposition.MOVE, Disposition.MIXED):
         # An owning sink's read its record moves a leaf of moves: a tuple
         # some leaves of which move converts element by element.
-        lc.check_record_move(e.name)
+        lc.check_record_move(e, rec_e.moved)
         movable = True
     elif named or receiver:
         # Any other read moves at its last use of a name movable here. A
@@ -6924,10 +6971,13 @@ def stamp_source(e: 'TpyExpr | None', lowered: THIRExpr, lc: '_LowerCtx',
                  # elements, which the slot's element rows copy.
                  or place_copied)
     # A copied live name is typed by its binding: a literal-built local's
-    # expression type may still be the pending literal's.
+    # expression type may still be the pending literal's. A read narrowed
+    # out of its binding's Optional copies the payload.
     copy_type = copied_type(
         binding.type if (must_copy and named and binding is not None
-                         and binding.type is not None)
+                         and binding.type is not None
+                         and not binding_shadow.narrowed_from_optional(
+                             binding.type, lc.analyzer.get_expr_type(e)))
         else lowered.result_type, lc.analyzer, always=must_copy)
     held_by_deref = None
     named_type = binding.type if binding is not None else None
@@ -6962,6 +7012,7 @@ def stamp_source(e: 'TpyExpr | None', lowered: THIRExpr, lc: '_LowerCtx',
                     # A local lending at some binding hands nothing on.
                     open_last=(isinstance(e, TpyName) and not captured
                                and lc.analyzer.ctx.is_last_use(e)
+                               and not lc.analyzer.ctx.keeps(e)
                                and not (binding is not None
                                         and binding.open_result
                                         and (not binding.open_owning
@@ -6972,7 +7023,8 @@ def stamp_source(e: 'TpyExpr | None', lowered: THIRExpr, lc: '_LowerCtx',
                                and binding is not None
                                and binding.open_result
                                and not binding.open_aliasing
-                               and lc.analyzer.ctx.is_last_use(e)),
+                               and lc.analyzer.ctx.is_last_use(e)
+                               and not lc.analyzer.ctx.keeps(e)),
                     open_type=(binding.type if binding is not None
                                and binding.open_result else None),
                     named_type=named_type,
@@ -6986,7 +7038,9 @@ def stamp_source(e: 'TpyExpr | None', lowered: THIRExpr, lc: '_LowerCtx',
                         e.name in lc.narrow.narrowed
                         or e.name in lc.inline_narrowed),
                     final_read=e is not None
-                    and e in lc.analyzer.ctx.final_reads)
+                    and e in lc.analyzer.ctx.final_reads,
+                    keeps=(lc.analyzer.ctx.keeps(e)
+                           if isinstance(e, TpyName) else frozenset()))
     if is_open_t_binding(source):
         source = replace(source, open_t_binding=True)
     layout_elems = (_tuple_layout_elems(e, rec, lc, source)
@@ -7241,7 +7295,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
         unrouted = _unrouted_binding_read(binding_type, analyzer,
                                           is_param=_bt_is_param,
                                           movable_local=lc.movable_now(
-                                              e.name))
+                                              e.name, e))
         if (unrouted is not None and not allow_unrouted_name
                 # A REGISTERED owned-optional record local has a routed read
                 # arm (the RECORD-kind branch below), and a storage-optional
@@ -12492,7 +12546,8 @@ def _lower_into_any(e: TpyCoerce, lc: '_LowerCtx',
     # excluded -- there `copy()` is a REPRESENTATION convert
     # (`union_convert` (deref)), and dropping it would store dangling pointers.
     peeled = copy_call_arg(src, lc.analyzer)
-    if peeled is not None:
+    if peeled is not None and not copies_temporary(peeled, lc.analyzer):
+        # A temporary's box takes it by moving: its copy stays.
         pt = lc.analyzer.get_expr_type(peeled)
         if pt is None or union_borrow_form(pt) is None:
             _witness("coerce.into_any_copy_peel")
@@ -13410,14 +13465,9 @@ def as_base_of_read(expr: THIRExpr, member: TpyType,
 
 
 def _copy_runs_hook(expr: THIRCopy, analyzer) -> bool:
-    # The chain itself, not `record_layout` (which leaves out generic
-    # records); an unknown record keeps its copy.
-    registry = analyzer.registry
-    info = registry.get_record_for_type(
-        unwrap_readonly(unwrap_ref_type(expr.result_type)))
-    if info is None:
-        return True
-    return any(r.has_copy for r in record_chain(info, registry))
+    # An unknown record keeps its copy.
+    hook = record_copy_hook(expr.result_type, analyzer)
+    return True if hook is None else hook
 
 
 def _lower_container_elem(e: TpyExpr, slot: TpyType | None,
@@ -13896,7 +13946,7 @@ def _moves_here(name: 'TpyName | None', lc: '_LowerCtx') -> bool:
     """A name read the lowering moves where it sits: its binding's last
     use, movable at this point of the walk."""
     return (name is not None and lc.analyzer.ctx.is_last_use(name)
-            and lc.movable_now(name.name))
+            and lc.movable_now(name.name, name))
 
 
 def _member_record_moves(m: TpyExpr, lc: '_LowerCtx') -> bool:
@@ -14033,14 +14083,44 @@ def _copy_lift_builds_alone(elements: 'tuple[THIRExpr, ...]',
     helpers because a member is a copying storage lift of a value holding
     a reference leaf (a storage tuple built element by element): a
     brace-init would copy the lift's temporary once more out of its const
-    list. The helpers evaluate their arguments in no set order, so only
-    where that cannot reorder side effects: every other member is a literal
-    or a name of a value type
+    list -- or because a member is a new record whose copy runs a user
+    `__copy__` (`_fresh_hooked_record`). The helpers evaluate their
+    arguments in no set order and bind a name by reference, so only where
+    that cannot reorder side effects: every other member is a literal, or
+    a name of a value type -- beside a new hooked record, only where that
+    member runs no code that could change it
     (BUGS.md#list-literal-owned-elem-initializer-copy keeps the rest)."""
-    lifts = [i for i, el in enumerate(elements) if _copying_lift(el)]
-    return bool(lifts) and all(
-        i in lifts[:1] or _side_effect_free(x, lc)
+    lifts = [i for i, el in enumerate(elements)
+             if _copying_lift(el) or _fresh_hooked_record(el, lc)]
+    if not lifts:
+        return False
+    names_ok = (_copying_lift(elements[lifts[0]])
+                or _runs_no_code(sources[lifts[0]], lc))
+    return all(
+        i == lifts[0] or _side_effect_free(x, lc, names_ok=names_ok)
         for i, x in enumerate(sources))
+
+
+def _runs_no_code(x: TpyExpr, lc: '_LowerCtx') -> bool:
+    """A member built from literals and names only, no name of which it
+    copies through a user `__copy__` (`copy_runs_hook`): evaluating it
+    calls nothing."""
+    if isinstance(x, TpyTupleLiteral):
+        return all(_runs_no_code(m, lc) for m in x.elements)
+    if isinstance(x, TpyName):
+        t = lc.analyzer.get_expr_type(x)
+        return t is not None and not copy_runs_hook(t, lc.analyzer)
+    return isinstance(x, _SIDE_EFFECT_FREE_LITERALS)
+
+
+def _fresh_hooked_record(el: THIRExpr, lc: '_LowerCtx') -> bool:
+    """A new record whose class chain runs a user `__copy__`: a brace-init
+    would run the hook copying it out of its const list, where CPython
+    runs none; the helpers move it in."""
+    s = el.source
+    if not (isinstance(el, THIRCopy) or (s is not None and s.prvalue)):
+        return False
+    return record_copy_hook(el.result_type, lc.analyzer) is True
 
 
 def _copying_lift(el: THIRExpr) -> bool:
@@ -14062,12 +14142,14 @@ _SIDE_EFFECT_FREE_LITERALS = (TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral,
                               TpyBytesLiteral, TpyBoolLiteral, TpyNoneLiteral)
 
 
-def _side_effect_free(x: TpyExpr, lc: '_LowerCtx') -> bool:
-    """A literal member, or a name of a value type (its copy runs no user
-    code)."""
+def _side_effect_free(x: TpyExpr, lc: '_LowerCtx', *,
+                      names_ok: bool = True) -> bool:
+    """A literal member, or (`names_ok`) a name of a value type (its copy
+    runs no user code)."""
     if isinstance(x, _SIDE_EFFECT_FREE_LITERALS):
         return True
-    t = lc.analyzer.get_expr_type(x) if isinstance(x, TpyName) else None
+    t = (lc.analyzer.get_expr_type(x)
+         if names_ok and isinstance(x, TpyName) else None)
     return t is not None and not contains_reference_type(t)
 
 
@@ -14738,18 +14820,28 @@ def _const_borrow_part(et: TpyType) -> TpyType:
 
 def _tuple_literal_copy(e: TpyTupleLiteral, stu: TupleType,
                         lc: '_LowerCtx', declared: dict[str, TpyType],
-                        loc) -> THIRTupleLiteral:
+                        loc, *, explicit: bool) -> THIRTupleLiteral:
     """A tuple literal built as the storage tuple `stu`, each element
     straight into its value slot, so a reference element COPY-constructs
     (`std::tuple<int32_t, Box>{1, b}`): the copy `copy((1, b))` spells,
-    and a membership needle compared by value."""
+    and a membership needle compared by value. Under an `explicit`
+    `copy()`, a temporary reference element is copied as `copy()` copies
+    one (`copies_temporary`); a needle builds it in place, as no copy is
+    asked for."""
+    def element(el: TpyExpr, et: TpyType) -> THIRExpr:
+        held = unwrap_readonly(unwrap_ref_type(unwrap_own(et)))
+        if (explicit and not held.is_value_type()
+                and copies_temporary(el, lc.analyzer)):
+            return lower_copy_construct(el, held, lc, declared,
+                                        loc=getattr(el, "loc", None),
+                                        explicit=True)
+        return _slot_literal_retype(
+            _lower_expr(el, lc, declared, use=_ExprUse(slot_target=et)),
+            et, lc)
     return THIRTupleLiteral(
         result_type=resolve_tuple_pending(stu, lc.analyzer),
-        elements=tuple(
-            _slot_literal_retype(
-                _lower_expr(el, lc, declared,
-                            use=_ExprUse(slot_target=et)), et, lc)
-            for el, et in zip(e.elements, stu.element_types)),
+        elements=tuple(element(el, et)
+                       for el, et in zip(e.elements, stu.element_types)),
         loc=loc)
 
 
@@ -19446,15 +19538,14 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                 and at_oo == unwrap_readonly(own_opt_slot.inner)):
             # A same-nominal record NAME at the `std::optional<P>&&` slot:
             # the movable last use renders `std::move(a)` BARE (the
-            # optional's converting ctor absorbs the moved record); the
-            # copy shape is unwitnessed and rejects.
+            # optional's converting ctor absorbs the moved record); a copy
+            # is the conversion's, as at the scalar `Own[P]` slot.
             lowered = _lower_expr(a, lc, declared, use=_NESTED_ARG_USE)
-            if not _node_moves(lowered):
-                note_detail("call.own_opt_copy")
-                raise ThirUnsupported(call_reject_reason("expr.call"))
-            _witness("move.own_opt_last_use")
-            return THIRMove(result_type=own_opt_slot, value=lowered,
-                            form=Form.STORAGE, loc=getattr(a, "loc", None))
+            if _node_moves(lowered):
+                _witness("move.own_opt_last_use")
+                return THIRMove(result_type=own_opt_slot, value=lowered,
+                                form=Form.STORAGE,
+                                loc=getattr(a, "loc", None))
         if (isinstance(a, (TpyCall, TpyMethodCall)) and at_oo == own_opt_slot
                 and call_hands_back_value(a)):
             # An Own[P|None]-returning call rvalue: the `std::optional<P>`
@@ -19772,12 +19863,17 @@ def _constructs_value(value: THIRExpr) -> bool:
 
 
 def _const_receiver(recv: THIRExpr, recv_t: 'TpyType | None',
-                    lc: '_LowerCtx', *, deref: bool = False) -> THIRExpr:
-    """`recv` passed const, so C++ runs the readonly variant sema ranked
-    (`pins_const_receiver`: a method call's, a subscript form's, an
-    operator's): `static_cast<const T&>(recv)`, evaluated once
-    (`std::as_const` is deleted for an rvalue); `deref` reads a pointer
-    receiver's pointee (a checked one arrives as its `THIRNoneCheck`)."""
+                    written: TpyExpr, lc: '_LowerCtx', *,
+                    deref: bool = False) -> THIRExpr:
+    """`recv` (`written` in the source) passed const, so C++ runs the
+    readonly variant sema ranked (`pins_const_receiver`: a method call's, a
+    subscript form's, an operator's): `static_cast<const T&>(recv)`,
+    evaluated once (`std::as_const` is deleted for an rvalue); `deref` reads
+    a pointer receiver's pointee (a checked one arrives as its
+    `THIRNoneCheck`). `recv` itself where its storage is const already
+    (`receiver_storage_const`)."""
+    if receiver_storage_const(written, lc):
+        return recv
     t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(recv_t)))
     if isinstance(t, OptionalType):
         t = unwrap_readonly(t.inner)
@@ -19847,19 +19943,21 @@ def _record_receiver(e: TpySubscript, recv: THIRExpr, lc: '_LowerCtx',
     where that form's readonly variant needs it (`_const_receiver`)."""
     if kind not in e.const_dunders:
         return recv
-    return _const_receiver(recv, lc.analyzer.get_expr_type(e.obj), lc)
+    return _const_receiver(recv, lc.analyzer.get_expr_type(e.obj), e.obj, lc)
 
 
 def _operator_receiver_pinned(rb: 'ResolvedBinop | None', left: THIRExpr,
-                              right: THIRExpr, lc: '_LowerCtx'
+                              right: THIRExpr, lc: '_LowerCtx',
+                              written: tuple[TpyExpr, TpyExpr]
                               ) -> tuple[THIRExpr, THIRExpr]:
-    """The operands of a resolved operator, its receiver operand passed
-    const where its readonly variant needs it (`_const_receiver`)."""
+    """The operands of a resolved operator (`written`: as the source
+    spells them), its receiver operand passed const where its readonly
+    variant needs it (`_const_receiver`)."""
     if rb is None or not rb.const_receiver:
         return left, right
     if rb.is_reverse:
-        return left, _const_receiver(right, rb.receiver_type, lc)
-    return _const_receiver(left, rb.receiver_type, lc), right
+        return left, _const_receiver(right, rb.receiver_type, written[1], lc)
+    return _const_receiver(left, rb.receiver_type, written[0], lc), right
 
 
 def _protocol_recv(recv: TpyExpr, lc: '_LowerCtx') -> bool:
@@ -20030,6 +20128,14 @@ def _lower_float_str_fold(fi, args, callee: str, rtype: 'TpyType | None',
                     cpp_template=fold_cpp, loc=loc)
 
 
+def _copy_tail(type_cpp: str, src: TpyExpr, analyzer) -> str:
+    """The copy-construct tail of `copy(src)`, `type_cpp` its copy's type
+    (`copies_temporary`)."""
+    if copies_temporary(src, analyzer):
+        return f"{type_cpp}(::tpy::as_lvalue({{0}}))"
+    return f"{type_cpp}({{0}})"
+
+
 def _lower_copy_special(src: TpyExpr, callee: str, rtype: 'TpyType | None',
                         lc: '_LowerCtx', declared: dict[str, TpyType],
                         loc) -> THIRExpr:
@@ -20065,7 +20171,7 @@ def _lower_copy_special(src: TpyExpr, callee: str, rtype: 'TpyType | None',
         args = ((_lower_expr(src, lc, declared),) if use is None
                 else (_lower_expr(src, lc, declared, use=use),))
         return THIRCall(result_type=rtype, callee=callee, args=args,
-                        cpp_template=f"{stu.to_cpp()}({{0}})",
+                        cpp_template=_copy_tail(stu.to_cpp(), src, analyzer),
                         loc=loc)
 
     if (_tparam_value(st)
@@ -20150,7 +20256,8 @@ def _lower_copy_special(src: TpyExpr, callee: str, rtype: 'TpyType | None',
         # container-element row instead would MOVE a last-use name here,
         # inverting the copy the construct exists for.
         _witness("call.copy_tuple_storage")
-        return _tuple_literal_copy(src, stu, lc, declared, loc)
+        return _tuple_literal_copy(src, stu, lc, declared, loc,
+                                   explicit=True)
     if (isinstance(stu, TupleType) and stu.has_pointer_repr_element()
             and _value_tuple(stu, analyzer) is None
             and isinstance(src, TpyName)
@@ -20221,14 +20328,17 @@ def _lower_copy_special(src: TpyExpr, callee: str, rtype: 'TpyType | None',
         # `const T&` under the BORROW_BIND copy-source use. A POINTER-LOCAL
         # is an lvalue whose read must still deref, and STORAGE is what
         # makes the container name arm spell `(*acc)`.
+        # A literal source reads as the typed container it builds: the
+        # lvalue read takes no bare brace.
         return THIRCall(
             result_type=rtype, callee=callee,
-            args=(_lower_expr(
+            args=(_spell_brace(_lower_expr(
                 src, lc, declared,
                 use=(_ExprUse(result=_ExprResultUse.STORAGE)
                      if _copy_ptr_ok or is_rvalue_source(analyzer, src)
-                     else _COPY_SRC_USE)),),
-            cpp_template=f"{lc.render_type(stu)}({{0}})",
+                     else _COPY_SRC_USE)),
+                resolve_pending_container(stu, analyzer) or stu, lc),),
+            cpp_template=_copy_tail(lc.render_type(stu), src, analyzer),
             loc=loc)
     if _f1_record(stu, analyzer) and (_cc_form or _copy_rec_ptr_ok):
         if _copy_rec_ptr_ok:
@@ -20249,7 +20359,8 @@ def _lower_copy_special(src: TpyExpr, callee: str, rtype: 'TpyType | None',
         # reach the shared builtin route, including module-qualified calls.
         _witness("call.copy_record")
         if isinstance(src, TpyName) and borrowed_record(stu, False, analyzer) is not None:
-            return replace(lower_copy_construct(src, stu, lc, declared, slot_type=rtype, loc=loc),
+            return replace(lower_copy_construct(src, stu, lc, declared, slot_type=rtype, loc=loc,
+                                                explicit=True),
                            cpp_type=lc.render_type(stu))
         return THIRCall(
             result_type=rtype, callee=callee,
@@ -20257,7 +20368,7 @@ def _lower_copy_special(src: TpyExpr, callee: str, rtype: 'TpyType | None',
                 src, lc, declared,
                 use=(_ExprUse(result=_ExprResultUse.STORAGE)
                      if is_rvalue_source(analyzer, src) else _COPY_SRC_USE)),),
-            cpp_template=f"{lc.render_type(stu)}({{0}})",
+            cpp_template=_copy_tail(lc.render_type(stu), src, analyzer),
             loc=loc)
     _cp_str = _resolved_str_value(stu, analyzer)
     _cp_bytes = (None if _cp_str is not None
@@ -20302,6 +20413,18 @@ def _lower_copy_special(src: TpyExpr, callee: str, rtype: 'TpyType | None',
             result_type=rtype, callee=callee,
             args=(_lower_expr(src, lc, declared),),
             cpp_template=f"{lc.render_type(stu)}({{0}})",
+            loc=loc)
+    if (isinstance(stu, OptionalType) and copies_temporary(src, analyzer)
+            and not stu.is_value_type()):
+        # `copy(mko())` of an Optional temporary: its storage copied as an
+        # lvalue, the payload's copy constructor run.
+        _witness("call.copy_optional_temporary")
+        return THIRCall(
+            result_type=rtype, callee=callee,
+            args=(_lower_expr(src, lc, declared,
+                              use=_ExprUse(result=_ExprResultUse.STORAGE)),),
+            cpp_template=_copy_tail(lc.render_type(OwnType(stu)), src,
+                                    analyzer),
             loc=loc)
     # The one copy() shape with no admitted row: name the copied payload's
     # family so the tally ranks the missing rows instead of one opaque tail.

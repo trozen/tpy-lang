@@ -97,7 +97,7 @@ from ..diagnostics import (AmbiguousOverloadError, Diagnostic, DiagnosticLevel, 
                            distinct_diagnostics, not_assigned_message)
 from ..value_category import (
     CallOperands, ExprTypeOf, binds_owned_value, is_rvalue_source,
-    peel_coerce, protocol_slot,
+    peel_coerce, peel_value_wrappers, protocol_slot,
 )
 from ..prescan import (
     FactKills, InPlaceWrites, LiteralLocals, bound_names_of, collect_fact_kills,
@@ -2282,6 +2282,10 @@ class FunctionTrackingState:
     # owning-sink moves out of locals, settled once the body's fact is
     # complete (`TypeCompatibility.settle_owning_reads`), and the loop
     # variables' copy warnings, settled when their loop's mode is decided.
+    # The name reads holding a readonly leaf (`SemanticContext.read_keeps`),
+    # which settle to the leaves their binding owns once the ownership fact
+    # is complete (`TypeCompatibility.settle_read_keeps`).
+    kept_reads: list = field(default_factory=list)
     owning_reads: list[OwningRead] = field(default_factory=list)
     # The place reads the body's owning sinks noted (`note_place_read`), in
     # walk order: settlement stamps which of them move (`moved_places`).
@@ -3595,6 +3599,13 @@ class SemanticContext:
 
     # --- Last-use tracking (shared with codegen, persists across functions) ---
     all_last_uses: IdentitySet = field(default_factory=IdentitySet)
+    # Per name read, the leaves (element paths, `()` the value whole) its
+    # type holds readonly, which no transfer of the read gives away
+    # (`TypeCompatibility.read_gives`); a read keeping none is absent.
+    read_keeps: IdentityMap = field(default_factory=IdentityMap)
+    # Per `del` statement, the names it only unbinds: their read there
+    # keeps a leaf (`read_keeps`), so no sink takes their object.
+    del_keeps: IdentityMap = field(default_factory=IdentityMap)
     # The committed arguments of the `OPEN_SAME_T` slot class
     # (`TypeCompatibility.note_open_same_t_arg`): a read of a body's own
     # open `T` at a callee parameter of that `T`.
@@ -3786,6 +3797,9 @@ class SemanticContext:
     # storage (`TypeCompatibility.read_owns_storage`), which the
     # value-category verdicts asked of this context read.
     read_owns_storage: 'Callable[[TpyName], bool] | None' = None
+    # Installed by the analyzer: whether a read may hand its object on as
+    # far as its access goes (`TypeCompatibility.read_gives`).
+    read_gives: 'Callable[..., bool] | None' = None
     # Installed by the analyzer: the type a unary operator gives on an
     # operand type (`OperatorResolver.unaryop_result`), for a constant
     # typed without the analyzer (`literal_utils.const_expr_type`).
@@ -5128,6 +5142,10 @@ class SemanticContext:
             return ("frame",)
         if isinstance(typ, OptionalType):
             return self.non_copyable_cause(typ.inner)
+        if isinstance(typ, PendingContainerType):
+            # A literal not settled yet holds its parts as the container
+            # it spells does.
+            return self.non_copyable_cause(typ.spelled(typ.parts()))
         if isinstance(typ, TupleType):
             for e in typ.element_types:
                 if isinstance(e, TpyType) and self.non_copyable_cause(e) is not None:
@@ -7605,6 +7623,26 @@ class SemanticContext:
         innermost one's operand."""
         heads = self.handle_consumers
         return heads[-1] if heads and heads[-1].operand is operand else None
+
+    def recorded_handover(self, arg: TpyExpr) -> 'OwningArg | None':
+        """The hand-over verdict settlement recorded on owning element
+        argument `arg`'s record (`SourceRecord.handover`); None before the
+        record is published -- once the module's bodies are analyzed, every
+        such argument has one."""
+        rec = self.source_records.get(peel_value_wrappers(arg))
+        handed = rec.handover if rec is not None else None
+        assert handed is not None or (
+            self.completed_phase < PHASE_ANALYZE_BODIES), (
+            "an argument at an owning element slot has no hand-over record",
+            arg)
+        return handed
+
+    def keeps(self, read: 'TpyExpr | None') -> 'frozenset':
+        """The leaves name read `read` may not give away, as sema recorded
+        them at the read (`read_keeps`): empty for a read that keeps none
+        and for any other expression."""
+        return self.read_keeps.get(read, frozenset()) if read is not None \
+            else frozenset()
 
     def is_last_use(self, expr: 'TpyExpr | None') -> bool:
         """Sema's last-use verdict for one name read, as sema left it: the

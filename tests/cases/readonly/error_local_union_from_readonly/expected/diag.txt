@@ -1,0 +1,1 @@
+main.py:17: error: Cannot pass readonly[Cell] as mutable Cell | Other in variable 'current' -- declare it 'readonly[Cell | Other]' or drop the annotation

@@ -9,7 +9,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Iterator
 
 from ..typesys import (alias_declared_in_tpy, alternative_can_hold_none, union_or_wrapper_alternatives, nested_recursive_alias_member, union_holds_nested_none, 
-    make_readonly, record_type_arg_subst,
+    make_readonly, holds_readonly, readonly_spelling, record_type_arg_subst,
     TpyType,
     NominalType, AliasRef, RecursiveAliasInstanceType, ReadonlyType,
     NONE, NoneType, OptionalType, UnionType, PendingStrType, TupleType,
@@ -110,7 +110,10 @@ def peel_match_qualifiers(typ: TpyType) -> tuple[TpyType, bool]:
     """
     readonly = False
     while True:
-        readonly = readonly or isinstance(typ, ReadonlyType)
+        # A readonly object under `Own` (a fresh readonly subject) counts:
+        # `unwrap_qualifiers` peels both at once.
+        readonly = (readonly or isinstance(typ, ReadonlyType)
+                    or isinstance(unwrap_own(typ), ReadonlyType))
         stripped = unwrap_own(
             unwrap_ref_type(unwrap_readonly(unwrap_qualifiers(typ))))
         if stripped == typ:
@@ -400,6 +403,7 @@ class MatchAnalyzer:
                 if subject_readonly and not self._capture_binds_by_value(ty):
                     ty = make_readonly(ty)
                     pattern_bindings[name] = ty
+                self._check_declared_capture(name, ty, case)
                 # A capture is one more binding of a local whose bindings
                 # join (`case x: x += 1`), or its first.
                 pend = self.stmts.pend
@@ -820,6 +824,26 @@ class MatchAnalyzer:
                     f"here; a nested match rebinds the same local (a 'match' "
                     f"is not its own scope), so one binding cannot hold both. "
                     f"Bind a different name", node)
+
+    def _check_declared_capture(self, name: str, ty: TpyType,
+                                case: TpyMatchCase) -> None:
+        """A capture into a local an annotation declares meets the
+        annotation as an assignment does (a readonly capture into a local
+        declared mutable is refused); one declared readonly has no capture
+        lowering and is refused."""
+        declared = self.stmts.declared_local_type(name)
+        if declared is None:
+            return
+        if holds_readonly(declared):
+            raise self.ctx.error(
+                f"match capture '{name}' cannot bind '{name}' declared "
+                f"'{readonly_spelling(declared)}'; capture a fresh name and "
+                f"assign it to '{name}'", case.pattern)
+        # Declaring the local readonly is no remedy here (refused above):
+        # the capture takes a fresh name.
+        self.stmts.compat.check_type_compatible(
+            ty, declared, f"variable '{name}'", loc=case.pattern.loc,
+            local=declared, readonly_escape=False)
 
     @staticmethod
     def _capture_binds_by_value(ty: TpyType | None) -> bool:

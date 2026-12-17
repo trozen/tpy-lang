@@ -43,7 +43,7 @@ from ..parse.nodes import (TpyCall, TpyComprehensionGenerator, TpyExpr,
                            walk_expr_tree)
 from ..prescan import loop_bindings_of
 from ..type_def_registry import has_view_param_form
-from ..typesys import (FrameType, OptionalType, TpyType,
+from ..typesys import (FrameType, OptionalType, TpyType, peel_slot,
                        contains_reference_type, inner_type_param_names,
                        TupleType, UnionType, is_dyn_protocol,
                        param_takes_ownership, union_borrow_form,
@@ -82,6 +82,10 @@ class CopyReason(Enum):
                          " explicit")
     ALIASES = (", which aliases storage it does not own; use copy() to"
                " make the copy explicit")
+    READONLY = (" (a readonly object is never given away; use copy() to"
+                " make the copy explicit)")
+    # The capture is refused (no copy is made): it warns nothing.
+    REFUSED = ""
 
 
 class ClosureReads:
@@ -351,6 +355,12 @@ def copy_message(closure: Closure, name: str, verdict: CaptureCopy,
     share = "" if closure.escapes_without_parameter else _SHARE
     if reason is not None and isinstance(closure, TpyNestedDef):
         fname = closure.func.name
+        if reason is CopyReason.READONLY:
+            # A readonly capture writes nothing: only the outside's later
+            # changes go unseen.
+            return (f"Escaping closure '{fname}' copies '{name}' when it is"
+                    f" created; later changes to the original are not seen"
+                    f" by '{fname}'{reason.value}")
         if verdict is CaptureCopy.HEDGED:
             return (f"Escaping closure '{fname}' may keep its own copy of"
                     f" local '{name}'{reason.value}; changes the closure"
@@ -547,7 +557,10 @@ def warn_closure_captures(ctx: 'SemanticContext', body: list[TpyStmt],
         reads = reads_of[closure]
         bindings = reads.bindings
         copied = by_value_captures(closure, bindings)
-        skip = inherited.get(closure) or ()
+        reasons = (def_reasons.get(closure) if def_reasons is not None
+                   else None) or {}
+        skip = set(inherited.get(closure) or ()) | {
+            n for n, r in reasons.items() if r is CopyReason.REFUSED}
         names = [n for n in copied if n not in skip]
         # A storage capture the closure takes over is still a value of its
         # own, which a later rebinding does not reach.
@@ -555,8 +568,6 @@ def warn_closure_captures(ctx: 'SemanticContext', body: list[TpyStmt],
                         if n in closure.move_captures and n not in names
                         and n not in skip]
         captures[closure] = (held, bindings)
-        reasons = (def_reasons.get(closure) if def_reasons is not None
-                   else None) or {}
         sibling_defs = ctx.func.closure_captured_defs.get(closure) or {}
         for name, sibling in sibling_defs.items():
             if not copies_sibling(closure, name):
@@ -570,12 +581,20 @@ def warn_closure_captures(ctx: 'SemanticContext', body: list[TpyStmt],
             if name in sibling_defs:
                 continue
             binding = bindings.get(name)
-            verdict = classify_capture(ctx, name, binding,
-                                       capture_type(closure, name, binding),
+            cap_t = capture_type(closure, name, binding)
+            verdict = classify_capture(ctx, name, binding, cap_t,
                                        reads.read_types.get(name), closure)
             if verdict in (CaptureCopy.DEFINITE, CaptureCopy.COST):
                 owned.append(name)
-            if verdict is not CaptureCopy.NONE and name in names:
+            # A lambda's by-value capture no copy can be made of is refused
+            # by its lowering, never copied (a def's by its move analysis,
+            # `CopyReason.REFUSED`); a `@dynamic` protocol's is a pointer.
+            held = peel_slot(cap_t) if isinstance(cap_t, TpyType) else None
+            uncopyable = (isinstance(closure, TpyLambda) and held is not None
+                          and not is_dyn_protocol(held)
+                          and ctx.is_type_non_copyable(held))
+            if (verdict is not CaptureCopy.NONE and name in names
+                    and not uncopyable):
                 warn_once(ctx, copy_message(closure, name, verdict,
                                             reasons.get(name)), closure)
         if isinstance(closure, TpyLambda):

@@ -79,6 +79,15 @@ def nocopy_never_handed_over_hint(container: object) -> str:
             "hand its elements over)")
 
 
+# The remedy of a non-copyable copy error for a readonly object, which its
+# holder never gives away: neither a transfer nor a copy reaches it.
+NOCOPY_READONLY_HINT = (
+    " (a readonly object is never given away, and a @nocopy one has no "
+    "copy)"
+)
+# Why a readonly @nocopy object never reaches an owning slot.
+READONLY_NEVER_MOVED = ("A readonly object is never moved out, and a @nocopy "
+                        "one cannot be copied: it can only be borrowed")
 # A consuming method's field read that does not move is a borrow: it moves
 # only at the receiver's own last use, not at a last use of the field.
 CONSUMING_FIELD_MOVE_NOTE = (

@@ -2532,21 +2532,34 @@ class _LowerCtx:
                 setattr(prescan, f, getattr(prescan, f) | inner)
             yield
 
-    def movable_now(self, name: str) -> bool:
+    def movable_now(self, name: str, read: 'TpyExpr | None' = None) -> bool:
         """Whether a sink here may move `name` at its last use -- the one
         question every move site asks: the binding's record, or the region
-        policy inside a `moves_only` region."""
+        policy inside a `moves_only` region. A `read` keeping a leaf
+        (sema's `read_keeps`) moves nowhere whole."""
+        if read is not None and self.analyzer.ctx.keeps(read):
+            return False
         if self.move_region is not None:
             return name in self.move_region
         rec = self.lookup_binding(name)
         return rec is not None and rec.movable
 
-    def check_record_move(self, name: str) -> None:
-        """An owning sink's record moves a leaf of a read of `name`: the
-        planner must let the binding move here -- no exception row, or one
-        a record may move (`MoveRow.record_moves`). A disagreement is a
-        compiler bug (the record and the planner decide from different
-        facts), never a silent copy or a move the representation forbids."""
+    def check_record_move(self, read: 'TpyName',
+                          moved: 'Iterable[tuple]') -> None:
+        """An owning sink's record moves the leaves `moved` of name read
+        `read`: none of them may be one the read keeps (sema's
+        `read_keeps`), and the planner must let the binding move here -- no
+        exception row, or one a record may move (`MoveRow.record_moves`).
+        A disagreement is a compiler bug (the record and the planner decide
+        from different facts), never a silent copy or a move the
+        representation forbids."""
+        name = read.name
+        kept = self.analyzer.ctx.keeps(read)
+        # A move of a path takes every leaf under it, a kept path every
+        # leaf under it too: the two overlap where one prefixes the other.
+        assert not any(k[:len(m)] == m or m[:len(k)] == k
+                       for m in moved for k in kept), (
+            "record moves a leaf its read keeps", name, kept)
         if self.move_region is not None:
             assert name in self.move_region, (
                 "record moves a name outside the moves_only region", name)
