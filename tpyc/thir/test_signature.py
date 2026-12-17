@@ -20,7 +20,7 @@ from ..compilation_context import activate_compiler
 from ..parse.nodes import TpyCall, TpyFunction, TpyMethodCall
 from ..frame_capture import FrameCaptureKind
 from ..type_def_registry import ParamPassing, protocol_info_of
-from ..typesys import (INT32, STR, FunctionInfo, NominalType, ReadonlyType, TypeParamRef,
+from ..typesys import (INT32, STR, FunctionInfo, NominalType, ReadonlyType, TypeParamRef, declaring_def,
                        make_fn_type, return_representation, unwrap_ref_type)
 from .lower import callables, expressions, frame, functions, resumable
 from .lower.callables import MethodCallees, method_callee, method_receiver
@@ -384,7 +384,10 @@ def test_deductions(program) -> None:
     # structural protocol, the first `Fn`, the `*args` pack.
     _, _, analyzer, _, _ = program
     xs, keep, more = param_decls(_fn(analyzer, "drain"), REG.registry)
-    assert xs.deduced == Deduction(Deduced.STATIC_PROTOCOL, owning=True)
+    # Its one protocol, the declared `Iterable[Own[P]]`, and no None.
+    assert xs.deduced == Deduction(Deduced.STATIC_PROTOCOL, owning=True,
+                                   protocols=(xs.type,), nullable=False)
+    assert isinstance(xs.type, NominalType) and xs.type.name == "Iterable"
     assert keep.deduced == Deduction(Deduced.FN, index=0)
     assert more.deduced is not None and more.deduced.kind is Deduced.VARARG
     assert not any(d.dynamic for d in (xs, keep, more))

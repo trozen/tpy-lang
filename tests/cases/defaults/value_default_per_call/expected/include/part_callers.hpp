@@ -166,14 +166,14 @@ struct tpy::Adapter<tpyapp::part_callers::Meter, T> : tpyapp::part_callers::Mete
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int64_t read(tpyapp::part_callers::Leaf d) override { return inner.read(std::move(d)); }
+    int64_t read(::tpyapp::part_callers::Leaf d) override { return inner.read(std::move(d)); }
 };
 
 template<typename T> requires tpyapp::part_callers::__Meter_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::part_callers::Meter, T> : tpyapp::part_callers::Meter {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    int64_t read(tpyapp::part_callers::Leaf d) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.read(std::move(d)); }
+    int64_t read(::tpyapp::part_callers::Leaf d) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.read(std::move(d)); }
 };
 
 namespace tpyapp::part_callers {

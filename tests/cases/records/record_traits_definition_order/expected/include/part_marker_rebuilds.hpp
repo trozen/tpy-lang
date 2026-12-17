@@ -338,14 +338,14 @@ struct tpy::Adapter<tpyapp::part_marker_rebuilds::DynGetter, T> : tpyapp::part_m
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t get(tpyapp::part_marker_rebuilds::Later& x) override { return inner.get(x); }
+    int32_t get(::tpyapp::part_marker_rebuilds::Later& x) override { return inner.get(x); }
 };
 
 template<typename T> requires tpyapp::part_marker_rebuilds::__DynGetter_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::part_marker_rebuilds::DynGetter, T> : tpyapp::part_marker_rebuilds::DynGetter {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    int32_t get(tpyapp::part_marker_rebuilds::Later& x) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.get(x); }
+    int32_t get(::tpyapp::part_marker_rebuilds::Later& x) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.get(x); }
 };
 
 namespace tpyapp::part_marker_rebuilds {

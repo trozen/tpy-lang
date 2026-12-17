@@ -18,6 +18,35 @@ extern "C" int32_t widget_value(::Widget* w) {
     return w->n;
 }
 
+
+// # The @export twin of `peek_widget`: the same `const Widget*`.
+// @readonly
+// @export(binding="C")
+// def widget_peek(w: Widget | None) -> int32:  # tpyc: ok
+//     if w is None:
+//         return -1
+//     return w.n
+extern "C" int32_t widget_peek(const ::Widget* w) {
+    if ((w == nullptr)) {
+        return -1;
+    }
+    return w->n;
+}
+
+
+// # The @export twin of `peek_widget_opt`: the same `const Widget*`.
+// @export(binding="C")
+// def widget_peek_opt(w: Optional[readonly[Widget]]) -> int32:  # tpyc: ok
+//     if w is None:
+//         return -1
+//     return w.n
+extern "C" int32_t widget_peek_opt(const ::Widget* w) {
+    if ((w == nullptr)) {
+        return -1;
+    }
+    return w->n;
+}
+
 // def main() -> None:
 //     w = find_widget(1)
 //     print("nullable:", widget_value(w))
@@ -29,6 +58,11 @@ extern "C" int32_t widget_value(::Widget* w) {
 //         w.n = 99
 //     again = find_widget(1)
 //     print("nullable:", widget_value(again))
+//     print("readonly:", peek_widget(again), peek_widget(missing))
+//     print("readonly:", widget_peek(again), widget_peek(missing))
+//     if again is not None:
+//         print("optional readonly:", peek_widget_opt(again), widget_peek_opt(again))
+//     print("optional readonly:", peek_widget_opt(None), widget_peek_opt(None))
 //     p = deref(pts)
 //     print("array:", p.x, p.y)
 //     # `p` borrows the C struct: the write is what the next read through the
@@ -45,6 +79,12 @@ void main() {
     }
     ::Widget* again = find_widget(1);
     std::cout << "nullable:" << " " << widget_value(again) << "\n" << ::tpy::check_signals;
+    std::cout << "readonly:" << " " << peek_widget(again) << " " << peek_widget(missing) << "\n" << ::tpy::check_signals;
+    std::cout << "readonly:" << " " << widget_peek(again) << " " << widget_peek(missing) << "\n" << ::tpy::check_signals;
+    if ((again != nullptr)) {
+        std::cout << "optional readonly:" << " " << peek_widget_opt(again) << " " << widget_peek_opt(again) << "\n" << ::tpy::check_signals;
+    }
+    std::cout << "optional readonly:" << " " << peek_widget_opt(nullptr) << " " << widget_peek_opt(nullptr) << "\n" << ::tpy::check_signals;
     ::Point& p = ::tpy::assert_lent(::tpy::deref_check(::g_pts));
     std::cout << "array:" << " " << p.x << " " << p.y << "\n" << ::tpy::check_signals;
     p.x = 99;

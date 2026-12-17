@@ -155,7 +155,7 @@ codegen_cpp/frame_fields -> parse [pkg] <package>
 codegen_cpp/frame_fields -> parse/nodes [tc] SourceLocation
 codegen_cpp/frame_names -> parse [pkg] <package>
 codegen_cpp/frame_names -> parse/nodes [top] GENEXPR_FUNC_PREFIX
-codegen_cpp/functions -> emitted_members [top] EmittedMember,RefQualifier,dynamic_protocol_param,signature_is_template
+codegen_cpp/functions -> emitted_members [top] EmittedMember,RefQualifier,signature_is_template
 codegen_cpp/functions -> parse [pkg] <package>
 codegen_cpp/functions -> parse [top] TpyFunction,TpyVarDecl,VarLinkage
 codegen_cpp/functions -> parse/nodes [func] FunctionLinkage
@@ -181,7 +181,7 @@ codegen_cpp/generator -> thir/lower [pkg] <package>
 codegen_cpp/generator -> thir/lower/frame [top] frame_name_of
 codegen_cpp/numeric_literals -> sema [pkg] <package>
 codegen_cpp/numeric_literals -> sema/numeric_lattice [top] fixed_int_range_contains
-codegen_cpp/protocols -> emitted_members [top] EmittedMember,MemberKind,MemberSignature,ProtocolParamInfo,is_static_protocol_param,protocol_return,record_emitted_members,resolve_protocol_type,return_is_deduced,static_protocol_params
+codegen_cpp/protocols -> emitted_members [top] EmittedMember,MemberKind,MemberSignature,ProtocolParamInfo,is_static_protocol_param,record_emitted_members,resolve_protocol_type,static_protocol_params
 codegen_cpp/protocols -> parse [top] TpyCall,TpyFunction,TpyMethodCall,TpyProtocol,TpyRecord
 codegen_cpp/protocols -> sema [pkg] <package>
 codegen_cpp/protocols -> sema/arg_binding [top] callable_with_no_argument

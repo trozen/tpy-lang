@@ -90,14 +90,14 @@ struct tpy::Adapter<tpyapp::part_conformance::Summer, T> : tpyapp::part_conforma
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t total(const std::tuple<int32_t, const tpyapp::part_conformance::Box*>& x) const override { return inner.total(x); }
+    int32_t total(const std::tuple<int32_t, const ::tpyapp::part_conformance::Box*>& x) const override { return inner.total(x); }
 };
 
 template<typename T> requires tpyapp::part_conformance::__Summer_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::part_conformance::Summer, T> : tpyapp::part_conformance::Summer {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    int32_t total(const std::tuple<int32_t, const tpyapp::part_conformance::Box*>& x) const override { return std::as_const(inner).total(x); }
+    int32_t total(const std::tuple<int32_t, const ::tpyapp::part_conformance::Box*>& x) const override { return std::as_const(inner).total(x); }
 };
 
 namespace tpyapp::part_conformance {

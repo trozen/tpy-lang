@@ -72,7 +72,7 @@ struct tpy::Adapter<tpyapp::main::Cloneable<__tpy_tp_T>, __tpy_Impl> : tpyapp::m
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    std::unique_ptr<tpyapp::main::Cloneable<__tpy_tp_T>> replicate() const override { return inner.replicate(); }
+    std::unique_ptr<::tpyapp::main::Cloneable<__tpy_tp_T>> replicate() const override { return inner.replicate(); }
     ::tpy::storage_t<__tpy_tp_T> value() const override { return inner.value(); }
 };
 
@@ -80,7 +80,7 @@ template<typename __tpy_tp_T, typename __tpy_Impl> requires tpyapp::main::__Clon
 struct tpy::RefAdapter<tpyapp::main::Cloneable<__tpy_tp_T>, __tpy_Impl> : tpyapp::main::Cloneable<__tpy_tp_T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    std::unique_ptr<tpyapp::main::Cloneable<__tpy_tp_T>> replicate() const override { return std::as_const(inner).replicate(); }
+    std::unique_ptr<::tpyapp::main::Cloneable<__tpy_tp_T>> replicate() const override { return std::as_const(inner).replicate(); }
     ::tpy::storage_t<__tpy_tp_T> value() const override { return std::as_const(inner).value(); }
 };
 

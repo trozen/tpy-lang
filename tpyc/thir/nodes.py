@@ -2510,7 +2510,7 @@ class THIRConceptTest(THIRExpr):
     Optional[Protocol] `!std::same_as<T_x, std::nullptr_t>` special, or
     either under `(!...)` negation). `cpp` is the full rendered spelling,
     computed at lowering via the codegen concept renderer hook
-    (`_concept_constraint`)."""
+    (`concept_constraint`)."""
     cpp: str
 
 

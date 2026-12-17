@@ -1,0 +1,24 @@
+main::__tpy_init: uncovered (module initialization)
+main::run_async@65:0: uncovered (async body)
+main::main@74:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+main::Paint.gen_tuple@25:4: uncovered (unsupported pointer capture)
+main::Paint.gen_plain@30:4: covered (storage: no_facts: storage facts have not been published)
+main::Paint.gen_opt@36:4: uncovered (unsupported pointer capture)
+main::Paint.gen_other@44:4: covered (storage: no_facts: storage facts have not been published)
+main::Paint.aother@49:4: uncovered (async body)
+main::Paint.amethod@55:4: uncovered (async body)
+main::Paint.Shade@61:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Shade.__init__@13:4: covered (storage: no_proof_required), summary: known
+main::Other.__init__@19:4: covered (storage: no_proof_required), summary: known
+part_enum_adapter::__tpy_init: uncovered (module initialization)
+part_enum_adapter::use@32:0: uncovered (unsupported parameter type)
+part_enum_adapter::main@36:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_enum_adapter::Brush.paint@27:4: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_enum_adapter::Brush.__init__@24:4: covered (storage: no_proof_required), summary: known
+part_enum_peer::__tpy_init: uncovered (module initialization)
+part_enum_peer::tag@5:0: uncovered (unsupported metadata: materialize), summary: opaque (unsupported metadata: materialize)
+part_nested::__tpy_init: uncovered (module initialization)
+part_nested::main@27:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_nested::Outer.Shade@23:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_nested::Outer.Inner.pairs@17:8: uncovered (unsupported pointer capture)
+part_nested::Shade.__init__@10:4: covered (storage: no_proof_required), summary: known

@@ -5,8 +5,9 @@
 # companion-free shapes live in extern_c_permitted_types, which keeps its
 # CPython run.
 __tpy__ = {"includes": ["native_types.hpp"]}
+from typing import Optional
 from tpy.extern import native, native_global, export
-from tpy import int32, Ptr, deref
+from tpy import int32, Ptr, deref, readonly
 
 @native("Widget", binding="C")
 class Widget:
@@ -28,6 +29,32 @@ def widget_value(w: Widget | None) -> int32:  # tpyc: ok
         return -1
     return w.n
 
+# A @readonly binding takes the nullable handle as `const Widget*`, as its
+# @export twin would.
+@readonly
+@native("peek_widget", binding="C")
+def peek_widget(w: Widget | None) -> int32: ...  # tpyc: ok
+
+# The @export twin of `peek_widget`: the same `const Widget*`.
+@readonly
+@export(binding="C")
+def widget_peek(w: Widget | None) -> int32:  # tpyc: ok
+    if w is None:
+        return -1
+    return w.n
+
+# `Optional[readonly[Widget]]` declares `const Widget*`, as its
+# `readonly[Widget] | None` twin does.
+@native("peek_widget_opt", binding="C")
+def peek_widget_opt(w: Optional[readonly[Widget]]) -> int32: ...  # tpyc: ok
+
+# The @export twin of `peek_widget_opt`: the same `const Widget*`.
+@export(binding="C")
+def widget_peek_opt(w: Optional[readonly[Widget]]) -> int32:  # tpyc: ok
+    if w is None:
+        return -1
+    return w.n
+
 # Array global whose element is the C struct itself.
 pts: Ptr[Point] = native_global("g_pts", binding="C", array=True)  # tpyc: ok
 
@@ -42,6 +69,11 @@ def main() -> None:
         w.n = 99
     again = find_widget(1)
     print("nullable:", widget_value(again))
+    print("readonly:", peek_widget(again), peek_widget(missing))
+    print("readonly:", widget_peek(again), widget_peek(missing))
+    if again is not None:
+        print("optional readonly:", peek_widget_opt(again), widget_peek_opt(again))
+    print("optional readonly:", peek_widget_opt(None), widget_peek_opt(None))
     p = deref(pts)
     print("array:", p.x, p.y)
     # `p` borrows the C struct: the write is what the next read through the

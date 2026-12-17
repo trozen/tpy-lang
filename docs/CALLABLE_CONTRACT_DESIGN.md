@@ -1218,8 +1218,8 @@ above is satisfied.
     sites of rule 8 stay and agree; form enters `_classify_strict_match`
     (`tpyc/sema/overloads.py:235`) and the `__call__` conformance loop
     (`compatibility.py:996`).
-11. **Codegen / THIR.** The per-form `requires` at `_gen_fn_template_parts`
-    (`tpyc/codegen_cpp/functions.py:334`, `ret_cpp` at `:357`; today's render for an
+11. **Codegen / THIR.** The per-form `requires` at `emit_signature.template_head`
+    (`tpyc/thir/emit_signature.py`, `ret_cpp` in `_fn_requires`; the render then for an
     `Fn[[Node], Node]` contract is `{ __fn(__a0) } -> std::convertible_to<Node>;`
     with no category check); the erased render at `CallableType._std_function_sig`
     (`tpyc/typesys.py`); the descriptor on `THIRCall` (`tpyc/thir/nodes.py:570`)

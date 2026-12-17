@@ -26,25 +26,22 @@ from io import StringIO
 #   are emitted.
 MethodEmitMode = Literal["inline", "decl", "def_hpp", "def_cpp"]
 
-from ..cpp_names import (protocol_param_template_name, type_param_cpp_args,
-                         type_param_cpp_name)
-from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access, result_lends, varargs_as_const, vararg_pack_is_const
+from ..cpp_names import type_param_cpp_args, type_param_cpp_name
+from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access
 from ..typesys import (
     default_emittable_at, emits_cpp_defaults, none_default_cpp_spelling,
-    TpyType, NominalType, OwnType, ReadonlyType, OptionalType, PendingListType, is_fn_type, CallableType,
-    VoidType,
-    is_protocol_type, is_protocol_union, FunctionInfo, TypeParamRef, unwrap_readonly,
+    TpyType, NominalType, OwnType, ReadonlyType, OptionalType, PendingListType,
+    is_protocol_type, is_protocol_union, FunctionInfo, unwrap_readonly,
     PtrType, LiteralType, is_any_str_type,
     is_primitive_type,
     resolve_int_literals, CONST_PARAMS_METHODS,
-    error_return_to_cpp, unwrap_ref_type,
+    unwrap_ref_type,
     property_getter_returns_storage_ref,
     bare_name, TupleGlobalLayout, global_tuple_layout,
     variant_cpp_name_of, judged_of,
     SlotKind,
 )
 from ..parse import TpyFunction, TpyVarDecl, VarLinkage
-from ..modules.type_resolution import owning_element_slot
 from ..type_def_registry import ParamPassing, record_info_of, is_varargs, is_str_type, protocol_info_of
 from ..parse.nodes import (
     TpyExpr,
@@ -53,18 +50,17 @@ from ..parse.nodes import (
 from .context import INDENT, module_to_cpp_namespace, escape_cpp_name, forward_param, qualified_cpp_name, expand_cpp_template, module_variable_cpp, CodeGenError, module_init_function, module_init_namespace, native_init_namespace
 from . import emit_prims
 from ..typesys import error_cpp
-from ..thir.signature import ParamDecl, ResultShape, body_info, body_param_decls, result_decl
-from ..thir.frame import param_type_cpp
+from ..thir.signature import ParamDecl, ResultShape, body_info, body_param_decls, param_decls, result_decl
+from ..thir.emit_signature import (Position, param_type_cpp, result_cpp,
+                                   spells_declared_type, template_head)
+from ..thir.nodes import body_header, incoming_names
 from .type_resolution import (resolve_global_binding_type,
                               resolve_stmt_type_cascade)
-from ..emitted_members import (
-    EmittedMember, RefQualifier, dynamic_protocol_param, signature_is_template,
-)
-from .protocols import signature_return_cpp
-from ..thir.nodes import incoming_names
+from ..emitted_members import EmittedMember, RefQualifier, signature_is_template
 
 if TYPE_CHECKING:
     from ..thir.module import LoweredConstant
+    from ..thir.nodes import THIRConstructor, THIRFunction
     from ..typesys import DefaultLanding, RecordInfo
     from .context import CodeGenContext
     from .types import TypeResolver
@@ -151,13 +147,6 @@ def empty_variadic_default(func: 'TpyFunction | None', params: list,
                                 frame=func.is_async or func.is_generator)
 
 
-def _const_ref(passing: ParamPassing) -> bool:
-    """A protocol parameter's published passing, a reference to the type
-    deduced from (or adapted to) its argument: whether it is const."""
-    assert passing in (ParamPassing.CONST_REF, ParamPassing.MUT_REF), passing
-    return passing is ParamPassing.CONST_REF
-
-
 # A `None` into a structural-protocol parameter, which is a template: the
 # argument names the `T_x = std::nullptr_t` instantiation.
 NULL_PROTOCOL_ARG_CPP = "static_cast<std::nullptr_t*>(nullptr)"
@@ -189,10 +178,6 @@ def _printed_landing(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
             f"internal error: a default analyzed in '{landing.module}' "
             f"rendered in '{analyzer.ctx.module_name}'", expr.loc)
     return landing
-
-
-def _declared_const(decls: 'tuple[ParamDecl, ...]', i: int) -> bool:
-    return decls[i].const
 
 
 class DefaultSite(Enum):
@@ -409,219 +394,64 @@ class FunctionGenerator:
             start = i
         return start
 
-    def _collect_fn_params(self, params: list[tuple[str, TpyType]]) -> list[tuple[int, str, CallableType]]:
-        """Collect Fn-typed parameters: returns (fn_index, param_name, fn_type)."""
-        result = []
-        idx = 0
-        for pname, ptype in params:
-            if is_fn_type(ptype):
-                result.append((idx, pname, ptype))
-                idx += 1
-        return result
-
-    def _gen_fn_template_parts(
-        self, fn_params: list[tuple[int, str, CallableType]],
-    ) -> tuple[list[str], list[str]]:
-        """Generate template params and requires clauses for Fn-typed params.
-
-        Returns (template_parts, requires_parts).
-        """
-        template_parts = []
-        requires_parts = []
-        for idx, pname, fn_type in fn_params:
-            template_parts.append(f"typename __F{idx}")
-            # Build requires clause: { __fn(__a0, __a1, ...) } -> std::convertible_to<R>
-            req_params_list = [f"__F{idx}& __fn"] + [
-                f"{pt.to_cpp_param_type()} __a{i}" for i, pt in enumerate(fn_type.param_types)
-            ]
-            # A parameter an instantiation may own (`T` at `T = Own[X]` is
-            # `X&&`) is forwarded as declared, as the body's call hands it.
-            call_args = ", ".join(
-                f"static_cast<decltype(__a{i})&&>(__a{i})"
-                if contains_type_param(pt) or isinstance(pt, OwnType)
-                else f"__a{i}"
-                for i, pt in enumerate(fn_type.param_types))
-            if isinstance(fn_type.return_type, VoidType):
-                requires_parts.append(
-                    f"requires({', '.join(req_params_list)}) {{\n"
-                    f"    __fn({call_args});\n"
-                    f"}}"
-                )
-            else:
-                # A borrow contract asks the callable for an lvalue, an
-                # owning one with a reference payload for a value: either
-                # other form would convert into the slot by a copy.
-                call = f"__fn({call_args})"
-                ret_cpp = fn_type.return_type.to_cpp()
-                concept = "std::convertible_to"
-                form = ""
-                if result_lends(fn_type.return_type):
-                    # The def twin's return form: `R&`, `R*`,
-                    # `opt_val_or_ptr_t<T>` -- what each instantiation's
-                    # closed contract spells.
-                    ret_cpp = fn_type.contract_return().to_cpp_return()
-                    if fn_type.returns_reference():
-                        form = (f"\n    requires std::is_lvalue_reference_v"
-                                f"<decltype({call})>;")
-                elif contains_type_param(fn_type.return_type):
-                    # A bare or owned open result takes its instantiation's
-                    # storage form (`X` at `R = Own[X]`); the concept peels
-                    # the owned tag itself.
-                    concept = "::tpy::returns_form"
-                    ret_cpp = fn_type.return_type.to_cpp_tag()
-                if fn_type.returns_owned_object():
-                    form = (f"\n    requires !std::is_reference_v"
-                            f"<decltype({call})>;")
-                requires_parts.append(
-                    f"requires({', '.join(req_params_list)}) {{\n"
-                    f"    {{ {call} }}"
-                    f" -> {concept}<{ret_cpp}>;{form}\n"
-                    f"}}"
-                )
-        return template_parts, requires_parts
-
-    @staticmethod
-    def _merge_fn_into_header(
-        base_header: str,
-        fn_tpl_parts: list[str],
-        fn_req_parts: list[str],
-        indent: str = "",
-    ) -> str:
-        """Merge Fn template params/requires into an existing (or empty) template header.
-
-        indent: prefix for continuation lines (e.g. INDENT for method context).
-        """
-        def _indent_requires(req_str: str) -> str:
-            """Indent all lines of a requires clause."""
-            lines = req_str.split("\n")
-            return "\n".join(f"{indent}  {line}" for line in lines)
-
-        if base_header:
-            header_lines = base_header.rstrip("\n").split("\n")
-            tpl_line = header_lines[0].strip()
-            inner = tpl_line[len("template<"):-1]
-            all_parts = inner + ", " + ", ".join(fn_tpl_parts) if inner else ", ".join(fn_tpl_parts)
-            new_tpl = f"template<{all_parts}>"
-
-            existing_requires = ""
-            if len(header_lines) > 1 and header_lines[1].strip().startswith("requires"):
-                existing_requires = header_lines[1].strip()
-            if existing_requires and fn_req_parts:
-                fn_clause = _indent_requires(" && ".join(fn_req_parts))
-                return f"{new_tpl}\n{indent}  {existing_requires} &&\n{fn_clause}\n"
-            elif fn_req_parts:
-                fn_clause = _indent_requires("requires " + " && ".join(fn_req_parts))
-                return f"{new_tpl}\n{fn_clause}\n"
-            elif existing_requires:
-                return f"{new_tpl}\n{indent}  {existing_requires}\n"
-            return f"{new_tpl}\n"
-        else:
-            tpl = f"template<{', '.join(fn_tpl_parts)}>"
-            if fn_req_parts:
-                fn_clause = _indent_requires("requires " + " && ".join(fn_req_parts))
-                return f"{tpl}\n{fn_clause}\n"
-            return f"{tpl}\n"
-
-    def _gen_template_header_with_fn(
-        self, func: TpyFunction,
-        proto_params: list,
-        *, emit_defaults: bool = True,
-        indent: str = "",
-    ) -> str:
-        """Generate a template header that includes both protocol and Fn params.
-
-        indent: prefix for continuation lines (e.g. INDENT for method context).
-        """
-        fn_params = self._collect_fn_params(func.params)
-        base_header = self.protocols.gen_combined_template_header(
-            func.type_params, proto_params, func.type_param_bounds,
-            emit_defaults=emit_defaults,
-            type_param_kinds=func.type_param_kinds,
-        )
-        if not fn_params:
-            return base_header
-
-        fn_tpl_parts, fn_req_parts = self._gen_fn_template_parts(fn_params)
-        return self._merge_fn_into_header(base_header, fn_tpl_parts, fn_req_parts, indent=indent)
-
-    def gen_params(self, params: list[tuple[str, TpyType]],
-                   func_type_params: list[str] | None = None,
-                   *, decls: 'tuple[ParamDecl, ...]',
+    def gen_params(self, func: TpyFunction, decls: 'tuple[ParamDecl, ...]', *,
+                   position: Position = Position.SIGNATURE,
                    incoming: 'Mapping[str, str] | None' = None,
-                   defaults: list | None = None,
                    emit_defaults: bool = False,
-                   class_type_params: set[str] | None = None,
-                   func: 'TpyFunction | None' = None,
                    is_member: bool = False) -> str:
-        """Generate function parameter list.
-
-        Own[T] params are emitted as T&& (rvalue ref) for concrete T, or
-        std::type_identity_t<T>&& for template T (prevents forwarding-ref
-        deduction). Callers always pass std::move() at last use; non-last-use
-        copies are inserted at the call site with a warning.
-
-        decls: each parameter as declared (`declared_params`); a declared
-        const renders `to_cpp_const_param`.
+        """The parameter list of declaration `func` at `position`, each
+        parameter as declared (`decls`, `declared_params`) through the one
+        speller (`emit_signature.param_type_cpp`).
 
         incoming: the C++ name of each rebound parameter's incoming storage
         (`published_incoming`), so the body's owned copy takes the
         parameter's own name.
 
-        defaults: list of TpyExpr | None aligned with params.
-        emit_defaults: if True, append ' = <value>' for params with defaults.
+        emit_defaults: append each parameter's C++ default where its
+        declaration can write one (`default_emittable`, the empty pack of
+        `empty_variadic_default`); `is_member` declares it in a record.
         """
-        parts = []
-        fn_idx = 0
+        params = func.params
+        defaults = func.defaults or None
         member = declared_as_member(func, is_member)
-        for i, (pname, ptype) in enumerate(params):
-            cpp_pname = escape_cpp_name(pname)
-            # Fn params become forwarding-ref template params
-            if is_fn_type(ptype):
-                decl_cpp = f"__F{fn_idx}&&"
-                part = f"{decl_cpp} {cpp_pname}"
-                fn_idx += 1
-                if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                    part += " = " + self.param_default_cpp(
-                        defaults[i], ptype, func, i, slot_cpp=decl_cpp)
-                parts.append(part)
-                continue
-            if (pack_cpp := self._vararg_pack_cpp(pname, ptype, func)) is not None:
-                part = f"{pack_cpp} {cpp_pname}"
-                if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                    part += " = " + self.param_default_cpp(
-                        defaults[i], ptype, func, i, slot_cpp=pack_cpp)
-                elif emit_defaults:
-                    part += self._empty_variadic_default_cpp(
-                        func, params, defaults, i, member, mut_ref=False)
-                parts.append(part)
-                continue
-            mut_ref = False
-            if incoming and pname in incoming:
-                decl_cpp = param_type_cpp(ptype, const=False)
-                decl_name = incoming[pname]
-            else:
-                const = _declared_const(decls, i)
-                decl_cpp = param_type_cpp(ptype, const=const)
-                decl_name = cpp_pname
-                mut_ref = (not const
-                           and ptype.param_passing() is ParamPassing.MUT_REF)
-            # Own[T] where T is a class-level type param: std::type_identity_t is
-            # redundant (T is already bound, T&& is a plain rvalue ref, not forwarding).
-            # Only function-level type params need the deduction guard.
-            if (isinstance(ptype, OwnType) and isinstance(ptype.wrapped, TypeParamRef)
-                    and class_type_params is not None
-                    and ptype.wrapped.name in class_type_params):
-                tp_cpp = ptype.wrapped.to_cpp()
-                decl_cpp = decl_cpp.replace(f"std::type_identity_t<{tp_cpp}>&&", f"{tp_cpp}&&")
-            part = f"{decl_cpp} {decl_name}"
-            if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
+        module = self.ctx.analyzer.ctx.module_name
+        render = self.types.signature_render
+        parts = []
+        for i, decl in enumerate(decls):
+            plain = spells_declared_type(decl)
+            rebound = plain and incoming is not None and decl.name in incoming
+            decl_cpp = param_type_cpp(decl, position, render, rebound=rebound)
+            name = incoming[decl.name] if rebound else escape_cpp_name(decl.name)
+            part = f"{decl_cpp} {name}"
+            if emit_defaults and defaults and default_emittable(
+                    defaults, i, len(params), params[i][1], params, member, func, module):
                 part += " = " + self.param_default_cpp(
-                    defaults[i], ptype, func, i, slot_cpp=decl_cpp)
+                    defaults[i], params[i][1], func, i, slot_cpp=decl_cpp)
             elif emit_defaults:
                 part += self._empty_variadic_default_cpp(
-                    func, params, defaults, i, member, mut_ref=mut_ref)
+                    func, params, defaults, i, member,
+                    mut_ref=(plain and not rebound
+                             and decl.passing is ParamPassing.MUT_REF))
             parts.append(part)
         return ", ".join(parts)
+
+    def gen_c_params(self, decls: 'tuple[ParamDecl, ...]') -> str:
+        """An `extern "C"` declaration's parameter list."""
+        render = self.types.signature_render
+        return ", ".join(f"{param_type_cpp(d, Position.C_ABI, render)} {escape_cpp_name(d.name)}"
+                         for d in decls)
+
+    def template_head(self, decls: 'tuple[ParamDecl, ...]', type_params: 'list[str]',
+                      bounds: 'Mapping[str, TpyType] | None', kinds: 'list', *,
+                      emit_defaults: bool = True, indent: str = "",
+                      fn: bool = True) -> str:
+        """A callable's own template head (`emit_signature.template_head`):
+        its type parameters `type_params` (bounded by `bounds`, of `kinds`),
+        then the template parameters its parameters `decls` deduce."""
+        type_parts = self.protocols.gen_record_template_parts(
+            type_params, dict(bounds or {}), kinds)
+        return template_head(type_parts, decls, self.types.signature_render,
+                             emit_defaults=emit_defaults, indent=indent, fn=fn)
 
     def _empty_variadic_default_cpp(self, func: 'TpyFunction | None', params: list,
                                     defaults: list | None, i: int, member: bool, *,
@@ -633,158 +463,27 @@ class FunctionGenerator:
             return ""
         return " = " + empty_variadic_arg_cpp(params[i][1], mut_ref)
 
-    def _vararg_pack_cpp(self, pname: str, ptype: TpyType,
-                         func: 'TpyFunction | None') -> str | None:
-        """The C++ type of `func`'s `*args` parameter `pname`,
-        `tpy::varargs<T>` (`varargs<const T>` for a pack emitted const,
-        `vararg_pack_is_const`: the element's readonly-ness drives const
-        access), or None when `pname` is not its pack."""
-        bare = unwrap_ref_type(ptype)
-        if not (func and func.vararg_name and pname == func.vararg_name
-                and is_varargs(bare)):
-            return None
-        pack = varargs_as_const(bare) if vararg_pack_is_const(pname, func) else bare
-        inner_cpp = self.types.varargs_elem_cpp(pack.type_args[0])
-        return f"::tpy::varargs<{inner_cpp}>"
-
-    def gen_c_params(self, params: list[tuple[str, TpyType]]) -> str:
-        """Generate parameter list for extern \"C\" declarations.
-
-        Uses C-compatible types: str maps to const char* instead of
-        std::string_view (which is not ABI-compatible with C).
-        """
-        parts = []
-        for pname, ptype in params:
-            cpp_pname = escape_cpp_name(pname)
-            if is_any_str_type(ptype):
-                parts.append(f"const char* {cpp_pname}")
-            else:
-                parts.append(ptype.to_cpp_param(cpp_pname))
-        return ", ".join(parts)
-
-    def gen_params_with_protocols(self, params: list[tuple[str, TpyType]],
-                                   func_type_params: list[str] | None = None,
-                                   *, decls: 'tuple[ParamDecl, ...]',
-                                   defaults: list | None = None,
-                                   emit_defaults: bool = False,
-                                   func: TpyFunction,
-                                   is_member: bool = False,
-                                   incoming: 'Mapping[str, str] | None' = None,
-                                   ) -> str:
-        """Generate function parameter list, using template types for protocol params.
-
-        Static protocols use template types (T_paramname) and @dynamic ones
-        concrete base class& reference params, each const as its declared
-        passing (`ParamDecl.passing`) says.
-        Nullable protocol params emit const T_paramname* (pointer repr).
-        decls: as gen_params; the declared const decides the
-        non-protocol params and the nullable protocol ones, whose pointer
-        passing carries no const of its own.
-        incoming: as gen_params.
-
-        `func` is required: it names the `*args` pack, whose emitted const
-        every declaration and the definition must agree on, and carries the
-        same member fallback as gen_params (a default's C++ legality depends
-        on whether the declaration sits inside a record).
-        """
-        result = []
-        fn_idx = 0
-        member = declared_as_member(func, is_member)
-        for i, (pname, ptype) in enumerate(params):
-            cpp_pname = escape_cpp_name(pname)
-            decl_name = cpp_pname
-            mut_ref = False
-            # Fn params become forwarding-ref template params (same as gen_params)
-            if is_fn_type(ptype):
-                decl_cpp = f"__F{fn_idx}&&"
-                part = f"{decl_cpp} {cpp_pname}"
-                fn_idx += 1
-                if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                    part += " = " + self.param_default_cpp(
-                        defaults[i], ptype, func, i, slot_cpp=decl_cpp)
-                result.append(part)
-                continue
-            unwrapped = unwrap_readonly(unwrap_ref_type(ptype))
-            if (pack_cpp := self._vararg_pack_cpp(pname, ptype, func)) is not None:
-                decl_cpp = pack_cpp
-            elif self.protocols.is_static_protocol_param(ptype):
-                # Unified static protocol handling (single, optional, or union)
-                info = self._find_protocol_param_info(pname, ptype)
-                # Own[Protocol] and owning element slots (`Iterable[Own[T]]`)
-                # use a forwarding ref (T&&): the argument handed over arrives
-                # as a value, a lent one as an lvalue reference.
-                is_own_protocol = isinstance(unwrapped, OwnType)
-                owning = owning_element_slot(unwrapped, self.ctx.analyzer.registry)
-                if info and info.has_none:
-                    const_kw = "const " if _declared_const(decls, i) else ""
-                    decl_cpp = f"{const_kw}{protocol_param_template_name(pname)}*"
-                elif (is_own_protocol or owning
-                      or not _const_ref(decls[i].passing)):
-                    # A deduced parameter the callee writes binds what its
-                    # concrete twin is handed -- the twin's own copy, or the
-                    # caller's object for a reference twin -- as a frame
-                    # factory's deduced parameter does: a `T&` binds no
-                    # prvalue.
-                    decl_cpp = f"{protocol_param_template_name(pname)}&&"
-                else:
-                    decl_cpp = f"const {protocol_param_template_name(pname)}&"
-            else:
-                if (resolved := dynamic_protocol_param(ptype)) is not None:
-                    base_type = self.protocols.get_dynamic_base_name(resolved)
-                    if isinstance(unwrapped, OptionalType):
-                        # Its published passing is a pointer, which carries
-                        # no const: the stored verdict decides it here.
-                        is_const = _declared_const(decls, i)
-                    else:
-                        is_const = _const_ref(decls[i].passing)
-                    const_kw = "const " if is_const else ""
-                    if isinstance(unwrapped, OptionalType):
-                        # Nullable @dynamic protocol param needs pointer-repr (a
-                        # reference can't be null), mirroring Optional[concrete
-                        # polymorphic root].
-                        decl_cpp = f"{const_kw}{base_type}*"
-                    else:
-                        decl_cpp = f"{const_kw}{base_type}&"
-                elif incoming and pname in incoming:
-                    decl_cpp = param_type_cpp(ptype, const=False)
-                    decl_name = incoming[pname]
-                else:
-                    const = _declared_const(decls, i)
-                    decl_cpp = param_type_cpp(ptype, const=const)
-                    mut_ref = (not const
-                               and ptype.param_passing() is ParamPassing.MUT_REF)
-            part = f"{decl_cpp} {decl_name}"
-            if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                part += " = " + self.param_default_cpp(
-                    defaults[i], ptype, func, i, slot_cpp=decl_cpp)
-            elif emit_defaults:
-                part += self._empty_variadic_default_cpp(
-                    func, params, defaults, i, member, mut_ref=mut_ref)
-            result.append(part)
-        return ", ".join(result)
-
-    def _find_protocol_param_info(self, pname: str, ptype: TpyType):
-        """Find ProtocolParamInfo for a single param (helper for gen_params_with_protocols)."""
-        infos = self.protocols.get_all_protocol_params([(pname, ptype)])
-        return infos[0] if infos else None
-
     def published_incoming(self, func: TpyFunction) -> dict[str, str]:
         """The C++ name of each rebound parameter's incoming storage, as the
         lowered function or constructor publishes it
         (`THIRParam.incoming_cpp`); none for a declaration with no lowered
         body or a resumable frame, whose owned fields keep their names."""
-        lowered = self.ctx.thir_functions.get(func)
-        if lowered is None:
-            lowered = self.ctx.thir_constructors.get(func)
+        lowered = self._lowered(func)
         return incoming_names(lowered.params) if lowered is not None else {}
+
+    def _lowered(self, func: TpyFunction) -> 'THIRFunction | THIRConstructor | None':
+        """The lowered function or constructor body of `func`, if any."""
+        lowered = self.ctx.thir_functions.get(func)
+        return lowered if lowered is not None else self.ctx.thir_constructors.get(func)
 
     def shim_return_cpp(self, method: TpyFunction) -> str:
         """The return a shim delegating to `method` (an operator, the call
         operator) spells: the method's own, so the delegation binds whatever
         the method hands back -- a resumable method's frame type, not the
         value its body hands out (`declared_return_cpp`)."""
-        return self._resolve_return_type(method.return_type,
-                                         error_return=method.error_return)
+        return result_cpp(method.return_type, Position.SHIM,
+                          self.protocols.get_dynamic_base_name,
+                          cpp_error=error_cpp(method.error_return, self.ctx.analyzer))
 
     def declared_return_cpp(self, func: TpyFunction, *,
                             member: bool = False) -> str:
@@ -792,31 +491,21 @@ class FunctionGenerator:
         decision its lowering builds a returned None at)."""
         decl = result_decl(func, member=member)
         assert decl.shape is ResultShape.SIGNATURE, func.name
-        return signature_return_cpp(decl.type, self.ctx.analyzer,
-                                    const=decl.const,
-                                    cpp_error=error_cpp(decl.error, self.ctx.analyzer))
-
-    def _resolve_return_type(self, return_type: TpyType, *, const: bool = False,
-                             error_return: str | None = None) -> str:
-        """Map a return type to C++, using Base& for @dynamic protocols.
-
-        If error_return is set, wraps the return type in std::expected<T, E>.
-        """
-        cpp_error = error_return_to_cpp(error_return, self.ctx.analyzer.ctx.module_name, self.ctx.analyzer.registry) if error_return else None
-        return signature_return_cpp(return_type, self.ctx.analyzer,
-                                    const=const, cpp_error=cpp_error)
+        return result_cpp(decl.type, Position.SIGNATURE, self.protocols.get_dynamic_base_name,
+                          const=decl.const, cpp_error=error_cpp(decl.error, self.ctx.analyzer))
 
     def declared_params(self, func: TpyFunction,
                         record_name: str | None = None) -> 'tuple[ParamDecl, ...]':
-        """Each parameter of `func` as declared (`ParamDecl`), read off its
-        registered FunctionInfo (`body_info`), else its own declaration."""
+        """Each parameter of `func` as declared (`ParamDecl`): as its lowered
+        body publishes them (`body_header`), else read off its registered
+        FunctionInfo (`body_info`) or its own declaration."""
+        lowered = self._lowered(func)
+        if lowered is not None:
+            decls = tuple(p.decl for p in body_header(lowered).params)
+            if all(d is not None for d in decls):
+                return decls  # type: ignore[return-value]
         registry = self.ctx.analyzer.registry
         return body_param_decls(func, body_info(registry, func, record_name), registry)
-
-    def _has_dynamic_protocol_params(self, params: list[tuple[str, TpyType]]) -> bool:
-        """Check if any params are @dynamic protocol types (need Base& codegen)."""
-        return any(dynamic_protocol_param(ptype) is not None
-                   for _, ptype in params)
 
     def is_template_function(self, func: TpyFunction) -> bool:
         """Does `func` emit a C++ template definition (header-only)."""
@@ -854,43 +543,16 @@ class FunctionGenerator:
         """Emit a single function forward declaration."""
         self.ctx.emit_declaration_echo(out, func.loc)
         name = escape_cpp_name(cpp_name or func.name)
-        proto_params = self.protocols.get_all_protocol_params(func.params)
-        has_dynamic = self._has_dynamic_protocol_params(func.params)
-        is_generic = bool(func.type_params)
         incoming = self.published_incoming(func)
         pc = self.declared_params(func)
-        has_proto_params = bool(proto_params)
-        has_fn_params = any(is_fn_type(pt) for _, pt in func.params)
-
-        dfl = func.defaults if func.defaults else None
-        if is_generic or has_proto_params or has_fn_params:
-            # Forward decl must carry the same Fn requires clause as the
-            # definition; otherwise C++ treats them as two distinct overloads
-            # and calls become ambiguous.
-            out.write(self._gen_template_header_with_fn(func, proto_params))
-            ret_type = self.declared_return_cpp(func)
-            params = (self.gen_params_with_protocols(func.params, func.type_params,
-                                                     decls=pc,
-                                                     defaults=dfl, emit_defaults=True,
-                                                     func=func,
-                                                     incoming=incoming)
-                      if has_proto_params or has_dynamic
-                      else self.gen_params(func.params, func.type_params, incoming=incoming,
-                                           decls=pc,
-                                           defaults=dfl, emit_defaults=True, func=func))
-            out.write(f"{ret_type} {name}({params});\n")
-        else:
-            ret_type = self.declared_return_cpp(func)
-            params = (self.gen_params_with_protocols(func.params,
-                                                     decls=pc,
-                                                     defaults=dfl, emit_defaults=True,
-                                                     func=func,
-                                                     incoming=incoming)
-                      if has_dynamic
-                      else self.gen_params(func.params, func.type_params, incoming=incoming,
-                                           decls=pc,
-                                           defaults=dfl, emit_defaults=True, func=func))
-            out.write(f"{ret_type} {name}({params});\n")
+        # The forward declaration carries the definition's head, Fn requires
+        # clause included: two heads would declare two distinct overloads.
+        head = self.template_head(pc, func.type_params, func.type_param_bounds,
+                                  func.type_param_kinds)
+        out.write(head)
+        ret_type = self.declared_return_cpp(func)
+        params = self.gen_params(func, pc, incoming=incoming, emit_defaults=True)
+        out.write(f"{ret_type} {name}({params});\n")
 
     def gen_c_linkage_decl(self, out: TextIO, func: TpyFunction) -> None:
         """The `extern "C"` declaration of a @native(binding="C") or
@@ -899,8 +561,9 @@ class FunctionGenerator:
         bound), and an inline body may call it, so it follows every record
         definition and precedes the bodies kept in the header."""
         c_name = func.native_name or func.name
-        ret_type = func.return_type.to_cpp_return()
-        params = self.gen_c_params(func.params)
+        ret_type = result_cpp(func.return_type, Position.C_ABI,
+                              self.protocols.get_dynamic_base_name)
+        params = self.gen_c_params(self.declared_params(func))
         out.write(f'extern "C" {ret_type} {c_name}({params});\n')
 
     def gen_function_decl(self, out: TextIO, func: TpyFunction) -> bool:
@@ -928,26 +591,18 @@ class FunctionGenerator:
         if func.has_c_linkage:
             return False
 
-        proto_params = self.protocols.get_all_protocol_params(func.params)
-        has_dynamic = self._has_dynamic_protocol_params(func.params)
-        is_generic = bool(func.type_params)
         incoming = self.published_incoming(func)
         pc = self.declared_params(func)
-        has_proto_params = bool(proto_params)
-        has_fn_params = any(is_fn_type(pt) for _, pt in func.params)
 
-        if is_generic or has_proto_params or has_fn_params:
+        if self.is_template_function(func):
             # Template functions: emit full definition in header so that
             # importing modules can instantiate them.
             if func.is_stub:
-                out.write(self._gen_template_header_with_fn(func, proto_params))
-                ret_type = self._resolve_return_type(func.return_type)
-                params = (self.gen_params_with_protocols(func.params, func.type_params,
-                                                         decls=pc, func=func,
-                                                         incoming=incoming)
-                          if has_proto_params or has_dynamic
-                          else self.gen_params(func.params, func.type_params,
-                                               incoming=incoming, decls=pc, func=func))
+                head = self.template_head(pc, func.type_params,
+                                          func.type_param_bounds, func.type_param_kinds)
+                out.write(head)
+                ret_type = self.declared_return_cpp(func)
+                params = self.gen_params(func, pc, incoming=incoming)
                 out.write(f"{ret_type} {escape_cpp_name(func.name)}({params});\n")
             else:
                 self.gen_function_def(out, func)
@@ -957,12 +612,7 @@ class FunctionGenerator:
         if not func.is_stub:
             return False
         ret_type = self.declared_return_cpp(func)
-        params = (self.gen_params_with_protocols(func.params, decls=pc,
-                                                 func=func,
-                                                 incoming=incoming)
-                  if has_dynamic
-                  else self.gen_params(func.params, func.type_params,
-                                       incoming=incoming, decls=pc, func=func))
+        params = self.gen_params(func, pc, incoming=incoming)
         out.write(f"{ret_type} {escape_cpp_name(func.name)}({params});\n")
         return True
 
@@ -975,8 +625,9 @@ class FunctionGenerator:
         multiple times.
         """
         c_name = func_info.native_name or func_info.name
-        ret_type = func_info.return_type.to_cpp_return()
-        params = self.gen_c_params(func_info.params)
+        ret_type = result_cpp(func_info.return_type, Position.C_ABI,
+                              self.protocols.get_dynamic_base_name)
+        params = self.gen_c_params(param_decls(func_info, self.ctx.analyzer.registry))
         out.write(f'extern "C" {ret_type} {c_name}({params});\n')
 
     def gen_function_def(self, out: TextIO, func: TpyFunction) -> None:
@@ -991,49 +642,26 @@ class FunctionGenerator:
 
         self.ctx.emit_definition_echo(out, func.loc)
 
+        pc = self.declared_params(func)
         if func.linkage == FunctionLinkage.EXPORT_C:
             c_name = func.native_name or func.name
-            ret_type = func.return_type.to_cpp_return()
-            params = self.gen_c_params(func.params)
+            ret_type = result_cpp(func.return_type, Position.C_ABI,
+                                  self.protocols.get_dynamic_base_name)
+            params = self.gen_c_params(pc)
             out.write(f'extern "C" {ret_type} {c_name}({params}) {{\n')
 
             self.gen_body(out, func, return_cpp=ret_type)
             out.write("}\n")
             return
 
-        proto_params = self.protocols.get_all_protocol_params(func.params)
-        has_dynamic = self._has_dynamic_protocol_params(func.params)
-        is_generic = bool(func.type_params)
         incoming = self.published_incoming(func)
-        pc = self.declared_params(func)
-        has_proto_params = bool(proto_params)
-        has_fn_params = any(is_fn_type(pt) for _, pt in func.params)
-
-        if is_generic or has_proto_params or has_fn_params:
-            # Generate combined template header for generic functions and/or protocol params
-            # Skip default template args -- already emitted in the forward declaration
-            out.write(self._gen_template_header_with_fn(
-                func, proto_params, emit_defaults=False,
-            ))
-            ret_type = self.declared_return_cpp(func)
-            params = (self.gen_params_with_protocols(func.params, func.type_params,
-                                                     decls=pc, func=func,
-                                                     incoming=incoming)
-                      if has_proto_params or has_dynamic
-                      else self.gen_params(func.params, func.type_params,
-                                           incoming=incoming, decls=pc,
-                                           func=func))
-            out.write(f"{ret_type} {escape_cpp_name(self.emitted_name(func))}({params}) {{\n")
-        else:
-            ret_type = self.declared_return_cpp(func)
-            params = (self.gen_params_with_protocols(func.params, decls=pc,
-                                                     func=func,
-                                                     incoming=incoming)
-                      if has_dynamic
-                      else self.gen_params(func.params, func.type_params,
-                                           incoming=incoming, decls=pc,
-                                           func=func))
-            out.write(f"{ret_type} {escape_cpp_name(self.emitted_name(func))}({params}) {{\n")
+        # The forward declaration already wrote the default template args.
+        head = self.template_head(pc, func.type_params, func.type_param_bounds,
+                                  func.type_param_kinds, emit_defaults=False)
+        out.write(head)
+        ret_type = self.declared_return_cpp(func)
+        params = self.gen_params(func, pc, incoming=incoming)
+        out.write(f"{ret_type} {escape_cpp_name(self.emitted_name(func))}({params}) {{\n")
 
         self.gen_body(out, func, return_cpp=ret_type)
 
@@ -1060,20 +688,14 @@ class FunctionGenerator:
 
     def gen_shim_params(self, method: TpyFunction, record_name: str) -> str:
         """Param list for a delegating operator shim (operator(), the mutable
-        operator[] overload), rendered with the same const decisions as the
-        target method's own signature.
-
-        A shim that re-derives const-ness from declared types drifts from the
-        method emit whenever inference diverges (a mutated or borrow-escaping
-        param stays mutable in the method): the shim then binds const and the
-        delegation doesn't type-check. Mirrors gen_method_def's non-protocol
-        arm; defaults and the reassigned-param rename are omitted (the shim
-        declares its own params and forwards by name, so the rename never
-        applies, and shims don't repeat C++ default arguments).
-        """
-        return self.gen_params(method.params, method.type_params,
-                               decls=self.declared_params(method, record_name),
-                               func=method)
+        operator[] overload, a hidden friend's operand), each parameter as
+        the target method declares it (`Position.SHIM`): a shim of another
+        const-ness would not bind the method's parameter. Defaults and the
+        reassigned-param rename are omitted: the shim declares its own
+        parameters and forwards them by name, and C++ default arguments are
+        not repeated."""
+        return self.gen_params(method, self.declared_params(method, record_name),
+                               position=Position.SHIM)
 
     def method_variant_name(self, decl: TpyFunction,
                             record_name: str) -> str | None:
@@ -1192,8 +814,10 @@ class FunctionGenerator:
             else:
                 ret_type = self.declared_return_cpp(method, member=True)
         elif override and is_any_str_type(cpp_return_type):
-            # @dynamic protocol virtual returns std::string; override must match
-            # even if the impl declares -> StrView or -> String.
+            # The virtual returns its declared result's storage form
+            # (`std::string` for `str`), which an override must match; a
+            # `StrView` virtual's is `std::string_view`, which this arm
+            # misses (BUGS.md#dynamic-direct-override-view-result).
             ret_type = "std::string"
         else:
             ret_type = self.declared_return_cpp(method, member=True)
@@ -1216,11 +840,6 @@ class FunctionGenerator:
         ret_type = self.method_return_cpp(method, record_name, cpp_return_type,
                                           const=const, override=override,
                                           def_mode=is_def_mode)
-        dfl = method.defaults if method.defaults else None
-
-        proto_params = self.protocols.get_all_protocol_params(method.params)
-        has_dynamic = self._has_dynamic_protocol_params(method.params)
-        use_protocol_params = bool(proto_params) or has_dynamic
 
         # Determine method-level type params (not in the class template)
         record_info = self.ctx.analyzer.registry.get_record(record_name)
@@ -1237,19 +856,8 @@ class FunctionGenerator:
         # C++ rejects default arguments repeated on both the in-class declaration
         # and the out-of-line definition. Emit defaults only on the decl side.
         emit_defaults = not is_def_mode
-        if use_protocol_params:
-            params = self.gen_params_with_protocols(method.params, method.type_params,
-                                                    decls=pc,
-                                                    defaults=dfl, emit_defaults=emit_defaults,
-                                                    func=method,
-                                                    incoming=incoming)
-        else:
-            params = self.gen_params(method.params, method.type_params,
-                                     incoming=incoming,
-                                     decls=pc,
-                                     defaults=dfl, emit_defaults=emit_defaults,
-                                     class_type_params=class_type_params or None,
-                                     func=method)
+        params = self.gen_params(method, pc, incoming=incoming,
+                                 emit_defaults=emit_defaults)
         const_suffix = " const" if const else ""
         ref_suffix = f" {ref.value}" if ref is not RefQualifier.NONE else ""
         override_suffix = " override" if override else ""
@@ -1303,27 +911,19 @@ class FunctionGenerator:
             # A member of a class template defined out of class: the class's
             # head first, then the member's own (nested, never merged).
             out.write(self.protocols.record_template_head(record_name))
-        fn_params = self._collect_fn_params(method.params)
-        if proto_params or new_method_params or fn_params:
-            # Bounds for new method type params only (class param bounds go on the requires clause)
-            bounds_for_header = dict(record_type_param_bounds) if record_type_param_bounds else {}
-            bounds_for_header.update(
-                {k: v for k, v in method.type_param_bounds.items()
-                 if k in set(new_method_params)}
-            )
-            method_kinds = dict(zip(method.type_params or [],
-                                    method.type_param_kinds))
-            base_header = self.protocols.gen_combined_template_header(
-                new_method_params, proto_params, bounds_for_header,
-                emit_defaults=emit_defaults,
-                type_param_kinds=[method_kinds[tp] for tp in new_method_params],
-            )
-            if fn_params:
-                fn_tpl_parts, fn_req_parts = self._gen_fn_template_parts(fn_params)
-                template_header = self._merge_fn_into_header(
-                    base_header, fn_tpl_parts, fn_req_parts, indent=sig_indent)
-            else:
-                template_header = base_header
+        # Bounds for new method type params only (class param bounds go on
+        # the requires clause).
+        bounds_for_header = dict(record_type_param_bounds) if record_type_param_bounds else {}
+        bounds_for_header.update(
+            {k: v for k, v in method.type_param_bounds.items()
+             if k in set(new_method_params)}
+        )
+        method_kinds = dict(zip(method.type_params or [], method.type_param_kinds))
+        template_header = self.template_head(
+            pc, new_method_params, bounds_for_header,
+            [method_kinds[tp] for tp in new_method_params],
+            emit_defaults=emit_defaults, indent=sig_indent)
+        if template_header:
             out.write(f"{sig_indent}{template_header}")
         sig_line = (f"{sig_indent}{inline_prefix}{sig_static_prefix}{ret_type} "
                     f"{qualified_name}({params}){const_suffix}{ref_suffix}"

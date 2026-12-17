@@ -1,0 +1,17 @@
+gen tuple: 3
+gen tuple: 11
+gen plain: 2
+gen plain: 3
+gen plain after: 3
+gen opt default: -1
+gen opt: 8 8
+async: 108 108
+async other: 11 11
+gen other: 5
+gen other after: 5
+member: 7
+nested: 6
+nested: 9
+nested after: 3 9
+enum adapter: BLUE
+enum ref adapter: RED 1 BLUE

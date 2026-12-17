@@ -18,6 +18,10 @@ void main();
 
 extern "C" ::Widget* find_widget(int32_t k);
 extern "C" int32_t widget_value(::Widget* w);
+extern "C" int32_t peek_widget(const ::Widget* w);
+extern "C" int32_t widget_peek(const ::Widget* w);
+extern "C" int32_t peek_widget_opt(const ::Widget* w);
+extern "C" int32_t widget_peek_opt(const ::Widget* w);
 
 void __tpy_init();
 } // namespace tpyapp::main

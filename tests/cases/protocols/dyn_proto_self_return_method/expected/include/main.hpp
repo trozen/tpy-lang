@@ -66,7 +66,7 @@ struct tpy::Adapter<tpyapp::main::Cloneable, T> : tpyapp::main::Cloneable {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    std::unique_ptr<tpyapp::main::Cloneable> replicate() const override { return inner.replicate(); }
+    std::unique_ptr<::tpyapp::main::Cloneable> replicate() const override { return inner.replicate(); }
     std::string name() const override { return std::string(inner.name()); }
 };
 
@@ -74,7 +74,7 @@ template<typename T> requires tpyapp::main::__Cloneable_Concept__<std::remove_co
 struct tpy::RefAdapter<tpyapp::main::Cloneable, T> : tpyapp::main::Cloneable {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    std::unique_ptr<tpyapp::main::Cloneable> replicate() const override { return std::as_const(inner).replicate(); }
+    std::unique_ptr<::tpyapp::main::Cloneable> replicate() const override { return std::as_const(inner).replicate(); }
     std::string name() const override { return std::string(std::as_const(inner).name()); }
 };
 

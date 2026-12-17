@@ -57,9 +57,8 @@ from .type_def_registry import (
 )
 from .codegen_cpp import CodeGenerator, CodeGenOptions
 from .codegen_cpp.context import CodeGenError, ThirRejectError
-from .codegen_cpp.protocols import (
-    ReturnSlot, member_def, record_emission, return_slot_kind,
-)
+from .codegen_cpp.protocols import member_def, record_emission
+from .thir.emit_signature import ReturnSlot, return_slot_kind
 from .emitted_members import MemberKind, signature_is_template
 from .codegen_cpp.context import (
     cpp_module_path, default_module_namespace, get_include_path,

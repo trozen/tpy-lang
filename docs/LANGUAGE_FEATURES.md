@@ -10990,7 +10990,7 @@ Send/Sync rules for built-in types:
   params on `async def` generic free functions and methods. The
   param's concrete type is deduced as an extra template arg
   `T_<pname>` with the protocol concept constraint (mirroring the
-  non-async `gen_params_with_protocols` pattern); the frame field
+  non-async signature speller, `emit_signature.template_head`); the frame field
   stores `T_<pname>` (which deduces to `U&` for an lvalue arg -- the
   coroutine borrows the operand -- or `U` for an rvalue), the ctor
   takes `T_<pname>&&` and the ctor/factory `std::forward` it in

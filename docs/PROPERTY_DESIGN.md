@@ -184,13 +184,13 @@ the raw receiver type.
 
 - A read needs no delegation: lowering sees a method call
 - The assignment lowering (`tpyc/thir/lower/statements.py`): if `property_setter_call` is set, the statement lowers that call through the method-call path in discard position
-- Getter return type: normal `_resolve_return_type` except for Optional/Union
+- Getter return type: normal `FunctionGenerator.declared_return_cpp` except for Optional/Union
   pointer-repr types which use storage type (`std::optional<T>&`, `::tpy::Union<A,B>&`).
   This is the one property-specific CONVENTION that survives the collapse
   (`property_getter_returns_storage_ref`), and the rows that consume it key on
   the getter's `FunctionInfo`, never on a node kind: a plain method returning
   the same types hands back the borrow form (`T*`, `::tpy::Union<A*, B*>`)
-- `@readonly` free functions: `const=True` passed to `_resolve_return_type`
+- `@readonly` free functions: `const=True` passed to `emit_signature.result_cpp`
 
 ## C++ Output
 

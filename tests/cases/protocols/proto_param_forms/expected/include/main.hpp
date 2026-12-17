@@ -196,8 +196,8 @@ struct tpy::Adapter<tpyapp::main::Dyn, T> : tpyapp::main::Dyn {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t bump(tpyapp::main::Rec& r) override { return inner.bump(r); }
-    tpyapp::main::Rec pick(tpyapp::main::Holder& h) override { return inner.pick(h); }
+    int32_t bump(::tpyapp::main::Rec& r) override { return inner.bump(r); }
+    ::tpyapp::main::Rec pick(::tpyapp::main::Holder& h) override { return inner.pick(h); }
     int32_t tag() override { return inner.tag(); }
 };
 
@@ -205,8 +205,8 @@ template<typename T> requires tpyapp::main::__Dyn_Concept__<std::remove_const_t<
 struct tpy::RefAdapter<tpyapp::main::Dyn, T> : tpyapp::main::Dyn {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    int32_t bump(tpyapp::main::Rec& r) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.bump(r); }
-    tpyapp::main::Rec pick(tpyapp::main::Holder& h) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.pick(h); }
+    int32_t bump(::tpyapp::main::Rec& r) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.bump(r); }
+    ::tpyapp::main::Rec pick(::tpyapp::main::Holder& h) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.pick(h); }
     int32_t tag() override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.tag(); }
 };
 

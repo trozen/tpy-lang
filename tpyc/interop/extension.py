@@ -35,15 +35,17 @@ from ..modules import BINOP_TO_METHOD, BINOP_TO_RMETHOD, AUGOP_TO_IMETHOD, UNARY
 # exposed_view_field).
 from .export_shape import (
     boundary_alias_records, exposed_view_field, view_safe_borrow_returns,
-    callable_docstring, cpython_clean_doc, is_dunder, registered_params,
-    uncrossable_docstring_reason)
+    callable_docstring, cpython_clean_doc, is_dunder, registered_function,
+    registered_params, uncrossable_docstring_reason)
 from ..codegen_cpp.context import (
     qualified_cpp_name, escape_cpp_name, module_to_include_path, CodeGenError,
     escape_cpp_string)
 from ..codegen_cpp.functions import DefaultSite, DefaultUse, default_to_cpp
+from ..thir.signature import ParamDecl, param_decls
 from ..codegen_cpp.type_resolution import resolve_stmt_type_cascade
 
 if TYPE_CHECKING:
+    from ..typesys import FunctionInfo
     from ..codegen_cpp.context import CodeGenContext
     from ..codegen_cpp.records import RecordGenerator
     from ..codegen_cpp.types import TypeResolver
@@ -123,6 +125,16 @@ def doc_literal(text: str) -> str:
     if lines[-1]:
         parts.append(f'"{escape_cpp_string(lines[-1])}"')
     return "\n    ".join(parts)
+
+
+def _takes_value(decl: 'ParamDecl | None') -> bool:
+    """A parameter declared `decl` is passed by value: it takes over the
+    glue's own local."""
+    # Only `_inherited_init`'s registration-copied fallback has no
+    # declaration, and no exposed class reaches it; were one to, a by-value
+    # parameter would silently copy rather than take the local over.
+    assert decl is not None, "a defaulted glue parameter has no declaration"
+    return decl.passing is ParamPassing.VALUE
 
 
 def glue_binds_default(typ: TpyType) -> bool:
@@ -608,7 +620,7 @@ class ExtensionGenerator:
         return elem.to_cpp()
 
     def _inherited_init(self, info: 'RecordInfo'
-                        ) -> 'tuple[list[ParamInfo], str | None, object, int]':
+                        ) -> 'tuple[list[ParamInfo], str | None, object, int, FunctionInfo | None]':
         """The `__init__` ParamInfo list a ctor-inheriting exposed class binds
         against, plus the name of the class that DECLARED it -- walked up the
         MRO because the immediate parent may itself have inherited -- the
@@ -628,9 +640,9 @@ class ExtensionGenerator:
                 init = anc.methods["__init__"][0]
                 shown = [p for p in init.params if p.name != "self"]
                 return (shown, anc.name, init.body,
-                        len(init.params) - len(shown))
+                        len(init.params) - len(shown), init)
         return ([ParamInfo(pn, pt, default_expr=dflt)
-                 for pn, pt, dflt in info.init_params], None, info, 0)
+                 for pn, pt, dflt in info.init_params], None, info, 0, None)
 
     def _boundary_default_expr(self, typ: TpyType, default_expr: 'TpyExpr',
                                cpp: str, slot: 'tuple[object, int]') -> str:
@@ -666,7 +678,8 @@ class ExtensionGenerator:
     def _emit_marshal_in(self, out: TextIO, idx: int, typ: TpyType,
                          sym: str,
                          default_expr: 'TpyExpr | None' = None,
-                         glue_slot: 'tuple[object, int] | None' = None
+                         glue_slot: 'tuple[object, int] | None' = None,
+                         decl: 'ParamDecl | None' = None,
                          ) -> str:
         """Marshal arg a{idx} into a local; return the token to pass at the
         call. A class param binds a reference to the live embedded payload --
@@ -676,6 +689,9 @@ class ExtensionGenerator:
         via the buffer protocol into a vector that implicitly converts to the
         function's span<T>/span<const T> param, the same "owned local outlives
         the call" trick str/bytes use for string_view/::tpy::BytesView.
+
+        `decl` is the callee's parameter as declared, whose passing says
+        whether a by-value parameter takes the glue's own local over.
 
         A defaulted param binds from its slot when the caller supplied one and
         from the rendered default otherwise, so the C++ call always happens at
@@ -690,7 +706,7 @@ class ExtensionGenerator:
         opt = boundary_optional_inner(typ)
         if opt is not None:
             return self._emit_optional_marshal_in(out, idx, typ, opt, sym,
-                                                  default_expr, glue_slot)
+                                                  default_expr, glue_slot, decl)
         if default_expr is not None:
             # One dispatcher for the supplied-argument half (`_marshal_in_expr`
             # already picks enum / container / scalar), so a defaulted param
@@ -711,8 +727,7 @@ class ExtensionGenerator:
             dflt = self._boundary_default_expr(typ, default_expr, slot,
                                                glue_slot)
             out.write(f"        {cpp} __p{idx} = a{idx} ? {got} : {dflt};\n")
-            if (is_exposed_class(_boundary_inner(typ))
-                    and typ.param_passing() is ParamPassing.VALUE):
+            if is_exposed_class(_boundary_inner(typ)) and _takes_value(decl):
                 # The local is the glue's own (a copy of the payload, or
                 # the default): a by-value parameter takes it over.
                 return f"std::move(__p{idx})"
@@ -752,7 +767,8 @@ class ExtensionGenerator:
     def _emit_optional_marshal_in(self, out: TextIO, idx: int, typ: TpyType,
                                   opt: TpyType, sym: str,
                                   default_expr: 'TpyExpr | None',
-                                  glue_slot: 'tuple[object, int] | None' = None
+                                  glue_slot: 'tuple[object, int] | None' = None,
+                                  decl: 'ParamDecl | None' = None,
                                   ) -> str:
         """The Optional[T] param: None (or an omitted slot whose default is
         None) is the gate, a present value marshals exactly as a T param
@@ -820,7 +836,7 @@ class ExtensionGenerator:
             out.write(f"        auto *__p{idx} = {local} ? "
                       f"&*{local} : nullptr;\n")
         elif (default_expr is not None and is_exposed_class(opt)
-              and typ.param_passing() is ParamPassing.VALUE):
+              and _takes_value(decl)):
             # The local is the glue's own, as a defaulted plain slot's is:
             # a by-value parameter takes it over.
             return f"std::move(__p{idx})"
@@ -1705,17 +1721,26 @@ class ExtensionGenerator:
                 slots.append(r)
         return slots
 
+    def _decls_by_name(self, fi: 'FunctionInfo | None') -> 'dict[str, ParamDecl]':
+        """The parameters of `fi` as declared (`param_decls`), by name; none
+        for a signature with no FunctionInfo."""
+        if fi is None:
+            return {}
+        return {d.name: d for d in param_decls(fi, self.ctx.analyzer.registry)}
+
     def _init_signature(self, info: 'RecordInfo'
-                        ) -> tuple[list, 'str | None', object, int]:
+                        ) -> 'tuple[list, str | None, object, int, FunctionInfo | None]':
         """An exposed class's `tp_init` parameters (`self` dropped), the
         class declaring them (None for its own), the glue slot owner of
-        their defaults and the index of its first parameter."""
+        their defaults, the index of its first parameter and the
+        FunctionInfo declaring them (None when only the registration-copied
+        signature is known)."""
         if "__init__" in info.methods:
             init_fi = info.methods["__init__"][0]
             init_params = [p for p in init_fi.params if p.name != "self"]
             init_skip = len(init_fi.params) - len(init_params)
             init_slots = init_fi.body if init_fi.body is not None else info
-            return init_params, None, init_slots, init_skip
+            return init_params, None, init_slots, init_skip, init_fi
         if info.inherits_init_from is not None:
             # Ctor inheritance: no own __init__, so the signature comes from
             # the ancestor that declared it (the C++ record inherits the ctor
@@ -1724,7 +1749,7 @@ class ExtensionGenerator:
             # `init_params` 3-tuples: those carry the default but not the
             # keyword-only / positional-only forms the unpack needs.
             return self._inherited_init(info)
-        return [], None, info, 0
+        return [], None, info, 0, None
 
     def _wrapped_methods(self, info: 'RecordInfo'
                          ) -> 'Iterator[tuple[str, object]]':
@@ -1750,7 +1775,7 @@ class ExtensionGenerator:
                          for i, (_pn, ptype) in enumerate(fn.params))
         for cls in self._exposed_classes(module, module_name, call_ns):
             info = cls["info"]
-            init_params, _owner, init_slots, init_skip = self._init_signature(info)
+            init_params, _owner, init_slots, init_skip, _fi = self._init_signature(info)
             sites.extend((p.type, p.default_expr, (init_slots, init_skip + i))
                          for i, p in enumerate(init_params))
             for _mname, m in self._wrapped_methods(info):
@@ -1788,7 +1813,7 @@ class ExtensionGenerator:
         # the destroy, so a marshalling failure leaves the existing payload
         # intact. `initialized` is cleared across the rebuild so a throwing
         # constructor can't leave tp_dealloc to double-destroy.
-        init_params, init_owner, init_slots, init_skip = self._init_signature(info)
+        init_params, init_owner, init_slots, init_skip, init_fi = self._init_signature(info)
         n_init = len(init_params)
         init_fn = f"{sym}__{escape_cpp_name(cls['simple'])}_init"
         kw_param = "kwargs" if n_init else ""
@@ -1823,8 +1848,10 @@ class ExtensionGenerator:
                   'a borrowed field view");\n')
         out.write("        return -1;\n    }\n")
         out.write("    try {\n")
+        init_decls = self._decls_by_name(init_fi)
         argtoks = [self._emit_marshal_in(out, i, p.type, sym, p.default_expr,
-                                         (init_slots, init_skip + i))
+                                         (init_slots, init_skip + i),
+                                         init_decls.get(p.name))
                    for i, p in enumerate(init_params)]
         # Re-init destroys + reconstructs the payload IN PLACE; a live borrow
         # view of one of its fields would silently observe the replacement
@@ -1895,9 +1922,11 @@ class ExtensionGenerator:
             out.write("    try {\n")
             out.write(f"        auto &__self = *{cppvar}->p;\n")
             skip = len(m.params) - len(mparams)
+            m_decls = self._decls_by_name(m)
             argtoks = [self._emit_marshal_in(out, i, p.type, sym,
                                              p.default_expr,
-                                             (m.body, skip + i))
+                                             (m.body, skip + i),
+                                             m_decls.get(p.name))
                        for i, p in enumerate(mparams)]
             call = f"__self.{escape_cpp_name(mname)}({', '.join(argtoks)})"
             self._emit_call_return(
@@ -2259,9 +2288,11 @@ class ExtensionGenerator:
             out.write("    try {\n")
             # Marshal each arg into a local before the call so conversion order
             # is left-to-right (C++ argument evaluation order is unspecified).
+            fn_decls = param_decls(registered_function(self.ctx.analyzer.registry, fn) or fn,
+                                   self.ctx.analyzer.registry)
             argtoks = [self._emit_marshal_in(out, i, ptype, sym,
                                              fn_params[i].default_expr,
-                                             (fn, i))
+                                             (fn, i), fn_decls[i])
                        for i, (_pn, ptype) in enumerate(fn.params)]
             call_expr = f"{call}({', '.join(argtoks)})"
             self._emit_call_return(out, fn.return_type, call_expr, sym,

@@ -66,7 +66,7 @@ def layer_of(rel: str) -> str:
     if head == "thir":
         if len(parts) > 1 and parts[1] == "lower":
             return "thir_lower"
-        if len(parts) > 1 and parts[1] == "emit":
+        if len(parts) > 1 and parts[1] in ("emit", "emit_signature"):
             return "thir_emit"
         return "thir_core"
     return TOP.get(head, "UNCLASSIFIED")

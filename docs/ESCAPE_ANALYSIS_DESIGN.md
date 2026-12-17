@@ -844,7 +844,7 @@ After all functions in the module are analyzed:
   written only when the callee writes through that slot (`slot_writes`, the rule
   `fold_edge` reads too), so passing a loop element to a callee that does not mutate
   the parameter keeps the loop binding const.
-- `gen_params_with_protocols` (8a.4 -- Done): Protocol-typed (static and `@dynamic`) and
+- The signature speller (`tpyc/thir/emit_signature.py`, 8a.4 -- Done): Protocol-typed (static and `@dynamic`) and
   TypeParamRef params not in `mutated_params` emit `const T_x&` / `const Base&`.
 
 **Why per-module, not global**: A global call graph across all modules would handle

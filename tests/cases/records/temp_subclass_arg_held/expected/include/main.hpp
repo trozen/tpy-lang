@@ -309,14 +309,14 @@ struct tpy::Adapter<tpyapp::main::Runner, T> : tpyapp::main::Runner {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    std::string run(tpyapp::main::Mat& m) override { return std::string(inner.run(m)); }
+    std::string run(::tpyapp::main::Mat& m) override { return std::string(inner.run(m)); }
 };
 
 template<typename T> requires tpyapp::main::__Runner_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::main::Runner, T> : tpyapp::main::Runner {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    std::string run(tpyapp::main::Mat& m) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return std::string(inner.run(m)); }
+    std::string run(::tpyapp::main::Mat& m) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return std::string(inner.run(m)); }
 };
 
 template<tpyapp::main::__Filler_Concept__ T>

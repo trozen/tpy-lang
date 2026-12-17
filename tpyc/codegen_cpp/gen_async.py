@@ -535,7 +535,7 @@ class AsyncCoroCodegen:
         """Return template-header parts for any static-protocol-typed
         params on `func`. Each part has the form `<Concept> T_<pname>`
         (or `<Concept><type_args> T_<pname>` when the protocol is
-        generic). Mirrors `gen_combined_template_header` in protocols.py
+        generic). Mirrors a function's own head (`emit_signature.template_head`)
         for the single-required-protocol case (`check_protocol_params`).
         """
         parts: list[str] = []

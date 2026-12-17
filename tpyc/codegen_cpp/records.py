@@ -51,7 +51,8 @@ from .protocols import (
     record_emission,
 )
 from ..emitted_members import EmittedMember, MemberKind, MemberSignature
-from ..thir.frame import param_type_cpp
+from ..thir.signature import Deduced, ParamDecl
+from ..thir.emit_signature import Position, param_type_cpp
 from ..type_def_registry import (
     ParamPassing, is_span_iter,
     is_big_int_type, is_bytes_type, int_traits_of,
@@ -73,14 +74,14 @@ class DelegatedArg:
     (`RecordGenerator.delegating_ctor_slots`) for parameter `index` of type
     `ptype`: a protocol parameter's null (`null_protocol`), a variadic
     pack's empty value (`default` None; `mut_ref_pack` when it binds a
-    mutable reference), else written default `default` at a parameter
-    declared const (`const`) or not."""
+    mutable reference), else written default `default` at the parameter as
+    declared (`decl`)."""
     index: int
     ptype: TpyType
     default: object | None
+    decl: ParamDecl
     null_protocol: bool = False
     mut_ref_pack: bool = False
-    const: bool = False
 
 
 @dataclass
@@ -431,17 +432,18 @@ class RecordGenerator:
         record_info = self.ctx.analyzer.registry.get_record(name)
         return record_info is not None and record_info.is_native
 
-    def record_shadows(self, record: 'TpyRecord | NominalType | None') -> bool:
-        """Whether a member of `record` (a declaration, or a method's
-        receiver type) shadows a same-named local type in its C++ record
-        scope, so its declaration and method definitions qualify local type
-        references. Reads the fact sema computed once
+    def record_shadows(self, record: 'TpyRecord | NominalType | str | None') -> bool:
+        """Whether a member of `record` (a declaration, a method's receiver
+        type or a record's name) shadows a same-named local type in its C++
+        record scope, so its declaration and method definitions qualify
+        local type references. Reads the fact sema computed once
         (`RecordInfo.shadows_local_type`) over the full C++ member set; a
         native record prints nothing of its own."""
         registry = self.ctx.analyzer.registry
+        name = record.name if isinstance(record, TpyRecord) else record
         ri = (registry.get_record_for_type(record)
               if isinstance(record, NominalType)
-              else registry.get_record(record.name) if record is not None
+              else registry.get_record(name) if name is not None
               else None)
         return ri is not None and ri.shadows_local_type and not ri.is_native
 
@@ -449,8 +451,13 @@ class RecordGenerator:
                               ) -> 'contextlib.AbstractContextManager':
         """The shadow context `record`'s declaration and method definitions
         print in (`record_shadows`)."""
-        return (qualify_shadowed_nominals() if self.record_shadows(record)
-                else contextlib.nullcontext())
+        return self.shadow_context(self.record_shadows(record))
+
+    @staticmethod
+    def shadow_context(shadows: bool) -> 'contextlib.AbstractContextManager':
+        """The context a declaration whose record chain `shadows` local
+        types prints in."""
+        return qualify_shadowed_nominals() if shadows else contextlib.nullcontext()
 
     def gen_record_decl(self, out: TextIO, record: TpyRecord) -> None:
         """Generate a struct declaration for a record."""
@@ -921,30 +928,25 @@ class RecordGenerator:
         defaults = init.defaults or []
         start = self.functions.first_kept_default(defaults, init.params,
                                                   True, init)
-        protocol_params = {
-            p.name for p in
-            self.functions.protocols.get_all_protocol_params(init.params)}
-        last = max([start - 1] + [i for i, (pname, _t) in
-                                  enumerate(init.params)
-                                  if pname in protocol_params])
         decls = self.functions.declared_params(init, record.name)
+        protocol_at = [d.deduced is not None
+                       and d.deduced.kind is Deduced.STATIC_PROTOCOL for d in decls]
+        last = max([start - 1] + [i for i, p in enumerate(protocol_at) if p])
         args: list[DelegatedArg] = []
         for i in range(last + 1):
             pname, ptype = init.params[i]
             default = defaults[i] if i < len(defaults) else None
-            if pname in protocol_params:
-                args.append(DelegatedArg(i, ptype, None, null_protocol=True))
+            if protocol_at[i]:
+                args.append(DelegatedArg(i, ptype, None, decls[i], null_protocol=True))
                 continue
             if default is None and pname in (init.vararg_name,
                                              init.kwarg_name):
-                args.append(DelegatedArg(
-                    i, ptype, None, mut_ref_pack=(
-                        pname == init.kwarg_name and not decls[i].const
-                        and ptype.param_passing() is ParamPassing.MUT_REF)))
+                mut_ref = (pname == init.kwarg_name
+                           and decls[i].passing is ParamPassing.MUT_REF)
+                args.append(DelegatedArg(i, ptype, None, decls[i], mut_ref_pack=mut_ref))
                 continue
             assert default is not None
-            args.append(DelegatedArg(i, ptype, default,
-                                     const=decls[i].const))
+            args.append(DelegatedArg(i, ptype, default, decls[i]))
         return args
 
     def _delegating_ctor_args(self, record: TpyRecord) -> list[str]:
@@ -958,10 +960,12 @@ class RecordGenerator:
                 args.append(empty_variadic_arg_cpp(arg.ptype,
                                                    arg.mut_ref_pack))
             else:
+                # The slot as the constructor's declaration spells it.
+                slot_cpp = param_type_cpp(arg.decl, Position.SIGNATURE,
+                                          self.types.signature_render)
                 args.append(self.functions.param_default_cpp(
                     arg.default, arg.ptype, init, arg.index,
-                    slot_cpp=param_type_cpp(arg.ptype, const=arg.const),
-                    site=DefaultSite.DELEGATE))
+                    slot_cpp=slot_cpp, site=DefaultSite.DELEGATE))
         return args
 
     def _ctor_cpp_params(self, record: TpyRecord,
@@ -974,41 +978,16 @@ class RecordGenerator:
         (`published_incoming`) is empty while `ctor.param_reassign_copy`
         refuses every constructor that would rename a parameter."""
         init = record.init_method
-        init_defaults = init.defaults if init.defaults else None
-        proto_params = self.functions.protocols.get_all_protocol_params(init.params)
-        has_dynamic = self.functions._has_dynamic_protocol_params(init.params)
         # Ctor params are const as declared, as any method's are.
         init_pc = self.functions.declared_params(init, record.name)
         incoming = self.functions.published_incoming(init)
-        if proto_params or has_dynamic:
-            cpp_params = self.functions.gen_params_with_protocols(
-                init.params,
-                init.type_params,
-                decls=init_pc,
-                defaults=init_defaults,
-                emit_defaults=emit_defaults,
-                is_member=True, func=init,
-                incoming=incoming,
-            )
-            template_header = ""
-            if proto_params:
-                template_header = self.functions.protocols.gen_combined_template_header(
-                    init.type_params or [], proto_params,
-                    record.type_param_bounds or None,
-                    emit_defaults=emit_defaults,
-                    type_param_kinds=init.type_param_kinds,
-                )
-            return template_header, cpp_params
-        cpp_params = self.functions.gen_params(
-            init.params,
-            init.type_params,
-            decls=init_pc,
-            defaults=init_defaults,
-            emit_defaults=emit_defaults,
-            class_type_params=set(record.type_params) if record.type_params else None,
-            is_member=True, func=init, incoming=incoming,
-        )
-        return "", cpp_params
+        cpp_params = self.functions.gen_params(init, init_pc, incoming=incoming,
+                                               emit_defaults=emit_defaults,
+                                               is_member=True)
+        template_header = self.functions.template_head(
+            init_pc, init.type_params or [], record.type_param_bounds,
+            init.type_param_kinds, emit_defaults=emit_defaults, fn=False)
+        return template_header, cpp_params
 
     def _emit_ctor_tail(self, out: TextIO, record: TpyRecord,
                         *, body_indent_level: int) -> None:

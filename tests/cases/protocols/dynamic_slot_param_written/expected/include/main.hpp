@@ -182,22 +182,22 @@ struct tpy::Adapter<tpyapp::main::Surface, T> : tpyapp::main::Surface {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    double bounce(tpyapp::main::Ray& ray) override { return inner.bounce(ray); }
-    ::tpy::BigInt count(std::vector<tpyapp::main::Ray>& rs) override { return inner.count(rs); }
-    double maybe(tpyapp::main::Ray* ray) override { return inner.maybe(ray); }
-    double peek(const tpyapp::main::Ray& ray) override { return inner.peek(ray); }
-    double tilt(tpyapp::main::Ray& ray) override { return inner.tilt(ray); }
+    double bounce(::tpyapp::main::Ray& ray) override { return inner.bounce(ray); }
+    ::tpy::BigInt count(std::vector<::tpyapp::main::Ray>& rs) override { return inner.count(rs); }
+    double maybe(::tpyapp::main::Ray* ray) override { return inner.maybe(ray); }
+    double peek(const ::tpyapp::main::Ray& ray) override { return inner.peek(ray); }
+    double tilt(::tpyapp::main::Ray& ray) override { return inner.tilt(ray); }
 };
 
 template<typename T> requires tpyapp::main::__Surface_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::main::Surface, T> : tpyapp::main::Surface {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    double bounce(tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.bounce(ray); }
-    ::tpy::BigInt count(std::vector<tpyapp::main::Ray>& rs) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.count(rs); }
-    double maybe(tpyapp::main::Ray* ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.maybe(ray); }
-    double peek(const tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.peek(ray); }
-    double tilt(tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.tilt(ray); }
+    double bounce(::tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.bounce(ray); }
+    ::tpy::BigInt count(std::vector<::tpyapp::main::Ray>& rs) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.count(rs); }
+    double maybe(::tpyapp::main::Ray* ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.maybe(ray); }
+    double peek(const ::tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.peek(ray); }
+    double tilt(::tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.tilt(ray); }
 };
 
 namespace tpyapp::main {

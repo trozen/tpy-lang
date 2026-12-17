@@ -686,8 +686,8 @@ Positions checked:
   complete, read from the decisions its render makes: a parameter
   passed by value in its storage form (`TpyType.param_passing` VALUE;
   a view, a reference or a pointer holds nothing); the return by the
-  slot `_resolve_return_type` spells (`return_slot_kind`,
-  `tpyc/codegen_cpp/protocols.py`) -- a plain return by
+  slot `_signature_result` spells (`return_slot_kind`,
+  `tpyc/thir/emit_signature.py`) -- a plain return by
   `TpyType.return_passing`, the fact `to_cpp_return` spells (VALUE
   holds its storage parts, ELEMENTS each element's return form, a
   reference or a pointer nothing), an `@error_return` success slot in

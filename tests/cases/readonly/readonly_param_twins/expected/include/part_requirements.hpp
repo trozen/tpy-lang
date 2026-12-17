@@ -293,14 +293,14 @@ struct tpy::Adapter<tpyapp::part_requirements::Looker, T> : tpyapp::part_require
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t look(const tpyapp::part_requirements::Box& b) const override { return inner.look(b); }
+    int32_t look(const ::tpyapp::part_requirements::Box& b) const override { return inner.look(b); }
 };
 
 template<typename T> requires tpyapp::part_requirements::__Looker_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::part_requirements::Looker, T> : tpyapp::part_requirements::Looker {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    int32_t look(const tpyapp::part_requirements::Box& b) const override { return std::as_const(inner).look(b); }
+    int32_t look(const ::tpyapp::part_requirements::Box& b) const override { return std::as_const(inner).look(b); }
 };
 
 template<tpyapp::part_requirements::__PeekRo_Concept__ T>
@@ -308,14 +308,14 @@ struct tpy::Adapter<tpyapp::part_requirements::PeekRo, T> : tpyapp::part_require
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t peek(const tpyapp::part_requirements::Box& b) const override { return inner.peek(b); }
+    int32_t peek(const ::tpyapp::part_requirements::Box& b) const override { return inner.peek(b); }
 };
 
 template<typename T> requires tpyapp::part_requirements::__PeekRo_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::part_requirements::PeekRo, T> : tpyapp::part_requirements::PeekRo {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    int32_t peek(const tpyapp::part_requirements::Box& b) const override { return std::as_const(inner).peek(b); }
+    int32_t peek(const ::tpyapp::part_requirements::Box& b) const override { return std::as_const(inner).peek(b); }
 };
 
 template<tpyapp::part_requirements::__PeekEx_Concept__ T>
@@ -323,14 +323,14 @@ struct tpy::Adapter<tpyapp::part_requirements::PeekEx, T> : tpyapp::part_require
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t peek(const tpyapp::part_requirements::Box& b) const override { return inner.peek(b); }
+    int32_t peek(const ::tpyapp::part_requirements::Box& b) const override { return inner.peek(b); }
 };
 
 template<typename T> requires tpyapp::part_requirements::__PeekEx_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::part_requirements::PeekEx, T> : tpyapp::part_requirements::PeekEx {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    int32_t peek(const tpyapp::part_requirements::Box& b) const override { return std::as_const(inner).peek(b); }
+    int32_t peek(const ::tpyapp::part_requirements::Box& b) const override { return std::as_const(inner).peek(b); }
 };
 
 namespace tpyapp::part_requirements {

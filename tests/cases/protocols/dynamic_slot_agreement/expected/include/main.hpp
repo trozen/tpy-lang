@@ -1053,14 +1053,14 @@ struct tpy::Adapter<tpyapp::main::Mirror, T> : tpyapp::main::Mirror {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    double reflect(tpyapp::main::Ray& ray) override { return inner.reflect(ray); }
+    double reflect(::tpyapp::main::Ray& ray) override { return inner.reflect(ray); }
 };
 
 template<typename T> requires tpyapp::main::__Mirror_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::main::Mirror, T> : tpyapp::main::Mirror {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    double reflect(tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.reflect(ray); }
+    double reflect(::tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.reflect(ray); }
 };
 
 template<tpyapp::main::__Lens_Concept__ T>
@@ -1068,14 +1068,14 @@ struct tpy::Adapter<tpyapp::main::Lens, T> : tpyapp::main::Lens {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    double focus(const tpyapp::main::Ray& ray) const override { return inner.focus(ray); }
+    double focus(const ::tpyapp::main::Ray& ray) const override { return inner.focus(ray); }
 };
 
 template<typename T> requires tpyapp::main::__Lens_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::main::Lens, T> : tpyapp::main::Lens {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    double focus(const tpyapp::main::Ray& ray) const override { return std::as_const(inner).focus(ray); }
+    double focus(const ::tpyapp::main::Ray& ray) const override { return std::as_const(inner).focus(ray); }
 };
 
 template<tpyapp::main::__ReadShape_Concept__ T>
@@ -1113,14 +1113,14 @@ struct tpy::Adapter<tpyapp::main::Pump, T> : tpyapp::main::Pump {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    double push(tpyapp::main::Ray& ray) override { return inner.push(ray); }
+    double push(::tpyapp::main::Ray& ray) override { return inner.push(ray); }
 };
 
 template<typename T> requires tpyapp::main::__Pump_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::main::Pump, T> : tpyapp::main::Pump {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    double push(tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.push(ray); }
+    double push(::tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.push(ray); }
 };
 
 template<tpyapp::main::__LoudPump_Concept__ T>
@@ -1128,14 +1128,14 @@ struct tpy::Adapter<tpyapp::main::LoudPump, T> : tpyapp::main::LoudPump {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    double push(tpyapp::main::Ray& ray) override { return inner.push(ray); }
+    double push(::tpyapp::main::Ray& ray) override { return inner.push(ray); }
 };
 
 template<typename T> requires tpyapp::main::__LoudPump_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::main::LoudPump, T> : tpyapp::main::LoudPump {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    double push(tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.push(ray); }
+    double push(::tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.push(ray); }
 };
 
 template<tpyapp::main::__Pusher_Concept__ T>
@@ -1143,14 +1143,14 @@ struct tpy::Adapter<tpyapp::main::Pusher, T> : tpyapp::main::Pusher {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    double push(tpyapp::main::Ray& ray) override { return inner.push(ray); }
+    double push(::tpyapp::main::Ray& ray) override { return inner.push(ray); }
 };
 
 template<typename T> requires tpyapp::main::__Pusher_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::main::Pusher, T> : tpyapp::main::Pusher {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    double push(tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.push(ray); }
+    double push(::tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.push(ray); }
 };
 
 template<tpyapp::main::__Shover_Concept__ T>
@@ -1158,14 +1158,14 @@ struct tpy::Adapter<tpyapp::main::Shover, T> : tpyapp::main::Shover {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    double push(tpyapp::main::Ray& ray) override { return inner.push(ray); }
+    double push(::tpyapp::main::Ray& ray) override { return inner.push(ray); }
 };
 
 template<typename T> requires tpyapp::main::__Shover_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::main::Shover, T> : tpyapp::main::Shover {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    double push(tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.push(ray); }
+    double push(::tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.push(ray); }
 };
 
 template<tpyapp::main::__Mover_Concept__ T>
@@ -1173,14 +1173,14 @@ struct tpy::Adapter<tpyapp::main::Mover, T> : tpyapp::main::Mover {
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    double push(tpyapp::main::Ray& ray) override { return inner.push(ray); }
+    double push(::tpyapp::main::Ray& ray) override { return inner.push(ray); }
 };
 
 template<typename T> requires tpyapp::main::__Mover_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::main::Mover, T> : tpyapp::main::Mover {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    double push(tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.push(ray); }
+    double push(::tpyapp::main::Ray& ray) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.push(ray); }
 };
 
 template<tpyapp::main::__Ticker_Concept__ T>

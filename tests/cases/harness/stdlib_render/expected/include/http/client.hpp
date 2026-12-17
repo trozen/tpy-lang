@@ -301,7 +301,7 @@ struct tpy::Adapter<tpystd::http::client::_Connection, T> : tpystd::http::client
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
     void connect() override { inner.connect(); }
     void request(std::string_view method, std::string_view url, std::optional<::tpy::BytesView> body, ::tpy::ordered_map<std::string, std::string>* headers) override { inner.request(method, url, body, headers); }
-    tpystd::http::client::HTTPResponse getresponse() override { return inner.getresponse(); }
+    ::tpystd::http::client::HTTPResponse getresponse() override { return inner.getresponse(); }
     void close() override { inner.close(); }
 };
 
@@ -311,7 +311,7 @@ struct tpy::RefAdapter<tpystd::http::client::_Connection, T> : tpystd::http::cli
     RefAdapter(T& ref) : inner(ref) {}
     void connect() override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else inner.connect(); }
     void request(std::string_view method, std::string_view url, std::optional<::tpy::BytesView> body, ::tpy::ordered_map<std::string, std::string>* headers) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else inner.request(method, url, body, headers); }
-    tpystd::http::client::HTTPResponse getresponse() override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.getresponse(); }
+    ::tpystd::http::client::HTTPResponse getresponse() override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.getresponse(); }
     void close() override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else inner.close(); }
 };
 

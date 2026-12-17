@@ -9791,6 +9791,31 @@ def type_alternatives(typ: TpyType) -> 'tuple[TpyType, ...]':
     return (NONE,) if is_void_like_type(t) else (t,)
 
 
+def protocol_return(return_type: 'TpyType') -> 'NominalType | None':
+    """The protocol a return type renders through, or None. Unwraps
+    Own[Protocol] so a consuming __iter__ returning Own[Iterator[T]] gets
+    `auto` in C++; an abstract @dynamic P stays wrapped -- Own[P] lowers to
+    std::unique_ptr<P> via OwnType.to_cpp(), and the protocol path would
+    emit `P&` to a temporary."""
+    unwrapped = unwrap_readonly(unwrap_ref_type(return_type))
+    if (isinstance(unwrapped, OwnType) and is_protocol_type(unwrapped.wrapped)
+            and not is_dyn_protocol(unwrapped.wrapped)):
+        unwrapped = unwrapped.wrapped
+    if is_protocol_type(unwrapped) and isinstance(unwrapped, NominalType):
+        return unwrapped
+    return None
+
+
+def return_is_deduced(return_type: 'TpyType') -> bool:
+    """The return renders `auto`: a non-@dynamic protocol return
+    (`-> Iterator[T]`), whose C++ type is the return expression's."""
+    proto = protocol_return(return_type)
+    if proto is None:
+        return False
+    pi = _protocol_info_of(proto)
+    return not (pi and pi.is_dynamic)
+
+
 def protocol_param_alternatives(
         typ: 'TpyType | None',
         resolve: 'Callable[[TpyType], TpyType] | None' = None,
@@ -12028,14 +12053,6 @@ def param_access_core(t: 'TpyType') -> 'TpyType':
     (`_peel_param_access`): the inverse of `make_readonly` at parameter
     level."""
     return _peel_param_access(t)[0]
-
-
-def declares_readonly_param(t: 'TpyType') -> bool:
-    """Whether parameter type `t` is declared `readonly[...]` at the level
-    the type mapping renders the parameter's own const: under a `Send` /
-    `Sync` bound (`Send[readonly[T]]`) or an Optional's payload as at the
-    top."""
-    return _peel_param_access(t)[1]
 
 
 def whole_readonly_declared(declared_readonly: bool, receiver_only: bool,

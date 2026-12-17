@@ -444,14 +444,14 @@ struct tpy::Adapter<tpyapp::part_conformance::ReaderRo, T> : tpyapp::part_confor
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t read(const tpyapp::part_conformance::Box& b) const override { return inner.read(b); }
+    int32_t read(const ::tpyapp::part_conformance::Box& b) const override { return inner.read(b); }
 };
 
 template<typename T> requires tpyapp::part_conformance::__ReaderRo_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::part_conformance::ReaderRo, T> : tpyapp::part_conformance::ReaderRo {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    int32_t read(const tpyapp::part_conformance::Box& b) const override { return std::as_const(inner).read(b); }
+    int32_t read(const ::tpyapp::part_conformance::Box& b) const override { return std::as_const(inner).read(b); }
 };
 
 template<tpyapp::part_conformance::__ReaderEx_Concept__ T>
@@ -459,14 +459,14 @@ struct tpy::Adapter<tpyapp::part_conformance::ReaderEx, T> : tpyapp::part_confor
     T inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    int32_t read(const tpyapp::part_conformance::Box& b) override { return inner.read(b); }
+    int32_t read(const ::tpyapp::part_conformance::Box& b) override { return inner.read(b); }
 };
 
 template<typename T> requires tpyapp::part_conformance::__ReaderEx_Concept__<std::remove_const_t<T>>
 struct tpy::RefAdapter<tpyapp::part_conformance::ReaderEx, T> : tpyapp::part_conformance::ReaderEx {
     T& inner;
     RefAdapter(T& ref) : inner(ref) {}
-    int32_t read(const tpyapp::part_conformance::Box& b) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.read(b); }
+    int32_t read(const ::tpyapp::part_conformance::Box& b) override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.read(b); }
 };
 
 namespace tpyapp::part_conformance {

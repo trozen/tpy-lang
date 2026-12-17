@@ -48,6 +48,18 @@ drivers, the printer of the resumable frames THIR publishes, type rendering). Th
 emitter: a body THIR cannot lower is a compile error (`ThirRejectError`), not a
 reroute. The landed half of the IR direction in `docs/IR_DESIGN.md`.
 
+Every definition-side spelling of a callable's parameters and result -- its
+own signature and template head, a constructor's, an operator shim's, an
+`extern "C"` declaration, a concept requirement's probe, a `@dynamic`
+virtual and its Adapter overrides -- comes from one speller,
+`tpyc/thir/emit_signature.py`, keyed by position (`PARAM_POSITIONS`,
+`RESULT_POSITIONS`) and reading only the declaration record (`ParamDecl`,
+`thir/signature.py`); the C++ names a declaration cannot know (the module's
+type renderer, concept and `@dynamic` base names) come in through one
+`SignatureRender`. Defaults and a rebound parameter's incoming name are body
+facts the printer adds around it. The resumable frames' positions still
+spell their captures in `codegen_cpp/gen_async.py`.
+
 A generator or coroutine body is two THIR publications. The FRAME
 (`THIRResumableFrame`, `tpyc/thir/frame.py`) is decided by the frame builder
 (`tpyc/thir/lower/frame.py`, CFG in `frame_cfg.py`) when its module is

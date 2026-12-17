@@ -176,6 +176,7 @@ class CodeGenerator:
         # Create component generators (ordered by dependencies)
         self.protocols = ProtocolGenerator(self.ctx)
         self.types = TypeResolver(self.ctx, self.protocols)
+        self.protocols.types = self.types
         self.functions = FunctionGenerator(self.ctx, self.types, self.protocols)
         self.records = RecordGenerator(self.ctx, self.types, self.protocols, self.functions)
         # CPython extension glue (shares the records topo sort for exc-class
@@ -1508,19 +1509,24 @@ class CodeGenerator:
         iterator field is spelled `iter_type_t<S>`, so it needs
         `S::__iter__`'s RETURN TYPE complete."""
         records = {r.name: r for r in module.all_records()}
+        shadowed = {r.name: s for r, s in self._records_in_shadow(module.records)}
         for func, rn, is_async in self.ctx.lowered.resumable_order:
             # The out-of-class factory must repeat the in-struct
             # declaration's receiver form, which its member decides.
             member = (self.records.emitted_member(records[rn], func)
                       if rn is not None else None)
             receiver = "" if member is None else member.receiver_suffix
+            in_shadow = rn is not None and shadowed.get(rn, False)
             if is_async:
-                self._emit_async_coro_unit(hpp, func, rn, receiver=receiver)
+                self._emit_async_coro_unit(hpp, func, rn, receiver=receiver,
+                                           shadowed=in_shadow)
             else:
-                self._emit_generator_unit(hpp, func, rn, receiver=receiver)
+                self._emit_generator_unit(hpp, func, rn, receiver=receiver,
+                                          shadowed=in_shadow)
 
     def _emit_generator_unit(self, hpp: TextIO, func: TpyFunction,
-                             record_name: str | None, *, receiver: str) -> None:
+                             record_name: str | None, *, receiver: str,
+                             shadowed: bool) -> None:
         """Emit one generator's struct plus the inline definitions
         its shape requires (templated __next__/finally-top/factory; the
         inline out-of-class factory for methods). Non-templated bodies are
@@ -1556,10 +1562,11 @@ class CodeGenerator:
                     hpp, func, record_name=record_name)
                 hpp.write("\n")
             self._emit_resumable_method_factory(hpp, func, record_name,
-                                                receiver=receiver)
+                                                receiver=receiver, shadowed=shadowed)
 
     def _emit_async_coro_unit(self, hpp: TextIO, func: TpyFunction,
-                              record_name: str | None, *, receiver: str) -> None:
+                              record_name: str | None, *, receiver: str,
+                              shadowed: bool) -> None:
         """Emit one async coro's struct plus the inline definitions its shape
         requires (templated poll/finally; the inline factory for methods and
         for templated free functions). Non-templated free-function poll +
@@ -1591,28 +1598,33 @@ class CodeGenerator:
         # The struct's poll body for a non-templated method goes in the .cpp
         # pass.
         self._emit_resumable_method_factory(hpp, func, record_name,
-                                            receiver=receiver)
+                                            receiver=receiver, shadowed=shadowed)
 
     def _emit_resumable_method_factory(self, hpp: TextIO, func: TpyFunction,
-                                       record_name: str, *, receiver: str) -> None:
+                                       record_name: str, *, receiver: str,
+                                       shadowed: bool) -> None:
         """The inline out-of-class factory of a generator or async method
         (`_factory_args_forwarded` moves Own[T] / protocol params in), under
         its C++ name and, for a named variant of a set, the plain-name
-        forwarder (`method_cpp_names`), which builds the same frame."""
-        struct_name = self.gen_async._struct_name_templated(func, record_name)
-        cpp_record = self.protocols.record_cpp_qualifier(record_name)
-        # No defaults here: the in-class declaration carries them and C++
-        # rejects the same default on both declarations.
-        params = self.gen_async._emit_method_params_decl(func, record_name)
-        args = self.gen_async._factory_args_forwarded(
-            func, receiver=(record_name, "*this"))
-        names = self.functions.method_cpp_names(func, record_name)
-        for name in names:
-            self.gen_async._emit_member_template_headers(
-                hpp, func, record_name=record_name)
-            hpp.write(f"inline {struct_name} {cpp_record}::{name}({params}){receiver} {{\n")
-            hpp.write(f"    return {struct_name}({args});\n")
-            hpp.write(f"}}\n\n")
+        forwarder (`method_cpp_names`), which builds the same frame. Printed
+        in its record's shadow context, as its in-class declaration is: a
+        member may hide a type its parameters name (`shadowed`, as
+        `_records_in_shadow` decides it)."""
+        with self.records.shadow_context(shadowed):
+            struct_name = self.gen_async._struct_name_templated(func, record_name)
+            cpp_record = self.protocols.record_cpp_qualifier(record_name)
+            # No defaults here: the in-class declaration carries them and C++
+            # rejects the same default on both declarations.
+            params = self.gen_async._emit_method_params_decl(func, record_name)
+            args = self.gen_async._factory_args_forwarded(
+                func, receiver=(record_name, "*this"))
+            names = self.functions.method_cpp_names(func, record_name)
+            for name in names:
+                self.gen_async._emit_member_template_headers(
+                    hpp, func, record_name=record_name)
+                hpp.write(f"inline {struct_name} {cpp_record}::{name}({params}){receiver} {{\n")
+                hpp.write(f"    return {struct_name}({args});\n")
+                hpp.write(f"}}\n\n")
 
     def _generate_protocol_ordering(self, hpp: TextIO, module: TpyModule,
                                     global_decls: list, final_decls: list,
@@ -2879,11 +2891,8 @@ class CodeGenerator:
                                     dynamic_protocols: list) -> None:
         """Generate ::tpy::Adapter/RefAdapter partial specializations (global scope)."""
         ns = module_to_cpp_namespace(self.ctx.module_name)
-        # User-namespace type names that must be qualified inside `tpy::`
-        # adapter overrides; see ProtocolGenerator._qualify_user_types.
-        user_type_names = {r.name for r in module.records} | {p.name for p in module.protocols}
         for protocol in dynamic_protocols:
-            self.protocols.gen_dynamic_adapter_specs(out, protocol, ns, user_type_names)
+            self.protocols.gen_dynamic_adapter_specs(out, protocol, ns)
             out.write("\n")
 
     def _gen_enum_util_decls_for(self, out: TextIO, enums: list) -> None:

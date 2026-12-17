@@ -10,19 +10,18 @@ from enum import Enum, auto
 from typing import TextIO, TYPE_CHECKING
 
 from ..typesys import (
-    generic_opt_trait_cpp, readonly_access, type_arg_cpp, ArgPos,
+    generic_opt_trait_cpp, readonly_access,
     template_args_cpp,
-    TpyType, NominalType, OwnType, TypeParamRef, TypeParamKind, ReadonlyType, VoidType, SelfType,
+    TpyType, NominalType, OwnType, TypeParamRef, TypeParamKind, VoidType, SelfType,
     MethodSignature, is_protocol_type, implicit_error_return,
-    unwrap_readonly, unwrap_ref_type, shadowed_local_cpp_name,
+    unwrap_readonly, shadowed_local_cpp_name,
     ConcreteCoroType, unwrap_send_sync,
-    unwrap_qualifiers, error_return_uses_borrow_slot,
+    unwrap_qualifiers,
     protocol_param_alternatives, NONE, is_any_int_type, unwrap_own,
-    is_primitive_type, declared_params, requirement_declared_params, DeclaredParam,
-    declares_readonly_param,
+    is_primitive_type, requirement_whole_readonly, param_access_core,
+    qualify_shadowed_nominals,
 )
 from ..parse import TpyCall, TpyFunction, TpyMethodCall, TpyProtocol, TpyRecord
-from .. import qnames
 from .context import (
     INDENT, DUNDER_TO_BINARY_OP, DUNDER_TO_REVERSE_BINARY_OP, CodeGenError,
     escape_cpp_name, qualified_cpp_name, expand_cpp_template, forward_param,
@@ -32,9 +31,14 @@ from ..type_def_registry import (
 from ..sema.protocols import Vtable, protocol_is_const
 from ..emitted_members import (
     EmittedMember, MemberKind, MemberSignature, ProtocolParamInfo,
-    is_static_protocol_param, protocol_return, record_emitted_members,
-    resolve_protocol_type, return_is_deduced, static_protocol_params,
+    is_static_protocol_param, record_emitted_members,
+    resolve_protocol_type, static_protocol_params,
 )
+from ..thir.emit_signature import (
+    Position, concept_constraint, is_marker_only_bound, null_instantiation,
+    param_type_cpp, result_cpp,
+)
+from ..thir.signature import ParamDecl, requirement_param_decls
 from ..sema.dyn_erasure import (DynEntry, DynSlotEntry, dyn_forward_ok,
                                 record_inherits_dynamic)
 from ..symbol_binding import lookup_imported, SymbolKind
@@ -48,6 +52,7 @@ from ..cpp_names import (fn_param_template_name, protocol_param_template_name,
 if TYPE_CHECKING:
     from .context import CodeGenContext
     from .functions import MethodEmitMode
+    from .types import TypeResolver
     from ..typesys import ProtocolInfo, TypeRegistry
 
 # Adapter/RefAdapter template parameter name for the concrete impl type.
@@ -67,24 +72,6 @@ def concept_subject_cpp(pname: str) -> str:
     test is on the referred type. The None test
     `std::same_as<T_x, std::nullptr_t>` deliberately does not come here."""
     return f"std::remove_cvref_t<{protocol_param_template_name(pname)}>"
-
-
-def is_marker_only_bound(bound: NominalType) -> bool:
-    """True for the Send / Sync marker-protocol bounds, which must lower to an
-    unconstrained `typename T` rather than a C++ concept constraint.
-
-    Unlike `ValueType` / `Copyable` (whose traits C++ codegen actually consumes
-    -- pass-by-value vs reference, `.clone()` validity -- and which therefore
-    carry an emitted/std per-record signal), Send/Sync drive no codegen decision:
-    they are a pure compile-time safety gate that sema evaluates via
-    `satisfies_bound`. Generated C++ never reads `is_send<T>` for a user record,
-    so emitting a per-record `is_send`/`is_sync` mirror would be compile-time
-    bloat with no consumer, and the `requires Send<T>` it would satisfy is
-    redundant with the sema check that already ran. So a Send/Sync bound is
-    deliberately sema-only and must not lower to a C++ constraint. Same canonical
-    identity `sema/protocols.py` uses for these markers.
-    """
-    return bound.qualified_name() in qnames.SEMA_ONLY_MARKER_PROTOCOLS
 
 
 def _qualify_protocol_via_qname(protocol: NominalType, analyzer) -> str | None:
@@ -228,73 +215,15 @@ def _adapter_cast_base(check_type: TpyType, source_inner: 'TpyType | None',
     return None
 
 
-class ReturnSlot(Enum):
-    """What a function's C++ return holds (`_resolve_return_type` spells it)."""
-    PROTOCOL = "protocol"   # the @dynamic base by reference, or deduced `auto`
-    PLAIN = "plain"         # `to_cpp_return`'s form
-    EXPECTED = "expected"   # `std::expected<storage form, E>`
-    EXPECTED_BORROW = "expected_borrow"  # `std::expected<val_or_ref<T>, E>`
-
-
-def return_slot_kind(return_type: TpyType, *, error_return: bool) -> ReturnSlot:
-    """The slot a return of `return_type` takes, `@error_return` or not."""
-    if protocol_return(return_type) is not None:
-        return ReturnSlot.PROTOCOL
-    if not error_return:
-        return ReturnSlot.PLAIN
-    if error_return_uses_borrow_slot(return_type):
-        return ReturnSlot.EXPECTED_BORROW
-    return ReturnSlot.EXPECTED
-
-
 def signature_return_cpp(return_type: TpyType, analyzer, *,
                          const: bool = False,
                          cpp_error: str | None = None,
                          payload: bool = False) -> str:
-    """A function signature's C++ return spelling, `Base&` for a @dynamic
-    protocol: one spelling for every function form, a nested def's lambda
-    included. `cpp_error` wraps it in `std::expected<T, E>`; `payload`
-    spells instead the type a returned value is built at -- inside the
-    `std::expected` its success value (`val_or_ref`'s referent where the
-    payload is a borrow)."""
-    slot = return_slot_kind(return_type, error_return=cpp_error is not None)
-    if slot is ReturnSlot.PROTOCOL:
-        unwrapped = protocol_return(return_type)
-        if not return_is_deduced(return_type):
-            base = dynamic_base_name(unwrapped, analyzer)
-            if const or isinstance(unwrap_ref_type(return_type), ReadonlyType):
-                ret = f"const {base}&"
-            else:
-                ret = f"{base}&"
-            if cpp_error and not payload:
-                if const or isinstance(unwrap_ref_type(return_type), ReadonlyType):
-                    inner = f"::tpy::val_or_ref<const {base}>"
-                else:
-                    inner = f"::tpy::val_or_ref<{base}>"
-                return f"std::expected<{inner}, {cpp_error}>"
-            return ret
-        return "auto"
-    if slot is ReturnSlot.PLAIN:
-        if const:
-            return return_type.to_cpp_return_const()
-        return return_type.to_cpp_return()
-    # std::expected can't hold references. For reference-returned types
-    # (where the plain return is T&) -- including recursive-union wrappers
-    # -- use val_or_ref<T> which stores by pointer. A const / readonly
-    # return keeps the const through the stored pointer
-    # (val_or_ref<const T>), mirroring the @dynamic-protocol branch above.
-    inner_type = unwrap_ref_type(unwrap_readonly(return_type))
-    inner = inner_type.to_cpp()
-    if slot is ReturnSlot.EXPECTED_BORROW:
-        inner = type_arg_cpp(inner_type, ArgPos.BORROW, lambda t: t.to_cpp())
-        if const or isinstance(unwrap_ref_type(return_type), ReadonlyType):
-            inner = f"const {inner}"
-        if payload:
-            return inner
-        inner = f"::tpy::val_or_ref<{inner}>"
-    if payload:
-        return inner
-    return f"std::expected<{inner}, {cpp_error}>"
+    """`result_cpp` at a signature for a caller with no printer at hand
+    (a lowering-time nested def's lambda)."""
+    return result_cpp(return_type, Position.SIGNATURE,
+                      lambda p: dynamic_base_name(p, analyzer),
+                      const=const, cpp_error=cpp_error, payload=payload)
 
 
 @dataclass(frozen=True)
@@ -466,6 +395,11 @@ def _record_shims(record: TpyRecord, members: list[EmittedMember],
 class ProtocolGenerator:
     """Generates C++20 concepts from TurboPython protocols."""
 
+    # The module's type resolver, which builds the names a signature spells
+    # (`TypeResolver.signature_render`); set once both exist, as it is built
+    # over this generator.
+    types: TypeResolver
+
     def __init__(self, ctx: CodeGenContext):
         self.ctx = ctx
 
@@ -617,17 +551,6 @@ class ProtocolGenerator:
         args = self.record_template_args(record_name)
         return f"{q}<{', '.join(args)}>" if args else q
 
-    def _concept_constraint(self, subject: str, ptype: NominalType) -> str:
-        """Build the concept constraint expression over the C++ type `subject`.
-
-        Returns e.g. '::tpy::Sized<T_items>' or '::tpy::Sequence<T_items, int32_t>'.
-        """
-        concept_name = self.get_concept_name(ptype)
-        if ptype.type_args:
-            type_args_cpp = ", ".join(t.to_cpp_tag() for t in ptype.type_args)
-            return f"{concept_name}<{subject}, {type_args_cpp}>"
-        return f"{concept_name}<{subject}>"
-
     def concept_test_cpp(self, var_name: str,
                          alternatives: 'tuple[TpyType, ...]',
                          declared_type: 'TpyType | None',
@@ -657,8 +580,7 @@ class ProtocolGenerator:
         chosen = [a if a is NONE else resolve_protocol_type(a)
                   for a in alternatives]
         protocols = [a for a in chosen if a is not NONE]
-        null = (f"std::same_as<{protocol_param_template_name(var_name)}, "
-                f"std::nullptr_t>")
+        null = null_instantiation(protocol_param_template_name(var_name))
         param_protocols = [a for a in param_alts if a is not NONE]
         if nullable and (not protocols or (
                 NONE not in chosen
@@ -667,7 +589,7 @@ class ProtocolGenerator:
                 and all(any(a == b for b in protocols)
                         for a in param_protocols))):
             return null if bool(protocols) == negated else f"!{null}"
-        terms = [self._concept_constraint(concept_subject_cpp(var_name), a)
+        terms = [concept_constraint(self.get_concept_name, concept_subject_cpp(var_name), a)
                  for a in protocols]
         if nullable:
             terms = [f"(!{null} && {t})" for t in terms]
@@ -677,71 +599,6 @@ class ProtocolGenerator:
         if not negated:
             return test
         return f"(!{test})" if test.startswith("(") else f"(!({test}))"
-
-    def gen_combined_template_header(
-        self,
-        type_params: list[str],
-        protocol_params: list[ProtocolParamInfo],
-        type_param_bounds: dict[str, NominalType] | None = None,
-        *, emit_defaults: bool = True,
-        type_param_kinds: list[TypeParamKind] | None = None,
-    ) -> str:
-        """Generate template header combining type parameters and concept constraints.
-
-        For generic functions: template<typename T> / template<std::size_t N>
-        For generic functions with protocols: template<typename T, ::tpy::Sized T_items>
-        For bounded type params: template<Comparable T>
-        For protocol unions: template<typename T_items> requires (A<T_items> || B<T_items>)
-        """
-        template_parts = self.gen_record_template_parts(
-            type_params, type_param_bounds or {}, type_param_kinds)
-
-        # Add protocol params with concept constraints
-        requires_parts = []
-        for info in protocol_params:
-            pname = info.name
-            targ = protocol_param_template_name(pname)
-            if any(is_marker_only_bound(p) for p in info.protocols):
-                # A Send / Sync alternative is sema's gate alone, as at a
-                # bounded type parameter: no C++ constraint.
-                default_part = (" = std::nullptr_t"
-                                if info.has_none and emit_defaults else "")
-                template_parts.append(f"typename {targ}{default_part}")
-            # Single required protocol: clean `Concept T_x` syntax
-            elif len(info.protocols) == 1 and not info.has_none:
-                ptype = info.protocols[0]
-                concept_name = self.get_concept_name(ptype)
-                if ptype.type_args:
-                    type_args_cpp = ", ".join(t.to_cpp_tag() for t in ptype.type_args)
-                    template_parts.append(f"{concept_name}<{type_args_cpp}> {targ}")
-                else:
-                    template_parts.append(f"{concept_name} {targ}")
-            else:
-                # Multiple protocols or nullable: typename + requires clause.
-                # `nullptr_t` here is the *nullable-static-protocol-param*
-                # sentinel (e.g. `def f(p: Sized | None)` -- the param accepts
-                # nullptr at the C++ level so `f(None)` lowers to a call with
-                # no arg). This is distinct from `None` as a value-bearing
-                # generic type argument (which lowers to std::monostate via
-                # NoneType.to_cpp): the protocol-template default is matched
-                # by passing literal `nullptr` and gated by `if constexpr`
-                # bodies, never stored as a value.
-                default_part = " = std::nullptr_t" if info.has_none and emit_defaults else ""
-                template_parts.append(f"typename {targ}{default_part}")
-                constraints = []
-                if info.has_none:
-                    constraints.append(self.concept_test_cpp(
-                        pname, (NONE,), None, False))
-                for proto in info.protocols:
-                    constraints.append(self._concept_constraint(targ, proto))
-                requires_parts.append(f"({' || '.join(constraints)})")
-
-        if not template_parts:
-            return ""
-        result = f"template<{', '.join(template_parts)}>\n"
-        if requires_parts:
-            result += f"  requires {' && '.join(requires_parts)}\n"
-        return result
 
     def _step_may_own(self, ret: TpyType) -> bool:
         """An `__iter__` requirement returning `ret` hands out owned steps
@@ -821,27 +678,6 @@ class ProtocolGenerator:
             out.write(f"concept {concept_name} = requires(::tpy::storage_t<T>& t) {{\n")
 
 
-        def concept_param_cpp(typ: TpyType, const: bool) -> str:
-            """C++ type the requires-expression offers for a protocol param.
-
-            The probe must stand where a real argument stands, so it is spelled
-            at the param FORM the protocol's own signature declares (`T&` for a
-            mutable reference-typed param, `const T&` for one readonly by
-            declaration -- `const`, `declared_param` -- the pointer for a
-            pointer-repr Optional / union). A prvalue of the bare type cannot bind a conforming
-            implementation's `T&`, so the old spelling made every such protocol
-            unsatisfiable. Same fact the @dynamic base class reads for its
-            virtuals -- the implementation is never consulted.
-            """
-            if unwrap_readonly(unwrap_ref_type(typ)).is_value_type():
-                # A value keeps the owned prvalue: it binds a by-value, a
-                # `const&`, a view AND an owning (`Own[str]`) parameter, where
-                # the view form would refuse the last one.
-                return typ.to_cpp()
-            if const and not declares_readonly_param(typ):
-                return ReadonlyType(typ).to_cpp_param_type()
-            return typ.to_cpp_param_type()
-
         def concept_type_cpp(typ: TpyType) -> str:
             """C++ type for concept constraint, with covariant str handling.
 
@@ -878,11 +714,12 @@ class ProtocolGenerator:
             # operator map, or direct member call (in that priority order).
             from ..modules import get_dunder_cpp_template
             cpp_tmpl = get_dunder_cpp_template(method_sig.name)
-            # Each parameter is offered as declared, its core at its access
-            # (`_dynamic_param_list`).
+            # Each parameter is offered as the requirement declares it: the
+            # implementation is never consulted.
             param_args = [
-                f"std::declval<{concept_param_cpp(d.core, d.readonly)}>()"
-                for d in requirement_declared_params(method_sig, protocol_info)]
+                f"std::declval<{param_type_cpp(d, Position.CONCEPT, self.types.signature_render)}>()"
+                for d in requirement_param_decls(
+                    method_sig, requirement_whole_readonly(method_sig, protocol_info))]
             if (method_sig.name == "__iter__" and not method_sig.params
                     and self._step_may_own(method_sig.return_type)):
                 # An iteration whose step is owned, or a protocol parameter
@@ -962,10 +799,11 @@ class ProtocolGenerator:
             out.write(f"struct {base_name} {{\n")
         for slot in own_slots:
             method_sig = slot.sig
-            ret_cpp = self._dynamic_return_type(method_sig)
+            ret_cpp = result_cpp(method_sig.return_type, Position.VIRTUAL,
+                                 self.get_dynamic_base_name)
             const_qual = " const" if slot.readonly else ""
-            params_cpp = self._dynamic_param_list(
-                method_sig, declared_params((t for _, t in method_sig.params), slot.readonly))
+            params_cpp = self._virtual_params(
+                requirement_param_decls(method_sig, slot.readonly))
             # A slot inherited from several bases, declared once here so a
             # call through this class names one member.
             override = " override" if slot.combined else ""
@@ -1018,8 +856,7 @@ class ProtocolGenerator:
             out.write(f"template<> struct tpy::is_dyn_protocol_base<{qbase_name}> : std::true_type {{}};\n\n")
 
     def gen_dynamic_adapter_specs(self, out: TextIO, protocol: TpyProtocol,
-                                  module_namespace: str,
-                                  user_type_names: set[str] | None = None) -> None:
+                                  module_namespace: str) -> None:
         """Generate ::tpy::Adapter and ::tpy::RefAdapter partial specializations.
 
         Emitted at global scope (outside user namespace), following the EnumUtil
@@ -1031,13 +868,6 @@ class ProtocolGenerator:
         Impl`, which desugars to `requires Concept<Impl, args>` -- matching
         the concept signature `template<typename T, typename __tpy_tp_X,
         ...>` emitted by gen_concept_decl.
-
-        ``user_type_names`` is the set of record/protocol short names declared
-        in the current module; the adapter overrides qualify any bare
-        occurrence of these names with ``module_namespace::`` so they resolve
-        from inside the ``tpy::`` namespace (where the user namespace's
-        injected names are not visible, and for generic protocols the
-        dependent base class is not searched by unqualified lookup).
 
         The ``tpy::is_dyn_protocol_base<P>`` trait specialization is emitted
         separately by ``gen_dyn_protocol_base_trait`` (called earlier so
@@ -1084,8 +914,7 @@ class ProtocolGenerator:
         out.write(f"{INDENT}{impl} inner;\n")
         out.write(f"{INDENT}template<typename... Args>\n")
         out.write(f"{INDENT}Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {{}}\n")
-        self._gen_adapter_overrides(out, vtable, module_namespace,
-                                    user_type_names, held=True)
+        self._gen_adapter_overrides(out, vtable, held=True)
         out.write("};\n\n")
 
         # -- Ref adapter (an lvalue source, zero-copy; const for a const one) --
@@ -1093,13 +922,10 @@ class ProtocolGenerator:
         out.write(f"struct tpy::RefAdapter<{qbase}, {impl}> : {qbase} {{\n")
         out.write(f"{INDENT}{impl}& inner;\n")
         out.write(f"{INDENT}RefAdapter({impl}& ref) : inner(ref) {{}}\n")
-        self._gen_adapter_overrides(out, vtable, module_namespace,
-                                    user_type_names, const_impl_guard=impl)
+        self._gen_adapter_overrides(out, vtable, const_impl_guard=impl)
         out.write("};\n")
 
     def _gen_adapter_overrides(self, out: TextIO, vtable: Vtable,
-                               module_namespace: str = "",
-                               user_type_names: set[str] | None = None,
                                const_impl_guard: str | None = None,
                                held: bool = False) -> None:
         """Emit method override bodies shared by owning and ref adapters.
@@ -1113,10 +939,15 @@ class ProtocolGenerator:
         already sees it const."""
         for slot in vtable.values():
             method_sig = slot.sig
-            ret_cpp = self._dynamic_return_type(method_sig)
             const_qual = " const" if slot.readonly else ""
-            decls = declared_params((t for _, t in method_sig.params), slot.readonly)
-            params_cpp = self._dynamic_param_list(method_sig, decls)
+            decls = requirement_param_decls(method_sig, slot.readonly)
+            # Printed inside `namespace tpy`, where neither the user
+            # namespace's names nor a generic protocol's dependent base are
+            # found by unqualified lookup.
+            with qualify_shadowed_nominals():
+                ret_cpp = result_cpp(method_sig.return_type, Position.VIRTUAL,
+                                     self.get_dynamic_base_name)
+                params_cpp = self._virtual_params(decls)
             is_void = isinstance(method_sig.return_type, VoidType)
             ret_kw = "" if is_void else "return "
             # A const override reaches the conformer's const overload, the
@@ -1129,61 +960,25 @@ class ProtocolGenerator:
             # explicit construction handles the conversion.
             if is_str_type(method_sig.return_type):
                 call_expr = f"std::string({call_expr})"
-            if user_type_names and module_namespace:
-                ret_cpp = self._qualify_user_types(ret_cpp, module_namespace, user_type_names)
-                params_cpp = self._qualify_user_types(params_cpp, module_namespace, user_type_names)
             body = f"{ret_kw}{call_expr};"
             if const_impl_guard is not None and not const_qual:
                 body = (f"if constexpr (std::is_const_v<{const_impl_guard}>) "
                         f"::tpy::unreachable_override(); else {body}")
             out.write(f"{INDENT}{ret_cpp} {method_sig.name}({params_cpp}){const_qual} override {{ {body} }}\n")
 
-    @staticmethod
-    def _qualify_user_types(cpp_str: str, module_namespace: str,
-                            user_type_names: set[str]) -> str:
-        """Prefix bare occurrences of ``user_type_names`` with ``module_namespace::``.
-
-        Used for adapter override return/parameter types, which are rendered
-        inside ``tpy::`` and cannot rely on either the user namespace's scope
-        or (for generic protocols) the dependent base class's injected names.
-        The lookbehind skips names that already follow ``::`` or another
-        identifier character, leaving fully qualified or substring matches
-        untouched.
-        """
-        import re
-        for name in user_type_names:
-            cpp_str = re.sub(
-                rf'(?<![:\w]){re.escape(name)}(?!\w)',
-                f'{module_namespace}::{name}',
-                cpp_str,
-            )
-        return cpp_str
-
-    def _dynamic_return_type(self, method_sig: MethodSignature) -> str:
-        """C++ return type for a dynamic dispatch method."""
-        if isinstance(method_sig.return_type, VoidType):
-            return "void"
-        return method_sig.return_type.to_cpp()
-
-    def _dynamic_param_list(self, method_sig: MethodSignature,
-                            decls: tuple[DeclaredParam, ...]) -> str:
-        """C++ parameter list for a dynamic dispatch method (excluding self),
-        a parameter readonly by declaration (`decls`, the slot's
-        `declared_params`) const."""
-        # Rendered from the core and the access, so both readonly spellings
-        # render alike and a spelled `readonly[Callable]` is the plain one.
+    def _virtual_params(self, decls: 'tuple[ParamDecl, ...]') -> str:
+        """A `@dynamic` virtual's parameter list (excluding self)."""
         return ", ".join(
-            d.core.to_cpp_const_param(pname) if d.readonly else d.core.to_cpp_param(pname)
-            for (pname, _), d in zip(method_sig.params, decls))
+            f"{param_type_cpp(d, Position.VIRTUAL, self.types.signature_render)} {d.name}"
+            for d in decls)
 
     def _dynamic_forward_call(self, method_sig: MethodSignature,
-                              inner: str, decls: tuple[DeclaredParam, ...]) -> str:
+                              inner: str, decls: 'tuple[ParamDecl, ...]') -> str:
         """Generate the forwarding call expression for an adapter method,
         on the conformer spelled ``inner``; each parameter is handed on as
-        its declared core (`decls`, the slot's `declared_params`), so both
-        readonly spellings forward alike."""
-        arg_names = [forward_param(pname, d.core)
-                     for (pname, _), d in zip(method_sig.params, decls)]
+        its declared core (`requirement_param_decls`), so both readonly
+        spellings forward alike."""
+        arg_names = [forward_param(d.name, param_access_core(d.type)) for d in decls]
         args_str = ", ".join(arg_names)
 
         # Dunder methods with ::tpy:: free function equivalents

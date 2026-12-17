@@ -24,6 +24,7 @@ from ..sema.context import PENDING_CONTAINER_TYPES
 from .context import qualified_cpp_name, enum_cpp_name
 from .frame_names import frame_struct_qualname
 from ..resumable_shape import ResumableShape
+from ..thir.emit_signature import SignatureRender
 from ..type_def_registry import (
     is_list,
     is_fixed_int_type, is_big_int_type, is_bool_type, is_float64_type, is_float32_type,
@@ -86,6 +87,14 @@ class TypeResolver:
     def __init__(self, ctx: CodeGenContext, protocols: ProtocolGenerator):
         self.ctx = ctx
         self.protocols = protocols
+
+    @property
+    def signature_render(self) -> SignatureRender:
+        """The names a signature printed in this module spells
+        (`SignatureRender`): its types by this resolver, the active
+        RenderEnv's."""
+        return SignatureRender(self.type_to_cpp, self.protocols.get_concept_name,
+                               self.protocols.get_dynamic_base_name)
 
     def get_resolved_type(self, expr: TpyExpr, target_type: TpyType | None = None) -> TpyType:
         """`resolved_type_in` over the body scope's name-keyed types."""

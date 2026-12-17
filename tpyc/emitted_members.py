@@ -14,10 +14,10 @@ from enum import Enum, auto
 from typing import Callable, Sequence, TypeVar
 
 from .typesys import (
-    TpyType, NominalType, OwnType, NONE,
-    is_protocol_type, is_dyn_protocol, is_fn_type, OptionalType,
-    ParamInfo, unwrap_readonly, unwrap_ref_type, protocol_param_alternatives,
-    without_readonly, peel_param_wrappers,
+    TpyType, NominalType, NONE,
+    is_protocol_type, is_fn_type, OptionalType,
+    ParamInfo, protocol_param_alternatives,
+    without_readonly, peel_param_wrappers, return_is_deduced,
 )
 from .parse import TpyFunction, TpyRecord
 from .parse.nodes import DEL_HOOK, INIT_METHOD, MOVE_HOOK
@@ -113,31 +113,6 @@ def frame_struct_is_template(func: TpyFunction,
     every spelling of the struct's type ask this one question."""
     return (bool(record_type_params) or signature_is_template(func)
             or any(func.is_capture(pname) for pname, _ in func.params))
-
-
-def protocol_return(return_type: TpyType) -> NominalType | None:
-    """The protocol a return type renders through, or None. Unwraps
-    Own[Protocol] so a consuming __iter__ returning Own[Iterator[T]] gets
-    `auto` in C++; an abstract @dynamic P stays wrapped -- Own[P] lowers to
-    std::unique_ptr<P> via OwnType.to_cpp(), and the protocol path would
-    emit `P&` to a temporary."""
-    unwrapped = unwrap_readonly(unwrap_ref_type(return_type))
-    if (isinstance(unwrapped, OwnType) and is_protocol_type(unwrapped.wrapped)
-            and not is_dyn_protocol(unwrapped.wrapped)):
-        unwrapped = unwrapped.wrapped
-    if is_protocol_type(unwrapped) and isinstance(unwrapped, NominalType):
-        return unwrapped
-    return None
-
-
-def return_is_deduced(return_type: TpyType) -> bool:
-    """The return renders `auto`: a non-@dynamic protocol return
-    (`-> Iterator[T]`), whose C++ type is the return expression's."""
-    proto = protocol_return(return_type)
-    if proto is None:
-        return False
-    pi = protocol_info_of(proto)
-    return not (pi and pi.is_dynamic)
 
 
 @dataclass(frozen=True)

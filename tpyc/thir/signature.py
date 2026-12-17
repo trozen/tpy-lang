@@ -17,14 +17,16 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import TYPE_CHECKING, Callable, NamedTuple
 
-from ..emitted_members import dynamic_protocol_param, is_static_protocol_param
+from ..emitted_members import (dynamic_protocol_param, is_static_protocol_param,
+                               resolve_protocol_type)
 from ..frame_capture import FrameCaptureKind, capture_kind, classify_param_kind
 from ..modules.type_resolution import owning_element_slot
 from ..type_def_registry import ParamPassing, is_varargs
 from ..typesys import (
-    FunctionInfo, OwnType, TpyType, body_function_info, body_method_info,
-    contains_type_param, declared_param, declared_param_view, declaring_def, is_binding,
-    is_fn_type, signature_only, unwrap_readonly, unwrap_ref_type,
+    NONE, FunctionInfo, MethodSignature, NominalType, OwnType, TpyType,
+    body_function_info, body_method_info, contains_type_param, declared_param,
+    declared_param_view, declaring_def, is_binding, is_fn_type,
+    protocol_param_alternatives, signature_only, unwrap_readonly, unwrap_ref_type,
     varargs_is_readonly,
 )
 from ..value_category import protocol_slot
@@ -66,6 +68,10 @@ class Deduction:
     index: int | None = None
     owning: bool = False
     const: bool = False
+    # A STATIC_PROTOCOL parameter's protocols, each a constraint on the
+    # deduced type, and whether it also takes None (`P | None`).
+    protocols: tuple[NominalType, ...] = ()
+    nullable: bool = False
 
 
 @dataclass(frozen=True)
@@ -80,14 +86,14 @@ class ParamDecl:
     declaration; a call passes its argument at the type it binds
     (`THIRCallableSignature.passings`). `capture` is how a resumable frame
     holds it, `deduced` how its type comes from the argument, and
-    `dynamic` that it adapts its argument to a `@dynamic` protocol."""
+    `dynamic` the `@dynamic` protocol it adapts its argument to."""
     name: str
     type: TpyType
     readonly: bool
     passing: ParamPassing
     capture: FrameCaptureKind | None = None
     deduced: Deduction | None = None
-    dynamic: bool = False
+    dynamic: NominalType | None = None
     # The callable is declared whole-readonly (`declares_whole_readonly`).
     whole: bool = False
 
@@ -125,10 +131,6 @@ def _capture(func: 'TpyFunction | None', name: str, ptype: TpyType,
     if func is None:
         return classify_param_kind(ptype, is_static_protocol_param)
     return capture_kind(func, name, ptype, is_static_protocol_param)
-
-
-def _dynamic(ptype: TpyType) -> bool:
-    return dynamic_protocol_param(ptype) is not None
 
 
 def _template_binding(cpp_template: str | None, declared: TpyType | None) -> bool:
@@ -169,11 +171,14 @@ def _deduction(name: str, ptype: TpyType, fn_index: int, *, binding: bool,
     bare = unwrap_ref_type(ptype)
     if vararg and is_varargs(bare):
         return Deduction(Deduced.VARARG, const=varargs_is_readonly(bare))
-    if is_static_protocol_param(ptype):
+    alts = protocol_param_alternatives(ptype, resolve_protocol_type)
+    if alts is not None:
         unwrapped = unwrap_readonly(bare)
         owning = (isinstance(unwrapped, OwnType)
                   or owning_element_slot(unwrapped, registry))
-        return Deduction(Deduced.STATIC_PROTOCOL, owning=owning)
+        return Deduction(Deduced.STATIC_PROTOCOL, owning=owning,
+                         protocols=tuple(a for a in alts if a is not NONE),  # type: ignore[misc]
+                         nullable=NONE in alts)
     return None
 
 
@@ -231,7 +236,7 @@ def _decl_at(callee: 'FunctionInfo | TpyFunction', i: int, ptype: TpyType,
         capture=_capture(func, name, ptype, resumable),
         deduced=_deduction(name, ptype, fn_index, binding=binding, template=template,
                            captured=captured, vararg=vararg, registry=registry),
-        dynamic=_dynamic(ptype), whole=whole)
+        dynamic=dynamic_protocol_param(ptype), whole=whole)
 
 
 def param_decls(callee: 'FunctionInfo | TpyFunction', registry: 'TypeRegistry'
@@ -281,6 +286,22 @@ def receiver_decl(typ: TpyType, readonly: bool) -> ParamDecl:
     record at the access its declaration binds it (`method_receiver`'s
     `emits_const`, a method stub's `@readonly`)."""
     return ParamDecl("self", typ, readonly, typ.param_passing(readonly), whole=readonly)
+
+
+def requirement_param_decls(sig: MethodSignature, whole_readonly: bool
+                            ) -> tuple[ParamDecl, ...]:
+    """Every parameter of protocol requirement `sig` as declared where it is
+    read with whole-readonly flag `whole_readonly`: a concept's requirement
+    (`requirement_whole_readonly`), a `@dynamic` vtable slot (its
+    `readonly`). A requirement is a dispatch to its conformer, so no
+    parameter deduces its type or is held by a frame."""
+    out: list[ParamDecl] = []
+    for name, t in sig.params:
+        view = declared_param_view(t, whole_readonly)
+        readonly = declared_param(t, whole_readonly).readonly
+        out.append(ParamDecl(name, view, readonly, view.param_passing(readonly),
+                             dynamic=dynamic_protocol_param(view), whole=whole_readonly))
+    return tuple(out)
 
 
 class ResultShape(Enum):
