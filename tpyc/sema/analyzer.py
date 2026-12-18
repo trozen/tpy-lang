@@ -21,6 +21,7 @@ from ..typesys import (
     make_ref, unwrap_ref_type, RefType, TypeParamKind, TypeParamRef, TupleType,
     ReadonlyType, generic_opt_trait_type, open_type_param,
     param_has_mutable_borrow_surface,
+    STRING, unwrap_value_own, view_family_of, view_family_result,
     TypeAliasInfo,
     is_void_like_type,
     span_as_const, varargs_is_readonly,
@@ -1973,9 +1974,11 @@ class SemanticAnalyzer:
                     f"'{parent}': {'; '.join(issues)}", protocol.loc)
 
     def _check_dynamic_slot_agreement(self, module: TpyModule) -> None:
-        """Each receiver form a method emits must be the form of the
-        @dynamic virtual of its name: a form that matches none is a
-        non-virtual sibling, so a call through it bypasses dispatch
+        """A method filling a @dynamic slot agrees with it in its str /
+        bytes result (`_check_slot_result`) and in its receiver: each
+        receiver form it emits must be the form of the @dynamic virtual of
+        its name: a form that matches none is a non-virtual sibling, so a
+        call through it bypasses dispatch
         (`ProtocolChecker.statically_hidden` assumes a @dynamic member
         dispatches). Reads the members codegen emits
         (`record_emitted_members`) against the virtuals the record's class
@@ -1996,7 +1999,41 @@ class SemanticAnalyzer:
                     by_name.setdefault(member.func.name, []).append(member)
             for name, members in by_name.items():
                 slot = vtable[name]
+                self._check_slot_result(record, members, slot)
                 self._check_slot_forms(record, record_info, members, slot)
+
+    @staticmethod
+    def _check_slot_result(record: TpyRecord, members: list[EmittedMember],
+                           slot: VtableSlot) -> None:
+        """A member filling a slot that returns a str / bytes family value
+        returns the same member of it (`view_family_result`): the C++
+        override returns what the virtual does, so a view would reach its
+        callers as one of a destroyed temporary. `String` fills a `str`
+        slot, its callers see the `String`. Asked of every class below the
+        protocol: conformance checks only the one that names it. A
+        structural conformer returns its own view: the adapter converts it.
+        A `bytearray` slot is out of it, as for any reference type."""
+        expected = view_family_result(slot.sig.return_type)
+        if expected is None or not expected.is_value_type():
+            return
+        family = view_family_of(expected)
+        takes_string = expected == STR
+        for member in members:
+            result = view_family_result(member.func.return_type)
+            if (result is None or result == expected
+                    or view_family_of(result) is not family
+                    or (takes_string and result == STRING)):
+                continue
+            copied = (": the caller gets a copy, not a view"
+                      if result == family.view_type else "")
+            fitting = unwrap_value_own(unwrap_ref_type(slot.sig.return_type))
+            remedy = f"'-> {fitting}'" + (" or '-> String'" if takes_string else "")
+            raise SemanticError(
+                f"'{record.name}.{slot.name}' returns "
+                f"'{unwrap_ref_type(member.func.return_type)}', but "
+                f"'{slot.owner.name}.{slot.name}' returns "
+                f"'{unwrap_ref_type(slot.sig.return_type)}'{copied} -- "
+                f"write {remedy}", member.func.loc)
 
     @staticmethod
     def _check_slot_forms(record: TpyRecord, record_info: RecordInfo,

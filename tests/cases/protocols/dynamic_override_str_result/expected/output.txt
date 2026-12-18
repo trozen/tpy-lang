@@ -1,0 +1,31 @@
+str direct: row rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr row rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr row rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+str key: {'row rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr': 2}
+str slot: row rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr row rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+string direct: page pppppppppppppppppppppppppppppppppppppppp page pppppppppppppppppppppppppppppppppppppppp page pppppppppppppppppppppppppppppppppppppppp
+string key: {'page pppppppppppppppppppppppppppppppppppppppp': 1}
+string slot: page pppppppppppppppppppppppppppppppppppppppp page pppppppppppppppppppppppppppppppppppppppp
+structural slot: loose zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz loose zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+structural direct: loose zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz loose zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz loose zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+again str direct: leaf str llllllllllllllllllllllllllllllllllllllll
+again str slot: leaf str llllllllllllllllllllllllllllllllllllllll
+again string direct: leaf string ssssssssssssssssssssssssssssssssssssssss
+again string slot: leaf string ssssssssssssssssssssssssssssssssssssssss
+generic field: generic field ffffffffffffffffffffffffffffffffffffffff
+readonly: readonly rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
+literal: a literal long enough to live on the heap
+view slot: cell cccccccccccccccccccccccccccccccccccccccc cell cccccccccccccccccccccccccccccccccccccccc
+view direct: cell cccccccccccccccccccccccccccccccccccccccc cell cccccccccccccccccccccccccccccccccccccccc cell cccccccccccccccccccccccccccccccccccccccc
+subclass slot: other oooooooooooooooooooooooooooooooooooooooo sub ssssssssssssssssssssssssssssssssssssssss
+subclass direct: other oooooooooooooooooooooooooooooooooooooooo
+string slot direct: label llllllllllllllllllllllllllllllllllllllll
+string slot: label llllllllllllllllllllllllllllllllllllllll
+own str direct: made str mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+own str slot: made str mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+own string slot: made string nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+bytes view slot: b'packet kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+bytes view direct: b'packet kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk'
+bytearray slot: 11
+bytearray direct: bytearray(b'made buffer!')
+generic: generic str gggggggggggggggggggggggggggggggggggggggg generic view vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv b'generic bytes bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+generic slot: generic str gggggggggggggggggggggggggggggggggggggggg
+generic open: renamed rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr

@@ -32,7 +32,7 @@ from ..typesys import (
     default_emittable_at, emits_cpp_defaults, none_default_cpp_spelling,
     TpyType, NominalType, OwnType, ReadonlyType, OptionalType, PendingListType,
     is_protocol_type, is_protocol_union, FunctionInfo, unwrap_readonly,
-    PtrType, LiteralType, is_any_str_type,
+    PtrType, LiteralType, STR, STRING, view_family_result,
     is_primitive_type,
     resolve_int_literals, CONST_PARAMS_METHODS,
     unwrap_ref_type,
@@ -682,16 +682,18 @@ class FunctionGenerator:
                 or decl.name)
 
 
-    def _get_dynamic_override_info(self, record_name: str) -> set[str]:
-        """The name of every @dynamic virtual the record's class inherits
-        (`ProtocolChecker.record_vtable`), so a member of that name is
-        emitted `override` -- sema's slot check makes its receiver form the
+    def _get_dynamic_override_info(self, record_name: str) -> dict[str, TpyType]:
+        """Every @dynamic virtual the record's class inherits
+        (`ProtocolChecker.record_vtable`) by name, with the return it
+        declares, so a member of that name is emitted `override` -- sema's
+        slot check makes its receiver form and its str / bytes result the
         slot's. A protocol reached through a concrete parent counts: the
         base class holds its pure virtuals."""
         record_info = self.ctx.analyzer.registry.get_record(record_name)
         if not record_info:
-            return set()
-        return set(self.ctx.analyzer.protocols.record_vtable(record_info))
+            return {}
+        vtable = self.ctx.analyzer.protocols.record_vtable(record_info)
+        return {name: slot.sig.return_type for name, slot in vtable.items()}
 
     def gen_shim_params(self, method: TpyFunction, record_name: str) -> str:
         """Param list for a delegating operator shim (operator(), the mutable
@@ -751,7 +753,7 @@ class FunctionGenerator:
 
     def gen_method_def(self, out: TextIO, method: TpyFunction,
                        member: EmittedMember, record_name: str,
-                       dynamic_overrides: set[str] | None = None,
+                       dynamic_overrides: dict[str, TpyType] | None = None,
                        record_type_param_bounds: dict[str, TpyType] | None = None,
                        mode: MethodEmitMode = "inline") -> None:
         """Generate a method definition for a record. ``mode`` is
@@ -773,28 +775,28 @@ class FunctionGenerator:
         is_const = member.readonly
         is_static = method.is_staticmethod
 
-        overrides = dynamic_overrides or set()
-
         names = [(cpp_name, None)]
         if forward_to is not None:
             names.append((plain_name, forward_to))
-        is_override = method.name in overrides and not is_static
+        override = (None if is_static or dynamic_overrides is None
+                    else dynamic_overrides.get(method.name))
         for name, target in names:
             # @readonly: single const overload. C++ allows calling const methods
             # on non-const objects, so no non-const duplicate needed.
             self._gen_method_overload(out, method, record_name, name, cpp_return_type,
                                       const=is_const, ref=member.ref, static=is_static,
-                                      override=is_override,
+                                      override=override,
                                       record_type_param_bounds=record_type_param_bounds,
                                       mode=mode, forward_to=target)
 
     def method_return_cpp(self, method: TpyFunction, record_name: str,
                           cpp_return_type: TpyType | None = None, *,
-                          const: bool, override: bool,
+                          const: bool, override: TpyType | None,
                           def_mode: bool) -> str:
-        """A method's rendered C++ return type. ``def_mode``: rendered at
-        namespace scope, before the class scope opens, so the record is
-        spelled qualified (``Box<T>``)."""
+        """A method's rendered C++ return type. ``override``: the return of
+        the @dynamic virtual the method overrides, if any. ``def_mode``:
+        rendered at namespace scope, before the class scope opens, so the
+        record is spelled qualified (``Box<T>``)."""
         if cpp_return_type is None:
             cpp_return_type = method.return_type
         # Inplace dunders return T& (reference to self) in C++.
@@ -820,12 +822,15 @@ class FunctionGenerator:
                 ret_type = f"const {storage}&" if const else f"{storage}&"
             else:
                 ret_type = self.declared_return_cpp(method, member=True)
-        elif override and is_any_str_type(cpp_return_type):
-            # The virtual returns its declared result's storage form
-            # (`std::string` for `str`), which an override must match; a
-            # `StrView` virtual's is `std::string_view`, which this arm
-            # misses (BUGS.md#dynamic-direct-override-view-result).
-            ret_type = "std::string"
+        elif (override is not None
+              and view_family_result(cpp_return_type) in (STR, STRING)
+              and view_family_result(override) != STRING):
+            # C++ takes only the virtual's own return on an override, and a
+            # `-> String` method fills a `-> str` slot: both are spelled as
+            # the `str` virtual, an open `T` included. A view keeps its own
+            # spelling, so one sema missed stays a C++ error.
+            ret_type = result_cpp(STR, Position.VIRTUAL,
+                                  self.protocols.get_dynamic_base_name)
         else:
             ret_type = self.declared_return_cpp(method, member=True)
         return ret_type
@@ -834,7 +839,7 @@ class FunctionGenerator:
         self, out: TextIO, method: TpyFunction, record_name: str,
         cpp_name: str, cpp_return_type: TpyType, *, const: bool,
         ref: RefQualifier, static: bool = False,
-        override: bool = False, record_type_param_bounds: dict[str, TpyType] | None = None,
+        override: TpyType | None = None, record_type_param_bounds: dict[str, TpyType] | None = None,
         mode: MethodEmitMode = "inline", forward_to: str | None = None,
     ) -> None:
         """Emit a single method overload. See ``MethodEmitMode`` for the
@@ -867,7 +872,7 @@ class FunctionGenerator:
                                  emit_defaults=emit_defaults)
         const_suffix = " const" if const else ""
         ref_suffix = f" {ref.value}" if ref is not RefQualifier.NONE else ""
-        override_suffix = " override" if override else ""
+        override_suffix = " override" if override is not None else ""
         static_prefix = "static " if static else ""
 
         # Indent / qualifier / line-prefix differ by mode:

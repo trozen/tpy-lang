@@ -1,0 +1,73 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::churn@6:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+main::__tpy_init: uncovered (module initialization)
+main::through_table@69:0: uncovered (unsupported parameter type)
+main::test_str_slot@76:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::test_string_at_str_slot@88:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::test_structural@100:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::main@109:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Row.title@24:4: covered (storage: no_proof_required)
+main::Row.__getitem__@28:4: covered (storage: no_proof_required)
+main::Row.__call__@31:4: covered (storage: no_proof_required)
+main::Page.title@42:4: uncovered (conversion aliases its source)
+main::Page.__getitem__@45:4: uncovered (conversion aliases its source)
+main::Page.__call__@48:4: uncovered (conversion aliases its source)
+main::Loose.title@59:4: covered (storage: no_proof_required), summary: known
+main::Loose.__getitem__@62:4: covered (storage: no_proof_required), summary: known
+main::Loose.__call__@65:4: covered (storage: no_proof_required), summary: known
+main::Row.__init__@21:4: covered (storage: no_proof_required), summary: known
+main::Page.__init__@39:4: covered (storage: no_proof_required), summary: known
+main::Loose.__init__@56:4: covered (storage: no_proof_required), summary: known
+part_other_slots::__tpy_init: uncovered (module initialization)
+part_other_slots::through_viewed@155:0: uncovered (unsupported parameter type)
+part_other_slots::through_labelled@162:0: uncovered (unsupported parameter type)
+part_other_slots::through_made@168:0: uncovered (unsupported parameter type)
+part_other_slots::through_buffered@174:0: uncovered (unsupported parameter type)
+part_other_slots::through_source@178:0: uncovered (unsupported parameter type)
+part_other_slots::through_blob@184:0: uncovered (unsupported parameter type)
+part_other_slots::test_view_slot@190:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_other_slots::test_string_slot@204:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_other_slots::test_own_slot@212:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_other_slots::test_bytes_view_slot@221:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_other_slots::test_bytearray_slot@229:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_other_slots::test_generic_slot@237:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_other_slots::main@251:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_other_slots::Cell.title@22:4: covered (storage: no_proof_required)
+part_other_slots::Cell.__getitem__@25:4: covered (storage: no_proof_required)
+part_other_slots::Cell.__call__@28:4: covered (storage: no_proof_required)
+part_other_slots::SubCell.title@40:4: covered (storage: no_proof_required)
+part_other_slots::Label.title@56:4: uncovered (conversion aliases its source)
+part_other_slots::MadeStr.title@67:4: covered (storage: no_proof_required)
+part_other_slots::MadeString.title@77:4: uncovered (conversion aliases its source)
+part_other_slots::Packet.data@93:4: uncovered (unsupported view source)
+part_other_slots::Maker.buffer@104:4: uncovered (unsupported return type)
+part_other_slots::StrSource.get@115:4: covered (storage: no_proof_required)
+part_other_slots::Stored.get@126:4: uncovered (generic body)
+part_other_slots::Renamed.get@131:4: uncovered (generic body)
+part_other_slots::ViewSource.get@141:4: covered (storage: no_proof_required)
+part_other_slots::BytesSource.get@151:4: covered (storage: no_proof_required)
+part_other_slots::Cell.__init__@19:4: covered (storage: no_proof_required), summary: known
+part_other_slots::SubCell.__init__@36:4: covered (storage: no_proof_required), summary: known
+part_other_slots::Label.__init__@53:4: covered (storage: no_proof_required), summary: known
+part_other_slots::MadeString.__init__@74:4: covered (storage: no_proof_required), summary: known
+part_other_slots::Packet.__init__@90:4: covered (storage: no_proof_required), summary: known
+part_other_slots::Stored.__init__@123:4: uncovered (generic constructor)
+part_other_slots::ViewSource.__init__@138:4: covered (storage: no_proof_required), summary: known
+part_other_slots::BytesSource.__init__@148:4: covered (storage: no_proof_required), summary: known
+part_str_slots::__tpy_init: uncovered (module initialization)
+part_str_slots::through_named@89:0: uncovered (unsupported parameter type)
+part_str_slots::test_subclass_again@95:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_str_slots::test_generic_field@108:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_str_slots::test_readonly_slot@114:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_str_slots::test_literal_slot@121:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_str_slots::main@127:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_str_slots::Base.name@19:4: covered (storage: no_proof_required)
+part_str_slots::LeafStr.name@29:4: covered (storage: no_proof_required)
+part_str_slots::LeafString.name@36:4: uncovered (conversion aliases its source)
+part_str_slots::Field.get@51:4: covered (storage: no_proof_required)
+part_str_slots::ReadBase.name@67:4: covered (storage: no_proof_required)
+part_str_slots::ReadLeaf.name@74:4: uncovered (conversion aliases its source)
+part_str_slots::FixedName.name@85:4: uncovered (conversion aliases its source)
+part_str_slots::Base.__init__@16:4: covered (storage: no_proof_required), summary: known
+part_str_slots::Field.__init__@48:4: covered (storage: no_proof_required), summary: known
+part_str_slots::ReadBase.__init__@64:4: covered (storage: no_proof_required), summary: known

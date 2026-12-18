@@ -1,0 +1,1 @@
+main.py:19: error: 'Row.__getitem__' returns 'StrView', but 'Table.__getitem__' returns 'str': the caller gets a copy, not a view -- write '-> str' or '-> String'

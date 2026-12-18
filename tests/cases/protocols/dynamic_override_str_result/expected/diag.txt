@@ -1,0 +1,4 @@
+part_str_slots.py:31: warning: returns a copy of str field 'self._name'; use -> String to silence this warning
+part_str_slots.py:53: warning: returns a copy of str field 'self._name'; use -> String to silence this warning
+part_str_slots.py:69: warning: returns a copy of str field 'self._name'; use -> String to silence this warning
+main.py:26: warning: returns a copy of str field 'self._name'; use -> String to silence this warning

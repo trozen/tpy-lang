@@ -18,7 +18,7 @@ from . import protocols as protocols_mod
 HEADER = """\
 from typing import Literal, Protocol, Self, overload
 from dataclasses import dataclass
-from tpy import dynamic, readonly, auto_readonly, auto_own, Own, pure, String, int32
+from tpy import dynamic, readonly, auto_readonly, auto_own, Own, pure, BytesView, String, StrView, int32
 
 class Ray:
     d: float
@@ -543,6 +543,209 @@ def main() -> None:
     c = C()
     print(use(c))
 """)
+
+
+_COPIED = r": the caller gets a copy, not a view -- write "
+
+
+def _slot_and_filler(slot: str, filler: str, field: str = "str") -> str:
+    """A @dynamic slot `-> slot` filled by a method `-> filler` that returns
+    its own field."""
+    return f"""
+@dynamic
+class Named(Protocol):
+    def name(self) -> {slot}: ...
+class Row(Named):
+    def __init__(self, n: {field}) -> None:
+        self._name = n
+    def name(self) -> {filler}:
+        return self._name
+"""
+
+
+def _below(slot: str, filler: str, first: str = "self.text",
+           returned: str | None = None) -> str:
+    """A @dynamic slot `-> slot` met by a class returning `first`, overridden
+    two classes below it by a method `-> filler` returning `returned`."""
+    return f"""
+@dynamic
+class Named(Protocol):
+    def name(self) -> {slot}: ...
+class Row(Named):
+    text: str
+    buf: bytearray
+    def __init__(self) -> None:
+        self.text = "row"
+        self.buf = bytearray(b"row")
+    def name(self) -> {slot}:
+        return {first}
+class Mid(Row):
+    pass
+class Leaf(Mid):
+    def name(self) -> {filler}:
+        return {returned or first}
+"""
+
+
+# The filler's str / bytes result against what its slot returns.
+RESULT_CASES = {
+    "view_on_str": (_slot_and_filler("str", "StrView"),
+        r"'Row\.name' returns 'StrView', but 'Named\.name' returns 'str'"
+        + _COPIED + r"'-> str' or '-> String'$"),
+    "view_on_string": (_slot_and_filler("String", "StrView"),
+        r"'Row\.name' returns 'StrView', but 'Named\.name' returns 'String'"
+        + _COPIED + r"'-> String'$"),
+    "view_on_own_str": (_slot_and_filler("Own[str]", "StrView"),
+        r"'Row\.name' returns 'StrView', but 'Named\.name' returns "
+        r"'Own\[str\]'" + _COPIED + r"'-> str' or '-> String'$"),
+    "view_on_bytes": (_slot_and_filler("bytes", "BytesView", "bytes"),
+        r"'Row\.name' returns 'BytesView', but 'Named\.name' returns 'bytes'"
+        + _COPIED + r"'-> bytes'$"),
+    # No view is involved, so the message does not speak of one.
+    "bytearray_on_bytes": (_slot_and_filler("bytes", "bytearray", "bytearray"),
+        r"'Row\.name' returns 'bytearray', but 'Named\.name' returns 'bytes' "
+        r"-- write '-> bytes'$"),
+    "view_on_generic_at_str": ("""
+@dynamic
+class Source[T](Protocol):
+    def get(self) -> T: ...
+class Row(Source[str]):
+    def __init__(self, n: str) -> None:
+        self._name = n
+    def get(self) -> StrView:
+        return self._name
+""", r"'Row\.get' returns 'StrView', but 'Source\.get' returns 'str'"
+     + _COPIED + r"'-> str' or '-> String'$"),
+    "view_on_generic_at_bytes": ("""
+@dynamic
+class Source[T](Protocol):
+    def get(self) -> T: ...
+class Row(Source[bytes]):
+    def __init__(self, n: bytes) -> None:
+        self._name = n
+    def get(self) -> BytesView:
+        return self._name
+""", r"'Row\.get' returns 'BytesView', but 'Source\.get' returns 'bytes'"
+     + _COPIED + r"'-> bytes'$"),
+    # A subclass two classes below the protocol, over a legal override.
+    "view_in_grandchild": (_slot_and_filler("str", "String") + """
+class Mid(Row):
+    pass
+class Leaf(Mid):
+    def name(self) -> StrView:
+        return self._name
+""", r"'Leaf\.name' returns 'StrView', but 'Named\.name' returns 'str'"
+     + _COPIED + r"'-> str' or '-> String'$"),
+    "view_on_second_protocol": ("""
+@dynamic
+class Named(Protocol):
+    def name(self) -> str: ...
+class Row(ReadBoth, Named):
+    def __init__(self, n: str) -> None:
+        self._name = n
+    @readonly
+    def shine(self) -> float:
+        return 1.0
+    def name(self) -> StrView:
+        return self._name
+""", r"'Row\.name' returns 'StrView', but 'Named\.name' returns 'str'"
+     + _COPIED + r"'-> str' or '-> String'$"),
+    "view_on_readonly_slot": ("""
+@dynamic
+class Named(Protocol):
+    @readonly
+    def name(self) -> str: ...
+class Row(Named):
+    def __init__(self, n: str) -> None:
+        self._name = n
+    @readonly
+    def name(self) -> StrView:
+        return self._name
+""", r"'Row\.name' returns 'StrView', but 'Named\.name' returns 'str'"
+     + _COPIED + r"'-> str' or '-> String'$"),
+    # Conformance checks only the class naming the protocol: a class below
+    # it meets the slot in this check alone, whatever wraps either result.
+    "view_on_readonly_str": (_below("readonly[str]", "StrView"),
+        r"'Leaf\.name' returns 'StrView', but 'Named\.name' returns "
+        r"'readonly\[str\]'" + _COPIED + r"'-> readonly\[str\]' or '-> String'$"),
+    "view_on_literal": (_below('Literal["a"]', "StrView", '"a"'),
+        r"'Leaf\.name' returns 'StrView', but 'Named\.name' returns "
+        r"'Literal\[\"a\"\]'" + _COPIED
+        + r"'-> Literal\[\"a\"\]' or '-> String'$"),
+    "literal_on_view": (_below("StrView", 'Literal["a"]', '"a"'),
+        r"'Leaf\.name' returns 'Literal\[\"a\"\]', but 'Named\.name' returns "
+        r"'StrView' -- write '-> StrView'$"),
+    "str_on_view": (_below("StrView", "str", '"a"'),
+        r"'Leaf\.name' returns 'str', but 'Named\.name' returns "
+        r"'StrView' -- write '-> StrView'$"),
+    "own_bytearray_on_view": (
+        _below("BytesView", "Own[bytearray]", 'b"a"', 'bytearray(b"a")'),
+        r"'Leaf\.name' returns 'Own\[bytearray\]', but 'Named\.name' returns "
+        r"'BytesView' -- write '-> BytesView'$"),
+    "own_bytearray_on_bytes": (
+        _below("bytes", "Own[bytearray]", 'b"a"', 'bytearray(b"a")'),
+        r"'Leaf\.name' returns 'Own\[bytearray\]', but 'Named\.name' returns "
+        r"'bytes' -- write '-> bytes'$"),
+}
+
+
+# (slot, filler two classes below, what the first class and the filler return)
+MATCHING_RESULTS = {
+    "own_bytearray": ("Own[bytearray]", "Own[bytearray]", 'bytearray(b"a")',
+                      'bytearray(b"b")'),
+    "own_on_bytearray": ("bytearray", "Own[bytearray]", "self.buf",
+                         'bytearray(b"b")'),
+    "readonly_str": ("readonly[str]", "readonly[str]", '"a"', '"b"'),
+    "str_on_readonly_str": ("readonly[str]", "str", '"a"', '"b"'),
+    "string_on_readonly_str": ("readonly[str]", "String", '"a"', '"b"'),
+    "literal_on_str": ("str", 'Literal["a"]', '"b"', '"a"'),
+    "str_on_literal": ('Literal["a"]', "str", '"a"', '"a"'),
+    "string_on_literal": ('Literal["a"]', "String", '"a"', '"a"'),
+}
+
+
+@pytest.mark.parametrize("name", list(MATCHING_RESULTS))
+def test_slot_result_match_compiles(name: str) -> None:
+    _compile(HEADER + _below(*MATCHING_RESULTS[name]))
+
+
+@pytest.mark.parametrize("name", list(RESULT_CASES))
+def test_slot_result_mismatch_is_rejected(name: str) -> None:
+    body, message = RESULT_CASES[name]
+    with pytest.raises(SemanticError, match=message) as err:
+        _compile(HEADER + body)
+    # Reported at the filler's def, the last method of the program.
+    assert err.value.loc is not None
+    lines = (HEADER + body).rstrip().split("\n")
+    assert err.value.loc.line == len(lines) - 1
+
+
+def test_slot_result_with_import_cycle_protocol(tmp_path: Path) -> None:
+    # The protocol is a cycle peer, a skeleton while the filler's module
+    # registers.
+    (tmp_path / "named.py").write_text("""\
+from typing import Protocol
+from tpy import dynamic
+import rows
+
+@dynamic
+class Named(Protocol):
+    def name(self) -> str: ...
+""")
+    (tmp_path / "rows.py").write_text("""\
+from tpy import StrView
+import named
+
+class Row(named.Named):
+    def __init__(self, n: str) -> None:
+        self._name = n
+    def name(self) -> StrView:
+        return self._name
+""")
+    with pytest.raises(SemanticError,
+                       match=r"'Row\.name' returns 'StrView', but "
+                             r"'Named\.name' returns 'str'"):
+        _compile("import named\nimport rows\n", extra_lib_dirs=[tmp_path])
 
 
 def test_matching_forms_compile() -> None:

@@ -601,8 +601,16 @@ preserves the type param in the base clause (`struct Counter<T> : Source<T>`).
 
 Covariant return wrapping (e.g. `inner.foo()` -> `std::string(inner.foo())`
 for protocol returns `str`) fires per the concrete return type, so a method
-returning a generic `T` is not auto-wrapped: users should spell `StrView`
-consistently if the instantiation is `T = str`.
+returning a generic `T` is not auto-wrapped: a class that conforms without
+inheriting the protocol should spell `StrView` consistently if the
+instantiation is `T = str`.
+
+The wrapping is the adapters', so only such a structural conformer may return
+a narrower `str` form than the slot. An inheriting class's method is the C++
+override itself and returns what the virtual does: sema holds its str / bytes
+result to the slot's (`SemanticAnalyzer._check_slot_result`). The one
+exception, a `-> String` method at a `-> str` slot, is spelled with the
+virtual's result (`FunctionGenerator.method_return_cpp`).
 
 Two `@dynamic` declarations of one name that a generic protocol combines agree
 as the language-level "One name, one slot" rule in `docs/LANGUAGE_FEATURES.md`

@@ -9485,6 +9485,14 @@ def view_family_of(t: 'TpyType') -> Optional[ViewTypeFamily]:
     return next((f for f in VIEW_TYPE_FAMILIES if f.is_any_member(t)), None)
 
 
+def view_family_result(ret: 'TpyType') -> Optional[TpyType]:
+    """The str / bytes family member a result declared `ret` is, whatever
+    wraps it: `readonly[...]`, `Own[...]`, a Literal (its base). None for a
+    type of no family."""
+    member = _storage_subject(unwrap_ref_type(ret))
+    return member if view_family_of(member) is not None else None
+
+
 def view_owned_leaf(t: 'TpyType') -> Optional[TpyType]:
     """The owned leaf a borrowing view reads through: its family's owned
     type when `t` is the family's view type and that owned type is an owned

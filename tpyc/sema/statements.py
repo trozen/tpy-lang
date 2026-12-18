@@ -1628,7 +1628,9 @@ class StatementAnalyzer:
         """Warn when a method returns self.field where field is str.
 
         This copies the string; suggest StrView (zero-copy view) or String
-        (explicit owned) so the user makes an intentional choice.
+        (explicit owned) so the user makes an intentional choice. A method
+        filling a @dynamic slot cannot return a view of what the slot
+        returns owned, so it is told of String only.
         Suppressed for dunder methods (__str__, __repr__).
         """
         if not is_str_type(expected):
@@ -1647,9 +1649,14 @@ class StatementAnalyzer:
                 and inner.obj.name == "self"):
             return
         field_name = inner.field
+        owner = self.ctx.registry.get_record_for_type(
+            unwrap_readonly(unwrap_ref_type(self.ctx.get_expr_type(inner.obj))))
+        fills_slot = (owner is not None
+                      and self.protocols.is_dynamic_protocol_member(owner, func.name))
+        view_remedy = "" if fills_slot else "-> StrView for zero-copy access or "
         self.ctx.warning(
             f"returns a copy of str field 'self.{field_name}'; "
-            f"use -> StrView for zero-copy access or -> String to silence this warning",
+            f"use {view_remedy}-> String to silence this warning",
             value,
         )
 

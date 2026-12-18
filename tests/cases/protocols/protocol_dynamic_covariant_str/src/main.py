@@ -37,7 +37,7 @@ class Bird(Named):
     def __init__(self, n: str):
         self._name = n
 
-    def name(self) -> StrView:
+    def name(self) -> String:
         return self._name
 
 

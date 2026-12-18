@@ -85,7 +85,7 @@ struct Bird : Named {
     Bird() = default;
     explicit Bird(std::string_view n);
 
-    // def name(self) -> StrView:
+    // def name(self) -> String:
     std::string name() override;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bird";
 };
@@ -158,7 +158,7 @@ inline ::tpy::String Cat::name() {
 //     self._name = n
 inline Bird::Bird(std::string_view n) : _name(n) {}
 
-// def name(self) -> StrView:
+// def name(self) -> String:
 //     return self._name
 inline std::string Bird::name() {
     return this->_name;
