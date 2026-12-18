@@ -39,13 +39,6 @@ own.
   to the run's summary page and fails the run if any row is red -- GitHub
   emails the failure. Each row's junit, full suite log and exit code are
   uploaded as the `nightly-<row>` artifact (14 days).
-- **Runner-less jobs are retried once.** Hosted macOS arm64 capacity runs
-  short: a job GitHub never gives a runner fails after ~15 minutes ("not
-  acquired by Runner of type hosted"). `nightly-retry.yml` runs when the
-  nightly completes and re-runs such jobs once, as attempt 2 of the same
-  run (`gha.py retry-plan` decides): all of them when nothing else failed,
-  else the first one -- the API re-runs one job at a time, and a job that
-  ran keeps its result.
 
 ## Files
 

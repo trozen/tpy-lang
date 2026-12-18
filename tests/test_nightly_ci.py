@@ -466,23 +466,6 @@ def test_shards_partition_the_tests() -> None:
         assert _collect(target, f"--shard={bad}").returncode == 4, bad
 
 
-def test_retry_plan() -> None:
-    """A job that never got a runner is re-run; one that ran keeps its
-    result; the report, red only because rows are missing, does not count."""
-    def job(i, name, concl="failure", runner=""):
-        return {"id": i, "name": name, "conclusion": concl, "runner_name": runner}
-    ran = job(3, "2404-gcc13", runner="GitHub Actions 7")
-    both_mac = [job(1, "macos-native-1of2"), job(2, "macos-native-2of2"),
-                job(9, gha.REPORT_JOB, runner="GitHub Actions 8")]
-    assert gha.retry_plan(both_mac) == "failed"
-    assert gha.retry_plan(both_mac + [ran]) == "1"
-    assert gha.retry_plan([ran, job(9, gha.REPORT_JOB, runner="x")]) == ""
-    assert gha.retry_plan([job(4, "zig", "success", "x")]) == ""
-    # the name it leaves out is the report job's
-    wf = (REPO / ".github/workflows/nightly.yml").read_text()
-    assert f"\n  {gha.REPORT_JOB}:\n" in wf
-
-
 def test_gha_shards_must_be_positive() -> None:
     cfg = {"name": "r", "gha_shards": 0}
     with pytest.raises(ValueError):

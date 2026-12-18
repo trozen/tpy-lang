@@ -108,25 +108,6 @@ def row_result(results_dir: Path, name: str, script: bool) -> nightly.ConfigResu
     return res
 
 
-REPORT_JOB = "report"
-
-
-def retry_plan(jobs: list[dict]) -> str:
-    """What nightly-retry.yml re-runs, from the first attempt's jobs: "" for
-    nothing, "failed" when every failed job never got a runner (the report,
-    which fails with them, is not counted), else the first such job's id --
-    one job at a time is all the API takes while a real failure must not
-    re-run. A job that ran keeps its result."""
-    failed = [j for j in jobs if j.get("conclusion") in ("failure", "cancelled")
-              and j.get("name") != REPORT_JOB]
-    stuck = [j for j in failed if not j.get("runner_name")]
-    if not stuck:
-        return ""
-    if len(stuck) == len(failed):
-        return "failed"
-    return str(stuck[0]["id"])
-
-
 def report(results_dir: Path, rows: dict, smoke: bool, rev: str) -> tuple[str, bool]:
     results = [row_result(results_dir, r["name"], r["script"])
                for r in rows["linux"] + rows["macos"]]
@@ -146,13 +127,7 @@ def main() -> int:
     r.add_argument("--matrix", required=True, help="the matrix command's output")
     r.add_argument("--smoke", action="store_true")
     r.add_argument("--rev", default="")
-    p = sub.add_parser("retry-plan")
-    p.add_argument("jobs", type=Path, help="one JSON job per line (gh api --jq)")
     args = ap.parse_args()
-    if args.cmd == "retry-plan":
-        lines = args.jobs.read_text().splitlines()
-        print(retry_plan([json.loads(line) for line in lines if line.strip()]))
-        return 0
     if args.cmd == "matrix":
         configs = json.loads(CONFIGS.read_text())["configs"]
         rows = {n.strip() for n in args.rows.split(",") if n.strip()}
