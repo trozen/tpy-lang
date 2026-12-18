@@ -5,7 +5,9 @@ pinned by the snapshot cases, never here."""
 
 from __future__ import annotations
 
-from tpyc.thir.emit_signature import PARAM_POSITIONS, RESULT_POSITIONS, Position
+from tpyc.thir.emit_signature import (
+    DEDUCED_CAPTURES, MOVED_IN_CAPTURES, PARAM_POSITIONS, RESULT_POSITIONS, Position,
+)
 
 
 def test_every_position_declares_parameters() -> None:
@@ -18,8 +20,17 @@ def test_parameter_arms_are_distinct() -> None:
     assert len(set(arms)) == len(arms)
 
 
+FRAME_POSITIONS = {Position.FRAME_FACTORY, Position.FRAME_CTOR, Position.FRAME_FIELD}
+
+
 def test_result_positions_are_parameter_positions() -> None:
     # A concept requirement's result is the requirement's own constraint,
-    # not a declared return.
-    assert set(RESULT_POSITIONS) == set(Position) - {Position.CONCEPT}
+    # not a declared return; a frame's result is the slot its shape states
+    # (`resumable_result_cpp`), whichever member hands it out.
+    assert set(RESULT_POSITIONS) == set(Position) - {Position.CONCEPT} - FRAME_POSITIONS
 
+
+def test_deduced_and_moved_in_captures_are_disjoint() -> None:
+    # `frame_reference` gives a capture one reference by the first group
+    # that holds its kind.
+    assert not set(DEDUCED_CAPTURES) & set(MOVED_IN_CAPTURES)

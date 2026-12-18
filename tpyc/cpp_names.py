@@ -67,8 +67,8 @@ def protocol_param_template_name(pname: str) -> str:
 
     Shared `T_<pname>` spelling for every site that must agree on one name:
     the template headers (`emit_signature.template_head`,
-    `_protocol_template_parts`), the parameter declaration, the captured-param
-    frame field (`_classify_params`), and a for-loop over the param
+    `frame_template_parts`), the parameter declaration, the captured-param
+    frame field (`emit_signature`'s FRAME_FIELD), and a for-loop over the param
     (`_analyze_for_strategy`). The raw (unescaped) `pname` is used
     deliberately so all three agree even when `pname` is a C++ keyword --
     escaping here would diverge from the declaration.

@@ -2,17 +2,20 @@
 
 Every place that declares a parameter -- a callable's own signature, a
 delegating operator shim, an `extern "C"` declaration, a concept
-requirement's probe, a `@dynamic` virtual -- spells it here from its
-declaration record (`ParamDecl`, `tpyc/thir/signature.py`), keyed by the
-position it is printed at (`PARAM_POSITIONS`); the value a callable hands
-back likewise (`RESULT_POSITIONS`). Names the declaration cannot know --
-the active module's type renderer, a protocol's concept and a `@dynamic`
-protocol's base class -- come in through `SignatureRender` (a result reads
-only the base class). Defaults and the
-incoming name of a rebound parameter are the body's, and stay with the
-printer that writes them.
+requirement's probe, a `@dynamic` virtual, a resumable frame's factory,
+constructor and field -- spells it here from its declaration record
+(`ParamDecl`, `tpyc/thir/signature.py`), keyed by the position it is
+printed at (`PARAM_POSITIONS`); the value a callable hands back likewise
+(`RESULT_POSITIONS`), a frame's result slot by its shape
+(`resumable_result_cpp`). A callable's template head (`template_head`) and
+a frame's (`frame_template_parts`) read the same deduction facts. Names the
+declaration cannot know -- the active module's type renderer, a protocol's
+concept and a `@dynamic` protocol's base class -- come in through
+`SignatureRender` (a result reads only the base class). Defaults, the
+incoming name of a rebound parameter and the const a frame holds a capture
+at are the body's, and stay with the printer that writes them or passes
+them in.
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -20,17 +23,19 @@ from enum import Enum, auto
 from typing import Callable, Iterable
 
 from .. import qnames
-from ..cpp_names import protocol_param_template_name
-from ..type_def_registry import ParamPassing
+from ..cpp_names import fn_param_template_name, protocol_param_template_name
+from ..frame_capture import FrameCaptureKind, frame_param_cpp
+from ..type_def_registry import ParamPassing, is_str_type
 from ..typesys import (
     ArgPos, CallableType, NominalType, OptionalType, OwnType, ReadonlyType, TpyType,
-    VoidType, contains_type_param,
-    error_return_uses_borrow_slot, param_access_core, protocol_return, result_lends,
+    TupleType, VoidType, contains_type_param,
+    error_return_uses_borrow_slot, frame_result_cpp, param_access_core,
+    pointer_repr_optional, protocol_return, result_lends,
     is_any_str_type, peel_param_wrappers, return_is_deduced, type_arg_cpp,
     unwrap_readonly, unwrap_ref_type,
     varargs_as_const, varargs_elem_cpp,
 )
-from .signature import Deduced, ParamDecl
+from .signature import Deduced, ParamDecl, ResultDecl, ResultShape
 
 
 DynamicBase = Callable[[NominalType], str]
@@ -60,6 +65,13 @@ class Position(Enum):
     CONCEPT = auto()
     # A `@dynamic` protocol's virtual and its adapters' overrides.
     VIRTUAL = auto()
+    # A generator's or coroutine's factory, which builds its frame.
+    FRAME_FACTORY = auto()
+    # The frame's constructor, which the factory and an inline `await`
+    # construct the frame through.
+    FRAME_CTOR = auto()
+    # The frame's field holding the parameter across suspensions.
+    FRAME_FIELD = auto()
 
 
 def is_marker_only_bound(bound: NominalType) -> bool:
@@ -80,13 +92,18 @@ def _fn_template_name(index: int) -> str:
     return f"__F{index}"
 
 
+def _pack_type(decl: ParamDecl) -> TpyType:
+    """A `*args` pack's type: `varargs[readonly[T]]` when its elements are
+    readonly (`Deduction.const`)."""
+    assert decl.deduced is not None and decl.deduced.kind is Deduced.VARARG
+    bare = unwrap_ref_type(decl.type)
+    return varargs_as_const(bare) if decl.deduced.const else bare
+
+
 def _pack_cpp(decl: ParamDecl, render: SignatureRender) -> str:
     """A `*args` pack: `varargs<T>`, `varargs<const T>` when its elements
-    are readonly (`Deduction.const`)."""
-    assert decl.deduced is not None
-    bare = unwrap_ref_type(decl.type)
-    pack = varargs_as_const(bare) if decl.deduced.const else bare
-    return f"::tpy::varargs<{varargs_elem_cpp(pack.type_args[0], render.type_cpp)}>"
+    are readonly."""
+    return f"::tpy::varargs<{varargs_elem_cpp(_pack_type(decl).type_args[0], render.type_cpp)}>"
 
 
 def _deduced_cpp(decl: ParamDecl, render: SignatureRender) -> str | None:
@@ -104,7 +121,8 @@ def _deduced_cpp(decl: ParamDecl, render: SignatureRender) -> str | None:
     return None
 
 
-def _signature_param(decl: ParamDecl, render: SignatureRender, rebound: bool) -> str:
+def _signature_param(decl: ParamDecl, render: SignatureRender, rebound: bool,
+                     frame_const: bool) -> str:
     if (deduced := _deduced_cpp(decl, render)) is not None:
         return deduced
     d = decl.deduced
@@ -128,7 +146,8 @@ def _signature_param(decl: ParamDecl, render: SignatureRender, rebound: bool) ->
     return decl.type.param_decl_cpp(False if rebound else decl.const)
 
 
-def _shim_param(decl: ParamDecl, render: SignatureRender, rebound: bool) -> str:
+def _shim_param(decl: ParamDecl, render: SignatureRender, rebound: bool,
+                frame_const: bool) -> str:
     # A protocol-typed operand spells its plain declaration here, not the
     # method's template parameter (BUGS.md#protocol-param-operator-dunder-friend-t).
     if (deduced := _deduced_cpp(decl, render)) is not None:
@@ -136,7 +155,8 @@ def _shim_param(decl: ParamDecl, render: SignatureRender, rebound: bool) -> str:
     return decl.type.param_decl_cpp(decl.const)
 
 
-def _c_abi_param(decl: ParamDecl, render: SignatureRender, rebound: bool) -> str:
+def _c_abi_param(decl: ParamDecl, render: SignatureRender, rebound: bool,
+                 frame_const: bool) -> str:
     # Sema's C-ABI gate refuses `str`, but a `@dispatch` variant skips it
     # (BUGS.md#dispatch-c-variant-skips-c-abi-gate): keep g++ refusing it.
     if is_any_str_type(decl.type):
@@ -144,7 +164,8 @@ def _c_abi_param(decl: ParamDecl, render: SignatureRender, rebound: bool) -> str
     return decl.type.param_decl_cpp(decl.const)
 
 
-def _concept_param(decl: ParamDecl, render: SignatureRender, rebound: bool) -> str:
+def _concept_param(decl: ParamDecl, render: SignatureRender, rebound: bool,
+                   frame_const: bool) -> str:
     """The probe stands where a real argument stands, at the parameter form
     the requirement declares; a value keeps the owned prvalue, which binds
     a by-value, a `const&`, a view and an owning (`Own[str]`) parameter."""
@@ -156,13 +177,115 @@ def _concept_param(decl: ParamDecl, render: SignatureRender, rebound: bool) -> s
     return core.to_cpp_param_type()
 
 
-def _virtual_param(decl: ParamDecl, render: SignatureRender, rebound: bool) -> str:
+def _virtual_param(decl: ParamDecl, render: SignatureRender, rebound: bool,
+                   frame_const: bool) -> str:
     # Spelled from the core and the access, so both readonly spellings
     # render alike and a spelled `readonly[Callable]` is the plain one.
     return param_access_core(decl.type).param_decl_cpp(decl.readonly)
 
 
-ParamArm = Callable[[ParamDecl, SignatureRender, bool], str]
+# The kinds whose C++ type is a deduced template argument taken by
+# forwarding reference (`std::forward` into the field).
+DEDUCED_CAPTURES = (FrameCaptureKind.STATIC_PROTOCOL, FrameCaptureKind.FN,
+                    FrameCaptureKind.CAPTURE)
+# The kinds the caller hands over: the constructor takes `&&` and moves into
+# the field, the factory takes the value and moves it on.
+MOVED_IN_CAPTURES = (FrameCaptureKind.OWNED_VALUE, FrameCaptureKind.OWNED_TUPLE)
+
+
+def _frame_held_type(decl: ParamDecl) -> TpyType:
+    d = decl.deduced
+    return _pack_type(decl) if d is not None and d.kind is Deduced.VARARG else decl.type
+
+
+def _frame_forms(decl: ParamDecl, render: SignatureRender, const: bool) -> tuple[str, str]:
+    """The type a frame's field holds parameter `decl` at and the one its
+    constructor and factory take it at, before the reference a REF, deduced
+    or moved-in capture adds. `const`: the frame holds the capture const
+    (`THIRResumableFrame.const_params`)."""
+    kind = decl.capture
+    assert kind is not None, decl.name
+    ptype = _frame_held_type(decl)
+    inner = unwrap_ref_type(ptype)
+    actual = unwrap_readonly(inner)
+    own = frame_param_cpp(kind, ptype, const, render.type_cpp)
+    if kind is FrameCaptureKind.VALUE:
+        assert own is not None
+        return own, own
+    if kind is FrameCaptureKind.OWNED_COPY:
+        # The frame owns a copy of the view the call passes (`str`'s owned
+        # form is `std::string`; its bare rendering is the view).
+        field = "std::string" if is_str_type(inner) else render.type_cpp(inner)
+        return field, inner.to_cpp_param_type()
+    if kind is FrameCaptureKind.TYPE_PARAM:
+        # Held `val_or_ref_t<T>`, taken `param_val_or_ref_t<T>`: by value at
+        # a value instantiation, which the frame outlives the argument of.
+        return inner.to_cpp_return(), inner.to_cpp_param_type()
+    if kind is FrameCaptureKind.STATIC_PROTOCOL:
+        name = protocol_param_template_name(decl.name)
+        return name, name
+    if kind in (FrameCaptureKind.FN, FrameCaptureKind.CAPTURE):
+        name = fn_param_template_name(decl.name)
+        return name, name
+    if kind in (FrameCaptureKind.POINTER, FrameCaptureKind.OWNED_TUPLE):
+        if pointer_repr_optional(actual) is not None:
+            assert own is not None
+            return own, own
+        if isinstance(actual, TupleType):
+            # The borrow form `std::tuple<..., T*>`, held by value so the
+            # pointers alias the caller across suspensions.
+            spell = ReadonlyType(actual) if inner is actual and const else inner
+            cpp = spell.to_cpp_return()
+            return cpp, cpp
+        cpp = (actual.to_cpp_const_ptr_variant(render.type_cpp)
+               if actual is not inner or const
+               else actual.to_cpp_ptr_variant(render.type_cpp))
+        return cpp, cpp
+    cpp = own if own is not None else render.type_cpp(inner)
+    if kind is FrameCaptureKind.REF and const:
+        cpp = f"const {cpp}"
+    return cpp, cpp
+
+
+def frame_reference(kind: FrameCaptureKind, position: Position) -> str:
+    """The reference a frame position declares a capture of `kind` through,
+    after its type: a REF capture (a receiver's too) binds the caller's
+    object everywhere; a deduced one is forwarded through the constructor
+    and the factory; a moved-in one is handed to the constructor as an
+    rvalue and taken by value by the factory."""
+    if kind is FrameCaptureKind.REF:
+        return "&"
+    if position is Position.FRAME_FIELD:
+        return ""
+    if kind in DEDUCED_CAPTURES:
+        return "&&"
+    if kind in MOVED_IN_CAPTURES and position is Position.FRAME_CTOR:
+        return "&&"
+    return ""
+
+
+def _frame_field(decl: ParamDecl, render: SignatureRender, rebound: bool,
+                 frame_const: bool) -> str:
+    assert decl.capture is not None
+    field, _ = _frame_forms(decl, render, frame_const)
+    return field + frame_reference(decl.capture, Position.FRAME_FIELD)
+
+
+def _frame_ctor(decl: ParamDecl, render: SignatureRender, rebound: bool,
+                frame_const: bool) -> str:
+    assert decl.capture is not None
+    _, taken = _frame_forms(decl, render, frame_const)
+    return taken + frame_reference(decl.capture, Position.FRAME_CTOR)
+
+
+def _frame_factory(decl: ParamDecl, render: SignatureRender, rebound: bool,
+                   frame_const: bool) -> str:
+    assert decl.capture is not None
+    _, taken = _frame_forms(decl, render, frame_const)
+    return taken + frame_reference(decl.capture, Position.FRAME_FACTORY)
+
+
+ParamArm = Callable[[ParamDecl, SignatureRender, bool, bool], str]
 
 PARAM_POSITIONS: dict[Position, ParamArm] = {
     Position.SIGNATURE: _signature_param,
@@ -170,6 +293,9 @@ PARAM_POSITIONS: dict[Position, ParamArm] = {
     Position.C_ABI: _c_abi_param,
     Position.CONCEPT: _concept_param,
     Position.VIRTUAL: _virtual_param,
+    Position.FRAME_FACTORY: _frame_factory,
+    Position.FRAME_CTOR: _frame_ctor,
+    Position.FRAME_FIELD: _frame_field,
 }
 
 
@@ -184,11 +310,13 @@ def spells_declared_type(decl: ParamDecl) -> bool:
 
 
 def param_type_cpp(decl: ParamDecl, position: Position, render: SignatureRender, *,
-                   rebound: bool = False) -> str:
+                   rebound: bool = False, frame_const: bool = False) -> str:
     """The C++ type parameter `decl` is declared with at `position`.
     `rebound`: the body rebinds it, so the signature takes its incoming
-    storage mutable (the body's owned copy takes the parameter's name)."""
-    return PARAM_POSITIONS[position](decl, render, rebound)
+    storage mutable (the body's owned copy takes the parameter's name).
+    `frame_const`: a resumable body's frame holds the capture const
+    (`THIRResumableFrame.const_params`), at the frame positions."""
+    return PARAM_POSITIONS[position](decl, render, rebound, frame_const)
 
 
 # -- Template heads ----------------------------------------------------------
@@ -313,6 +441,27 @@ def template_head(type_parts: list[str], decls: Iterable[ParamDecl],
     return f"{head}{_indented('requires ' + fn_req, indent)}\n"
 
 
+def frame_template_parts(decls: Iterable[ParamDecl], render: SignatureRender) -> list[str]:
+    """A resumable frame's own template parameters after its type
+    parameters: one per structural-protocol parameter, constrained by its
+    one required protocol's concept, then a `typename F_<p>` per `Fn`
+    parameter or lexical capture. The frame's head states no `requires`:
+    the factory building it is the constrained entry
+    (`AsyncCoroCodegen.check_protocol_params` keeps a nullable or
+    several-protocol parameter out)."""
+    protocol_parts: list[str] = []
+    fn_parts: list[str] = []
+    for d in decls:
+        kind = d.deduced.kind if d.deduced is not None else None
+        if kind is Deduced.STATIC_PROTOCOL:
+            part, term = _protocol_head_part(d, render, emit_defaults=False)
+            assert term is None, d.name
+            protocol_parts.append(part)
+        elif kind in (Deduced.FN, Deduced.CAPTURE):
+            fn_parts.append(f"typename {fn_param_template_name(d.name)}")
+    return protocol_parts + fn_parts
+
+
 # -- Results ------------------------------------------------------------------
 
 class ReturnSlot(Enum):
@@ -408,3 +557,11 @@ def result_cpp(return_type: TpyType, position: Position, dynamic_base: DynamicBa
     return RESULT_POSITIONS[position](return_type, dynamic_base, const=const,
                                       cpp_error=cpp_error, payload=payload)
 
+
+def resumable_result_cpp(decl: ResultDecl, render: SignatureRender) -> str:
+    """The slot a resumable body hands its value out through, as its shape
+    states it (`ResultDecl.shape`): a generator's element slot, a
+    coroutine's Poll payload."""
+    assert decl.shape in (ResultShape.GENERATOR_SLOT, ResultShape.ASYNC_PAYLOAD), decl.shape
+    return frame_result_cpp(decl.type, render.type_cpp,
+                            generator=decl.shape is ResultShape.GENERATOR_SLOT)

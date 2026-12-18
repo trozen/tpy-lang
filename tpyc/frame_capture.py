@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection, Iterable
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import Protocol
 
 from .type_def_registry import ParamPassing, is_owned_in_coro_frame
 from .typesys import (
@@ -15,12 +15,22 @@ from .typesys import (
     CallableType, OwnType, TupleType, copy_owns_storage,
     is_fn_type, is_readonly_ptr, param_takes_ownership, union_borrow_form,
     pointer_repr_optional, unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
-    vararg_pack_is_const, ReadonlyType,
+    vararg_pack_is_const, PackOwner, ReadonlyType, TpyType,
 )
 
-if TYPE_CHECKING:
-    from .parse.nodes import TpyFunction
-    from .typesys import TpyType
+
+class FrameBody(PackOwner, Protocol):
+    """What the capture decisions read off a resumable body's declaration
+    (a `TpyFunction`) beside its parameters and `*args` pack: which
+    parameters are a generator expression's lexical captures and whether
+    it is a whole-readonly method. Its parameters are resolved by the time
+    a frame is built."""
+    @property
+    def emits_const(self) -> bool: ...
+    @property
+    def is_method(self) -> bool: ...
+
+    def is_capture(self, pname: str) -> bool: ...
 
 
 class FrameCaptureKind(Enum):
@@ -44,8 +54,8 @@ def classify_param_kind(
 ) -> FrameCaptureKind:
     """Decide the coro-frame storage kind for an async-def param.
 
-    Single source of truth for the kind cascade: `_classify_params`
-    derives the C++ spelling from it, and a protocol parameter's frame
+    Single source of truth for the kind cascade: the frame positions of
+    the signature speller (`emit_signature`) spell from it, and a protocol parameter's frame
     member is built from its concrete twin's kind (`frame_member_slot`).
     """
     ptype_inner = unwrap_ref_type(ptype)
@@ -64,7 +74,7 @@ def classify_param_kind(
         return FrameCaptureKind.TYPE_PARAM
     # Checked before the OptionalType-pointer-repr branch so
     # `Own[Awaitable[T]] | None` isn't mis-routed to POINTER --
-    # `_protocol_template_parts` rejects the nullable shape instead.
+    # `check_protocol_params` rejects the nullable shape instead.
     if is_static_protocol_param(ptype):
         return FrameCaptureKind.STATIC_PROTOCOL
     # Fn callable: concrete type is deduced as an `F_<pname>` template arg
@@ -99,7 +109,7 @@ def classify_param_kind(
     return FrameCaptureKind.REF
 
 
-def capture_kind(func: 'TpyFunction', pname: str, ptype: 'TpyType',
+def capture_kind(func: 'FrameBody', pname: str, ptype: 'TpyType',
                  is_static_protocol_param: 'Callable[[TpyType], bool]',
                  ) -> FrameCaptureKind:
     """How the frame of `func` holds parameter `pname`: a lexical capture
@@ -111,7 +121,7 @@ def capture_kind(func: 'TpyFunction', pname: str, ptype: 'TpyType',
 
 
 def capture_const_names(
-        func: 'TpyFunction', verdict: 'frozenset[int] | None',
+        func: 'FrameBody', verdict: 'frozenset[int] | None',
         is_static_protocol_param: 'Callable[[TpyType], bool]', *,
         member: bool) -> 'tuple[set[str], set[str], set[str]]':
     """The frame's per-capture const verdict by NAME: `(const_ref, deep)`,
@@ -140,6 +150,7 @@ def capture_const_names(
     if func.emits_const and (member or func.is_method):
         const_ref.add("self")
     for pidx, (pname, ptype) in enumerate(func.params):
+        assert isinstance(ptype, TpyType), pname
         if vararg_pack_is_const(pname, func):
             pack.add(pname)
             continue
@@ -167,7 +178,7 @@ def capture_const_names(
 
 
 
-def frame_const_params(func: 'TpyFunction',
+def frame_const_params(func: 'FrameBody',
                        passings: 'Iterable[ParamPassing]',
                        captures: 'Iterable[FrameCaptureKind]',
                        deep: 'Collection[str]') -> frozenset[str]:

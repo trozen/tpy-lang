@@ -1,0 +1,18 @@
+gen: 1
+async: 3
+plain: 2
+free job: 2
+gen rvalue: 1
+async rvalue: 3
+gen method: 7
+async method: 8
+inline await: 5
+method job: 2
+genexpr total: 6
+genexpr calls: 2
+genexpr in generator: 6
+genexpr in async: 6
+nested genexpr calls: 6
+genexpr in method: 18
+genexpr in generator method: 18
+method genexpr calls: 10

@@ -60,6 +60,7 @@ from ..emitted_members import EmittedMember, RefQualifier, signature_is_template
 
 if TYPE_CHECKING:
     from ..thir.module import LoweredConstant
+    from ..thir.frame import THIRResumableFrame
     from ..thir.nodes import THIRConstructor, THIRFunction
     from ..typesys import DefaultLanding, RecordInfo
     from .context import CodeGenContext
@@ -471,10 +472,16 @@ class FunctionGenerator:
         lowered = self._lowered(func)
         return incoming_names(lowered.params) if lowered is not None else {}
 
-    def _lowered(self, func: TpyFunction) -> 'THIRFunction | THIRConstructor | None':
-        """The lowered function or constructor body of `func`, if any."""
-        lowered = self.ctx.thir_functions.get(func)
-        return lowered if lowered is not None else self.ctx.thir_constructors.get(func)
+    def _lowered(self, func: TpyFunction
+                 ) -> 'THIRFunction | THIRConstructor | THIRResumableFrame | None':
+        """The lowered function or constructor body of `func`, or its
+        published resumable frame, if any."""
+        for published in (self.ctx.thir_functions, self.ctx.thir_constructors,
+                          self.ctx.thir_resumable_frames):
+            lowered = published.get(func)
+            if lowered is not None:
+                return lowered
+        return None
 
     def shim_return_cpp(self, method: TpyFunction) -> str:
         """The return a shim delegating to `method` (an operator, the call
@@ -497,8 +504,8 @@ class FunctionGenerator:
     def declared_params(self, func: TpyFunction,
                         record_name: str | None = None) -> 'tuple[ParamDecl, ...]':
         """Each parameter of `func` as declared (`ParamDecl`): as its lowered
-        body publishes them (`body_header`), else read off its registered
-        FunctionInfo (`body_info`) or its own declaration."""
+        body or resumable frame publishes them (`body_header`), else read off
+        its registered FunctionInfo (`body_info`) or its own declaration."""
         lowered = self._lowered(func)
         if lowered is not None:
             decls = tuple(p.decl for p in body_header(lowered).params)

@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field, replace as dc_replace
 from enum import Enum, auto
 from types import MappingProxyType
-from typing import Any, Callable, ClassVar, Collection, Iterable, Iterator, Mapping, NamedTuple, NoReturn, Optional, Sequence, TYPE_CHECKING, TypeVar
+from typing import Any, Callable, ClassVar, Collection, Iterable, Iterator, Mapping, NamedTuple, NoReturn, Optional, Protocol, Sequence, TYPE_CHECKING, TypeVar
 
 from . import qnames
 from .cpp_names import escape_cpp_name, type_param_cpp_name
@@ -8010,7 +8010,7 @@ def varargs_is_readonly(t: 'TpyType') -> bool:
     return is_varargs(t) and isinstance(t.type_args[0], ReadonlyType)
 
 
-def _pack_const(whole_readonly: bool, pack: 'TpyType | None') -> bool:
+def _pack_const(whole_readonly: bool, pack: object) -> bool:
     return isinstance(pack, TpyType) and (
         whole_readonly or varargs_is_readonly(unwrap_ref_type(pack)))
 
@@ -8026,7 +8026,17 @@ def pack_emits_const(fi: 'FunctionInfo | None', slot: 'TpyType | None') -> bool:
     return _pack_const(False, slot)
 
 
-def vararg_pack_is_const(name: str, func: 'TpyFunction') -> bool:
+class PackOwner(Protocol):
+    """What `vararg_pack_is_const` reads off a body's declaration (a
+    `TpyFunction`): its parameters, whose types may still be unresolved
+    references, and its `*args` pack's name."""
+    @property
+    def params(self) -> Sequence[tuple[str, object]]: ...
+    @property
+    def vararg_name(self) -> str | None: ...
+
+
+def vararg_pack_is_const(name: str, func: PackOwner) -> bool:
     """Whether `name` is body `func`'s `*args` pack and its ELEMENTS are
     const: emitted `varargs<const T>` (`pack_emits_const` of the body,
     whose pack a whole-readonly declaration made readonly at body analysis).

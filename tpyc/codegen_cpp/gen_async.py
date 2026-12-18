@@ -39,19 +39,16 @@ from ..parse.nodes import (
 
 from ..typesys import (ResultPosition, ResultRepresentation,
                        classify_result_representation,
-                       async_payload_cpp, frame_result_cpp,
-                       pointer_repr_optional,
+                       async_payload_cpp,
                        qualify_shadowed_nominals)
 from ..thir.signature import body_info, result_decl
-from ..typesys import generic_opt_trait_cpp, open_type_param, IntLiteralType, NominalType, OwnType, TpyType, OptionalType, ReadonlyType, TupleType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync, VoidType, is_fn_type, ConcreteFrameType, type_arg_cpp, ArgPos
+from ..typesys import generic_opt_trait_cpp, open_type_param, IntLiteralType, NominalType, OwnType, TpyType, OptionalType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync, VoidType, ConcreteFrameType, type_arg_cpp, ArgPos
 from ..value_category import for_source_is_rvalue
-from ..type_def_registry import (is_str_type, is_big_int_type,
-                                  view_owned_copy_init)
+from ..type_def_registry import is_big_int_type, view_owned_copy_init
 from . import emit_prims
 from .context import (INDENT, escape_cpp_name, CodeGenError, FinallyContext)
 from .forms import binds_handed_over_step
-from ..cpp_names import (fn_param_template_name, protocol_param_template_name,
-                         type_param_cpp_args)
+from ..cpp_names import type_param_cpp_args
 from ..emitted_members import frame_struct_is_template
 from .functions import DefaultSite, declared_as_member, default_emittable
 from ..resumable_shape import ResumableShape
@@ -65,7 +62,9 @@ from ..thir.frame import (
     THIRSuspend, THIRTryRegion, THIRFallOff,
     THIRWithEnter, THIRWithRegion, THIRYieldSuspension,
 )
-from ..thir.frame import param_type_cpp
+from ..thir.emit_signature import (DEDUCED_CAPTURES, MOVED_IN_CAPTURES, Position,
+                                   frame_reference, frame_template_parts, param_type_cpp,
+                                   resumable_result_cpp)
 from ..thir.lower.frame import (
     FrameBuildDeps, awaited_frame_name, build_resumable_frame,
     frame_name_of,
@@ -126,21 +125,18 @@ if TYPE_CHECKING:
 
 
 
-# The kinds whose C++ type is a deduced template arg taken by forwarding
-# reference (`X&&` in the ctor and the factory, `std::forward` into the field).
-_DEDUCED_SLOT_KINDS = (FrameCaptureKind.STATIC_PROTOCOL, FrameCaptureKind.FN,
-                       FrameCaptureKind.CAPTURE)
-# The kinds the caller hands over by ownership transfer: the ctor takes `&&`
-# and moves into the field, the factory forwards with `std::move`.
-_MOVED_IN_KINDS = (FrameCaptureKind.OWNED_VALUE, FrameCaptureKind.OWNED_TUPLE)
 
 
 @dataclass(frozen=True)
 class _CoroParam:
+    """One parameter a frame captures, as the speller spells it at the
+    frame's field, constructor and factory (`emit_signature`'s FRAME_*
+    positions)."""
     cpp_name: str
-    field_type: str  # type spelling for the frame-field declaration
-    ctor_param_type: str  # type spelling for the constructor's parameter
     kind: FrameCaptureKind
+    field_cpp: str
+    ctor_cpp: str
+    factory_cpp: str
     # OWNED_COPY only: the ctor-init RHS expression copying the borrow param into
     # the owned field (`::tpy::Bytes(b_)`, or the optional-aware form for
     # `str|None` / `bytes|None`). Built via view_owned_copy_init.
@@ -151,35 +147,17 @@ class _CoroParam:
     tparam_cpp: str = ""
 
     def field_decl(self) -> str:
-        if self.kind is FrameCaptureKind.REF:
-            return f"{self.field_type}& {self.cpp_name}"
-        return f"{self.field_type} {self.cpp_name}"
+        return f"{self.field_cpp} {self.cpp_name}"
 
     def factory_param_decl(self) -> str:
-        # Factory function signature param: same C++ type as the ctor's
-        # param (matters for TYPE_PARAM, where it's `param_val_or_ref_t<T>`
-        # rather than the field's `val_or_ref_t<T>`), but with the bare
-        # name -- the factory body forwards by bare name.
-        if self.kind is FrameCaptureKind.REF:
-            return f"{self.ctor_param_type}& {self.cpp_name}"
-        if self.kind in _DEDUCED_SLOT_KINDS:
-            return f"{self.ctor_param_type}&& {self.cpp_name}"
-        if self.kind in _MOVED_IN_KINDS:
-            return f"{self.ctor_param_type} {self.cpp_name}"
-        # OWNED_COPY: factory takes the borrow form by value (bare name), same
-        # as VALUE; the ctor copies it into the owned field.
-        return f"{self.ctor_param_type} {self.cpp_name}"
+        # The factory body forwards by the bare name.
+        return f"{self.factory_cpp} {self.cpp_name}"
 
     def ctor_param_decl(self) -> str:
-        if self.kind is FrameCaptureKind.REF:
-            return f"{self.ctor_param_type}& {self.cpp_name}"
-        if self.kind in _DEDUCED_SLOT_KINDS:
-            return f"{self.ctor_param_type}&& {self.cpp_name}_"
-        if self.kind in _MOVED_IN_KINDS:
-            return f"{self.ctor_param_type}&& {self.cpp_name}_"
-        # VALUE / POINTER / TYPE_PARAM / OWNED_COPY: `_` suffix disambiguates
-        # from the field name in the init list.
-        return f"{self.ctor_param_type} {self.cpp_name}_"
+        # The `_` suffix tells the parameter from the field in the init
+        # list; a reference capture binds its field by the same name.
+        suffix = "" if self.kind is FrameCaptureKind.REF else "_"
+        return f"{self.ctor_cpp} {self.cpp_name}{suffix}"
 
     def ctor_init(self) -> str:
         if self.kind is FrameCaptureKind.REF:
@@ -194,13 +172,13 @@ class _CoroParam:
         if self.kind in (FrameCaptureKind.POINTER, FrameCaptureKind.TYPE_PARAM):
             # POINTER: raw pointer, trivially copyable -- std::move is noise.
             return f"{self.cpp_name}({self.cpp_name}_)"
-        if self.kind in _DEDUCED_SLOT_KINDS:
+        if self.kind in DEDUCED_CAPTURES:
             # `T_<pname>` / `F_<pname>` is the class template param, so the
             # ctor's `&&` reference-collapses (a plain lvalue ref when the
             # factory deduced a borrowed lvalue). Forward to bind both the
             # value and lvalue-ref cases; a bare std::move breaks the latter.
             return (f"{self.cpp_name}("
-                    f"std::forward<{self.ctor_param_type}>({self.cpp_name}_))")
+                    f"std::forward<{self.field_cpp}>({self.cpp_name}_))")
         if self.kind is FrameCaptureKind.OWNED_COPY:
             # Copy the borrow-form param into the owned field at construction,
             # so the value survives suspensions without aliasing the caller
@@ -366,32 +344,13 @@ class AsyncCoroCodegen:
 
     def _classify_params(self, func: TpyFunction,
                           record_name: str | None) -> list[_CoroParam]:
-        """Classify async-def params for the coro struct field/ctor shape.
-
-        Returns a list of `_CoroParam` records, one per captured param.
-        When `record_name` is set, prepends `__self: <Record>&` (or
-        `const <Record>&` for @readonly methods) so async methods
-        capture their receiver -- parallels `GeneratorCodegen`
-        self-capture.
-
-        The capture kinds and const verdicts are the published frame's
-        (`THIRResumableFrame.captures` / `const_params`); this only spells
-        them.
-
-        Generic params (`T` as TypeParamRef) use the
-        `param_val_or_ref_t<T>` / `val_or_ref_t<T>` trait so each
-        instantiation picks the right value-vs-reference shape -- a
-        value-typed T (e.g. int32) stores by value (so literal /
-        rvalue call-site args don't dangle), while an object-typed T
-        stores by reference (matching Python semantics and the
-        non-template ref path).
-
-        str / bytes params are captured OWNED in the frame
-        (FrameCaptureKind.OWNED_COPY -- the view is copied into std::string /
-        tpy::bytes at construction) so they survive a suspension even when the
-        arg is a temporary. Explicit view params (StrView/Span) stay borrow
-        form (the caller opted into view semantics).
-        """
+        """The parameters `func`'s frame captures, each spelled at the
+        frame's field, constructor and factory (`emit_signature`'s FRAME_*
+        positions) from its declaration (`ParamDecl.capture`) and the
+        frame's const verdict (`THIRResumableFrame.const_params`). A method's
+        frame leads with its receiver `__self`: `Record&` (`const` for a
+        `@readonly` method), or the record by value for a consuming one
+        (`Own[Self]`), moved in."""
         out: list[_CoroParam] = []
         frame = self.resumable_frame(func, record_name)
         if record_name:
@@ -399,116 +358,32 @@ class AsyncCoroCodegen:
             # outside the class body is ill-formed: spell `Box<T>`.
             cpp_record = self.functions.protocols.record_cpp_qualifier(record_name)
             const_prefix = "const " if frame.receiver.readonly else ""
-            recv_type = f"{const_prefix}{cpp_record}"
+            recv = f"{const_prefix}{cpp_record}"
+            recv_kind = (FrameCaptureKind.OWNED_VALUE if frame.owns_receiver
+                         else FrameCaptureKind.REF)
             out.append(_CoroParam(
-                cpp_name="__self",
-                field_type=recv_type,
-                ctor_param_type=recv_type,
-                kind=(FrameCaptureKind.OWNED_VALUE if frame.owns_receiver
-                      else FrameCaptureKind.REF),
-            ))
-        for param, kind in zip(frame.params, frame.captures):
-            pname, ptype = param.name, param.type
-            const = pname in frame.const_params
-            cpp_name = escape_cpp_name(pname)
-            ptype_inner = unwrap_ref_type(ptype)
-            actual = unwrap_readonly(ptype_inner)
-            owned_init = ""
-            own_spelling = param_type_cpp(ptype, const=const, kind=kind,
-                                          render=self.types.type_to_cpp)
-            if kind is FrameCaptureKind.VALUE:
-                # Value types (incl. explicit views like StrView) store their
-                # own C++ type by value; str/bytes are OWNED_COPY, not here.
-                field_type = ctor_type = own_spelling
-            elif kind is FrameCaptureKind.OWNED_COPY:
-                # Owned storage field, but the factory/ctor take the borrow form
-                # the call site passes (string_view / BytesView, or their
-                # nullable optional<view>); ctor_init copies it in via
-                # `owned_init` so it survives suspensions.
-                ctor_type = ptype_inner.to_cpp_param_type()
-                owned_init = view_owned_copy_init(ptype_inner, f"{cpp_name}_")
-                # Owned field: str's owned form is std::string (its bare
-                # type_to_cpp is the string_view *view*); bytes and the nullable
-                # str|None / bytes|None forms are already owned via type_to_cpp.
-                field_type = ("std::string" if is_str_type(ptype_inner)
-                              else self.types.type_to_cpp(ptype_inner))
-            elif kind is FrameCaptureKind.TYPE_PARAM:
-                # to_cpp_return / to_cpp_param_type already encode the
-                # val_or_ref_t<T> / param_val_or_ref_t<T> traits (and
-                # collapse to std::size_t for INT-kind params).
-                field_type = ptype_inner.to_cpp_return()
-                ctor_type = ptype_inner.to_cpp_param_type()
-            elif kind is FrameCaptureKind.STATIC_PROTOCOL:
-                # Static-protocol param (e.g. `Own[Awaitable[T]]`): the
-                # concrete operand type is deduced as an extra template
-                # arg `T_<pname>` with a concept constraint, declared in
-                # `_emit_template_header`. The field holds the deduced
-                # `T_<pname>`: the caller's object for an lvalue argument,
-                # the value itself for a prvalue. ctor/factory forward via
-                # T_<pname>&&.
-                #
-                # `T_{pname}` (raw, not escaped) keeps the template-arg
-                # name aligned with `_protocol_template_parts` (which
-                # declares the template arg) -- `_struct_name_templated`
-                # reads the same field back to spell instantiations.
-                # Using `cpp_name` here would diverge when `pname`
-                # collides with a C++ keyword (e.g. `class` -> `class_`).
-                field_type = ctor_type = protocol_param_template_name(pname)
-            elif kind in (FrameCaptureKind.FN, FrameCaptureKind.CAPTURE):
-                # Concrete callable type deduced as `F_<pname>` (declared in
-                # `_emit_template_header`); stored by value, forwarded via
-                # `F_<pname>&&` -- same shape as STATIC_PROTOCOL.
-                field_type = ctor_type = fn_param_template_name(pname)
-            elif kind in (FrameCaptureKind.POINTER, FrameCaptureKind.OWNED_TUPLE):
-                if pointer_repr_optional(actual) is not None:
-                    field_type = ctor_type = own_spelling
-                elif isinstance(actual, TupleType):
-                    # Borrow form: std::tuple<..., T*> (readonly -> const T*).
-                    # The pointers alias the caller; stored by value in the
-                    # frame so they survive suspension. Deep-const when the
-                    # param is `readonly[...]` OR the inferred verdict
-                    # deep-consts it (mirrors the union arm below and the
-                    # sync signature + call site; yield-escaped params are
-                    # excluded by the verdict itself).
-                    spell = ptype_inner
-                    if spell is actual and const:
-                        spell = ReadonlyType(actual)
-                    field_type = ctor_type = spell.to_cpp_return()
-                else:
-                    # Non-value union: the pointer-variant borrow form
-                    # (`::tpy::Union<A*, B*>`) is the shape every other param
-                    # boundary uses -- ordinary functions, plain locals.
-                    # Storing it by value in the frame keeps the
-                    # factory's signature in step with what the call site (and
-                    # the emplace path) already build; a value-variant-by-ref
-                    # field would be the lone divergence. Deep-const when the
-                    # param is `readonly[...]` OR the const verdict deep-consts
-                    # it (matches the call site + body, addr-escape aware).
-                    is_readonly_param = (actual is not ptype_inner) or const
-                    field_type = ctor_type = (
-                        actual.to_cpp_const_ptr_variant(self.types.type_to_cpp)
-                        if is_readonly_param
-                        else actual.to_cpp_ptr_variant(self.types.type_to_cpp))
-            else:  # OWNED_VALUE / REF -- both spell the plain C++ type
-                field_type = ctor_type = (own_spelling
-                                          or self.types.type_to_cpp(ptype_inner))
-                # A reference capture is const when the param's declared
-                # verdict const-borrows it (`readonly[T]`, a whole-readonly
-                # callable) -- the same verdict the sync twin's signature
-                # reads, so a caller holding its own const borrow can drive
-                # the factory. OWNED_VALUE
-                # (`Own[T]`) is excluded: it owns its payload, not a borrow.
-                if kind is FrameCaptureKind.REF and const:
-                    field_type = ctor_type = f"const {field_type}"
+                "__self", recv_kind,
+                *(recv + frame_reference(recv_kind, pos) for pos in (
+                    Position.FRAME_FIELD, Position.FRAME_CTOR, Position.FRAME_FACTORY))))
+        render = self.types.signature_render
+        for param in frame.params:
+            decl = param.decl
+            assert decl is not None and decl.capture is not None, param.name
+            kind = decl.capture
+            spell = partial(param_type_cpp, decl, render=render,
+                            frame_const=param.name in frame.const_params)
+            cpp_name = escape_cpp_name(decl.name)
+            open_t = open_type_param(decl.type)
             out.append(_CoroParam(
-                cpp_name=cpp_name,
-                field_type=field_type,
-                ctor_param_type=ctor_type,
-                kind=kind,
-                owned_copy_init=owned_init,
+                cpp_name, kind,
+                field_cpp=spell(Position.FRAME_FIELD),
+                ctor_cpp=spell(Position.FRAME_CTOR),
+                factory_cpp=spell(Position.FRAME_FACTORY),
+                owned_copy_init=(
+                    view_owned_copy_init(unwrap_ref_type(decl.type), f"{cpp_name}_")
+                    if kind is FrameCaptureKind.OWNED_COPY else ""),
                 tparam_cpp=(open_t.to_cpp_tag()
-                            if kind is FrameCaptureKind.TYPE_PARAM
-                            and (open_t := open_type_param(ptype)) is not None
+                            if kind is FrameCaptureKind.TYPE_PARAM and open_t is not None
                             else ""),
             ))
         return out
@@ -531,40 +406,12 @@ class AsyncCoroCodegen:
                     "protocols like `Own[Awaitable[T]]`)",
                     loc=func.loc)
 
-    def _protocol_template_parts(self, func: TpyFunction) -> list[str]:
-        """Return template-header parts for any static-protocol-typed
-        params on `func`. Each part has the form `<Concept> T_<pname>`
-        (or `<Concept><type_args> T_<pname>` when the protocol is
-        generic). Mirrors a function's own head (`emit_signature.template_head`)
-        for the single-required-protocol case (`check_protocol_params`).
-        """
-        parts: list[str] = []
-        for pname, ptype in func.params:
-            infos = self.functions.protocols.get_all_protocol_params(
-                [(pname, ptype)])
-            if not infos:
-                continue
-            info = infos[0]
-            proto = info.protocols[0]
-            concept_name = self.functions.protocols.get_concept_name(proto)
-            targ_name = protocol_param_template_name(pname)
-            if proto.type_args:
-                targs = ", ".join(t.to_cpp_tag() for t in proto.type_args)
-                parts.append(f"{concept_name}<{targs}> {targ_name}")
-            else:
-                parts.append(f"{concept_name} {targ_name}")
-        return parts
-
-    def _fn_template_parts(self, func: TpyFunction) -> list[str]:
-        """Template-header parts for `Fn` callable params: a bare
-        `typename F_<pname>` per param. The body's call site (`pred(x)`)
-        constrains the type by use; the non-generator path adds a
-        requires-clause for diagnostics, deferred here.
-        """
-        return [f"typename {fn_param_template_name(pname)}"
-                for pname, ptype in func.params
-                if func.is_capture(pname)
-                or is_fn_type(unwrap_ref_type(ptype))]
+    def _frame_template_parts(self, func: TpyFunction,
+                              record_name: str | None) -> list[str]:
+        """The frame's own template parameters after its type parameters
+        (`emit_signature.frame_template_parts`)."""
+        return frame_template_parts(self.functions.declared_params(func, record_name),
+                                    self.types.signature_render)
 
     def _is_templated_coro(self, func: TpyFunction,
                             record_name: str | None = None) -> bool:
@@ -585,11 +432,9 @@ class AsyncCoroCodegen:
     def _emit_template_header(self, out: "TextIO", func: TpyFunction,
                                 *, indent: str = "",
                                 record_name: str | None = None) -> bool:
-        proto_parts = self._protocol_template_parts(func)
-        fn_parts = self._fn_template_parts(func)
+        own_parts = self._frame_template_parts(func, record_name)
         record_parts = self.functions.protocols.record_template_parts(record_name)
-        if (not func.type_params and not proto_parts and not fn_parts
-                and not record_parts):
+        if not func.type_params and not own_parts and not record_parts:
             return False
         # Record's [T...] first so an outer Box<T> reads naturally; then the
         # method's own [U...]; then protocol-typed-param template args. The
@@ -601,8 +446,7 @@ class AsyncCoroCodegen:
         # instead -- see `_emit_member_template_headers`.
         parts = list(record_parts)
         parts.extend(self._own_type_param_parts(func))
-        parts.extend(proto_parts)
-        parts.extend(fn_parts)
+        parts.extend(own_parts)
         out.write(f"{indent}template <{', '.join(parts)}>\n")
         return True
 
@@ -629,12 +473,10 @@ class AsyncCoroCodegen:
         record_parts = self.functions.protocols.record_template_parts(record_name)
         if record_parts:
             out.write(f"{indent}template <{', '.join(record_parts)}>\n")
-        proto_parts = self._protocol_template_parts(func)
-        fn_parts = self._fn_template_parts(func)
-        if func.type_params or proto_parts or fn_parts:
+        own_parts = self._frame_template_parts(func, record_name)
+        if func.type_params or own_parts:
             parts_list = self._own_type_param_parts(func)
-            parts_list.extend(proto_parts)
-            parts_list.extend(fn_parts)
+            parts_list.extend(own_parts)
             out.write(f"{indent}template <{', '.join(parts_list)}>\n")
 
     def _struct_name_templated(self, func: TpyFunction,
@@ -654,9 +496,9 @@ class AsyncCoroCodegen:
         bare = self.gen_struct_name(func, record_name)
         cparams = self._classify_params(func, record_name)
         # Order must match `_emit_template_header`: protocol args then Fn args.
-        extras = [p.field_type for p in cparams
+        extras = [p.field_cpp for p in cparams
                   if p.kind is FrameCaptureKind.STATIC_PROTOCOL]
-        extras += [p.field_type for p in cparams
+        extras += [p.field_cpp for p in cparams
                    if p.kind in (FrameCaptureKind.FN, FrameCaptureKind.CAPTURE)]
         all_args = (self.functions.protocols.record_template_args(record_name)
                     + type_param_cpp_args(func.type_params) + extras)
@@ -684,7 +526,7 @@ class AsyncCoroCodegen:
             return ""
         rendered = self.functions.param_default_cpp(
             defaults[param_index], ptype, func, param_index,
-            slot_cpp=cp.ctor_param_type, site=site)
+            slot_cpp=cp.factory_cpp, site=site)
         return f" = {rendered}"
 
     def _emit_params_decl(self, func: TpyFunction, *,
@@ -723,8 +565,8 @@ class AsyncCoroCodegen:
 
     def _ret_cpp(self, func: TpyFunction) -> str:
         """The coro's Poll payload C++ type (`result_decl`)."""
-        return frame_result_cpp(result_decl(func, member=False).type,
-                                self.types.type_to_cpp, generator=False)
+        return resumable_result_cpp(result_decl(func, member=False),
+                                    self.types.signature_render)
 
     def _is_void_return(self, func: TpyFunction) -> bool:
         """True iff func's declared return is `None` -- i.e. the top-level
@@ -1476,16 +1318,16 @@ class AsyncCoroCodegen:
         make = self._in_place_factory_name(func)
         parts = self._own_type_param_parts(func)
         parts.append(f"typename F_{make}")
-        parts.extend(f"typename {p.field_type}" for p in rest)
+        parts.extend(f"typename {p.field_cpp}" for p in rest)
         targs = (type_param_cpp_args(func.type_params)
                  + [f"std::invoke_result_t<F_{make}>"]
-                 + [p.field_type for p in rest])
+                 + [p.field_cpp for p in rest])
         ret = f"{self.gen_struct_name(func, None)}<{', '.join(targs)}>"
         params = ", ".join(["std::in_place_t", f"F_{make}&& {make}"]
                            + [p.factory_param_decl() for p in rest])
         args = ", ".join(
             ["std::in_place", f"std::forward<F_{make}>({make})"]
-            + [f"std::forward<{p.ctor_param_type}>({p.cpp_name})" for p in rest])
+            + [f"std::forward<{p.field_cpp}>({p.cpp_name})" for p in rest])
         return f"template <{', '.join(parts)}>", ret, params, args
 
     @staticmethod
@@ -1526,10 +1368,10 @@ class AsyncCoroCodegen:
         for cparam in self._classify_params(func, record_name):
             if cparam.cpp_name == "__self":
                 continue
-            if cparam.kind in _DEDUCED_SLOT_KINDS:
+            if cparam.kind in DEDUCED_CAPTURES:
                 parts.append(
-                    f"std::forward<{cparam.ctor_param_type}>({cparam.cpp_name})")
-            elif cparam.kind in _MOVED_IN_KINDS:
+                    f"std::forward<{cparam.field_cpp}>({cparam.cpp_name})")
+            elif cparam.kind in MOVED_IN_CAPTURES:
                 parts.append(f"std::move({cparam.cpp_name})")
             elif cparam.kind is FrameCaptureKind.TYPE_PARAM and cparam.tparam_cpp:
                 # The factory's parameter goes to the same `T` in the frame
@@ -1706,8 +1548,8 @@ class AsyncCoroCodegen:
         next_iter_mixin element arg (`_generator_iter_base`); the two must stay
         identical, so they share this single source (`result_decl`, the
         decision the body's yields convert into)."""
-        return frame_result_cpp(result_decl(func, member=False).type,
-                                self.types.type_to_cpp, generator=True)
+        return resumable_result_cpp(result_decl(func, member=False),
+                                    self.types.signature_render)
 
     def _generator_iter_base(self, func: TpyFunction,
                              record_name: str | None = None) -> str:
@@ -2391,7 +2233,7 @@ class AsyncCoroCodegen:
         spellings for the sub-coro struct of an inline await.
 
         Each callee static-protocol param gets one extra template arg on
-        the struct (see `_protocol_template_parts`). The sub-future field
+        the struct (see `emit_signature.frame_template_parts`). The sub-future field
         is constructed in place via the struct ctor `Coro(T_<pname>&& it_)`
         (not the factory), so the extra arg must equal the `T_<pname>` a
         forwarding ref would deduce from the call argument -- `U&` for an
