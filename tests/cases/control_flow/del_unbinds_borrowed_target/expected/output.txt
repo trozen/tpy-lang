@@ -1,0 +1,40 @@
+unpack_param 12 2
+for_target 5
+head_unpack 6
+for_tuple 7
+generic_call 1
+generic_call after 9
+concrete_call 11
+drop 1
+owned_local after
+own_param after
+opt_none after True
+opt_none after False
+drop 1
+opt_call after True
+opt_call after False
+value_copy s
+gen_alias 9
+with_target 4
+method 8 1
+closure 12
+own_opt_param after
+own_opt_param after
+opt_loop 2
+opt_loop_narrowed 5
+borrowed_tuple after
+borrowed_tuple 6
+borrowed_rec after
+borrowed_rec 7
+del_global after
+own_field_borrow 41
+own_branch_alias 3
+own_or_none after
+own_or_none after
+own_pinned after
+mod_unpack 11 11
+mod_alias 4
+drop 20
+mod_owner after
+drop 21
+mod_branch after

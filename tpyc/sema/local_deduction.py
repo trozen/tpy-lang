@@ -1773,6 +1773,10 @@ class LocalTypeDeduction:
         if bound is None:
             return False
         bare = unwrap_readonly(unwrap_ref_type(unwrap_own(bound)))
+        if (isinstance(bare, OptionalType)
+                and isinstance(unwrap_readonly(bare.inner), TupleType)):
+            # A narrowed `tuple | None` lends its element as the tuple does.
+            bare = unwrap_readonly(bare.inner)
         if isinstance(bare, OptionalType) and from_param:
             # A narrowed `str | None` PARAM dereferences to the contained
             # view, as the bare-name arm says; a `bytes | None` param owns
@@ -2193,11 +2197,13 @@ class LocalTypeDeduction:
     def _root_dies_before_view(self, name: str, roots: 'set[str]') -> bool:
         """A root declared in a block nested inside the one view `name` is
         declared in dies at that block's closing brace, while the view is
-        still in scope (`decl_block_depth`). A loop variable's roots are its
-        iterable's, declared at the loop's depth or further out, so a loop
-        variable never fails this. A name this function does not bind (a
-        capture, a global) outlives the body; a local of it with no depth on
-        record is unknown, so it owns the view rather than lend it."""
+        still in scope (`decl_block_depth`). A loop variable stands for the
+        iterable it borrows (`_resolve_hoist_root`), declared at the loop's
+        depth or further out; one holding a step of its own has no root
+        here, and lends no view (`binding_withholds_view`). A name this
+        function does not bind (a capture, a global) outlives the body; a
+        local of it with no depth on record is unknown, so it owns the view
+        rather than lend it."""
         func = self.ctx.func
         depths = func.decl_block_depth
         view_depth = depths.get(name, 0)

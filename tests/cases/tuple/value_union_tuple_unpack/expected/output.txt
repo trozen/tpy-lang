@@ -1,0 +1,12 @@
+fresh_local True 1
+sibling_read 11
+assign_in_place False 2
+from_subscript True 1 0
+from_call True 3
+str_union True a long string past any small buffer
+head_outer False
+method True 1
+closure False 2
+callable_elem 3 9 0
+nested_head 3 3 9
+module True 1

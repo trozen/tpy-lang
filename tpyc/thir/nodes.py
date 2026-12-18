@@ -3998,12 +3998,14 @@ class THIRDelVar(THIRStmt):
     """`del x[, y]` where at least one name needs the early-destruction
     move-sink -- `{ auto __del_sink = std::move(name); }`
     (one block per sunk name, in source order). `sinks` holds
-    `(cpp_name, deref)` pairs: `deref` derefs a pointer-local first
-    (`std::move(*name)` -- the sink moves the pointee, not the pointer).
-    Skipped names (trivially destructible / alias sources / params / globals /
-    alias-born pointer-locals) emit nothing; a del whose EVERY name skips
-    lowers to THIRNoOpStmt instead."""
-    sinks: tuple[tuple[str, bool], ...] = ()
+    `(cpp_name, deref, nullable)` triples: `deref` derefs a pointer-local
+    first (`std::move(*name)` -- the sink moves the pointee, not the
+    pointer), `nullable` only where it points at something
+    (`if (name) { ... }`, an Optional local that may hold None). Skipped
+    names (trivially destructible / bound by reference / referred to by
+    another name) emit nothing; a del whose EVERY name skips lowers to
+    THIRNoOpStmt instead."""
+    sinks: tuple[tuple[str, bool, bool], ...] = ()
 
 
 @dataclass(frozen=True)

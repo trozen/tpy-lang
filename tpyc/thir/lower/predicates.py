@@ -63,7 +63,7 @@ from ...sema.literal_utils import (fixed_int_literal_value_from_expr,
 from ...sema.call_lends import expr_lends_storage
 from ...typesys import (drop_own_marker, make_readonly, peel_binding, peel_slot,
                        pointer_repr_optional, readonly_access, repr_shape)
-from ...typesys import CallSpellingKind, call_spelling, is_binding
+from ...typesys import CallSpellingKind, call_spelling, holds_reference_object, is_binding
 from ...typesys import element_access, element_access_getitem, generic_opt_trait_type, open_none_type, open_type_param
 from ...typesys import NONE, pending_view_of, protocol_param_alternatives
 from ...typesys import (
@@ -4745,6 +4745,26 @@ def _value_tuple_element_ok(e: TpyType, analyzer) -> bool:
             or isinstance(unwrap_readonly(unwrap_ref_type(
                 unwrap_send_sync(e))), AnyType))
 
+def _unpacks_by_value(t: TpyType | None, *, owned_leaves: bool,
+                      _top: bool = True) -> bool:
+    """An element a tuple-unpack target copies out: a value holding no
+    reference object (`holds_reference_object`) but under an `Own` leaf
+    its holder hands over (`owned_leaves`); a callable leaf, at any depth,
+    holds none of the objects its signature names. A view-inner Optional
+    stays out: its copy would alias the source tuple."""
+    if not isinstance(t, TpyType):
+        return False
+    bare = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
+    if _callable_value(bare):
+        return True
+    if _top and _view_inner_value_opt(bare):
+        return False
+    if isinstance(bare, TupleType):
+        return all(_unpacks_by_value(e, owned_leaves=owned_leaves, _top=False)
+                   for e in bare.element_types)
+    return (bare.is_value_type()
+            and not holds_reference_object(bare, owned_leaves=owned_leaves))
+
 def _value_tuple(t: TpyType | None, analyzer) -> 'TupleType | None':
     """The value tuple, every element `_value_tuple_element_ok`
     (`tuple[int, bool]`, `tuple[str, Coord]`), or None: a value type
@@ -5744,6 +5764,9 @@ def _tuple_subscript_value_read(e: TpyExpr, locals_: dict[str, TpyType],
             # `_open_sibling_value_tuple` applies to an open type param.
             and not (_union_elem_tuple(recv_t, analyzer) is not None
                      and _witness("subscript.union_elem_tuple"))
+            # ... and a VALUE-union element tuple (the union element itself
+            # stays unread: no widening conversion here).
+            and _union_elem_value_tuple(recv_t, analyzer) is None
             and not _open_sibling_value_tuple(recv_t, analyzer)):
         return None
     el = recv_t.element_types[idx]

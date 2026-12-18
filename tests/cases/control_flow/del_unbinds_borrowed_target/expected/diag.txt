@@ -1,0 +1,5 @@
+part_params.py:10: warning: Own[Box | None] param 'd' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_params.py:19: warning: Own[T | None] param 'd' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_params.py:79: warning: Own[Holder] param 'd' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_params.py:88: warning: Own[Holder | None] param 'd' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:69: warning: Own[Box] param 'd' is never consumed (not stored in a field, forwarded to another Own[T], or returned)

@@ -96,7 +96,7 @@ __coro_body body(std::tuple<::tpy::Bytes, int32_t> t) {
 //     print("global unpack local", x, k)
 void read_global() {
     std::cout << "global unpack" << " " << ::tpy::BytesPrinter(gx) << " " << gk << " " << ::tpy::__len__(gx) << "\n" << ::tpy::check_signals;
-    ::tpy::BytesView x = std::get<0>(G);
+    ::tpy::Bytes x = std::get<0>(G);
     int32_t k = std::get<1>(G);
     std::cout << "global unpack local" << " " << ::tpy::BytesPrinter(x) << " " << k << "\n" << ::tpy::check_signals;
 }

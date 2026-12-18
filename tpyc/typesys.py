@@ -9370,17 +9370,25 @@ def contains_reference_type(typ: TpyType, *,
                for inner in typ.inner_types())
 
 
-def holds_reference_object(typ: TpyType) -> bool:
+def holds_reference_object(typ: TpyType, *,
+                           owned_leaves: bool | None = None) -> bool:
     """Whether a name of `typ` that refers to its object -- a parameter, a
     loop variable -- holds a reference object, itself, as a union member or
     as a tuple element: rebinding such a name would replace that object
     where CPython rebinds the name, so it is refused. An `Own[...]` name
     owns what it holds, so a rebind replaces nothing anyone else sees. The
     one predicate of the assignment, the parameter set and the for-head
-    rebind."""
-    bare = unwrap_readonly(unwrap_ref_type(typ))
+    rebind, and of what an unpack target copies (`owned_leaves`: whether
+    the value's holder hands over its `Own` leaves at any depth -- True --
+    or none of them, even at the top -- False)."""
+    bare = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(typ)))
     if isinstance(bare, OwnType):
+        if owned_leaves is False:
+            return contains_reference_type(bare, held_only=True)
         return False
+    if owned_leaves and isinstance(bare, TupleType):
+        return any(holds_reference_object(e, owned_leaves=True)
+                   for e in bare.element_types)
     return contains_reference_type(bare, held_only=True)
 
 

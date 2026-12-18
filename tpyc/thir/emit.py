@@ -4927,9 +4927,10 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
     elif isinstance(stmt, THIRDelVar):
         # `{ auto __del_sink = std::move(name); }` per sunk name -- the value
         # moves into a block-scoped temp destroyed immediately (early release).
-        for name, deref in stmt.sinks:
+        for name, deref, nullable in stmt.sinks:
             sigil = "*" if deref else ""
-            out.write(f"{indent}{{ auto __del_sink = "
+            guard = f"if ({name}) " if nullable else ""
+            out.write(f"{indent}{guard}{{ auto __del_sink = "
                       f"std::move({sigil}{name}); }}\n")
     elif isinstance(stmt, THIRCloseLocal):
         for name in stmt.names:

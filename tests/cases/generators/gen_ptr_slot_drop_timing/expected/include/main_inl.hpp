@@ -28,7 +28,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
         return 2;
     }
     case S_RESUME_1: {  // after: yield 2
-        { auto __del_sink = std::move(*saved); }
+        if (saved) { auto __del_sink = std::move(*saved); }
         __state = S_RESUME_2;
         return 3;
     }

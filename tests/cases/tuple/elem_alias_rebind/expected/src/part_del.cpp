@@ -104,8 +104,8 @@ void del_tuple_elem(const std::tuple<::tpyapp::fixtures::Box*, int32_t>& p, ::tp
 
 // # del: rebound from a nested def through nonlocal -- a parity section only:
 // # a reference local rebinds through nonlocal only to None
-// # (BUGS.md#nonlocal-reference-rebind-copies), so it does not reach the
-// # pointer arm
+// # (BUGS.md#nonlocal-reference-rebind-copies); the del only unbinds
+// # (BUGS.md#del-readonly-holder-unbind-only)
 // def del_nonlocal(q: Box) -> None:
 //     a: Box | None = Box(1)
 //

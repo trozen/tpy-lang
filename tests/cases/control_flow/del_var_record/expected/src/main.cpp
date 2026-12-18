@@ -33,7 +33,7 @@ void main() {
 }
 
 // # An Optional bound on one arm may still hold None at the `del`: it only
-// # unbinds the name.
+// # unbinds the name (BUGS.md#del-readonly-holder-unbind-only).
 // def one_arm(c: bool) -> None:
 //     q: Point | None = None
 //     if c:
@@ -49,7 +49,7 @@ void one_arm(bool c) {
     std::cout << "one_arm" << " " << ::tpy::print_bool(c) << "\n" << ::tpy::check_signals;
 }
 
-// # Rebound to None on one path: the same.
+// # Rebound to None on one path: the same (BUGS.md#del-readonly-holder-unbind-only).
 // def rebound_none(c: bool) -> None:
 //     q: Point | None = Point(7, 8)
 //     if c:

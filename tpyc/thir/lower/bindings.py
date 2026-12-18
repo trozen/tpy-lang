@@ -880,7 +880,7 @@ def classify_binding(site: _Site, name: str, typ: TpyType | None,
             and not site.own_scope
             and (site.func is None or site.func is inp.func)):
         rec = replace(rec, frame_const=True)
-    rec = with_movable(rec, own)
+    rec = replace(with_movable(rec, own), ownership=own)
     if _owns_object(site, name, typ, rec, inp):
         rec = replace(rec, owns=True)
     if SHADOW_SINK is not None:
@@ -3252,12 +3252,15 @@ def _unpack_target(site, name, typ, inp: 'PlanInputs', visible
     is_ref = flag(stmt.is_ref)
     tt = unwrap_ref_type(typ) if isinstance(typ, TpyType) else None
     storage = site.storage
-    shape = _unpack_target_shape(stmt, i, tt, an)
+    # A loop step hands over the `Own` leaves sema stamped on its head
+    # (`step_handover_paths`); a statement's holder hands over none.
+    shape = _unpack_target_shape(
+        stmt, i, tt, an,
+        hands_over=any(p[:1] == (i,) for p in stmt.step_handover))
     # The statement's rvalue holder, or a loop head's step, is an owned
     # target's first storage; a module's names are module storage, which no
     # init temporary is -- but a comprehension's own scope holds none.
-    in_holder = (shape.owned
-                 and (stmt.is_loop_head or unpack_holder_is_rvalue(stmt))
+    in_holder = (shape.owned and unpack_reads_holder(stmt)
                  and (site.own_scope
                       or not (inp.top_level
                               and (site.func or inp.func) is inp.func)))
@@ -3313,6 +3316,12 @@ def _unpack_target(site, name, typ, inp: 'PlanInputs', visible
     return _mk(site, name, typ, form, None, **f), shape
 
 
+def unpack_reads_holder(stmt: TpyTupleUnpack) -> bool:
+    """Whether an unpack reads its elements off a holder of its own -- the
+    statement's rvalue holder or a loop's step -- rather than off a NAME."""
+    return stmt.is_loop_head or unpack_holder_is_rvalue(stmt)
+
+
 def unpack_holder_is_rvalue(stmt: TpyTupleUnpack) -> bool:
     """Whether a standalone unpack may bind its source to the by-value
     `auto __tup_N = <expr>;` holder: any source but a name. An
@@ -3322,8 +3331,8 @@ def unpack_holder_is_rvalue(stmt: TpyTupleUnpack) -> bool:
     return not stmt.is_loop_head and not isinstance(stmt.value, TpyName)
 
 
-def _unpack_target_shape(stmt: TpyTupleUnpack, i: int, tt, an
-                         ) -> _TargetShape:
+def _unpack_target_shape(stmt: TpyTupleUnpack, i: int, tt, an, *,
+                         hands_over: bool) -> _TargetShape:
     """How fresh unpack target `i` holds its element: a recursive wrapper
     element by reference to its live `X&`; a reference element by
     reference into it (a pointer-repr Optional element as its nullable
@@ -3361,15 +3370,21 @@ def _unpack_target_shape(stmt: TpyTupleUnpack, i: int, tt, an
                 or _own_opt_storage_binding(tt)):
             return _TargetShape(F.VALUE, owned=True)
         return _NO_SHAPE
-    # A nested value tuple copies like a scalar; any value element of a
-    # loop's step does, as the step's own element.
-    from . import statements as _st
-    if not (stmt.is_loop_head or _st._scalar_or_str_unpack_elem(tt, an)
-            or _p._value_tuple_global(tt, an) is not None):
-        return _NO_SHAPE
-    # A target sema stamps as taking its own copy copies.
-    if flag(stmt.is_const_ref) and not flag(stmt.target_copies):
+    # A value element copies, off any source alike (`hands_over`: with
+    # the `Own` leaves the step hands over); sema's never-copied target
+    # refers to it instead -- to any element of a loop's step, which keeps
+    # it in storage form for the iteration. A statement's holder does not
+    # take that reference: it is const, and a NAME may hold its tuple in
+    # borrow form. Nor does a nested tuple holding a reference object: its
+    # element reads take the borrow form the storage-form tuple is not
+    # (BUGS.md#nested-tuple-elem-member-bind-rejects).
+    by_value = _p._unpacks_by_value(tt, owned_leaves=hands_over)
+    if (flag(stmt.is_const_ref) and not flag(stmt.target_copies)
+            and (by_value or (stmt.is_loop_head and not isinstance(
+                _uw(unwrap_ref_type(tt)), TupleType)))):
         return _TargetShape(F.REFERENCE)
+    if not by_value:
+        return _NO_SHAPE
     return _TargetShape(F.VALUE, copies=True)
 
 

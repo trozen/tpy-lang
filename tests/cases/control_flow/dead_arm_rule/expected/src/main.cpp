@@ -2007,7 +2007,7 @@ std::string del_after() {
     if (true) {
         x = {5};
     }
-    { auto __del_sink = std::move(*x); }
+    { auto __del_sink = std::move(x); }
     return "deleted";
 }
 
@@ -2080,14 +2080,14 @@ std::string finally_arm() {
                 y = {3};
             }
             n = ::tpy::__len__((*y));
-            { auto __del_sink = std::move(*y); }
+            { auto __del_sink = std::move(y); }
             throw;
         }
         if (true) {
             y = {3};
         }
         n = ::tpy::__len__((*y));
-        { auto __del_sink = std::move(*y); }
+        { auto __del_sink = std::move(y); }
     }
     return std::string(::tpy::__str__(n));
 }

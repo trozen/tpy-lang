@@ -26,6 +26,7 @@ from ..typesys import (OwnType, ReadonlyType, TpyType, TupleType, UnionType,
 
 if TYPE_CHECKING:
     from ..codegen_cpp.forms import LoopBinding
+    from ..sema.binding_ownership import BindingOwnership
     from ..sema.elem_paths import ElemPath
     from ..sema.source_records import SourceRecord
     from .lower.context import FrameLocalClass, ValueOptKind
@@ -446,6 +447,10 @@ class BindingRepr:
     # The body's own object, which a returned id-expression moves
     # implicitly, whatever row keeps its other reads from moving.
     owns: bool = False
+    # What the binding owns of what it holds: fact 1
+    # (`sema.binding_ownership`), the verdict `del` reads. None only on a
+    # record no site classified.
+    ownership: 'BindingOwnership | None' = None
     # What a resumable frame member is (`frame_local_class`; a frame's
     # parameter is PLAIN): None for a binding the frame does not hold.
     frame_class: 'FrameLocalClass | None' = None

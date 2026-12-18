@@ -688,7 +688,8 @@ def _stmt_body_lines(stmt: THIRStmt, depth: int) -> list[str]:
         return [f"{pad}continue"]
     if isinstance(stmt, THIRDelVar):
         sinks = ", ".join(f"{'*' if deref else ''}{name}"
-                          for name, deref in stmt.sinks)
+                          f"{'?' if nullable else ''}"
+                          for name, deref, nullable in stmt.sinks)
         return [f"{pad}del [{sinks}]"]
     if isinstance(stmt, THIRCloseLocal):
         return [f"{pad}close [{', '.join(stmt.names)}]"]

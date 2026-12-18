@@ -2232,6 +2232,8 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # bare into its same-union sink
     "subscript.value_tuple_elem",   # value-TUPLE container element read
                                     # whole (the union row's sibling)
+    "subscript.union_elem_tuple_elem",  # value-union-element tuple
+                                        # element at the tuple source
     "call.container_recv_ret",      # container call result consumed as
                                     # the next receiver (free-call twin)
     "subscript.call_recv",          # container-returning CALL receiver ->

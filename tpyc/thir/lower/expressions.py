@@ -8519,6 +8519,10 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 # value case -- borrow and storage coincide at the tuple
                 # level, so the checked read copies bare into its sink.
                 or _value_tuple(rtype, analyzer) is not None
+                # ... and one with a value-union element, at the
+                # tuple-source sink only (its container half below).
+                or (use.admits(SinkForm.TUPLE_SOURCE)
+                    and _union_elem_value_tuple(rtype, analyzer) is not None)
                 # A RECORD-member union element at a BORROW-lift consumer
                 # (`pet = pets["rex"]` -- union_convert (ref) wraps the whole
                 # variant lvalue): the read is the same checked getitem.
@@ -8546,6 +8550,15 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                      # ... and the value-TUPLE element family's half.
                      or (_value_tuple(rtype, analyzer) is not None
                          and bool(_witness("subscript.value_tuple_elem")))
+                     # A value tuple with a value-union element at the
+                     # tuple-source sink, as its call result lands there
+                     # (`call.union_elem_tuple_ret`): the unpack holder
+                     # takes it whole, each target its own member. Every
+                     # other sink would need a per-element conversion.
+                     or (use.admits(SinkForm.TUPLE_SOURCE)
+                         and _union_elem_value_tuple(rtype, analyzer)
+                         is not None
+                         and bool(_witness("subscript.union_elem_tuple_elem")))
                      # The by-value ValueType record result (its ret_ok
                      # row): the resolved call decides, not the family.
                      or (_value_record_result(e, rtype, analyzer)

@@ -36050,32 +36050,32 @@
   ""
  ],
  "tup_ri__ro__dict_items_value__ctor": [
-  "reject:expr.call:call.ctor_arg.tuple",
+  "reject:stmt.tuple_unpack",
   "",
   ""
  ],
  "tup_ri__ro__dict_items_value__fn": [
-  "reject:expr.method_call:method.ret_type",
+  "reject:stmt.tuple_unpack",
   "",
   ""
  ],
  "tup_ri__ro__dict_items_value__gen": [
-  "reject:expr.call:call.generic_arg_shape",
+  "reject:stmt.tuple_unpack",
   "",
   ""
  ],
  "tup_ri__ro__dict_items_value__genrec": [
-  "reject:expr.method_call:method.arg_shape",
+  "reject:stmt.tuple_unpack",
   "",
   ""
  ],
  "tup_ri__ro__dict_items_value__meth": [
-  "reject:expr.method_call:method.arg_shape",
+  "reject:stmt.tuple_unpack",
   "",
   ""
  ],
  "tup_ri__ro__dict_items_value__nested": [
-  "reject:expr.call:call.ctor_arg.tuple",
+  "reject:stmt.tuple_unpack",
   "",
   ""
  ],
@@ -36085,7 +36085,7 @@
   ""
  ],
  "tup_ri__ro__dict_items_value__static": [
-  "reject:expr.method_call:method.ret_type",
+  "reject:stmt.tuple_unpack",
   "",
   ""
  ],

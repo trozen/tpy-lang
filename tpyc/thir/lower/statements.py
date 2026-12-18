@@ -258,7 +258,7 @@ from .predicates import (for_consuming_shape, resolved_loop_elem_type, call_sour
     _eligible_ptr_value, _eligible_scalar, _resolved_scalar, _eligible_value_union,
     _wrapper_member_ctor_slot, _wrapper_member_literal_slot, _rvalue_ref_init,
     _select_node, _native_iter_value_slot, _own_record_tuple,
-    _open_t_tuple_storage_decl, _union_elem_value_tuple, _protocol_auto_slot,
+    _open_t_tuple_storage_decl, _union_elem_value_tuple, _unpacks_by_value, _protocol_auto_slot,
     _value_record_slot, _value_opt_record,
     _f1_record, record_like, _f1_container_ref,
     _nested_container_elem_type, record_like, _method_rvalue_record_like,
@@ -462,18 +462,34 @@ def _record_source_reject_detail(
     return f"return.record_source.{type(v).__name__}.{slot}"
 
 def _del_var_trivial(t: TpyType | None, analyzer) -> bool:
-    """`del x` where x's resolved type is trivially destructible -- emits NO
-    code, only the source comment. A pending str/bytes local must resolve
-    first: its view resolution is trivial (`std::string_view`/span), its
-    owned resolution (`std::string`/vector) takes the move-sink face
-    instead."""
+    """`del x` where what x's binding holds is trivially destructible --
+    emits NO code, only the source comment. A pending str/bytes local must
+    resolve first: its view resolution is trivial (`std::string_view`/span),
+    its owned resolution (`std::string`/vector) takes the move-sink face
+    instead. A reference value is its object; a reference ELEMENT is its
+    object only under an `Own` leaf, a pointer elsewhere (an owned storage
+    tuple never reaches here: its `del` refuses)."""
     if t is None:
         return False
-    t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
-    resolved = _resolved_str_value(t, analyzer) or _resolved_bytes_value(t, analyzer)
-    if resolved is not None:
-        t = resolved
-    return t.is_trivially_destructible()
+
+    def destroys(t: TpyType, storage: bool) -> bool:
+        t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
+        if isinstance(t, OwnType):
+            return destroys(t.wrapped, True)
+        resolved = (_resolved_str_value(t, analyzer)
+                    or _resolved_bytes_value(t, analyzer))
+        if resolved is not None:
+            return not resolved.is_trivially_destructible()
+        if isinstance(t, TupleType):
+            return any(destroys(e, storage) for e in t.element_types)
+        if not t.is_value_type():
+            return storage
+        return not t.is_trivially_destructible()
+
+    bare = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
+    if isinstance(bare, TupleType):
+        return not any(destroys(e, False) for e in bare.element_types)
+    return not destroys(t, True)
 
 def _is_any_type(t: 'TpyType | None') -> bool:
     return isinstance(
@@ -656,45 +672,6 @@ def _lower_dyn_setattr_call(call: TpyMethodCall, lc: '_LowerCtx',
         loc=loc,
     )
 
-def _scalar_or_str_unpack_elem(t: TpyType | None, analyzer) -> bool:
-    """A tuple-unpack target / source-tuple element this cell admits: a value
-    scalar, value-form record, callable, or str -- a view-form target
-    `std::string_view name = std::get<i>(tup)` binds a view into a source
-    tuple NAME that owns its storage (the one view rule), and an owned
-    target off a disposable holder moves its element out
-    (`std::string name = std::move(std::get<i>(__tup_N));`).
-    `render_type(target_types[i])` spells the view, so the lowering needs no
-    str arm. A value-opt SCALAR element and a value record bind the same
-    plain typed copy (`std::optional<int32_t> a = std::get<0>(tup);`,
-    `Coord v = std::get<1>(tup);`). Reference-record / bytes /
-    pointer-repr-Optional / union elements need the borrow-alias and other
-    unpack branches, which are not lowered yet."""
-    return (_eligible_scalar(t)
-            # An enum binds by value like a scalar.
-            or _eligible_enum(t, analyzer) is not None
-            or _value_record_slot(t)
-            or _callable_value(t)
-            or _value_opt_scalar(
-                unwrap_ref_type(t) if t is not None else None,
-                analyzer) is not None
-            or _resolved_str_value(unwrap_ref_type(t) if t is not None else None,
-                                   analyzer) is not None
-            # The bytes twin: a view-form target (`::tpy::BytesView
-            # tail = std::get<1>(tup);`) or an owned re-bind, spelled by
-            # render_type exactly like the str flavor.
-            or _resolved_bytes_value(
-                unwrap_ref_type(t) if t is not None else None,
-                analyzer) is not None
-            # ... and their OPTIONAL flavor with an owned inner
-            # (`std::optional<std::string> ctype = std::get<1>(tup);`): the
-            # element is owned inside the tuple's storage, so the target is
-            # the same plain by-value copy the value-opt SCALAR element
-            # takes. A view-INNER optional stays out -- its copy would alias
-            # the source tuple.
-            or _value_opt_owned_view(
-                unwrap_ref_type(t) if t is not None else None,
-                analyzer) is not None)
-
 def _unpack_target_decl(tt: TpyType, analyzer, render_type
                         ) -> 'tuple[TpyType, str]':
     """Resolve a tuple-unpack target type (a str PendingStrType -> its concrete
@@ -711,7 +688,7 @@ def _container_scalar_tuple_iter(t: TpyType | None, analyzer, *,
                                  allow_storage_opt: bool = False) -> bool:
     """A `list[tuple[scalar-or-str, ...]]` / `Array[tuple[scalar-or-str, ...], N]`
     binding -- admitted as the tuple-unpack loop's iterable (element family gated
-    by `_scalar_or_str_unpack_elem`). Element-TOUCHING read gates
+    by `_unpacks_by_value`). Element-TOUCHING read gates
     (subscript, plain iteration, method calls) check their own element family
     and reject tuple elements; `len(xs)` IS lit up (`_is_len_call` is
     element-agnostic) but renders the bare-name `::tpy::__len__`."""
@@ -725,7 +702,7 @@ def _container_scalar_tuple_iter(t: TpyType | None, analyzer, *,
         return False
     elem = unwrap_readonly(args[0])
     return (isinstance(elem, TupleType) and bool(elem.element_types)
-            and all(_scalar_or_str_unpack_elem(et, analyzer)
+            and all(_unpacks_by_value(et, owned_leaves=False)
                     # `allow_record` (the borrow-tuple for-head unpack): a
                     # REFERENCE-typed element aliases into an is_ref target
                     # via the loop element's per-element lend -- a
@@ -1715,7 +1692,7 @@ def _tuple_unpack_reject_tag(stmt: TpyForEach, analyzer,
         if name in declared or name in narrowed:
             return "tuple.reused_target"
         tt = unwrap_ref_type(_bindings.unpack_target_type(up, i, analyzer))
-        if not _scalar_or_str_unpack_elem(tt, analyzer):
+        if not _unpacks_by_value(tt, owned_leaves=False):
             return "tuple.target_family." + _type_family_tag(tt, analyzer)
     return "tuple.iter_shape"
 
@@ -7126,7 +7103,7 @@ def _scope_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
     # A target in scope keeps the element type sema saw at its write, a
     # literal one when the source's leaves are literals.
     if (name in blocked or owned or is_ref
-            or not (_scalar_or_str_unpack_elem(tt, an)
+            or not (_unpacks_by_value(tt, owned_leaves=False)
                     or _resolved_scalar(tt, an))):
         note_detail("tuple_unpack.target_form")
         raise ThirUnsupported("stmt.tuple_unpack", loc=loc)
@@ -12734,15 +12711,17 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
     if isinstance(stmt, (TpyDelVar, TpyGlobal, TpyNonlocal)):
         # TpyGlobal / TpyNonlocal are no-code faces emitting only the source
         # comment (nonlocal's semantics live entirely in the capture list --
-        # sema's node facts). `del x` follows a skip ladder:
-        # a name that is not the sole owner of its value -- or whose
-        # destruction is a no-op -- emits nothing; a generator or coroutine
-        # closes in place (a started frame cannot move); the rest move-sink
-        # (`{ auto __del_sink = std::move(name); }`, deref-first for an
-        # owning pointer-local).
+        # sema's node facts). `del x` destroys the value only where the
+        # binding owns it (fact 1, `BindingRepr.ownership`) and no other
+        # name refers to it; elsewhere it only unbinds. A module-level `del`
+        # of a global the module itself writes (`own_global`) destroys the
+        # object its slot holds as its own; a function's `global g; del g`
+        # only unbinds. A generator or coroutine closes in
+        # place (a started frame cannot move); the rest move-sink
+        # (`{ auto __del_sink = std::move(name); }`, deref-first for a
+        # pointer-local, null-tested where it may hold None).
         if isinstance(stmt, TpyDelVar):
-            globals_ = analyzer.function_global_decls.get(lc.func, set())
-            sinks: list[tuple[str, bool]] = []
+            sinks: list[tuple[str, bool, bool]] = []
             closes: list[str] = []
             kept = analyzer.ctx.del_keeps.get(stmt, frozenset())
             for name in stmt.names:
@@ -12751,21 +12730,37 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                     # unbinds the name, the object dies at scope end.
                     continue
                 # A narrowed binding has no sink render here; an unknown
-                # name has no binding to sink; an `auto&&` storage-tuple
-                # alias would sink THROUGH the alias, gutting the source's
-                # storage. All reject.
-                if (name not in declared or name in lc.narrow.narrowed
-                        or lc.binding(name).storage_tuple):
+                # name has no binding to sink.
+                if name not in declared or name in lc.narrow.narrowed:
                     # A FRAME-SLOT binding is NOT excluded: the sink
                     # renders the bare member move (`{ auto __del_sink =
                     # std::move(t); }` -- position-blind, the ordinary name
                     # spelling).
                     raise ThirUnsupported("stmt.del_var:binding")
-                if (_del_var_trivial(declared[name], analyzer)
-                        or lc.binding(name).ref_alias
-                        or name in lc.prescan.alias_sources
+                rec = lc.binding(name)
+                # Fact 1 classifies no module storage: the module's own
+                # global owns its object where every binding of its slot is
+                # fresh (`fresh_only`), as an alias slot (`ys = xs`) or an
+                # unpack target's does not; a module-init block local
+                # (`if c: tmp = D(4)`) owns what its C++ storage holds, or,
+                # a pointer local, what a fresh binding gave it.
+                owned = bool(rec.ownership) or (
+                    rec.own_global and (rec.fresh_only or not rec.pointer)
+                ) or (lc.module_init_body and rec.global_cpp is None
+                      and not rec.ref_alias
+                      and (rec.holds_object or rec.reads_as_pointer))
+                if owned and rec.storage_tuple:
+                    # A name bound to one of its elements (`a, n = t`,
+                    # `a = t[0]`) still reads that element; no fact records
+                    # every such binding (a reassigned one leaves the alias
+                    # maps), so an owned storage tuple keeps refusing.
+                    raise ThirUnsupported("stmt.del_var:binding")
+                # A parameter only unbinds, an `Own` one included: what it
+                # was handed dies at scope end
+                # (BUGS.md#del-readonly-holder-unbind-only).
+                if (not owned or name in lc.prescan.alias_sources
                         or name in lc.prescan.param_names
-                        or name in globals_):
+                        or _del_var_trivial(declared[name], analyzer)):
                     continue
                 if isinstance(peel_binding(declared[name]),
                               ConcreteGenType):
@@ -12777,21 +12772,24 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                     # move-sink below.)
                     if (lc.frame_local(name, FrameLocalClass.REBIND_PTR)
                             or not (lc.func.is_generator or lc.func.is_async
-                                    or lc.binding(name).optional_storage)):
+                                    or rec.optional_storage)):
                         raise ThirUnsupported("stmt.del_var:frame_storage")
                     closes.append(THIRName.spell(name, lc.name_cpp(name)))
                     continue
-                if lc.binding(name).pointer:
+                spelled = THIRName.spell(name, lc.name_cpp(name))
+                if rec.reads_as_pointer:
                     # Only a pointer local every binding of which is fresh
-                    # always points at storage it owns; any other may point
-                    # at another binding's storage, so `del` only unbinds it
-                    # and a slot it owns dies at scope end.
-                    if not lc.binding(name).fresh_only:
+                    # always points at storage it owns, or at none once it
+                    # holds None; any other only unbinds, and a slot it owns
+                    # dies at scope end. (An optional-storage binding -- a
+                    # hoisted owned slot -- is its optional: the sink takes
+                    # it whole.)
+                    if not rec.fresh_only:
                         continue
-                    sinks.append((THIRName.spell(name, lc.name_cpp(name)),
-                                  True))
+                    sinks.append((spelled, True, isinstance(
+                        peel_binding(declared[name]), OptionalType)))
                     continue
-                sinks.append((THIRName.spell(name, lc.name_cpp(name)), False))
+                sinks.append((spelled, False, False))
             if closes:
                 _witness("stmt.close_local")
                 close = THIRCloseLocal(names=tuple(closes), loc=loc)

@@ -8626,7 +8626,7 @@ class StatementAnalyzer:
                     # step replaces: it lends no view to a local.
                     self.deduction.mark_view_non_lending(fam, tgt_id)
                 elif not (isinstance(stmt.value, TpyName)
-                          and self.deduction.name_holds_storage(
+                          and self.deduction.name_lends_buffer(
                               stmt.value.name)):
                     # An element of an rvalue (or a field / container
                     # element, or a NAME that only borrows one) source: the
@@ -8634,10 +8634,12 @@ class StatementAnalyzer:
                     # the lowering.
                     self.deduction.mark_view_reassigned_from_owned(name, fam)
                 # A per-statement capture (call / rvalue source) has no name
-                # the hoist rule can place; a NAME source is that tuple.
+                # the hoist rule can place; a NAME source is that tuple. Only
+                # a first binding replaces the entry's roots: a rebind adds
+                # its own.
                 self.deduction.note_view_binding(
                     fam, tgt_id, stmt.value if source_binds_by_ref else None,
-                    replace=True)
+                    replace=stmt.is_new[-1])
             # A view target off a NAME source views that tuple's own element,
             # exactly as `a = t[i]` does, so it registers the same source
             # storage and a reseat of the tuple demotes it to owned.

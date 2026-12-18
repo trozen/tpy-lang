@@ -233,7 +233,7 @@ def test_other_consuming_and_write_forms_stay_uncovered(artifacts: Artifacts, na
     source = th.THIRName(result_type=root.resolved_type, name=name, form=th.Form.STORAGE)
     match operation:
         case "delete":
-            stmt = th.THIRDelVar(sinks=((name, False),))
+            stmt = th.THIRDelVar(sinks=((name, False, False),))
         case "move":
             stmt = th.THIRExprStmt(expr=th.THIRMove(result_type=root.resolved_type, value=source, form=th.Form.STORAGE))
         case "pointer_reseat":

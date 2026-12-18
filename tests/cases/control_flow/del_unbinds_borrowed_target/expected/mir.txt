@@ -1,0 +1,45 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::first@15:0: uncovered (generic body)
+fixtures::first_box@19:0: certified, summary: known
+fixtures::Drop.__del__@11:4: uncovered (missing receiver fact)
+fixtures::Box.__init__@3:4: covered (storage: no_proof_required), summary: known
+fixtures::Drop.__init__@8:4: uncovered (custom record special member), summary: opaque (custom record special member)
+main::__tpy_init: uncovered (module initialization)
+main::unpack_param@12:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::for_target@21:0: covered (storage: no_proof_required), summary: known
+main::head_unpack@29:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+main::for_tuple@37:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+main::generic_call@45:0: uncovered (generic body)
+main::concrete_call@51:0: certified, summary: known
+main::owned_local@59:0: uncovered (custom record special member), summary: opaque (custom record special member)
+main::own_param@69:0: covered (storage: no_proof_required), summary: known
+main::opt_none@76:0: uncovered (owned temporary needs full-expression boundary), summary: opaque (owned temporary needs full-expression boundary)
+main::mk@84:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::opt_call@92:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::value_copy@99:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+main::gen_alias@105:0: uncovered (unsupported hoisted value)
+main::main@113:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_params::__tpy_init: uncovered (module initialization)
+part_params::own_opt_param@10:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_params::gen_own_opt@19:0: uncovered (generic body)
+part_params::opt_loop@25:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+part_params::opt_loop_narrowed@36:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+part_params::borrowed_tuple@47:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_params::borrowed_rec@52:0: covered (storage: no_proof_required), summary: known
+part_params::del_global@62:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+part_params::own_field_borrow@79:0: certified, summary: known
+part_params::own_branch_alias@88:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_params::own_or_none@99:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_params::own_pinned@112:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_params::main@117:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_params::Holder.__init__@72:4: covered (storage: no_proof_required), summary: known
+part_params::Pinned.__init__@107:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::with_target@20:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::closure@42:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::main@51:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::Ctx.__enter__@12:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_positions::Ctx.__exit__@15:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::Holder.method@34:4: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
+part_positions::Ctx.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_positions::Holder.__init__@30:4: uncovered (unsupported tuple scalar), summary: opaque (unsupported tuple scalar)
