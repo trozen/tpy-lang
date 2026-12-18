@@ -53,7 +53,7 @@ that was not in the plan, each with a one-line reason.
 | State | Meaning |
 |---|---|
 | queued | listed; not approved yet (its analysis may be underway) |
-| designed | `/tpy-align` agreed and the user's go given (on the go message, or the agenda sign-off of a localized unit, `/tpy-start` "One sign-off") |
+| designed | `/tpy-align` agreed and the user's go given (on the go message, or the agreed agenda of a localized unit, `/tpy-start` "One sign-off") |
 | implemented | code on the branch, its own tests green |
 | reviewed | `/tpy-review` converged, fixes applied, full suite green |
 | ready | `/tpy-merge-master` (if master moved) + `/tpy-ready` READY, squashed by `/tpy-prep-merge`; awaiting the user's merge |

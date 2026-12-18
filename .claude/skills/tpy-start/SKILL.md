@@ -1,6 +1,6 @@
 ---
 name: tpy-start
-description: Start any unit of work -- a bug, a feature, an extension, a stdlib addition (a re-plan re-enters at /tpy-align, section "Re-plans"). Restates the ask, investigates with agents (reproducer, what master does and prints, the existing mechanism, siblings, related BUGS/TODO entries and other sessions' lines), sizes it localized or architectural, then opens /tpy-align with a half-page fact sheet and an agenda the user signs off point by point. After alignment it runs the design (one writer, or four designers at architectural scope), the critics and the cross-check, and ends with a short go message. Invoke at the start of every unit; nothing is coded before the user's go.
+description: Start any unit of work -- a bug, a feature, an extension, a stdlib addition (a re-plan re-enters at /tpy-align, section "Re-plans"). Restates the ask, investigates with agents (reproducer, what master does and prints, the existing mechanism, siblings, related BUGS/TODO entries and other sessions' lines), sizes it localized or architectural, then opens /tpy-align with a half-page fact sheet and the agenda it discusses with the user point by point. After alignment it runs the design (one writer, or four designers at architectural scope), the critics and the cross-check, and ends with a short go message. Invoke at the start of every unit; nothing is coded before the user's go.
 ---
 
 # /tpy-start
@@ -82,16 +82,19 @@ Write `/tmp/agents/<unit>/facts.md` -- at most half a page, code first:
 - related records and other sessions' lines;
 - the size.
 
-Then run `/tpy-align`: the fact sheet above the agenda, code first. The
-agenda holds the top-level points the user
+Then run `/tpy-align`: the goal restated, the fact sheet, then the agenda,
+code first. The agenda holds the top-level points the user
 owns -- the goal, the scope (in, out, separate units), the language
-rules and diagnostics, the generated C++ for the key shapes, and the
-proposed branch -- each with a one-line recommendation and the fact
+rules and diagnostics, the generated C++ for the key shapes, the
+expected review rounds and the proposed branch -- each with a one-line recommendation and the fact
 behind it. Compiler internals are not agenda points; they belong to the
 design below. For a small fix the agenda may be one point (the shape,
-what it does after the fix, the C++ line that changes, the test).
-Signing off the agenda is not the go; the go comes on the go message
+what it does after the fix, the C++ line that changes, the test), plus
+the scope and the expected review rounds, which every agenda carries.
+Agreeing the agenda is not the go; the go comes on the go message
 (section 7) -- except for a localized unit, see "One sign-off" there.
+The agenda opens the discussion; `/tpy-align` then takes the points one
+at a time unless the user accepts them.
 
 Proposed branch, as an agenda point: on `master` or an unrelated
 branch, a new branch off master with a short kebab-case name; on a
@@ -100,7 +103,17 @@ branch that is already the fitting home, staying put.
 ## 5. Design (after alignment)
 
 The direction is settled; the design fills in the compiler side and
-the details, following `docs/DESIGN_CHECKLIST.md`.
+the details, following `docs/DESIGN_CHECKLIST.md`, inside `agreed.md`'s
+scope. The writer also gives an estimate of the net lines of
+non-test code (`tpyc/`, `lib/`, `runtime/`), for information only: it
+goes into `/tmp/agents/<unit>/size.md` and the go message, never into
+`agreed.md` or `design.md`, which reach the implementer.
+
+**Widening only in the open.** A design may cover a shape outside "In
+scope" only with a reason -- leaving it out would break the twin rule,
+the same change covers it, or the agreed shape cannot be fixed without
+it -- and lists each such addition with its reason and cost. The go
+message carries the list; nothing is added without a line there.
 
 **Localized** -- one writer (the orchestrator or an agent) writes
 `/tmp/agents/<unit>/design.md`.
@@ -171,6 +184,9 @@ point? Does any option or mechanism exist only because an earlier
 decision was wrong? "Premise wrong" is reported above any choice
 between options.
 
+A shape the design covers beyond `agreed.md`'s In scope list without a
+line in its additions list is a finding for every critic.
+
 Merge the findings into `critics.md`, tagged `[both: ...]` (two model
 families, or a cross-family reviewer and a critic), `[codex]`,
 `[gemini]`, `[fable]`, `[critic]`; Fable with an Opus critic is not
@@ -196,18 +212,25 @@ At most half a page:
   (count, kind, one before/after line);
 - only the findings (designers or critics) that challenged an agreed
   point or needed a new choice, and how they were settled;
+- "Added beyond agreed scope: <shape>, because <reason>, cost <lines /
+  tests>", one line per addition, for the user to approve or strike;
+  approved ones go into `agreed.md`'s `## Scope`;
+- the line estimate and the expected review rounds;
 - confidence and what caps it; the branch.
 
-**One sign-off for a localized unit.** When the user signed off the
-whole agenda with nothing rejected or changed, and no critic or
-cross-check finding challenged an agreed point or needed a new choice,
-the agenda sign-off is the go: the go message is sent as a notice
+**One sign-off for a localized unit.** When every agenda point was
+agreed as recommended (accepted, or discussed and kept), the design
+adds nothing beyond the agreed scope, and no critic or cross-check
+finding challenged an agreed point or needed a new choice,
+that agreement is the go: the go message is sent as a notice
 ("starting") and implementation begins. Anything else waits for the go.
 
 The user's go starts implementation (CLAUDE.md "Orchestration"). First
 the agreed branch: a new one is `git checkout -b <name> master` (never
 propose deleting an old branch). The implementer's brief quotes
-`agreed.md` verbatim with its dates and names `design.md`. Record the
+`agreed.md` verbatim with its dates and names `design.md`; it carries no
+line estimate. The implementer stays inside `## Scope`: anything else it
+notices is reported, not fixed (CLAUDE.md "A branch holds its goal"). Record the
 unit as `designed` in `SESSION.md`, `decision pending` cleared.
 
 ## Re-plans

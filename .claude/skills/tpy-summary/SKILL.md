@@ -54,6 +54,7 @@ C++ after:   <the 1-4 lines>
 
 ## Open
 - <decisions pending or followups filed, with slugs>        (omit if none)
+- noticed, filed: <out-of-scope items found during the work, with slugs>   (omit if none)
 ```
 
 ## Rules

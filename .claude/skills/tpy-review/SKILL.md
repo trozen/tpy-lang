@@ -35,12 +35,12 @@ If there are uncommitted changes, the review covers both committed and uncommitt
 
 **Follow-up rounds review only the tail** since the HEAD the previous round reviewed (its report names it; if unknown, use the branch point) -- never since the previous round's fix commit, which a diff would exclude. The tail is the branch's own work: `git log --first-parent --no-merges <sha>..HEAD` plus each master merge's conflict resolution (`git show --remerge-diff <merge>`); master's commits brought in by a merge are not tail.
 
-**Convergence, not a fixed cap.** Rounds should converge: each finds fewer and smaller defects, and a tail round with no "Handle now" items ends the tail rounds (the closing round above follows). Usually no more than three rounds are needed; a complex unit may need more, and that is a judgement call. When follow-up rounds keep finding NEW real defects instead of converging, stop before the next round: that points at the initial plan or analysis, not at the fixes. Re-examine the plan before doing anything else, and show the user that reasoning:
+**Convergence and the round limit.** Rounds should converge: each finds fewer and smaller defects, and a tail round with no "Handle now" items ends the tail rounds (the closing round above follows). The expected number of rounds is in `agreed.md`'s `## Scope` (usually 2 localized, 3 architectural); a round past it is not dispatched -- stop and ask the user to continue, re-plan or split, with the analysis below. Every round counts, the closing round included; after each, update `Review rounds: <m> expected, <n> used` in `## Scope`. A limit stop runs no extra reviewer. When follow-up rounds keep finding NEW real defects instead of converging, stop before the next round: that points at the initial plan or analysis, not at the fixes. Re-examine the plan before doing anything else, and show the user that reasoning:
 
 - **What the rounds found** -- the defects of each round, grouped into the recurring class(es).
 - **Why the plan produced them** -- which assumption, missed sibling, wrong invariant or wrong layer of the original analysis lets that class keep appearing.
 - **Was the plan right?** -- a verdict: the approach holds and only its coverage was incomplete, or the approach itself is wrong.
-- **What now** -- recommended next step (extend the plan and re-review, re-plan via `/tpy-align` (`/tpy-start` "Re-plans"), or back out), with the Python shapes and generated C++ that the corrected plan would change.
+- **What now** -- recommended next step (continue with a new round total the user sets, split the unit, re-plan via `/tpy-align` (`/tpy-start` "Re-plans"), or back out), with the Python shapes and generated C++ that the corrected plan would change.
 
 Then wait for the user's decision.
 
@@ -87,9 +87,9 @@ Each prompt should include:
 - The pre-classified file list relevant to that specialist (so the agent doesn't waste tokens re-discovering)
 - A reminder to output in the specialist's documented format
 
-Never pass the implementer's report, the branch summary or this conversation: reviewers judge the code at the sha, not claims about it. The approved design (its `design.md`) and the user's `agreed.md` may go along.
+Never pass the implementer's report, the branch summary or this conversation: reviewers judge the code at the sha, not claims about it. The approved design (its `design.md`) may go along; the user's `agreed.md` always does.
 
-The cross-check's one prompt file, shared by Codex and Gemini (launch, directories and exit codes per CLAUDE.md "Orchestration") names the repo path, the current round's range as the exact git command to run (`git diff <BASE>` for round 1 and closing, so the working tree is included; the tail range otherwise) and the approved design with `agreed.md`, asks for defects only (wrong C++, silent divergence from CPython, a missed sibling position, a parallel implementation of an existing decision, a missing test), each with `file:line`, in the same Critical / Warning / Suggestion sections. A reviewer still unavailable after that is named in the report header with its reason.
+The cross-check's one prompt file, shared by Codex and Gemini (launch, directories and exit codes per CLAUDE.md "Orchestration") names the repo path, the current round's range as the exact git command to run (`git diff <BASE>` for round 1 and closing, so the working tree is included; the tail range otherwise) and the approved design with `agreed.md`, asks for defects only (wrong C++, silent divergence from CPython, a missed sibling position within `agreed.md`'s In scope list, a parallel implementation of an existing decision, a missing test), each with `file:line`, in the same Critical / Warning / Suggestion sections. A reviewer still unavailable after that is named in the report header with its reason.
 
 Example prompt skeleton:
 
@@ -115,6 +115,8 @@ Once all specialists return, synthesize a unified report. Be terse -- one bullet
 - **Note clean specialists**: list them explicitly so the user sees what was checked.
 - **Minimize code references**: include `file:line` only when the user needs it to find the issue. Generic findings don't need a line reference.
 
+- **Scope check**: besides the findings, list each change in the round's range that delivers a shape not on `agreed.md`'s In scope list and not an approved addition -- by test section and changed function, not by file; a fix to a defect the branch introduced is in scope. Each is a Warning, "outside agreed scope", set aside for the user (step 9) as a one-line question: keep it as an addition, or revert it and file it. Never filed while the change stays.
+
 ### 6. Present the unified report
 
 Severity carries the action. Make it explicit in the section headers so the user can triage at a glance:
@@ -126,7 +128,8 @@ Severity carries the action. Make it explicit in the section headers so the user
 ```
 # /tpy-review report
 
-Base: <BASE> | HEAD reviewed: <SHA> | round: <round 1 | tail | closing> | <diff --stat one-liner of the round's range>
+Base: <BASE> | HEAD reviewed: <SHA> | round <n> of <m>: <round 1 | tail | closing> | <diff --stat one-liner of the round's range>
+Size: <the /tpy-status "Size" line>   (past the overrun mark, one more line: what used the lines -- scope or a bad estimate)
 Dispatched: <list> | Clean: <list> | Cross-check: Codex ran / unavailable (<why>), Gemini ran / unavailable (<why>) / not this round (tail)
 
 ## Must fix (Critical, <N>)
@@ -148,7 +151,7 @@ After the report, add a short **Recommendation** section: a single flat bullet l
 Each bullet: one action + one short reason. No file:line refs here (they're in the report above), no per-specialist attribution, no severity tags. Order by what should happen first.
 
 Cover three buckets, but only as bullets -- do not use sub-headers:
-- **Handle now**: every Critical, plus any Warning cheap enough to fix before commit -- each passing step 10's defect-or-scope test (the approved design promised it, or the branch broke it); one that fails it goes to File and defer, whatever its severity.
+- **Handle now**: every Critical, plus any Warning cheap enough to fix before commit -- each passing step 10's defect-or-scope test (its shape is on `agreed.md`'s In scope list, or the branch broke it); one that fails it goes to File and defer, whatever its severity. A defect the branch introduced is Handle now whatever its severity, never deferred or skipped.
 - **File and defer**: Warnings worth tracking in `BUGS.md` / `TODO.md` but not blocking; Suggestions worth remembering.
 - **Skip**: Suggestions not worth tracking (say so explicitly so the user knows they were considered).
 
@@ -216,9 +219,9 @@ Set aside only bullets that need the user -- those CLAUDE.md "Decide what the us
 - The same stop applies when an item's fix would make a verdict depend on analysis or source order, or add an exception to a rule the user sees (the "Stop rule", `docs/DESIGN_CHECKLIST.md` section 3): that fix is at the wrong layer. Present the missing fact and its home instead of applying the patch, even when the patch is small -- a review round's fixes are where symptom patches accumulate.
 - **Rule and twin first.** Before an item is triaged as a regression or a fix is chosen, write one line for it: the language rule for the shape, its twin(s) -- a `@native` stub and the user class with the same declaration, a generic and its concrete version, a union member and its scalar, a tuple element and its scalar -- and what each gives today, probed. That line decides the fix; "it worked on master" is an input to it, never the reason on its own, and an option is never chosen because it changes nothing against master or avoids asking the user. The line goes into the fix brief verbatim.
 - Each applied item is stated with its probe before it is handed to an implementer or applied: the shape the finding names, the generated C++ line or output the fix must produce (checked with `uv run tpy --dump-code` on the current tree, not predicted), and the nearest shape that must keep working. Both shapes become test sections in the round's commit (`docs/PITFALLS.md` `review-fix-probed`).
-- **A fix covers the finding's scope, not its line.** Before applying a fix, walk the finding's shape through the scope matrix (`docs/DESIGN_CHECKLIST.md` section 4) -- the positions, the sibling forms (loop / comprehension / generator, a nested literal, a walrus), the generic and binding twins -- and decide each cell the same defect reaches by the defect-or-scope test below: fix the cells the design promised or the branch broke, each with a test section (an `error_` case keeps its one representative position), and file the rest. A finding fixed at the one line it names leaves its siblings for the next round.
+- **A fix covers the finding's scope, not its line -- inside the agreed scope.** Before applying a fix, walk the finding's shape through the scope matrix (`docs/DESIGN_CHECKLIST.md` section 4), over the shapes on `agreed.md`'s In scope list (with approved additions) only -- the positions, the sibling forms (loop / comprehension / generator, a nested literal, a walrus), the generic and binding twins -- and decide each cell the same defect reaches by the defect-or-scope test below: fix the in-scope cells and the cells the branch broke, each with a test section (an `error_` case keeps its one representative position), and file the rest. A finding fixed at the one line it names leaves its siblings for the next round.
 - **A fix that removes or replaces an existing mechanism is not a review fix.** Stop and surface it as a re-plan (`/tpy-align`): it changes the approved design, and its effects land far from the round that made it.
-- **Defect, or new scope?** A finding (or a scope cell) is fixed in the branch when the branch's approved design promised the shape it names, or the branch broke it -- a regression is always fixed. A shape the design did not cover and the branch did not break -- a new position, form or rule -- is new scope: file it as a followup unit (`TODO.md` / `BUGS.md`) instead of widening the branch. The branch keeps its approved size.
+- **Defect, or new scope?** A finding (or a scope cell) is fixed in the branch when its shape is on `agreed.md`'s In scope list (with the additions the user approved), or the branch broke it -- a regression is always fixed. A shape outside it that the branch did not break -- a new position, form or rule -- is new scope: file it as a followup unit (`TODO.md` / `BUGS.md`) instead of widening the branch. The branch keeps its approved size.
 - File each "File and defer" item into `BUGS.md` or `TODO.md` using the existing structure of each file (one-line summary, short context, `file:line` where relevant). Don't double-file.
 - Run targeted `uv run pytest -k <pattern>` for cases plausibly affected as you make changes. After all items are applied, run `uv run pytest` once to confirm nothing else regressed.
 - Snapshot churn on *existing* tests follows CLAUDE.md's snapshot policy: covered when the approved plan listed it; beyond it, neutral or improving churn is noted in the round's summary, a regression or behavior change stops for the user.

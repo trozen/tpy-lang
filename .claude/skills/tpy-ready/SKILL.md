@@ -73,7 +73,7 @@ Compare the branch's *intent* (the conversation / commit messages) against what 
 - **Unreviewed tail -- judged, not forced.** Take the HEAD the last review round reviewed (its report names it) and list the branch's own work since then: `git log --first-parent --no-merges <sha>..HEAD` plus each master merge's resolution (`git show --remerge-diff <merge>`); master's commits are not tail. A round never covers its own output, so its fixes are always in the tail. Report the range in one line and decide by content:
   - tests, docs, scripts, snapshot regeneration, or review fixes the round itself specified -> no further round.
   - small mechanical compiler edits (a rename, a moved helper, a one-line guard) -> no further round; name them.
-  - substantial new logic in `tpyc/`, `lib/tpy/` or `runtime/` no round has seen -> one more `/tpy-review` round over the tail only (unless the rounds so far are not converging: then stop per `/tpy-review`'s convergence rule).
+  - substantial new logic in `tpyc/`, `lib/tpy/` or `runtime/` no round has seen -> one more `/tpy-review` round over the tail only (unless the rounds so far are not converging, or `agreed.md`'s expected rounds are used up: then stop per `/tpy-review`'s convergence rule and ask the user).
 
 ### 6. Retrospective -- would you build it this way again?
 

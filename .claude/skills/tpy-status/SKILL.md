@@ -38,6 +38,8 @@ State: <state> -- <step now, e.g. "review round 2: 3 agents running">
 Asks you: <the open question, one line> | nothing
 Progress: <last commit or result, with its time> -- on track | stuck: <why>
 ETA: <to READY, e.g. "~2 h: 1 review round + full suite"> | unknown: <why>
+Size: review round <n> of <m> | <+N> lines (estimate <+E>, <k>x)
+Outside scope: <branch work not in agreed.md ## Scope> | none
 Next: 1. <item>  2. <item>  3. <item>
 Waiting on: <session: what>          (only when there is something)
 ```
@@ -51,4 +53,21 @@ Waiting on: <session: what>          (only when there is something)
   review rounds, full suites), each with a rough length from this
   unit's own record; it names out-of-scope work that lengthens it.
   "unknown" with its reason beats a guess.
+- **Size**: rounds from the review record against `agreed.md`'s
+  expected rounds; lines are net non-test code of this unit, working tree
+  included: `git diff --shortstat <base> -- tpyc lib runtime
+  ':!tpyc/**/test_*.py'` plus the lines of untracked new files there,
+  `<base>` = `git merge-base master HEAD`, or the later base sha in
+  `size.md` when the unit is stacked on an earlier one; against the
+  estimate in `size.md`, omitted
+  before the design. For a positive estimate show the ratio; for zero or
+  negative show the difference. The overrun mark: over 2x a positive
+  estimate, or net positive / 100+ lines above a zero or negative one.
+  Information, not a verdict; past the mark, the session's next message
+  to the user carries one line: what used the lines, scope or a bad
+  estimate.
+- **Outside scope**: each changed test section and changed function
+  since `<base>` mapped to an In scope entry, an approved addition, or a
+  fix to a defect the branch introduced; list what maps to
+  none, "unclear: <what>" when it cannot tell, "none" when all map.
 - One line per field; no history, no mechanism.

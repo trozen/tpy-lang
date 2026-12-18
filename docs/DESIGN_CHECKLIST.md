@@ -11,6 +11,12 @@ The agreed points are the contract. A section below that cannot be
 satisfied without changing one of them is not settled by the writer: it
 goes back to the user through `/tpy-align` as a reopened point.
 
+**Scope.** Every section applies inside `agreed.md`'s `## Scope`: the
+scope matrix, the sibling survey and "fix the class" cover the in-scope
+shapes. A shape outside it enters the design only through the
+"Widening only in the open" list of `/tpy-start` section 5; otherwise it
+is filed.
+
 ## 1. The rule and its root
 
 - **The rule, in one sentence** -- what a user reads to predict the
@@ -41,8 +47,8 @@ goes back to the user through `/tpy-align` as a reopened point.
   shared path, with the one real difference at the single site that
   consumes it. A shared path that cannot take it within this unit is a
   finding for the user, not a reason to fork.
-- **Fix the class, not the instance** -- a chokepoint every site routes
-  through beats per-site patches. A single-instance fix needs a stated
+- **Fix the class, not the instance** -- within the agreed scope, a
+  chokepoint every site routes through beats per-site patches. A single-instance fix needs a stated
   reason and a BUGS.md entry for every sibling left unfixed.
 - **Where each piece lives** -- parser (`tpyc/parse/`), sema (which
   module, which new fact), type system (`typesys.py`, `coercions.py`,

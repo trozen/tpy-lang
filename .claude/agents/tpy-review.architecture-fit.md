@@ -37,7 +37,7 @@ When the prompt says `DESIGN MODE` (the prompt carries the protocol), ask these 
 - Does it go through an existing generic path, or add a special case? Name the existing helper / predicate / `TypeDef` field it should extend (Process steps 2-3) -- a design that mints a parallel implementation of an existing decision is Critical.
 - Is the new fact decided once, where it is decided, and read from there (a THIR node or the lowering context), or re-derived at the consumer?
 - Is it keyed on a method name or a callee kind (the THIR RULE in CLAUDE.md), order-dependent, or size-proportional in overload resolution, protocol conformance or mutation propagation?
-- Does the scope matrix list every sibling position, and is every excluded cell named and filed (`TODO.md` for a deferred slice, `BUGS.md` for an unfixed sibling defect)?
+- Does the scope matrix list every sibling position within `agreed.md`'s In scope list, does a shape beyond it appear only in the design's additions list, and is every excluded cell named and filed (`TODO.md` for a deferred slice, `BUGS.md` for an unfixed sibling defect)?
 
 ## Checks
 
