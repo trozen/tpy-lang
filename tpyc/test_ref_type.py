@@ -67,13 +67,13 @@ class TestRefTypeToCpp:
         ref = RefType(NominalType("Point"))
         assert ref.to_cpp_param_type() == "Point&"
 
-    def test_to_cpp_param(self):
+    def test_param_decl_cpp(self):
         ref = RefType(NominalType("Point"))
-        assert ref.to_cpp_param("x") == "Point& x"
+        assert ref.param_decl_cpp() == "Point&"
 
-    def test_to_cpp_const_param(self):
+    def test_param_decl_cpp_const(self):
         ref = RefType(NominalType("Point"))
-        assert ref.to_cpp_const_param("x") == "const Point& x"
+        assert ref.param_decl_cpp(True) == "const Point&"
 
     def test_to_cpp_stored(self):
         ref = RefType(NominalType("Point"))

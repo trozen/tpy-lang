@@ -1462,7 +1462,7 @@ class _Lowering:
                          and isinstance(placement.declaration, th.THIRWhile)),
                          "repeated condition select emplacement")
         if fn is not None:
-            _require(fn, fn.error_return_cpp is None, "error-return body")
+            _require(fn, not th.declares_error(fn.signature), "error-return body")
             _require(fn, not fn.layout.hoisted_locals, "hoisted declarations")
         callee = fn.resolved_callee if fn is not None else None
         # A follows-receiver result has the access of the body's own receiver.
@@ -4809,7 +4809,7 @@ class _Lowering:
                 return self.put_jump(stmt.loc, isinstance(stmt, th.THIRContinue))
             case th.THIRParamCopy():
                 # The body's owned copy of a borrowed parameter it reassigns; reads see the copy.
-                _plain(stmt, {"name", "cpp_type", "init_cpp"})
+                _plain(stmt, {"name", "type", "kind"})
                 _require(stmt, any(s is stmt for s in self.top_statements) and stmt.name in self.parameters
                          and self.owned_leaf_bound(stmt.name) is False, "param copy needs a borrowed owned-leaf parameter")
                 typ = self.bound(stmt.name).type

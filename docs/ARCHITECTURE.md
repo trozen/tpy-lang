@@ -61,8 +61,12 @@ type renderer, concept and `@dynamic` base names) come in through one
 const a frame holds a capture at (`THIRResumableFrame.const_params`) are body
 facts the printer passes in or adds around it. A frame's head keeps its own
 dialect (`frame_template_parts`: `F_<p>` per `Fn`, no `requires`) over the
-same `ParamDecl.deduced`. A nested def printed as a frame member and the
-THIR lambda forms still spell their own parameters.
+same `ParamDecl.deduced`. A nested def, as a closure or as a frame member,
+and a lambda spell their parameters and result through the same speller
+(`nested_signature_cpp`, `lambda_signature_cpp`): a closure's signature under
+the naming its enclosing body was lowered in (`LoweredModule.body_namings`),
+a frame member's under the naming of the declaration or definition it is
+printed in.
 
 A generator or coroutine body is two THIR publications. The FRAME
 (`THIRResumableFrame`, `tpyc/thir/frame.py`) is decided by the frame builder

@@ -1470,27 +1470,17 @@ class CodeGenContext:
     persistent_rebind_slots: dict[str, str] = field(default_factory=dict)
     current_ns: Namespace | None = None
     in_method: bool = False
-    in_consuming_method: bool = False
-    in_property_getter: bool = False
     # The NominalType of the record whose method is currently being emitted.
     # Set by records.py / functions.py around method bodies and read by
     # `lookup_var_type` so `self` resolves to the enclosing class type --
     # enables `isinstance(self, Sub)` polymorphic-dispatch routing in codegen.
     current_method_record_type: 'TpyType | None' = None
     current_return_type: TpyType | None = None
-    # Exact C++ spelling of the current function's emitted return type
-    # (signature source of truth, including std::expected wrapping and
-    # method special cases). Read by _make_return to type the pre-finally
-    # return-value temp; 'auto' would reject the braced / std::nullopt
-    # spellings some return sites pass.
-    current_return_cpp: str | None = None
     # Generator yield type. Set at the generator-body entry point (state-machine
     # __next__) and read by all yield
     # emission sites so they share one source of truth instead of threading
     # the type through call signatures.
     current_yield_type: TpyType | None = None
-    current_error_return: str | None = None
-    error_return_stmt_handled: bool = False
     current_func_params: dict[str, TpyType] = field(default_factory=dict)
     current_type_param_bounds: dict[str, TpyType] = field(default_factory=dict)
 
@@ -1607,7 +1597,6 @@ class CodeGenContext:
     # Identifies the current hoist scope so a held-back rebind-slot decl
     # drains into the scope that reserved it (see use_rebind_slot).
     hoist_scope_id: int = 0
-    _hoist_scope_counter: int = 0
     # slot -> the hoist scope that reserved it; outlives the held-back decl.
     rebind_slot_scopes: dict[str, int] = field(default_factory=dict)
 
@@ -1633,10 +1622,6 @@ class CodeGenContext:
 
     # --- try/except ---
     try_except_counter: int = 0
-    # When set, we're inside a try body -- error_return calls should goto this label
-    try_except_label: str | None = None
-    # When set (except E as e), error_return calls should move error into this var before goto
-    try_except_err_opt: str | None = None
 
     # --- finally (inline emit pattern) ---
     # Stack of active try/finally (and with) blocks. Codegen invokes
@@ -1743,17 +1728,6 @@ class CodeGenContext:
     # When generating a loop with an else clause, the goto label name is
     # pushed here so TpyBreak codegen can emit `goto label` instead of `break`.
     loop_else_labels: list[str] = field(default_factory=list)
-
-    # --- break-past-switch support ---
-    # match lowering emits C++ `switch` blocks that would capture a user
-    # `break;`. Each loop pushes "" here; when a break is emitted with
-    # match_switch_depth > 0 (a switch sits between the break and the
-    # innermost loop) the top entry is filled with a label name and the
-    # loop emits `label:;` after its closing brace. Loops save/zero
-    # match_switch_depth around their bodies; the switch-based match
-    # emitters increment it around arm-body emission.
-    loop_break_labels: list[str] = field(default_factory=list)
-    match_switch_depth: int = 0
 
     # --- Cross-module import tracking ---
     user_module_imports: set[str] = field(default_factory=set)
@@ -1878,10 +1852,7 @@ class CodeGenContext:
         self.current_ns = None
         self.indent_level = 0
         self.current_return_type = None
-        self.current_return_cpp = None
         self.current_yield_type = None
-        self.current_error_return = None
-        self.error_return_stmt_handled = False
         self.current_func_params = {}
         self.current_type_param_bounds = {}
         self.in_method = False
@@ -1898,8 +1869,6 @@ class CodeGenContext:
         self.iter_counter = 0
         self.unpack_counter = 0
         self.loop_else_labels = []
-        self.loop_break_labels = []
-        self.match_switch_depth = 0
         self.finally_stack = []
 
     def indent(self) -> str:
@@ -1994,119 +1963,6 @@ class CodeGenContext:
         self.declared_vars.update(self.walrus_pointer_locals)
         self.local_scope_names.update(self.walrus_pointer_locals)
         self.rebind_slots.update(self.persistent_rebind_slots)
-
-    @contextmanager
-    def nested_hoist_scope(self) -> 'Iterator[list[str]]':
-        """Collect a lambda-rendered body's held-back declarations separately.
-
-        `pending_hoist_decls` is drained at the enclosing FUNCTION prologue,
-        which a lambda body cannot reach: the declaration would either never be
-        written (an emitter that does not drain) or land outside the lambda's
-        explicit capture list. A body rendered into a lambda therefore collects
-        its own and drains them at its own prologue -- the caller buffers the
-        body and writes the yielded list ahead of it.
-        """
-        saved = self.pending_hoist_decls
-        saved_id = self.hoist_scope_id
-        self.pending_hoist_decls = []
-        self._hoist_scope_counter += 1
-        self.hoist_scope_id = self._hoist_scope_counter
-        try:
-            yield self.pending_hoist_decls
-        finally:
-            self.pending_hoist_decls = saved
-            self.hoist_scope_id = saved_id
-
-    @contextmanager
-    def nested_def_emission_scope(self, return_type: TpyType | None,
-                                  return_cpp: str | None,
-                                  error_return_cpp: str | None) -> 'Iterator[None]':
-        """Isolate per-function emission context across a nested-def body.
-
-        A nested def emits as a C++ lambda inside the enclosing function's
-        body, but it is its own function: a `return` inside it must not walk
-        the OUTER finally_stack (inlining the outer finally into the lambda),
-        an @error_return call must not `goto` the enclosing function's
-        except label, and async/generator frame emission modes must not
-        apply to the lambda body. Save/clear everything reset_scope
-        initializes per function except local-scope state (the caller
-        handles that via snapshot_local_scope) and name counters (which
-        must keep incrementing across the boundary).
-        """
-        saved = (
-            self.finally_stack,
-            self.try_except_label,
-            self.try_except_err_opt,
-            self.loop_else_labels,
-            self.loop_break_labels,
-            self.match_switch_depth,
-            self.current_return_type,
-            self.current_return_cpp,
-            self.current_error_return,
-            self.error_return_stmt_handled,
-            self.in_async_coro_body,
-            self.in_generator_resumable_body,
-            self.in_generator_finally_helper,
-            self.async_coro_return_cpp,
-            self.async_coro_done_state,
-            self.generator_resumable_done_state,
-            self.current_yield_type,
-            self.async_pending_return_flag,
-            self.async_pending_return_slot,
-            self.async_pending_return_target_state,
-            self.async_pending_return_boundary,
-            self.in_property_getter,
-            self.in_consuming_method,
-        )
-        self.finally_stack = []
-        self.try_except_label = None
-        self.try_except_err_opt = None
-        self.loop_else_labels = []
-        self.loop_break_labels = []
-        self.match_switch_depth = 0
-        self.current_return_type = return_type
-        self.current_return_cpp = return_cpp
-        self.current_error_return = error_return_cpp
-        self.error_return_stmt_handled = False
-        self.in_async_coro_body = False
-        self.in_generator_resumable_body = False
-        self.in_generator_finally_helper = False
-        self.async_coro_return_cpp = None
-        self.async_coro_done_state = None
-        self.generator_resumable_done_state = None
-        self.current_yield_type = None
-        self.async_pending_return_flag = None
-        self.async_pending_return_slot = None
-        self.async_pending_return_target_state = None
-        self.async_pending_return_boundary = 0
-        self.in_property_getter = False
-        self.in_consuming_method = False
-        try:
-            yield
-        finally:
-            (self.finally_stack,
-             self.try_except_label,
-             self.try_except_err_opt,
-             self.loop_else_labels,
-             self.loop_break_labels,
-             self.match_switch_depth,
-             self.current_return_type,
-             self.current_return_cpp,
-             self.current_error_return,
-             self.error_return_stmt_handled,
-             self.in_async_coro_body,
-             self.in_generator_resumable_body,
-             self.in_generator_finally_helper,
-             self.async_coro_return_cpp,
-             self.async_coro_done_state,
-             self.generator_resumable_done_state,
-             self.current_yield_type,
-             self.async_pending_return_flag,
-             self.async_pending_return_slot,
-             self.async_pending_return_target_state,
-             self.async_pending_return_boundary,
-             self.in_property_getter,
-             self.in_consuming_method) = saved
 
     def register_walrus_deref(self, name: str, deref: str) -> None:
         """Install the `(*slot)` read rewrite for a walrus optional-slot local

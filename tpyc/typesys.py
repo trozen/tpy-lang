@@ -56,17 +56,21 @@ _qualify_shadowed_aliases = False
 
 
 @contextmanager
-def qualify_shadowed_nominals(*, scalars: bool = False, aliases: bool = False):
+def qualify_shadowed_nominals(nominals: bool = True, *, scalars: bool = False,
+                              aliases: bool = False, inherit: bool = True):
     """Render local nominal leaves fully-qualified for the duration -- used
     around the C++ emission of a record whose member shadows a same-named
-    type; `scalars` qualifies the standard types and fixed-width integers
-    as well, `aliases` the union aliases the type resolver spells."""
+    type (`nominals`); `scalars` qualifies the standard types and
+    fixed-width integers as well, `aliases` the union aliases the type
+    resolver spells. Each adds to what encloses the block; with `inherit`
+    off the block drops that."""
     global _qualify_shadowed_nominals, _qualify_std_scalars, _qualify_shadowed_aliases
     prev = (_qualify_shadowed_nominals, _qualify_std_scalars,
             _qualify_shadowed_aliases)
-    _qualify_shadowed_nominals = True
-    _qualify_std_scalars = prev[1] or scalars
-    _qualify_shadowed_aliases = prev[2] or aliases
+    base = prev if inherit else (False, False, False)
+    _qualify_shadowed_nominals = base[0] or nominals
+    _qualify_std_scalars = base[1] or scalars
+    _qualify_shadowed_aliases = base[2] or aliases
     try:
         yield
     finally:
@@ -887,9 +891,8 @@ class TpyType:
 
     def param_passing(self, signature_const: bool = False) -> 'ParamPassing':
         """The passing convention of this type's parameter form -- the fact
-        `to_cpp_param` (`signature_const` False) or `to_cpp_const_param`
-        (True) spells. Every class overriding the parameter render
-        overrides this beside it."""
+        `param_decl_cpp` spells, const at `signature_const`. Every class
+        overriding the parameter render overrides this beside it."""
         td = self._nominal_td()
         if td is not None and td.param_passing is not None:
             return td.param_passing
@@ -911,9 +914,8 @@ class TpyType:
                                if isinstance(arg, TpyType))
 
     def param_decl_cpp(self, const: bool = False) -> str:
-        """The C++ type a parameter of this type is declared with -- the one
-        spelling `to_cpp_param` / `to_cpp_const_param` name, and a value
-        built for the parameter (an open slot's None) is typed by.
+        """The C++ type a parameter of this type is declared with -- and a
+        value built for the parameter (an open slot's None) is typed by.
 
         Mutable (`const` False): value types (primitives, views) `T`, object
         types (containers, records) `T&`; a type with a
@@ -933,18 +935,6 @@ class TpyType:
         if self.is_value_type():
             return self.to_cpp()
         return f"const {self.to_cpp()}&"
-
-    def to_cpp_param(self, name: str) -> str:
-        """The C++ mutable-context parameter declaration for this type
-        (`param_decl_cpp`). Caller (gen_params) selects between this and
-        to_cpp_const_param by the parameter's const verdict."""
-        return f"{self.param_decl_cpp(False)} {name}"
-
-    def to_cpp_const_param(self, name: str) -> str:
-        """The C++ const parameter declaration for this type
-        (`param_decl_cpp`), for constructor params and other contexts where
-        mutation is not needed."""
-        return f"{self.param_decl_cpp(True)} {name}"
 
     def to_cpp_tag(self) -> str:
         """This type spelled as a C++ template or form-trait ARGUMENT
@@ -5929,6 +5919,32 @@ def final_type_str_to_strview(t: 'TpyType') -> 'TpyType':
     return t
 
 
+def storage_type(t: 'TpyType | None') -> 'TpyType | None':
+    """A type as a storage slot sees it: the transparent wrappers and `Own`
+    peeled, also under an Optional (`Own[T] | None` stores the same
+    `std::optional<T>` a `T | None` field holds) and on tuple elements."""
+    if t is None:
+        return None
+    t = _own_peeled(unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t))))
+    if isinstance(t, TupleType):
+        elems = tuple(_own_peeled(unwrap_readonly(e)) for e in t.element_types)
+        if any(n is not unwrap_readonly(e)
+               for n, e in zip(elems, t.element_types)):
+            t = dc_replace(t, element_types=elems)
+    return t
+
+
+def _own_peeled(t: 'TpyType') -> 'TpyType':
+    """`t` with its `Own` peeled, under an Optional too."""
+    if isinstance(t, OwnType):
+        return unwrap_readonly(t.wrapped)
+    if isinstance(t, OptionalType):
+        own = unwrap_optional_own(t)
+        if own is not None:
+            return dc_replace(t, inner=unwrap_readonly(own.wrapped))
+    return t
+
+
 def unwrap_optional_own(t: 'TpyType') -> 'OwnType | None':
     """Extract OwnType from Own[T] or Own[T] | None. Inside the Optional a
     `readonly` or Send/Sync wrapper over the `Own` is looked through. The
@@ -5999,7 +6015,7 @@ def param_holds_callee_copy(ptype: 'TpyType') -> bool:
     `ptype` carries, so the parameter is the function's storage, like a
     local, and a view or reference of it dies when the function returns:
     an `Own[...]` parameter, or one passed by a value form that owns
-    storage -- the passing `to_cpp_param` spells (`signature_const` False:
+    storage -- the passing `param_decl_cpp` spells (`signature_const` False:
     only a `CallableType` flips under const, and it holds no viewable
     buffer) is `VALUE` and the copy owns its storage (`copy_owns_storage`).
     A tuple with `Own` elements is not one: only its owned elements are the
@@ -7219,7 +7235,7 @@ class UnionType(TpyType):
     def to_cpp_param_type(self) -> str:
         # A recursive-alias wrapper is a single nominal struct, not a
         # pointer-variant; it follows the reference-type param convention
-        # (mutable `X&`, const `const X&` via to_cpp_const_param), checked
+        # (mutable `X&`, const `const X&`, `param_decl_cpp`), checked
         # before uses_pointer_repr so a wrapper never renders as a ptr-variant.
         if self.needs_wrapper():
             return f"{self.to_cpp()}&"

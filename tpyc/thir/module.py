@@ -8,16 +8,35 @@ seal is an internal error: the printer never lowers.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any, Iterable, Mapping
+from typing import TYPE_CHECKING, Any, Iterable, Iterator, Mapping
 
+from ..compilation_context import rendering
 from ..identity_map import IdentityMap
+from ..typesys import qualify_shadowed_nominals
 
 if TYPE_CHECKING:
     from ..parse import TpyFunction
-    from ..typesys import ModuleRenderEnvs, TpyType
+    from ..typesys import ModuleRenderEnvs, RenderEnv, TpyType
     from .nodes import THIRExpr, THIRFunction
+
+
+@dataclass(frozen=True)
+class BodyNaming:
+    """How one body names the types it spells: the render env and the
+    shadow rule it is lowered under. A closure's signature is printed under
+    its body's: the body's own names (a parameter, a comprehension
+    variable) may hide an alias or a class that the code around the body
+    spells."""
+    env: 'RenderEnv'
+    shadows: bool
+
+    @contextmanager
+    def scope(self) -> 'Iterator[None]':
+        with rendering(self.env), qualify_shadowed_nominals(self.shadows, inherit=False):
+            yield
 
 
 class LoweredModuleSealed(RuntimeError):
@@ -139,6 +158,9 @@ class LoweredModule:
         # None for a frame whose leaves were refused (a survey keeps going).
         self.thir_resumables: IdentityMap = _SealedMap(self)
         self._thir_top_level: 'THIRFunction | None' = None
+        # How each body was lowered naming types, by its function; by None for
+        # the module init.
+        self.body_namings: 'IdentityMap[TpyFunction | None, BodyNaming]' = _SealedMap(self)
         self.final_inits: IdentityMap = _SealedMap(self)
         self.class_constants: IdentityMap = _SealedMap(self)
         # A default's lowered value per site it prints at

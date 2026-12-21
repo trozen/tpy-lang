@@ -51,8 +51,8 @@ from .protocols import (
     record_emission,
 )
 from ..emitted_members import EmittedMember, MemberKind, MemberSignature
-from ..thir.signature import Deduced, ParamDecl
-from ..thir.emit_signature import Position, param_type_cpp
+from ..thir.signature import Deduced, ParamDecl, Position
+from ..thir.emit_signature import param_type_cpp
 from ..type_def_registry import (
     ParamPassing, is_span_iter,
     is_big_int_type, is_bytes_type, int_traits_of,
@@ -457,7 +457,7 @@ class RecordGenerator:
     def shadow_context(shadows: bool) -> 'contextlib.AbstractContextManager':
         """The context a declaration whose record chain `shadows` local
         types prints in."""
-        return qualify_shadowed_nominals() if shadows else contextlib.nullcontext()
+        return qualify_shadowed_nominals(shadows)
 
     def gen_record_decl(self, out: TextIO, record: TpyRecord) -> None:
         """Generate a struct declaration for a record."""
@@ -1014,6 +1014,7 @@ class RecordGenerator:
                 try_counter=ModuleCounter(self.ctx, "try_except_counter"),
                 finally_guard_counter=ModuleCounter(
                     self.ctx, "finally_guard_counter"),
+                closures=self.functions.closure_spelling(record.init_method),
                 body_indent_level=body_indent_level)
 
     def _def_prefix(self, record: TpyRecord,

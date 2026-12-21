@@ -46,6 +46,7 @@ from ..param_contract import param_const
 from ..source import BindingForm
 from ..validate import validate_resumable_leaves, validate_stmts
 from ..nodes import (
+    THIRNestedSignature,
     THIRAssign,
     THIRCoroHandleMove,
     THIRFieldAccess,
@@ -2845,7 +2846,7 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
     for nd_slot in cfg.nested_defs:
         leaves[nd_slot] = _lower_member_nested_def(
             nd_slot.source, lc, declared, cfg.opt_trait_slots,
-            cfg.nested_def_incoming[nd_slot.source])
+            cfg.nested_signatures[nd_slot.source])
 
     if saw_try_region:
         _witness("res.try_region")
@@ -2889,7 +2890,7 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
 def _lower_member_nested_def(
         nd, lc, declared,
         opt_trait_slots: 'frozenset[OptTraitKey] | None',
-        incoming: 'Mapping[str, str]',
+        signature: 'THIRNestedSignature | None',
         ) -> 'tuple':
     """Lower one frame nested def's MEMBER body, which
     `gen_coro_finally_top_def` emits.
@@ -2919,18 +2920,17 @@ def _lower_member_nested_def(
         raise ThirUnsupported("res.nested_def_member")
     # No param seeding, like the lambda form: the params only enter the
     # local scope by name. Unlike the lambda form there is no param-TYPE
-    # ladder: the member's signature is skeleton emission
-    # (`nested_def_signature`), and the body reads a param as a plain
-    # name -- the lambda ladder exists to fence shapes whose LAMBDA emit
-    # is ill-formed (BUGS.md), a hazard the member form does not share.
-    if any(not isinstance(ptype, TpyType) for _p, ptype in func.params):
+    # ladder: the member's signature is skeleton emission, and the body
+    # reads a param as a plain name. A protocol parameter is ill-formed
+    # here too (BUGS.md#nested-def-protocol-param).
+    if signature is None:
         note_detail("nesteddef.param_unresolved")
         raise ThirUnsupported("res.nested_def_member")
     saved_leaf = lc.resumable_leaf_mode
     lc.resumable_leaf_mode = False
     try:
         with _nested_def_lowering_scope(
-                lc, func, declared, self_captured=True,
+                lc, func, signature, declared, self_captured=True,
                 nonlocal_names=nd.nonlocal_names) as body_declared:
             body = _lower_stmts(func.body, lc, body_declared,
                                 function_body=True)
@@ -2940,11 +2940,7 @@ def _lower_member_nested_def(
     finally:
         lc.resumable_leaf_mode = saved_leaf
     _witness("res.nested_def_body")
-    # The frame published the rebound parameters' incoming names, which the
-    # member's signature spells (`nested_def_signature`).
-    out = param_entry_copies(
-        ((p, lc.render_resolve(t)) for p, t in func.params),
-        incoming) + tuple(body)
+    out = param_entry_copies(signature.params) + tuple(body)
     # The member's OWN return slot -- an unresolved annotation reaches the
     # walk as None, which makes the borrow-return rule vacuous rather than
     # feeding a non-type to the type predicates.

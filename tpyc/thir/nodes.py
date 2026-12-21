@@ -14,7 +14,7 @@ the form-carrying nodes slot in without reshaping the hierarchy.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 import dataclasses
 import functools
 import re
@@ -42,9 +42,9 @@ from ..typesys import (
     union_holds_nested_none,
 )
 from .scalar_leaves import view_compatible
-from .signature import ParamDecl, ResultDecl, receiver_decl
+from .signature import ParamDecl, Position, ResultDecl, receiver_decl
 from .source import BindingRepr, SelectResult, Source, TraitAbi
-from ..cpp_names import escape_cpp_name
+from ..cpp_names import escape_cpp_name, incoming_param_name
 
 if TYPE_CHECKING:
     from .temp_plan import THIRTempPlan
@@ -1903,19 +1903,16 @@ class THIRCapture:
 class THIRLambda(THIRExpr):
     """A lambda expression -- a C++ closure:
 
-        <capture>(<params>) -> <ret_cpp> { return <body>; }   (value return)
+        <capture>(<params>) -> <result> { return <body>; }    (value return)
         <capture>(<params>) { <body>; }                       (void return)
 
-    `capture_cpp` is the full `[...]` list, `params_cpp` the spelled param
-    slots, both from sema's lambda facts; `ret_cpp` is None for a void body
-    (emit drops the trailing type and renders the body as a bare statement).
-    The body is a single lowered expression, lowered against `ret_type`.
-    The by-value-capture (Callable/std::function) and readonly-param
-    (key-function) param spellings are not lowered yet."""
+    `capture_cpp` is the full `[...]` list, from sema's lambda facts. The
+    body is a single lowered expression, lowered against `result`; a void
+    one drops the trailing type and renders as a bare statement."""
     capture_cpp: str
-    params_cpp: tuple[str, ...]
+    params: 'tuple[THIRLambdaParam, ...]'
+    result: ResultDecl
     body: THIRExpr
-    ret_cpp: 'str | None' = None
     closure_id: THIRClosureIdentity | None = None
     # None is unavailable; () proves no captures, not absence of global effects.
     captures: tuple[THIRCapture, ...] | None = None
@@ -3975,22 +3972,30 @@ class THIRNoOpStmt(THIRStmt):
     instead of ` {}`."""
 
 
+class ParamCopyKind(Enum):
+    """How a body copies a parameter it rebinds out of its incoming
+    storage."""
+    # The storage copies itself.
+    PLAIN = auto()
+    # A view (or None) into its owned form.
+    VIEW = auto()
+    # An open `T`'s parameter form into its storage.
+    OPEN_STORAGE = auto()
+
+
 @dataclass(frozen=True)
 class THIRParamCopy(THIRStmt):
     """The mutable owned copy of a reassigned const-ref param --
-    `{cpp_type} {name} = {init_cpp};` at the top of the body, before any
-    statement (loc stays None: the copies are comment-free, ahead
+    `std::string s = std::string(__param_s);` at the top of the body,
+    before any statement (loc stays None: the copies are comment-free, ahead
     of the first statement's source comment). The signature declares the
-    incoming storage under the name its parameter publishes
-    (`THIRParam.incoming_cpp`), so body reads keep the plain name. `name`
-    is the escaped C++ name; `cpp_type` the owned storage spelling
-    (`ptype.to_cpp()`); `init_cpp` reads the incoming storage, converted
-    to owned for the view family (`std::string(__param_x)` / the Optional
-    make_optional split) -- body reads keep their view-form renders, the
-    owned local converting implicitly at every view sink."""
+    incoming storage of parameter `name` under a name of its own
+    (`incoming_storage_names`), so body reads keep the plain name, and a
+    view parameter's keep their view-form renders, the owned local
+    converting implicitly at every view sink."""
     name: str
-    cpp_type: str
-    init_cpp: str
+    type: TpyType
+    kind: ParamCopyKind
 
 
 @dataclass(frozen=True)
@@ -4108,26 +4113,22 @@ class THIRWhile(THIRStmt):
 class THIRNestedDef(THIRStmt):
     """A nested function definition -- a lambda:
 
-        auto <name> = <capture_cpp>(<params_cpp>)[ -> <ret_cpp>] {
+        auto <name> = <capture_cpp>(<params>)[ -> <result>] {
             <body>
         };
 
     `capture_cpp` is spelled at lowering purely from sema's node facts
     (captured_names / escapes / ref_captures / move_captures -- THIR does
-    no capture analysis of its own); params and the non-void trailing
-    return type are the resolver's spellings. The body is lowered under
-    the nested function's own per-function state (its prescan return
-    slots, fresh classification sets) over the outer `declared` -- the
-    same scoping as `nested_def_emission_scope` + the local-scope
-    snapshot."""
+    no capture analysis of its own). The body is lowered under
+    the nested function's own per-function state (its signature, its
+    prescan return slots, fresh classification sets) over the outer
+    `declared`."""
     name: str
     capture_cpp: str
-    params_cpp: tuple[str, ...] = ()
-    ret_cpp: 'str | None' = None
-    body: tuple[THIRStmt, ...] = ()
-    # The nested def's declared result, and the line of its `def`, by which
-    # sema's trait-form record names that result (`own_copy.OptTraitSlot`).
-    return_type: 'TpyType | None' = None
+    signature: 'THIRNestedSignature'
+    body: tuple[THIRStmt, ...]
+    # The line of its `def`, by which sema's trait-form record names its
+    # result (`own_copy.OptTraitSlot`).
     def_line: 'int | None' = None
     closure_id: THIRClosureIdentity | None = None
     # An unsupported capture invalidates the complete inventory.
@@ -5008,7 +5009,7 @@ class THIRMatch(THIRStmt):
     `ctx.match_counter` resets per function in `reset_scope` (the
     iter_counter precedent), NOT the module-cumulative with/try sinks. The
     emitter brackets the switch with the emit-state `switch_depth` (zeroed
-    around loop bodies like `ctx.match_switch_depth`) so a `break` in an arm
+    around loop bodies) so a `break` in an arm
     body inside a loop renders the `goto __loop_break_M` escape (M off
     the per-function iter_counter, the label after the loop's close brace)
     instead of a switch-eating bare `break;`. Guards, captures/as bindings,
@@ -5289,10 +5290,6 @@ class THIRParam:
     # reassigned (`param_needs_copy_for_reassign`): the body holds an owned
     # copy (a sync body's `THIRParamCopy`, a frame's owned field).
     rebound_owned: bool = False
-    # The C++ name the signature gives the incoming storage when the body's
-    # owned copy takes the parameter's own name (`__param_<n>`); None where
-    # the parameter keeps its name.
-    incoming_cpp: str | None = None
 
     @property
     def passing(self) -> ParamPassing | None:
@@ -5300,12 +5297,38 @@ class THIRParam:
         return None if self.decl is None else self.decl.passing
 
 
-def incoming_names(params: 'Iterable[THIRParam]') -> dict[str, str]:
-    """Each renamed parameter's incoming storage name
-    (`THIRParam.incoming_cpp`), by parameter: what a signature declares and
-    a body's owned-copy prologue reads."""
-    return {p.name: p.incoming_cpp for p in params
-            if p.incoming_cpp is not None}
+@dataclass(frozen=True)
+class THIRLambdaParam:
+    """A lambda's parameter, and the position that decides how it is
+    declared: as a `def` does, over an iterable's element, or as a
+    `std::function` does."""
+    param: THIRParam
+    position: Position
+
+
+@dataclass(frozen=True)
+class THIRNestedSignature:
+    """A nested def's parameters and result as it declares them."""
+    params: tuple[THIRParam, ...]
+    result: ResultDecl
+
+
+def incoming_storage_names(root: 'THIRFunction | THIRConstructor | THIRResumableLeaves | THIRResumableFrame'
+                           ) -> dict[str, str]:
+    """The C++ name `root`'s signature gives each parameter its body
+    rebinds (`THIRParam.rebound_owned`). None for a resumable frame: its
+    owned field keeps the parameter's name."""
+    if not isinstance(root, (THIRFunction, THIRConstructor)):
+        return {}
+    return {p.name: incoming_param_name(p.name) for p in root.params if p.rebound_owned}
+
+
+def declares_error(signature: 'THIRCallableSignature | THIRNestedSignature | None') -> bool:
+    """Whether a body lowered under `signature` hands its errors back as
+    values (`@error_return`). None is a body with no declaration of its
+    own (a constructor being lowered, a hand-built body)."""
+    return (signature is not None and signature.result is not None
+            and signature.result.error is not None)
 
 
 @dataclass(frozen=True)
@@ -5322,19 +5345,16 @@ class THIRFunctionLayout:
 
 @dataclass(frozen=True)
 class THIRFunction:
-    """`error_return_cpp` is the @error_return error type's C++ render
-    (`error_return_to_cpp`), None for
-    ordinary functions. It seeds the emit state: bare `return` renders
-    `return {};`, a void body appends the trailing `return {};` success
-    (unless `body_terminates` -- the `stmts_terminate` fact of the source
-    body, computed at lowering -- says the end is unreachable), and
-    propagate checks read it as the innermost disposition."""
+    """A function body. One whose signature declares an error
+    (`declares_error`) returns a success value: bare `return` renders
+    `return {};` and a void body appends the trailing `return {};` (unless
+    `body_terminates` -- the `stmts_terminate` fact of the source body,
+    computed at lowering -- says the end is unreachable)."""
     name: str
     params: tuple[THIRParam, ...]
     return_type: TpyType
     body: tuple[THIRStmt, ...]
     layout: THIRFunctionLayout
-    error_return_cpp: 'str | None' = None
     body_terminates: bool = False
     receiver: THIRBorrowedRecord | None = None
     # The contract the body lowers under; with a `resolved_callee` it is that

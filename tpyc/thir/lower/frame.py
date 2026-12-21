@@ -95,7 +95,7 @@ from .context import (FrameLocalClass, binding_source_sites,
 from .statements import (_rebind_slot_target, frame_write,
                          frame_write_in_place, frame_write_reassigns)
 from .bindings import (body_rebound_names, declaring_sites,
-                       nested_def_incoming, param_rebound_owned,
+                       nested_def_signature, param_rebound_owned,
                        ptr_tuple_decision, ptr_tuple_elem_storage,
                        unpack_target_elem_readonly)
 from .frame_cfg import (CFGBuilder, _CFGNotYetSupported, _top_level_await_in,
@@ -777,12 +777,6 @@ class FrameBuilder:
         frame_locals = self.frame_locals
         nested_defs = collect_frame_nested_defs(func.body)
         resolve = self.deps.resolve_type
-        nested_incoming = IdentityMap(
-            (nd, nested_def_incoming(
-                nd.func, ((n, resolve(t)) for n, t in nd.func.params
-                          if isinstance(t, TpyType)),
-                self.analyzer))
-            for nd in nested_defs)
         edges = (list(state.frame_dep_units)
                  + self._for_src_generator_targets(func)
                  + bound_frame_targets(func, self.analyzer.ctx.module_name))
@@ -801,7 +795,9 @@ class FrameBuilder:
             finally_helpers=cfg.finally_helpers,
             nested_defs=tuple(THIRLeafSlot(LeafRole.NESTED_DEF, nd)
                               for nd in nested_defs),
-            nested_def_incoming=nested_incoming,
+            nested_signatures=IdentityMap(
+                (nd, nested_def_signature(nd.func, self.analyzer, resolve))
+                for nd in nested_defs),
             decomposed=cfg.decomposed,
             handler_entries=cfg.handler_entries,
             case_entries=case_entry_order(cfg),

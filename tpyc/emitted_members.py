@@ -8,13 +8,12 @@ walk the same list.
 """
 
 from __future__ import annotations
-from collections import namedtuple
 from dataclasses import dataclass
 from enum import Enum, auto
 from typing import Callable, Sequence, TypeVar
 
 from .typesys import (
-    TpyType, NominalType, NONE,
+    TpyType, NominalType,
     is_protocol_type, is_fn_type, OptionalType,
     ParamInfo, protocol_param_alternatives,
     without_readonly, peel_param_wrappers, return_is_deduced,
@@ -24,9 +23,6 @@ from .parse.nodes import DEL_HOOK, INIT_METHOD, MOVE_HOOK
 from .type_def_registry import protocol_info_of
 
 _M = TypeVar("_M")
-
-# Unified protocol parameter info: name, list of protocol types (1+), nullable flag
-ProtocolParamInfo = namedtuple('ProtocolParamInfo', ['name', 'protocols', 'has_none'])
 
 
 def resolve_protocol_type(typ: TpyType) -> TpyType:
@@ -78,21 +74,6 @@ def dynamic_protocol_param(typ: TpyType) -> NominalType | None:
     return resolved if info is not None and info.is_dynamic else None  # type: ignore[return-value]
 
 
-def static_protocol_params(
-        params: list[tuple[str, TpyType]]) -> list[ProtocolParamInfo]:
-    """Every static (non-@dynamic) protocol parameter of a signature:
-    single protocols (bare or Optional) and protocol unions, each as
-    ProtocolParamInfo(name, protocols, has_none). Reads signatures only, so
-    the import-cycle gate can ask it before any body is analyzed."""
-    result: list[ProtocolParamInfo] = []
-    for pname, ptype in params:
-        alts = protocol_param_alternatives(ptype, resolve_protocol_type)
-        if alts is not None:
-            result.append(ProtocolParamInfo(
-                pname, [a for a in alts if a is not NONE], NONE in alts))
-    return result
-
-
 def signature_is_template(func: TpyFunction) -> bool:
     """Does `func`'s own signature render a C++ template head: declared type
     params, a static-protocol param (`T_<p>`) or an `Fn` param (`__F<i>`)?
@@ -100,9 +81,7 @@ def signature_is_template(func: TpyFunction) -> bool:
     runs before body analysis) ask the same question."""
     if func.type_params:
         return True
-    if static_protocol_params(func.params):
-        return True
-    return any(is_fn_type(pt) for _, pt in func.params)
+    return any(is_fn_type(pt) or is_static_protocol_param(pt) for _, pt in func.params)
 
 
 def frame_struct_is_template(func: TpyFunction,

@@ -92,14 +92,14 @@ from ...typesys import (ConcreteGenType, FloatLiteralType, IntLiteralType,
                         view_family_for_type)
 from ...value_category import (call_hands_back_value, call_returns_cpp_ref,
                                is_rvalue_source, step_off_temporary)
-from ..nodes import Form
+from ..nodes import Form, THIRNestedSignature, THIRParam
 from ..reject import ThirUnsupported, note_detail, stmt_reject_reason
 from ..source import UNBOUND, BindingRepr, Held, SlotKey, slot_key
 from ..source import BindingConstruct as BC
 from ..source import BindingForm as F
 from ..source import BindingRefinement as R
 from ..source import MoveRow as M
-from ..signature import body_info
+from ..signature import body_info, param_decls, result_decl
 from . import checks as _checks
 from . import predicates as _p
 from ..frame import FrameLocalKind, frame_ptr_slot_name
@@ -107,7 +107,6 @@ from .frame_cfg import collect_frame_nested_defs
 from ...sema.call_lends import MayLend
 from .frame_seat import (IterStep, iter_step,
                          loop_bound_element, step_binding)
-from ...cpp_names import escape_cpp_name
 from .context import (BindingTableError,
                       FrameLocalClass, ValueOptKind, _LowerCtx, _Prescan,
                       UnpackElem, binding_source_sites, names_with,
@@ -3678,23 +3677,20 @@ def param_rebound_owned(name: str, ptype: object,
             and ptype.param_needs_copy_for_reassign())
 
 
-def incoming_param_names(owned: Iterable[str]) -> dict[str, str]:
-    """The C++ name of the incoming storage of each parameter in `owned`
-    (`param_rebound_owned`), whose owned copy takes the parameter's own
-    name: `__param_<n>`. The one decision every printer of the body's
-    signature and every reader of the incoming value spell from."""
-    return {n: f"__param_{escape_cpp_name(n)}" for n in owned}
-
-
-def nested_def_incoming(func: TpyFunction,
-                        params: Iterable[tuple[str, TpyType]],
-                        analyzer) -> dict[str, str]:
-    """`incoming_param_names` for a nested def (a lambda or a frame
-    member) over its `params` as its signature resolves them, rebound by
-    its own body (`nested_def_own_scan`)."""
+def nested_def_signature(func: TpyFunction, analyzer,
+                         resolve: 'Callable[[TpyType], TpyType]'
+                         ) -> THIRNestedSignature | None:
+    """The declaration of nested def `func`, a closure or a frame member,
+    each type as `resolve` gives it; None where a parameter's type is
+    unresolved, which its lowering refuses."""
+    if any(not isinstance(t, TpyType) for _, t in func.params):
+        return None
     rebound = nested_def_own_scan(func, analyzer).reassigned
-    return incoming_param_names(
-        n for n, t in params if param_rebound_owned(n, t, rebound))
+    params = tuple(
+        THIRParam(d.name, d.type, decl=d,
+                  rebound_owned=param_rebound_owned(d.name, d.type, rebound))
+        for d in param_decls(func, analyzer.registry, resolve))
+    return THIRNestedSignature(params, result_decl(func, member=False, resolve=resolve))
 
 
 class _Planner:

@@ -4,8 +4,8 @@ Small predicates, type decisions, constant tables and fragment renders that
 more than one layer needs, kept here as the single definition every caller
 uses.
 
-Which layer that is differs by section. The signature renders, scope setup
-and fragment emitters are what the resumable frame skeleton needs. The
+Which layer that is differs by section. The scope setup and fragment
+emitters are what the resumable frame skeleton needs. The
 expression-shape predicates, literal-fact folds and render constants below
 them have NO skeleton consumer at all: their only caller is
 `tpyc/thir/lower/`, which makes this module their temporary home rather than
@@ -39,21 +39,19 @@ from ..parse.nodes import (
 from ..sema.literal_utils import fixed_int_literal_value_from_expr
 from ..sema.registration import receiver_self_type
 from ..type_def_registry import is_fixed_int_type
-from ..thir.signature import result_decl
-from ..typesys import error_cpp, pointer_repr_optional
+from ..typesys import NONE, pointer_repr_optional, protocol_param_alternatives
 from ..typesys import (
     AnyType, LiteralType,
     NominalType, OptionalType,
     OwnType, TpyType, TupleType,
-    UnionType, VoidType,
-    error_return_to_cpp, exception_record_cpp, handler_exception_record,
+    UnionType,
+    exception_record_cpp, handler_exception_record,
     is_own_pointer_repr_optional, is_polymorphic_subclass_fact,
     is_protocol_type, is_void_like_type, placeholder_value_inits,
     param_takes_ownership,
     unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
 )
 from .context import INDENT, CodeGenError, FinallyContext, escape_cpp_name
-from .protocols import signature_return_cpp
 from .variant_access import VariantAccess
 
 if TYPE_CHECKING:
@@ -89,27 +87,6 @@ def defer_signals_cpp(fi: 'FunctionInfo | None') -> str | None:
     if fi is not None and not fi.may_interrupt_answer():
         return None
     return "::tpy::DeferSignals __tpy_defer_signals;"
-
-
-def nested_def_signature(types: 'TypeResolver', func: TpyFunction,
-                         analyzer, incoming: 'Mapping[str, str]'
-                         ) -> 'tuple[str, str | None]':
-    """(params_str, ret_cpp-or-None-for-void) for a nested def emitted as a
-    resumable-frame member; its return spells as every signature's does
-    (`result_decl`, `signature_return_cpp`), the lambda's included.
-    `incoming` names the incoming storage of the rebound parameters the
-    frame published (`THIRResumableFrame.nested_def_incoming`)."""
-    params = []
-    for pname, ptype in func.params:
-        resolved = types.resolve_type(ptype)
-        cpp_name = incoming.get(pname, escape_cpp_name(pname))
-        params.append(resolved.to_cpp_param(cpp_name))
-    decl = result_decl(func, member=False, resolve=types.resolve_type)
-    ret_cpp = (None if isinstance(decl.type, VoidType)
-               else signature_return_cpp(decl.type, analyzer,
-                                         const=decl.const,
-                                         cpp_error=error_cpp(decl.error, analyzer)))
-    return ", ".join(params), ret_cpp
 
 
 # -- local-form predicates -------------------------------------------------
@@ -422,9 +399,11 @@ def seed_param_locals(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
         # erases to its inner type in C++) so a Send[Own[T]] param is
         # classified by its Own/pointer/optional shape, not treated as opaque.
         actual = unwrap_readonly(unwrap_send_sync(ptype))
-        if infos := protocols.get_all_protocol_params([(pname, ptype)]):
+        alternatives = protocol_param_alternatives(
+            ptype, protocols.resolve_type_for_codegen)
+        if alternatives is not None:
             # A nullable static protocol param is the pointer repr.
-            if infos[0].has_none:
+            if NONE in alternatives:
                 ctx.pointer_locals.add(pname)
         elif pointer_repr_optional(actual) is not None:
             ctx.pointer_locals.add(pname)
@@ -494,8 +473,7 @@ def setup_body_scope(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
                      local_ns: Namespace, indent_level: int = 1,
                      is_method: bool = False,
                      record_type_param_bounds: dict[str, TpyType] | None = None,
-                     owning_record_name: str | None = None,
-                     return_cpp: str | None = None) -> 'ScanResult | None':
+                     owning_record_name: str | None = None) -> 'ScanResult | None':
     """Reset per-scope ctx state and repopulate it for the given function.
 
     Shared by gen_body (sync + generator) and async
@@ -537,17 +515,13 @@ def setup_body_scope(ctx: 'CodeGenContext', protocols: 'ProtocolGenerator',
     ctx.current_ns = local_ns
     ctx.indent_level = indent_level
     ctx.current_return_type = return_type
-    ctx.current_return_cpp = return_cpp
     # Set current_yield_type for generator bodies so yield-emission sites
     # don't need it threaded through their call signatures. Skipped for
     # sema-errored generators (no resolved yield type) -- leaves the
     # field at its reset_scope() default rather than crashing later.
     if func.is_generator and func.generator_yield_type is not None:
         ctx.current_yield_type = func.generator_yield_type
-    raw_error_return = getattr(func, 'error_return', None)
-    ctx.current_error_return = error_return_to_cpp(raw_error_return, ctx.analyzer.ctx.module_name, ctx.analyzer.registry) if raw_error_return else None
     ctx.current_func_params = {pname: ptype for pname, ptype in params}
-    ctx.in_property_getter = getattr(func, 'is_property_getter', False)
     ctx.current_type_param_bounds = dict(record_type_param_bounds) if record_type_param_bounds else {}
     if func.type_param_bounds:
         ctx.current_type_param_bounds.update(func.type_param_bounds)
@@ -938,7 +912,6 @@ __all__ = [
     "is_plain_nonvalue",
     "is_simple_lvalue",
     "is_trivial_needle",
-    "nested_def_signature",
     "partition_optional_cases",
     "pattern_has_field_condition",
     "push_finally",

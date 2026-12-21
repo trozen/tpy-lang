@@ -181,7 +181,7 @@ codegen_cpp/generator -> thir/lower [pkg] <package>
 codegen_cpp/generator -> thir/lower/frame [top] frame_name_of
 codegen_cpp/numeric_literals -> sema [pkg] <package>
 codegen_cpp/numeric_literals -> sema/numeric_lattice [top] fixed_int_range_contains
-codegen_cpp/protocols -> emitted_members [top] EmittedMember,MemberKind,MemberSignature,ProtocolParamInfo,is_static_protocol_param,record_emitted_members,resolve_protocol_type,static_protocol_params
+codegen_cpp/protocols -> emitted_members [top] EmittedMember,MemberKind,MemberSignature,is_static_protocol_param,record_emitted_members,resolve_protocol_type
 codegen_cpp/protocols -> parse [top] TpyCall,TpyFunction,TpyMethodCall,TpyProtocol,TpyRecord
 codegen_cpp/protocols -> sema [pkg] <package>
 codegen_cpp/protocols -> sema/arg_binding [top] callable_with_no_argument

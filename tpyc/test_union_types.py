@@ -107,12 +107,12 @@ class TestMakeUnion:
         assert isinstance(result, UnionType)
         assert result.is_value_type()
 
-    def test_to_cpp_param(self):
+    def test_param_decl_cpp(self):
         result = make_union(INT32, STR)
         assert isinstance(result, UnionType)
-        param = result.to_cpp_param("x")
+        param = result.param_decl_cpp()
         assert param.startswith("const ")
-        assert param.endswith("& x")
+        assert param.endswith("&")
 
     def test_inner_types(self):
         result = make_union(INT32, STR)

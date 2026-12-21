@@ -5442,27 +5442,27 @@
  "callable__ro__literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [lambda[[]](int32_t q) -> int32_t: %q]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [lambda[[]](q: int32 [callable]) -> int32: %q]) print(%k0.tag [raw])"
  ],
  "callable__ro__literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [lambda[[]](int32_t q) -> int32_t: %q])"
+  "call(CALLEE, [lambda[[]](q: int32 [callable]) -> int32: %q])"
  ],
  "callable__ro__literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), lambda[[]](int32_t q) -> int32_t: %q])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), lambda[[]](q: int32 [callable]) -> int32: %q])"
  ],
  "callable__ro__literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [lambda[[]](int32_t q) -> int32_t: %q])"
+  "method_call(%g, CALLEE, [lambda[[]](q: int32 [callable]) -> int32: %q])"
  ],
  "callable__ro__literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [lambda[[]](int32_t q) -> int32_t: %q])"
+  "method_call(%t, CALLEE, [lambda[[]](q: int32 [callable]) -> int32: %q])"
  ],
  "callable__ro__literal__nested": [
   "reject:expr.call:call.ctor_arg.other_callabletype",
@@ -5472,12 +5472,12 @@
  "callable__ro__literal__proto": [
   "ok",
   "",
-  "method_call(%pp, CALLEE, [lambda[[]](int32_t q) -> int32_t: %q])"
+  "method_call(%pp, CALLEE, [lambda[[]](q: int32 [callable]) -> int32: %q])"
  ],
  "callable__ro__literal__static": [
   "ok",
   "",
-  "call(CALLEE, [lambda[[]](int32_t q) -> int32_t: %q])"
+  "call(CALLEE, [lambda[[]](q: int32 [callable]) -> int32: %q])"
  ],
  "callable__ro__narrowed_opt__ctor": [
   "reject:expr.call:call.ctor_arg.other_callabletype",

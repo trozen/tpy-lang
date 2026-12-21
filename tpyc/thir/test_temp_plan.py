@@ -8,13 +8,14 @@ import pytest
 
 from . import nodes as th
 from .lower import functions as function_lowering
+from .signature import ResultDecl, ResultShape
 from .temp_plan import prepare_temporaries, validate_plan
 from .testutil import _compile, _entry
 from ..temp_schedule import TempQueue
 from ..identity_map import IdentityMap
 from ..codegen_cpp.context import TempState
 from .emit import ModuleCounter, TempSink, emit_thir_body
-from ..typesys import BOOL, INT32, TupleType
+from ..typesys import BOOL, INT32, TupleType, VoidType
 
 
 SOURCE = '''from tpy import int32, nocopy, Own
@@ -364,7 +365,9 @@ def test_select_duplicate_and_unrelated_named_producers_remain_unplanned(functio
     duplicate = th.THIRExprStmt(expr=th.THIRCall(result_type=BOOL, callee="probe", args=(selected, selected)))
     assert prepare_temporaries((duplicate,)) is None
     # Nested callables keep the whole body outside this bounded planner.
-    unsupported = th.THIRNestedDef(name="nested", capture_cpp="&", body=functions["select"].body)
+    unsupported = th.THIRNestedDef(name="nested", capture_cpp="[&]",
+                                   signature=th.THIRNestedSignature((), ResultDecl(ResultShape.SIGNATURE, VoidType())),
+                                   body=functions["select"].body)
     assert prepare_temporaries((functions["select"].body[0], unsupported)) is None
     walrus = th.THIRWalrus(result_type=BOOL, name="flag", cpp_name="flag", cpp_type="bool",
                            value=th.THIRLiteral(result_type=BOOL, value=True))

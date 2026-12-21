@@ -50,7 +50,6 @@ from ...typesys import (
     TypeParamKind,
     TypeParamRef,
     VoidType,
-    error_return_to_cpp,
     none_default_cpp_spelling,
     unwrap_readonly,
     unwrap_ref_type,
@@ -74,7 +73,6 @@ from ..faces import witness as _witness
 from ..validate import validate_constructor, validate_function
 from ..nodes import (
     THIRBaseInit,
-    incoming_names,
     THIRCall,
     THIRInheritedConstructor,
     THIRConstructor,
@@ -207,7 +205,7 @@ def _check_callable_structure(func: TpyFunction, analyzer,
     # str/bytes/String, BigInt -- const-ref params that cannot reassign in
     # place) gets a mutable owned copy hoisted into the prologue
     # (`::tpy::BigInt x = __param_x;`, the incoming storage renamed:
-    # `THIRParam.incoming_cpp`). RESUMABLES need no rename: generator and
+    # `incoming_storage_names`). RESUMABLES need no rename: generator and
     # coroutine frames share one skeleton, which respells the member owned
     # (`std::string t;`), so no prologue arises and the body reads ride the
     # frame-field arms.
@@ -484,26 +482,22 @@ def body_params(src_params, lc: _LowerCtx, analyzer, *,
     binding table's root records, where each parameter is declared. A
     rebound parameter the body holds an owned copy of
     (`param_rebound_owned`) has its incoming storage renamed
-    (`incoming_param_names`); a frame passes the parameters it
+    (`incoming_storage_names`); a frame passes the parameters it
     `published`, which decided their `rebound_owned` (its owned field
     keeps the parameter's name, so nothing is renamed)."""
     recs = lc.table.root.bindings
     if published is not None:
-        incoming: dict[str, str] = {}
         owned = {p.name for p in published if p.rebound_owned}
     else:
         scan = analyzer.function_scan_results.get(lc.func)
         rebound = scan.reassigned if scan is not None else frozenset()
-        incoming = bindings.incoming_param_names(
-            n for n, t in src_params
-            if bindings.param_rebound_owned(n, t, rebound))
-        owned = set(incoming)
+        owned = {n for n, t in src_params
+                 if bindings.param_rebound_owned(n, t, rebound)}
     owning = body_info(analyzer.registry, lc.func, lc.record_name)
     decls = {d.name: d for d in body_param_decls(lc.func, owning, analyzer.registry)}
     params = tuple(THIRParam(
         name=n, type=t,
         rebound_owned=n in owned,
-        incoming_cpp=incoming.get(n),
         decl=decls[n],
         union_layout=_union_source_layout(n, t, lc, recs[n]),
         borrowed_record=borrowed_record(t, decls[n].const, analyzer),
@@ -561,9 +555,6 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
                    record_name=record_name,
                    render_resolve=render_resolve,
                    render_concept=render_concept)
-    if func.error_return is not None:
-        lc.error_return_cpp = error_return_to_cpp(
-            func.error_return, analyzer.ctx.module_name, analyzer.registry)
     params_set: dict[str, TpyType] = {n: t for n, t in func.params}
     if value_self is not None:
         params_set["self"] = value_self
@@ -597,8 +588,7 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
         getter=func.is_property_getter,
         result=result_decl(func, member=self_type is not None)))
     try:
-        param_copies = param_entry_copies(
-            ((p.name, p.type) for p in params), incoming_names(params))
+        param_copies = param_entry_copies(params)
         body = _lower_stmts(func.body, lc, declared, top_level=True,
                             function_body=True)
         if lc.unhandled_hoists:
@@ -613,7 +603,6 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
             return_type=rt,
             body=param_copies + body,
             layout=THIRFunctionLayout(),
-            error_return_cpp=lc.error_return_cpp,
             body_terminates=stmts_terminate(func.body),
             receiver=receiver,
             opt_trait_slots=(body_fi.opt_trait_slots

@@ -9,7 +9,8 @@ from __future__ import annotations
 from typing import Iterable
 
 from ..identity_map import IdentityMap
-from ..typesys import TpyType, unwrap_readonly, unwrap_ref_type
+from ..typesys import TpyType, VoidType, unwrap_readonly, unwrap_ref_type
+from .signature import Position, ResultDecl
 from .frame import (
     LeafRole, THIRAsyncWithSetup, THIRBranch, THIRExceptRegion, THIRFall,
     THIRFinallyExit, THIRFinallyRegion,
@@ -155,6 +156,10 @@ _UNDUMPED: frozenset[type] = frozenset()
 
 def _ty(t: TpyType) -> str:
     return getattr(t, "name", None) or str(t)
+
+
+def _closure_result(result: ResultDecl) -> str:
+    return "" if isinstance(result.type, VoidType) else f" -> {_ty(result.type)}"
 
 
 def _print_arg(a: THIRPrintArg) -> str:
@@ -437,8 +442,12 @@ def _expr_node(e: THIRExpr) -> str:
         caps = "".join(f", {_expr(c)}" for c in e.frame_captures)
         return f"genexpr[{e.frame_factory_cpp}]({src}{caps}){owned}"
     if isinstance(e, THIRLambda):
-        params = ", ".join(e.params_cpp)
-        ret = f" -> {e.ret_cpp}" if e.ret_cpp is not None else ""
+        params = ", ".join(
+            f"{p.param.name}: {_ty(p.param.type)}"
+            + ("" if p.position is Position.SIGNATURE
+               else f" [{p.position.name.removeprefix('LAMBDA_').lower()}]")
+            for p in e.params)
+        ret = _closure_result(e.result)
         return f"lambda[{e.capture_cpp}]({params}){ret}: {_expr(e.body)}"
     if isinstance(e, THIRListRepeat):
         count = "" if e.count is None else _expr(e.count)
@@ -750,7 +759,8 @@ def _stmt_body_lines(stmt: THIRStmt, depth: int) -> list[str]:
         return [f"{pad}{_expr(stmt.receiver)}[{lo}:{hi}] = "
                 f"{_expr(stmt.value)} [{stmt.native_name}]"]
     if isinstance(stmt, THIRParamCopy):
-        return [f"{pad}param_copy %{stmt.name}: {stmt.cpp_type}"]
+        return [f"{pad}param_copy[{stmt.kind.name.lower()}] "
+                f"%{stmt.name}: {_ty(stmt.type)}"]
     if isinstance(stmt, THIRPtrLocalDecl):
         init = "" if stmt.init is None else f" = {_expr(stmt.init)}"
         return [f"{pad}ptr_decl[{stmt.kind.name.lower()}] %{stmt.name}: "
@@ -766,8 +776,8 @@ def _stmt_body_lines(stmt: THIRStmt, depth: int) -> list[str]:
         val = "" if stmt.value is None else f" {_expr(stmt.value)}"
         return [f"{pad}resumable_return{val}"]
     if isinstance(stmt, THIRNestedDef):
-        params = ", ".join(stmt.params_cpp)
-        ret = f" -> {stmt.ret_cpp}" if stmt.ret_cpp is not None else ""
+        params = ", ".join(f"{p.name}: {_ty(p.type)}" for p in stmt.signature.params)
+        ret = _closure_result(stmt.signature.result)
         lines = [f"{pad}nested_def[{stmt.capture_cpp}] "
                  f"{stmt.name}({params}){ret}:"]
         lines.extend(f"{pad}  {line}" for line in stmt.capture_prologue)

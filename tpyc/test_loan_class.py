@@ -275,8 +275,7 @@ def test_view_return_representation():
 def _rendered_passing(typ, const: bool) -> ParamPassing:
     """Classify the SPELLED parameter form -- the independent oracle the
     declared fact must agree with."""
-    decl = typ.to_cpp_const_param("x") if const else typ.to_cpp_param("x")
-    form = decl.removesuffix(" x")
+    form = typ.param_decl_cpp(const)
     if any(trait in form for trait in ("param_val_or_ref_t", "param_val_or_cref_t", "opt_val_or_ptr_t", "opt_val_or_cptr_t",
                                             "own_param_t")):
         return ParamPassing.TRAIT

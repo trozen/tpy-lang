@@ -433,6 +433,36 @@ def test_template_binding_takes_the_instantiation_storage(program) -> None:
     assert instantiation_storage(fi, 0, REG.registry) and not instantiation_storage(fi, 1, REG.registry)
 
 
+NESTED_DEDUCTIONS = """
+from typing import Iterator, Protocol
+from tpy import Fn, int32, dynamic
+
+class Named(Protocol):
+    def name(self) -> str: ...
+
+@dynamic
+class Shape(Protocol):
+    def area(self) -> int32: ...
+
+def gen() -> Iterator[int32]:
+    def inner(f: Fn[[int32], int32], p: Named, s: Shape) -> int32:
+        return f(s.area())
+    yield 1
+"""
+
+
+def test_nested_def_deduces_nothing_to_either_reader() -> None:
+    # A nested def declares no template parameter and no adapter: its own
+    # def and the function its calls resolve to say the same.
+    compiler, modules = _compile(NESTED_DEDUCTIONS)
+    with activate_compiler(compiler):
+        registry = next(m for m in modules if m.is_entry_point).analyzer.registry
+        (fi, func), = ((fi, f) for fi, f in compiler.nested_def_of.items() if f.name == "inner")
+        called = param_decls(fi, registry)
+        assert called == param_decls(func, registry)
+        assert not any(d.deduced or d.dynamic for d in called)
+
+
 def test_generator_expression_capture(program) -> None:
     # The generator expression's function takes the enclosing `k` as a
     # lexical capture: deduced from it, held as the enclosing storage, not

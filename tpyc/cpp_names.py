@@ -84,3 +84,10 @@ def fn_param_template_name(pname: str) -> str:
     Distinct `F_` prefix avoids colliding with a protocol param's `T_<pname>`.
     """
     return f"F_{pname}"
+
+
+def incoming_param_name(name: str) -> str:
+    """The C++ name a signature gives the incoming storage of parameter
+    `name` where the body rebinds it: the body's owned copy takes the
+    parameter's own name."""
+    return f"__param_{escape_cpp_name(name)}"

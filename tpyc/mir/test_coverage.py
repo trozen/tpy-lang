@@ -7,6 +7,7 @@ import pytest
 
 from ..parse import SourceLocation
 from ..thir import nodes as th
+from ..thir.signature import ResultDecl, ResultShape
 from ..thir.testutil import passed_param
 from ..type_def_registry import ParamPassing
 from ..typesys import BIGINT, BOOL, BYTEARRAY, INT32, STR, IntLiteralType, TpyType, TupleType
@@ -116,7 +117,9 @@ def test_uninitialized_source_is_not_covered() -> None:
 
 def test_function_metadata_and_fallthrough() -> None:
     fn = function([th.THIRReturn(ONE)])
-    reject(replace(fn, error_return_cpp="Error"), "error-return")
+    raising = th.THIRCallableSignature(
+        (), INT32, result=ResultDecl(ResultShape.SIGNATURE, INT32, error="Error"))
+    reject(replace(fn, signature=raising), "error-return")
     reject(replace(fn, layout=th.THIRFunctionLayout(hoisted_locals=frozenset({"y"}))), "hoisted")
     reject(replace(fn, return_type=BYTEARRAY), "return type")
     reject(replace(fn, params=(passed_param("x", BYTEARRAY, passing=ParamPassing.CONST_REF),)), "parameter type")

@@ -19,9 +19,10 @@ from ..parse.nodes import (
 from ..typesys import BOOL, OptionalType, TypeParamRef, VoidType
 from .nodes import (
     HoistDecl, THIRAssign, THIRDefaultConstruct, THIRExprStmt, THIRFunction,
-    THIRFunctionLayout, THIRIf, THIRLiteral, THIRName, THIRNestedDef,
+    THIRFunctionLayout, THIRIf, THIRLiteral, THIRName, THIRNestedDef, THIRNestedSignature,
     THIRVarDecl, THIRWalrus, Form,
 )
+from .signature import ResultDecl, ResultShape
 from .source import BindingConstruct, BindingForm, BindingRepr
 from .testutil import _compile, _entry
 from .frame import LeafRole
@@ -119,7 +120,8 @@ def test_hoist_is_one_slot_of_its_scope() -> None:
 
 
 def test_hoist_in_a_nested_def_needs_that_defs_feed() -> None:
-    nested = THIRNestedDef(name="g", capture_cpp="[&]", return_type=VoidType(),
+    nested = THIRNestedDef(name="g", capture_cpp="[&]",
+                           signature=THIRNestedSignature((), ResultDecl(ResultShape.SIGNATURE, VoidType())),
                            def_line=7, body=(_trait_hoist("h", 8),))
     validate_function(_fn(frozenset({("h", 9, 7)}), nested))
     with pytest.raises(THIRValidationError, match="local 'h'"):
@@ -136,8 +138,9 @@ def test_outer_result_needs_the_body_key() -> None:
 
 
 def test_nested_def_result_is_held_to_its_def_line() -> None:
-    nested = THIRNestedDef(name="g", capture_cpp="[&]", return_type=_OPT_T,
-                           def_line=7)
+    nested = THIRNestedDef(name="g", capture_cpp="[&]",
+                           signature=THIRNestedSignature((), ResultDecl(ResultShape.SIGNATURE, _OPT_T)),
+                           body=(), def_line=7)
     validate_function(_fn(frozenset({(None, None, 7)}), nested))
     with pytest.raises(THIRValidationError, match="nested def 'g'"):
         validate_function(_fn(frozenset({(None, None, None)}), nested))

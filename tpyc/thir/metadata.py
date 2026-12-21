@@ -9,15 +9,15 @@ from dataclasses import MISSING, fields
 # (`lifetime`), which its placement (a frame holder, a hoist) already
 # shows; that a ternary is tested arm by arm (`select_use`), which its
 # arms already spell; that a parameter is rebound into an owned copy
-# under its own name, its incoming storage renamed (`rebound_owned`,
-# `incoming_cpp`), which the body's `THIRParamCopy` already states; and
+# under its own name, its incoming storage renamed (`rebound_owned`),
+# which the body's `THIRParamCopy` already states; and
 # how a filled default's C++ names are spelled (`qualified_spelling`),
 # which changes no value.
 _ALWAYS_ALLOWED = frozenset({"loc", "result_type", "form", "source",
                              "normalized", "binding", "bindings",
                              "own_slot", "anchored_slots", "lifetime",
                              "select_use", "pointee_step",
-                             "rebound_owned", "incoming_cpp",
+                             "rebound_owned",
                              "qualified_spelling"})
 
 

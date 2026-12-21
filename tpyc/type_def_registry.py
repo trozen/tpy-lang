@@ -97,7 +97,7 @@ class CppDefaultInit(Enum):
 
 class ParamPassing(Enum):
     """How a parameter of a type is passed in the generated C++ -- the
-    convention `to_cpp_param` / `to_cpp_const_param` spell, as a fact a
+    convention `param_decl_cpp` spells, as a fact a
     consumer can read without parsing the spelling."""
     VALUE = "value"          # by value in the type's own storage form
     VIEW = "view"            # by value, as a distinct view over the type's
@@ -330,8 +330,8 @@ class TypeDef:
     is_sync: Optional[Union[bool, Callable[[tuple], bool]]] = None
     cpp_formatter: Optional[Callable[[tuple], str]] = None
     param_cpp_formatter: Optional[Callable[[tuple], str]] = None
-    # Mutable param form. Used by to_cpp_param when the param is detected
-    # mutated. Only needed when param_cpp_formatter encodes the const form
+    # Mutable param form. Used by `param_decl_cpp` when the param is not
+    # const. Only needed when param_cpp_formatter encodes the const form
     # (e.g. bytearray's `const std::vector<uint8_t>&`); otherwise the
     # mutable form falls back to param_cpp_formatter.
     param_mut_cpp_formatter: Optional[Callable[[tuple], str]] = None

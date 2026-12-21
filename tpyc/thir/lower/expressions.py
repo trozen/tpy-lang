@@ -214,6 +214,7 @@ from ...value_category import (
     may_hold_pointer, protocol_twin_slot, origin_shared,
     select_arms, pointee_step, durable_place,
 )
+from ..signature import Position, ResultDecl, ResultShape, lambda_param_decl
 from ..reject import (ThirUnsupported, call_reject_reason, current_detail,
                       expr_kind_tag, replace_detail,
                       note_detail)
@@ -258,6 +259,8 @@ from ..source import (BindingConstruct, BindingForm, BindingRepr, Held,
                       elem_borrow_form_differs, element_source, tuple_elems,
                       SelectResult, Source, TraitAbi)
 from ..nodes import (
+    THIRLambdaParam,
+    THIRParam,
     FORM_CONVERSIONS,
     deref_hops_cpp,
     OpenTSink,
@@ -691,7 +694,7 @@ from .context import (FrameLocalClass, _call_arg_forms,
                       _ONLY_SELF_TYPED,
                       _ONLY_TUPLE_SOURCE, _RecordCtorUse, CallArgKind,
                       SinkForm, SinkPos, Slot, SlotHolds, SlotPlacement,
-                      SlotPosition, result_cpp, slot_for,
+                      SlotPosition, slot_for,
                       ValueOptKind,
                       _POS_FORMS, storage_type)
 from .generics import expand_fi_template
@@ -12892,8 +12895,8 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
     body renders against the lambda's return type.
     `captures_by_value` (Callable/std::function --
     escaping) picks the `_callable_param_cpp` param spelling and a by-value
-    capture list; the default (Fn template) uses `to_cpp_param` and a
-    by-reference capture; each formal is const as its binding record
+    capture list; the default (Fn template) spells its parameters as a
+    `def` does, with a by-reference capture; each formal is const as its binding record
     says; a pointer-repr tuple return
     spells the borrow form via `to_cpp_return` (the same-typed bare-call
     body slice -- gate-checked). Not lowered yet: the void-body statement
@@ -12906,34 +12909,22 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
     if reason is not None:
         raise ThirUnsupported(reason)
     ret_type = e.inferred_return_type
-    params_cpp: list[str] = []
+    params: list[THIRLambdaParam] = []
     body_declared = dict(declared)
     # Each formal's const is its binding record's, the one its body reads.
     formals = lc.table.lambda_scope(e, lc.cursor[1], fed=fed)
     for i, (pname, ptype) in enumerate(zip(e.param_names,
                                            e.inferred_param_types)):
-        cpp_name = escape_cpp_name(pname)
         rec = formals.lookup(pname)
-        const = rec is not None and rec.const
-        # The body still reads the declared type, which decided its calls;
-        # a const BigInt formal is a `const BigInt&`, so no canonical peel.
-        ptype_cpp = (ReadonlyType(ptype)
-                     if const and not isinstance(ptype, ReadonlyType)
-                     else ptype)
-        if fed_formal(e, i, analyzer, fed):
-            # The call hands the parameter its iterable's elements in
-            # their storage form; the body reads it as a loop variable
-            # over them (its `storage_opt` record, a storage union).
-            params_cpp.append(
-                f"{'const ' if const else ''}"
-                f"{storage_type(ptype).to_cpp()}& {cpp_name}")
-            body_declared[pname] = ptype
-            continue
-        if e.captures_by_value:
-            params_cpp.append(
-                f"{CallableType._callable_param_cpp(ptype_cpp)} {cpp_name}")
-        else:
-            params_cpp.append(ptype_cpp.to_cpp_param(cpp_name))
+        decl = lambda_param_decl(pname, ptype, rec is not None and rec.const)
+        # An iterable's elements reach the parameter in their storage form;
+        # the body reads it as a loop variable over them (its `storage_opt`
+        # record, a storage union).
+        position = (Position.LAMBDA_ELEMENT if fed_formal(e, i, analyzer, fed)
+                    else Position.LAMBDA_CALLABLE if e.captures_by_value
+                    else Position.SIGNATURE)
+        params.append(THIRLambdaParam(THIRParam(pname, decl.type, decl=decl), position))
+        # The body still reads the declared type, which decided its calls.
         body_declared[pname] = ptype
     mutable = False
     if e.captured_names:
@@ -12983,10 +12974,10 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
             return THIRLambda(
                 result_type=analyzer.get_expr_type(e),
                 capture_cpp=capture,
-                params_cpp=tuple(params_cpp),
+                params=tuple(params),
+                result=ResultDecl(ResultShape.SIGNATURE, VoidType()),
                 body=THIRPrintChain(result_type=ret_type, args=tuple(pargs),
                                     loc=loc),
-                ret_cpp=None,
                 closure_id=closure_id, captures=captures,
                 mutable=mutable,
                 loc=loc,
@@ -13017,13 +13008,12 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
     if isinstance(ret_u, TupleType) and ret_u.has_pointer_repr_element():
         # Returned in borrow form, element by element (`ReturnPassing`).
         _witness("lambda.btuple_ret")
-    ret_cpp = result_cpp(signature, lc.render_type)
     return THIRLambda(
         result_type=analyzer.get_expr_type(e),
         capture_cpp=capture,
-        params_cpp=tuple(params_cpp),
+        params=tuple(params),
+        result=ResultDecl(ResultShape.SIGNATURE, closure_rt),
         body=body,
-        ret_cpp=ret_cpp,
         closure_id=closure_id, captures=captures,
         mutable=mutable,
         loc=loc,

@@ -39,6 +39,7 @@ from .lower import iter_module_callables, iter_module_constructors, lower_constr
 from .lower import resumable as _lower_resumable_mod
 from .lower import expressions as _lower_expressions
 from .lower.convert import Refuse, convert, local_slot
+from .signature import ResultDecl, ResultShape
 from .source import BindingForm, Held
 from .testutil import _compile, _entry, _lower_fn
 from .validate import (
@@ -747,7 +748,7 @@ class TestValidator:
         # statement's; the same temp outside the lambda still fails.
         def lam(body: THIRExpr) -> THIRLambda:
             return THIRLambda(result_type=INT32, capture_cpp="[]",
-                              params_cpp=(), body=body, ret_cpp="int32_t")
+                              params=(), result=ResultDecl(ResultShape.SIGNATURE, INT32), body=body)
 
         def call(arg: THIRExpr) -> THIRCall:
             return THIRCall(result_type=INT32, callee="skip", args=(arg,))
@@ -768,9 +769,8 @@ class TestValidator:
 
     def test_unaudited_temp_in_a_lambda_body_passes_in_a_ternary_arm(self):
         # The conditional-operand rule of the arm does not reach the body.
-        lam = THIRLambda(result_type=INT32, capture_cpp="[]", params_cpp=(),
-                         body=self._call_with_unaudited_temp(),
-                         ret_cpp="int32_t")
+        lam = THIRLambda(result_type=INT32, capture_cpp="[]", params=(),
+                         result=ResultDecl(ResultShape.SIGNATURE, INT32), body=self._call_with_unaudited_temp())
         arg = THIRCall(result_type=INT32, callee="skip", args=(lam,))
         sel = THIRIfExpr(result_type=INT32,
                          cond=THIRLiteral(result_type=BOOL, value=True),

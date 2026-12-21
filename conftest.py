@@ -38,6 +38,7 @@ os.environ.setdefault("TPY_ASSERT_PARAM_DECLS", "1")
 
 from tpyc.compilation_context import activate_compiler
 from tpyc.facts import FactState
+from tpyc.identity_map import IdentityMap
 from tpyc.typesys import BUILTIN_RETURN_EXCEPTIONS, RenderEnv, clear_all_compilation_state
 
 
@@ -66,6 +67,7 @@ class _TestCompilerContext:
     _thir_arg_reached: dict[tuple[str, str], int] = field(
         default_factory=dict)
     facts: FactState = field(default_factory=FactState)
+    nested_def_of: IdentityMap = field(default_factory=IdentityMap)
 
 
 def pytest_addoption(parser):

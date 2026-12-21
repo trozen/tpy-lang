@@ -9,6 +9,8 @@ import pytest
 from . import nodes as th
 from ..codegen_cpp.context import TempState
 from .emit import ModuleCounter, TempSink, emit_thir_body
+from ..typesys import VoidType
+from .signature import ResultDecl, ResultShape
 from .storage_facts import THIRBackingKind, collect_storage_facts, validate_storage_facts
 from .temp_plan import prepare_temporaries
 from .testutil import _compile, _entry
@@ -229,7 +231,9 @@ def test_outer_return_contract_does_not_mark_nested_returns(
         functions: dict[str, th.THIRFunction]) -> None:
     fn = functions["observe"]
     contract = fn.resolved_callee.signature.borrowed_result
-    nested = th.THIRNestedDef(name="inner", capture_cpp="&", body=fn.body)
+    nested = th.THIRNestedDef(name="inner", capture_cpp="[&]",
+                              signature=th.THIRNestedSignature((), ResultDecl(ResultShape.SIGNATURE, VoidType())),
+                              body=fn.body)
     body = (nested, *fn.body)
     facts = collect_storage_facts(body, None, borrowed_result=contract)
     obligation, = facts.obligations
@@ -352,11 +356,14 @@ def _held_borrow(functions: dict[str, th.THIRFunction]) -> tuple[th.THIRStmt, ..
 
 def test_nested_body_storage_is_uncovered(functions: dict[str, th.THIRFunction]) -> None:
     decl = _held_borrow(functions)[0]
-    lam = th.THIRLambda(decl.resolved_type, capture_cpp="&", params_cpp=(), body=decl.init)
+    lam = th.THIRLambda(decl.resolved_type, capture_cpp="[&]", params=(),
+                        result=ResultDecl(ResultShape.SIGNATURE, decl.resolved_type), body=decl.init)
     body = (th.THIRExprStmt(lam),)
     backing, = collect_storage_facts(body, prepare_temporaries(body)).backings
     assert backing.placement is None and backing.uncovered == "storage inside a nested body"
-    nested = th.THIRNestedDef(name="inner", capture_cpp="&", body=body)
+    nested = th.THIRNestedDef(name="inner", capture_cpp="[&]",
+                              signature=th.THIRNestedSignature((), ResultDecl(ResultShape.SIGNATURE, VoidType())),
+                              body=body)
     backing, = collect_storage_facts((nested,), None).backings
     assert backing.uncovered == "storage inside a nested body"
 

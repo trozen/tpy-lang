@@ -1,0 +1,1 @@
+part_aliases.py:77: warning: lambda at line 77 copies 'x' when it is created

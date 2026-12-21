@@ -77,7 +77,7 @@ from .scalar_leaves import (
 )
 from .signature import (DeclaredContract, ParamDecl, ResultDecl, ResultShape,
                         construction_result, initializer_stub)
-from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, iter_children,
+from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, declares_error, iter_children,
     own_flush_children,
     may_leave_function,
     FLUSHING_REBIND_KINDS, Form, OpenTSink, SeatLifetime,
@@ -870,7 +870,7 @@ def _check_node(owner: str, node: THIRNode) -> None:
     for hoist in getattr(node, "hoist_decls", ()):
         _check_opt_trait_record(owner, node, hoist.binding)
     if (isinstance(node, THIRNestedDef)
-            and generic_opt_trait_type(node.return_type) is not None):
+            and generic_opt_trait_type(node.signature.result.type) is not None):
         scope = _OPT_TRAIT_SCOPE.set(node.def_line)
         try:
             _opt_trait_fed(owner, node, None, None,
@@ -1840,9 +1840,8 @@ def _walk(owner: str, node: THIRNode, return_type=None, *,
             _walk(owner, node.value, return_type, argtemp_ok=True)
         return
     if isinstance(node, THIRNestedDef):
-        # Its returns are the nested def's, not the enclosing body's; the
-        # node does not carry that return type, so they go unchecked, as a
-        # lambda body's do.
+        # Its returns are the nested def's, not the enclosing body's; they
+        # go unchecked, as a lambda body's do.
         scope = _OPT_TRAIT_SCOPE.set(node.def_line)
         try:
             for child in node.body:
@@ -2081,7 +2080,7 @@ def _validate_function(fn: THIRFunction, declared: DeclaredContract | None = Non
         owner = callee.identity.owner
         if ((owner is None) != (fn.receiver is None)
                 or fn.receiver is not None and owner != fn.receiver.type.qualified_name()
-                or fn.error_return_cpp is not None
+                or declares_error(fn.signature)
                 or fn.name != callee.identity.name):
             _fail(fn.name, fn, "resolved callee disagrees with definition")
         _check_signature(fn, callee.signature, "resolved callee")

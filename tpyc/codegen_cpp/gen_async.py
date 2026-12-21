@@ -39,9 +39,9 @@ from ..parse.nodes import (
 
 from ..typesys import (ResultPosition, ResultRepresentation,
                        classify_result_representation,
-                       async_payload_cpp,
+                       async_payload_cpp, protocol_param_alternatives,
                        qualify_shadowed_nominals)
-from ..thir.signature import body_info, result_decl
+from ..thir.signature import Position, body_info, result_decl
 from ..typesys import generic_opt_trait_cpp, open_type_param, IntLiteralType, NominalType, OwnType, TpyType, OptionalType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync, VoidType, ConcreteFrameType, type_arg_cpp, ArgPos
 from ..value_category import for_source_is_rvalue
 from ..type_def_registry import is_big_int_type, view_owned_copy_init
@@ -62,8 +62,9 @@ from ..thir.frame import (
     THIRSuspend, THIRTryRegion, THIRFallOff,
     THIRWithEnter, THIRWithRegion, THIRYieldSuspension,
 )
-from ..thir.emit_signature import (DEDUCED_CAPTURES, MOVED_IN_CAPTURES, Position,
-                                   frame_reference, frame_template_parts, param_type_cpp,
+from ..thir.emit_signature import (DEDUCED_CAPTURES, MOVED_IN_CAPTURES,
+                                   frame_reference, frame_template_parts,
+                                   nested_signature_cpp, param_type_cpp,
                                    resumable_result_cpp)
 from ..thir.lower.frame import (
     FrameBuildDeps, awaited_frame_name, build_resumable_frame,
@@ -393,12 +394,9 @@ class AsyncCoroCodegen:
         protocol (its template header deduces one `T_<pname>` per param);
         checked when the frame is lowered, so its printer never refuses."""
         for pname, ptype in func.params:
-            infos = self.functions.protocols.get_all_protocol_params(
-                [(pname, ptype)])
-            if not infos:
-                continue
-            info = infos[0]
-            if len(info.protocols) != 1 or info.has_none:
+            alternatives = protocol_param_alternatives(
+                ptype, self.functions.protocols.resolve_type_for_codegen)
+            if alternatives is not None and len(alternatives) != 1:
                 raise CodeGenError(
                     f"async def param {pname!r}: multi-protocol or "
                     "optional-protocol shape is not yet supported in "
@@ -1255,13 +1253,11 @@ class AsyncCoroCodegen:
 
         # Nested defs become frame member functions (callable from every
         # resume case; frame-field access via implicit this).
-        for nd in (slot.source for slot in cfg.nested_defs):
-            params_str, nd_ret = emit_prims.nested_def_signature(
-                self.types, nd.func, self.ctx.analyzer,
-                cfg.nested_def_incoming[nd])
-            ret_str = nd_ret if nd_ret is not None else "void"
-            out.write(f"{INDENT}{ret_str} "
-                      f"{escape_cpp_name(nd.func.name)}({params_str});\n")
+        for slot in cfg.nested_defs:
+            params_str, ret_cpp = nested_signature_cpp(
+                cfg.nested_signatures[slot.source], self.types.signature_render)
+            out.write(f"{INDENT}{ret_cpp or 'void'} "
+                      f"{escape_cpp_name(slot.source.func.name)}({params_str});\n")
 
         repr_label = (f"{record_name}.{func.name}" if record_name
                       else func.name)
@@ -1519,18 +1515,18 @@ class AsyncCoroCodegen:
                     out.write(f"}}\n")
             for nd_slot in cfg.nested_defs:
                 nd = nd_slot.source
-                params_str, nd_ret = emit_prims.nested_def_signature(
-                    self.types, nd.func, self.ctx.analyzer,
-                    cfg.nested_def_incoming[nd])
-                ret_str = nd_ret if nd_ret is not None else "void"
+                signature = cfg.nested_signatures[nd]
+                params_str, ret_cpp = nested_signature_cpp(
+                    signature, self.types.signature_render)
                 self._emit_template_header(out, func, record_name=record_name)
-                out.write(f"{ret_str} {struct_name}::"
+                out.write(f"{ret_cpp or 'void'} {struct_name}::"
                           f"{escape_cpp_name(nd.func.name)}({params_str}) {{\n")
                 self.ctx.indent_level = 1
                 # The member body was lowered under the member scope at
                 # frame lowering; a missing entry is a lowering/seam
                 # disagreement.
-                leaf.emit_nested_def_body(out, nd_slot, self.ctx.indent_level)
+                leaf.emit_nested_def_body(out, nd_slot, self.ctx.indent_level,
+                                          signature)
                 self.ctx.indent_level = 0
                 out.write(f"}}\n")
 
@@ -1887,6 +1883,7 @@ class AsyncCoroCodegen:
             try_counter=ModuleCounter(self.ctx, "try_except_counter"),
             finally_guard_counter=ModuleCounter(
                 self.ctx, "finally_guard_counter"),
+            closures=self.functions.closure_spelling(func),
             # The skeleton registers loop-var shadows of frame fields in the
             # LIVE ctx set; leaf renders must suppress the frame `(*name)`
             # deref exactly while a shadow is in scope.

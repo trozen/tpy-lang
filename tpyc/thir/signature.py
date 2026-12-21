@@ -17,13 +17,14 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from typing import TYPE_CHECKING, Callable, NamedTuple
 
+from ..compilation_context import get_current_compiler
 from ..emitted_members import (dynamic_protocol_param, is_static_protocol_param,
                                resolve_protocol_type)
 from ..frame_capture import FrameCaptureKind, capture_kind, classify_param_kind
 from ..modules.type_resolution import owning_element_slot
 from ..type_def_registry import ParamPassing, is_varargs
 from ..typesys import (
-    NONE, FunctionInfo, MethodSignature, NominalType, OwnType, TpyType,
+    NONE, FunctionInfo, MethodSignature, NominalType, OwnType, ReadonlyType, TpyType, VoidType,
     body_function_info, body_method_info, contains_type_param, declared_param,
     declared_param_view, declaring_def, is_binding, is_fn_type,
     protocol_param_alternatives, signature_only, unwrap_readonly, unwrap_ref_type,
@@ -182,12 +183,14 @@ def _deduction(name: str, ptype: TpyType, fn_index: int, *, binding: bool,
     return None
 
 
-def _param_types(callee: 'FunctionInfo | TpyFunction') -> list[TpyType]:
+def _param_types(callee: 'FunctionInfo | TpyFunction',
+                 resolve: 'Callable[[TpyType], TpyType] | None' = None) -> list[TpyType]:
     if isinstance(callee, FunctionInfo):
         root = callee.root
         return [root.param_type_as_declared(i) for i in range(len(root.params))]
     whole = callee.declares_whole_readonly
-    return [declared_param_view(t, whole) for _, t in callee.params]
+    return [declared_param_view(resolve(t) if resolve is not None else t, whole)
+            for _, t in callee.params]
 
 
 def _declaration_facts(callee: 'FunctionInfo | TpyFunction', i: int
@@ -204,6 +207,15 @@ def _declaration_facts(callee: 'FunctionInfo | TpyFunction', i: int
     return name, callee, whole, declared_param(t, whole).readonly
 
 
+def _is_nested_def(callee: 'FunctionInfo | TpyFunction') -> bool:
+    """`callee` is a nested def, or the function a call of one resolves to
+    (which no registry holds and `declaring_def` knows no def of)."""
+    if not isinstance(callee, FunctionInfo):
+        return callee.is_nested_def
+    compiler = get_current_compiler()
+    return compiler is not None and callee.root in compiler.nested_def_of
+
+
 def declared_readonly_at(callee: 'FunctionInfo | TpyFunction', i: int) -> bool:
     """THE declared const of parameter `i` of `callee` (`ParamDecl.const`):
     readonly by its declaration, but for a lexical capture, which binds
@@ -215,6 +227,12 @@ def declared_readonly_at(callee: 'FunctionInfo | TpyFunction', i: int) -> bool:
 def _decl_at(callee: 'FunctionInfo | TpyFunction', i: int, ptype: TpyType,
              fn_index: int, registry: 'TypeRegistry') -> ParamDecl:
     name, func, whole, _ = _declaration_facts(callee, i)
+    const = declared_readonly_at(callee, i)
+    if _is_nested_def(callee):
+        # A closure or a frame member declares no template: an `Fn` is the
+        # `std::function` its type spells, a protocol its plain type.
+        return ParamDecl(name=name, type=ptype, readonly=const,
+                         passing=ptype.param_passing(const), whole=whole)
     if isinstance(callee, FunctionInfo):
         root = callee.root
         # A protocol requirement's spelling is the dispatch to its
@@ -229,7 +247,6 @@ def _decl_at(callee: 'FunctionInfo | TpyFunction', i: int, ptype: TpyType,
         template = lambda: _template_binding(callee.cpp_template, ptype)  # noqa: E731
         resumable = callee.is_generator or callee.is_async
     captured = func is not None and func.is_capture(name)
-    const = declared_readonly_at(callee, i)
     return ParamDecl(
         name=name, type=ptype, readonly=const,
         passing=ptype.param_passing(const),
@@ -239,14 +256,16 @@ def _decl_at(callee: 'FunctionInfo | TpyFunction', i: int, ptype: TpyType,
         dynamic=dynamic_protocol_param(ptype), whole=whole)
 
 
-def param_decls(callee: 'FunctionInfo | TpyFunction', registry: 'TypeRegistry'
+def param_decls(callee: 'FunctionInfo | TpyFunction', registry: 'TypeRegistry',
+                resolve: 'Callable[[TpyType], TpyType] | None' = None
                 ) -> tuple[ParamDecl, ...]:
     """Every parameter of `callee` as declared (`ParamDecl`): a FunctionInfo
     is read at its root -- the declaration a call view binds -- and a
     `TpyFunction` with no FunctionInfo (a nested def, a generator
-    expression's function) from its own parameters. `registry` resolves
-    what the parameter types name. O(params)."""
-    types = _param_types(callee)
+    expression's function) from its own parameters, each at the type
+    `resolve` gives it. `registry` resolves what the parameter types name.
+    O(params)."""
+    types = _param_types(callee, resolve)
     out: list[ParamDecl] = []
     fn_index = 0
     for i, ptype in enumerate(types):
@@ -279,6 +298,40 @@ def param_decl(callee: 'FunctionInfo | TpyFunction', i: int,
     """Parameter `i` of `callee` as declared (`param_decls`)."""
     types = _param_types(callee)
     return _decl_at(callee, i, types[i], sum(1 for t in types[:i] if is_fn_type(t)), registry)
+
+
+class Position(Enum):
+    """Where a parameter or result is declared."""
+    # The callable's own declaration and definition (a constructor's too).
+    SIGNATURE = auto()
+    # A delegating operator shim (`operator()`, `operator[]`, a hidden
+    # friend operator), which binds what the method's signature takes.
+    SHIM = auto()
+    # An `extern "C"` declaration or definition.
+    C_ABI = auto()
+    # The probe a concept requirement offers (`std::declval<...>()`).
+    CONCEPT = auto()
+    # A `@dynamic` protocol's virtual and its adapters' overrides.
+    VIRTUAL = auto()
+    # A generator's or coroutine's factory, which builds its frame.
+    FRAME_FACTORY = auto()
+    # The frame's constructor, which the factory and an inline `await`
+    # construct the frame through.
+    FRAME_CTOR = auto()
+    # The frame's field holding the parameter across suspensions.
+    FRAME_FIELD = auto()
+    # A lambda's parameter bound to the storage element its call hands it.
+    LAMBDA_ELEMENT = auto()
+    # A lambda's parameter as the `std::function` holding it declares it.
+    LAMBDA_CALLABLE = auto()
+
+
+def lambda_param_decl(name: str, typ: TpyType, const: bool) -> ParamDecl:
+    """A lambda's parameter: a lambda declares no types, so its type is the
+    one inferred from the slot it fills and its const its binding's
+    (`const`: nothing writes through it)."""
+    view = ReadonlyType(typ) if const and not isinstance(typ, ReadonlyType) else typ
+    return ParamDecl(name, view, const, view.param_passing(const))
 
 
 def receiver_decl(typ: TpyType, readonly: bool) -> ParamDecl:
@@ -333,10 +386,10 @@ def result_decl(func: 'TpyFunction', *, member: bool,
     out with, which its printer spells and its lowering builds a returned
     or yielded None at. `member`: a record's method, whose return is never
     const-qualified by the receiver's const (`emits_const`). A nested
-    def's lambda declares its return at the type `resolve` gives it,
-    neither const nor wrapped. `constructs`: `func` is the `__init__` of
-    a construction of that record, which hands its caller the record by
-    value (`construction_result`)."""
+    def, a closure or a frame member, declares its return at the type `resolve` gives it
+    (none where its annotation is unresolved), neither const nor wrapped.
+    `constructs`: `func` is the `__init__` of a construction of that record,
+    which hands its caller the record by value (`construction_result`)."""
     if constructs is not None:
         return construction_result(constructs)
     if func.is_generator:
@@ -345,7 +398,11 @@ def result_decl(func: 'TpyFunction', *, member: bool,
         return ResultDecl(ResultShape.ASYNC_PAYLOAD, func.return_type)
     if func.is_nested_def:
         rt = func.return_type
-        return ResultDecl(ResultShape.SIGNATURE, resolve(rt) if resolve is not None else rt)
+        if not isinstance(rt, TpyType):
+            rt = VoidType()
+        elif resolve is not None:
+            rt = resolve(rt)
+        return ResultDecl(ResultShape.SIGNATURE, rt)
     return ResultDecl(ResultShape.SIGNATURE, func.return_type,
                       const=func.emits_const and not member,
                       error=func.error_return or None)

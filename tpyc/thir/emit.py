@@ -31,17 +31,19 @@ from ..codegen_cpp.context import (
     qualify_native_name,
 )
 from ..codegen_cpp import emit_prims
+from ..cpp_names import incoming_param_name
 from ..codegen_cpp.forms import LocalBinding, LoopBinding, is_plain_nonvalue
 from ..type_def_registry import (
     has_view_param_form,
     is_array, is_big_int_type, is_bytes_type, is_dict,
     is_list,
-    is_set, is_str_type, is_string_type, view_to_owned_conv,
+    is_set, is_str_type, is_string_type, view_owned_copy_init, view_to_owned_conv,
 )
-from ..typesys import (NoneType, none_of_cpp, opt_has_value_cpp, borrow_like_cpp, call_spelling, generic_opt_trait_cpp, qualify_shadowed_nominals, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
+from ..typesys import (NoneType, none_of_cpp, open_type_param, opt_has_value_cpp, borrow_like_cpp, call_spelling, generic_opt_trait_cpp, qualify_shadowed_nominals, pointer_trait_cpp, substitute_cpp_ret, OptionalType, TpyType, TupleType,
                        TypeParamRef, UnionType, VoidType, is_void_like_type,
                        unwrap_qualifiers, view_family_for_type)
 from .source import BindingRepr, TraitAbi
+from .emit_signature import ClosureSpelling, lambda_signature_cpp, nested_signature_cpp
 from .frame import LeafRole
 from .nodes import (binding_cpp_name, deref_hops_cpp, SlotFill, SlotLift, UnionStep, THIRUnionSlotLift, THIRRebindSlot, THIRStoragePlacement, Form, PrintForm,
     PtrSlotKind, TruthinessMode, THIRArgTemp, THIRTempRead, THIRInlineTemp, BOUND_SOURCE_READ,
@@ -63,9 +65,9 @@ from .nodes import (binding_cpp_name, deref_hops_cpp, SlotFill, SlotLift, UnionS
     THIRDefaultConstruct, THIRLiteral, THIRMatch, THIRMatchArmEntry,
     THIRMatchBinding, THIRLambda, THIRMethodCall, THIRModuleVar, THIRDecayCopy,
     THIRNoneCheck, THIRMove, THIRName, THIRDynNarrowAlias, THIRNarrowAlias,
-    THIRAnyNarrowAlias, THIRNestedDef, THIRNarrowedRead, THIRFrameNestedDef,
+    THIRAnyNarrowAlias, THIRNestedDef, THIRNestedSignature, THIRNarrowedRead, THIRFrameNestedDef,
     THIRImportInit, THIRNoOpStmt,
-    THIROptionalPtrArg, THIRParamCopy,
+    THIROptionalPtrArg, THIRParamCopy, ParamCopyKind, declares_error,
     THIRPrint, THIRPrintChain, THIRPrintArg, THIRPtrLocalDecl,
     THIRPtrLocalRebind, THIRRaise, THIRResumableReturn, THIRReturn,
     THIRFinallyDeferredReturn, DeferredPartKind, THIRStmtSeq, THIRSetItem,
@@ -464,15 +466,17 @@ class _EmitState:
     # order.
     finally_guard_counter: ModuleCounter
     return_cpp: 'str | None' = None
+    # What the closures of the body being emitted spell their signatures
+    # with. None where no closure can stand (a constant).
+    closures: 'ClosureSpelling | None' = None
     temp_plan: THIRTempPlan | None = None
-    # @error_return context, mirroring the ctx fields the error_return
-    # renders read: `error_return_cpp` is the enclosing function's error type
-    # (ctx.current_error_return; seeds bare-return `{}`, the void success
+    # @error_return context: `declares_error` is whether the enclosing function's
+    # signature declares an error (seeds bare-return `{}`, the void success
     # tail, and the propagate disposition); `try_except_label`/
     # `try_except_err_opt` are live while a return-tier try body emits (the
     # goto-except disposition + `as` capture); `in_except_tier` is the
     # enclosing handler's tier, read by the bare-raise re-raise arm.
-    error_return_cpp: 'str | None' = None
+    declares_error: bool = False
     try_except_label: 'str | None' = None
     try_except_err_opt: 'str | None' = None
     in_except_tier: 'TryTier | None' = None
@@ -533,8 +537,7 @@ class _EmitState:
     # to render the inline `__exit__` chain (the emit-side finally stack);
     # `loop_depth` mirrors `len(ctx.loop_else_labels)` (bumped around every
     # loop body) for the break/continue frame boundary. `return_cpp` is the
-    # signature's return spelling (`ctx.current_return_cpp`), read only by the
-    # finally-return temp.
+    # signature's return spelling, read only by the finally-return temp.
     finally_frames: list[_FinallyFrame] = field(default_factory=list)
     # Live `bool __fin_ran_N` guard names -- the emit-side mirror of
     # CodeGenContext.live_finally_guards: a guard lands here when an exit
@@ -552,9 +555,8 @@ class _EmitState:
     # Per-function match-switch state, mirroring reset_scope's fields:
     # `match_counter` numbers `__match_subject_N` (one bump per match, the
     # iter_counter precedent -- NOT a module-cumulative sink); `switch_depth`
-    # mirrors `ctx.match_switch_depth` (bumped around every emitted switch,
-    # zeroed around loop bodies); `loop_break_labels` mirrors
-    # `ctx.loop_break_labels` -- one ""-slot per enclosing loop, lazily
+    # is bumped around every emitted switch and zeroed around loop bodies;
+    # `loop_break_labels` holds one ""-slot per enclosing loop, lazily
     # filled with `__loop_break_{iter_counter}` by a break that must escape
     # an intervening switch, the label emitted after the loop's close brace.
     # `loop_else_labels` mirrors `ctx.loop_else_labels` -- one slot per
@@ -2199,16 +2201,19 @@ def _emit_expr_node(e: THIRExpr, state: _EmitState) -> str:
     if isinstance(e, THIRDecayCopy):
         return f"auto({_emit_expr(e.value, state)})"
     if isinstance(e, THIRLambda):
-        params = ", ".join(e.params_cpp)
+        assert state.closures is not None
+        with state.closures.naming.scope():
+            params, ret_cpp = lambda_signature_cpp(
+                e.params, e.result, state.closures.render)
         # The closure body is its own statement: the temporaries it hoists
         # are declared inside it, never at the enclosing statement.
         with state.temps.statement_block():
             body = _emit_expr(e.body, state)
             prelude = "".join(f"{line} " for line in state.temps.flush_lines())
         spec = " mutable" if e.mutable else ""
-        if e.ret_cpp is None:
+        if ret_cpp is None:
             return f"{e.capture_cpp}({params}){spec} {{ {prelude}{body}; }}"
-        return (f"{e.capture_cpp}({params}){spec} -> {e.ret_cpp} "
+        return (f"{e.capture_cpp}({params}){spec} -> {ret_cpp} "
                 f"{{ {prelude}return {body}; }}")
     if isinstance(e, THIRPrintChain):
         # The void-lambda body chain: the plain-print segments (default
@@ -2506,56 +2511,80 @@ def _emit_body_draining_hoists(out: TextIO, stmts, indent_level: int,
             state.own_slot_names = saved_slots
 
 
-def _emit_nested_def(out: TextIO, stmt: THIRNestedDef, indent_level: int,
-                     state: _EmitState) -> None:
-    # A nested def emits as a lambda: header spelled at lowering (capture
-    # list from sema's node facts, resolver param/return spellings), body one
-    # level deeper. Name counters continue across the lambda
-    # (nested_def_emission_scope leaves them alone) -- but the PER-FUNCTION
-    # emission state must not leak in: the lambda is its own function, so a
-    # return inside it must not walk the enclosing finally chain, its
-    # finally-return temps spell ITS return type, and loop/switch frames
-    # reset (the emit-state half of nested_def_emission_scope).
-    indent = INDENT * indent_level
-    ret = f" -> {stmt.ret_cpp}" if stmt.ret_cpp is not None else ""
-    spec = " mutable" if stmt.mutable else ""
-    out.write(f"{indent}auto {stmt.name} = {stmt.capture_cpp}"
-              f"({', '.join(stmt.params_cpp)}){spec}{ret} {{\n")
+def _param_copy_cpp(stmt: THIRParamCopy, state: _EmitState) -> str:
+    """The declaration of a rebound parameter's owned copy."""
+    assert state.closures is not None
+    src = incoming_param_name(stmt.name)
+    with state.closures.naming.scope():
+        if stmt.kind is ParamCopyKind.OPEN_STORAGE:
+            open_t = open_type_param(stmt.type)
+            assert open_t is not None
+            # Nothing reads the incoming storage after it: a slot holding a
+            # value moves.
+            init = OpenTSink.STORAGE.render(open_t.to_cpp_tag(), src, handoff=True)
+        elif stmt.kind is ParamCopyKind.VIEW:
+            init = view_owned_copy_init(stmt.type, src)
+        else:
+            init = src
+        return f"{stmt.type.to_cpp()} {escape_cpp_name(stmt.name)} = {init};"
+
+
+@contextmanager
+def _nested_function_state(state: _EmitState, signature: THIRNestedSignature,
+                           return_cpp: 'str | None') -> 'Iterator[None]':
+    """The state a nested def's body -- a closure's or a frame member's --
+    is emitted under. It is a function of its own: a return inside it does
+    not walk the enclosing finally chain, its finally-return temps are
+    declared `return_cpp` (`auto` at None),
+    and no loop, switch, handler or goto target around it is live. Its
+    errors are its own declaration's, so a bare `return` does not take the
+    enclosing function's `return {};`. Name counters continue across it."""
     saved = (state.finally_frames, state.return_cpp, state.loop_depth,
              state.switch_depth, state.loop_break_labels,
-             state.loop_else_labels,
-             state.error_return_cpp,
+             state.loop_else_labels, state.declares_error,
              state.try_except_label, state.try_except_err_opt,
              state.in_except_tier)
     state.finally_frames = []
-    state.return_cpp = stmt.ret_cpp
+    state.return_cpp = return_cpp
     state.loop_depth = 0
     state.switch_depth = 0
     state.loop_break_labels = []
     state.loop_else_labels = []
-    # A nested def is never @error_return (gated at lowering), so its body
-    # must not inherit the enclosing function's error_return renders (a bare
-    # `return` inside it is a plain `return;`, not `return {};`) nor a live
-    # return-tier goto target.
-    state.error_return_cpp = None
+    state.declares_error = declares_error(signature)
     state.try_except_label = None
     state.try_except_err_opt = None
     state.in_except_tier = None
+    try:
+        yield
+    finally:
+        (state.finally_frames, state.return_cpp, state.loop_depth,
+         state.switch_depth, state.loop_break_labels,
+         state.loop_else_labels, state.declares_error,
+         state.try_except_label, state.try_except_err_opt,
+         state.in_except_tier) = saved
+
+
+def _emit_nested_def(out: TextIO, stmt: THIRNestedDef, indent_level: int,
+                     state: _EmitState) -> None:
+    # A nested def emits as a lambda: its capture list spelled at lowering,
+    # its parameters and result here from their declarations, body one level
+    # deeper, under a function state of its own.
+    indent = INDENT * indent_level
+    assert state.closures is not None
+    with state.closures.naming.scope():
+        params, ret_cpp = nested_signature_cpp(stmt.signature, state.closures.render)
+    ret = f" -> {ret_cpp}" if ret_cpp is not None else ""
+    spec = " mutable" if stmt.mutable else ""
+    out.write(f"{indent}auto {stmt.name} = {stmt.capture_cpp}"
+              f"({params}){spec}{ret} {{\n")
     for line in stmt.capture_prologue:
         out.write(f"{INDENT * (indent_level + 1)}{line}\n")
-    try:
+    with _nested_function_state(state, stmt.signature, ret_cpp):
         # No trailing-comment emission for a lambda body, so a comment after
         # its last statement stays OUTSIDE the closing brace.
         _emit_body_draining_hoists(out, stmt.body, indent_level + 1, state,
                                    own_top=True,
                                    witness="stmt.nested_def_hoist")
-    finally:
-        (state.finally_frames, state.return_cpp, state.loop_depth,
-         state.switch_depth, state.loop_break_labels,
-         state.loop_else_labels,
-         state.error_return_cpp,
-         state.try_except_label, state.try_except_err_opt,
-         state.in_except_tier) = saved
     out.write(f"{indent}}};\n")
 
 
@@ -3071,7 +3100,7 @@ def _er_check_inline(tmp: str, state: _EmitState) -> str:
                     f"{state.try_except_err_opt} = std::move({tmp}.error()); "
                     f"goto {state.try_except_label}; }}")
         return f"if (!{tmp}.has_value()) goto {state.try_except_label};"
-    if state.error_return_cpp:
+    if state.declares_error:
         # `tmp` dies at this return, so the error is moved out of it: no copy
         # of its payload per frame, and a non-copyable error propagates.
         return (f"if (!{tmp}.has_value()) "
@@ -3103,7 +3132,7 @@ def _er_check_stmt(tmp: str, indent: str, state: _EmitState,
                     f"goto {state.try_except_label}; }}\n")
         return (f"{indent}if (!{tmp}.has_value()) "
                 f"goto {state.try_except_label};\n")
-    if state.error_return_cpp:
+    if state.declares_error:
         if not _staged_exit(staged, state):
             return (f"{indent}if (!{tmp}.has_value()) "
                     f"return ::tpy::make_unexpected(std::move({tmp}.error()));\n")
@@ -4745,7 +4774,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
         # A bare `return` in an @error_return body constructs the success
         # value: `return {};`.
         if stmt.value is None:
-            value_cpp = "{}" if state.error_return_cpp else None
+            value_cpp = "{}" if state.declares_error else None
             if value_cpp is not None:
                 _witness("er.bare_return")
         else:
@@ -4923,7 +4952,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
         out.write(f"{indent}}}\n")
         _witness("er.discard")
     elif isinstance(stmt, THIRParamCopy):
-        out.write(f"{indent}{stmt.cpp_type} {stmt.name} = {stmt.init_cpp};\n")
+        out.write(f"{indent}{_param_copy_cpp(stmt, state)}\n")
     elif isinstance(stmt, THIRDelVar):
         # `{ auto __del_sink = std::move(name); }` per sunk name -- the value
         # moves into a block-scoped temp destroyed immediately (early release).
@@ -5114,6 +5143,7 @@ def emit_thir_body(out: TextIO, fn: THIRFunction, indent_level: int = 1,
                    try_counter: ModuleCounter,
                    finally_guard_counter: ModuleCounter,
                    return_cpp: 'str | None' = None,
+                   closures: 'ClosureSpelling | None' = None,
                    global_scope: bool = False) -> None:
     """Emit `fn`'s body statements (no signature, no braces) at `indent_level`.
 
@@ -5122,9 +5152,9 @@ def emit_thir_body(out: TextIO, fn: THIRFunction, indent_level: int = 1,
     sink, `try_counter` the try/error_return label+temp sink, and
     `finally_guard_counter` the `__fin_ran_N` cleanup-guard sink -- the
     last three module-cumulative and ctx-backed, so their numbering runs
-    continuously across the module's bodies. `return_cpp` is the signature's return
-    spelling (`ctx.current_return_cpp` at the seam), read only by the
-    finally-chain return temp decl. `global_scope` emits the module-init body
+    continuously across the module's bodies. `return_cpp` is the signature's
+    return spelling, read only by the finally-chain return temp decl.
+    `closures` is what its closures' signatures are printed with. `global_scope` emits the module-init body
     (`__tpy_init`), whose slots spell `static __global_slot_N`."""
     if fn.temp_plan is not None:
         validate_plan(fn.body, fn.temp_plan)
@@ -5133,7 +5163,8 @@ def emit_thir_body(out: TextIO, fn: THIRFunction, indent_level: int = 1,
                        try_counter=try_counter,
                        finally_guard_counter=finally_guard_counter,
                        return_cpp=return_cpp,
-                       error_return_cpp=fn.error_return_cpp,
+                       closures=closures,
+                       declares_error=declares_error(fn.signature),
                        slot_prefix=("__global_slot" if global_scope
                                     else "__slot"),
                        slot_static=("static " if global_scope else ""))
@@ -5147,7 +5178,7 @@ def emit_thir_body(out: TextIO, fn: THIRFunction, indent_level: int = 1,
     # success value. A body that already terminates on every path (the
     # same fact sema uses to skip the implicit return) would make it a
     # dead second return.
-    if (fn.error_return_cpp and isinstance(fn.return_type, VoidType)
+    if (state.declares_error and isinstance(fn.return_type, VoidType)
             and not fn.body_terminates):
         out.write(f"{INDENT * indent_level}return {{}};\n")
         _witness("er.void_tail")
@@ -5158,6 +5189,7 @@ def emit_thir_constructor_tail(out: TextIO, ctor: THIRConstructor,
                                with_counter: ModuleCounter,
                                try_counter: ModuleCounter,
                                finally_guard_counter: ModuleCounter,
+                               closures: 'ClosureSpelling | None' = None,
                                body_indent_level: int = 2) -> None:
     """Emit a constructor's member-init-list + body tail (the ` : f(v)... {}` that
     follows the signature). The signature itself is written by the record
@@ -5170,7 +5202,8 @@ def emit_thir_constructor_tail(out: TextIO, ctor: THIRConstructor,
     state = _EmitState(temps=temps,
                        with_counter=with_counter,
                        try_counter=try_counter,
-                       finally_guard_counter=finally_guard_counter)
+                       finally_guard_counter=finally_guard_counter,
+                       closures=closures)
     inits = [f"{bi.base_cpp}({', '.join(_emit_expr(a, state) for a in bi.args)})"
              for bi in ctor.base_inits]
     inits.extend(
@@ -5220,6 +5253,7 @@ class ResumableLeafEmitter:
                  try_counter: 'ModuleCounter',
                  finally_guard_counter: 'ModuleCounter',
                  return_cpp: 'str | None' = None,
+                 closures: 'ClosureSpelling | None' = None,
                  frame_shadow_probe: 'Callable[[str], bool] | None' = None,
                  resumable_return_hook: 'Callable[[object, int], str] | None'
                  = None,
@@ -5233,6 +5267,7 @@ class ResumableLeafEmitter:
                                  try_counter=try_counter,
                                  finally_guard_counter=finally_guard_counter,
                                  return_cpp=return_cpp,
+                                 closures=closures,
                                  frame_shadow_probe=frame_shadow_probe,
                                  resumable_return_hook=resumable_return_hook,
                                  hoist_drainable=False)
@@ -5380,7 +5415,7 @@ class ResumableLeafEmitter:
         return _deferred_return_capture(ret.deferred, self._state)
 
     def emit_nested_def_body(self, out: TextIO, slot,
-                             indent_level: int) -> None:
+                             indent_level: int, signature: THIRNestedSignature) -> None:
         """Emit a frame nested def's MEMBER body -- the seam
         `gen_coro_finally_top_def` calls for it. The
         signature/struct-decl lines stay printer; the body statements were
@@ -5390,9 +5425,12 @@ class ResumableLeafEmitter:
         with no single top, the member is one contiguous function: it has a
         top of its own, so it drains its own hoists there (`own_top`) and the
         hoisting arms are open to it. Each call of the member then gets its
-        own slots, since they are its locals."""
-        _emit_body_draining_hoists(out, self.leaf(slot), indent_level,
-                                   self._state, own_top=True)
+        own slots, since they are its locals. A value it returns through a
+        `finally` is held as `auto`, which copies a borrowed one
+        (BUGS.md#frame-member-finally-return-copies-borrow)."""
+        with _nested_function_state(self._state, signature, None):
+            _emit_body_draining_hoists(out, self.leaf(slot), indent_level,
+                                       self._state, own_top=True)
 
     def render_loop_step(self, slot, step_cpp: str) -> str:
         """Render a borrow-form tuple loop var's step lent element by

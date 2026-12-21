@@ -30,15 +30,15 @@ from ..type_def_registry import (
     is_enum_type, is_str_type, protocol_info_of, is_subtype, type_def_of)
 from ..sema.protocols import Vtable, protocol_is_const
 from ..emitted_members import (
-    EmittedMember, MemberKind, MemberSignature, ProtocolParamInfo,
+    EmittedMember, MemberKind, MemberSignature,
     is_static_protocol_param, record_emitted_members,
-    resolve_protocol_type, static_protocol_params,
+    resolve_protocol_type,
 )
 from ..thir.emit_signature import (
-    Position, concept_constraint, is_marker_only_bound, null_instantiation,
+    concept_constraint, is_marker_only_bound, null_instantiation,
     param_type_cpp, result_cpp,
 )
-from ..thir.signature import ParamDecl, requirement_param_decls
+from ..thir.signature import ParamDecl, Position, requirement_param_decls
 from ..sema.dyn_erasure import (DynEntry, DynSlotEntry, dyn_forward_ok,
                                 record_inherits_dynamic)
 from ..symbol_binding import lookup_imported, SymbolKind
@@ -219,8 +219,8 @@ def signature_return_cpp(return_type: TpyType, analyzer, *,
                          const: bool = False,
                          cpp_error: str | None = None,
                          payload: bool = False) -> str:
-    """`result_cpp` at a signature for a caller with no printer at hand
-    (a lowering-time nested def's lambda)."""
+    """`result_cpp` at a signature for a caller with no printer at hand:
+    the lowering's result slot (`return_slot`)."""
     return result_cpp(return_type, Position.SIGNATURE,
                       lambda p: dynamic_base_name(p, analyzer),
                       const=const, cpp_error=cpp_error, payload=payload)
@@ -408,11 +408,6 @@ class ProtocolGenerator:
 
     def is_static_protocol_param(self, typ: TpyType) -> bool:
         return is_static_protocol_param(typ)
-
-    def get_all_protocol_params(
-        self, params: list[tuple[str, TpyType]]
-    ) -> list[ProtocolParamInfo]:
-        return static_protocol_params(params)
 
     def get_concept_name(self, protocol: NominalType) -> str:
         """Get the C++ concept name for a protocol type.

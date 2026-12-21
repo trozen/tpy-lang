@@ -4276,7 +4276,7 @@ def _lambda_reject_reason(a: TpyLambda, analyzer, *,
                 or _resolved_bytes_value(pu, analyzer) is not None
                 or record_like(pu, analyzer)
                 # A reference-container param spells its `C&` through the
-                # same to_cpp_param helper (`bytearray`'s const-by-default
+                # same `param_decl_cpp` (`bytearray`'s const-by-default
                 # form included); the body's own reads gate their renders (an
                 # unroutable body rejects whole).
                 or _f1_container_ref(pu)

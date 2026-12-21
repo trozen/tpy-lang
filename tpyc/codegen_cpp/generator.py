@@ -30,7 +30,7 @@ from ..toolchain import PLATFORMS
 from ..resumable_shape import ResumableShape
 from .frame_names import recursive_delegation_error
 from ..thir.lower.frame import frame_name_of
-from ..thir.module import LoweredModule, ModuleInputs
+from ..thir.module import BodyNaming, LoweredModule, ModuleInputs
 from .analyzed import AnalyzedModule
 
 from .context import CodeGenContext, CodeGenError, CodeGenOptions, ThirRejectError, module_variable_cpp, module_native_global_names, module_to_cpp_namespace, module_has_cpp_namespace_override, qualified_cpp_name, qualify_native_name, escape_cpp_string, cpp_string_literal_expr, enum_cpp_name
@@ -196,6 +196,26 @@ class CodeGenerator:
         # at first use (`_source_genexprs_of`).
         self._source_genexprs: IdentityMap[TpyFunction | None, list[TpyFunction]] | None = None
 
+    def _body_scope(self, func: TpyFunction | None, lowered: LoweredModule
+                    ) -> 'contextlib.AbstractContextManager[None]':
+        """The scope body `func` -- a function, a method, a constructor or
+        a resumable frame; None for the module init -- lowers in, decided
+        once per body and stored (`LoweredModule.body_namings`) for a
+        frame's later steps and the print of its closures. A plain body and a
+        header frame lower under the declaration env, though the .cpp prints
+        them under the body env (TODO.md "Union type argument admission and
+        spelling from one fact"); what exists only in the .cpp, under the
+        body env. A record's own member hides a type from its plain bodies;
+        a frame is a struct of its own."""
+        in_source = func is None or self._genexpr_in_source(func)
+        plain = func is not None and not (func.is_generator or func.is_async)
+        naming = BodyNaming(
+            env_for(lowered.render_envs,
+                    RenderUnit.SOURCE if in_source else RenderUnit.HEADER),
+            plain and self.records.record_shadows(self._method_records.get(func)))
+        lowered.body_namings[func] = naming
+        return naming.scope()
+
     def lower_module(self, module: TpyModule, module_name: str = "generated",
                      is_entry_point: bool = True, *,
                      actual_user_modules: set[str],
@@ -210,12 +230,10 @@ class CodeGenerator:
         globals, class constants, the defaults its declarations print and
         the module init -- into a sealed `LoweredModule`, before any of its
         C++ is printed, in one fixed order (plain bodies, frames and their
-        leaves, constant initializers, defaults, the module init). Each unit
-        lowers under the render env it prints under (`env_for`), except the
-        plain bodies: they lower under `decl` and print under `body`, as
-        the base did (TODO.md "Union type argument admission and spelling
-        from one fact" deletes the `body` scope). `glue`: the extension
-        glue will be printed, so its defaults lower too."""
+        leaves, constant initializers, defaults, the module init). A body
+        lowers in its `_body_scope`, every other unit under the render
+        env it prints under (`env_for`). `glue`: the extension glue will be
+        printed, so its defaults lower too."""
         self.ctx.module_name = module_name
         self.ctx.source_lines = module.source_lines
         self.ctx.module_cycles = module_cycles or {}
@@ -250,20 +268,17 @@ class CodeGenerator:
         self.ctx.top_level_decls = dict(self.analyzer.ctx.top_level_decls)
         self.ctx.macro_dep_modules = set(self.analyzer.ctx.macro_dep_modules)
         header = env_for(envs, RenderUnit.HEADER)
-        source = env_for(envs, RenderUnit.SOURCE)
         with rendering(header):
             self._lower_module_header(module, lowered)
         if not lowered.native:
-            with rendering(header):
-                frames = self._header_frames(module)
-                for func, record_name, _is_async in frames:
-                    self._lower_frame(func, record_name, lowered)
-                self._lower_frame_leaves(frames, lowered)
-            with rendering(source):
-                for func in module.functions:
-                    if self._genexpr_in_source(func):
-                        self._lower_frame(func, None, lowered)
-                        self._lower_leaves(func, None, lowered)
+            frames = self._header_frames(module)
+            for func, record_name, _is_async in frames:
+                self._lower_frame(func, record_name, lowered)
+            self._lower_frame_leaves(frames, lowered)
+            for func in module.functions:
+                if self._genexpr_in_source(func):
+                    self._lower_frame(func, None, lowered)
+                    self._lower_leaves(func, None, lowered)
             with rendering(header):
                 self._lower_finals(lowered)
                 for record, _shadowed in self._records_in_shadow(module.records):
@@ -274,7 +289,7 @@ class CodeGenerator:
                 with rendering(env_for(envs, RenderUnit.GLUE)):
                     for use in self.extension.glue_default_uses(module, module_name):
                         self._lower_default_use(use, lowered)
-            with rendering(source):
+            with self._body_scope(None, lowered):
                 self._lower_module_init(module, lowered)
         raise_deferred_rejects()
         if not lowered.native:
@@ -303,10 +318,6 @@ class CodeGenerator:
 
         _render_concept = self.protocols.concept_test_cpp
 
-        # THIR pre-renders its type spellings at lowering, so a body lowers
-        # in the shadow context its record's definitions print in.
-        _shadow_ctx = self.records.record_shadow_context
-
         for f, self_type in _thir_callables(module, self.analyzer):
             # A bodyless binding has no emit at all. A bodied `@dispatch`
             # variant does have one -- the function driver emits it standalone
@@ -318,7 +329,7 @@ class CodeGenerator:
                 # (`_lower_frames`), under the "resumable" component.
                 continue
             begin_attempt()
-            with _shadow_ctx(self_type):
+            with self._body_scope(f, lowered):
                 tf = _thir_lower(f, self.analyzer, self.types.type_to_cpp,
                                  self_type=self_type, native_globals=_ng,
                                  render_resolve=self.types.resolve_type,
@@ -335,7 +346,7 @@ class CodeGenerator:
             if not has_body(init):
                 continue
             begin_attempt()
-            with _shadow_ctx(rec):
+            with self._body_scope(init, lowered):
                 tc = _thir_lower_ctor(rec, init, self.analyzer,
                                       self.types.type_to_cpp,
                                       self_type=self_type,
@@ -731,7 +742,7 @@ class CodeGenerator:
         with its signature's admission check where its template header
         asked it: an async frame's before the frame builds, a generator's
         after."""
-        with refuse_or_defer(func):
+        with refuse_or_defer(func), self._body_scope(func, lowered):
             if func.is_async:
                 self.gen_async.check_protocol_params(func)
             frame = self.gen_async.build_frame(func, record_name)
@@ -747,8 +758,9 @@ class CodeGenerator:
         if func not in lowered.thir_resumable_frames:
             lowered.thir_resumables[func] = None
             return
+        naming = lowered.body_namings[func]
         refused = True
-        with refuse_or_defer(func):
+        with refuse_or_defer(func), naming.scope():
             self.gen_async._refuse_unbacked_locals(func)
             refused = False
         if refused:
@@ -756,7 +768,7 @@ class CodeGenerator:
             return
         begin_attempt()
         refused = True
-        with refuse_or_defer(func):
+        with refuse_or_defer(func), naming.scope():
             leaves = self.gen_async.lower_leaves(
                 lowered.thir_resumable_frames[func])
             refused = False

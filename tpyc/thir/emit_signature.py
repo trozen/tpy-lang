@@ -7,38 +7,44 @@ constructor and field -- spells it here from its declaration record
 (`ParamDecl`, `tpyc/thir/signature.py`), keyed by the position it is
 printed at (`PARAM_POSITIONS`); the value a callable hands back likewise
 (`RESULT_POSITIONS`), a frame's result slot by its shape
-(`resumable_result_cpp`). A callable's template head (`template_head`) and
+(`resumable_result_cpp`). A nested def and a lambda spell theirs here too
+(`nested_signature_cpp`, `lambda_signature_cpp`). A callable's template head (`template_head`) and
 a frame's (`frame_template_parts`) read the same deduction facts. Names the
 declaration cannot know -- the active module's type renderer, a protocol's
 concept and a `@dynamic` protocol's base class -- come in through
-`SignatureRender` (a result reads only the base class). Defaults, the
-incoming name of a rebound parameter and the const a frame holds a capture
-at are the body's, and stay with the printer that writes them or passes
-them in.
+`SignatureRender` (a result reads only the base class, a lambda's only the
+type renderer). Defaults, the incoming name of a function's rebound
+parameter and the const a frame holds a capture at are the body's, and stay
+with the printer that writes them or passes them in.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum, auto
-from typing import Callable, Iterable
+from typing import Callable, Iterable, Sequence
 
 from .. import qnames
-from ..cpp_names import fn_param_template_name, protocol_param_template_name
+from ..cpp_names import (escape_cpp_name, fn_param_template_name,
+                         incoming_param_name, protocol_param_template_name)
 from ..frame_capture import FrameCaptureKind, frame_param_cpp
 from ..type_def_registry import ParamPassing, is_str_type
 from ..typesys import (
-    ArgPos, CallableType, NominalType, OptionalType, OwnType, ReadonlyType, TpyType,
-    TupleType, VoidType, contains_type_param,
-    error_return_uses_borrow_slot, frame_result_cpp, param_access_core,
+    ArgPos, CallableType, NominalType, OptionalType, OwnType, ReadonlyType,
+    ReturnPassing, TpyType, TupleType, VoidType, contains_type_param,
+    error_return_uses_borrow_slot, frame_result_cpp, generic_opt_trait_type,
+    is_readonly_result_type, param_access_core,
     pointer_repr_optional, protocol_return, result_lends,
     is_any_str_type, peel_param_wrappers, return_is_deduced, type_arg_cpp,
-    unwrap_readonly, unwrap_ref_type,
+    storage_type, unwrap_readonly, unwrap_ref_type,
     varargs_as_const, varargs_elem_cpp,
 )
-from .signature import Deduced, ParamDecl, ResultDecl, ResultShape
+from .module import BodyNaming
+from .nodes import THIRLambdaParam, THIRNestedSignature, THIRParam
+from .signature import Deduced, ParamDecl, Position, ResultDecl, ResultShape
 
 
 DynamicBase = Callable[[NominalType], str]
+TypeCpp = Callable[[TpyType], str]
 
 
 @dataclass(frozen=True)
@@ -47,31 +53,17 @@ class SignatureRender:
     state: `type_cpp`, the active module's type renderer (its RenderEnv);
     `concept_name`, a protocol's concept; `dynamic_base`, a `@dynamic`
     protocol's base class."""
-    type_cpp: Callable[[TpyType], str]
+    type_cpp: TypeCpp
     concept_name: Callable[[NominalType], str]
     dynamic_base: DynamicBase
 
 
-class Position(Enum):
-    """Where a parameter or result is declared."""
-    # The callable's own declaration and definition (a constructor's too).
-    SIGNATURE = auto()
-    # A delegating operator shim (`operator()`, `operator[]`, a hidden
-    # friend operator), which binds what the method's signature takes.
-    SHIM = auto()
-    # An `extern "C"` declaration or definition.
-    C_ABI = auto()
-    # The probe a concept requirement offers (`std::declval<...>()`).
-    CONCEPT = auto()
-    # A `@dynamic` protocol's virtual and its adapters' overrides.
-    VIRTUAL = auto()
-    # A generator's or coroutine's factory, which builds its frame.
-    FRAME_FACTORY = auto()
-    # The frame's constructor, which the factory and an inline `await`
-    # construct the frame through.
-    FRAME_CTOR = auto()
-    # The frame's field holding the parameter across suspensions.
-    FRAME_FIELD = auto()
+@dataclass(frozen=True)
+class ClosureSpelling:
+    """What the closures of one body are printed with: how the body names
+    types, and the names the printing module's signatures need."""
+    naming: BodyNaming
+    render: SignatureRender
 
 
 def is_marker_only_bound(bound: NominalType) -> bool:
@@ -285,6 +277,18 @@ def _frame_factory(decl: ParamDecl, render: SignatureRender, rebound: bool,
     return taken + frame_reference(decl.capture, Position.FRAME_FACTORY)
 
 
+def _lambda_element(decl: ParamDecl, render: SignatureRender, rebound: bool,
+                    frame_const: bool) -> str:
+    stored = storage_type(decl.type)
+    assert stored is not None
+    return f"{'const ' if decl.const else ''}{stored.to_cpp()}&"
+
+
+def _lambda_callable(decl: ParamDecl, render: SignatureRender, rebound: bool,
+                     frame_const: bool) -> str:
+    return CallableType._callable_param_cpp(decl.type)
+
+
 ParamArm = Callable[[ParamDecl, SignatureRender, bool, bool], str]
 
 PARAM_POSITIONS: dict[Position, ParamArm] = {
@@ -296,6 +300,8 @@ PARAM_POSITIONS: dict[Position, ParamArm] = {
     Position.FRAME_FACTORY: _frame_factory,
     Position.FRAME_CTOR: _frame_ctor,
     Position.FRAME_FIELD: _frame_field,
+    Position.LAMBDA_ELEMENT: _lambda_element,
+    Position.LAMBDA_CALLABLE: _lambda_callable,
 }
 
 
@@ -317,6 +323,51 @@ def param_type_cpp(decl: ParamDecl, position: Position, render: SignatureRender,
     `frame_const`: a resumable body's frame holds the capture const
     (`THIRResumableFrame.const_params`), at the frame positions."""
     return PARAM_POSITIONS[position](decl, render, rebound, frame_const)
+
+
+def _closure_param_cpp(p: THIRParam, position: Position, render: SignatureRender) -> str:
+    """Parameter `p` of a nested def or a lambda, declared as at `position`
+    and renamed where the body rebinds it."""
+    assert p.decl is not None, p.name
+    name = incoming_param_name(p.name) if p.rebound_owned else escape_cpp_name(p.name)
+    return f"{param_type_cpp(p.decl, position, render, rebound=p.rebound_owned)} {name}"
+
+
+def nested_signature_cpp(nested: THIRNestedSignature,
+                         render: SignatureRender) -> tuple[str, str | None]:
+    """The parameter list and the result (None for void) a nested def
+    spells, as a closure or as a frame member."""
+    params = ", ".join(_closure_param_cpp(p, Position.SIGNATURE, render)
+                       for p in nested.params)
+    result = nested.result
+    if isinstance(result.type, VoidType):
+        return params, None
+    assert result.error is None, "a nested def declares no error"
+    return params, result_cpp(result.type, Position.SIGNATURE, render.dynamic_base,
+                              const=result.const)
+
+
+def lambda_signature_cpp(params: Sequence[THIRLambdaParam], result: ResultDecl,
+                         render: SignatureRender) -> tuple[str, str | None]:
+    """The parameter list, each parameter at its position, and the result
+    (None for void) a lambda spells."""
+    return (", ".join(_closure_param_cpp(p.param, p.position, render) for p in params),
+            _lambda_result_cpp(result, render))
+
+
+def _lambda_result_cpp(result: ResultDecl, render: SignatureRender) -> str | None:
+    """A lambda's result in the form it is returned: a by-value or
+    template-dependent one as its storage type, an open `T | None` as its
+    trait, any other as a `def`'s return, const for a readonly result."""
+    t = result.type
+    if isinstance(t, VoidType):
+        return None
+    if (generic_opt_trait_type(t) is None
+            and t.return_passing() in (ReturnPassing.VALUE, ReturnPassing.TRAIT)):
+        stored = storage_type(t)
+        assert stored is not None
+        return render.type_cpp(stored)
+    return t.to_cpp_return_const() if is_readonly_result_type(t) else t.to_cpp_return()
 
 
 # -- Template heads ----------------------------------------------------------

@@ -50,10 +50,11 @@ from ..parse.nodes import (
 from .context import INDENT, module_to_cpp_namespace, escape_cpp_name, forward_param, qualified_cpp_name, expand_cpp_template, module_variable_cpp, CodeGenError, module_init_function, module_init_namespace, native_init_namespace
 from . import emit_prims
 from ..typesys import error_cpp
-from ..thir.signature import ParamDecl, ResultShape, body_info, body_param_decls, param_decls, result_decl
-from ..thir.emit_signature import (Position, param_type_cpp, result_cpp,
+from ..thir.signature import (ParamDecl, Position, ResultShape, body_info, body_param_decls,
+                              param_decls, result_decl)
+from ..thir.emit_signature import (ClosureSpelling, param_type_cpp, result_cpp,
                                    spells_declared_type, template_head)
-from ..thir.nodes import body_header, incoming_names
+from ..thir.nodes import body_header, incoming_storage_names
 from .type_resolution import (resolve_global_binding_type,
                               resolve_stmt_type_cascade)
 from ..emitted_members import EmittedMember, RefQualifier, signature_is_template
@@ -467,10 +468,10 @@ class FunctionGenerator:
     def published_incoming(self, func: TpyFunction) -> dict[str, str]:
         """The C++ name of each rebound parameter's incoming storage, as the
         lowered function or constructor publishes it
-        (`THIRParam.incoming_cpp`); none for a declaration with no lowered
+        (`incoming_storage_names`); none for a declaration with no lowered
         body or a resumable frame, whose owned fields keep their names."""
         lowered = self._lowered(func)
-        return incoming_names(lowered.params) if lowered is not None else {}
+        return incoming_storage_names(lowered) if lowered is not None else {}
 
     def _lowered(self, func: TpyFunction
                  ) -> 'THIRFunction | THIRConstructor | THIRResumableFrame | None':
@@ -956,11 +957,8 @@ class FunctionGenerator:
         if method.is_consuming and record_info is not None and self.ctx.record_or_ancestor_has_del(record_name):
             out.write(f"{body_indent}this->__tpy_owned_ = false;\n")
 
-        prev_consuming = self.ctx.in_consuming_method
-        self.ctx.in_consuming_method = method.is_consuming
         self.gen_body(out, method,
                       indent_level=body_indent_level, return_cpp=ret_type)
-        self.ctx.in_consuming_method = prev_consuming
 
         out.write(f"{sig_indent}}}\n")
 
@@ -983,6 +981,12 @@ class FunctionGenerator:
             return f"std::move(*this).{keyword}{variant}{targs}({args})"
         return f"this->{keyword}{variant}{targs}({args})"
 
+    def closure_spelling(self, func: TpyFunction | None) -> ClosureSpelling:
+        """How the closures of body `func` (None for the module init) spell
+        their signatures in this module."""
+        return ClosureSpelling(self.ctx.lowered.body_namings[func],
+                               self.types.signature_render)
+
     def gen_body(self, out: TextIO, func: TpyFunction,
                  indent_level: int = 1, return_cpp: str | None = None) -> None:
         """Emit one function/method body from the module's lowering of
@@ -1001,7 +1005,8 @@ class FunctionGenerator:
                            try_counter=ModuleCounter(self.ctx, "try_except_counter"),
                            finally_guard_counter=ModuleCounter(
                                self.ctx, "finally_guard_counter"),
-                           return_cpp=return_cpp)
+                           return_cpp=return_cpp,
+                           closures=self.closure_spelling(func))
 
     def seed_param_locals(self, *args, **kwargs) -> None:
         """Delegate to the shared emit primitive."""
@@ -1227,6 +1232,7 @@ class FunctionGenerator:
                            try_counter=ModuleCounter(self.ctx, "try_except_counter"),
                            finally_guard_counter=ModuleCounter(
                                self.ctx, "finally_guard_counter"),
+                           closures=self.closure_spelling(None),
                            global_scope=True)
 
         self.ctx.current_ns = None

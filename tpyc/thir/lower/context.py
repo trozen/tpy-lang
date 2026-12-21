@@ -38,7 +38,7 @@ from ...typesys import (
     UnionType,
     VoidType,
     param_takes_ownership,
-    unwrap_optional_own,
+    storage_type,
     unwrap_readonly,
     unwrap_ref_type,
     unwrap_send_sync,
@@ -51,7 +51,6 @@ from ...typesys import (
     Representation,
     ResultPosition,
     ResultRepresentation,
-    ReturnPassing,
     return_representation,
 )
 from ..source import (UNBOUND, BindingForm, BindingRepr, NameFacts, TraitAbi,
@@ -847,32 +846,6 @@ def lends_elements(slot: Slot) -> bool:
         for e in slot.elems)
 
 
-def storage_type(t: 'TpyType | None') -> 'TpyType | None':
-    """A type as a storage slot sees it: the transparent wrappers and `Own`
-    peeled, also under an Optional (`Own[T] | None` stores the same
-    `std::optional<T>` a `T | None` field holds) and on tuple elements."""
-    if t is None:
-        return None
-    t = _own_peeled(unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t))))
-    if isinstance(t, TupleType):
-        elems = tuple(_own_peeled(unwrap_readonly(e)) for e in t.element_types)
-        if any(n is not unwrap_readonly(e)
-               for n, e in zip(elems, t.element_types)):
-            t = replace(t, element_types=elems)
-    return t
-
-
-def _own_peeled(t: 'TpyType') -> 'TpyType':
-    """`t` with its `Own` peeled, under an Optional too."""
-    if isinstance(t, OwnType):
-        return unwrap_readonly(t.wrapped)
-    if isinstance(t, OptionalType):
-        own = unwrap_optional_own(t)
-        if own is not None:
-            return replace(t, inner=unwrap_readonly(own.wrapped))
-    return t
-
-
 def slot_lifetime(slot: 'TpyType | None',
                   position: 'SlotPosition | None' = None) -> SlotLifetime:
     """The lifetime a slot of this type obliges its source to
@@ -1450,24 +1423,6 @@ def _result_layout(result: 'ResultRepresentation', t: TpyType
     view = return_representation(t) is Representation.VIEW
     return ((Representation.VIEW if view else Representation.STORAGE), True,
             None, None)
-
-
-def result_cpp(signature: 'THIRCallableSignature',
-               render: 'Callable[[TpyType], str]') -> str:
-    """The C++ result type a signature spells, in the form it returns its
-    result (`ReturnPassing`): a by-value or template-dependent result as
-    its storage type, spelled by the module's renderer; a reference, a
-    pointer, a tuple of element forms or a view as the type returns it,
-    const for a readonly result."""
-    rt = signature.return_type
-    if generic_opt_trait_type(rt) is not None:
-        # An open `T | None` result is the def twin's trait form.
-        return (rt.to_cpp_return_const() if is_readonly_result_type(rt)
-                else rt.to_cpp_return())
-    if rt.return_passing() in (ReturnPassing.VALUE, ReturnPassing.TRAIT):
-        return render(storage_type(rt))
-    return (rt.to_cpp_return_const() if is_readonly_result_type(rt)
-            else rt.to_cpp_return())
 
 
 def field_slot_use(slot: 'TpyType | None', construct: SlotConstruct,
@@ -2055,7 +2010,7 @@ _LC_NOT_NAME_KEYED = (
     "root_place", "root_slot_count",
     "analyzer", "func", "frame", "prescan", "render_type",
     "render_resolve", "render_concept", "record_name", "self_cpp",
-    "self_is_pointer", "error_return_cpp",
+    "self_is_pointer",
     "resumable_leaf_mode", "placement",
     "slot_hoist_ok", "in_container_elem", "in_finally_helper", "in_for_body",
     "top_level_scope", "global_binding_scope", "top_level_line",
@@ -2193,7 +2148,6 @@ class _LowerCtx:
                  "frame_local_types",
                  "unhandled_hoists", "narrow",
                  "inline_narrowed", "forbidden_reads", "forbidden_writes",
-                 "error_return_cpp",
                  "render_concept",
                  "top_level_scope", "module_init_body",
                  "global_binding_scope", "global_slot_assigned",
@@ -2291,8 +2245,8 @@ class _LowerCtx:
         self.top_level_line: int = 0
         self.render_type = render_type or (lambda t: t.to_cpp())
         # `TypeResolver.resolve_type` (Pending view/container resolution) --
-        # the nested-def lambda header spells params/returns through it
-        # (`resolve_type(t).to_cpp_param(name)`).
+        # a nested def declares its parameters and result at the types it
+        # gives (`nested_def_signature`).
         # Identity for analyzer-only callers, whose value-scalar fixtures
         # never carry a Pending type.
         self.render_resolve = render_resolve or (lambda t: t)
@@ -2396,11 +2350,6 @@ class _LowerCtx:
         self.inline_narrowed: dict[str, tuple[str, bool, THIRUnionExtraction | None]] = {}
         self.forbidden_reads: set[str] = set()
         self.forbidden_writes: set[str] = set()
-        # The enclosing function's @error_return error type render
-        # (ctx.current_error_return) -- set by lower_function; drives the
-        # return pass-through / return-tier raise admissions and rides
-        # THIRFunction into the emit state.
-        self.error_return_cpp: 'str | None' = None
         # The binding table and the scope node the walk is at
         # (`bindings.plan_and_install`, before the walk).
         self.table = None
