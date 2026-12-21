@@ -4,15 +4,17 @@
 namespace tpyapp::main {
 
 
+// @dispatch
 // def describe(x: int32) -> None:
 //     print("int:", x)
-void describe(int32_t x) {
+void describe__int32(int32_t x) {
     std::cout << "int:" << " " << x << "\n" << ::tpy::check_signals;
 }
 
+// @dispatch
 // def describe(p: Point) -> None:
 //     print("point:", p.x, p.y)
-void describe(Point& p) {
+void describe__Point(Point& p) {
     std::cout << "point:" << " " << p.x << " " << p.y << "\n" << ::tpy::check_signals;
 }
 
@@ -24,7 +26,7 @@ void describe(Point& p) {
 void test() {
     Point pt = Point(3, 7);
     Point* p = &pt;
-    ::tpyapp::main::describe(::tpy::deref_check(p));
+    ::tpyapp::main::describe__Point(::tpy::deref_check(p));
 }
 
 // test()

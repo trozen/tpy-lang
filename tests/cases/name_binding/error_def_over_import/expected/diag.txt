@@ -1,0 +1,1 @@
+main.py:6: error: 'sqrt' is already defined by 'from math import sqrt' on line 3; a module-level name has one definition in TPy

@@ -1,4 +1,4 @@
-from tpy import int32, Ptr
+from tpy import int32, Ptr, dispatch
 
 class Point:
     x: int32
@@ -8,9 +8,11 @@ class Point:
         self.x = x
         self.y = y
 
+@dispatch
 def describe(x: int32) -> None:
     print("int:", x)
 
+@dispatch
 def describe(p: Point) -> None:
     print("point:", p.x, p.y)
 

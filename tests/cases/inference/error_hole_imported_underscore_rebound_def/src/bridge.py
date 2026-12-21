@@ -1,6 +1,6 @@
-# Imports a class under a name its own later `def` rebinds: the module
-# exports the function under that name, not the class.
-from leaf import Original as Renamed
+# Binds the class `Renamed` by a star import, then rebinds the name by its
+# own `def`: the module exports the function under that name, not the class.
+from leaf import *
 
 
 def Renamed() -> int:

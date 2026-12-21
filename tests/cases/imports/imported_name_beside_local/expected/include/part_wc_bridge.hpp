@@ -8,8 +8,7 @@
 
 namespace tpyapp::part_wc_bridge {
 
-using Renamed = ::tpyapp::defs::Point;
-using _ = ::tpyapp::defs::Point;
+using _ = ::tpyapp::defs::Renamed;
 
 inline constexpr std::string_view __name__ = "part_wc_bridge";
 

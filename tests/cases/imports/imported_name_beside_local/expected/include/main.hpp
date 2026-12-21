@@ -15,9 +15,8 @@
 
 namespace tpyapp::main {
 
-using B = ::tpyapp::defs::Point;
+using B = ::tpyapp::defs::Renamed;
 using P = ::tpyapp::defs::Point;
-using Renamed = ::tpyapp::defs::Point;
 
 // class Point(Protocol):
 template<typename T>

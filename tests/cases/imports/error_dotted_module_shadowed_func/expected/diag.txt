@@ -1,1 +1,1 @@
-main.py:8: error: 'tpy' is not a variable
+main.py:5: error: 'tpy' is already defined by 'import tpy.unsafe' on line 2; a module-level name has one definition in TPy

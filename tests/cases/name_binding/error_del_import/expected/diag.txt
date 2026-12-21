@@ -1,0 +1,1 @@
+main.py:7: error: 'os' is defined by 'import os' on line 4; a module-level definition cannot be deleted in TPy

@@ -1,0 +1,1 @@
+main.py:15: error: 'other' is already defined by a function on line 8; a module-level name has one definition in TPy

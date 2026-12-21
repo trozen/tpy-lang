@@ -243,16 +243,19 @@ def test_invalid_descriptors_fail_validation(artifacts: Artifacts) -> None:
             validate_function(replace(fn, body=(th.THIRReturn(changed),)))
 
 
-@pytest.mark.parametrize("second_type", ["int32", "bool"])
-def test_repeated_declarations_are_not_unique(second_type: str) -> None:
-    source = f"""\
-from tpy import int32
+def test_repeated_declarations_are_not_unique() -> None:
+    # The variants of one `@dispatch` set: a module's only repeated
+    # declarations of a name.
+    source = """\
+from tpy import dispatch, int32
+@dispatch
 def pick(x: int32) -> int32:
     return 1
-def pick(x: {second_type}) -> int32:
+@dispatch
+def pick(x: bool) -> int32:
     return 2
 def run() -> int32:
-    return pick({"True" if second_type == "bool" else "3"})
+    return pick(True)
 """
     compiler, modules = _compile(source)
     _, ctx = compiler.generate_code_and_thir(_entry(modules))

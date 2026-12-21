@@ -2572,6 +2572,8 @@ class ImportRecord:
     # The top-level `TpyImport` whose init runs `loads`. Set by the init
     # splice in the same step.
     carrier: 'TpyImport | None' = field(default=None, repr=False, compare=False)
+    # A relative `from` module as written (`.q`, `.`), kept for messages.
+    written_from: str | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
@@ -4069,6 +4071,20 @@ def walk_body_stmts(
         for body in stmt.sub_bodies():
             walk_body_stmts(body, on_expr, on_stmt, on_stmt_expr=on_stmt_expr,
                             nested_defs=nested_defs)
+
+
+def defs_in(stmts: list[TpyStmt]) -> list[TpyFunction]:
+    """The functions defined inside `stmts` and their blocks (`if c: def
+    f(): ...`), not those nested in such a function: bodies of their own,
+    analyzed where the walk meets them."""
+    out: list[TpyFunction] = []
+    for s in stmts:
+        if isinstance(s, TpyNestedDef):
+            out.append(s.func)
+            continue
+        for body in s.sub_bodies():
+            out.extend(defs_in(body))
+    return out
 
 
 def value_capture_lambdas(stmts: list[TpyStmt], *, nested: bool = False

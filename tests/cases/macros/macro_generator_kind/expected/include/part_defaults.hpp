@@ -9,8 +9,6 @@ namespace tpyapp::part_defaults {
 
 struct Source;
 struct Unpick;
-struct Twice;
-struct Twice;
 struct Built;
 struct BuiltTwin;
 struct Point;
@@ -63,21 +61,6 @@ struct Unpick {
 
 inline std::ostream& operator<<(std::ostream& os, const Unpick& obj) {
     ::tpy::print_object_default(os, Unpick::__tpy_class_name__, obj);
-    return os;
-}
-
-// class Twice:
-struct Twice {
-
-    Twice() = default;
-
-    // def m(self, x: int32 = 2) -> int32:
-    int32_t m(int32_t x = 2);
-    static constexpr std::string_view __tpy_class_name__ = "part_defaults.Twice";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const Twice& obj) {
-    ::tpy::print_object_default(os, Twice::__tpy_class_name__, obj);
     return os;
 }
 
@@ -247,12 +230,6 @@ inline Source::Source(int32_t base) : base(base) {}
 //     yield x
 //     return x
 inline ::tpy::Union<int32_t, std::string> Unpick::unpick(const ::tpy::Union<int32_t, std::string>& x) {
-    return x;
-}
-
-// def m(self, x: int32 = 2) -> int32:
-//     return x
-inline int32_t Twice::m(int32_t x) {
     return x;
 }
 

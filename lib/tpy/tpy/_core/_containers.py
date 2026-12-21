@@ -1,7 +1,6 @@
 __tpy__ = {"mod": "native",
            "cpp_namespace": "tpystd::tpy"}
 from .._typing import Self, Iterator, Iterable
-from tpy import Span, Ptr
 from .._bootstrap._decorators import readonly, auto_readonly, pure, nocopy, Own, dispatch
 from .._bootstrap._extern import native, cpp_template, builtin_type
 from ._types import int32, Comparable, Equatable, Deref, Spannable, NativeIterable

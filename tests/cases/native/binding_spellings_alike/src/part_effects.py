@@ -220,13 +220,13 @@ def fwd_ba(it: Iterator[uint8], b: bytearray) -> None:
     b.extend(it)  # tpyc: ok
 
 
-class Countdown:
+class Counter:
     left: int32
 
     def __init__(self) -> None:
         self.left = 2
 
-    def __iter__(self) -> "Countdown":
+    def __iter__(self) -> "Counter":
         return self
 
     def __next__(self) -> int32:
@@ -236,7 +236,7 @@ class Countdown:
         raise StopIteration
 
 
-def fwd_counter_ext(c: Countdown, ys: list[int32]) -> None:
+def fwd_counter_ext(c: Counter, ys: list[int32]) -> None:
     # a self-iterating record is advanced: `c` stays mutable
     ys.extend(c)  # tpyc: ok
 
@@ -264,7 +264,7 @@ def writes() -> None:
     b = bytearray()
     it3 = iter(us)
     fwd_ba(it3, b)
-    c = Countdown()
+    c = Counter()
     fwd_counter_ext(c, ys)
     # bytearray.extend only reads `ns`: no borrowed-container warning here,
     # where master warns (BUGS.md#frame-check-twin-refused-binding-accepted)

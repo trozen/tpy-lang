@@ -1,5 +1,4 @@
 main::__tpy_init: uncovered (module initialization)
-main::K@46:0: covered (storage: no_proof_required), summary: known
-main::boom@64:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::Four.__enter__@78:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
-main::Four.__exit__@81:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::boom@53:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::Four.__enter__@67:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Four.__exit__@70:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)

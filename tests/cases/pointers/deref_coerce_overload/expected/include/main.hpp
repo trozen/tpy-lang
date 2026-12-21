@@ -11,10 +11,12 @@ struct Point;
 
 inline constexpr std::string_view __name__ = "__main__";
 
+// @dispatch
 // def describe(x: int32) -> None:
-void describe(int32_t x);
+void describe__int32(int32_t x);
+// @dispatch
 // def describe(p: Point) -> None:
-void describe(Point& p);
+void describe__Point(Point& p);
 // def test() -> None:
 void test();
 

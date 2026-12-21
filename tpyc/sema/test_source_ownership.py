@@ -2234,10 +2234,10 @@ def outer(p: tuple[Own[tuple[A, int32]], int32]) -> int32:
     return p[1]
 def arg() -> int32:
     return outer(((A(1), 2), 3))
-def mk(a: A) -> tuple[Own[A], int32]:
+def make(a: A) -> tuple[Own[A], int32]:
     return (A(a.v), 2)
 def call(a: A) -> tuple[tuple[Own[A], int32], int32]:
-    return (mk(a), 3)
+    return (make(a), 3)
 def field(h: H) -> tuple[tuple[Own[A], int32], int32]:
     return (h.p, 3)
 """)
@@ -2375,10 +2375,10 @@ def whole(a: A) -> Own[tuple[tuple[A, int32], int32]]:
 
 def test_optional_select_arms_keep_their_source_ownership() -> None:
     records, warnings, _a = _probe("""\
-def mk() -> Own[A | None]:
+def make() -> Own[A | None]:
     return A(1)
 def fresh(c: bool) -> Own[tuple[A | None, int32]]:
-    return (mk(), 1) if c else (mk(), 2)
+    return (make(), 1) if c else (make(), 2)
 def copied(a: A | None, c: bool) -> Own[tuple[A | None, int32]]:
     return (copy(a), 1) if c else (copy(a), 2)
 """)
@@ -2789,7 +2789,7 @@ def c(a: A) -> None:
 
 def test_captured_tuple_name_into_own_argument_copies_once() -> None:
     records, warnings, _e = _probe("""\
-def take(t: Own[tuple[A, int32]]) -> int32:
+def take_own(t: Own[tuple[A, int32]]) -> int32:
     return t[0].v
 def take2(t: tuple[Own[A], int32]) -> int32:
     return t[0].v
@@ -2797,9 +2797,9 @@ def outer(p: A) -> int32:
     t = (A(1), 3)
     u = (p, 4)
     def f() -> int32:
-        a = take(t)
+        a = take_own(t)
         b = take2(t)
-        c = take(u)
+        c = take_own(u)
         d = take2(u)
         return a + b + c + d
     return f() + t[0].v + u[0].v
@@ -3292,10 +3292,10 @@ class G[T]:
     p: tuple[Send[Own[T]], int32]
     def __init__(self, a: Send[T]) -> None:
         self.p = (a, 1)
-def take(p: tuple[Own[A], tuple[A, int32]]) -> int32:
+def take_own(p: tuple[Own[A], tuple[A, int32]]) -> int32:
     return p[1][1]
 def elem_nested(a: A) -> None:
-    print(take((A(0), (a, 1))))
+    print(take_own((A(0), (a, 1))))
 """)
     records, _w, ctx = _records_of(_entry(modules).analyzer.ctx)
     # The walrus at an `Own`-element parameter copies its owned leaf whole.
@@ -4135,10 +4135,10 @@ def test_unowned_nested_member_passes_unwarned() -> None:
     # A nested member at a leaf the parameter does not own stays a borrow:
     # the record passes it and nothing warns.
     records, warnings, _e = _copy_probe("""\
-def take(p: tuple[Own[A], tuple[A, int32]]) -> int32:
+def take_own(p: tuple[Own[A], tuple[A, int32]]) -> int32:
     return p[1][1]
 def elem_nested(a: A) -> None:
-    print(take((A(0), (a, 1))))
+    print(take_own((A(0), (a, 1))))
 """)
     assert _leaves(records[(4, "TpyTupleLiteral")]) == {
         (0,): (False, True, P.MOVE), (1, 0): (True, False, P.PASS)}
@@ -4846,7 +4846,7 @@ def test_a_moving_dict_comprehension_value_has_its_record() -> None:
 from typing import Iterable
 def scalar(src: Iterable[Own[A]]) -> Own[dict[int32, A]]:
     return {a.v: a for a in src}
-def pair(src: Iterable[Own[tuple[A, A]]]) -> Own[dict[int32, tuple[A, A]]]:
+def pair_dict(src: Iterable[Own[tuple[A, A]]]) -> Own[dict[int32, tuple[A, A]]]:
     return {t[0].v: t for t in src}
 def borrowed(src: Iterable[A]) -> Own[dict[int32, A]]:
     return {a.v: a for a in src}
@@ -5552,10 +5552,10 @@ def test_tuple_name_member_unowned_nocopy_leaf_param() -> None:
     # is unwarned, though the render copies the tuple
     # (BUGS.md#tuple-literal-name-member-silent-copy, face 1).
     assert _member_copy_warnings("""\
-def take(x: tuple[tuple[N, Own[A]], int32]) -> int32:
+def take_own(x: tuple[tuple[N, Own[A]], int32]) -> int32:
     return x[1]
 def f(t: tuple[N, Own[A]]) -> int32:
-    return take((t, 3))
+    return take_own((t, 3))
 """) == []
 
 
@@ -5606,19 +5606,19 @@ def test_a_hoisted_local_moves_at_its_last_use() -> None:
     # moves out of where the binding owns it, scalar and tuple alike: no
     # warning.
     records, warnings, _e = _probe("""\
-def mk(k: int32) -> Own[A]:
+def make(k: int32) -> Own[A]:
     if k > 100:
         raise ValueError("x")
     return A(k)
 def ptr(out: list[A], k: int32) -> None:
     try:
-        y = mk(k)
+        y = make(k)
     except ValueError:
         y = A(7)
     out.append(y)
 def ptr_tuple(out: list[tuple[A, int32]], k: int32) -> None:
     try:
-        t = (mk(k), 1)
+        t = (make(k), 1)
     except ValueError:
         t = (A(7), 2)
     out.append(t)
@@ -5633,11 +5633,11 @@ def test_a_module_loop_variable_rebound_to_borrowed_storage_copies() -> None:
     # warned with the binding inside the loop, as the function twin is.
     records, warnings, _e = _probe("""\
 from typing import Iterator
-def mk() -> Iterator[Own[A]]:
+def make() -> Iterator[Own[A]]:
     yield A(1)
 b = A(9)
 out: list[A] = []
-for a in mk():
+for a in make():
     a = b
     out.append(a)
 """)

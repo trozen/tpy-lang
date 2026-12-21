@@ -26,7 +26,6 @@ borrowed_tuple after
 borrowed_tuple 6
 borrowed_rec after
 borrowed_rec 7
-del_global after
 own_field_borrow 41
 own_branch_alias 3
 own_or_none after

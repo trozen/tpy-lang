@@ -11,9 +11,9 @@ namespace tpyapp::za {
     return ::tpy::BigInt(1);
 }
 
-// def one() -> int:
+// def v() -> int:
 //     return 1
-::tpy::BigInt one() {
+::tpy::BigInt v() {
     return ::tpy::BigInt(1);
 }
 

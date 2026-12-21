@@ -1,10 +1,10 @@
-# A name this module imports and then binds again with a `type` statement:
+# A name this module star-imports and then binds with a `type` statement:
 # an annotation after it means the module's own alias, as in CPython.
 from __future__ import annotations
 
 from tpy import int32
 
-from part_item import Item
+from part_item import *
 
 type Item = str
 

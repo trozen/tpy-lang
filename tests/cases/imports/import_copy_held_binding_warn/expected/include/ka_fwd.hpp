@@ -3,6 +3,5 @@
 
 namespace tpyapp::ka {
 
-struct M;
 
 } // namespace tpyapp::ka

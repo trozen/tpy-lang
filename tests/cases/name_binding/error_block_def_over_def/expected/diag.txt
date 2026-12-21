@@ -1,0 +1,1 @@
+main.py:14: error: 'pick' is already defined by a function on line 9; a module-level name has one definition in TPy

@@ -40,18 +40,6 @@ class Unpick:
         return x
 
 
-# A class defined twice: the first definition's method and its default
-# are superseded, the second's is called.
-class Twice:
-    def m(self, x: int32 = 1) -> int32:
-        return x
-
-
-class Twice:
-    def m(self, x: int32 = 2) -> int32:
-        return x
-
-
 # A static and an instance method a class macro builds, each with a
 # default; beside them the hand-written twins.
 @add_defaulted
@@ -94,7 +82,6 @@ def main() -> None:
     c = Unpick().unpick()
     d = Unpick().unpick(3)
     print("defaults_yield_removed", a, b, c, d)
-    print("defaults_redefined_class", Twice().m())
     # The subject: each call leaves its default out.
     built = Built(10)
     print("defaults_macro_methods", Built.scaled(), built.plus())

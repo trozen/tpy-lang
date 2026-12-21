@@ -259,7 +259,6 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    ::tpyapp::part_params::__tpy_init();
     ::tpyapp::main::main();
     static ::tpyapp::fixtures::Box __global_slot_1 = ::tpyapp::fixtures::Box(::tpy::BigInt(10));
     b1 = &__global_slot_1;

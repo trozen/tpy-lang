@@ -1,0 +1,1 @@
+main.py:6: error: 'from math import ceil' (line 6) rebinds 'ceil', which line 5 binds to its assignment; rebinding a module-level name by a later import is not supported yet

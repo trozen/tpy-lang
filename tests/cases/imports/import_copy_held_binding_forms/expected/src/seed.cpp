@@ -10,6 +10,12 @@ namespace tpyapp::seed {
     return ::tpy::BigInt(1);
 }
 
+// def abs(x: int) -> int:
+//     return x
+::tpy::BigInt abs(const ::tpy::BigInt& x) {
+    return x;
+}
+
 void __tpy_init() {
 }
 

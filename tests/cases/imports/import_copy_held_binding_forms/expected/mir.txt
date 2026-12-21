@@ -12,6 +12,7 @@ ob::__tpy_init: uncovered (module initialization)
 ob::get@5:0: covered (storage: no_proof_required), summary: known
 seed::__tpy_init: uncovered (module initialization)
 seed::v@1:0: covered (storage: no_proof_required), summary: known
+seed::abs@5:0: covered (storage: no_proof_required), summary: known
 selfq::__tpy_init: uncovered (module initialization)
 selfq::v@7:0: covered (storage: no_proof_required), summary: known
 selfq::get@11:0: covered (storage: no_proof_required), summary: known

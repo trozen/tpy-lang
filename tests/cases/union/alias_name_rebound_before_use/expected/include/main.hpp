@@ -22,8 +22,6 @@ extern int32_t J;
 extern int32_t M;
 inline constexpr std::string_view __name__ = "__main__";
 
-// def K() -> int:
-::tpy::BigInt K();
 // def boom() -> None:
 void boom();
 

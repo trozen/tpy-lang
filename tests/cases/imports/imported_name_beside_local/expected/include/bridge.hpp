@@ -8,6 +8,8 @@
 
 namespace tpyapp::bridge {
 
+using ::tpyapp::defs::Point;
+
 inline constexpr std::string_view __name__ = "bridge";
 
 using Renamed = int64_t;

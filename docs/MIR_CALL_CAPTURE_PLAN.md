@@ -227,7 +227,7 @@ shadowed names and every excluded source/mode. Malformed facts must fail IR
 validation. Existing MIR call/closure rejection tests must remain rejecting.
 
 Reuse deliberate native witnesses: imports/cross_module_qualified_func_import_shadow,
-imports/from_import_shadow, calls/record_arg_pass_through,
+calls/record_arg_pass_through,
 operators/short_circuit_arg_temp, nested_def/escaping_ref_param,
 nested_def/in_method_escaping, nested_def/nonlocal_basic and
 nested_def/in_method_const. Add a condensed native case only for a semantic

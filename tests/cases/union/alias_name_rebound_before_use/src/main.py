@@ -1,6 +1,6 @@
 # A module name is a type alias in an expression only between its `type`
 # statement and the next statement that rebinds it: before the statement
-# (A) and after a rebinding statement (C, E, G, H, J, K, L, M, N) `|` is
+# (A) and after a rebinding statement (C, E, G, H, J, L, M, N) `|` is
 # the integer operator.
 A = 1
 B = 2
@@ -37,17 +37,6 @@ type J[T] = list[T]
 J = 2
 J += 2
 print("aug_assign", J | 1)  # tpyc: ok
-
-
-# def
-type K[T] = list[T]
-
-
-def K() -> int:
-    return 4
-
-
-print("def", K() | 1)  # tpyc: ok
 
 
 # walrus

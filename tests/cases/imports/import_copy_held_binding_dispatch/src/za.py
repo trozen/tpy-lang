@@ -6,5 +6,5 @@ def g(x: str) -> int:
     return 1
 
 
-def one() -> int:
+def v() -> int:
     return 1

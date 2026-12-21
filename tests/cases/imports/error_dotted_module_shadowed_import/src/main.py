@@ -1,3 +1,4 @@
+# `tpy` rebound to a class by a later import hides the module `tpy.unsafe`.
 import tpy.unsafe
 from tpy import int32 as tpy, Ptr, Array
 

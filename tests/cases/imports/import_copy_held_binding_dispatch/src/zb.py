@@ -1,7 +1,7 @@
-# `zb` holds `za`'s `@dispatch` g when it starts `zc`, then declares its own:
-# a variant in another module is another declaration.
+# `zb` holds `za`'s `@dispatch` g (by its star import) when it starts `zc`,
+# then declares its own: a variant in another module is another declaration.
 from tpy import dispatch
-from za import g
+from za import *
 import zc  # noqa: E402
 
 

@@ -1,5 +1,5 @@
-# `_` imported through a module whose own `type` alias rebinds a class it
-# imported under that name: `_` is the alias.
+# `_` imported through a module whose own `type` alias rebinds a class its
+# star import bound under that name: `_` is the alias.
 from __future__ import annotations
 
 from bridge import Renamed as _

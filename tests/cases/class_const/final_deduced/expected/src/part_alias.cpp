@@ -4,26 +4,19 @@
 namespace tpyapp::part_alias {
 
 int32_t rebound{};
-int32_t q_rebound{};
 
 // def main() -> None:
 //     print("alias:", ident(LIMIT), ident("s"), rebound, EARLY)
 //     print("alias bare:", EARLY_BARE)
-//     print("alias qualified:", Q_EARLY, Q_EARLY_BARE, QEarly.N, q_rebound)
 void main() {
     std::cout << "alias:" << " " << ::tpyapp::part_alias::ident<int32_t>(LIMIT) << " " << ::tpyapp::part_alias::ident<std::string>("s") << " " << rebound << " " << EARLY << "\n" << ::tpy::check_signals;
     std::cout << "alias bare:" << " " << EARLY_BARE << "\n" << ::tpy::check_signals;
-    std::cout << "alias qualified:" << " " << Q_EARLY << " " << Q_EARLY_BARE << " " << QEarly::N << " " << q_rebound << "\n" << ::tpy::check_signals;
 }
 
 // # `Final` is the alias here: a plain int32 global, which a later statement
 // # may assign.
 // rebound: Final = 7  # tpyc: type(int32)
 // rebound = 9
-//
-// # `t` is the alias here.
-// q_rebound: t = 14  # tpyc: type(int32)
-// q_rebound = 15
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;
@@ -31,8 +24,6 @@ void __tpy_init() {
 
     rebound = 7;
     rebound = 9;
-    q_rebound = 14;
-    q_rebound = 15;
 }
 
 } // namespace tpyapp::part_alias

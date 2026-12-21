@@ -11,7 +11,7 @@ namespace tpyapp::wa {
     return ::tpy::BigInt(77);
 }
 
-// from seed import v as abs  # noqa: E402
+// from seed import *  # noqa: E402
 // import wb  # noqa: E402
 void __tpy_init() {
 }

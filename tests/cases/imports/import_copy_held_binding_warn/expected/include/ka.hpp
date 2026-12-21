@@ -10,30 +10,15 @@
 
 namespace tpyapp::ka {
 
-using ::tpyapp::seed::S;
+using ::tpyapp::seed::v;
 
-struct M;
+using ::tpyapp::seed::C;
+using ::tpyapp::seed::S;
 
 inline constexpr std::string_view __name__ = "ka";
 
 // def f() -> int:  # noqa: F811
 ::tpy::BigInt f();
-
-// class M:  # noqa: F811
-struct M {
-
-    M() = default;
-
-    // @staticmethod
-    // def v() -> int:
-    static ::tpy::BigInt v();
-    static constexpr std::string_view __tpy_class_name__ = "ka.M";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const M& obj) {
-    ::tpy::print_object_default(os, M::__tpy_class_name__, obj);
-    return os;
-}
 
 using T = ::tpy::BigInt;
 

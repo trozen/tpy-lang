@@ -1,5 +1,6 @@
-# `a` holds seed's C when it starts `b`, then declares its own C.
-from seed import C
+# `a` holds seed's C (by its star import) when it starts `b`, then declares
+# its own C.
+from seed import *
 import b
 
 

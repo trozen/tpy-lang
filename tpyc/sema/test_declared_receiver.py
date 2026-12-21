@@ -806,19 +806,6 @@ class Box:
     def __init__(self, n: int32) -> None:
         self.n = n
 """,
-    # a protocol rebinding the short name of an earlier one: each
-    # declaration's own requirements are checked
-    """
-class R:
-    def __init__(self, n: int32) -> None:
-        self.n = n
-@native("tpy::Sized")
-class P(Protocol):
-    def __eq__(self, other: Own[R]) -> bool: ...
-@native("tpy::ValueType")
-class P(Protocol):
-    def f(self, other: int32) -> bool: ...
-""",
 ])
 def test_writing_comparison_dunder_refused(body: str) -> None:
     with pytest.raises(SemanticError, match="^" + _WRITING_COMPARISON):
@@ -902,15 +889,6 @@ class V(ValueType):
     n: int32
     def __init__(self, n: int32) -> None:
         self.n = n
-""",
-    # protocols sharing a short name, with different requirement counts
-    """
-@native("tpy::Sized")
-class P(Protocol):
-    def __len__(self) -> int32: ...
-@native("tpy::ValueType")
-class P(Protocol):
-    pass
 """,
     # an `auto_readonly` argument: readonly, as the plain spelling
     """

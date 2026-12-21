@@ -1,0 +1,1 @@
+dep.py:5: error: 'label' is already defined by a function on line 2; a module-level name has one definition in TPy

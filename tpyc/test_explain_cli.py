@@ -307,7 +307,7 @@ def test_dump_facts_names_nested_defs(tmp_path: Path, monkeypatch, capsys):
 
 _DEF_FACTS = """\
 from typing import Iterator
-from tpy import int32, auto_readonly
+from tpy import int32, auto_readonly, dispatch
 
 
 class Box:
@@ -329,21 +329,23 @@ class Box:
         yield inner()
 
 
-def f() -> int32:
-    return 1
+@dispatch
+def f(x: int32) -> int32:
+    return x
 
 
-def f() -> int32:
-    return 2
+@dispatch
+def f(x: str) -> str:
+    return x
 
 
-print(f())
+print(f(1))
 """
 
 
 def test_explain_fact_names_a_def(tmp_path: Path, monkeypatch, capsys):
     """A def's own fact (`body_yields`) names it by module, lexical owner
-    and name; defs sharing that name (a redefinition, an expansion's
+    and name; defs sharing that name (`@dispatch` variants, an expansion's
     clones) add their line, and an index when they share it too, and the
     shared name explains them all."""
     (tmp_path / "main.py").write_text(_DEF_FACTS)
@@ -356,12 +358,12 @@ def test_explain_fact_names_a_def(tmp_path: Path, monkeypatch, capsys):
     assert subjects == ["main.Box.__init__", "main.Box.__iter__",
                         "main.Box.get@15#1", "main.Box.get@15#2",
                         "main.Box.gen", "main.Box.gen.inner",
-                        "main.f@24", "main.f@28", "main.__tpy_init"], out
+                        "main.f@25", "main.f@30", "main.__tpy_init"], out
     for subject, values in (("main.Box.__iter__", ["false"]),
                             ("main.Box.gen", ["true"]),
                             ("main.Box.gen.inner", ["false"]),
                             ("main.f", ["false", "false"]),
-                            ("main.f@28", ["false"])):
+                            ("main.f@30", ["false"])):
         rc, out, err = _cli(monkeypatch, capsys, main_tpyc,
                             ["tpyc", "--explain-fact",
                              f"{subject}.body_yields", "main.py"])

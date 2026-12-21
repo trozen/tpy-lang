@@ -25,7 +25,7 @@ from .parse.imports import (
     route_stdlib_name,
 )
 from .parse.module_settings import NATIVE_MODULE as _NATIVE_MODULE, read_source_settings
-from .parse.nodes import ImportRecord, RunStatement
+from .parse.nodes import ImportRecord
 from .identity_map import IdentityMap, IdentitySet
 from .import_order import ImportOrder, Origin, OriginKind
 from .scc import strongly_connected_components
@@ -99,7 +99,10 @@ from .symbol_binding import (
     BindingCell, SymbolBinding, SymbolKind, install_binding, protocol_kind_for,
     resolve_definer, star_exportable,
 )
-from .run_bindings import statement_bindings
+from .run_bindings import (
+    ModuleBindings, RunBinding, RunBindingKind, binding_of, defined_by,
+    deletion_message, import_spelling, redefinition_message,
+)
 from .mir.collect import (call_definitions, enumerate_body_sources, enumerate_sourced_bodies,
                           failed_verdict)
 from .mir.definitions import MIRDefinitions
@@ -715,6 +718,8 @@ class CompiledModule:
     # on the module only for the brief sema-phase window between the
     # two calls.
     _skeleton_ids: _SkeletonSnapshot | None = None
+    # Its top-level statements' bindings, read once before sema.
+    bindings: ModuleBindings | None = None
 
 
 @dataclass
@@ -1251,7 +1256,8 @@ class Compiler:
                     raise LayerReuseRefused(
                         f"the program changes the C++ namespace of {', '.join(changed)}")
             self._start_import_order()
-            self._analyze_layer([n for n in self.compile_order if n not in done])
+            self._analyze_layer([n for n in self.compile_order if n not in done],
+                                last=True)
             self._finalize_workspace()
             return [self.modules[name] for name in self.compile_order]
 
@@ -1357,7 +1363,7 @@ class Compiler:
         self.namespace_map = ns_map
         self.include_path_map = self._build_include_path_map(ns_map)
 
-    def _analyze_layer(self, names: list[str]) -> None:
+    def _analyze_layer(self, names: list[str], last: bool = False) -> None:
         """Workspace sema over one layer, `names` in compile order: every
         earlier layer is fully analyzed. Each import component in turn
         pre-populates its members' `compiled.exports` with skeleton
@@ -1365,9 +1371,8 @@ class Compiler:
         peers' `bind_imports` find a stable Python object for each
         cross-module imported name, cycle members included), finalizes its
         declarations, closes and analyzes its bodies -- each component is
-        its own layer."""
-        if not names:
-            return
+        its own layer. The `last` layer, `finish`'s, judges every module's
+        definitions for good, also when it has no module left to analyze."""
         layer = set(names)
         # An import cycle's parameter defaults are resolved when it closes:
         # they may name a later peer's enum or constant.
@@ -1396,6 +1401,10 @@ class Compiler:
                 # peers' bind_imports finds names re-exported from other
                 # peers (whose own bind_imports may not have run yet).
                 self._pre_populate_reexport_bindings(component)
+                for name in component:
+                    compiled = self.modules[name]
+                    compiled.bindings = ModuleBindings(compiled.ast.run_statements)
+                    self._check_one_definition(compiled, imports_judged=False)
                 in_cycle = component[0] in cycles
                 # Every alias of the component is resolved before any member
                 # resolves its other positions.
@@ -1464,6 +1473,9 @@ class Compiler:
         # run is the first to walk it from the entry point.
         for name in self.compile_order:
             self._check_import_rebinds(self.modules[name])
+            # A prepared layer has no run of the imports yet: its modules
+            # are judged again by the last layer, after the run if any.
+            self._check_one_definition(self.modules[name], imports_judged=last)
 
     def _close_and_check(self, component: list[str]) -> None:
         """Close one import component and run the checks that need what
@@ -2065,6 +2077,7 @@ class Compiler:
                 module_name, path, lineno=import_lineno
             )
         record.from_module = resolved_name
+        record.written_from = "." * rel_key.level + (partial or "")
 
         # `from . import submod`: each imported name might be a submodule
         submodules: list[str] | None = None
@@ -3743,6 +3756,7 @@ class Compiler:
         # install bindings as they run; the canonical store lives on
         # the CompiledModule. See docs/MUTUAL_IMPORTS_DESIGN.md.
         analyzer.ctx.module_attributes = compiled.module_attributes
+        analyzer.ctx.module_bindings = compiled.bindings
         analyzer.ctx.import_view = (self.import_order.reader(compiled.name)
                                     if self.import_order is not None else None)
 
@@ -4385,17 +4399,45 @@ class Compiler:
             if new is not None and new == prior:
                 continue
             stmt = prior_origin.stmt or prior_origin.at
-            line = stmt.line if stmt is not None else None
+            held = (binding_of(prior_origin.stmt, event.name)
+                    if prior_origin.stmt is not None else None)
+            line = (held.def_loc.line if held is not None and held.def_loc is not None
+                    else stmt.line if stmt is not None else None)
             unbound = (event.new.source is not None and event.new.module is None
                        and self._import_identity(*event.new.source) is None)
             tail = "; TPy does not bind it there, where CPython does" if unbound else ""
             raise CompileError(
-                f"{self._import_spelling(event.stmt)} (line {event.stmt.line}) "
+                f"{import_spelling(event.stmt)} (line {event.stmt.line}) "
                 f"rebinds '{event.name}', which line {line} binds to "
-                f"{self._origin_word(prior_origin, prior, event.name)}{tail}; "
+                f"{self._origin_word(prior_origin, prior, held)}{tail}; "
                 f"rebinding a module-level name by a later import is not "
                 f"supported yet",
                 compiled.name, compiled.path, lineno=event.stmt.line)
+
+    def _check_one_definition(self, compiled: 'CompiledModule', imports_judged: bool) -> None:
+        """Refuse a second definition of a module-level name that is not an
+        import (`_check_import_rebinds` judges a later import), and a `del`
+        of a defined name, read from `compiled.bindings`, in source order.
+        Until `imports_judged`, a refusal after an import that rebinds the
+        name waits for that import's judgement, which refuses it first; an
+        import repeating the binding right before it binds the same object,
+        so nothing waits for it."""
+        bindings = compiled.bindings
+        assert bindings is not None
+        events = sorted([*bindings.redefinitions(), *bindings.deleted_definitions()],
+                        key=lambda pair: pair[1].position)
+        waiting: set[str] = set()
+        for first, b in events:
+            if b.kind is RunBindingKind.IMPORT:
+                if not imports_judged and not bindings.repeats_prior_import(b):
+                    waiting.add(b.name)
+                continue
+            if b.name in waiting:
+                continue
+            message = (deletion_message(b.name, first)
+                       if b.kind is RunBindingKind.DELETION
+                       else redefinition_message(b.name, defined_by(first), first.def_line))
+            raise CompileError(message, compiled.name, compiled.path, lineno=b.def_line)
 
     def _origin_identity(self, module: str, name: str, origin: 'Origin'
                          ) -> tuple[str, str] | None:
@@ -4419,8 +4461,10 @@ class Compiler:
         return (module, name)
 
     @staticmethod
-    def _origin_word(origin: 'Origin', ident: 'tuple[str, str] | None', name: str) -> str:
-        """How a rebinding refusal names the binding an import replaces."""
+    def _origin_word(origin: 'Origin', ident: 'tuple[str, str] | None',
+                     held: RunBinding | None) -> str:
+        """How a rebinding refusal names the binding an import replaces,
+        `held` the binding its statement makes."""
         if origin.kind is OriginKind.SUBMODULE and ident is not None:
             return f"its submodule '{ident[1]}'"
         if ident is not None and ident[0] == "<module>":
@@ -4429,9 +4473,10 @@ class Compiler:
         if stmt is not None and isinstance(stmt.node, ImportRecord):
             return (f"an import of '{ident[0]}.{ident[1]}'" if ident is not None
                     else "an import")
-        kind = next((b.kind for b in statement_bindings(0, stmt) if b.name == name),
-                    None) if stmt is not None else None
-        return f"its {kind.value}" if kind is not None else "a binding"
+        if held is None:
+            return "a binding"
+        # A def in its block is a definition, whatever else binds there.
+        return "its definition" if held.def_loc is not None else f"its {held.kind.value}"
 
     def _import_identity(self, module: str, name: str,
                          _seen: 'frozenset[tuple[str, str]]' = frozenset()
@@ -4473,19 +4518,6 @@ class Compiler:
                             return self._import_identity(other, original,
                                                          _seen | {(module, name)})
         return None
-
-    @staticmethod
-    def _import_spelling(stmt: RunStatement) -> str:
-        """Import statement `stmt`, quoted as written."""
-        record = stmt.node
-        assert isinstance(record, ImportRecord)
-        if record.from_module is None:
-            return "'import " + ", ".join(
-                d + (f" as {a}" if a else "") for d, a in record.modules) + "'"
-        if record.star:
-            return f"'from {record.from_module} import *'"
-        return f"'from {record.from_module} import " + ", ".join(
-            o + (f" as {l}" if l != o else "") for o, l in record.names) + "'"
 
     def _record_star_imported_name(
         self, compiled: 'CompiledModule', src_module: str,

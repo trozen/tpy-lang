@@ -147,10 +147,10 @@ void lst(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     ::tpy::list_extend(ys, xs);
 }
 
-// def fwd_counter_ext(c: Countdown, ys: list[int32]) -> None:
+// def fwd_counter_ext(c: Counter, ys: list[int32]) -> None:
 //     # a self-iterating record is advanced: `c` stays mutable
 //     ys.extend(c)  # tpyc: ok
-void fwd_counter_ext(Countdown& c, std::vector<int32_t>& ys) {
+void fwd_counter_ext(Counter& c, std::vector<int32_t>& ys) {
     ::tpy::list_extend(ys, c);
 }
 
@@ -179,7 +179,7 @@ void lst_ba(std::vector<int32_t>& xs, ::tpy::ByteArray& b) {
 //     b = bytearray()
 //     it3 = iter(us)
 //     fwd_ba(it3, b)
-//     c = Countdown()
+//     c = Counter()
 //     fwd_counter_ext(c, ys)
 //     # bytearray.extend only reads `ns`: no borrowed-container warning here,
 //     # where master warns (BUGS.md#frame-check-twin-refused-binding-accepted)
@@ -210,7 +210,7 @@ void writes() {
     ::tpy::ByteArray b = ::tpy::ByteArray();
     auto it3 = ::tpy::__iter__(us);
     ::tpyapp::part_effects::fwd_ba(it3, b);
-    Countdown c = Countdown();
+    Counter c = Counter();
     ::tpyapp::part_effects::fwd_counter_ext(c, ys);
     ::tpyapp::part_effects::lst_ba(ns, b);
     std::cout << "writes: forwarded" << " " << ::tpy::__len__(b) << " " << static_cast<int>(::tpy::next_or(it3, 0)) << " " << c.left << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;

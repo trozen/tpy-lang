@@ -1,3 +1,3 @@
-# The class the bridge imports and then rebinds.
-class Original:
+# The class the bridge's star import binds and then rebinds.
+class Renamed:
     pass

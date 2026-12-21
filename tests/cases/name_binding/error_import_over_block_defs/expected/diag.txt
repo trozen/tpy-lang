@@ -1,0 +1,1 @@
+main.py:17: error: 'from math import ceil as f' (line 17) rebinds 'f', which line 14 binds to its definition; rebinding a module-level name by a later import is not supported yet

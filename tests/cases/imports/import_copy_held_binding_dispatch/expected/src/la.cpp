@@ -13,7 +13,7 @@ namespace tpyapp::la {
 
 // # `__all__` is no literal when `lb` star-imports `la`: every public name is
 // # taken as copied, and `v` is declared again later.
-// from za import one as v
+// from za import *
 //
 // import lb  # noqa: E402
 void __tpy_init() {

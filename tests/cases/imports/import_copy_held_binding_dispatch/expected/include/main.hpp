@@ -8,8 +8,6 @@
 #include "lb.hpp"
 #include "xa.hpp"
 #include "xb.hpp"
-#include "ya.hpp"
-#include "yb.hpp"
 #include "za.hpp"
 #include "zb.hpp"
 #include "zc.hpp"

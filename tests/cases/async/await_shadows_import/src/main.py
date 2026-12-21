@@ -1,8 +1,8 @@
-# A local async def shadowing a from-imported name of the same type must win:
+# A local async def shadowing a star-imported name of the same type must win:
 # the awaited coro struct is the LOCAL one, not the imported module's (regression
 # -- a naive imported_names lookup would mis-qualify to othermod and print 99).
 import asyncio
-from othermod import work
+from othermod import *
 from tpy import int32
 
 async def work() -> int32:

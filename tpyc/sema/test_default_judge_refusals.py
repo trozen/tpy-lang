@@ -162,14 +162,14 @@ def test_own_type_refuses_the_default() -> None:
 def test_nested_static_method_in_a_class_body_is_a_call() -> None:
     # `A.mk()` through a class the class body nests, as written there
     src = _HEAD + (
-        "class Host:\n"
+        "class Shell:\n"
         "    class A(ValueType):\n"
         "        n: int32\n\n"
         "        def __init__(self, n: int32) -> None:\n"
         "            self.n = n\n\n"
         "        @staticmethod\n"
-        "        def mk() -> 'Host.A':\n"
-        "            return Host.A(1)\n\n"
+        "        def mk() -> 'Shell.A':\n"
+        "            return Shell.A(1)\n\n"
         "    def f(self, a: A = A.mk()) -> int32:\n"
         "        return a.n\n")
     with pytest.raises(Exception, match=f"Default parameter value calls "

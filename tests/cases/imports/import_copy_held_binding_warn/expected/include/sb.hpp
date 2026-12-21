@@ -6,10 +6,15 @@
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
 #include "sa_fwd.hpp"
+#include "seed.hpp"
 
 namespace tpyapp::sb {
 
+using ::tpyapp::seed::f;
+using ::tpyapp::seed::v;
+
 using ::tpyapp::sa::C;
+using ::tpyapp::seed::S;
 
 inline constexpr std::string_view __name__ = "sb";
 

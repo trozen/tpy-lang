@@ -1,0 +1,1 @@
+main.py:10: error: 'make_value', which this call declares, is already defined by the call on line 8; a module-level name has one definition in TPy

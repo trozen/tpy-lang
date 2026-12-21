@@ -1846,3 +1846,80 @@ def test_prepared_layer_import_rebind_is_refused(tmp_path):
     layered.prepare([["relay"]])
     with pytest.raises(CompileError, match=refusal):
         layered.finish()
+
+
+# In a prepared layer's import cycle, `from a import f` re-imports the `f` that
+# `a`'s star import bound: judged once the star expanded, it is one object.
+_PREPARED_CYCLE_STAR = {
+    "origin.py": "def f() -> int:\n    return 42\n",
+    "a.py": "from origin import *\nimport z\n",
+    "z.py": "from origin import f\nfrom a import f\n",
+    "main.py": "import z\nprint(z.f())\n",
+}
+
+
+def test_prepared_layer_cycle_star_reimport_is_accepted(tmp_path):
+    entry = _write(tmp_path, _PREPARED_CYCLE_STAR)
+    single = Compiler(entry, lib_dirs=list(_LIB_DIRS))
+    expected = _outputs(single, single.compile())
+    layered = Compiler(entry, lib_dirs=list(_LIB_DIRS))
+    layered.prepare([["z"]])
+    assert _outputs(layered, layered.finish()) == expected
+
+
+def test_prepared_layer_cycle_star_other_object_is_refused(tmp_path):
+    # As above, but `a`'s star import binds another `f`: a second definition.
+    files = {**_PREPARED_CYCLE_STAR,
+             "other.py": "def f() -> int:\n    return 7\n",
+             "a.py": "from other import *\nimport z\n"}
+    entry = _write(tmp_path, files)
+    refusal = r"'from a import f' \(line 2\) rebinds 'f'"
+    with pytest.raises(CompileError, match=refusal):
+        Compiler(entry, lib_dirs=list(_LIB_DIRS)).compile()
+    layered = Compiler(entry, lib_dirs=list(_LIB_DIRS))
+    layered.prepare([["z"]])
+    with pytest.raises(CompileError, match=refusal):
+        layered.finish()
+
+
+def test_prepared_layer_waits_for_the_import_judgement(tmp_path):
+    # `def f`, an import of another object as `f`, `def f` again: the import
+    # is the first second definition, also when a layer prepared the module
+    # before the run of the imports exists.
+    files = {
+        "relay.py": ("def f() -> int:\n    return 1\n\n"
+                     "from math import ceil as f\n\n"
+                     "def f() -> int:\n    return 2\n"),
+        "main.py": "import relay\nprint(relay.f())\n",
+    }
+    entry = _write(tmp_path, files)
+    refusal = r"'from math import ceil as f' \(line 4\) rebinds 'f'"
+    with pytest.raises(CompileError, match=refusal):
+        Compiler(entry, lib_dirs=list(_LIB_DIRS)).compile()
+    layered = Compiler(entry, lib_dirs=list(_LIB_DIRS))
+    layered.prepare([["relay"]])
+    with pytest.raises(CompileError, match=refusal):
+        layered.finish()
+
+
+@pytest.mark.parametrize("source, refusal, line", [
+    # Refused as a second definition before sema, in whichever layer.
+    ("from math import ceil\nfrom math import ceil\n\n"
+     "def ceil(x: float) -> int:\n    return 17\n\nprint(ceil(1.0))\n",
+     r"'ceil' is already defined by 'from math import ceil' on line 1", 4),
+    # The second `def` waits for a judgement of the import between; a
+    # prepared module has no run of the imports, so the last layer judges
+    # the definition.
+    ("def f() -> int:\n    return 1\n\nfrom math import ceil as f\n\n"
+     "def f() -> int:\n    return 2\n\nprint(f())\n",
+     r"'f' is already defined by a function on line 1", 6),
+])
+def test_prepared_entry_layer_judges_its_definitions(source, refusal, line, tmp_path):
+    # The entry module prepared as a layer of its own leaves `finish` no
+    # module to analyze: its definitions are judged all the same.
+    entry = _write(tmp_path, {"main.py": source})
+    layered = Compiler(entry, lib_dirs=list(_LIB_DIRS))
+    with pytest.raises(CompileError, match=refusal) as caught:
+        layered.prepare([["main"]])
+        layered.finish()
+    assert caught.value.lineno == line

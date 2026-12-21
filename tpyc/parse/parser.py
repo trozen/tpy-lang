@@ -985,14 +985,13 @@ class Parser:
                 run_node = self._imports.records[-1]
                 run_node.anchor = top_level_stmts[-1] if top_level_stmts else None
             elif isinstance(node, ast.ClassDef):
-                # Warn if class shadows an imported parser keyword name
-                # (skip for @builtin_type classes -- shadow is intentional)
-                source = self._imports.get_import_source(node.name)
+                source = self._star_keyword_source(node.name)
+                # A @builtin_type class shadows on purpose.
                 has_builtin_type = any(
                     self._decorator_local_name(d) in ("builtin_type", qnames.BUILTIN_TYPE)
                     for d in node.decorator_list)
-                if source and source[0] in _PARSER_KEYWORD_MODULES and not has_builtin_type:
-                    self._warn(f"class '{node.name}' shadows import from '{source[0]}'", node)
+                if source and not has_builtin_type:
+                    self._warn(f"class '{node.name}' shadows import from '{source}'", node)
                 result = self._parse_class(node)
                 run_node = result
                 if isinstance(result, TpyProtocol):
@@ -1033,17 +1032,16 @@ class Parser:
                     self._prefix_nested_names(result, result.name)
                     self._register_nested_types(result)
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                # Warn if function shadows an imported parser keyword name
-                # (skip for @builtin_function/builtin_decorator -- shadow is intentional)
-                source = self._imports.get_import_source(node.name)
-                if source and source[0] in _PARSER_KEYWORD_MODULES:
+                source = self._star_keyword_source(node.name)
+                if source:
+                    # A @builtin_function / @builtin_decorator shadows on purpose.
                     has_builtin_dec = any(
                         self._decorator_local_name(d) in (
                             "builtin_function", "builtin_decorator",
                             qnames.BUILTIN_FUNCTION, qnames.BUILTIN_DECORATOR)
                         for d in node.decorator_list)
                     if not has_builtin_dec:
-                        self._warn(f"def '{node.name}' shadows import from '{source[0]}'", node)
+                        self._warn(f"def '{node.name}' shadows import from '{source}'", node)
                 func = self._parse_function(node)
                 run_node = func
                 functions.append(func)
@@ -1240,6 +1238,17 @@ class Parser:
             else:
                 kw_dict[kw.arg] = _UnreadArg()
         return kw_dict
+
+    def _star_keyword_source(self, name: str) -> str | None:
+        """The parser-keyword module (`typing`, `enum`) whose star import
+        binds `name`, which a definition then shadows. A definition over an
+        explicit import is a second definition, refused once modules are
+        known."""
+        source = self._imports.get_import_source(name)
+        if source is None or source[0] not in _PARSER_KEYWORD_MODULES or any(
+                local == name for r in self._imports.records for _, local in r.names):
+            return None
+        return source[0]
 
     @staticmethod
     def _decorator_local_name(dec: ast.expr) -> str | None:

@@ -3,7 +3,6 @@
 
 namespace tpyapp::part_params {
 
-::tpyapp::fixtures::Box* g{};
 
 // # an Own[T | None] parameter only unbinds, None or not: what it was handed
 // # dies at the caller's scope end (BUGS.md#del-readonly-holder-unbind-only)
@@ -81,18 +80,6 @@ void borrowed_rec(::tpyapp::fixtures::Box& b) {
     std::cout << "borrowed_rec after" << "\n" << ::tpy::check_signals;
 }
 
-// # a function's `global g; del g` unbinds the name only; a later read of g
-// # elsewhere still sees it (BUGS.md#global-del-leaves-g-readable)
-// def del_global() -> None:
-//     global g
-//     g.v += 1
-//     del g  # tpyc: ok
-//     print("del_global after")
-void del_global() {
-    g->v = (g->v) + (::tpy::BigInt(1));
-    std::cout << "del_global after" << "\n" << ::tpy::check_signals;
-}
-
 // # an Own parameter's field borrowed before the del stays readable: the del
 // # only unbinds the parameter (and so the parameter warns, as on master)
 // def own_field_borrow(d: Own[Holder]) -> None:  # tpyc: warning(/never consumed/)
@@ -156,7 +143,6 @@ void own_pinned(std::optional<Pinned>&& d) {
 //     borrowed_rec(b6)
 //     b6.v += 1
 //     print("borrowed_rec", b6.v)
-//     del_global()
 //     own_field_borrow(Holder(4))
 //     own_branch_alias(Holder(2), True)
 //     own_or_none(None)
@@ -175,7 +161,6 @@ void main() {
     ::tpyapp::part_params::borrowed_rec(b6);
     b6.v = (b6.v) + (::tpy::BigInt(1));
     std::cout << "borrowed_rec" << " " << b6.v << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_params::del_global();
     ::tpyapp::part_params::own_field_borrow(Holder(::tpy::BigInt(4)));
     ::tpyapp::part_params::own_branch_alias(Holder(::tpy::BigInt(2)), true);
     ::tpyapp::part_params::own_or_none(std::nullopt);
@@ -184,15 +169,7 @@ void main() {
 }
 
 // from fixtures import Box
-//
-// g = Box(30)
 void __tpy_init() {
-    static bool initialized = false;
-    if (initialized) return;
-    initialized = true;
-
-    static ::tpyapp::fixtures::Box __global_slot_1 = ::tpyapp::fixtures::Box(::tpy::BigInt(30));
-    g = &__global_slot_1;
 }
 
 } // namespace tpyapp::part_params

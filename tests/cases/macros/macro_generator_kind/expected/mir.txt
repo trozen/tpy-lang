@@ -58,21 +58,19 @@ part_declared::__tpy_builder_Declared_1.__init__@43:8: covered (storage: no_proo
 part_defaults::__tpy_init: uncovered (module initialization)
 part_defaults::free_pick@24:0: uncovered (unsupported parameter type)
 part_defaults::free_unpick@31:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_defaults::main@84:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
+part_defaults::main@72:0: uncovered (formatting not shown to run only runtime code), summary: opaque (formatting not shown to run only runtime code)
 part_defaults::Source.pick@14:4: uncovered (unsupported parameter type)
 part_defaults::Source.pick_twin@18:4: uncovered (unsupported parameter type)
 part_defaults::Unpick.unpick@38:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_defaults::Twice.m@46:4: covered (storage: no_proof_required)
-part_defaults::Twice.m@51:4: covered (storage: no_proof_required)
 part_defaults::Built.scaled: covered (storage: no_proof_required)
 part_defaults::Built.plus: covered (storage: no_proof_required), summary: known
-part_defaults::BuiltTwin.scaled@68:4: covered (storage: no_proof_required)
-part_defaults::BuiltTwin.plus@71:4: covered (storage: no_proof_required), summary: known
-part_defaults::Point.moved@80:4: uncovered (unsupported return type)
+part_defaults::BuiltTwin.scaled@56:4: covered (storage: no_proof_required)
+part_defaults::BuiltTwin.plus@59:4: covered (storage: no_proof_required), summary: known
+part_defaults::Point.moved@68:4: uncovered (unsupported return type)
 part_defaults::Source.__init__@9:4: covered (storage: no_proof_required), summary: known
-part_defaults::Built.__init__@59:4: covered (storage: no_proof_required), summary: known
-part_defaults::BuiltTwin.__init__@64:4: covered (storage: no_proof_required), summary: known
-part_defaults::Point.__init__@76:4: uncovered (missing record layout)
+part_defaults::Built.__init__@47:4: covered (storage: no_proof_required), summary: known
+part_defaults::BuiltTwin.__init__@52:4: covered (storage: no_proof_required), summary: known
+part_defaults::Point.__init__@64:4: uncovered (missing record layout)
 part_iter::__tpy_init: uncovered (module initialization)
 part_iter::main@23:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 part_iter::Counter.__iter__: covered (storage: no_facts: storage facts have not been published)

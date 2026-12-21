@@ -33,10 +33,9 @@ concept Walk = requires(::tpy::storage_t<T>& t) {
     t.__next__();
 };
 
-struct Countdown;
 struct Strict;
 struct Slot;
-struct Countdown;
+struct Counter;
 
 inline constexpr std::string_view __name__ = "part_effects";
 
@@ -61,33 +60,12 @@ void lst(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // def fwd_ba(it: Iterator[uint8], b: bytearray) -> None:
 template<::tpystd::typing::Iterator<uint8_t> T_it>
 void fwd_ba(T_it&& it, ::tpy::ByteArray& b);
-// def fwd_counter_ext(c: Countdown, ys: list[int32]) -> None:
-void fwd_counter_ext(Countdown& c, std::vector<int32_t>& ys);
+// def fwd_counter_ext(c: Counter, ys: list[int32]) -> None:
+void fwd_counter_ext(Counter& c, std::vector<int32_t>& ys);
 // def lst_ba(xs: list[int32], b: bytearray) -> None:
 void lst_ba(std::vector<int32_t>& xs, ::tpy::ByteArray& b);
 // def writes() -> None:
 void writes();
-
-// class Countdown:
-struct Countdown {
-    // left: int32
-    int32_t left;
-
-    // def __init__(self) -> None:
-    Countdown();
-
-    // def __iter__(self) -> "Countdown":
-    Countdown& __iter__();
-
-    // def __next__(self) -> int32:
-    std::expected<int32_t, ::tpy::StopIteration> __next__();
-    static constexpr std::string_view __tpy_class_name__ = "part_effects.Countdown";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const Countdown& obj) {
-    ::tpy::print_object_default(os, Countdown::__tpy_class_name__, obj);
-    return os;
-}
 
 // class Strict:
 struct Strict {
@@ -129,29 +107,27 @@ inline std::ostream& operator<<(std::ostream& os, const Slot& obj) {
     return os;
 }
 
+// class Counter:
+struct Counter {
+    // left: int32
+    int32_t left;
 
-// def __init__(self) -> None:
-//     self.left = 2
-inline Countdown::Countdown() : left(2) {}
+    // def __init__(self) -> None:
+    Counter();
 
-// def __iter__(self) -> "Countdown":
-//     return self
-inline Countdown& Countdown::__iter__() {
-    return (*this);
+    // def __iter__(self) -> "Counter":
+    Counter& __iter__();
+
+    // def __next__(self) -> int32:
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    static constexpr std::string_view __tpy_class_name__ = "part_effects.Counter";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
+    ::tpy::print_object_default(os, Counter::__tpy_class_name__, obj);
+    return os;
 }
 
-// def __next__(self) -> int32:
-//     if self.left > 0:
-//         self.left -= 1
-//         return self.left
-//     raise StopIteration
-inline std::expected<int32_t, ::tpy::StopIteration> Countdown::__next__() {
-    if ((this->left > 0)) {
-        this->left = ::tpy::sub_check<int32_t>(this->left, 1);
-        return this->left;
-    }
-    return ::tpy::make_unexpected(::tpy::StopIteration{});
-}
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
@@ -172,6 +148,29 @@ inline bool Strict::__eq__(const Strict& other) const {
 // def __init__(self, value: int32) -> None:
 //     self.value = value
 inline Slot::Slot(int32_t value) : value(value) {}
+
+// def __init__(self) -> None:
+//     self.left = 2
+inline Counter::Counter() : left(2) {}
+
+// def __iter__(self) -> "Counter":
+//     return self
+inline Counter& Counter::__iter__() {
+    return (*this);
+}
+
+// def __next__(self) -> int32:
+//     if self.left > 0:
+//         self.left -= 1
+//         return self.left
+//     raise StopIteration
+inline std::expected<int32_t, ::tpy::StopIteration> Counter::__next__() {
+    if ((this->left > 0)) {
+        this->left = ::tpy::sub_check<int32_t>(this->left, 1);
+        return this->left;
+    }
+    return ::tpy::make_unexpected(::tpy::StopIteration{});
+}
 // def summed(it: Iterator[int32]) -> int32:
 //     # `@pure` speaks for the binding; the iterator's own `__next__` still
 //     # advances `it`, a forwarding parameter

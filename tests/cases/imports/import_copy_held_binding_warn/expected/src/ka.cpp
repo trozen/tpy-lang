@@ -11,16 +11,9 @@ namespace tpyapp::ka {
     return ::tpy::BigInt(1);
 }
 
-
-// @staticmethod
-// def v() -> int:
-//     return 1
-::tpy::BigInt M::v() {
-    return ::tpy::BigInt(1);
-}
-// # `ka` holds seed's names when it starts `kb`, then declares some again.
-// from seed import S, f, T
-//
+// # `ka` holds seed's names (by its star import) when it starts `kb`, then
+// # declares some again.
+// from seed import *
 // import kb
 void __tpy_init() {
 }

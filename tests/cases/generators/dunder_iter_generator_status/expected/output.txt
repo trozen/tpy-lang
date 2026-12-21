@@ -1,3 +1,2 @@
 iter_property 7 2
-iter_redefined_class 2
 iter_generator_alias [8, 9]

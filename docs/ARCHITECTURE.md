@@ -1401,10 +1401,22 @@ member is finalized (`check_deferred_markers`), when every record they
 can reach is solved. A cycle member that read a peer's alias before the
 peer decided its recursion through classes holds the flattened union
 marked `alias_none_of`; the cycle's settle (`sema.alias_settle`) rewrites
-it once every member is finalized. After a layer's run of the imports
-(`ImportOrder`), `Compiler._check_import_rebinds` refuses an import that
-rebinds a module-level name to another declaration: names bind once per
-module, not per statement (BUGS.md#import-rebinds-module-name-refused).
+it once every member is finalized. A second definition of a module-level
+name (`ModuleBindings.redefinitions`) that is not an import is refused per
+component before its star imports expand (`Compiler._check_one_definition`),
+and so is a module-level `del` of a defined name (a `DELETION` event,
+`ModuleBindings.deleted_definitions`), in source order with them; in a
+function body sema's `del` refuses any `global` name, whatever binds it
+(`binds_module_storage`). One after an
+import that rebinds its name (not a repeat of the import right before it,
+no star import between) waits for that import's judgement.
+A later import is judged by `Compiler._check_import_rebinds` alone, from
+the binding events of the layer's run of the imports (`ImportOrder`), after
+sema, for the modules that run walks; the waiting definitions are refused
+right after it -- in a prepared layer, which has no run of the imports
+yet, at `finish`, whose last layer judges them for good even when it has
+no module left to analyze. Names bind once per module, not per statement
+(BUGS.md#import-rebinds-module-name-refused).
 
 **Shape step, seal, inheritance step.** Declaration sub-phase 2
 (`SemanticAnalyzer.register_records_and_protocols`) is split at the `types`

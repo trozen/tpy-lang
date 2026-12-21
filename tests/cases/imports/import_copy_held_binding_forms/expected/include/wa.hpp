@@ -10,6 +10,8 @@
 
 namespace tpyapp::wa {
 
+using ::tpyapp::seed::v;
+
 inline constexpr std::string_view __name__ = "wa";
 
 // def abs(x: int) -> int:  # noqa: F811

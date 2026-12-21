@@ -12,7 +12,7 @@ namespace tpyapp::zb {
     return ::tpy::BigInt(2);
 }
 
-// from za import g
+// from za import *
 // import zc  # noqa: E402
 void __tpy_init() {
 }

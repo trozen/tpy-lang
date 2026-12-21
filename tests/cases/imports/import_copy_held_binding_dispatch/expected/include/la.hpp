@@ -10,6 +10,8 @@
 
 namespace tpyapp::la {
 
+using ::tpyapp::za::g;
+
 inline constexpr std::string_view __name__ = "la";
 
 // def v() -> int:  # noqa: F811

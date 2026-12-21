@@ -8,7 +8,13 @@
 
 namespace tpyapp::part_width {
 
+using ::tpyapp::shapes::Circle;
+using ::tpyapp::shapes::Rect;
+
 inline constexpr std::string_view __name__ = "part_width";
+
+using ::tpyapp::shapes::Shape;
+using ::tpyapp::shapes::Tree;
 
 // def narrow(x: Wide) -> Wide:
 float narrow(float x);

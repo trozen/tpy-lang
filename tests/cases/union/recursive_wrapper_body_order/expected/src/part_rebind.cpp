@@ -33,7 +33,7 @@ void main() {
     std::cout << "rebind chain:" << " " << ::tpyapp::part_rebind::width(::tpy::Union<int32_t*, std::vector<std::string>*>{&(names)}) << "\n" << ::tpy::check_signals;
 }
 
-// from part_item import Item
+// from part_item import *
 void __tpy_init() {
 }
 

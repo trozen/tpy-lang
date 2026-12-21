@@ -1,6 +1,6 @@
 # User-defined function named 'copy' should NOT trigger unnecessary copy warning,
-# even when tpy.copy is also imported (user def shadows the import)
-from tpy import int32, Own, copy
+# even when a star import of tpy also binds copy (user def shadows the import)
+from tpy import *
 
 
 class Box:

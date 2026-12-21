@@ -1,0 +1,1 @@
+main.py:13: error: 'A' is already defined by a class on line 8; a module-level name has one definition in TPy

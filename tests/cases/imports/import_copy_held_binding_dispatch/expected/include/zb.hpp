@@ -10,6 +10,8 @@
 
 namespace tpyapp::zb {
 
+using ::tpyapp::za::v;
+
 inline constexpr std::string_view __name__ = "zb";
 
 // @dispatch

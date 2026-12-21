@@ -1,0 +1,24 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::helper@9:0: covered (storage: no_proof_required), summary: known
+fixtures::starred@13:0: covered (storage: no_proof_required), summary: known
+fixtures::Box.__init__@5:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::show@17:0: uncovered (no body to lower)
+main::show@19:0: uncovered (no body to lower)
+main::twice@26:0: uncovered (no body to lower)
+main::twice@31:0: uncovered (no body to lower)
+main::starred@36:0: covered (storage: no_proof_required), summary: known
+main::main@85:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::Levels.raise_to@51:4: covered (storage: no_proof_required), summary: opaque (summary global access)
+main::Levels.Inner.reset@56:8: covered (storage: no_proof_required), summary: opaque (summary global access)
+part_cycle::__tpy_init: uncovered (module initialization)
+part_cycle::main@22:0: certified, summary: known
+part_cycle::Node.__init__@14:4: covered (storage: no_proof_required), summary: known
+part_cycle_peer::__tpy_init: uncovered (module initialization)
+part_cycle_peer::make@8:0: covered (storage: no_proof_required), summary: known
+part_cycle_peer::label@12:0: covered (storage: no_proof_required), summary: known
+part_lib::__tpy_init: uncovered (module initialization)
+part_lib::size@9:0: uncovered (no body to lower)
+part_lib::size@11:0: uncovered (no body to lower)
+part_lib::main@18:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+reexport::__tpy_init: uncovered (module initialization)

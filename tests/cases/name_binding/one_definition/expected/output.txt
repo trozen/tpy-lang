@@ -1,0 +1,11 @@
+block defs else
+match arms two
+overload <1> <a>
+dispatch 8 abab
+same import 3 helper
+star then def local starred
+variable 2
+global rebind 5
+global rebind nested 0
+cycle 2 1 helper
+sibling 3 4 2

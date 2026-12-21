@@ -8,6 +8,7 @@
 namespace tpyapp::defs {
 
 struct Point;
+struct Renamed;
 
 inline constexpr std::string_view __name__ = "defs";
 
@@ -24,6 +25,18 @@ struct Point {
 
 inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
     ::tpy::print_object_default(os, Point::__tpy_class_name__, obj);
+    return os;
+}
+
+// class Renamed:
+struct Renamed {
+
+    Renamed() = default;
+    static constexpr std::string_view __tpy_class_name__ = "defs.Renamed";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Renamed& obj) {
+    ::tpy::print_object_default(os, Renamed::__tpy_class_name__, obj);
     return os;
 }
 

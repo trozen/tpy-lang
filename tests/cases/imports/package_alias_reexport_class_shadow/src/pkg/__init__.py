@@ -1,9 +1,9 @@
-# Local `class Foo` defined after `from .sub import Foo` must shadow the import
+# Local `class Foo` defined after `from .sub import *` must shadow the import
 # in pkg's exports. Exercises the registry-side dedupe in
 # compiler.py::_exports_to_module_info: without the local `class Foo`
 # overwriting registry.records["Foo"], the imported version from .sub would
 # leak out as pkg.Foo.
-from .sub import Foo
+from .sub import *
 
 
 class Foo:

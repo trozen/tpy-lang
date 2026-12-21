@@ -16,8 +16,9 @@ C::C() {
 ::tpy::BigInt C::v() {
     return ::tpy::BigInt(1);
 }
-// # `na` holds seed's C when it starts `nb`, then declares its own C.
-// from seed import C
+// # `na` holds seed's C (by its star import) when it starts `nb`, then declares
+// # its own C.
+// from seed import *
 // import nb
 void __tpy_init() {
 }

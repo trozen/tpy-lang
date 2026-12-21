@@ -11,6 +11,8 @@ inline constexpr std::string_view __name__ = "seed";
 
 // def v() -> int:
 ::tpy::BigInt v();
+// def abs(x: int) -> int:
+::tpy::BigInt abs(const ::tpy::BigInt& x);
 
 void __tpy_init();
 } // namespace tpyapp::seed

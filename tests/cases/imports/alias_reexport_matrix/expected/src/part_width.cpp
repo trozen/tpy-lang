@@ -10,7 +10,7 @@ float narrow(float x) {
     return x;
 }
 
-// from shapes import Wide
+// from shapes import *
 void __tpy_init() {
 }
 

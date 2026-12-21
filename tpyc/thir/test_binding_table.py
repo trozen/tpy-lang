@@ -2203,7 +2203,7 @@ def test_every_record_names_the_kind_of_site_that_declared_it() -> None:
     assert kinds(tables["__tpy_init"], "G") == {"G": {"module_global"}}
 
 
-_LOOP_BINDS = _PRELUDE + '''
+_LOOP_BINDS = '''
 from enum import Enum
 
 from tpy import int32, readonly
@@ -2269,7 +2269,7 @@ def test_a_loop_record_carries_the_binding_its_loop_emits() -> None:
                for r in _sites(table, n))
 
 
-_ARRAY_COMP = _PRELUDE + '''
+_ARRAY_COMP = '''
 from tpy import Array
 
 

@@ -1,0 +1,1 @@
+main.py:11: error: Class 'In' defined twice in class 'Outer'

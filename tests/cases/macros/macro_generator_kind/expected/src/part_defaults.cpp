@@ -35,7 +35,6 @@ __gen_free_pick free_pick(::tpy::Union<int32_t, std::string> x) {
 //     c = Unpick().unpick()
 //     d = Unpick().unpick(3)
 //     print("defaults_yield_removed", a, b, c, d)
-//     print("defaults_redefined_class", Twice().m())
 //     # The subject: each call leaves its default out.
 //     built = Built(10)
 //     print("defaults_macro_methods", Built.scaled(), built.plus())
@@ -54,7 +53,6 @@ void main() {
     ::tpy::Union<int32_t, std::string> c = Unpick().unpick();
     ::tpy::Union<int32_t, std::string> d = Unpick().unpick(::tpy::Union<int32_t, std::string>(3));
     std::cout << "defaults_yield_removed" << " " << ::tpy::__str__(a) << " " << ::tpy::__str__(b) << " " << ::tpy::__str__(c) << " " << ::tpy::__str__(d) << "\n" << ::tpy::check_signals;
-    std::cout << "defaults_redefined_class" << " " << Twice().m() << "\n" << ::tpy::check_signals;
     Built built = Built(10);
     std::cout << "defaults_macro_methods" << " " << Built::scaled() << " " << built.plus() << "\n" << ::tpy::check_signals;
     BuiltTwin twin = BuiltTwin(10);

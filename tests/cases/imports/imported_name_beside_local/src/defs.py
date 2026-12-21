@@ -12,3 +12,9 @@ type Duo[T] = tuple[T, int64]
 class Point:
     def __init__(self, x: int32) -> None:
         self.x = x
+
+
+# The class the bridge's star import binds under the name its own alias then
+# rebinds.
+class Renamed:
+    pass

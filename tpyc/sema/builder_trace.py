@@ -35,6 +35,7 @@ from ..typesys import (
     make_list,
 )
 from ..diagnostics import SemanticError
+from ..run_bindings import defined_by, redefinition_message
 from .macros import admit_macro_methods
 from ..symbol_binding import SymbolKind, is_kind, walk_attribute_chain
 from ..macro_api import (
@@ -612,6 +613,7 @@ class BuilderTraceExpander:
         # the macro's defs stay its own.
         methods = self._handed_over(loc, lambda: handover_copy(methods))
         name = self._declared_name(name)
+        self._check_defined(name, loc)
         if not any(m.name == "__init__" for m in methods):
             methods.insert(0, _build_default_init(fields, loc))
         unshare(methods)
@@ -644,6 +646,7 @@ class BuilderTraceExpander:
         """
         body = self._handed_over(loc, lambda: check_handover(body))
         name = self._declared_name(name)
+        self._check_defined(name, loc)
         # The macro's statements stay its own: each emitted function is a
         # copy, analyzed on its own, before anything below edits it.
         func = fresh_def(TpyFunction(
@@ -668,6 +671,20 @@ class BuilderTraceExpander:
         self.registrar.register_function(func)
         self._group.functions.append(func)
         return name
+
+    def _check_defined(self, name: str, loc: Any) -> None:
+        bindings = self.ctx.module_bindings
+        defs = bindings.definition_sites(name) if bindings is not None else []
+        what = ", which this call declares,"
+        if defs:
+            raise SemanticError(redefinition_message(
+                name, defined_by(defs[0]), defs[0].def_line, what), loc)
+        # Not written, so emitted by an earlier builder call.
+        earlier = next((d for d in [*self.module.functions, *self.module.records]
+                        if d.name == name), None)
+        if earlier is not None:
+            raise SemanticError(redefinition_message(
+                name, "the call", earlier.loc.line if earlier.loc else None, what), loc)
 
     def _declared_name(self, name: Any) -> Any:
         """A declaration's name; a handle another macro kind made (a call

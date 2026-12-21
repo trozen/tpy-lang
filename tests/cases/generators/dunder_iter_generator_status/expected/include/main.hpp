@@ -8,11 +8,8 @@
 namespace tpyapp::main {
 
 struct Bag;
-struct Twice;
-struct Twice;
 struct Counter;
 
-extern std::vector<int32_t>* vals;
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __gen_Counter___iter__;
@@ -41,21 +38,6 @@ struct Bag {
 
 inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
     ::tpy::print_object_default(os, Bag::__tpy_class_name__, obj);
-    return os;
-}
-
-// class Twice:
-struct Twice {
-
-    Twice() = default;
-
-    // def m(self, x: int32 = 2) -> int32:
-    int32_t m(int32_t x = 2);
-    static constexpr std::string_view __tpy_class_name__ = "__main__.Twice";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const Twice& obj) {
-    ::tpy::print_object_default(os, Twice::__tpy_class_name__, obj);
     return os;
 }
 
@@ -125,12 +107,6 @@ inline auto Bag::__iter__() const {
 // def __init__(self, value: int32) -> None:
 //     self.value = [value]
 inline Bag::Bag(int32_t value) : value(std::vector<int32_t>{value}) {}
-
-// def m(self, x: int32 = 2) -> int32:
-//     return x
-inline int32_t Twice::m(int32_t x) {
-    return x;
-}
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n

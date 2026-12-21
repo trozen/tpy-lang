@@ -26,14 +26,13 @@ part_params::opt_loop@25:0: uncovered (wrapper loop variable needs local payload
 part_params::opt_loop_narrowed@36:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
 part_params::borrowed_tuple@47:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 part_params::borrowed_rec@52:0: covered (storage: no_proof_required), summary: known
-part_params::del_global@62:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
-part_params::own_field_borrow@79:0: certified, summary: known
-part_params::own_branch_alias@88:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_params::own_or_none@99:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_params::own_pinned@112:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_params::main@117:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-part_params::Holder.__init__@72:4: covered (storage: no_proof_required), summary: known
-part_params::Pinned.__init__@107:4: covered (storage: no_proof_required), summary: known
+part_params::own_field_borrow@67:0: certified, summary: known
+part_params::own_branch_alias@76:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_params::own_or_none@87:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_params::own_pinned@100:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_params::main@105:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_params::Holder.__init__@60:4: covered (storage: no_proof_required), summary: known
+part_params::Pinned.__init__@95:4: covered (storage: no_proof_required), summary: known
 part_positions::__tpy_init: uncovered (module initialization)
 part_positions::with_target@20:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 part_positions::closure@42:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

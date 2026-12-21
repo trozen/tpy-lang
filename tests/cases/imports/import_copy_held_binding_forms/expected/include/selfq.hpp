@@ -9,6 +9,8 @@
 
 namespace tpyapp::selfq {
 
+using ::tpyapp::seed::abs;
+
 inline constexpr std::string_view __name__ = "selfq";
 
 // def v() -> int:  # noqa: F811

@@ -93,6 +93,7 @@ from ..parse.nodes import (COPY_HOOK, INIT_METHOD, DefaultCallee,
                           is_base_init_call, walk_body_stmts, written_names)
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse.parser import auto_declare_fields_from_init, order_fields_by_init
+from ..run_bindings import pair_overload_stubs
 from ..namespace import (BindingKind, BodyBinding, ConstantDecl, NameBinding,
                          Namespace, body_binding_note)
 from .send_chain import why_not_send, why_not_sync, render_chain
@@ -2617,6 +2618,14 @@ class TypeRegistrar:
                     method.loc or record.loc,
                 )
             seen_method_names.add(method.name)
+        seen_nested: set[str] = set()
+        for nested in sorted([*record.nested_records, *record.nested_enums],
+                             key=lambda n: (n.loc.line, n.loc.column) if n.loc else (0, 0)):
+            if nested.name in seen_nested:
+                raise SemanticError(
+                    f"Class '{nested.name.rpartition('.')[2]}' defined twice in "
+                    f"class '{record.display_name}'", nested.loc or record.loc)
+            seen_nested.add(nested.name)
 
 
         # Extract native_field() renames on @native classes. The call is not a
@@ -6650,17 +6659,11 @@ class TypeRegistrar:
         implementation's mutable clone; [] for none -- and the `@dispatch`
         sets, which have no implementation. Checks each group's decorator
         form; ``prefix`` qualifies the names in its diagnostics."""
-        pending_stubs: dict[str, list[TpyFunction]] = {}
-        paired: list[tuple[TpyFunction, list[TpyFunction]]] = []
-        for func in defs:
-            if func.is_overload_stub:
-                pending_stubs.setdefault(func.name, []).append(func)
-                continue
-            stubs = pending_stubs.pop(func.name, None) or []
+        paired, pending_stubs = pair_overload_stubs(defs)
+        for func, stubs in paired:
             if stubs:
                 self.require_overload_form(stubs, prefix + func.name,
                                            impl=func)
-            paired.append((func, stubs))
         for name, stubs in pending_stubs.items():
             self.require_overload_form(stubs, prefix + name, impl=None)
         return paired, pending_stubs

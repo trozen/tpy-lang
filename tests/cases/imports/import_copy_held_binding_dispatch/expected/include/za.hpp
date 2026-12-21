@@ -12,8 +12,8 @@ inline constexpr std::string_view __name__ = "za";
 // @dispatch
 // def g(x: str) -> int:
 ::tpy::BigInt g(std::string_view x);
-// def one() -> int:
-::tpy::BigInt one();
+// def v() -> int:
+::tpy::BigInt v();
 
 void __tpy_init();
 } // namespace tpyapp::za

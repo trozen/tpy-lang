@@ -845,12 +845,12 @@ def test_owned_return_at_callable() -> None:
 
 def test_zero_parameter_lambda_hint() -> None:
     """The lambda hint for a callable of no parameters has no blank."""
-    source = (_PRELUDE + "\n\ndef mk() -> int64:\n    return 1\n\n\n"
+    source = (_PRELUDE + "\n\ndef wide() -> int64:\n    return 1\n\n\n"
               "def run(f: Fn[[], int32]) -> int32:\n    return f()\n\n\n"
-              "def main() -> None:\n    print(run(mk))\n")
+              "def main() -> None:\n    print(run(wide))\n")
     with pytest.raises(SemanticError, match=(
-            r"'mk' cannot be passed as Fn\[\[\], int32\]: it returns int64 "
-            r"where int32 is expected \(write 'lambda: mk\(\)' to convert "
+            r"'wide' cannot be passed as Fn\[\[\], int32\]: it returns int64 "
+            r"where int32 is expected \(write 'lambda: wide\(\)' to convert "
             r"each call\)$")):
         _compile(source)
 

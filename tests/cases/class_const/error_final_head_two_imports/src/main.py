@@ -1,5 +1,5 @@
-# Two imports of different names under one local name: a constant between
-# them reads the first, which TPy does not resolve the name to.
+# A constant between two imports of one local name reads the first (refused).
+# Rule: docs/LANGUAGE_FEATURES.md, Final Constants: a head name's binding.
 from typing import Final
 
 from tpy import int32 as conv

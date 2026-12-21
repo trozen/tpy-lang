@@ -4,7 +4,6 @@
 
 namespace tpyapp::main {
 
-std::vector<int32_t>* vals{};
 
 // def main() -> None:
 //     bag = Bag(7)
@@ -12,7 +11,6 @@ std::vector<int32_t>* vals{};
 //     alias = bag
 //     alias.value.append(8)
 //     print("iter_property", bag.value[0], len(bag.value))
-//     print("iter_redefined_class", Twice().m())
 //     # The subject: a generator reads `self` per pull, so a write after
 //     # `iter()` shows.
 //     c = Counter(4)
@@ -24,7 +22,6 @@ void main() {
     Bag& alias = bag;
     alias.value.push_back(8);
     std::cout << "iter_property" << " " << ::tpy::__getitem__(bag.value, 0) << " " << ::tpy::__len__(bag.value) << "\n" << ::tpy::check_signals;
-    std::cout << "iter_redefined_class" << " " << Twice().m() << "\n" << ::tpy::check_signals;
     Counter c = Counter(4);
     auto it = ::tpy::__iter__(c);
     c.n = 8;
@@ -32,16 +29,12 @@ void main() {
 }
 
 
-// vals = [9]
-//
 // main()
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;
     initialized = true;
 
-    static std::vector<int32_t> __global_slot_1 = {9};
-    vals = &__global_slot_1;
     ::tpyapp::main::main();
 }
 

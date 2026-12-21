@@ -1,0 +1,1 @@
+main.py:7: error: 'from math import sqrt' (line 7) rebinds 'sqrt', which line 3 binds to its definition; rebinding a module-level name by a later import is not supported yet

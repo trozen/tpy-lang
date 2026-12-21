@@ -7,10 +7,7 @@
 
 namespace tpyapp::part_alias {
 
-struct QEarly;
-
 extern int32_t rebound;
-extern int32_t q_rebound;
 inline constexpr std::string_view __name__ = "part_alias";
 // LIMIT: T = 4  # tpyc: type(int32)
 inline constexpr int32_t LIMIT = 4;
@@ -18,10 +15,6 @@ inline constexpr int32_t LIMIT = 4;
 inline constexpr int32_t EARLY = 5;
 // EARLY_BARE: Final = 6  # tpyc: type(int32)
 inline constexpr int32_t EARLY_BARE = 6;
-// Q_EARLY: t.Final[int32] = 11  # tpyc: type(int32)
-inline constexpr int32_t Q_EARLY = 11;
-// Q_EARLY_BARE: t.Final = 12  # tpyc: type(int32)
-inline constexpr int32_t Q_EARLY_BARE = 12;
 
 // def ident[T](x: T) -> T:  # tpyc: ok
 template<typename __tpy_tp_T>
@@ -29,22 +22,7 @@ template<typename __tpy_tp_T>
 // def main() -> None:
 void main();
 
-// class QEarly:
-struct QEarly {
-    // N: t.ClassVar[int32] = 13
-    static inline int32_t N = 13;
-
-    QEarly() = default;
-    static constexpr std::string_view __tpy_class_name__ = "part_alias.QEarly";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const QEarly& obj) {
-    ::tpy::print_object_default(os, QEarly::__tpy_class_name__, obj);
-    return os;
-}
-
 using Final = int32_t;
-using t = int32_t;
 
 // def ident[T](x: T) -> T:  # tpyc: ok
 //     return x

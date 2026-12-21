@@ -10,7 +10,6 @@
 
 namespace tpyapp::kb {
 
-using ::tpyapp::ka::M;
 using ::tpyapp::seed::S;
 
 inline constexpr std::string_view __name__ = "kb";

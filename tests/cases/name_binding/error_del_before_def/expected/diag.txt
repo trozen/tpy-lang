@@ -1,0 +1,1 @@
+main.py:7: error: 'g' is defined by a function on line 8; a module-level definition cannot be deleted in TPy

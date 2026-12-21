@@ -1,0 +1,1 @@
+main.py:6: error: 'Num' is already defined by a type alias on line 5; a module-level name has one definition in TPy

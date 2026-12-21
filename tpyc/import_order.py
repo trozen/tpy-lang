@@ -29,10 +29,11 @@ from typing import TYPE_CHECKING, Callable, Mapping
 from .parse.imports import EvalKind
 from .parse.nodes import (
     AllUpdate, ImportRecord, RelativeImportKey, RunStatement, SourceLocation,
-    OverloadForm, TpyEnum, TpyFunction, TpyProtocol, TpyRecord,
+    OverloadForm, TpyFunction,
 )
 from .run_bindings import (
-    RunBindingKind, import_bindings, statement_at, statement_bindings,
+    RunBindingKind, declaration_kind, import_bindings, statement_at,
+    statement_bindings,
 )
 from .symbol_binding import star_exportable
 
@@ -212,21 +213,6 @@ class _StarCopy:
     all_value: tuple[str, ...] | None
     # The names a bound `__all__` lists that the copy found missing.
     missing: tuple[str, ...]
-
-
-def _declaration_kind(stmt: RunStatement) -> str | None:
-    """How a message names what run statement `stmt` declares: a def, class,
-    protocol, enum (`RunBindingKind.DEFINITION`) or type alias, else None."""
-    kinds = {b.kind for b in statement_bindings(0, stmt)}
-    if RunBindingKind.TYPE_ALIAS in kinds:
-        return "type alias"
-    if RunBindingKind.DEFINITION not in kinds:
-        return None
-    node = stmt.node
-    return ("function" if isinstance(node, TpyFunction)
-            else "class" if isinstance(node, TpyRecord)
-            else "protocol" if isinstance(node, TpyProtocol)
-            else "enum")
 
 
 def _one_overload_set(a_module: str, a: RunStatement | None,
@@ -634,7 +620,7 @@ class ImportOrder:
             held_module, held_stmt = self._declaring_statement(copy.source, copy.held)
             later = next((o for o in src.names.get(copy.name, ())
                           if o.step > copy.step and o.stmt is not None
-                          and _declaration_kind(o.stmt) is not None
+                          and declaration_kind(o.stmt) is not None
                           and not _one_overload_set(held_module, held_stmt,
                                                     copy.source, o.stmt)
                           and not (isinstance(o.stmt.node, TpyFunction)
@@ -646,7 +632,7 @@ class ImportOrder:
             self._copy_warnings.append((copy.reader, record.loc, (
                 f"CPython copies the '{copy.name}' that '{copy.source}' holds "
                 f"here ({self._held_spelling(copy)}), as {chain}; TPy reads "
-                f"'{copy.source}''s later {_declaration_kind(later.stmt)} "
+                f"'{copy.source}''s later {declaration_kind(later.stmt)} "
                 f"'{copy.name}' ({self._file(copy.source)}:{later.stmt.line}). "
                 f"Declare '{copy.name}' once in '{copy.source}'.")))
         for copy, chain, names in dropped.values():

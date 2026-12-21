@@ -1,4 +1,4 @@
-# del of parameters, an Optional loop variable and a function's global.
+# del of parameters and an Optional loop variable.
 from tpy import Own, nocopy, nomove
 from fixtures import Box
 
@@ -52,18 +52,6 @@ def borrowed_tuple(t: tuple[Box, int]) -> None:
 def borrowed_rec(b: Box) -> None:
     del b  # tpyc: ok
     print("borrowed_rec after")
-
-
-g = Box(30)
-
-
-# a function's `global g; del g` unbinds the name only; a later read of g
-# elsewhere still sees it (BUGS.md#global-del-leaves-g-readable)
-def del_global() -> None:
-    global g
-    g.v += 1
-    del g  # tpyc: ok
-    print("del_global after")
 
 
 class Holder:
@@ -127,7 +115,6 @@ def main() -> None:
     borrowed_rec(b6)
     b6.v += 1
     print("borrowed_rec", b6.v)
-    del_global()
     own_field_borrow(Holder(4))
     own_branch_alias(Holder(2), True)
     own_or_none(None)

@@ -1,5 +1,5 @@
-# Test warning when user class shadows an imported typing name
-from typing import Sized
+# Test warning when user class shadows a name a star import of typing binds
+from typing import *
 from tpy import int32
 
 class Sized:  # tpyc: warning(/shadows import from 'typing'/)

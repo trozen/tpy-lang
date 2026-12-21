@@ -59,7 +59,7 @@ def main() -> None:
     n: N = 5000000000  # the imported alias beside a local class
     d: D[int32] = (1, 5000000000)  # the imported generic alias
     e: Duo[int32] = (2, 3)
-    b: B = 5000000000  # the bridge's alias, not the class it imported first
+    b: B = 5000000000  # the bridge's alias, not the class it bound first
     p = P(1)
     q = bump(p)
     q.x += 1

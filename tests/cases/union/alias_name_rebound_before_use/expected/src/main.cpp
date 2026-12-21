@@ -15,12 +15,6 @@ int32_t F{};
 int32_t J{};
 int32_t M{};
 
-// def K() -> int:
-//     return 4
-::tpy::BigInt K() {
-    return ::tpy::BigInt(4);
-}
-
 // def boom() -> None:
 //     raise ValueError("x")
 void boom() {
@@ -29,7 +23,7 @@ void boom() {
 
 // # A module name is a type alias in an expression only between its `type`
 // # statement and the next statement that rebinds it: before the statement
-// # (A) and after a rebinding statement (C, E, G, H, J, K, L, M, N) `|` is
+// # (A) and after a rebinding statement (C, E, G, H, J, L, M, N) `|` is
 // # the integer operator.
 // A = 1
 // B = 2
@@ -54,8 +48,6 @@ void boom() {
 // J = 2
 // J += 2
 // print("aug_assign", J | 1)  # tpyc: ok
-//
-// print("def", K() | 1)  # tpyc: ok
 //
 // if (L := 4) > 0:
 //     pass
@@ -100,7 +92,6 @@ void __tpy_init() {
     J = 2;
     J = ::tpy::add_check<int32_t>(J, 2);
     std::cout << "aug_assign" << " " << (static_cast<int32_t>(J | 1)) << "\n" << ::tpy::check_signals;
-    std::cout << "def" << " " << ((::tpyapp::main::K()) | (::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
     int32_t L;
     if (((L = 4) > 0)) {
     }

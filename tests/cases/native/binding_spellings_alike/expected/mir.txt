@@ -49,13 +49,13 @@ part_effects::Pick.pick@61:4: uncovered (no body to lower)
 part_effects::Pick.pick@64:4: uncovered (no body to lower)
 part_effects::Strict.__eq__@74:4: uncovered (unsupported statement)
 part_effects::PureStrict.__eq__@85:4: uncovered (no body to lower)
-part_effects::Countdown.__iter__@229:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-part_effects::Countdown.__next__@232:4: uncovered (error-return body)
+part_effects::Counter.__iter__@229:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_effects::Counter.__next__@232:4: uncovered (error-return body)
 part_effects::Holder.__init__@48:4: uncovered (no body to lower)
 part_effects::Pick.__init__@58:4: uncovered (no body to lower)
 part_effects::Strict.__init__@70:4: covered (storage: no_proof_required), summary: known
 part_effects::Slot.__init__@164:4: covered (storage: no_proof_required), summary: known
-part_effects::Countdown.__init__@226:4: covered (storage: no_proof_required), summary: known
+part_effects::Counter.__init__@226:4: covered (storage: no_proof_required), summary: known
 part_lent::__tpy_init: uncovered (module initialization)
 part_lent::fill_ints@21:0: uncovered (no body to lower)
 part_lent::change_all@47:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)

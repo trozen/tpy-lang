@@ -37,7 +37,7 @@ from ..module_names import public_module_name
 from ..namespace import (BindingKind, Blocked, ConstantDecl, ConstantKind,
                          Namespace, NameBinding)
 from ..parse import TpyModule, TpyRecord, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, is_super_del_call, is_base_init_call, is_init_trivia, init_leading_run_end, ParseError
-from ..parse.nodes import ImportRecord, RecordLinkage, value_capture_lambdas
+from ..parse.nodes import ImportRecord, RecordLinkage, defs_in, value_capture_lambdas
 from .registration import (
     receiver_self_type, _vararg_span_type, skipped_base_ctor_error,
     skipped_base_init_warning, skipped_base_inits, publish_written_type,
@@ -352,20 +352,6 @@ def _genexpr_local_slot(func: TpyFunction, name: str) -> _GenexprTypeSlot:
         func.generator_locals = [(n, resolved if n == name else t)
                                  for n, t in func.generator_locals]
     return _GenexprTypeSlot(lambda: dict(func.generator_locals)[name], put)
-
-
-def defs_in(stmts: list[TpyStmt]) -> list[TpyFunction]:
-    """The functions defined inside `stmts` and their blocks (`if c: def
-    f(): ...`), not those nested in such a function: bodies of their own,
-    analyzed where the walk meets them."""
-    out: list[TpyFunction] = []
-    for s in stmts:
-        if isinstance(s, TpyNestedDef):
-            out.append(s.func)
-            continue
-        for body in s.sub_bodies():
-            out.extend(defs_in(body))
-    return out
 
 
 def module_defs(module: TpyModule, *, blocks: bool = False,
@@ -3780,7 +3766,8 @@ class SemanticAnalyzer:
         depends on declarations alone; one whose annotation leaves the type
         to the value (`Final`, `Final[_]`, `ClassVar`) is deduced here."""
         stmts = module.top_level_stmts or []
-        self.ctx.module_bindings = ModuleBindings(module.run_statements)
+        if self.ctx.module_bindings is None:
+            self.ctx.module_bindings = ModuleBindings(module.run_statements)
         finals = [s for s in stmts
                   if isinstance(s, TpyVarDecl) and isinstance(s.type, FinalType)]
         if finals:

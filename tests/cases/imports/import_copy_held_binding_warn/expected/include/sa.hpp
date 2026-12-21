@@ -10,6 +10,11 @@
 
 namespace tpyapp::sa {
 
+using ::tpyapp::seed::f;
+using ::tpyapp::seed::v;
+
+using ::tpyapp::seed::S;
+
 struct C;
 
 inline constexpr std::string_view __name__ = "sa";

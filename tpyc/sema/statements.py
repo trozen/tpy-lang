@@ -98,7 +98,8 @@ from .arg_binding import SlotKind, source_view
 from .calls import class_callee, materialized_default
 from .registration import (constant_storage_type, is_extern_call,
                            publish_constant_value)
-from .scope_tracker import register_binder, unregister_binder
+from .scope_tracker import (binds_module_storage, register_binder,
+                            unregister_binder)
 from .may_interrupt import body_may_interrupt, stamp_may_interrupt
 from .call_lends import (
     BindingCallLoans, CalleeFact, MayLend, ViewLend, binding_call_loans,
@@ -9565,6 +9566,12 @@ class StatementAnalyzer:
     def _analyze_del_var(self, stmt: TpyDelVar) -> None:
         """Analyze a variable deletion statement (del x)."""
         for name in stmt.names:
+            # TPy binds a module name once for the whole run; a function
+            # cannot unbind it.
+            if binds_module_storage(self.ctx.func, name, comprehension=False):
+                raise self.ctx.error(
+                    f"'{name}' is a module-level name; a function cannot "
+                    f"delete it in TPy", stmt)
             if holds_generator_object(self.ctx.local_decl_type(name)
                                       or self.ctx.func.current_scope.bound_type(
                                           name)):
@@ -9591,10 +9598,9 @@ class StatementAnalyzer:
                     f"cannot delete '{name}' in this finally block: an "
                     f"enclosed '{spelled}' still borrows it (the value "
                     f"is materialized after the finally runs)", stmt)
-            # Global-declared and nonlocal vars are always reachable;
-            # locals/params must be definitely assigned.
-            is_external = (name in self.ctx.func.global_declarations
-                           or name in self.ctx.func.current_nonlocal_names)
+            # Nonlocal vars are always reachable; locals/params must be
+            # definitely assigned.
+            is_external = name in self.ctx.func.current_nonlocal_names
             if not is_external and name not in self.ctx.func.definitely_assigned:
                 self.ctx.resolve_name(name, stmt, verb="deleted")
                 raise self.ctx.error(not_assigned_message(name), stmt)

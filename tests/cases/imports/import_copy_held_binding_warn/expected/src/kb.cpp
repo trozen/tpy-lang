@@ -7,10 +7,10 @@ namespace tpyapp::kb {
 
 // def get() -> str:
 //     n: Num = 2
-//     return f"{f()} {n} {M.v()} {S().v()}"
+//     return f"{f()} {n} {S().v()}"
 std::string get() {
     ::tpy::BigInt n = ::tpy::BigInt(2);
-    return std::format("{} {} {} {}", (::tpyapp::ka::f()).to_string(), (n).to_string(), (M::v()).to_string(), (::tpyapp::seed::S().v()).to_string());
+    return std::format("{} {} {}", (::tpyapp::ka::f()).to_string(), (n).to_string(), (::tpyapp::seed::S().v()).to_string());
 }
 
 // # A later `def`.

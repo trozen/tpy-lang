@@ -13,7 +13,6 @@ using ::tpyapp::fixtures::Box;
 struct Holder;
 struct Pinned;
 
-extern ::tpyapp::fixtures::Box* g;
 inline constexpr std::string_view __name__ = "part_params";
 
 // def own_opt_param(d: Own[Box | None]) -> None:  # tpyc: warning(/never consumed/)
@@ -29,8 +28,6 @@ void opt_loop_narrowed(std::vector<std::optional<::tpyapp::fixtures::Box>>& xs);
 void borrowed_tuple(const std::tuple<::tpyapp::fixtures::Box*, ::tpy::BigInt>& t);
 // def borrowed_rec(b: Box) -> None:
 void borrowed_rec(::tpyapp::fixtures::Box& b);
-// def del_global() -> None:
-void del_global();
 // def own_field_borrow(d: Own[Holder]) -> None:  # tpyc: warning(/never consumed/)
 void own_field_borrow(Holder&& d);
 // def own_branch_alias(d: Own[Holder | None], c: bool) -> None:  # tpyc: warning(/never consumed/)
