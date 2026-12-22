@@ -45,7 +45,7 @@ void in_try(H& h) {
 void er_value(H& h) {
     std::vector<int32_t>* u;
     {
-        if ((::tpy::__len__((u = &((*({ auto __er_4 = h.er_view(); if (!__er_4.has_value()) goto __except_3; &::tpy::unwrap_ref(*__er_4); }))), *u)) > 0)) {
+        if ((::tpy::__len__((u = &(::tpy::unwrap_step(({ auto __er_4 = h.er_view(); if (!__er_4.has_value()) goto __except_3; std::move(*__er_4); }))), *u)) > 0)) {
             u->push_back(7);
         }
         std::cout << ::tpy::ListPrinter(h.items) << "\n" << ::tpy::check_signals;

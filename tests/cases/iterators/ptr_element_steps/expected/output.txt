@@ -1,0 +1,18 @@
+local 11 12
+direct 21 22
+generator 31 32
+enumerate 41 42
+list 41 52
+twice 21 22
+islice 31 22
+takewhile 41 32
+dropwhile 51 42
+async 61 52
+replaced 81 52
+inline ptr 6 2
+inline int 7
+inline str a string long enough to live on the heap
+returned str a string long enough to live on the heap
+chained True True True
+async str ['a string long enough to live on the heap']
+inline class 8

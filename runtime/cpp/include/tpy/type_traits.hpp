@@ -701,6 +701,17 @@ decltype(auto) unwrap_ref_move(T& v) {
     }
 }
 
+// unwrap_ref_move of a step result that is itself a temporary: an owned payload
+// comes back by value, so a caller that keeps it past the full expression
+// (`auto&& x = ...`) extends its lifetime instead of naming a dead wrapper.
+template<typename T>
+    requires(!std::is_lvalue_reference_v<T>)
+decltype(auto) unwrap_step(T&& v) {
+    using payload = decltype(unwrap_ref_move(v));
+    if constexpr (std::is_lvalue_reference_v<payload>) return unwrap_ref_move(v);
+    else return std::remove_cvref_t<payload>(unwrap_ref_move(v));
+}
+
 namespace detail {
     template<typename Dest, typename S>
     inline constexpr bool opt_wraps_slot_v = false;
@@ -1532,7 +1543,9 @@ using await_arg_capture_t = std::conditional_t<
 template<typename T>
 struct val_or_ref {
     using is_val_or_ref_tag = void;
-    static constexpr bool is_val = is_value_type<std::remove_const_t<T>>::value;
+    // A pointer (`Ptr[X]`) is a value, as in `val_or_ref_t<X*>`.
+    static constexpr bool is_val = is_value_type<std::remove_const_t<T>>::value
+        || std::is_pointer_v<std::remove_const_t<T>>;
     using storage_t = std::conditional_t<is_val, std::remove_const_t<T>, T*>;
     storage_t data_;
 

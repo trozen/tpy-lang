@@ -1183,9 +1183,10 @@ namespace detail {
         using bare = std::remove_reference_t<E>;
         // Only an lvalue reference to a non-value type is worth aliasing;
         // const-ness is preserved so a readonly element binds as `const T*`.
+        // A pointer (`Ptr[X]`) is a value, as in `val_or_ref`.
         static constexpr bool alias =
             std::is_lvalue_reference_v<E>
-            && !is_value_type_v<std::remove_cv_t<bare>>;
+            && !val_or_ref<std::remove_cv_t<bare>>::is_val;
         using type = std::conditional_t<alias, bare&, std::remove_cv_t<bare>>;
     };
 

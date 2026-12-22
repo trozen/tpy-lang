@@ -514,7 +514,7 @@ void main() {
     m.own.bump();
     std::cout << "implicit" << " " << r.n << "\n" << ::tpy::check_signals;
     {
-        (*({ auto __er_4 = m.get_or_fail(true); if (!__er_4.has_value()) goto __except_3; &::tpy::unwrap_ref(*__er_4); })).bump();
+        ::tpy::unwrap_step(({ auto __er_4 = m.get_or_fail(true); if (!__er_4.has_value()) goto __except_3; std::move(*__er_4); })).bump();
         goto __after_try_3;
         // except Err:
         __except_3:;

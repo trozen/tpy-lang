@@ -4796,8 +4796,8 @@ class THIRRaise(THIRStmt):
 class THIRErrorReturnUnwrap(THIRExpr):
     """An @error_return call in EXPRESSION position -- the statement-expression
     unwrap: `({ auto __er_N = <call>; <check>
-    ::tpy::unwrap_ref_move(*__er_N); })` for a value-type result, the
-    pointer form `(*({ ...; &::tpy::unwrap_ref(*__er_N); }))` otherwise
+    ::tpy::unwrap_ref_move(*__er_N); })` for a value-type result, and
+    `::tpy::unwrap_step(({ ...; std::move(*__er_N); }))` otherwise
     (`value_form` folds the `ret_type.is_value_type()` verdict at
     lowering). The check renders from the emit state: goto-except inside a
     return-tier try body (with the `as`

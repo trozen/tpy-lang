@@ -301,7 +301,7 @@ int32_t sum_steps(T_s&& s) {
 template<typename __tpy_tp_T, ::tpyapp::part_adapters::Stepper<__tpy_tp_T> T_s>
 ::tpy::val_or_ref_t<__tpy_tp_T> first(T_s&& s, ::tpy::param_val_or_ref_t<__tpy_tp_T> d) {
     {
-        return (*({ auto __er_2 = s.__next__(); if (!__er_2.has_value()) goto __except_1; &::tpy::unwrap_ref(*__er_2); }));
+        return ::tpy::unwrap_step(({ auto __er_2 = s.__next__(); if (!__er_2.has_value()) goto __except_1; std::move(*__er_2); }));
         goto __after_try_1;
         // except StopIteration:
         __except_1:;

@@ -317,6 +317,22 @@ void collect_copies_lent_members() {
     check(rs[0].v == 101 && rs[1].v == 103, "enumerate over zip lends the inner member");
 }
 
+// A pointer element (`Ptr[X]`) is a value: a step holds the pointer, never the
+// address of the slot it came from.
+void pointer_elements_are_values() {
+    static_assert(tpy::val_or_ref<Rec*>::is_val && tpy::val_or_ref<Rec* const>::is_val);
+    static_assert(std::is_same_v<tpy::for_elem_deref_t<std::vector<Rec*>::iterator>, Rec*>);
+    Rec a{1}, b{2};
+    Rec* slot = &a;
+    tpy::val_or_ref<Rec*> step(slot);
+    slot = &b;
+    check(step.get() == &a, "a step keeps its pointer when the slot is replaced");
+    // An owned payload outlives the step it is unwrapped from; a lent one is
+    // the caller's object.
+    static_assert(std::is_same_v<decltype(tpy::unwrap_step(tpy::val_or_ref<Rec*>(&a))), Rec*>);
+    static_assert(std::is_same_v<decltype(tpy::unwrap_step(tpy::val_or_ref<Rec>(a))), Rec&>);
+}
+
 } // namespace
 
 int main() {
@@ -325,6 +341,7 @@ int main() {
     filter_and_reversed_lend();
     owned_sources_lend_and_values_copy();
     collect_copies_lent_members();
+    pointer_elements_are_values();
     if (failures) return 1;
     std::printf("ok\n");
     return 0;

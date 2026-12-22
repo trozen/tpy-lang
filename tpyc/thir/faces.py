@@ -328,7 +328,7 @@ THIR_FACES: frozenset[str] = frozenset({
     # No corpus witness (every reaching shape needs a borrow-returning
     # fallible callee no committed case has), so the whole-corpus zero-witness
     # census lists it until such a case lands.
-    "er.unwrap_ptr",                # `(*({ ... &unwrap_ref(*__er_N); }))`
+    "er.unwrap_ptr",                # `unwrap_step(({ ...; std::move(*__er_N); }))`
     # The METHOD-call flavor of the unwrap admission (lowering; the free-call
     # arm's `_er_wrap` mirror -- same THIRErrorReturnUnwrap render).
     "method.er_expr_unwrap",

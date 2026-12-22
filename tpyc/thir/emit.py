@@ -2319,12 +2319,12 @@ def _er_unwrap_cpp(e: THIRErrorReturnUnwrap, call_cpp: str,
         _witness("er.unwrap")
         return (f"({{ auto {tmp} = {call_cpp}; {check} "
                 f"::tpy::unwrap_ref_move(*{tmp}); }})")
-    # Non-value result: return a pointer from the statement expression
-    # (points at the original object via val_or_ref), deref outside for
-    # an lvalue.
+    # A lent result, or an open `T` one: the statement expression hands its
+    # slot out, since a value payload lives in the slot and would die with
+    # the block.
     _witness("er.unwrap_ptr")
-    return (f"(*({{ auto {tmp} = {call_cpp}; {check} "
-            f"&::tpy::unwrap_ref(*{tmp}); }}))")
+    return (f"::tpy::unwrap_step(({{ auto {tmp} = {call_cpp}; {check} "
+            f"std::move(*{tmp}); }}))")
 
 
 # --- statements ---
