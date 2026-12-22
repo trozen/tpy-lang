@@ -228,7 +228,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_mixed_borrowed_rebound
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<A, A*>{A(1), &(b)};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::get<1>(__tup_1);
         saved = std::get<1>(t);
         __state = S_RESUME_0;
@@ -236,7 +236,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_mixed_borrowed_rebound
     }
     case S_RESUME_0: {  // after: yield saved.x
         auto __tup_2 = std::tuple<A, A*>{A(9), &(c)};
-        std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = std::get<1>(__tup_2);
         saved->x = 70;
         __state = S_RESUME_1;
@@ -269,12 +269,12 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_rebind_before_alias::_
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<A, A>{A(1), A(2)};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
-        std::get<1>(t) = &*(__ptr_slot_f1 = std::move(std::get<1>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
+        std::get<1>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<1>(__tup_1)));
         if (c) {
             auto __tup_2 = std::tuple<A, A>{A(9), A(8)};
-            std::get<0>(t) = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_2)));
-            std::get<1>(t) = &*(__ptr_slot_f3 = std::move(std::get<1>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f2, std::move(std::get<0>(__tup_2)));
+            std::get<1>(t) = &*::tpy::slot_write(__ptr_slot_f3, std::move(std::get<1>(__tup_2)));
         }
         saved = std::get<1>(t);
         __state = S_RESUME_0;
@@ -307,11 +307,11 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_alias_after_last_rebin
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<A, A>{A(1), A(2)};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
-        std::get<1>(t) = &*(__ptr_slot_f1 = std::move(std::get<1>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
+        std::get<1>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<1>(__tup_1)));
         auto __tup_2 = std::tuple<A, A>{A(3), A(4)};
-        std::get<0>(t) = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_2)));
-        std::get<1>(t) = &*(__ptr_slot_f3 = std::move(std::get<1>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f2, std::move(std::get<0>(__tup_2)));
+        std::get<1>(t) = &*::tpy::slot_write(__ptr_slot_f3, std::move(std::get<1>(__tup_2)));
         saved = std::get<1>(t);
         __state = S_RESUME_0;
         return saved->x;
@@ -346,8 +346,8 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_orelse_alias::__next__
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<A, A>{A(1), A(2)};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
-        std::get<1>(t) = &*(__ptr_slot_f1 = std::move(std::get<1>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
+        std::get<1>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<1>(__tup_1)));
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(1));
         __state = S_JOIN_0;
@@ -370,8 +370,8 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_orelse_alias::__next__
         }
         i = ((*__for_i_0))++;
         auto __tup_2 = std::tuple<A, A>{A(10), A(11)};
-        std::get<0>(t) = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_2)));
-        std::get<1>(t) = &*(__ptr_slot_f3 = std::move(std::get<1>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f2, std::move(std::get<0>(__tup_2)));
+        std::get<1>(t) = &*::tpy::slot_write(__ptr_slot_f3, std::move(std::get<1>(__tup_2)));
         __state = S_JOIN_0;
         continue;
     }
@@ -398,8 +398,8 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_copy_alias::__next__()
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<A, A>{A(1), A(2)};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
-        std::get<1>(t) = &*(__ptr_slot_f1 = std::move(std::get<1>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
+        std::get<1>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<1>(__tup_1)));
         saved.emplace(A((*std::get<1>(t))));
         __state = S_RESUME_0;
         return (*saved).x;
@@ -412,8 +412,8 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_copy_alias::__next__()
     case S_RESUME_1: {  // after: yield t[1].x
         if (c) {
             auto __tup_2 = std::tuple<A, A>{A(9), A(8)};
-            std::get<0>(t) = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_2)));
-            std::get<1>(t) = &*(__ptr_slot_f3 = std::move(std::get<1>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f2, std::move(std::get<0>(__tup_2)));
+            std::get<1>(t) = &*::tpy::slot_write(__ptr_slot_f3, std::move(std::get<1>(__tup_2)));
         }
         __state = S_RESUME_2;
         return (*saved).x;
@@ -445,7 +445,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_copy_chained::__next__
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<H, int32_t>{H(1), 5};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
         saved.emplace(A(::tpy::__getitem__(std::get<0>(t)->xs, 1)));
         (*saved).x = 50;
@@ -455,7 +455,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_copy_chained::__next__
     case S_RESUME_0: {  // after: yield t[0].xs[1].x
         if (c) {
             auto __tup_2 = std::tuple<H, int32_t>{H(10), 6};
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
         __state = S_RESUME_1;

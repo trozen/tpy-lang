@@ -140,7 +140,7 @@ void while_hoist() {
     std::optional<P> __slot_1;
     P* last;
     while (true) {
-        last = &*(__slot_1 = P(0, "z"));
+        last = &*::tpy::slot_write(__slot_1, P(0, "z"));
         auto& __obj_0 = ps;
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();

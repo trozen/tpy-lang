@@ -73,7 +73,7 @@ __tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::st
     }
     std::optional<std::vector<std::string>> __slot_1;
     if (__tpy_argparse_seen_names) {
-        names = &*(__slot_1 = std::vector<std::string>(__tpy_argparse_acc_names));
+        names = &*::tpy::slot_write(__slot_1, std::vector<std::string>(__tpy_argparse_acc_names));
     }
     return __tpy_builder_argparse_args_1(path, count, std::move(names ? std::optional<std::vector<std::string>>(std::move(*names)) : std::nullopt));
 }

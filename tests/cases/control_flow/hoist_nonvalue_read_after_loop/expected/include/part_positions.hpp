@@ -235,9 +235,9 @@ inline Built::Built() {
     ::tpyapp::fixtures::Flat* p;
     for (int32_t i = 0; i < 2; ++i) {
         if ((i == 0)) {
-            p = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+            p = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
         } else {
-            p = &*(__slot_2 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 20))));
+            p = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 20))));
         }
     }
     p->n = ::tpy::add_check<int32_t>(p->n, 1);

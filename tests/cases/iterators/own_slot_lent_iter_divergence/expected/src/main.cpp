@@ -204,16 +204,16 @@ void free_function(bool c) {
     std::optional<View> __slot_2;
     View* w;
     if (c) {
-        w = &*(__slot_1 = View());
+        w = &*::tpy::slot_write(__slot_1, View());
     } else {
-        w = &*(__slot_2 = View());
+        w = &*::tpy::slot_write(__slot_2, View());
     }
     ::tpyapp::fixtures::bump((*w));
     std::cout << "free branch-bound" << " " << ::tpy::ListPrinter((*G)) << "\n" << ::tpy::check_signals;
     View __slot_3 = View();
     View* r = &__slot_3;
     std::optional<View> __slot_4;
-    r = &*(__slot_4 = View());
+    r = &*::tpy::slot_write(__slot_4, View());
     ::tpyapp::fixtures::bump((*r));
     std::cout << "free reassigned" << " " << ::tpy::ListPrinter((*G)) << "\n" << ::tpy::check_signals;
     View ie = ((c) ? (View()) : (View()));

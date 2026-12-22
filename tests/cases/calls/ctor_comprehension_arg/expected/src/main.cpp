@@ -268,7 +268,7 @@ void rebind_slot_reseat(int32_t k) {
     Flat* f = &__slot_1;
     std::cout << "rebind_slot_reseat" << " " << f->n << "\n" << ::tpy::check_signals;
     std::optional<Flat> __slot_2;
-    f = &*(__slot_2 = Flat(::tpy::as_mut_lvalue(({
+    f = &*::tpy::slot_write(__slot_2, Flat(::tpy::as_mut_lvalue(({
         std::vector<::tpy::Bytes> __result;
         int32_t __stop_1 = (::tpy::add_check<int32_t>(k, 1));
         if (__stop_1 > 0) __result.reserve(static_cast<size_t>(__stop_1));
@@ -324,7 +324,7 @@ void blocks(int32_t k) {
     auto __ctx_1 = CM();
     auto n = __ctx_1.__enter__();
     try {
-        f = &*(__slot_1 = Flat(::tpy::as_mut_lvalue(({
+        f = &*::tpy::slot_write(__slot_1, Flat(::tpy::as_mut_lvalue(({
             std::vector<::tpy::Bytes> __result;
             int32_t __stop_0 = n;
             if (__stop_0 > 0) __result.reserve(static_cast<size_t>(__stop_0));
@@ -347,7 +347,7 @@ void blocks(int32_t k) {
     std::optional<Flat> __slot_2;
     {
         try {
-            f = &*(__slot_2 = Flat(::tpy::as_mut_lvalue(({
+            f = &*::tpy::slot_write(__slot_2, Flat(::tpy::as_mut_lvalue(({
                 std::vector<::tpy::Bytes> __result;
                 int32_t __stop_1 = k;
                 if (__stop_1 > 0) __result.reserve(static_cast<size_t>(__stop_1));
@@ -365,7 +365,7 @@ void blocks(int32_t k) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 3: {
-        f = &*(__slot_3 = Flat(::tpy::as_mut_lvalue(({
+        f = &*::tpy::slot_write(__slot_3, Flat(::tpy::as_mut_lvalue(({
             std::vector<::tpy::Bytes> __result;
             int32_t __stop_2 = (::tpy::add_check<int32_t>(k, 1));
             if (__stop_2 > 0) __result.reserve(static_cast<size_t>(__stop_2));
@@ -398,7 +398,7 @@ void hoisted_reseat(int32_t k) {
     auto __ctx_2 = CM();
     auto n = __ctx_2.__enter__();
     try {
-        f = &*(__slot_1 = Flat(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("a", 1)})));
+        f = &*::tpy::slot_write(__slot_1, Flat(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("a", 1)})));
         std::cout << "hoisted_reseat" << " " << f->n << "\n" << ::tpy::check_signals;
         goto __with_exit_2;
     } catch (::tpy::BaseException& __exc_2) {
@@ -411,7 +411,7 @@ void hoisted_reseat(int32_t k) {
     __with_exit_2:
     __ctx_2.__exit__({}, nullptr, {});
     std::optional<Flat> __slot_2;
-    f = &*(__slot_2 = Flat(::tpy::as_mut_lvalue(({
+    f = &*::tpy::slot_write(__slot_2, Flat(::tpy::as_mut_lvalue(({
         std::vector<::tpy::Bytes> __result;
         int32_t __stop_0 = k;
         if (__stop_0 > 0) __result.reserve(static_cast<size_t>(__stop_0));

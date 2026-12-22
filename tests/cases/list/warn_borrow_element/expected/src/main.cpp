@@ -84,7 +84,7 @@ void test_reassign_borrower_clears() {
     std::vector<Point> items = {Point(1, 2), Point(3, 4)};
     Point* v = &(::tpy::__getitem__(items, 0));
     std::optional<Point> __slot_1;
-    v = &*(__slot_1 = Point(9, 9));
+    v = &*::tpy::slot_write(__slot_1, Point(9, 9));
     items.push_back(Point(5, 6));
     std::cout << v->x << "\n" << ::tpy::check_signals;
 }

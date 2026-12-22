@@ -71,7 +71,7 @@ __tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::st
             tag.push_back(::tpy::__getitem__(argv, (::tpy::add_check<int32_t>(__tpy_argparse_i, 1))));
             __tpy_argparse_i = (::tpy::add_check<int32_t>(__tpy_argparse_i, 2));
         } else if ((__tpy_argparse_tok == "--count")) {
-            count = &*(__slot_2 = std::vector<::tpy::BigInt>{});
+            count = &*::tpy::slot_write(__slot_2, std::vector<::tpy::BigInt>{});
             int32_t __tpy_argparse_j = (::tpy::add_check<int32_t>(__tpy_argparse_i, 1));
             while (((__tpy_argparse_j < ::tpy::__len__(argv)) && (!(::tpy::str_startswith(::tpy::__getitem__(argv, __tpy_argparse_j), "-"))))) {
                 count->push_back(::tpy::BigInt::from_str(::tpy::__getitem__(argv, __tpy_argparse_j)));
@@ -121,7 +121,7 @@ __tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(std::vector<std::st
             tag.push_back(::tpy::__getitem__(argv, (::tpy::add_check<int32_t>(__tpy_argparse_i, 1))));
             __tpy_argparse_i = (::tpy::add_check<int32_t>(__tpy_argparse_i, 2));
         } else if ((__tpy_argparse_tok == "--count")) {
-            count = &*(__slot_2 = std::vector<::tpy::BigInt>{});
+            count = &*::tpy::slot_write(__slot_2, std::vector<::tpy::BigInt>{});
             int32_t __tpy_argparse_j = (::tpy::add_check<int32_t>(__tpy_argparse_i, 1));
             while (((__tpy_argparse_j < ::tpy::__len__(argv)) && (!(::tpy::str_startswith(::tpy::__getitem__(argv, __tpy_argparse_j), "-"))))) {
                 count->push_back(::tpy::BigInt::from_str(::tpy::__getitem__(argv, __tpy_argparse_j)));

@@ -56,7 +56,7 @@ Box ret(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return Box((*b));
 }
@@ -71,7 +71,7 @@ int32_t own_arg(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     Box __tmp_1 = (*b);
     return ::tpyapp::main::take(std::move(__tmp_1));
@@ -89,7 +89,7 @@ std::vector<Box> append(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     std::vector<Box> out = std::vector<Box>{};
     Box __tmp_1 = (*b);
@@ -107,7 +107,7 @@ std::vector<Box> literal(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return std::vector<Box>{(*b)};
 }
@@ -122,7 +122,7 @@ Box receiver(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return Box((*b)).finish();
 }
@@ -161,7 +161,7 @@ std::vector<Box> repeat(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return ::tpy::from_range<std::vector<Box>>(::tpy::repeat_range<Box>(2, {(*b)}));
 }
@@ -184,7 +184,7 @@ Cell keep(bool c) {
     Cell* b = &__slot_1;
     std::optional<Cell> __slot_2;
     if (c) {
-        b = &*(__slot_2 = Cell(2));
+        b = &*::tpy::slot_write(__slot_2, Cell(2));
     }
     return std::move((*b));
 }
@@ -238,8 +238,8 @@ int32_t elem_arg(Box& v, Box& w, bool c) {
     std::optional<Box> __slot_2;
     if (c) {
         auto __tup_1 = ::tpyapp::main::make_pair(1);
-        std::get<0>(p) = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
-        std::get<1>(p) = &*(__slot_2 = std::move(std::get<1>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
+        std::get<1>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<1>(__tup_1)));
     }
     return ::tpyapp::main::take(Box((*std::get<0>(p))));
 }
@@ -272,7 +272,7 @@ std::tuple<Box, Box> whole_literal(Box& v, Box& w, bool c) {
     std::optional<Box> __slot_1;
     if (c) {
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
-        std::get<0>(p) = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
     }
     return std::tuple<Box, Box>{(*std::get<0>(p)), (*std::get<1>(p))};
@@ -299,7 +299,7 @@ std::tuple<std::optional<Box>, Box> opt_whole(Box* w, bool c) {
     if (c) {
         auto __tup_2 = std::tuple<Box*, Box>{w, Box(3)};
         std::get<0>(p) = std::get<0>(__tup_2);
-        std::get<1>(p) = &*(__slot_2 = std::move(std::get<1>(__tup_2)));
+        std::get<1>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<1>(__tup_2)));
     }
     return std::tuple<std::optional<Box>, Box>{::tpy::ptr_to_optional(std::get<0>(p)), std::move((*std::get<1>(p)))};
 }
@@ -492,7 +492,7 @@ Box unpacked(const std::tuple<Box*, int32_t>& p, bool c) {
     int32_t k = std::get<1>(p);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(2));
+        b = &*::tpy::slot_write(__slot_1, Box(2));
     }
     return Box((*b));
 }
@@ -562,7 +562,7 @@ Box explicit_(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return Box((*b));
 }
@@ -590,7 +590,7 @@ Holder ctor(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     Box __tmp_1 = (*b);
     return Holder(std::move(__tmp_1));
@@ -609,7 +609,7 @@ Box nested(Box& w, bool c) {
         Box* b = &(w);
         std::optional<Box> __slot_1;
         if (c) {
-            b = &*(__slot_1 = Box(1));
+            b = &*::tpy::slot_write(__slot_1, Box(1));
         }
         return Box((*b));
     };
@@ -653,7 +653,7 @@ Box tried(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     {
         bool __fin_ran_3 = false;
@@ -682,7 +682,7 @@ std::expected<Box, Fail> er(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return Box((*b));
 }
@@ -919,7 +919,7 @@ std::optional<Box> opt_ret_fwd(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return ::tpy::ptr_to_optional(b);
 }
@@ -959,7 +959,7 @@ std::optional<Cell> opt_ret_own(bool c) {
     Cell* b = &__slot_1;
     std::optional<Cell> __slot_2;
     if (c) {
-        b = &*(__slot_2 = Cell(2));
+        b = &*::tpy::slot_write(__slot_2, Cell(2));
     }
     return ::tpy::ptr_to_optional_move(b);
 }
@@ -1181,27 +1181,27 @@ void main() {
     std::vector<Box>* xs = &__slot_2;
     std::cout << "append" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(::tpy::__getitem__((*xs), 0).xs) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<Box>> __slot_3;
-    xs = &*(__slot_3 = ::tpyapp::main::literal(w, false));
+    xs = &*::tpy::slot_write(__slot_3, ::tpyapp::main::literal(w, false));
     std::cout << "literal" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(::tpy::__getitem__((*xs), 0).xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_4;
-    r = &*(__slot_4 = ::tpyapp::main::receiver(w, false));
+    r = &*::tpy::slot_write(__slot_4, ::tpyapp::main::receiver(w, false));
     std::cout << "receiver" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_5;
-    r = &*(__slot_5 = ::tpyapp::main::param_receiver(w));
+    r = &*::tpy::slot_write(__slot_5, ::tpyapp::main::param_receiver(w));
     std::cout << "param_receiver" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::cout << "keep" << " " << ::tpyapp::main::keep(true).n << "\n" << ::tpy::check_signals;
     std::cout << "handover" << " " << ::tpyapp::main::handover().n << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_6;
-    r = &*(__slot_6 = ::tpyapp::main::own_param(Box(1), w));
+    r = &*::tpy::slot_write(__slot_6, ::tpyapp::main::own_param(Box(1), w));
     std::cout << "own_param" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     Pair __slot_7 = Pair();
     Pair* h = &__slot_7;
     std::optional<Box> __slot_8;
-    r = &*(__slot_8 = ::tpyapp::main::elem_return((*h), true));
+    r = &*::tpy::slot_write(__slot_8, ::tpyapp::main::elem_return((*h), true));
     std::cout << "elem_return" << " " << ::tpyapp::main::head((*h)) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::cout << "elem_arg" << " " << ::tpyapp::main::elem_arg(::tpy::as_mut_lvalue(Box(3)), w, false) << " " << ::tpy::ListPrinter(w.xs) << "\n" << ::tpy::check_signals;
     std::optional<Pair> __slot_9;
-    h = &*(__slot_9 = Pair());
+    h = &*::tpy::slot_write(__slot_9, Pair());
     auto t = ::tpyapp::main::whole((*h), true);
     Box& t0 = std::get<0>(t);
     std::cout << "whole" << " " << ::tpyapp::main::head((*h)) << " " << ::tpy::ListPrinter(t0.xs) << "\n" << ::tpy::check_signals;
@@ -1216,29 +1216,29 @@ void main() {
     std::vector<Box> __slot_10 = {Box(4), Box(5)};
     std::vector<Box>* ws = &__slot_10;
     std::optional<Box> __slot_11;
-    r = &*(__slot_11 = ::tpyapp::main::back_edge((*ws)));
+    r = &*::tpy::slot_write(__slot_11, ::tpyapp::main::back_edge((*ws)));
     std::cout << "back_edge" << " " << ::tpy::ListPrinter(::tpy::__getitem__((*ws), 0).xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Pair> __slot_12;
-    h = &*(__slot_12 = Pair());
+    h = &*::tpy::slot_write(__slot_12, Pair());
     std::optional<Box> __slot_13;
-    r = &*(__slot_13 = ::tpyapp::main::elem_back_edge((*h), 3));
+    r = &*::tpy::slot_write(__slot_13, ::tpyapp::main::elem_back_edge((*h), 3));
     std::cout << "elem_back_edge" << " " << ::tpyapp::main::head((*h)) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::vector<Box> src = {Box(7)};
     std::vector<Box> out = ::tpyapp::main::loop_back_edge(src);
     std::cout << "loop_back_edge" << " " << ::tpy::__len__(src) << " " << ::tpy::__len__(::tpy::__getitem__(src, 0).xs) << " " << ::tpy::__len__(out) << "\n" << ::tpy::check_signals;
     M m = M();
     std::optional<Box> __slot_14;
-    r = &*(__slot_14 = m.ret(w, false));
+    r = &*::tpy::slot_write(__slot_14, m.ret(w, false));
     std::cout << "method ret" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::cout << "method own_arg" << " " << m.own_arg(w, false) << " " << ::tpy::ListPrinter(w.xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_15;
-    r = &*(__slot_15 = m.receiver(w, false));
+    r = &*::tpy::slot_write(__slot_15, m.receiver(w, false));
     std::cout << "method receiver" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     Holder hd = ::tpyapp::main::ctor(w, false);
     Box& hb = hd.b;
     std::cout << "ctor" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(hb.xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_16;
-    r = &*(__slot_16 = ::tpyapp::main::nested(w, false));
+    r = &*::tpy::slot_write(__slot_16, ::tpyapp::main::nested(w, false));
     std::cout << "nested" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     {
         auto __src_0 = ::tpyapp::main::gen(w);
@@ -1251,17 +1251,17 @@ void main() {
         }
     }
     std::optional<Box> __slot_17;
-    r = &*(__slot_17 = ::tpyapp::main::matcher(&(w)));
+    r = &*::tpy::slot_write(__slot_17, ::tpyapp::main::matcher(&(w)));
     std::cout << "match" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_18;
-    r = &*(__slot_18 = ::tpyapp::main::tried(w, false));
+    r = &*::tpy::slot_write(__slot_18, ::tpyapp::main::tried(w, false));
     std::cout << "try" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_19;
     {
         {
             auto __try_tmp_2 = ::tpyapp::main::er(w, false);
             if (!__try_tmp_2.has_value()) goto __except_1;
-            r = &*(__slot_19 = ::tpy::unwrap_ref_move(*__try_tmp_2));
+            r = &*::tpy::slot_write(__slot_19, ::tpy::unwrap_ref_move(*__try_tmp_2));
         }
         std::cout << "error_return" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
         goto __after_try_1;
@@ -1272,13 +1272,13 @@ void main() {
     }
     Ctx cx = Ctx();
     std::optional<Box> __slot_20;
-    r = &*(__slot_20 = ::tpyapp::main::with_as(cx));
+    r = &*::tpy::slot_write(__slot_20, ::tpyapp::main::with_as(cx));
     Box& ci = cx.inner;
     std::cout << "with" << " " << ::tpy::ListPrinter(ci.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<Box>> __slot_21;
     ws = &*(__slot_21 = std::vector<Box>{Box(4), Box(5)});
     std::optional<Box> __slot_22;
-    r = &*(__slot_22 = ::tpyapp::main::fin_back((*ws)));
+    r = &*::tpy::slot_write(__slot_22, ::tpyapp::main::fin_back((*ws)));
     std::cout << "fin_back" << " " << ::tpy::ListPrinter(::tpy::__getitem__((*ws), 0).xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     auto __tup_3 = ::tpyapp::main::fin_tup_back((*ws));
     auto&& f0 = std::move(std::get<0>(__tup_3));
@@ -1287,20 +1287,20 @@ void main() {
     std::cout << "nested_receiver" << " " << ::tpyapp::main::nested_receiver().n << "\n" << ::tpy::check_signals;
     auto pw = std::tuple<Box*, int32_t>{&(w), 1};
     std::optional<Box> __slot_23;
-    r = &*(__slot_23 = ::tpyapp::main::unpacked(pw, false));
+    r = &*::tpy::slot_write(__slot_23, ::tpyapp::main::unpacked(pw, false));
     std::cout << "unpacked" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<Box, int32_t>> ps = ::tpy::make_vector<std::tuple<Box, int32_t>>(std::tuple<Box, int32_t>{Box(3), 1});
     std::optional<Box> __slot_24;
-    r = &*(__slot_24 = ::tpyapp::main::for_head(ps));
+    r = &*::tpy::slot_write(__slot_24, ::tpyapp::main::for_head(ps));
     std::cout << "for_head" << " " << ::tpy::__len__(ps) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_25;
-    r = &*(__slot_25 = ::tpyapp::main::ternary(w, true));
+    r = &*::tpy::slot_write(__slot_25, ::tpyapp::main::ternary(w, true));
     std::cout << "ternary" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::cout << "opt_own" << " " << ::tpyapp::main::opt_own(Cell(4)) << "\n" << ::tpy::check_signals;
     std::cout << "tup_own" << " " << ::tpyapp::main::tup_own(std::tuple<Cell, int32_t>{Cell(5), 1}) << "\n" << ::tpy::check_signals;
     std::cout << "ro_own" << " " << ::tpyapp::main::ro_own(Cell(6)) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_26;
-    r = &*(__slot_26 = ::tpyapp::main::explicit_(w, false));
+    r = &*::tpy::slot_write(__slot_26, ::tpyapp::main::explicit_(w, false));
     std::cout << "explicit" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     Cell sn = ::tpyapp::main::second_name(::tpy::as_mut_lvalue(Cell(1)));
     std::cout << "second_name" << " " << sn.n << "\n" << ::tpy::check_signals;
@@ -1325,23 +1325,23 @@ void main() {
     std::vector<Box> lb = ::tpyapp::main::list_back(wss);
     std::cout << "list_back" << " " << ::tpy::__len__(::tpy::__getitem__(wss, 0)) << " " << ::tpy::ListPrinter(::tpy::__getitem__(lb, 0).xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_28;
-    r = &*(__slot_28 = ::tpystd::asyncio::run<Box>(::tpy::make_adapter<::tpystd::coro::Cancellable<Box>>(::tpyapp::main::async_recv(w))));
+    r = &*::tpy::slot_write(__slot_28, ::tpystd::asyncio::run<Box>(::tpy::make_adapter<::tpystd::coro::Cancellable<Box>>(::tpyapp::main::async_recv(w))));
     std::cout << "async_recv" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::cout << "async_owning" << " " << ::tpystd::asyncio::run<Cell>(::tpy::make_adapter<::tpystd::coro::Cancellable<Cell>>(::tpyapp::main::async_owning())).n << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_29;
-    r = &*(__slot_29 = ::tpyapp::main::walrus(hf));
+    r = &*::tpy::slot_write(__slot_29, ::tpyapp::main::walrus(hf));
     Box& wb = hf.b;
     std::cout << "walrus" << " " << ::tpy::ListPrinter(wb.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Pair> __slot_30;
-    h = &*(__slot_30 = Pair());
+    h = &*::tpy::slot_write(__slot_30, Pair());
     std::optional<Box> __slot_31;
-    r = &*(__slot_31 = ::tpyapp::main::ov__Pair__bool__int32((*h), true, 1));
+    r = &*::tpy::slot_write(__slot_31, ::tpyapp::main::ov__Pair__bool__int32((*h), true, 1));
     std::cout << "ov int" << " " << ::tpyapp::main::head((*h)) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_32;
-    r = &*(__slot_32 = ::tpyapp::main::ov__Pair__bool__None((*h), true, std::monostate{}));
+    r = &*::tpy::slot_write(__slot_32, ::tpyapp::main::ov__Pair__bool__None((*h), true, std::monostate{}));
     std::cout << "ov none" << " " << ::tpyapp::main::head((*h)) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_33;
-    r = &*(__slot_33 = ::tpyapp::main::own_param_unpack(Box(1), hf, true));
+    r = &*::tpy::slot_write(__slot_33, ::tpyapp::main::own_param_unpack(Box(1), hf, true));
     Box& ub = hf.b;
     std::cout << "own_param_unpack" << " " << ::tpy::ListPrinter(ub.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::cout << "opt_ret_fwd" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpyapp::main::opt_fwd_head(w) << "\n" << ::tpy::check_signals;
@@ -1349,13 +1349,13 @@ void main() {
     std::cout << "opt_ret_back" << " " << ::tpy::ListPrinter(::tpy::__getitem__(rws, 0).xs) << " " << ::tpyapp::main::opt_back_head(rws) << "\n" << ::tpy::check_signals;
     std::cout << "opt_ret_own" << " " << ::tpyapp::main::opt_own_n() << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_34;
-    r = &*(__slot_34 = ::tpyapp::main::copy_back(rws));
+    r = &*::tpy::slot_write(__slot_34, ::tpyapp::main::copy_back(rws));
     std::cout << "copy_back" << " " << ::tpy::ListPrinter(::tpy::__getitem__(rws, 0).xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_35;
-    r = &*(__slot_35 = ::tpyapp::main::copy_owning());
+    r = &*::tpy::slot_write(__slot_35, ::tpyapp::main::copy_owning());
     std::cout << "copy_owning" << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_36;
-    r = &*(__slot_36 = ::tpyapp::main::recv_lent());
+    r = &*::tpy::slot_write(__slot_36, ::tpyapp::main::recv_lent());
     std::cout << "recv_lent" << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::cout << "recv_owning" << " " << ::tpyapp::main::recv_owning().n << "\n" << ::tpy::check_signals;
     std::vector<Box> rp = ::tpyapp::main::repeat(w, false);

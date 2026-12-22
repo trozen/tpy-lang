@@ -250,7 +250,7 @@ inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::mono
 inline Owner::Owner(bool f) : m(0) {
     std::optional<Base> b;
     if (f) {
-        b = static_cast<Base&&>(Der(9));
+        ::tpy::slot_write(b, static_cast<Base&&>(Der(9)));
     } else {
         return;
     }
@@ -266,7 +266,7 @@ inline Owner::Owner(bool f) : m(0) {
 inline int32_t Owner::at_method(bool f) {
     std::optional<Base> b;
     if (f) {
-        b = static_cast<Base&&>(Der(8));
+        ::tpy::slot_write(b, static_cast<Base&&>(Der(8)));
     } else {
         return 0;
     }

@@ -10,18 +10,16 @@ namespace tpyapp::main {
 //     y = parse_int(b)
 //     return x + y
 std::expected<::tpy::BigInt, ::tpyapp::errors_impl::ParseError> parse_pair(std::string_view a, std::string_view b) {
-    ::tpy::BigInt x;
-    {
+    ::tpy::BigInt x = ({
         auto __try_tmp_1 = ::tpyapp::errors_impl::parse_int(a);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        x = ::tpy::unwrap_ref_move(*__try_tmp_1);
-    }
-    ::tpy::BigInt y;
-    {
+        ::tpy::unwrap_ref_move(*__try_tmp_1);
+    });
+    ::tpy::BigInt y = ({
         auto __try_tmp_2 = ::tpyapp::errors_impl::parse_int(b);
         if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));
-        y = ::tpy::unwrap_ref_move(*__try_tmp_2);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_2);
+    });
     return ((x) + (y));
 }
 

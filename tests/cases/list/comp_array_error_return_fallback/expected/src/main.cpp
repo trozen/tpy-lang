@@ -91,22 +91,22 @@ void main() {
     std::optional<std::vector<int32_t>> meths;
     std::optional<std::vector<int32_t>> props;
     {
-        props = ({
+        ::tpy::slot_write(props, ({
             std::vector<int32_t> __result;
             if (4 > 0) __result.reserve(static_cast<size_t>(4));
             for (int32_t i = 0; i < 4; ++i) {
                 __result.push_back(({ auto __er_8 = g.val(); if (!__er_8.has_value()) goto __except_7; ::tpy::unwrap_ref_move(*__er_8); }));
             }
             std::move(__result);
-        });
-        meths = ({
+        }));
+        ::tpy::slot_write(meths, ({
             std::vector<int32_t> __result;
             if (3 > 0) __result.reserve(static_cast<size_t>(3));
             for (int32_t i = 0; i < 3; ++i) {
                 __result.push_back(({ auto __er_9 = g.scaled(i); if (!__er_9.has_value()) goto __except_7; ::tpy::unwrap_ref_move(*__er_9); }));
             }
             std::move(__result);
-        });
+        }));
         std::cout << ::tpy::__getitem__((*props), 0) << " " << ::tpy::__len__((*props)) << " " << ::tpy::__getitem__((*meths), 2) << "\n" << ::tpy::check_signals;
         goto __after_try_7;
         // except MyErr:
@@ -117,14 +117,14 @@ void main() {
     Gauge bad_g = Gauge(-1);
     std::optional<std::vector<int32_t>> broken;
     {
-        broken = ({
+        ::tpy::slot_write(broken, ({
             std::vector<int32_t> __result;
             if (2 > 0) __result.reserve(static_cast<size_t>(2));
             for (int32_t i = 0; i < 2; ++i) {
                 __result.push_back(({ auto __er_11 = bad_g.val(); if (!__er_11.has_value()) goto __except_10; ::tpy::unwrap_ref_move(*__er_11); }));
             }
             std::move(__result);
-        });
+        }));
         std::cout << ::tpy::__getitem__((*broken), 0) << "\n" << ::tpy::check_signals;
         goto __after_try_10;
         // except MyErr:

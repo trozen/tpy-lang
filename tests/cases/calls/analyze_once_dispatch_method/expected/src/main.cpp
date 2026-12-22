@@ -39,16 +39,16 @@ void main() {
     B* b = &__slot_1;
     std::cout << "keyword:" << " " << o.m__B(::tpy::as_mut_lvalue(std::move(*b).take())) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_2;
-    b = &*(__slot_2 = B(4));
+    b = &*::tpy::slot_write(__slot_2, B(4));
     std::cout << "field:" << " " << o.m__int32(std::move(*b).take().v) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_3;
-    b = &*(__slot_3 = B(5));
+    b = &*::tpy::slot_write(__slot_3, B(5));
     std::cout << "select-arm:" << " " << o.m__str(std::format("{}", std::move(*b).take().v)) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_4;
-    b = &*(__slot_4 = B(7));
+    b = &*::tpy::slot_write(__slot_4, B(7));
     std::cout << "dict:" << " " << o.m__dict_str_int32(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"k", std::move(*b).take().v}}))) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_5;
-    b = &*(__slot_5 = B(8));
+    b = &*::tpy::slot_write(__slot_5, B(8));
     std::cout << "nested-generic:" << " " << o.m__B(::tpy::as_mut_lvalue(::tpyapp::main::ident<B>(std::move(*b).take()))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::owned_param(B(9));
 }

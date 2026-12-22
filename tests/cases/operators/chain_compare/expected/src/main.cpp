@@ -281,7 +281,7 @@ void walrus_middle() {
     P lo = P(1);
     P hi = P(5);
     std::optional<P> q;
-    bool inside = ({ auto&& __cmp_0 = (q = P(3), *q); ((lo) < (__cmp_0)) && ((__cmp_0) < (hi)); });
+    bool inside = ({ auto&& __cmp_0 = (::tpy::slot_write(q, P(3)), *q); ((lo) < (__cmp_0)) && ((__cmp_0) < (hi)); });
     std::cout << "walrus" << " " << ::tpy::print_bool(inside) << " " << (*q).v << "\n" << ::tpy::check_signals;
     ::tpy::BigInt v = ::tpy::BigInt(static_cast<int64_t>(3000000000LL));
     ::tpy::BigInt c;

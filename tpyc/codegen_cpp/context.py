@@ -1109,7 +1109,7 @@ class TempState:
                       init: str | None = None, suffix: str = "") -> None:
         """Register a named pre-declaration (for walrus operator variables);
         `suffix` is a placeholder's declarator suffix
-        (`emit_prims.placeholder_init`)."""
+        (`typesys.placeholder_suffix`)."""
         row = (self._enclosing_named if self._enclosing_named is not None
                else self._pending_named)
         row.append((name, cpp_type, init, suffix))
@@ -1263,6 +1263,13 @@ class FrameSourceUnnameable(CodeGenError):
     outcome -- a loop whose source the frame cannot own -- and decide what
     to do about it, without a blanket catch that would also swallow the
     unrelated diagnostics the same analysis raises."""
+
+
+class SlotWriteRefused(CodeGenError):
+    """A value that is not movable (`@nomove`) would move into storage it
+    was not built in: a language rule the storage-write decider enforces
+    (`thir/lower/storage_write.py`), not a lowering gap, so no
+    `ThirUnsupported` handler retries it."""
 
 
 class ThirRejectError(CodeGenError):

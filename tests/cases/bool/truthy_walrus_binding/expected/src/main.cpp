@@ -62,7 +62,7 @@ Color pick() {
 //         print("enum walrus:", c.name)
 void main() {
     std::optional<Rec> r;
-    if ((static_cast<void>((r = ::tpyapp::main::make(::tpy::BigInt(7)), *r)), true)) {
+    if ((static_cast<void>((::tpy::slot_write(r, ::tpyapp::main::make(::tpy::BigInt(7))), *r)), true)) {
         std::cout << "record walrus:" << " " << (*r).v << "\n" << ::tpy::check_signals;
     }
     Color c;

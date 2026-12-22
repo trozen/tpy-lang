@@ -213,7 +213,7 @@ one slot that each pass refills. The lowering records each slot claim's anchor
 statement (`StorageSlots`; a slot several sites fill, a borrow tuple's
 owning-call slot, takes the earliest), and the emitter declares the slot
 before that statement. Frames keep their field order, each per-site field
-right after its local. The rebind renders `p = &*(__slot_N = <rvalue>);`, so a name that
+right after its local. The rebind renders `p = &*::tpy::slot_write(__slot_N, <rvalue>);`, so a name that
 still holds the old object keeps it. A reassignment that needs no storage --
 a borrow-returning call or operator (which takes an address), or `None` (a
 null pointer) -- reseats the pointer bare.

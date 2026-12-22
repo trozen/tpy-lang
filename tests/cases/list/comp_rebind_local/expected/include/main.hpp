@@ -180,7 +180,7 @@ inline C::C() {
     std::vector<int32_t> __slot_1 = {1, 2, 3};
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         auto& __obj_0 = (*xs);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -205,7 +205,7 @@ inline int32_t C::bump(std::vector<int32_t>& ys) {
     std::vector<int32_t> __slot_1 = {1, 2, 3};
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         auto& __obj_0 = (*xs);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));

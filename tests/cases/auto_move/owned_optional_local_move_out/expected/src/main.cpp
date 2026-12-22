@@ -31,7 +31,7 @@ std::optional<Box> move_owned_optional_out_return(bool c) {
     Box* tmp = nullptr;
     std::optional<Box> __slot_1;
     if (c) {
-        tmp = &*(__slot_1 = Box(::tpy::BigInt(11)));
+        tmp = &*::tpy::slot_write(__slot_1, Box(::tpy::BigInt(11)));
     }
     return ::tpy::ptr_to_optional_move(tmp);
 }
@@ -77,7 +77,7 @@ std::optional<Box> move_owned_optional_out_return(bool c) {
         seen = y->v;
     }
     std::optional<Pt> __slot_2;
-    x = &*(__slot_2 = Pt(::tpy::BigInt(2)));
+    x = &*::tpy::slot_write(__slot_2, Pt(::tpy::BigInt(2)));
     ::tpy::BigInt after = ::tpy::BigInt(-1);
     if ((y != nullptr)) {
         after = y->v;

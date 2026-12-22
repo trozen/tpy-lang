@@ -123,7 +123,7 @@ inline void Sites::run(bool f) {
     std::optional<::tpyapp::fixtures::Tok> __slot_2;
     if (f) {
         std::string buf = ::tpyapp::fixtures::mk("m");
-        tk = &*(__slot_2 = ::tpyapp::fixtures::Tok(buf, 1));
+        tk = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Tok(buf, 1));
     }
     std::string junk = ::tpyapp::fixtures::mk("z");
     std::cout << "method" << " " << ::tpy::__getitem__(tk->s, 0) << " " << ::tpy::__len__(junk) << "\n" << ::tpy::check_signals;

@@ -17,7 +17,7 @@ void in_if(bool flag) {
     if (flag) {
         Noisy __slot_1 = Noisy("if-first");
         Noisy* r = &__slot_1;
-        r = &*(__slot_2 = Noisy("if-second"));
+        r = &*::tpy::slot_write(__slot_2, Noisy("if-second"));
         std::cout << "inside:" << " " << r->name << "\n" << ::tpy::check_signals;
     }
     std::cout << "after block" << "\n" << ::tpy::check_signals;
@@ -39,7 +39,7 @@ void in_loop() {
     while ((i < 2)) {
         Noisy __slot_1 = Noisy("loop-first");
         Noisy* r = &__slot_1;
-        r = &*(__slot_2 = Noisy("loop-second"));
+        r = &*::tpy::slot_write(__slot_2, Noisy("loop-second"));
         std::cout << "inside:" << " " << r->name << "\n" << ::tpy::check_signals;
         i = ::tpy::add_check<int32_t>(i, 1);
     }

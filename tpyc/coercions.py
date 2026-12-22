@@ -1603,6 +1603,7 @@ DYN_ERASURES = (INTO_DYN_INHERIT, INTO_DYN_ADAPTER, INTO_DYN_FACTORY,
 # any_cast_or_panic delivers the documented panic message.
 FROM_ANY = Coercion(
     name="from_any",
+    operand=OperandStorage.COPIES,
     from_type=_is(AnyType),
     to_type=_match_any_side,
     codegen=lambda e, _a, b, _c: f"::tpy::any_cast_or_panic<{b.to_cpp()}>({e})",
@@ -1610,4 +1611,5 @@ FROM_ANY = Coercion(
 
 
 _RULES_BY_NAME = {rule.name: rule for rule in (
-    *COERCIONS, BIGINT_NARROW, PROVEN_VALUE_CAST, OPTIONAL_ENGAGE, *DYN_ERASURES)}
+    *COERCIONS, BIGINT_NARROW, PROVEN_VALUE_CAST, OPTIONAL_ENGAGE, *DYN_ERASURES,
+    DEREF_COERCION, FROM_ANY)}

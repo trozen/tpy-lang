@@ -113,7 +113,7 @@ void param(::tpyapp::fixtures::H& h, ::tpyapp::fixtures::A& p) {
 void fresh(::tpyapp::fixtures::H& h) {
     ::tpyapp::fixtures::A* x = &(h.a);
     std::optional<::tpyapp::fixtures::A> __slot_1;
-    std::cout << "fresh" << " " << (x = &*(__slot_1 = ::tpyapp::fixtures::A(7)), x)->n << "\n" << ::tpy::check_signals;
+    std::cout << "fresh" << " " << (x = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::A(7)), x)->n << "\n" << ::tpy::check_signals;
     x->n = ::tpy::add_check<int32_t>(x->n, 10);
     std::cout << "fresh" << " " << h.a.n << " " << x->n << "\n" << ::tpy::check_signals;
 }
@@ -131,7 +131,7 @@ void fresh_local() {
     ::tpyapp::fixtures::A* f = &__slot_1;
     ::tpyapp::fixtures::A& g = (*f);
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    if (((f = &*(__slot_2 = ::tpyapp::fixtures::A(2)), f)->n > 0)) {
+    if (((f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::A(2)), f)->n > 0)) {
         f->n = ::tpy::add_check<int32_t>(f->n, 10);
     }
     g.n = ::tpy::add_check<int32_t>(g.n, 100);
@@ -282,7 +282,7 @@ void own_for_fresh() {
             auto&& __own_1 = ::tpy::own_bind(*__r_1);
             ::tpyapp::fixtures::A* s = &__own_1;
             ::tpyapp::fixtures::A& k = (*s);
-            if (((s = &*(__slot_1 = ::tpyapp::fixtures::A(2)), s)->n > 0)) {
+            if (((s = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::A(2)), s)->n > 0)) {
                 s->n = ::tpy::add_check<int32_t>(s->n, 10);
             }
             std::cout << "own_for_fresh" << " " << k.n << " " << s->n << "\n" << ::tpy::check_signals;
@@ -374,11 +374,11 @@ void main() {
     ::tpyapp::main::opt_opt(::tpy::as_mut_lvalue(::tpyapp::fixtures::H()));
     ::tpyapp::main::opt_none(::tpy::as_mut_lvalue(::tpyapp::fixtures::H()));
     std::optional<::tpyapp::fixtures::H> __slot_2;
-    h = &*(__slot_2 = ::tpyapp::fixtures::H());
+    h = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::H());
     ::tpyapp::main::opt_narrowed((*h), &(h->b));
     ::tpyapp::main::while_cond(::tpy::as_mut_lvalue(::tpyapp::fixtures::Ring()));
     std::optional<::tpyapp::fixtures::H> __slot_3;
-    h = &*(__slot_3 = ::tpyapp::fixtures::H());
+    h = &*::tpy::slot_write(__slot_3, ::tpyapp::fixtures::H());
     ::tpyapp::main::union_((*h), ::tpy::Union<::tpyapp::fixtures::A*, ::tpyapp::fixtures::B*>{&(h->a)});
     ::tpyapp::main::own_for(::tpy::as_mut_lvalue(::tpyapp::fixtures::H()));
     ::tpyapp::main::own_for_fresh();

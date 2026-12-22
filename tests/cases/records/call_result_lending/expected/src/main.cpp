@@ -435,7 +435,7 @@ void __tpy_init() {
         if ((mod_o != nullptr)) {
             std::cout << "module" << " " << mod_o->n << "\n" << ::tpy::check_signals;
         }
-        mod_h = &*(__global_slot_2 = Holder());
+        mod_h = &*::tpy::slot_write(__global_slot_2, Holder());
         if ((mod_i == 0)) {
             mod_o = ::tpyapp::main::opt_inner((*mod_h));
             mod_h->inner.bump();
@@ -449,7 +449,7 @@ void __tpy_init() {
         if ((x_cell != nullptr)) {
             std::cout << "cross module" << " " << x_cell->n << "\n" << ::tpy::check_signals;
         }
-        x_crate = &*(__global_slot_4 = ::tpyapp::lib::Crate((::tpy::add_check<int32_t>(10, x_i))));
+        x_crate = &*::tpy::slot_write(__global_slot_4, ::tpyapp::lib::Crate((::tpy::add_check<int32_t>(10, x_i))));
         if ((x_i == 0)) {
             x_cell = ::tpyapp::lib::opt_cell((*x_crate));
             x_crate->cell.bump();

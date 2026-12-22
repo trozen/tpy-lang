@@ -537,7 +537,7 @@ struct __coro_fin_suspend {
     ::tpy::val_or_ref_t<__tpy_tp_T> x;
     std::exception_ptr __finally_exc_0;
     bool __finally_pending_0 = false;
-    std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t> __finally_ret_0;
+    ::tpy::frame_slot<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>> __finally_ret_0;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_1;
 
@@ -580,7 +580,7 @@ template <typename __tpy_tp_T>
             if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>>::pending();
             (void)std::move(__r0).value();
             __sub_0.reset();
-            this->__finally_ret_0 = std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(x), 6};
+            this->__finally_ret_0.emplace(std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<__tpy_tp_T>>(x), 6});
             this->__finally_pending_0 = true;
             __state = S_JOIN_2;
             continue;
@@ -605,7 +605,7 @@ template <typename __tpy_tp_T>
             this->__finally_pending_0 = false;
             this->__finally_exc_0 = nullptr;
             __state = S_DONE;
-            return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>>::ready(std::move(this->__finally_ret_0));
+            return ::tpystd::tpy::Poll<std::tuple<::tpy::val_or_ptr_t<__tpy_tp_T>, int32_t>>::ready(std::move((*this->__finally_ret_0)));
         }
         if (this->__finally_exc_0) {
             std::exception_ptr __tmp = this->__finally_exc_0;

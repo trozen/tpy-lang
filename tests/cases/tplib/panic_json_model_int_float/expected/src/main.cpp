@@ -20,20 +20,18 @@ std::expected<M, ::tpystd::tplib::json::parser::JsonError> M::__json_decode__(::
     }
     ::tpy::BigInt n = ::tpy::BigInt(0);
     while (__reader.has_next()) {
-        std::string_view __key;
-        {
+        std::string_view __key = ({
             auto __try_tmp_4 = __reader.read_key_raw();
             if (!__try_tmp_4.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_4.error()));
-            __key = ::tpy::unwrap_ref_move(*__try_tmp_4);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_4);
+        });
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "n") {
-            std::string_view __tpy_m_raw;
-            {
+            std::string_view __tpy_m_raw = ({
                 auto __try_tmp_5 = __reader.read_number_raw();
                 if (!__try_tmp_5.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_5.error()));
-                __tpy_m_raw = ::tpy::unwrap_ref_move(*__try_tmp_5);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_5);
+            });
             ::tpy::BigInt __tpy_m_n = ::tpy::BigInt::from_str(__tpy_m_raw);
             n = __tpy_m_n;
         } else {

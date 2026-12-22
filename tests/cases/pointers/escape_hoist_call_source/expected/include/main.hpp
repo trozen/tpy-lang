@@ -391,7 +391,7 @@ inline void Runner::run() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_2 = B(i));
+        B* b = &*::tpy::slot_write(__slot_2, B(i));
         holder = &(b->rec_m());
     }
     this->last = holder->x;

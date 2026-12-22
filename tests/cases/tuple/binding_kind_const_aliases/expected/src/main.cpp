@@ -589,7 +589,7 @@ void main() {
     RCtx rc = RCtx(::tpy::BigInt(4));
     std::cout << "with_alias:" << " " << ::tpyapp::main::with_alias(rc, rc.b) << "\n" << ::tpy::check_signals;
     std::optional<Holder> __slot_3;
-    h = &*(__slot_3 = Holder(Box(::tpy::BigInt(4))));
+    h = &*::tpy::slot_write(__slot_3, Holder(Box(::tpy::BigInt(4))));
     std::cout << "match_branch:" << " " << ::tpyapp::main::match_branch((*h), h->inner, true) << " " << ::tpyapp::main::match_branch((*h), h->inner, false) << "\n" << ::tpy::check_signals;
     Pairs p = Pairs(::tpy::BigInt(1));
     std::cout << "head_branch:" << " " << ::tpyapp::main::head_branch(p.items, p, false) << "\n" << ::tpy::check_signals;
@@ -600,7 +600,7 @@ void main() {
     Box* b2 = &__slot_4;
     std::cout << "reseat:" << " " << ::tpyapp::main::reseat(std::tuple<const Box*, ::tpy::BigInt>{&(b1), ::tpy::BigInt(2)}, std::tuple<const Box*, ::tpy::BigInt>{b2, ::tpy::BigInt(1)}, (*b2)) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_5;
-    c = &*(__slot_5 = Box(::tpy::BigInt(1)));
+    c = &*::tpy::slot_write(__slot_5, Box(::tpy::BigInt(1)));
     std::cout << "try_alias:" << " " << ::tpyapp::main::try_alias(std::tuple<Box*, ::tpy::BigInt>{c, ::tpy::BigInt(2)}, (*c)) << "\n" << ::tpy::check_signals;
     Box e = Box(::tpy::BigInt(2));
     std::cout << "subject_alias:" << " " << ::tpyapp::main::subject_alias(&(e), e) << "\n" << ::tpy::check_signals;
@@ -617,7 +617,7 @@ void main() {
     Box bx2 = Box(::tpy::BigInt(1));
     std::cout << "readonly_union_copy:" << " " << ::tpyapp::main::readonly_union_copy(::tpy::Union<const Box*, const Holder*>{&(bx)}, bx) << " " << ::tpyapp::main::readonly_union_copy_alt(::tpy::Union<const Box*, const Holder*>{&(bx2)}, bx2) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_6;
-    b2 = &*(__slot_6 = Box(::tpy::BigInt(2)));
+    b2 = &*::tpy::slot_write(__slot_6, Box(::tpy::BigInt(2)));
     std::cout << "readonly_union_reseat:" << " " << ::tpyapp::main::readonly_union_reseat(::tpy::Union<const Box*, const Holder*>{&(::tpy::as_mut_lvalue(Holder(Box(::tpy::BigInt(0)))))}, ::tpy::Union<const Box*, const Holder*>{&((*b2))}, (*b2), true) << "\n" << ::tpy::check_signals;
     RCtx rc3 = RCtx(::tpy::BigInt(1));
     RCtx rc4 = RCtx(::tpy::BigInt(2));

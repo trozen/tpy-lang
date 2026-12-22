@@ -120,7 +120,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_fresh::__next__() 
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        s = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(4));
+        s = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(4));
         __state = S_RESUME_0;
         return s->n;
     }
@@ -151,7 +151,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_take::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        s = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(6));
+        s = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(6));
         __state = S_RESUME_0;
         return 1;
     }

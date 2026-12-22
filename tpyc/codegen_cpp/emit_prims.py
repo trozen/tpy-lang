@@ -91,16 +91,6 @@ def defer_signals_cpp(fi: 'FunctionInfo | None') -> str | None:
 
 # -- local-form predicates -------------------------------------------------
 
-def placeholder_init(t: TpyType | None, cpp_type: str) -> str:
-    """The declarator suffix of a slot declared before its first value:
-    `{}` (value-initialized, `P p{};`) where `typesys.placeholder_value_inits`
-    asks for it, else "" for the bare `T x;`. Every pre-declared position
-    renders through here."""
-    if isinstance(t, TpyType) and placeholder_value_inits(t):
-        return "{}"
-    return ""
-
-
 def is_plain_nonvalue(ctx: 'CodeGenContext', t: TpyType) -> bool:
     # Recursive-union wrappers are reference types like records: a local
     # bound from a reference source (`g = h.get()`) binds `Tree<T>&`, a

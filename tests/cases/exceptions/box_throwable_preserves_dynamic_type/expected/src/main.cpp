@@ -21,7 +21,7 @@ void main() {
         try {
             throw ::tpy::ValueError("boom");
         } catch (::tpy::BaseException& __exc_e) {
-            stored = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
+            ::tpy::slot_write(stored, ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone()));
             {
                 try {
                     (*stored).__deref__().__raise__();

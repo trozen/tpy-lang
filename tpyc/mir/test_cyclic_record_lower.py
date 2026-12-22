@@ -339,7 +339,7 @@ def moved(flag: bool) -> int32:
     compiler, modules = _compile(source)
     (_, cpp), ctx = compiler.generate_code_and_thir(_entry(modules))
     function = next(fn for node, fn in ctx.thir_functions.items() if node.name == "moved")
-    assert "target = std::move(original);" in cpp
+    assert "::tpy::slot_write(target, std::move(original));" in cpp
     result = lower_function(function, MIRBodyId("cyclic", "hoisted"),
                             definitions=compiled_definitions(compiler, tuple(ctx.thir_constructors.values())))
     assert isinstance(result, MIRFunction), result

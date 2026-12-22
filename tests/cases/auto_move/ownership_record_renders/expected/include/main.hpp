@@ -689,9 +689,9 @@ inline void H::store(int32_t k) {
     A* a;
     {
         try {
-            a = &*(__slot_1 = ::tpyapp::main::make(k));
+            a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
         } catch (const ::tpy::ValueError&) {
-            a = &*(__slot_2 = A(7));
+            a = &*::tpy::slot_write(__slot_2, A(7));
         }
     }
     this->p = std::move((*a));
@@ -721,7 +721,7 @@ void loop_rebind(T_xs&& xs, A& b, std::vector<A>& out) {
         if (!__r_1.has_value()) break;
         auto&& __own_1 = ::tpy::own_bind(*__r_1);
         A* a = &__own_1;
-        a = &*(__slot_1 = A(4));
+        a = &*::tpy::slot_write(__slot_1, A(4));
         out.push_back(std::move((*a)));
     }
     A* a = &(b);

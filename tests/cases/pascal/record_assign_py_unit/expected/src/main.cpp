@@ -20,7 +20,7 @@ void run() {
     ::tpyapp::graph::pointtype b = ::tpyapp::graph::pointtype();
     b.x = 2;
     std::optional<::tpyapp::graph::pointtype> __slot_2;
-    a = &*(__slot_2 = ::tpyapp::graph::pointtype(b));
+    a = &*::tpy::slot_write(__slot_2, ::tpyapp::graph::pointtype(b));
     b.x = 3;
     std::cout << "py unit: " << ::tpy::check_signals;
     std::cout << a->x << "\n" << ::tpy::check_signals;

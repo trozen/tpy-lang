@@ -8,7 +8,6 @@ import part_elements
 import part_nullable
 import part_wrap
 import part_shadow
-import part_nomove
 
 
 class Spot:
@@ -74,7 +73,6 @@ def main() -> None:
     part_nullable.main()
     part_wrap.main()
     part_shadow.main()
-    part_nomove.main()
 
 
 main()

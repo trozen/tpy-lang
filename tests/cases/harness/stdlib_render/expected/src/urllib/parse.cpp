@@ -791,7 +791,7 @@ std::string urljoin(std::string_view base, std::string_view url) {
     std::optional<std::vector<std::string>> __slot_2;
     std::vector<std::string>* segments;
     if (::tpy::str_startswith(r.path, "/")) {
-        segments = &*(__slot_1 = ::tpy::str_split(r.path, "/"));
+        segments = &*::tpy::slot_write(__slot_1, ::tpy::str_split(r.path, "/"));
     } else {
         std::vector<std::string> base_parts = ::tpy::str_split(b.path, "/");
         if (((::tpy::__len__(base_parts) > 0) && (::tpy::__len__(::tpy::__getitem__(base_parts, (::tpy::sub_check<int32_t>(::tpy::__len__(base_parts), 1)))) > 0))) {
@@ -813,7 +813,7 @@ std::string urljoin(std::string_view base, std::string_view url) {
             std::string_view p = *__beg_1;
             merged.push_back(std::string(p));
         }
-        segments = &*(__slot_2 = ::tpystd::urllib::parse::_drop_inner_empties(merged));
+        segments = &*::tpy::slot_write(__slot_2, ::tpystd::urllib::parse::_drop_inner_empties(merged));
     }
     std::vector<std::string> resolved = std::vector<std::string>{};
     auto& __obj_2 = (*segments);

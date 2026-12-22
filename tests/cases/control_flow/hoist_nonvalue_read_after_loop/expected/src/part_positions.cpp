@@ -60,9 +60,9 @@ void nested_def_section() {
         ::tpyapp::fixtures::Flat* f;
         for (int32_t i = 0; i < 2; ++i) {
             if ((i == 0)) {
-                f = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+                f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
             } else {
-                f = &*(__slot_2 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 30))));
+                f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 30))));
             }
         }
         f->n = ::tpy::add_check<int32_t>(f->n, 1);
@@ -118,7 +118,7 @@ void nested_def_in_loop(std::vector<::tpyapp::fixtures::Pic>& pics) {
 void nested_def_after_loop() {
     std::optional<::tpyapp::fixtures::Flat> f;
     for (int32_t i = 0; i < 3; ++i) {
-        f = ::tpyapp::fixtures::Flat(i);
+        ::tpy::slot_write(f, ::tpyapp::fixtures::Flat(i));
     }
     auto bump = [](int32_t k) -> int32_t {
         return (::tpy::add_check<int32_t>(k, 1));
@@ -147,9 +147,9 @@ void with_section() {
     try {
         for (int32_t i = 0; i < 2; ++i) {
             if ((i == 0)) {
-                f = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+                f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
             } else {
-                f = &*(__slot_2 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, k))));
+                f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, k))));
             }
         }
         f->n = ::tpy::add_check<int32_t>(f->n, 1);
@@ -186,9 +186,9 @@ void try_section() {
         try {
             for (int32_t i = 0; i < 2; ++i) {
                 if ((i == 0)) {
-                    f = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+                    f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
                 } else {
-                    f = &*(__slot_2 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 40))));
+                    f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 40))));
                 }
             }
             f->n = ::tpy::add_check<int32_t>(f->n, 1);
@@ -217,9 +217,9 @@ std::expected<int32_t, ::tpyapp::fixtures::MyErr> er_section(int32_t k) {
     ::tpyapp::fixtures::Flat* f;
     for (int32_t i = 0; i < 2; ++i) {
         if ((i == 0)) {
-            f = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+            f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
         } else {
-            f = &*(__slot_2 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, k))));
+            f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, k))));
         }
     }
     f->n = ::tpy::add_check<int32_t>(f->n, 1);
@@ -248,9 +248,9 @@ void match_section(int32_t n) {
         ::tpyapp::fixtures::Flat* f;
         for (int32_t i = 0; i < 2; ++i) {
             if ((i == 0)) {
-                f = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+                f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
             } else {
-                f = &*(__slot_2 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 60))));
+                f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 60))));
             }
         }
         f->n = ::tpy::add_check<int32_t>(f->n, 1);
@@ -382,16 +382,16 @@ void Holder::run() {
     ::tpyapp::fixtures::Flat* saved;
     for (int32_t i = 0; i < 2; ++i) {
         if ((i == 0)) {
-            p = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+            p = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
         } else {
-            p = &*(__slot_2 = ::tpyapp::fixtures::Flat(::tpy::neg_check<int32_t>(i)));
+            p = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat(::tpy::neg_check<int32_t>(i)));
         }
         saved = p;
     }
     p->n = ::tpy::add_check<int32_t>(p->n, 100);
     std::cout << "method" << " " << p->n << " " << saved->n << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::Flat> __slot_3;
-    p = &*(__slot_3 = ::tpyapp::fixtures::Flat(9));
+    p = &*::tpy::slot_write(__slot_3, ::tpyapp::fixtures::Flat(9));
     std::cout << "method" << " " << p->n << " " << saved->n << "\n" << ::tpy::check_signals;
 }
 // from fixtures import Flat, Pic, CM, MyErr

@@ -76,7 +76,7 @@ void __tpy_init() {
     initialized = true;
 
     static std::optional<Box> __global_slot_1;
-    V = &*(__global_slot_1 = Box(2));
+    V = &*::tpy::slot_write(__global_slot_1, Box(2));
     static Box __global_slot_2 = Box(3);
     W = &__global_slot_2;
     singleton = V;

@@ -1,0 +1,2 @@
+main.py:61: warning: Own[T] param 'a' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:61: warning: Own[T] param 'b' is never consumed (not stored in a field, forwarded to another Own[T], or returned)

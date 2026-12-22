@@ -20,7 +20,8 @@ from ..typesys import (BOOL, CHAR, INT32, INT64, NONE, AliasRef, NominalType,
                        TupleType, UnionType, VoidType, make_list,
                        qualify_shadowed_nominals, unwrap_readonly,
                        unwrap_ref_type)
-from .nodes import (Form, SlotFill, SlotLift, THIRAssign, HoistDecl, SeatLifetime, THIRArgTemp, THIRInlineTemp, THIRBaseInit, THIRBinOp,
+from ..parse.nodes import RebindStorage
+from .nodes import (Form, WriteFill, SlotLift, THIRAssign, HoistDecl, SeatLifetime, THIRArgTemp, THIRInlineTemp, THIRBaseInit, THIRBinOp,
     THIRCall, THIRCoerce, THIRComprehensionBlock, THIRContainerLiteral, THIRCompInsert, THIRCtorCall,
     THIRConstructor, THIRExpr, THIRExprStmt, THIRForEach, THIRForRange,
     THIRMilInit, THIRFieldAccess, THIRFieldIdentity, THIRFormConvert,
@@ -171,7 +172,8 @@ def _ptr_slot(name: str, local: str = "p") -> THIRFrameHolder:
 def _fill_write(frame_slot: str = "__ptr_slot_f0", site: object = None,
                 name: str = "p", value: 'THIRExpr | None' = None,
                 **write) -> THIRAssign:
-    fields = dict(slot_cpp="int32_t", fill=SlotFill.ASSIGN,
+    fields = dict(slot_cpp="int32_t", fill=WriteFill.WRITE,
+                  rebind_storage=RebindStorage.OWN,
                   relift=SlotLift.ADDRESS, frame_slot=frame_slot,
                   frame_site=site)
     fields.update(write)
@@ -324,7 +326,7 @@ class TestFrameFieldFill:
                 "f", _frame_fill((_ptr_slot("__ptr_slot_f0", local="q"),)))
 
     @pytest.mark.parametrize("write", [
-        dict(fill=SlotFill.IN_PLACE), dict(fill=None),
+        dict(rebind_storage=RebindStorage.IN_PLACE), dict(fill=None),
     ])
     def test_fill_without_storage_of_its_own_raises(self, write):
         with pytest.raises(THIRValidationError,
@@ -1571,7 +1573,7 @@ class TestUnionConvertRules:
         w = next(n for n in self._all(fn) if isinstance(n, THIRAssign)
                  and n.relift is SlotLift.VARIANT)
         self._check(compiler, w, None)
-        self._check(compiler, dataclasses.replace(w, fill=SlotFill.IN_PLACE),
+        self._check(compiler, dataclasses.replace(w, fill=WriteFill.WRITE),
                     "filling its slot")
         self._check(compiler, dataclasses.replace(
             w, relift=SlotLift.ADDRESS, slot_lift=None), "re-lifting by")

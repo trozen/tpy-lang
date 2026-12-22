@@ -60,7 +60,7 @@ void list_alias() {
 void rec_opt() {
     ::tpyapp::fixtures::Rec* r_o = nullptr;
     std::optional<::tpyapp::fixtures::Rec> __slot_1;
-    r_o = &*(__slot_1 = ::tpyapp::fixtures::Rec(5));
+    r_o = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Rec(5));
     if ((r_o != nullptr)) {
         std::cout << "rec_opt:" << " " << r_o->v << "\n" << ::tpy::check_signals;
     }
@@ -145,21 +145,21 @@ void fresh_values() {
     ::tpyapp::fixtures::Rec* r_c = &__slot_1;
     ::tpyapp::fixtures::Rec& a = (*r_c);
     std::optional<::tpyapp::fixtures::Rec> __slot_2;
-    r_c = &*(__slot_2 = ::tpyapp::fixtures::Rec(2));
+    r_c = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Rec(2));
     a.v = 7;
     std::cout << "fresh_values:" << " " << r_c->v << " " << a.v << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<int32_t, int32_t> __slot_3 = ::tpy::ordered_map<int32_t, int32_t>({{1, 1}});
     ::tpy::ordered_map<int32_t, int32_t>* r_d = &__slot_3;
     ::tpy::ordered_map<int32_t, int32_t>& d2 = (*r_d);
     std::optional<::tpy::ordered_map<int32_t, int32_t>> __slot_4;
-    r_d = &*(__slot_4 = ::tpy::ordered_map<int32_t, int32_t>({{2, 2}}));
+    r_d = &*::tpy::slot_write(__slot_4, ::tpy::ordered_map<int32_t, int32_t>({{2, 2}}));
     ::tpy::__setitem__(d2, 5, 5);
     std::cout << "fresh_values:" << " " << ::tpy::DictPrinter((*r_d)) << " " << ::tpy::DictPrinter(d2) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_set<int32_t> __slot_5 = ::tpy::ordered_set<int32_t>({1});
     ::tpy::ordered_set<int32_t>* r_st = &__slot_5;
     ::tpy::ordered_set<int32_t>& s2 = (*r_st);
     std::optional<::tpy::ordered_set<int32_t>> __slot_6;
-    r_st = &*(__slot_6 = ::tpy::ordered_set<int32_t>({2}));
+    r_st = &*::tpy::slot_write(__slot_6, ::tpy::ordered_set<int32_t>({2}));
     s2.insert(9);
     std::cout << "fresh_values:" << " " << ::tpy::SetPrinter((*r_st)) << " " << ::tpy::SetPrinter(s2) << "\n" << ::tpy::check_signals;
 }

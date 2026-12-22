@@ -46,7 +46,7 @@ std::tuple<::tpyapp::fixtures::A, int32_t> tuple_return() {
     ::tpyapp::fixtures::A* b = &__slot_1;
     std::cout << "tuple_return" << " " << b->n << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    return std::tuple<::tpyapp::fixtures::A, int32_t>{(b = &*(__slot_2 = ::tpyapp::fixtures::A(2)), std::move((*b))), 1};
+    return std::tuple<::tpyapp::fixtures::A, int32_t>{(b = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::A(2)), std::move((*b))), 1};
 }
 
 // def tuple_finally_return() -> tuple[Own[N], int32]:
@@ -63,7 +63,7 @@ std::tuple<::tpyapp::fixtures::N, int32_t> tuple_finally_return() {
     {
         bool __fin_ran_1 = false;
         try {
-            auto* __tpy_retp_0 = &((*(b = &*(__slot_2 = ::tpyapp::fixtures::N(2)), b)));
+            auto* __tpy_retp_0 = &((*(b = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::N(2)), b)));
             __fin_ran_1 = true;
             b->n = 99;
             return std::tuple<::tpyapp::fixtures::N, int32_t>{std::move(*__tpy_retp_0), 7};
@@ -86,7 +86,7 @@ std::tuple<::tpyapp::fixtures::A, int32_t> whole_tuple_return() {
     ::tpyapp::fixtures::A* b = &__slot_1;
     std::cout << "whole_tuple_return" << " " << b->n << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    return std::tuple<::tpyapp::fixtures::A, int32_t>{(b = &*(__slot_2 = ::tpyapp::fixtures::A(2)), std::move((*b))), 7};
+    return std::tuple<::tpyapp::fixtures::A, int32_t>{(b = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::A(2)), std::move((*b))), 7};
 }
 
 // def whole_tuple_finally() -> Own[tuple[A, int32]]:
@@ -103,7 +103,7 @@ std::tuple<::tpyapp::fixtures::A, int32_t> whole_tuple_finally() {
     {
         bool __fin_ran_2 = false;
         try {
-            auto* __tpy_retp_0 = &((*(b = &*(__slot_2 = ::tpyapp::fixtures::A(2)), b)));
+            auto* __tpy_retp_0 = &((*(b = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::A(2)), b)));
             __fin_ran_2 = true;
             b->n = 99;
             return std::tuple<::tpyapp::fixtures::A, int32_t>{std::move(*__tpy_retp_0), 7};
@@ -130,7 +130,7 @@ void tuple_append() {
     std::vector<std::tuple<::tpyapp::fixtures::A, int32_t>> l = std::vector<std::tuple<::tpyapp::fixtures::A, int32_t>>{};
     std::cout << "tuple_append" << " " << b->n << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    l.push_back(std::tuple<::tpyapp::fixtures::A, int32_t>{(b = &*(__slot_2 = ::tpyapp::fixtures::A(2)), std::move((*b))), 1});
+    l.push_back(std::tuple<::tpyapp::fixtures::A, int32_t>{(b = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::A(2)), std::move((*b))), 1});
     std::get<0>(::tpy::__getitem__(l, 0)).n = ::tpy::add_check<int32_t>(std::get<0>(::tpy::__getitem__(l, 0)).n, 10);
     std::cout << "tuple_append" << " " << std::get<0>(::tpy::__getitem__(l, 0)).n << "\n" << ::tpy::check_signals;
 }

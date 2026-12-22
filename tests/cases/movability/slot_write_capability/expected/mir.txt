@@ -1,0 +1,70 @@
+main::__tpy_init: uncovered (module initialization)
+main::make@27:0: uncovered (owned record result needs movable record), summary: opaque (owned record result needs movable record)
+main::ret@31:0: uncovered (owned record result needs movable record), summary: opaque (owned record result needs movable record)
+main::take@35:0: covered (storage: no_proof_required), summary: known
+main::pick@40:0: uncovered (generic body)
+main::choose@48:0: uncovered (generic body)
+main::choose_owned@61:0: uncovered (generic body)
+main::direct@74:0: certified, summary: known
+main::owned_call@82:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::ternary@90:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+main::returned@98:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::argument@104:0: covered (storage: no_proof_required), summary: known
+main::module_global@109:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+main::with_manager@115:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::union_movable@121:0: uncovered (unsupported union declaration), summary: opaque (unsupported union declaration)
+main::generic_lent@129:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+main::generic_movable@138:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+main::generic_owned@145:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::main@153:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::P.__enter__@15:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::P.__exit__@18:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::P.__init__@12:4: covered (storage: no_proof_required), summary: known
+main::Node.__init__@23:4: covered (storage: no_proof_required), summary: known
+main::Wrap.__init__@55:4: uncovered (generic constructor)
+part_accepted::__tpy_init: uncovered (module initialization)
+part_accepted::with_root_ctor@38:0: uncovered (missing or inconsistent hoisted binding facts), summary: opaque (missing or inconsistent hoisted binding facts)
+part_accepted::frame_with@52:0: uncovered (with across a suspension)
+part_accepted::frame_walrus@60:0: uncovered (unsupported hoisted value)
+part_accepted::frame_union@68:0: uncovered (unsupported hoisted value)
+part_accepted::each_lent@75:0: uncovered (generic body)
+part_accepted::comp_hoist@81:0: uncovered (missing or inconsistent hoisted binding facts), summary: opaque (missing or inconsistent hoisted binding facts)
+part_accepted::gen@92:0: covered (storage: no_facts: storage facts have not been published)
+part_accepted::gen_two_arm@96:0: uncovered (missing or inconsistent hoisted binding facts), summary: opaque (missing or inconsistent hoisted binding facts)
+part_accepted::tuple_element@115:0: uncovered (missing or invalid layout fact), summary: opaque (missing or invalid layout fact)
+part_accepted::select@122:0: uncovered (unsupported reference parameter passing), summary: opaque (unsupported reference parameter passing)
+part_accepted::select_or@129:0: uncovered (unsupported reference parameter passing), summary: opaque (unsupported reference parameter passing)
+part_accepted::walrus_rebind@137:0: uncovered (unsupported reference parameter passing), summary: opaque (unsupported reference parameter passing)
+part_accepted::holder_ptr@156:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_accepted::stable_select@160:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_accepted::pass_ptr@168:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_accepted::deref_ptr@172:0: uncovered (unsupported reference parameter passing), summary: opaque (unsupported reference parameter passing)
+part_accepted::main@179:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_accepted::P.__enter__@15:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_accepted::P.__exit__@18:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_accepted::QMgr.__enter__@31:4: covered (storage: no_proof_required), summary: known
+part_accepted::QMgr.__exit__@34:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_accepted::V.__bool__@111:4: uncovered (missing receiver fact)
+part_accepted::P.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_accepted::Q.__init__@23:4: covered (storage: no_proof_required), summary: known
+part_accepted::QMgr.__init__@28:4: covered (storage: no_proof_required), summary: known
+part_accepted::V.__init__@108:4: uncovered (missing record layout)
+part_accepted::Holder.__init__@147:4: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)
+part_accepted::Tag.__init__@152:4: covered (storage: no_proof_required), summary: known
+part_frames_lent::__tpy_init: uncovered (module initialization)
+part_frames_lent::lent_return@17:0: uncovered (async body)
+part_frames_lent::lent_return_generic@25:0: uncovered (async body)
+part_frames_lent::pending_return@33:0: uncovered (async body)
+part_frames_lent::with_lent@51:0: uncovered (generic body)
+part_frames_lent::pair@57:0: uncovered (async body)
+part_frames_lent::pair_finally@62:0: uncovered (async body)
+part_frames_lent::pair_finally_generic@70:0: uncovered (async body)
+part_frames_lent::await_tuple_generic@78:0: uncovered (async body)
+part_frames_lent::await_tuple@84:0: uncovered (async body)
+part_frames_lent::make@93:0: uncovered (async body)
+part_frames_lent::awaited_temporary@97:0: uncovered (async body)
+part_frames_lent::main@102:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_frames_lent::BoxMgr.__enter__@44:4: uncovered (generic body)
+part_frames_lent::BoxMgr.__exit__@47:4: uncovered (generic body)
+part_frames_lent::P.__init__@13:4: covered (storage: no_proof_required), summary: known
+part_frames_lent::BoxMgr.__init__@41:4: uncovered (generic constructor)

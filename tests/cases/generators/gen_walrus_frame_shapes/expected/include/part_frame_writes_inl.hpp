@@ -21,13 +21,13 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_fstring_walrus::__
         return "start";
     }
     case S_RESUME_0: {  // after: yield "start"
-        s = std::format("{}", (p = &*(__ptr_slot_f0 = A(5)), *p).n);
+        s = std::format("{}", (p = &*::tpy::slot_write(__ptr_slot_f0, A(5)), *p).n);
         __state = S_RESUME_1;
         return std::move(s);
     }
     case S_RESUME_1: {  // after: yield s
         p->n = ::tpy::add_check<int32_t>(p->n, 1);
-        t = std::format("{}", (p = &*(__ptr_slot_f1 = A(7)), p)->n);
+        t = std::format("{}", (p = &*::tpy::slot_write(__ptr_slot_f1, A(7)), p)->n);
         __state = S_RESUME_2;
         return (::tpy::str_concat((::tpy::str_concat(t, " ")), std::string(::tpy::__str__(p->n))));
     }

@@ -17,12 +17,12 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = Dog());
+        p = &*::tpy::slot_write(__ptr_slot_f0, Dog());
         __state = S_RESUME_0;
         return "start";
     }
     case S_RESUME_0: {  // after: yield "start"
-        p = &*(__ptr_slot_f1 = Cat());
+        p = &*::tpy::slot_write(__ptr_slot_f1, Cat());
         if ((p != nullptr)) {
             __state = S_RESUME_1;
             return p->name();

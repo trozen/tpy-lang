@@ -22,7 +22,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_owned_elem::__next
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
-        std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
         if (((a = std::get<0>(p), *a).n > 0)) {
             __state = S_RESUME_0;
@@ -44,7 +44,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_owned_elem::__next
     case S_JOIN_0: {
         if (c) {
             auto __tup_2 = ::tpyapp::main::make_mixed(9, v);
-            std::get<0>(p) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(p) = std::get<1>(__tup_2);
         }
         a->n = ::tpy::add_check<int32_t>(a->n, 100);

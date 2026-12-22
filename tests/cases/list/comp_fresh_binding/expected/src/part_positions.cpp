@@ -172,7 +172,7 @@ void ptr_self_shadow(Hold& h) {
     auto& xs = __ctx_1.__enter__();
     try {
         ys = &(xs);
-        r = ({
+        ::tpy::slot_write(r, ({
             std::vector<int32_t> __result;
             auto& __obj_0 = (*ys);
             __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -183,7 +183,7 @@ void ptr_self_shadow(Hold& h) {
                 __result.push_back((::tpy::add_check<int32_t>(ys, 1)));
             }
             std::move(__result);
-        });
+        }));
         ys->push_back(5);
         std::cout << "ptr_self_shadow" << " " << ::tpy::ListPrinter((*r)) << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
         goto __with_exit_1;

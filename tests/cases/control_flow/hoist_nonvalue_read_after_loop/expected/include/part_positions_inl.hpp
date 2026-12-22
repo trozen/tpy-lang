@@ -25,7 +25,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_section::__next__(
         continue;
     }
     case S_RESUME_1: {  // after: yield p.n
-        p = &*(__ptr_slot_f1 = ::tpyapp::fixtures::Pic(9));
+        p = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::Pic(9));
         __state = S_RESUME_2;
         return p->n;
     }
@@ -41,7 +41,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_section::__next__(
             return p->n;
         }
         i = ((*__for_i_0))++;
-        p = &*(__ptr_slot_f0 = ::tpyapp::fixtures::Pic(i));
+        p = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::Pic(i));
         __state = S_RESUME_0;
         return p->n;
     }
@@ -74,7 +74,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_while_section::__n
         continue;
     }
     case S_RESUME_1: {  // after: yield p.n
-        p = &*(__ptr_slot_f1 = ::tpyapp::fixtures::Pic(9));
+        p = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::Pic(9));
         __state = S_RESUME_2;
         return p->n;
     }
@@ -84,7 +84,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_while_section::__n
     }
     case S_JOIN_0: {
         if ((i < 2)) {
-            p = &*(__ptr_slot_f0 = ::tpyapp::fixtures::Pic(i));
+            p = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::Pic(i));
             __state = S_RESUME_0;
             return p->n;
         } else {

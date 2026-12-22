@@ -40,7 +40,7 @@ void bump(B& b) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        s = std::format("{}", (p = &*(__ptr_slot_f0 = ::tpyapp::part_frame_writes::A(5)), *p).n);
+        s = std::format("{}", (p = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::part_frame_writes::A(5)), *p).n);
         __sub_1.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_1;
         continue;
@@ -51,7 +51,7 @@ void bump(B& b) {
         (void)std::move(__r1).value();
         __sub_1.reset();
         p->n = ::tpy::add_check<int32_t>(p->n, 1);
-        t = std::format("{}", (p = &*(__ptr_slot_f1 = ::tpyapp::part_frame_writes::A(7)), p)->n);
+        t = std::format("{}", (p = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::part_frame_writes::A(7)), p)->n);
         std::cout << "async fstring" << " " << s << " " << t << " " << p->n << "\n" << ::tpy::check_signals;
         __state = S_DONE;
         return ::tpystd::tpy::Poll<::std::monostate>::ready(::std::monostate{});
@@ -130,7 +130,7 @@ __coro_a_dead_write a_dead_write(int32_t k) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        m = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::part_frame_writes::mko(1));
+        m = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::part_frame_writes::mko(1)));
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(3));
         __state = S_JOIN_0;
@@ -451,7 +451,7 @@ __coro_a_hoisted_select_write a_hoisted_select_write(::tpyapp::part_frame_writes
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::part_frame_writes::A(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::part_frame_writes::A(1));
         y = x;
         passes = 0;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -483,7 +483,7 @@ __coro_a_hoisted_select_write a_hoisted_select_write(::tpyapp::part_frame_writes
     }
     case S_JOIN_0: {
         std::array<int32_t, 2> __tmp_1{calls.tick(), 10};
-        if (((x = &*(__ptr_slot_f1 = ::tpyapp::part_frame_writes::A(::tpyapp::part_frame_writes::total(::tpy::varargs<int32_t>(__tmp_1)))), x) != nullptr)) {
+        if (((x = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::part_frame_writes::A(::tpyapp::part_frame_writes::total(::tpy::varargs<int32_t>(__tmp_1)))), x) != nullptr)) {
             x->n = ::tpy::add_check<int32_t>(x->n, 1);
             __sub_1.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_1;
@@ -528,8 +528,8 @@ __coro_a_while_head_temp a_while_head_temp(::tpyapp::part_frame_writes::A& calls
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = ::tpyapp::part_frame_writes::A(1));
-        q = &*(__ptr_slot_f1 = ::tpyapp::part_frame_writes::A(2));
+        p = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::part_frame_writes::A(1));
+        q = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::part_frame_writes::A(2));
         a = p;
         b = q;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -541,7 +541,7 @@ __coro_a_while_head_temp a_while_head_temp(::tpyapp::part_frame_writes::A& calls
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        if (((p = &*(__ptr_slot_f2 = ::tpyapp::part_frame_writes::A((q = &*(__ptr_slot_f3 = ::tpyapp::part_frame_writes::A(k)), q)->n)), p)->n > 0)) {
+        if (((p = &*::tpy::slot_write(__ptr_slot_f2, ::tpyapp::part_frame_writes::A((q = &*::tpy::slot_write(__ptr_slot_f3, ::tpyapp::part_frame_writes::A(k)), q)->n)), p)->n > 0)) {
             p->n = ::tpy::add_check<int32_t>(p->n, 1);
             __sub_1.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_1;

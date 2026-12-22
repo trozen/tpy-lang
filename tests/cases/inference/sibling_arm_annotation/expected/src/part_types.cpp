@@ -18,7 +18,7 @@ void record_local(bool c, ::tpyapp::fixtures::A& src) {
     if (c) {
         r = &(src);
     } else {
-        r = &*(__slot_1 = ::tpyapp::fixtures::A(0));
+        r = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::A(0));
     }
     r->n = ::tpy::add_check<int32_t>(r->n, 10);
     std::cout << "record" << " " << src.n << " " << r->n << "\n" << ::tpy::check_signals;
@@ -39,7 +39,7 @@ void list_local(bool c, std::vector<int32_t>& xs) {
     if (c) {
         ys = &(xs);
     } else {
-        ys = &*(__slot_1 = std::vector<int32_t>{});
+        ys = &*::tpy::slot_write(__slot_1, std::vector<int32_t>{});
     }
     ys->push_back(9);
     std::cout << "list" << " " << ::tpy::__len__(xs) << " " << ::tpy::__len__((*ys)) << "\n" << ::tpy::check_signals;

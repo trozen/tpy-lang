@@ -168,7 +168,7 @@ void main() {
     auto __ctx_1 = Guard();
     __ctx_1.__enter__();
     try {
-        in_with = ::tpy::ordered_map<std::string, std::vector<int32_t>>({{"w", {1}}});
+        ::tpy::slot_write(in_with, ::tpy::ordered_map<std::string, std::vector<int32_t>>({{"w", {1}}}));
         ::tpy::__getitem__((*in_with), "w").push_back(2);
         std::cout << "with" << " " << ::tpy::DictPrinter((*in_with)) << "\n" << ::tpy::check_signals;
         goto __with_exit_1;
@@ -206,7 +206,7 @@ void main() {
     std::optional<::tpy::ordered_map<std::string, std::vector<int32_t>>> in_try;
     {
         try {
-            in_try = ::tpy::ordered_map<std::string, std::vector<int32_t>>({{"t", {1}}});
+            ::tpy::slot_write(in_try, ::tpy::ordered_map<std::string, std::vector<int32_t>>({{"t", {1}}}));
             ::tpy::__getitem__((*in_try), "t").push_back(2);
             std::cout << "try" << " " << ::tpy::DictPrinter((*in_try)) << "\n" << ::tpy::check_signals;
         } catch (...) {

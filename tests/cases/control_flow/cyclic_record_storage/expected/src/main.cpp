@@ -35,7 +35,7 @@ int32_t replaced(int32_t count) {
     std::optional<Cell> __slot_2;
     int32_t __stop_0 = count;
     for (int32_t i = 0; i < __stop_0; ++i) {
-        current = &*(__slot_2 = Cell((((current->value == 1)) ? (2) : (1))));
+        current = &*::tpy::slot_write(__slot_2, Cell((((current->value == 1)) ? (2) : (1))));
     }
     return current->value;
 }
@@ -56,7 +56,7 @@ int32_t retained() {
     current->value = 9;
     std::optional<Cell> __slot_2;
     for (int32_t i = 0; i < 3; ++i) {
-        current = &*(__slot_2 = Cell(i));
+        current = &*::tpy::slot_write(__slot_2, Cell(i));
     }
     return (((current->value == 2)) ? (original.value) : (0));
 }

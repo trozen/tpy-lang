@@ -19,7 +19,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_frame_literal::__next_
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<Box, Box*>{Box(1), &(b)};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::get<1>(__tup_1);
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(2));
@@ -28,7 +28,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_frame_literal::__next_
     }
     case S_RESUME_0: {  // after: yield t[0].n
         auto __tup_2 = std::tuple<Box, Box*>{Box((::tpy::add_check<int32_t>(10, k))), &(b)};
-        std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = std::get<1>(__tup_2);
         std::get<1>(t)->n = ::tpy::add_check<int32_t>(std::get<1>(t)->n, 1);
         __state = S_JOIN_0;

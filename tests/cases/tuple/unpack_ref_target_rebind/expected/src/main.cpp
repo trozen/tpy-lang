@@ -67,7 +67,7 @@ void to_fresh() {
     Cell* x = std::get<0>(__tup_1);
     int32_t k = std::get<1>(__tup_1);
     std::optional<Cell> __slot_1;
-    x = &*(__slot_1 = Cell(5));
+    x = &*::tpy::slot_write(__slot_1, Cell(5));
     x->n = 6;
     std::cout << "to_fresh" << " " << b.n << " " << x->n << " " << k << "\n" << ::tpy::check_signals;
 }
@@ -329,7 +329,7 @@ void two_loops() {
             auto&& __for_tup_3 = ::tpy::unwrap_ref(*__r_3);
             auto* c = &(::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<0>(__for_tup_3))));
             int32_t n = std::get<1>(__for_tup_3);
-            c = &*(__slot_1 = Cell(9));
+            c = &*::tpy::slot_write(__slot_1, Cell(9));
             c->n = 6;
         }
     }

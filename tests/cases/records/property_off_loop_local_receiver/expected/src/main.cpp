@@ -28,7 +28,7 @@ void main() {
     Rec* holder = &__slot_1;
     std::optional<B> b;
     for (int32_t i = 0; i < 3; ++i) {
-        b = B(i);
+        ::tpy::slot_write(b, B(i));
         holder = &(b->rec());
     }
     std::cout << "loop_local:" << " " << holder->x << "\n" << ::tpy::check_signals;
@@ -37,7 +37,7 @@ void main() {
     Rec __slot_2 = Rec(0);
     Rec* fld = &__slot_2;
     for (int32_t j = 0; j < 3; ++j) {
-        B* c = &*(__slot_3 = B(j));
+        B* c = &*::tpy::slot_write(__slot_3, B(j));
         fld = &(c->m);
     }
     std::cout << "field_twin:" << " " << fld->x << "\n" << ::tpy::check_signals;

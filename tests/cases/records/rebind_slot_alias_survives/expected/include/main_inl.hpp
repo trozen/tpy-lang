@@ -101,14 +101,14 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_dict_root::__next_
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        d = &*(__ptr_slot_f0 = ::tpy::ordered_map<int32_t, HA>({{1, HA(1)}}));
+        d = &*::tpy::slot_write(__ptr_slot_f0, ::tpy::ordered_map<int32_t, HA>({{1, HA(1)}}));
         saved = &(::tpy::__getitem__(::tpy::__getitem__((*d), 1).xs, 1));
         __state = S_RESUME_0;
         return saved->x;
     }
     case S_RESUME_0: {  // after: yield saved.x
         if (c) {
-            d = &*(__ptr_slot_f1 = ::tpy::ordered_map<int32_t, HA>({{1, HA(20)}}));
+            d = &*::tpy::slot_write(__ptr_slot_f1, ::tpy::ordered_map<int32_t, HA>({{1, HA(20)}}));
         }
         saved->x = ::tpy::add_check<int32_t>(saved->x, 75);
         __state = S_RESUME_1;
@@ -139,9 +139,9 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_slot_drop_gen::__next_
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = Src(1));
+        p = &*::tpy::slot_write(__ptr_slot_f0, Src(1));
         if (c) {
-            p = &*(__ptr_slot_f1 = Src(2));
+            p = &*::tpy::slot_write(__ptr_slot_f1, Src(2));
         }
         w.emplace(Viewer(p->s));
         __state = S_RESUME_0;
@@ -169,11 +169,11 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_slot_drop_unpack_gen::
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::make_src(1);
-        p = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        p = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         k = std::get<1>(__tup_1);
         if (c) {
             auto __tup_2 = ::tpyapp::main::make_src(4);
-            p = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            p = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             k = std::get<1>(__tup_2);
         }
         w.emplace(Viewer(p->s));
@@ -201,7 +201,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_slot_drop_walrus_gen::
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (((p = &*(__ptr_slot_f0 = Src(5)), *p).s != "")) {
+        if (((p = &*::tpy::slot_write(__ptr_slot_f0, Src(5)), *p).s != "")) {
             __state = S_RESUME_0;
             return ::tpy::__len__(p->s);
         } else {
@@ -215,7 +215,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_slot_drop_walrus_gen::
     }
     case S_RESUME_0:  // after: yield len(p.s)
     case S_JOIN_0: {
-        p = &*(__ptr_slot_f1 = Src(6));
+        p = &*::tpy::slot_write(__ptr_slot_f1, Src(6));
         w.emplace(Viewer(p->s));
         __state = S_RESUME_1;
         return ::tpy::__len__((*w).v);

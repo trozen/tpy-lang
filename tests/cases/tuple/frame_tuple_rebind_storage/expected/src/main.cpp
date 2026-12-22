@@ -112,10 +112,10 @@ __gen_gen_alias_after_rebinds gen_alias_after_rebinds(Box& v) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
-        std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
         auto __tup_2 = ::tpyapp::main::make_mixed(2, v);
-        std::get<0>(p) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
         std::get<1>(p) = std::get<1>(__tup_2);
         q = p;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -168,7 +168,7 @@ __gen_gen_rebind_live_elem gen_rebind_live_elem(Box& v, bool c) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
-        std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
         a = std::get<0>(p);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -182,7 +182,7 @@ __gen_gen_rebind_live_elem gen_rebind_live_elem(Box& v, bool c) {
         __sub_0.reset();
         if (c) {
             auto __tup_2 = ::tpyapp::main::make_mixed(9, v);
-            std::get<0>(p) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(p) = std::get<1>(__tup_2);
         }
         a->n = ::tpy::add_check<int32_t>(a->n, 100);
@@ -221,7 +221,7 @@ __gen_gen_literal_elem_alias gen_literal_elem_alias(bool c) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<Box, Box*>{Box(1), &(b)};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::get<1>(__tup_1);
         saved = std::get<0>(t);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -235,7 +235,7 @@ __gen_gen_literal_elem_alias gen_literal_elem_alias(bool c) {
         __sub_0.reset();
         if (c) {
             auto __tup_2 = std::tuple<Box, Box*>{Box(9), &(b)};
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::get<1>(__tup_2);
         }
         saved->n = ::tpy::add_check<int32_t>(saved->n, 100);
@@ -301,7 +301,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_try_finally::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
-        std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
         q = p;
         __state = S_JOIN_1;
@@ -354,7 +354,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_try_finally::__next__() {
 
 void __gen_gen_try_finally::__finally_0() {
     auto __tup_1 = ::tpyapp::main::make_mixed(6, w);
-    std::get<0>(p) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_1)));
+    std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_1)));
     std::get<1>(p) = std::get<1>(__tup_1);
 }
 
@@ -426,7 +426,7 @@ __gen_gen_unpack_after gen_unpack_after(Box& v) {
         __await_lift_0.emplace(std::move(__r0).value());
         __sub_0.reset();
         auto __tup_1 = std::tuple<Box, Box*>{std::move((*__await_lift_0)), &(v)};
-        std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
         __sub_1.emplace(2);
         __state = S_RESUME_1;
@@ -438,7 +438,7 @@ __gen_gen_unpack_after gen_unpack_after(Box& v) {
         __await_lift_1.emplace(std::move(__r1).value());
         __sub_1.reset();
         auto __tup_2 = std::tuple<Box, Box*>{std::move((*__await_lift_1)), &(v)};
-        std::get<0>(p) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
         std::get<1>(p) = std::get<1>(__tup_2);
         q = p;
         std::get<0>(q)->n = ::tpy::add_check<int32_t>(std::get<0>(q)->n, 100);
@@ -533,12 +533,12 @@ __gen_gen_closure_holder gen_closure_holder(Box& v, bool c) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
-        std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
         t.emplace(::tpyapp::main::bump_later((*std::get<0>(p))));
         if (c) {
             auto __tup_2 = ::tpyapp::main::make_mixed(9, v);
-            std::get<0>(p) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(p) = std::get<1>(__tup_2);
         }
         __state = S_RESUME_0;
@@ -597,10 +597,10 @@ __gen_gen_call_arg gen_call_arg(Box& v) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
-        std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
         auto __tup_2 = ::tpyapp::main::make_mixed(2, v);
-        std::get<0>(p) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
         std::get<1>(p) = std::get<1>(__tup_2);
         q = p;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -658,7 +658,7 @@ void sync_enumerate_ints(bool c) {
     std::optional<N> __slot_2;
     if (c) {
         auto __tup_2 = std::tuple<N, int32_t>{N(10), 6};
-        std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = std::move(std::get<1>(__tup_2));
     }
     std::cout << "sync_enumerate_ints" << " " << total << " " << ::tpy::__getitem__(std::get<0>(t)->ns, 0) << "\n" << ::tpy::check_signals;
@@ -698,7 +698,7 @@ void sync_enumerate_rebind_in_loop(bool c) {
             int32_t x = std::get<1>(__for_tup_2);
             if (c) {
                 auto __tup_2 = std::tuple<N, int32_t>{N(10), 6};
-                std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+                std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
                 std::get<1>(t) = std::move(std::get<1>(__tup_2));
             }
             total = ::tpy::add_check<int32_t>(total, (::tpy::mul_check<int32_t>(x, (::tpy::add_check<int32_t>(i, 1)))));
@@ -733,7 +733,7 @@ void sync_scalar_iter_rebind(bool c) {
     for (; __beg_0 != __end_0; ++__beg_0) {
         int32_t x = *__beg_0;
         if (c) {
-            p = &*(__slot_2 = N(10));
+            p = &*::tpy::slot_write(__slot_2, N(10));
         }
         out.push_back(x);
     }
@@ -764,7 +764,7 @@ void sync_two_step(bool c) {
     std::optional<G> __slot_2;
     if (c) {
         auto __tup_2 = std::tuple<G, int32_t>{G(10), 6};
-        std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = std::move(std::get<1>(__tup_2));
     }
     saved.n = ::tpy::add_check<int32_t>(saved.n, 100);
@@ -792,7 +792,7 @@ void sync_value_type_holder(bool c) {
     std::optional<N> __slot_2;
     if (c) {
         auto __tup_2 = std::tuple<N, int32_t>{N(10), 6};
-        std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = std::move(std::get<1>(__tup_2));
     }
     std::cout << "sync_value_type_holder" << " " << pt.x << " " << pt.y << " " << std::get<0>(t)->pt.x << "\n" << ::tpy::check_signals;
@@ -825,7 +825,7 @@ void sync_range_len(bool c) {
         out.push_back(::tpy::__getitem__(std::get<0>(t)->ns, i));
         if (c) {
             auto __tup_2 = std::tuple<N, int32_t>{N(10), 6};
-            std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
     }
@@ -858,7 +858,7 @@ void sync_range_len_minus(bool c) {
         out.push_back(::tpy::__getitem__(std::get<0>(t)->ns, i));
         if (c) {
             auto __tup_2 = std::tuple<N, int32_t>{N(10), 6};
-            std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
     }
@@ -896,7 +896,7 @@ void sync_rebind_then_break(bool c) {
                 out.push_back(x);
                 if (c) {
                     auto __tup_2 = std::tuple<N, int32_t>{N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))), 6};
-                    std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+                    std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
                     std::get<1>(t) = std::move(std::get<1>(__tup_2));
                     break;
                 }
@@ -920,7 +920,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rebind_then_break::__next
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<N, int32_t>{N(1), 5};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(3));
@@ -930,7 +930,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rebind_then_break::__next
     case S_RESUME_0: {  // after: yield x
         if (c) {
             auto __tup_2 = std::tuple<N, int32_t>{N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))), 6};
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
             __state = S_JOIN_2;
             continue;
@@ -992,7 +992,7 @@ void sync_str_holder(bool c) {
     std::optional<Named> __slot_2;
     if (c) {
         auto __tup_2 = std::tuple<Named, int32_t>{Named(2), 6};
-        std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = std::move(std::get<1>(__tup_2));
     }
     std::cout << "sync_str_holder" << " " << v << " " << std::get<0>(t)->s << "\n" << ::tpy::check_signals;
@@ -1026,14 +1026,14 @@ __gen_gen_generic_value_holder gen_generic_value_holder(bool c) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<G, int32_t>{G(1), 5};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
         inner = std::get<0>(t);
         saved = &(::tpy::__getitem__(inner->xs, 1));
         co.emplace(::tpyapp::main::bump_later((*saved)));
         if (c) {
             auto __tup_2 = std::tuple<G, int32_t>{G(10), 6};
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
         __state = S_RESUME_0;
@@ -1079,7 +1079,7 @@ void sync_scalar_tuple_holder(bool c) {
     std::optional<N> __slot_2;
     if (c) {
         auto __tup_2 = std::tuple<N, int32_t>{N(10), 6};
-        std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = std::move(std::get<1>(__tup_2));
     }
     std::cout << "sync_scalar_tuple_holder" << " " << std::get<0>(pr) << " " << std::get<1>(pr) << " " << ::tpy::__getitem__(std::get<0>(t)->ns, 0) << "\n" << ::tpy::check_signals;
@@ -1153,13 +1153,13 @@ __gen_gen_untracked_call_unpack gen_untracked_call_unpack(bool c) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<G, int32_t>{G(1), 5};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
         saved = &(::tpy::__getitem__(std::get<0>(t)->xs, 1));
         co.emplace(::tpyapp::main::box_value((*saved)));
         if (c) {
             auto __tup_2 = std::tuple<G, int32_t>{G(10), 6};
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
         __state = S_RESUME_0;
@@ -1213,7 +1213,7 @@ __gen_gen_retain gen_retain(bool c) {
         __state = S_DONE;  // until a yield sets where to resume
         k.emplace(Keeper(::tpy::as_mut_lvalue(Box(99))));
         auto __tup_1 = std::tuple<Box, int32_t>{Box(1), 0};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
         (*k).save((*std::get<0>(t)));
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -1227,7 +1227,7 @@ __gen_gen_retain gen_retain(bool c) {
         __sub_0.reset();
         if (c) {
             auto __tup_2 = std::tuple<Box, int32_t>{Box(10), 0};
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
         ::tpy::none_attr((*k).p, "n").n = ::tpy::add_check<int32_t>(::tpy::none_attr((*k).p, "n").n, 100);
@@ -1267,7 +1267,7 @@ __gen_gen_setter_retain gen_setter_retain(bool c) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         k.emplace(Keeper(::tpy::as_mut_lvalue(Box(99))));
-        s = &*(__ptr_slot_f0 = Setter(1, (*k)));
+        s = &*::tpy::slot_write(__ptr_slot_f0, Setter(1, (*k)));
         s->set_value(3);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
@@ -1279,7 +1279,7 @@ __gen_gen_setter_retain gen_setter_retain(bool c) {
         (void)std::move(__r0).value();
         __sub_0.reset();
         if (c) {
-            s = &*(__ptr_slot_f1 = Setter(10, (*k)));
+            s = &*::tpy::slot_write(__ptr_slot_f1, Setter(10, (*k)));
         }
         ::tpy::none_attr((*k).p, "n").n = ::tpy::add_check<int32_t>(::tpy::none_attr((*k).p, "n").n, 100);
         __state = S_DONE;
@@ -1485,7 +1485,7 @@ void main() {
     auto __end_10 = __obj_10.end();
     for (; __beg_10 != __end_10; ++__beg_10) {
         bool c = *__beg_10;
-        a = &*(__slot_1 = Box(1));
+        a = &*::tpy::slot_write(__slot_1, Box(1));
         {
             auto __src_11 = ::tpyapp::main::gen_borrowed_then_owned((*a), c);
             auto&& __itr_11 = ::tpy::__iter__(__src_11);
@@ -1503,7 +1503,7 @@ void main() {
     auto __end_13 = __obj_13.end();
     for (; __beg_13 != __end_13; ++__beg_13) {
         bool c = *__beg_13;
-        a = &*(__slot_2 = Box(1));
+        a = &*::tpy::slot_write(__slot_2, Box(1));
         {
             auto __src_14 = ::tpyapp::main::gen_call_borrow_branches((*a), c);
             auto&& __itr_14 = ::tpy::__iter__(__src_14);

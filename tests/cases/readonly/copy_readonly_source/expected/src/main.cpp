@@ -148,7 +148,7 @@ void sec_with(const Cell& c) {
     auto __ctx_1 = Guard();
     __ctx_1.__enter__();
     try {
-        d = ::tpyapp::main::bump(Cell(c));
+        ::tpy::slot_write(d, ::tpyapp::main::bump(Cell(c)));
         std::cout << "with:" << " " << c.n << " " << d->n << "\n" << ::tpy::check_signals;
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {
@@ -173,7 +173,7 @@ void sec_try_finally(const Cell& c) {
     std::optional<Cell> d;
     {
         try {
-            d = ::tpyapp::main::bump(Cell(c));
+            ::tpy::slot_write(d, ::tpyapp::main::bump(Cell(c)));
             std::cout << "try-finally:" << " " << c.n << " " << d->n << "\n" << ::tpy::check_signals;
         } catch (...) {
             throw;

@@ -305,7 +305,7 @@ void operand_rebound(bool flag) {
     Bump* b = &__slot_1;
     std::optional<Bump> __slot_2;
     if (flag) {
-        b = &*(__slot_2 = Bump(3));
+        b = &*::tpy::slot_write(__slot_2, Bump(3));
     }
     a.__iadd____Bump((*b));
     std::cout << "operand_rebound" << " " << a.n << "\n" << ::tpy::check_signals;
@@ -325,7 +325,7 @@ void operand_narrowed(bool flag) {
     Bump* o = nullptr;
     std::optional<Bump> __slot_1;
     if (flag) {
-        o = &*(__slot_1 = Bump(4));
+        o = &*::tpy::slot_write(__slot_1, Bump(4));
     }
     if ((o != nullptr)) {
         a.__iadd____Bump((*o));

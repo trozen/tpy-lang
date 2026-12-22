@@ -20,8 +20,8 @@ void hoist_and_reassign() {
     Point* saved = &__slot_1;
     std::optional<Point> __slot_3;
     for (int32_t i = 0; i < 3; ++i) {
-        Point* p = &*(__slot_2 = Point(i, 0));
-        p = &*(__slot_3 = Point(i, (::tpy::add_check<int32_t>(i, 10))));
+        Point* p = &*::tpy::slot_write(__slot_2, Point(i, 0));
+        p = &*::tpy::slot_write(__slot_3, Point(i, (::tpy::add_check<int32_t>(i, 10))));
         saved = p;
     }
     std::cout << saved->x << " " << saved->y << "\n" << ::tpy::check_signals;

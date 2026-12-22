@@ -31,7 +31,7 @@ void b_ctor(bool f) {
     std::optional<::tpyapp::fixtures::Tok> __slot_2;
     if (f) {
         std::string buf = ::tpyapp::fixtures::mk("g");
-        tk = &*(__slot_2 = ::tpyapp::fixtures::Tok(buf, 1));
+        tk = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Tok(buf, 1));
     }
     std::string junk = ::tpyapp::fixtures::mk("z");
     std::cout << "b_ctor" << " " << ::tpy::__getitem__(tk->s, 0) << " " << ::tpy::__len__(junk) << "\n" << ::tpy::check_signals;
@@ -52,9 +52,9 @@ void b_ctor_else(bool f) {
     ::tpyapp::fixtures::Tok* tk;
     if (f) {
         std::string buf = ::tpyapp::fixtures::mk("h");
-        tk = &*(__slot_1 = ::tpyapp::fixtures::Tok(buf, 1));
+        tk = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Tok(buf, 1));
     } else {
-        tk = &*(__slot_2 = ::tpyapp::fixtures::Tok("x", 0));
+        tk = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Tok("x", 0));
     }
     std::string junk = ::tpyapp::fixtures::mk("z");
     std::cout << "b_ctor_else" << " " << ::tpy::__getitem__(tk->s, 0) << " " << ::tpy::__len__(junk) << "\n" << ::tpy::check_signals;
@@ -321,8 +321,8 @@ void g_rebind(bool f) {
     std::optional<::tpyapp::fixtures::Tok> __slot_3;
     if (f) {
         std::string buf = ::tpyapp::fixtures::mk("d");
-        tk = &*(__slot_2 = ::tpyapp::fixtures::Tok(buf, 1));
-        tk = &*(__slot_3 = ::tpyapp::fixtures::Tok("y", 2));
+        tk = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Tok(buf, 1));
+        tk = &*::tpy::slot_write(__slot_3, ::tpyapp::fixtures::Tok("y", 2));
     }
     std::string junk = ::tpyapp::fixtures::mk("z");
     std::cout << "g_rebind" << " " << ::tpy::__getitem__(tk->s, 0) << " " << ::tpy::__len__(junk) << "\n" << ::tpy::check_signals;

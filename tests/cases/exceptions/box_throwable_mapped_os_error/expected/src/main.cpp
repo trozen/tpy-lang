@@ -29,7 +29,7 @@ void main() {
         try {
             ::tpy::OSError(2, std::string_view("No such file or directory")).__raise__();
         } catch (::tpy::OSError& __exc_e) {
-            stored = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
+            ::tpy::slot_write(stored, ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone()));
             {
                 try {
                     (*stored).__deref__().__raise__();

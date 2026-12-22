@@ -1,0 +1,3 @@
+main.py:25: error: cannot move a P into 'p' here: P is not movable (marked @nomove)
+  'p' lives in the generator's frame, so the value moves into it;
+  @nomove values cannot be generator locals

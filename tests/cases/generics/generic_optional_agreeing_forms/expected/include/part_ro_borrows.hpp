@@ -713,9 +713,9 @@ template<typename __tpy_tp_T>
     std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     ::tpy::unowned_t<__tpy_tp_T>* c;
     if (k) {
-        c = &*(__slot_1 = ::tpy::storage_t<__tpy_tp_T>(x));
+        c = &*::tpy::slot_write(__slot_1, ::tpy::storage_t<__tpy_tp_T>(x));
     } else {
-        c = &*(__slot_2 = ::tpy::storage_t<__tpy_tp_T>(x));
+        c = &*::tpy::slot_write(__slot_2, ::tpy::storage_t<__tpy_tp_T>(x));
     }
     ::tpy::fresh_return<__tpy_tp_T>();
     return std::move((*c));
@@ -729,7 +729,7 @@ template<typename __tpy_tp_T>
     ::tpy::storage_t<__tpy_tp_T> __slot_1 = ::tpy::storage_t<__tpy_tp_T>(x);
     ::tpy::storage_t<__tpy_tp_T>* c = &__slot_1;
     std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
-    c = &*(__slot_2 = ::tpy::storage_t<__tpy_tp_T>(x));
+    c = &*::tpy::slot_write(__slot_2, ::tpy::storage_t<__tpy_tp_T>(x));
     ::tpy::fresh_return<__tpy_tp_T>();
     return std::move((*c));
 }

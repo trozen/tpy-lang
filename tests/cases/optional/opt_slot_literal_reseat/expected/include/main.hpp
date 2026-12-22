@@ -389,7 +389,7 @@ inline int32_t Holder::build(bool c) {
     ::tpy::ordered_map<int32_t, int32_t>* d = nullptr;
     std::optional<::tpy::ordered_map<int32_t, int32_t>> __slot_1;
     if (c) {
-        d = &*(__slot_1 = ::tpy::ordered_map<int32_t, int32_t>({{1, 10}, {2, 20}}));
+        d = &*::tpy::slot_write(__slot_1, ::tpy::ordered_map<int32_t, int32_t>({{1, 10}, {2, 20}}));
     }
     if ((d == nullptr)) {
         return 0;

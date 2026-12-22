@@ -306,12 +306,11 @@ inline std::expected<void, JsonError> JsonReader::read_array_end() {
 //     self._pos += 1
 //     return result
 inline std::expected<std::string, JsonError> JsonReader::read_key() {
-    std::string result;
-    {
+    std::string result = ({
         auto __try_tmp_1 = this->_read_raw_str();
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        result = ::tpy::unwrap_ref_move(*__try_tmp_1);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_1);
+    });
     this->_skip_ws();
     if ((!(((this->_pos < this->_len) && (::tpy::__getitem__(this->_data, this->_pos) == ':'))))) {
         return ::tpy::make_unexpected(JsonError("expected ':'", this->_pos));
@@ -332,12 +331,11 @@ inline std::expected<std::string, JsonError> JsonReader::read_str() {
 //     raw: StrView = self._read_number_raw()
 //     return float(raw)
 inline std::expected<double, JsonError> JsonReader::read_float() {
-    std::string_view raw;
-    {
+    std::string_view raw = ({
         auto __try_tmp_2 = this->_read_number_raw();
         if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));
-        raw = ::tpy::unwrap_ref_move(*__try_tmp_2);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_2);
+    });
     return ::tpy::float_from_str(raw);
 }
 

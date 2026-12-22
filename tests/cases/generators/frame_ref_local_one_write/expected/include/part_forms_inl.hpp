@@ -114,14 +114,14 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_unpack_own_gen::__next
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::part_forms::pack(d);
-        a = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        a = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         b = std::get<1>(__tup_1);
         a->n = ::tpy::add_check<int32_t>(a->n, 1);
         __state = S_RESUME_0;
         return a->n;
     }
     case S_RESUME_0: {  // after: yield a.n
-        a = &*(__ptr_slot_f1 = ::tpyapp::fixtures::P(9));
+        a = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::P(9));
         a->n = ::tpy::add_check<int32_t>(a->n, 1);
         __state = S_RESUME_1;
         return (::tpy::add_check<int32_t>(a->n, b->n));

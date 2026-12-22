@@ -38,7 +38,7 @@ void sib_record() {
     std::optional<::tpyapp::fixtures::Flat> f;
     ::tpyapp::fixtures::Flat* saved;
     for (int32_t i = 0; i < 2; ++i) {
-        f = ::tpyapp::fixtures::Flat(i);
+        ::tpy::slot_write(f, ::tpyapp::fixtures::Flat(i));
         saved = &((*f));
     }
     for (int32_t k = 0; k < 2; ++k) {
@@ -111,7 +111,7 @@ void sib_unpack() {
 void sib_box() {
     std::optional<::tpystd::tplib::box::Box<::tpyapp::fixtures::Pic>> b;
     for (int32_t i = 0; i < 2; ++i) {
-        b = ::tpystd::tplib::box::Box<::tpyapp::fixtures::Pic>(::tpyapp::fixtures::Pic(i));
+        ::tpy::slot_write(b, ::tpystd::tplib::box::Box<::tpyapp::fixtures::Pic>(::tpyapp::fixtures::Pic(i)));
     }
     for (int32_t k = 0; k < 2; ++k) {
         std::cout << "sib_box" << " " << k << "\n" << ::tpy::check_signals;
@@ -213,7 +213,7 @@ void sib_closure() {
     auto inner = []() {
         std::optional<::tpyapp::fixtures::Flat> f;
         for (int32_t i = 0; i < 2; ++i) {
-            f = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 30)));
+            ::tpy::slot_write(f, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 30))));
         }
         for (int32_t k = 0; k < 2; ++k) {
         }
@@ -235,7 +235,7 @@ void sib_closure() {
 std::expected<int32_t, ::tpyapp::fixtures::MyErr> sib_er(int32_t k) {
     std::optional<::tpyapp::fixtures::Flat> f;
     for (int32_t i = 0; i < 2; ++i) {
-        f = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, k)));
+        ::tpy::slot_write(f, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, k))));
     }
     for (int32_t j = 0; j < 2; ++j) {
     }

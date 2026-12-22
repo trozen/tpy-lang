@@ -62,7 +62,7 @@ void main() {
     std::cout << "temps_elem" << " " << ::tpy::ListPrinter((*r)) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__((*calls), 0, 0);
     std::optional<std::vector<int32_t>> __slot_2;
-    r = &*(__slot_2 = ({
+    r = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         auto& __obj_1 = xs;
         __result.reserve(static_cast<std::size_t>(__obj_1.size()));
@@ -79,7 +79,7 @@ void main() {
     std::cout << "temps_filter" << " " << ::tpy::ListPrinter((*r)) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__((*calls), 0, 0);
     std::optional<std::vector<int32_t>> __slot_3;
-    r = &*(__slot_3 = ({
+    r = &*::tpy::slot_write(__slot_3, ({
         std::vector<int32_t> __result;
         auto& __obj_2 = xs;
         auto __beg_2 = __obj_2.begin();

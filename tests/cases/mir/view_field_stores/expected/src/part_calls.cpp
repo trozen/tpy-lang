@@ -224,7 +224,7 @@ void reused_construct(int32_t n) {
     int32_t __stop_0 = n;
     for (int32_t i = 0; i < __stop_0; ++i) {
         r = &(anchor);
-        r = &*(__slot_1 = ::tpyapp::fixtures::R(::tpyapp::fixtures::mk(12), v));
+        r = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::R(::tpyapp::fixtures::mk(12), v));
         std::cout << "reused_construct" << " " << r->s << "\n" << ::tpy::check_signals;
         v = r->buf;
         r->s = "static";
@@ -253,7 +253,7 @@ void reseat_self(int32_t k, bool flag) {
     ::tpyapp::fixtures::R* r = &__slot_1;
     std::optional<::tpyapp::fixtures::R> __slot_2;
     if (flag) {
-        r = &*(__slot_2 = ::tpyapp::fixtures::R(::tpyapp::fixtures::mk((::tpy::add_check<int32_t>(k, 1))), r->buf));
+        r = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::R(::tpyapp::fixtures::mk((::tpy::add_check<int32_t>(k, 1))), r->buf));
     }
     std::cout << "reseat_self" << " " << r->s << "\n" << ::tpy::check_signals;
 }

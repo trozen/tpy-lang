@@ -173,12 +173,11 @@ void main(bool c) {
         }
     }
     {
-        int32_t v;
-        {
+        int32_t v = ({
             auto __try_tmp_2 = ::tpyapp::part_placeholders::er(c);
             if (!__try_tmp_2.has_value()) goto __except_1;
-            v = ::tpy::unwrap_ref_move(*__try_tmp_2);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_2);
+        });
         std::cout << "error_return" << " " << v << "\n" << ::tpy::check_signals;
         goto __after_try_1;
         // except Bad:

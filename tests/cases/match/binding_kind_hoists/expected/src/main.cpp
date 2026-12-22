@@ -80,7 +80,7 @@ Inner* mko(Slot& s) {
     Inner* v;
     auto& __match_subject_1 = h;
     if (__match_subject_1.inner.n == 1) {
-        v = &*(__slot_1 = ::tpyapp::main::mk(::tpy::BigInt(1)));
+        v = &*::tpy::slot_write(__slot_1, ::tpyapp::main::mk(::tpy::BigInt(1)));
     } else {
         v = &(h.inner);
     }
@@ -538,7 +538,7 @@ __coro_async_capture async_capture(Inner* o, Inner* p) {
         if (__match_subject_1.inner.n == 1) {
             v = &(h.inner);
         } else {
-            v = &*(__slot_1 = Inner(::tpy::BigInt(7)));
+            v = &*::tpy::slot_write(__slot_1, Inner(::tpy::BigInt(7)));
         }
         v->n = (v->n) + (::tpy::BigInt(100));
         return v->n;
@@ -571,7 +571,7 @@ __coro_async_capture async_capture(Inner* o, Inner* p) {
         if (__match_subject_1.inner.n == 1) {
             v = &(h.inner);
         } else {
-            v = &*(__slot_1 = Inner(::tpy::BigInt(7)));
+            v = &*::tpy::slot_write(__slot_1, Inner(::tpy::BigInt(7)));
         }
         v->n = (v->n) + (::tpy::BigInt(100));
         t = (t) + (v->n);
@@ -603,7 +603,7 @@ __coro_async_capture async_capture(Inner* o, Inner* p) {
             if (__match_subject_1.inner.n == 1) {
                 v = &(h.inner);
             } else {
-                v = &*(__slot_1 = Inner(::tpy::BigInt(7)));
+                v = &*::tpy::slot_write(__slot_1, Inner(::tpy::BigInt(7)));
             }
             v->n = (v->n) + (::tpy::BigInt(100));
         }
@@ -632,7 +632,7 @@ __coro_async_capture async_capture(Inner* o, Inner* p) {
         if (__match_subject_1.inner.n == 1) {
             v = &(h.inner);
         } else {
-            v = &*(__slot_1 = Inner(::tpy::BigInt(7)));
+            v = &*::tpy::slot_write(__slot_1, Inner(::tpy::BigInt(7)));
         }
         v->n = (v->n) + (::tpy::BigInt(100));
         k = ::tpy::add_check<int32_t>(k, 1);
@@ -850,12 +850,12 @@ void main() {
     Inner __slot_4 = Inner(::tpy::BigInt(1));
     Inner* a = &__slot_4;
     std::optional<Inner> __slot_5;
-    b = &*(__slot_5 = Inner(::tpy::BigInt(2)));
+    b = &*::tpy::slot_write(__slot_5, Inner(::tpy::BigInt(2)));
     std::cout << "nested_recapture:" << " " << ::tpyapp::main::nested_recapture(a, b) << " " << a->n << " " << b->n << "\n" << ::tpy::check_signals;
     std::optional<Inner> __slot_6;
-    a = &*(__slot_6 = Inner(::tpy::BigInt(1)));
+    a = &*::tpy::slot_write(__slot_6, Inner(::tpy::BigInt(1)));
     std::optional<Inner> __slot_7;
-    b = &*(__slot_7 = Inner(::tpy::BigInt(2)));
+    b = &*::tpy::slot_write(__slot_7, Inner(::tpy::BigInt(2)));
     {
         auto __src_0 = ::tpyapp::main::gen_capture(a, b);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -867,22 +867,22 @@ void main() {
     }
     std::cout << "gen_capture:" << " " << a->n << " " << b->n << "\n" << ::tpy::check_signals;
     std::optional<Inner> __slot_8;
-    a = &*(__slot_8 = Inner(::tpy::BigInt(1)));
+    a = &*::tpy::slot_write(__slot_8, Inner(::tpy::BigInt(1)));
     std::optional<Inner> __slot_9;
-    b = &*(__slot_9 = Inner(::tpy::BigInt(2)));
+    b = &*::tpy::slot_write(__slot_9, Inner(::tpy::BigInt(2)));
     ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::async_capture(a, b)));
     std::cout << "async_capture:" << " " << a->n << " " << b->n << "\n" << ::tpy::check_signals;
     std::optional<Inner> __slot_10;
-    o = &*(__slot_10 = Inner(::tpy::BigInt(3)));
+    o = &*::tpy::slot_write(__slot_10, Inner(::tpy::BigInt(3)));
     std::cout << "capture_then_with:" << " " << ::tpyapp::main::capture_then_with(::tpy::as_mut_lvalue(Ctx(::tpy::BigInt(1))), o) << " " << o->n << "\n" << ::tpy::check_signals;
     ::tpy::BigInt again = ::tpyapp::main::capture_again(::tpy::BigInt(3), ::tpy::BigInt(4));
     std::cout << "capture_again:" << " " << again << "\n" << ::tpy::check_signals;
     std::optional<Inner> __slot_11;
-    o = &*(__slot_11 = Inner(::tpy::BigInt(1)));
+    o = &*::tpy::slot_write(__slot_11, Inner(::tpy::BigInt(1)));
     Inner q = Inner(::tpy::BigInt(3));
     std::cout << "plain_after:" << " " << ::tpyapp::main::plain_after(o, q) << " " << o->n << " " << q.n << "\n" << ::tpy::check_signals;
     std::optional<Inner> __slot_12;
-    o = &*(__slot_12 = Inner(::tpy::BigInt(1)));
+    o = &*::tpy::slot_write(__slot_12, Inner(::tpy::BigInt(1)));
     std::vector<Inner> xs = {Inner(::tpy::BigInt(10))};
     std::cout << "for_after:" << " " << ::tpyapp::main::for_after(o, xs) << " " << o->n << "\n" << ::tpy::check_signals;
     std::cout << "nested_container:" << " " << ::tpyapp::main::nested_container(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Holder(::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
@@ -894,17 +894,17 @@ void main() {
     std::cout << "match_in_handler:" << " " << ::tpyapp::main::match_in_handler(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1)))) << "\n" << ::tpy::check_signals;
     std::cout << "match_in_while:" << " " << ::tpyapp::main::match_in_while(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1)))) << "\n" << ::tpy::check_signals;
     std::optional<Holder> __slot_14;
-    g = &*(__slot_14 = Holder(::tpy::BigInt(2)));
+    g = &*::tpy::slot_write(__slot_14, Holder(::tpy::BigInt(2)));
     ::tpy::BigInt taken = ::tpyapp::main::reseat_in_if(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), (*g), true);
     Holder g2 = Holder(::tpy::BigInt(2));
     std::optional<Holder> __slot_15;
-    h = &*(__slot_15 = Holder(::tpy::BigInt(1)));
+    h = &*::tpy::slot_write(__slot_15, Holder(::tpy::BigInt(1)));
     std::cout << "reseat_in_if:" << " " << taken << " " << g->inner.n << " " << ::tpyapp::main::reseat_in_if((*h), g2, false) << " " << h->inner.n << " " << g2.inner.n << "\n" << ::tpy::check_signals;
     std::optional<Holder> __slot_16;
-    g = &*(__slot_16 = Holder(::tpy::BigInt(2)));
+    g = &*::tpy::slot_write(__slot_16, Holder(::tpy::BigInt(2)));
     std::cout << "reseat_in_while:" << " " << ::tpyapp::main::reseat_in_while(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), (*g)) << " " << g->inner.n << "\n" << ::tpy::check_signals;
     std::optional<Holder> __slot_17;
-    g = &*(__slot_17 = Holder(::tpy::BigInt(2)));
+    g = &*::tpy::slot_write(__slot_17, Holder(::tpy::BigInt(2)));
     std::cout << "on_self:" << " " << Holder(::tpy::BigInt(1)).on_self((*g)) << " " << g->inner.n << "\n" << ::tpy::check_signals;
     std::vector<std::vector<::tpy::BigInt>> keep = {{7}};
     std::cout << "container_existing:" << " " << ::tpyapp::main::container_existing(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Holder(::tpy::BigInt(2))), keep) << " " << ::tpy::ListPrinter(keep) << "\n" << ::tpy::check_signals;

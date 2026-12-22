@@ -60,7 +60,7 @@ void loop_select(bool c) {
     ::tpyapp::fixtures::A& y = (*x);
     std::optional<::tpyapp::fixtures::A> __slot_2;
     for (int32_t i = 0; i < 2; ++i) {
-        x = &*(__slot_2 = ((c) ? (::tpyapp::fixtures::A((::tpy::add_check<int32_t>(5, i)))) : (::tpyapp::fixtures::A(0))));
+        x = &*::tpy::slot_write(__slot_2, ((c) ? (::tpyapp::fixtures::A((::tpy::add_check<int32_t>(5, i)))) : (::tpyapp::fixtures::A(0))));
         if ((x != nullptr)) {
             x->n = ::tpy::add_check<int32_t>(x->n, 10);
         }
@@ -82,7 +82,7 @@ void comprehension() {
     std::vector<int32_t>* xs = &__slot_1;
     std::vector<int32_t>& ys = (*xs);
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
         for (int32_t i = 0; i < 3; ++i) {

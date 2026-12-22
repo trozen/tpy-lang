@@ -65,7 +65,7 @@ template<typename __tpy_tp_T>
     if (c) {
         ys = &(xs);
     } else {
-        ys = &*(__slot_1 = std::vector<::tpy::storage_t<__tpy_tp_T>>{});
+        ys = &*::tpy::slot_write(__slot_1, std::vector<::tpy::storage_t<__tpy_tp_T>>{});
     }
     ys->push_back(::tpy::param_consume<__tpy_tp_T>(w));
     return ::tpy::BigInt(::tpy::__len__((*ys)));

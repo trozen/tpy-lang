@@ -68,7 +68,7 @@ void rebind_after() {
     for (int32_t i = 0; i < 3; ++i) {
         fs.push_back([p]() mutable -> int32_t { return p->n; });
         if ((i == 1)) {
-            p = &*(__slot_2 = ::tpyapp::fixtures::P((::tpy::add_check<int32_t>(i, 10))));
+            p = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::P((::tpy::add_check<int32_t>(i, 10))));
         }
     }
     std::cout << "rebind_after:" << " " << (::tpy::__getitem__(fs, 0))() << " " << (::tpy::__getitem__(fs, 1))() << " " << (::tpy::__getitem__(fs, 2))() << "\n" << ::tpy::check_signals;

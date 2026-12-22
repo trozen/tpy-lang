@@ -946,12 +946,11 @@ std::expected<Calm, Bad> checked_calm(int32_t n) {
 //     z = checked_calm(n)  # tpyc: ok
 //     return z.n
 std::expected<int32_t, Bad> calm_bind(int32_t n) {
-    Calm z{};
-    {
+    Calm z = ({
         auto __try_tmp_3 = ::tpyapp::main::checked_calm(n);
         if (!__try_tmp_3.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_3.error()));
-        z = ::tpy::unwrap_ref_move(*__try_tmp_3);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_3);
+    });
     return z.n;
 }
 
@@ -975,12 +974,11 @@ std::expected<CalmTree, Bad> checked_tree(int32_t n) {
 //         return 1
 //     return 0
 std::expected<int32_t, Bad> tree_bind(int32_t n) {
-    CalmTree t{};
-    {
+    CalmTree t = ({
         auto __try_tmp_4 = ::tpyapp::main::checked_tree(n);
         if (!__try_tmp_4.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_4.error()));
-        t = ::tpy::unwrap_ref_move(*__try_tmp_4);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_4);
+    });
     if (std::holds_alternative<std::vector<CalmTree>>(t.value)) {
         auto& __t = std::get<std::vector<CalmTree>>(t.value);
         return 1;

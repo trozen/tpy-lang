@@ -213,7 +213,7 @@ void two_loop_empty_list(int32_t n) {
     std::optional<std::vector<int32_t>> __slot_1;
     std::vector<int32_t>* xs;
     for (int32_t i = 0; i < 2; ++i) {
-        xs = &*(__slot_1 = std::vector<int32_t>{});
+        xs = &*::tpy::slot_write(__slot_1, std::vector<int32_t>{});
     }
     if ((n < 1)) {
         return;
@@ -293,7 +293,7 @@ void two_loop_none_then_record(int32_t n) {
     ::tpyapp::fixtures::Pic* saved;
     int32_t __stop_1 = n;
     for (int32_t j = 0; j < __stop_1; ++j) {
-        p = &*(__slot_1 = ::tpyapp::fixtures::Pic(j));
+        p = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Pic(j));
         saved = p;
     }
     if ((p != nullptr)) {
@@ -319,13 +319,13 @@ void two_loop_dict_arm(bool flag) {
     ::tpy::ordered_map<int32_t, int32_t>* d;
     ::tpy::ordered_map<int32_t, int32_t>* held;
     for (int32_t j = 0; j < 2; ++j) {
-        d = &*(__slot_1 = ::tpy::ordered_map<int32_t, int32_t>({{j, j}}));
+        d = &*::tpy::slot_write(__slot_1, ::tpy::ordered_map<int32_t, int32_t>({{j, j}}));
         held = d;
     }
     std::optional<::tpy::ordered_map<int32_t, int32_t>> __slot_2;
     if (flag) {
         for (int32_t i = 0; i < 2; ++i) {
-            d = &*(__slot_2 = ::tpy::ordered_map<int32_t, int32_t>({{i, (::tpy::mul_check<int32_t>(i, 10))}}));
+            d = &*::tpy::slot_write(__slot_2, ::tpy::ordered_map<int32_t, int32_t>({{i, (::tpy::mul_check<int32_t>(i, 10))}}));
         }
     }
     ::tpy::__setitem__((*d), 7, 7);

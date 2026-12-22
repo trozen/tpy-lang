@@ -1,0 +1,3 @@
+main.py:21: error: cannot move a Counter into 'guard' here: Counter is not movable (marked @nomove)
+  'guard' lives in the generator's frame, so the value moves into it;
+  @nomove values cannot be generator locals

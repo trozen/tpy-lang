@@ -88,11 +88,11 @@ __tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::st
     }
     std::optional<std::vector<std::string>> __slot_1;
     if (__tpy_argparse_seen_tag) {
-        tag = &*(__slot_1 = std::vector<std::string>(__tpy_argparse_acc_tag));
+        tag = &*::tpy::slot_write(__slot_1, std::vector<std::string>(__tpy_argparse_acc_tag));
     }
     std::optional<std::vector<::tpy::BigInt>> __slot_2;
     if (__tpy_argparse_seen_num) {
-        num = &*(__slot_2 = std::vector<::tpy::BigInt>(__tpy_argparse_acc_num));
+        num = &*::tpy::slot_write(__slot_2, std::vector<::tpy::BigInt>(__tpy_argparse_acc_num));
     }
     return __tpy_builder_argparse_args_1(std::move(tag ? std::optional<std::vector<std::string>>(std::move(*tag)) : std::nullopt), std::move(num ? std::optional<std::vector<::tpy::BigInt>>(std::move(*num)) : std::nullopt), mode);
 }

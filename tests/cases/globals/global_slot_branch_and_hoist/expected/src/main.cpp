@@ -82,7 +82,7 @@ void __tpy_init() {
     if (flag) {
         static Node __global_slot_1 = Node(1);
         g = &__global_slot_1;
-        g = &*(__global_slot_2 = Node(2));
+        g = &*::tpy::slot_write(__global_slot_2, Node(2));
     } else {
         static Node __global_slot_3 = Node(3);
         g = &__global_slot_3;
@@ -93,14 +93,14 @@ void __tpy_init() {
         std::cout << g->x << "\n" << ::tpy::check_signals;
     }
     static std::optional<Node> __global_slot_4;
-    V = &*(__global_slot_4 = Node(3));
+    V = &*::tpy::slot_write(__global_slot_4, Node(3));
     S = V;
     std::cout << S->x << "\n" << ::tpy::check_signals;
     static std::optional<Node> __global_slot_5;
-    V = &*(__global_slot_5 = Node(4));
+    V = &*::tpy::slot_write(__global_slot_5, Node(4));
     std::cout << V->x << "\n" << ::tpy::check_signals;
     static std::optional<std::vector<Node>> __global_slot_6;
-    pool = &*(__global_slot_6 = std::vector<Node>{Node(5), Node(6)});
+    pool = &*::tpy::slot_write(__global_slot_6, std::vector<Node>{Node(5), Node(6)});
     q = nullptr;
     if (flag) {
         static Node __global_slot_7 = Node(7);

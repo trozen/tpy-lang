@@ -37,9 +37,9 @@ void free_reseat(bool flag) {
     std::optional<Cell> __slot_2;
     std::optional<Cell> __slot_3;
     if (flag) {
-        current = &*(__slot_2 = Cell(2));
+        current = &*::tpy::slot_write(__slot_2, Cell(2));
     } else {
-        current = &*(__slot_3 = Cell(3));
+        current = &*::tpy::slot_write(__slot_3, Cell(3));
     }
     if ((saved != nullptr)) {
         saved->value = 9;
@@ -86,7 +86,7 @@ Host::Host() : value(0) {
         current->value = 7;
     }
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     if ((saved != nullptr)) {
         this->value = saved->value;
     }

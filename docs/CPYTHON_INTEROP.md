@@ -1097,7 +1097,7 @@ abstraction is frozen either way.)
   committed target**. The **pre-PEP-697 embedded layout works**, so v1 needs
   no `PyObject_GetTypeData`/3.12-only machinery.
 - **Panic interceptability -- RESOLVED (needs a small runtime change).**
-  `tpy_panic` is `std::exit(1)` (`runtime/cpp/include/tpy/core.hpp`) --
+  `tpy_panic` is `std::exit(1)` (`runtime/cpp/include/tpy/type_traits.hpp`) --
   uncatchable, so no boundary `try/catch` can convert it as-is. Fix: a
   macro-gated **throwing `TpyPanic`** (deliberately *not* `BaseException`-
   derived) compiled only for `.so` builds; default builds keep `std::exit(1)`

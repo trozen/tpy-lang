@@ -23,7 +23,7 @@ void test_while() {
     int32_t i = 0;
     std::optional<Box> __slot_1;
     while ((i < 3)) {
-        result = &*(__slot_1 = ::tpyapp::main::make(i));
+        result = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(i));
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     if ((result != nullptr)) {

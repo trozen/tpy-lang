@@ -53,14 +53,14 @@ void mixed_in_place(bool c) {
     std::optional<Box> __slot_2;
     if (c) {
         auto __tup_2 = ::tpyapp::main::make_mixed(2, (*W));
-        std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(p) = std::get<1>(__tup_2);
     }
     std::get<1>(p)->n = ::tpy::add_check<int32_t>(std::get<1>(p)->n, 1);
     std::optional<Box> __slot_3;
     for (int32_t k = 0; k < 2; ++k) {
         auto __tup_3 = ::tpyapp::main::make_mixed((::tpy::add_check<int32_t>(3, k)), (*V));
-        std::get<0>(p) = &*(__slot_3 = std::move(std::get<0>(__tup_3)));
+        std::get<0>(p) = &*::tpy::slot_write(__slot_3, std::move(std::get<0>(__tup_3)));
         std::get<1>(p) = std::get<1>(__tup_3);
         std::get<0>(p)->n = ::tpy::add_check<int32_t>(std::get<0>(p)->n, 10);
     }
@@ -114,7 +114,7 @@ void unpack_borrowed(Box& b) {
     Box& a = (*std::get<1>(p));
     std::optional<Box> __slot_2;
     auto __tup_2 = ::tpyapp::main::make_mixed(9, b);
-    std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+    std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
     std::get<1>(p) = std::get<1>(__tup_2);
     a.n = ::tpy::add_check<int32_t>(a.n, 1);
     std::cout << "unpack-borrowed" << " " << a.n << " " << std::get<0>(p)->n << " " << b.n << "\n" << ::tpy::check_signals;
@@ -226,7 +226,7 @@ void __tpy_init() {
     static std::optional<Box> __global_slot_4;
     for (int32_t i = 0; i < 3; ++i) {
         auto __tup_2 = ::tpyapp::main::make_mixed((::tpy::mul_check<int32_t>(10, i)), (*V));
-        std::get<0>(M) = &*(__global_slot_4 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(M) = &*::tpy::slot_write(__global_slot_4, std::move(std::get<0>(__tup_2)));
         std::get<1>(M) = std::get<1>(__tup_2);
         std::get<1>(M)->n = ::tpy::add_check<int32_t>(std::get<1>(M)->n, 1);
         if ((i == 0)) {
@@ -243,7 +243,7 @@ void __tpy_init() {
     static std::optional<Box> __global_slot_6;
     for (int32_t i = 0; i < 2; ++i) {
         auto __tup_4 = ::tpyapp::main::make_mixed((::tpy::add_check<int32_t>(30, i)), (*V));
-        std::get<0>(C) = &*(__global_slot_6 = std::move(std::get<0>(__tup_4)));
+        std::get<0>(C) = &*::tpy::slot_write(__global_slot_6, std::move(std::get<0>(__tup_4)));
         std::get<1>(C) = std::get<1>(__tup_4);
         if ((i == 0)) {
             held = ::tpyapp::main::identity(C);
@@ -254,7 +254,7 @@ void __tpy_init() {
     S = &__global_slot_7;
     R = ::tpyapp::main::identity(std::tuple<Box*, Box*>{S, S});
     static std::optional<Box> __global_slot_8;
-    S = &*(__global_slot_8 = Box(50));
+    S = &*::tpy::slot_write(__global_slot_8, Box(50));
     std::get<0>(R)->n = ::tpy::add_check<int32_t>(std::get<0>(R)->n, 1);
     std::cout << "module-lender" << " " << std::get<0>(R)->n << " " << S->n << "\n" << ::tpy::check_signals;
     auto __tup_5 = ::tpyapp::main::make_mixed(5, (*W));
@@ -284,7 +284,7 @@ void __tpy_init() {
     static std::optional<Box> __global_slot_13;
     for (int32_t j = 0; j < 2; ++j) {
         auto __tup_9 = std::tuple<Box, Box*>{Box((::tpy::add_check<int32_t>(20, j))), V};
-        std::get<0>(L) = &*(__global_slot_13 = std::move(std::get<0>(__tup_9)));
+        std::get<0>(L) = &*::tpy::slot_write(__global_slot_13, std::move(std::get<0>(__tup_9)));
         std::get<1>(L) = std::get<1>(__tup_9);
         std::get<1>(L)->n = ::tpy::add_check<int32_t>(std::get<1>(L)->n, 1);
     }

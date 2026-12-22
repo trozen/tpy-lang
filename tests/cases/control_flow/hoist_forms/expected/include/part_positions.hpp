@@ -471,9 +471,9 @@ inline int32_t H::run(bool c) {
     std::optional<::tpyapp::fixtures::AH> __slot_2;
     ::tpyapp::fixtures::AH* z;
     if (c) {
-        z = &*(__slot_1 = ::tpyapp::fixtures::AH(this->k));
+        z = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::AH(this->k));
     } else {
-        z = &*(__slot_2 = ::tpyapp::fixtures::AH((::tpy::add_check<int32_t>(this->k, 1))));
+        z = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::AH((::tpy::add_check<int32_t>(this->k, 1))));
     }
     return z->a.load();
 }
@@ -492,9 +492,9 @@ inline K::K(bool c) {
     std::optional<::tpyapp::fixtures::AH> __slot_2;
     ::tpyapp::fixtures::AH* x;
     if (c) {
-        x = &*(__slot_1 = ::tpyapp::fixtures::AH(1));
+        x = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::AH(1));
     } else {
-        x = &*(__slot_2 = ::tpyapp::fixtures::AH(2));
+        x = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::AH(2));
     }
     ::tpyapp::fixtures::AH& keep = (*x);
     x->a.store((::tpy::add_check<int32_t>(x->a.load(), 40)));

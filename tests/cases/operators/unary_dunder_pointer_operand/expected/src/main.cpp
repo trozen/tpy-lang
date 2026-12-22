@@ -34,7 +34,7 @@ int32_t opt_local(bool flag) {
     Cell* maybe = nullptr;
     std::optional<Cell> __slot_1;
     if (flag) {
-        maybe = &*(__slot_1 = Cell(6));
+        maybe = &*::tpy::slot_write(__slot_1, Cell(6));
     }
     if ((maybe != nullptr)) {
         return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(-((*maybe)), +((*maybe)))), ~((*maybe))));
@@ -58,7 +58,7 @@ int32_t escape_hoisted() {
     Tag* keep = &__slot_1;
     int32_t acc = 0;
     for (int32_t i = 0; i < 3; ++i) {
-        Cell* c = &*(__slot_2 = Cell(i));
+        Cell* c = &*::tpy::slot_write(__slot_2, Cell(i));
         acc = ::tpy::add_check<int32_t>(acc, -((*c)));
         keep = &(c->tag);
     }

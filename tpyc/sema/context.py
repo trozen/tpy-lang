@@ -4610,7 +4610,12 @@ class SemanticContext:
             (name, value) for name, value in subst.items()
             if isinstance(value, TpyType)
         )
-        if not pairs:
+        # An integer argument is no part of a copy verdict; the storage
+        # writes an instantiation decides read it (`Array[P, N]`).
+        extents = tuple(
+            (name, value) for name, value in subst.items()
+            if isinstance(value, int) and not isinstance(value, bool))
+        if not pairs and not extents:
             return
         self.assert_slot_effect("a copy-verdict instantiation root")
         inferred = (at is not None and not is_record
@@ -4621,7 +4626,8 @@ class SemanticContext:
         edge = own_copy.OwnCopyEdge(
             callee, pairs, is_record, loc,
             inferred=inferred, sources=sources if inferred else (),
-            site=own_copy.site_key(self.module_name, loc), inline=inline)
+            site=own_copy.site_key(self.module_name, loc), inline=inline,
+            extents=extents)
         if any(own_copy.type_has_type_param(value) for _, value in pairs):
             self.own_copy_forwards.append(replace(edge, of_class=self.class_owns(
                 {n for _, v in pairs for n in inner_type_param_names(v)})))
@@ -4631,7 +4637,7 @@ class SemanticContext:
             # a substituted RecordInfo that dies cannot have its address
             # recycled into a false hit (see tpyc/identity_map.py).
             seen = self._own_copy_seen_roots.setdefault(callee, set())
-            key = (pairs, is_record, edge.site)
+            key = (pairs, extents, is_record, edge.site)
             if key in seen:
                 return
             seen.add(key)

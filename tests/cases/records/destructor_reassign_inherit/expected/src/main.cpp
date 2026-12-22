@@ -14,9 +14,9 @@ void test_inherit() {
     Child __slot_1 = Child("x");
     Child* c = &__slot_1;
     std::optional<Child> __slot_2;
-    c = &*(__slot_2 = Child("y"));
+    c = &*::tpy::slot_write(__slot_2, Child("y"));
     std::optional<Child> __slot_3;
-    c = &*(__slot_3 = Child("z"));
+    c = &*::tpy::slot_write(__slot_3, Child("z"));
     std::cout << "alive:" << " " << c->tag << "\n" << ::tpy::check_signals;
 }
 

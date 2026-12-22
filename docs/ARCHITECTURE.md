@@ -949,10 +949,11 @@ a different notion.
 
 Whether a type's C++ default construction exists and whether it runs user
 code is one typesys fact, `cpp_default_init` (`CppDefaultInit`: `NONE` /
-`USER_INIT` / `INERT`), computed by one walk over the storage form (unwrap
--> tuple -> a union's first alternative -> array -> a record's fields and
-non-protocol bases) and memoized per record instantiation on the `Compiler`
-(`default_ctor_facts`). Builtins the compiler cannot introspect declare it on
+`USER_INIT` / `INERT`), computed over the storage walk `stored_parts`
+(unwrap -> tuple -> a union's first alternative -> array -> a record's
+fields and non-protocol bases) -- the walk the MOVE fact (`storage_move`)
+steps too, each operation with its own boundary -- and memoized per record
+instantiation on the `Compiler` (`default_ctor_facts`). Builtins the compiler cannot introspect declare it on
 the `TypeDef` (`cpp_default_init`).
 
 Codegen emits `X() = default;` by it, and a plain record without `__init__`
@@ -1336,7 +1337,7 @@ Kinds (`facts.Kind`):
 
 | Kind | Example | Final at |
 |---|---|---|
-| derived | `RecordInfo.is_nocopy` (with `nocopy_cause`) / `is_send` / `is_sync` (`sema/record_traits.py`) | `types[M]`, between the shape step and the inheritance step of declaration sub-phase 2 |
+| derived | `RecordInfo.is_nocopy` (with `nocopy_cause`) / `is_send` / `is_sync` / `is_storage_movable` (`sema/record_traits.py`; the last is MOVE over the shared storage walk `typesys.stored_parts`, read by the storage-write decider) | `types[M]`, between the shape step and the inheritance step of declaration sub-phase 2 |
 | expanded | `RecordInfo.emitted_member_order`, `FunctionInfo.returns_self_borrow` (`SemanticAnalyzer.publish_body_facts`) | `expanded[M]`, close step 3: decided on the macro-expanded tree, once the module's eager macros have run |
 | body | `FunctionInfo.may_interrupt` (`sema/may_interrupt.py`) | the end of the body's analysis (a nested def's with its enclosing body); a function with no body to analyze is answered from its declaration by `FunctionInfo.may_interrupt_answer`, the one accessor readers use |
 | fixpoint | `FunctionInfo.frame_close_runs_user_code` (`sema/frame_close.py`) | `bodies[C]`, once every body of the import component is analyzed |

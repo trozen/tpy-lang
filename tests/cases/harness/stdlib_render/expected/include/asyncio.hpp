@@ -3225,7 +3225,7 @@ inline ::tpystd::tpy::Poll<std::vector<Settled<__tpy_tp_T>>> _GatherSettledFutur
             if ((::tpy::__getitem__(this->_result_indices, k) == orig_i)) {
                 ::tpy::list_pop_at(this->_result_indices, k);
                 ::tpystd::tplib::box::Box<__tpy_tp_T> box = ::tpy::list_pop_at(this->_result_boxes, k);
-                entry = &*(__slot_1 = Settled<__tpy_tp_T>());
+                entry = &*::tpy::slot_write(__slot_1, Settled<__tpy_tp_T>());
                 entry->value = std::move(box);
                 result.push_back(std::move((*entry)));
                 settled_via_value = true;
@@ -3240,7 +3240,7 @@ inline ::tpystd::tpy::Poll<std::vector<Settled<__tpy_tp_T>>> _GatherSettledFutur
                 if ((::tpy::__getitem__(this->_exc_indices, k) == orig_i)) {
                     ::tpy::list_pop_at(this->_exc_indices, k);
                     ::tpystd::tplib::box::Box<::tpy::Throwable> ebox = ::tpy::list_pop_at(this->_exc_boxes, k);
-                    entry = &*(__slot_2 = Settled<__tpy_tp_T>());
+                    entry = &*::tpy::slot_write(__slot_2, Settled<__tpy_tp_T>());
                     entry->exception = std::move(ebox);
                     result.push_back(std::move((*entry)));
                     break;

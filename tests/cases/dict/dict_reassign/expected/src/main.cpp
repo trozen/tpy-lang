@@ -21,12 +21,12 @@ void main() {
     ::tpy::ordered_map<std::string, ::tpy::BigInt>* d = &__slot_1;
     std::cout << ::tpy::__getitem__((*d), "a") << "\n" << ::tpy::check_signals;
     std::optional<::tpy::ordered_map<std::string, ::tpy::BigInt>> __slot_2;
-    d = &*(__slot_2 = ::tpy::ordered_map<std::string, ::tpy::BigInt>({{"b", ::tpy::BigInt(2)}, {"c", ::tpy::BigInt(3)}}));
+    d = &*::tpy::slot_write(__slot_2, ::tpy::ordered_map<std::string, ::tpy::BigInt>({{"b", ::tpy::BigInt(2)}, {"c", ::tpy::BigInt(3)}}));
     std::cout << ::tpy::__getitem__((*d), "b") << " " << ::tpy::__getitem__((*d), "c") << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>> __slot_3 = ::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>({{"x", 1}, {"y", static_cast<std::string>("hello")}});
     ::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>* d2 = &__slot_3;
     std::optional<::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>> __slot_4;
-    d2 = &*(__slot_4 = ::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>({{"z", static_cast<std::string>("world")}}));
+    d2 = &*::tpy::slot_write(__slot_4, ::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>({{"z", static_cast<std::string>("world")}}));
     ::tpy::Union<int32_t, std::string> v = ::tpy::__getitem__((*d2), "z");
     if (std::holds_alternative<std::string>(v)) {
         auto& __v = std::get<std::string>(v);

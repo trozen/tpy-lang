@@ -94,11 +94,11 @@ std::string correlated_scope_rebind(bool f) {
     std::optional<::tpyapp::fixtures::Tok> __slot_2;
     if (f) {
         std::string buf = ::tpyapp::fixtures::mk("g");
-        tk = &*(__slot_2 = ::tpyapp::fixtures::Tok(buf, 1));
+        tk = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Tok(buf, 1));
     }
     std::optional<::tpyapp::fixtures::Tok> __slot_3;
     if (f) {
-        tk = &*(__slot_3 = ::tpyapp::fixtures::Tok("y", 2));
+        tk = &*::tpy::slot_write(__slot_3, ::tpyapp::fixtures::Tok("y", 2));
     }
     return std::string(::tpy::__str__(::tpy::__getitem__(tk->s, 0)));
 }
@@ -159,7 +159,7 @@ void g_samef_ctor(bool f) {
     std::optional<::tpyapp::fixtures::Tok> __slot_2;
     if (f) {
         std::string buf = ::tpyapp::fixtures::mk("c");
-        tk = &*(__slot_2 = ::tpyapp::fixtures::Tok(buf, 1));
+        tk = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Tok(buf, 1));
     }
     std::string junk = ::tpyapp::fixtures::mk("z");
     if (f) {

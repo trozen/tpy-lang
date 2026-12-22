@@ -69,18 +69,16 @@ std::expected<JsonValue, ::tpystd::tplib::json::parser::JsonError> _read_value(:
             if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
         }
         while (reader.has_next()) {
-            std::string key;
-            {
+            std::string key = ({
                 auto __try_tmp_2 = reader.read_key();
                 if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));
-                key = ::tpy::unwrap_ref_move(*__try_tmp_2);
-            }
-            JsonValue val;
-            {
+                ::tpy::unwrap_ref_move(*__try_tmp_2);
+            });
+            JsonValue val = ({
                 auto __try_tmp_3 = ::tpystd::json::_read_value(reader);
                 if (!__try_tmp_3.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_3.error()));
-                val = ::tpy::unwrap_ref_move(*__try_tmp_3);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_3);
+            });
             ::tpy::__setitem__(d, key, std::move(val));
         }
         {
@@ -96,12 +94,11 @@ std::expected<JsonValue, ::tpystd::tplib::json::parser::JsonError> _read_value(:
             if (!__try_tmp_5.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_5.error()));
         }
         while (reader.has_next()) {
-            JsonValue item;
-            {
+            JsonValue item = ({
                 auto __try_tmp_6 = ::tpystd::json::_read_value(reader);
                 if (!__try_tmp_6.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_6.error()));
-                item = ::tpy::unwrap_ref_move(*__try_tmp_6);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_6);
+            });
             a.push_back(std::move(item));
         }
         {
@@ -114,12 +111,11 @@ std::expected<JsonValue, ::tpystd::tplib::json::parser::JsonError> _read_value(:
         return reader.read_str();
     }
     if ((tok == ::tpystd::tplib::json::parser::JsonToken::NUMBER)) {
-        std::string_view raw;
-        {
+        std::string_view raw = ({
             auto __try_tmp_8 = reader.read_number_raw();
             if (!__try_tmp_8.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_8.error()));
-            raw = ::tpy::unwrap_ref_move(*__try_tmp_8);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_8);
+        });
         bool is_float = false;
         int32_t i = 0;
         int32_t n = ::tpy::__len__(raw);
@@ -185,7 +181,7 @@ JsonValue loads(std::string_view s) {
         {
             auto __try_tmp_13 = ::tpystd::json::_read_value(reader);
             if (!__try_tmp_13.has_value()) { __err_opt_12 = std::move(__try_tmp_13.error()); goto __except_12; }
-            value = ::tpy::unwrap_ref_move(*__try_tmp_13);
+            ::tpy::slot_write(value, ::tpy::unwrap_ref_move(*__try_tmp_13));
         }
         goto __after_try_12;
         // except JsonError:

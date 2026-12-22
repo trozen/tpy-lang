@@ -26,7 +26,7 @@ void loop_carried_section() {
     int32_t i = 0;
     std::optional<Point> __slot_2;
     while ((i < 2)) {
-        p = &*(__slot_2 = Point(i));
+        p = &*::tpy::slot_write(__slot_2, Point(i));
         std::cout << "loop_carried_iter:" << " " << ::tpy::none_attr(q, "x").x << "\n" << ::tpy::check_signals;
         q = &(*p);
         i = ::tpy::add_check<int32_t>(i, 1);
@@ -49,7 +49,7 @@ void for_carried_section() {
     Point* q = &(*p);
     std::optional<Point> __slot_2;
     for (int32_t i = 0; i < 2; ++i) {
-        p = &*(__slot_2 = Point(i));
+        p = &*::tpy::slot_write(__slot_2, Point(i));
         std::cout << "for_carried_iter:" << " " << ::tpy::none_attr(q, "x").x << "\n" << ::tpy::check_signals;
         q = &(*p);
     }
@@ -72,7 +72,7 @@ void foreign_origin_section(std::vector<Point>& xs) {
     Point* q = &(*p);
     std::optional<Point> __slot_1;
     for (int32_t i = 0; i < 2; ++i) {
-        p = &*(__slot_1 = Point(i));
+        p = &*::tpy::slot_write(__slot_1, Point(i));
         std::cout << "foreign_origin_iter:" << " " << ::tpy::none_attr(q, "x").x << "\n" << ::tpy::check_signals;
         q = &(*p);
     }
@@ -94,7 +94,7 @@ void hoisted_body_bind_section() {
     Point* q = &other;
     std::optional<Point> p;
     for (int32_t i = 0; i < 2; ++i) {
-        p = Point(i);
+        ::tpy::slot_write(p, Point(i));
         std::cout << "hoisted_body_bind_iter:" << " " << ::tpy::none_attr(q, "x").x << "\n" << ::tpy::check_signals;
         q = &(*p);
     }
@@ -123,7 +123,7 @@ void two_alias_section() {
     Point __slot_2 = Point(60);
     Point* other = &__slot_2;
     for (int32_t i = 0; i < 3; ++i) {
-        Point* p = &*(__slot_3 = Point(i));
+        Point* p = &*::tpy::slot_write(__slot_3, Point(i));
         saved = p;
         if ((i == 0)) {
             other = p;
@@ -153,7 +153,7 @@ void alias_kind_section() {
     for (int32_t i = 0; i < 3; ++i) {
         held = p;
         std::cout << "alias_kind_iter:" << " " << held->x << "\n" << ::tpy::check_signals;
-        p = &*(__slot_2 = Point(i));
+        p = &*::tpy::slot_write(__slot_2, Point(i));
     }
     held->x = ::tpy::add_check<int32_t>(held->x, 100);
     std::cout << "alias_kind:" << " " << held->x << " " << p->x << "\n" << ::tpy::check_signals;
@@ -177,13 +177,13 @@ void loop_two_site_section() {
     Point __slot_1 = Point(0);
     Point* p = &__slot_1;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(1));
+    p = &*::tpy::slot_write(__slot_2, Point(1));
     std::optional<Point> __slot_3;
     std::optional<Point> __slot_4;
     for (int32_t i = 0; i < 2; ++i) {
         Point& held = (*p);
-        p = &*(__slot_3 = Point((::tpy::add_check<int32_t>(3, i))));
-        p = &*(__slot_4 = Point((::tpy::add_check<int32_t>(5, i))));
+        p = &*::tpy::slot_write(__slot_3, Point((::tpy::add_check<int32_t>(3, i))));
+        p = &*::tpy::slot_write(__slot_4, Point((::tpy::add_check<int32_t>(5, i))));
         if ((i == 1)) {
             held.x = ::tpy::add_check<int32_t>(held.x, 100);
             std::cout << "loop_two_site:" << " " << held.x << " " << p->x << "\n" << ::tpy::check_signals;
@@ -203,12 +203,12 @@ void loop_two_site_silent_section() {
     Point __slot_1 = Point(0);
     Point* p = &__slot_1;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(1));
+    p = &*::tpy::slot_write(__slot_2, Point(1));
     std::optional<Point> __slot_3;
     std::optional<Point> __slot_4;
     for (int32_t i = 0; i < 2; ++i) {
-        p = &*(__slot_3 = Point((::tpy::add_check<int32_t>(3, i))));
-        p = &*(__slot_4 = Point((::tpy::add_check<int32_t>(5, i))));
+        p = &*::tpy::slot_write(__slot_3, Point((::tpy::add_check<int32_t>(3, i))));
+        p = &*::tpy::slot_write(__slot_4, Point((::tpy::add_check<int32_t>(5, i))));
         std::cout << "loop_two_site_silent:" << " " << p->x << "\n" << ::tpy::check_signals;
     }
 }
@@ -240,13 +240,13 @@ void loop_three_site_section() {
     std::optional<Point> __slot_5;
     std::optional<Point> __slot_6;
     for (int32_t i = 0; i < 2; ++i) {
-        p = &*(__slot_4 = Point((::tpy::add_check<int32_t>(10, i))));
+        p = &*::tpy::slot_write(__slot_4, Point((::tpy::add_check<int32_t>(10, i))));
         if ((i == 1)) {
             std::cout << "loop_three_site:" << " " << held->x << " " << later->x << "\n" << ::tpy::check_signals;
         }
-        p = &*(__slot_5 = Point((::tpy::add_check<int32_t>(20, i))));
+        p = &*::tpy::slot_write(__slot_5, Point((::tpy::add_check<int32_t>(20, i))));
         held = p;
-        p = &*(__slot_6 = Point((::tpy::add_check<int32_t>(30, i))));
+        p = &*::tpy::slot_write(__slot_6, Point((::tpy::add_check<int32_t>(30, i))));
         later = p;
     }
     std::cout << "loop_three_site:" << " " << held->x << " " << later->x << " " << p->x << "\n" << ::tpy::check_signals;
@@ -319,7 +319,7 @@ void loop_capture_section() {
         std::optional<Point> p;
         auto __match_subject_1 = ::tpyapp::main::mk((::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(10, i)), 1)));
         {
-            p = std::move(__match_subject_1);
+            ::tpy::slot_write(p, std::move(__match_subject_1));
             if ((i == 0)) {
                 std::cout << "loop_capture_iter:" << " " << ::tpy::none_attr(q, "x").x << "\n" << ::tpy::check_signals;
             }
@@ -342,7 +342,7 @@ void loop_capture_quiet_section() {
         Point* q;
         auto __match_subject_1 = ::tpyapp::main::mk((::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(10, i)), 1)));
         {
-            p = std::move(__match_subject_1);
+            ::tpy::slot_write(p, std::move(__match_subject_1));
             q = &(*p);
             std::cout << "loop_capture_quiet:" << " " << q->x << " " << p->x << "\n" << ::tpy::check_signals;
         }
@@ -370,14 +370,14 @@ void loop_two_site_read_before_section() {
     Point __slot_1 = Point(0);
     Point* p = &__slot_1;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(1));
+    p = &*::tpy::slot_write(__slot_2, Point(1));
     std::optional<Point> __slot_3;
     std::optional<Point> __slot_4;
     for (int32_t i = 0; i < 2; ++i) {
         Point& held = (*p);
         std::cout << "loop_two_site_read_before:" << " " << held.x << "\n" << ::tpy::check_signals;
-        p = &*(__slot_3 = Point((::tpy::add_check<int32_t>(3, i))));
-        p = &*(__slot_4 = Point((::tpy::add_check<int32_t>(5, i))));
+        p = &*::tpy::slot_write(__slot_3, Point((::tpy::add_check<int32_t>(3, i))));
+        p = &*::tpy::slot_write(__slot_4, Point((::tpy::add_check<int32_t>(5, i))));
     }
     std::cout << "loop_two_site_read_before:" << " " << p->x << "\n" << ::tpy::check_signals;
 }
@@ -405,7 +405,7 @@ void unpack_kept_first_pass_section() {
     Point* kept = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
         auto __tup_1 = ::tpyapp::main::mk_pair(i);
-        Point* p = &*(__slot_2 = std::move(std::get<0>(__tup_1)));
+        Point* p = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_1)));
         int32_t k = std::get<1>(__tup_1);
         if ((i == 0)) {
             kept = p;
@@ -438,7 +438,7 @@ void view_through_call_section() {
     std::string_view v = ::tpyapp::main::ident_view(n->s);
     std::optional<Named> __slot_2;
     for (int32_t i = 0; i < 2; ++i) {
-        n = &*(__slot_2 = Named((::tpy::str_concat("n", std::string(::tpy::__str__((::tpy::add_check<int32_t>(i, 1))))))));
+        n = &*::tpy::slot_write(__slot_2, Named((::tpy::str_concat("n", std::string(::tpy::__str__((::tpy::add_check<int32_t>(i, 1))))))));
         std::cout << "view_through_call_iter:" << " " << v << "\n" << ::tpy::check_signals;
         v = ::tpyapp::main::ident_view(n->s);
     }

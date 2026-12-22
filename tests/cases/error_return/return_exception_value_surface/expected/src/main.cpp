@@ -60,12 +60,11 @@ std::expected<int32_t, Tracked> track(int32_t code) {
 //     first = track(code)  # tpyc: ok
 //     return first + track(code) + 1  # tpyc: ok
 std::expected<int32_t, Tracked> track_twice(int32_t code) {
-    int32_t first;
-    {
+    int32_t first = ({
         auto __try_tmp_5 = ::tpyapp::main::track(code);
         if (!__try_tmp_5.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_5.error()));
-        first = ::tpy::unwrap_ref_move(*__try_tmp_5);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_5);
+    });
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(first, ({ auto __er_6 = ::tpyapp::main::track(code); if (!__er_6.has_value()) return ::tpy::make_unexpected(std::move(__er_6.error())); ::tpy::unwrap_ref_move(*__er_6); }))), 1));
 }
 

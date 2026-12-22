@@ -853,7 +853,7 @@ inline void Holder::method(Box& v) {
     Box& a2 = (*std::get<0>(p));
     std::optional<Box> __slot_2;
     auto __tup_2 = ::tpyapp::main::make_mixed(9, v);
-    std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+    std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
     std::get<1>(p) = std::get<1>(__tup_2);
     a.n = ::tpy::add_check<int32_t>(a.n, 100);
     std::cout << "method" << " " << a2.n << " " << std::get<0>(p)->n << "\n" << ::tpy::check_signals;
@@ -876,7 +876,7 @@ inline Built::Built(Box& v) {
     Box& a2 = (*std::get<0>(p));
     std::optional<Box> __slot_2;
     auto __tup_2 = ::tpyapp::main::make_mixed(9, v);
-    std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+    std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
     std::get<1>(p) = std::get<1>(__tup_2);
     a.n = ::tpy::add_check<int32_t>(a.n, 100);
     this->seen = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(a2.n, 100)), std::get<0>(p)->n));
@@ -918,7 +918,7 @@ inline HCtor::HCtor(Box& v) : bp(std::tuple<Box, Box>{Box(50), Box(60)}) {
     std::tuple<Box*, Box*> p{&__slot_1, std::get<1>(__tup_1)};
     std::optional<Box> __slot_2;
     auto __tup_2 = ::tpyapp::main::make_mixed(2, v);
-    std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+    std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
     std::get<1>(p) = std::get<1>(__tup_2);
     p = std::tuple<Box*, Box*>{&(std::get<0>(this->bp)), &(std::get<1>(this->bp))};
     std::get<0>(p)->n = ::tpy::add_check<int32_t>(std::get<0>(p)->n, 100);

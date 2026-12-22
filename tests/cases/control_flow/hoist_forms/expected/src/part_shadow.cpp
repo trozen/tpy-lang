@@ -48,12 +48,11 @@ std::expected<Shade, ::tpyapp::part_placeholders::Bad> make_shade_er(int32_t n) 
 //     Shade = make_shade_er(n)  # tpyc: ok
 //     return Shade.n
 std::expected<int32_t, ::tpyapp::part_placeholders::Bad> er_named_like_type(int32_t n) {
-    Shade Shade{};
-    {
+    Shade Shade = ({
         auto __try_tmp_1 = ::tpyapp::part_shadow::make_shade_er(n);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        Shade = ::tpy::unwrap_ref_move(*__try_tmp_1);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_1);
+    });
     return Shade.n;
 }
 

@@ -217,9 +217,9 @@ void with_pos() {
     auto __ctx_1 = Guard(8);
     auto tag = __ctx_1.__enter__();
     try {
-        d = ::tpy::ordered_map<std::string, int64_t>({{"a", 1}});
+        ::tpy::slot_write(d, ::tpy::ordered_map<std::string, int64_t>({{"a", 1}}));
         ::tpy::__setitem__((*d), "b", ::tpyapp::main::wide());
-        s = ::tpy::ordered_set<int64_t>({1});
+        ::tpy::slot_write(s, ::tpy::ordered_set<int64_t>({1}));
         s->insert(::tpyapp::main::wide());
         s->insert(static_cast<int64_t>(tag));
         std::cout << "with:" << " " << ::tpy::DictPrinter((*d)) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int64_t>>(std::move((*s)))) << "\n" << ::tpy::check_signals;
@@ -528,7 +528,7 @@ void rebind_pos() {
     ::tpy::ordered_map<std::string, int64_t> __slot_1 = ::tpy::ordered_map<std::string, int64_t>({{"a", 1}});
     ::tpy::ordered_map<std::string, int64_t>* dd2 = &__slot_1;
     std::optional<::tpy::ordered_map<std::string, int64_t>> __slot_2;
-    dd2 = &*(__slot_2 = ::tpy::ordered_map<std::string, int64_t>({{"b", ::tpyapp::main::wide()}}));
+    dd2 = &*::tpy::slot_write(__slot_2, ::tpy::ordered_map<std::string, int64_t>({{"b", ::tpyapp::main::wide()}}));
     std::cout << "rebind:" << " " << ::tpy::DictPrinter((*dd2)) << "\n" << ::tpy::check_signals;
 }
 

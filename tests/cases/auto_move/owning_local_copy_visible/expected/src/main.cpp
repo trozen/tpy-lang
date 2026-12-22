@@ -35,7 +35,7 @@ Box ret(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return Box((*b));
 }
@@ -50,7 +50,7 @@ Box receiver(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return Box((*b)).finish();
 }
@@ -99,7 +99,7 @@ std::vector<Box> repeat(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return ::tpy::from_range<std::vector<Box>>(::tpy::repeat_range<Box>(2, {(*b)}));
 }
@@ -204,19 +204,19 @@ void main() {
     r->xs.push_back(9);
     std::cout << "ret" << " " << ::tpy::ListPrinter(w->xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_3;
-    w = &*(__slot_3 = Box(7));
+    w = &*::tpy::slot_write(__slot_3, Box(7));
     std::optional<Box> __slot_4;
-    r = &*(__slot_4 = ::tpyapp::main::receiver((*w), false));
+    r = &*::tpy::slot_write(__slot_4, ::tpyapp::main::receiver((*w), false));
     r->xs.push_back(9);
     std::cout << "receiver" << " " << ::tpy::ListPrinter(w->xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     Pair h = Pair();
     std::optional<Box> __slot_5;
-    r = &*(__slot_5 = ::tpyapp::main::elem(h, true));
+    r = &*::tpy::slot_write(__slot_5, ::tpyapp::main::elem(h, true));
     r->xs.push_back(9);
     std::cout << "elem" << " " << ::tpyapp::main::head(h) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::recv_lent();
     std::optional<Box> __slot_6;
-    w = &*(__slot_6 = Box(7));
+    w = &*::tpy::slot_write(__slot_6, Box(7));
     std::vector<Box> rp = ::tpyapp::main::repeat((*w), false);
     ::tpy::__getitem__(rp, 0).xs.push_back(9);
     std::cout << "repeat" << " " << ::tpy::ListPrinter(w->xs) << " " << ::tpy::ListPrinter(::tpy::__getitem__(rp, 0).xs) << "\n" << ::tpy::check_signals;

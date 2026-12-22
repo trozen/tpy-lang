@@ -60,7 +60,7 @@ void handler_raise_finally() {
                 P __tmp_1 = (*p);
                 ::tpyapp::main::take(std::move(__tmp_1));
                 ::tpyapp::main::boom(true);
-                p = &*(__slot_2 = P(5));
+                p = &*::tpy::slot_write(__slot_2, P(5));
             }
         } catch (...) {
             std::cout << "handler_raise_finally" << " " << ::tpy::__len__(p->xs) << "\n" << ::tpy::check_signals;
@@ -95,7 +95,7 @@ void outer_handler_reads() {
                     P __tmp_1 = (*p);
                     ::tpyapp::main::take(std::move(__tmp_1));
                     ::tpyapp::main::boom(true);
-                    p = &*(__slot_2 = P(5));
+                    p = &*::tpy::slot_write(__slot_2, P(5));
                 }
             }
         } catch (const ::tpy::ValueError&) {
@@ -146,7 +146,7 @@ void swallowed_call() {
         P __tmp_1 = (*p);
         ::tpyapp::main::take(std::move(__tmp_1));
         ::tpyapp::main::boom(true);
-        p = &*(__slot_2 = P(5));
+        p = &*::tpy::slot_write(__slot_2, P(5));
         goto __with_exit_2;
     } catch (::tpy::BaseException& __exc_2) {
         if (!__ctx_2.__exit__({}, &__exc_2, {})) throw;
@@ -185,7 +185,7 @@ __gen_gen_handler_raise_finally gen_handler_raise_finally() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = P(1));
+        p = &*::tpy::slot_write(__ptr_slot_f0, P(1));
         __state = S_JOIN_1;
         continue;
     }
@@ -209,7 +209,7 @@ __gen_gen_handler_raise_finally gen_handler_raise_finally() {
                 P __tmp_1 = (*p);
                 ::tpyapp::main::take(std::move(__tmp_1));
                 ::tpyapp::main::boom(true);
-                p = &*(__ptr_slot_f1 = P(5));
+                p = &*::tpy::slot_write(__ptr_slot_f1, P(5));
                 __fin_ran_6 = true;
                 this->__finally_0();
                 __state = S_JOIN_0;
@@ -244,7 +244,7 @@ __gen_gen_handler_raise_finally gen_handler_raise_finally() {
                 P __tmp_2 = (*p);
                 ::tpyapp::main::take(std::move(__tmp_2));
                 ::tpyapp::main::boom(true);
-                p = &*(__ptr_slot_f1 = P(5));
+                p = &*::tpy::slot_write(__ptr_slot_f1, P(5));
                 __fin_ran_8 = true;
                 this->__finally_0();
                 __state = S_JOIN_0;
@@ -307,7 +307,7 @@ std::expected<int32_t, Fail> error_return_finally() {
                     return __tpy_ret_0;
                 }
             }
-            p = &*(__slot_2 = P(5));
+            p = &*::tpy::slot_write(__slot_2, P(5));
         } catch (...) {
             if (!__fin_ran_9) {
                 std::cout << "error_return_finally" << " " << ::tpy::__len__(p->xs) << "\n" << ::tpy::check_signals;
@@ -394,7 +394,7 @@ void plain_with() {
     try {
         P __tmp_1 = (*p);
         ::tpyapp::main::take(std::move(__tmp_1));
-        p = &*(__slot_2 = P(5));
+        p = &*::tpy::slot_write(__slot_2, P(5));
         goto __with_exit_4;
     } catch (::tpy::BaseException& __exc_4) {
         __ctx_4.__exit__({}, &__exc_4, {});

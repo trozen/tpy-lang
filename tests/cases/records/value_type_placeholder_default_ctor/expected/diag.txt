@@ -1,0 +1,1 @@
+main.py:28: warning: 'z' is created empty before the if, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`

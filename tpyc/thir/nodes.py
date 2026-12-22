@@ -27,7 +27,8 @@ from ..temp_schedule import banks_in_region
 from ..parse import ResultForm, RebindStorage, SourceLocation, TryTier
 from ..parse.nodes import NoneUse, SelectUse
 from ..coercions import coercion_rule
-from ..type_def_registry import ParamPassing, is_float32_type
+from ..type_def_registry import (ParamPassing, is_dict, is_float32_type, is_list,
+                                 is_set)
 from ..sema.landings import literal_token_type
 from ..sema.int_narrowing import renders_its_argument
 from ..typesys import (
@@ -270,6 +271,12 @@ class THIRExpr(THIRNode):
         return self
 
     @property
+    def builds_from_args(self) -> bool:
+        """Whether a slot's `emplace` can take this value's constructor
+        arguments and build it in place (a constructor call)."""
+        return False
+
+    @property
     def as_read(self) -> 'THIRExpr':
         """What a reader classifying this value sees of it: the node itself;
         for a rebinding walrus, the read of its name it evaluates to."""
@@ -428,6 +435,11 @@ class THIRStmt(THIRNode):
         """The name whose record this statement's `binding` holds
         (`stamp_bindings`), None for a statement without one."""
         return None
+
+    @property
+    def writes_in_place(self) -> bool:
+        """An rvalue reseat through the pointer into the old storage."""
+        return self.rebind_storage is RebindStorage.IN_PLACE
 
     @property
     def binding_slot_cpp(self) -> 'str | None':
@@ -617,7 +629,7 @@ class THIRWalrus(THIRExpr):
     global_binding: THIRGlobalBinding | None = field(default=None, kw_only=True)
     cpp_type: 'str | None' = None
     init: 'str | None' = None
-    # The pre-decl's placeholder suffix (`emit_prims.placeholder_init`).
+    # The pre-decl's placeholder suffix (`typesys.placeholder_suffix`).
     placeholder: str = ""
     tail: 'str | None' = None
     addr_of: bool = False
@@ -637,8 +649,10 @@ class THIRWalrus(THIRExpr):
     emplace_cpp: 'str | None' = None
     # A rebound reference local's first binding: the object lands in a slot
     # of this site's own (`own_slot`, holding `fill_cpp`) that the pointer
-    # aims at (`(p = &*(__slot_N = v), *p)`), as its rebinds' objects do.
+    # aims at (`(p = &*::tpy::slot_write(__slot_N, v), *p)`), as its
+    # rebinds' objects do, by the storage-write decider's `fill`.
     fill_cpp: 'str | None' = None
+    fill: 'WriteFill | None' = None
     # A write of a binding declared ahead of the walrus (a `try` hoist, or
     # a rebinding walrus's binding statement): the plain assignment's own
     # write node, which renders as the walrus's operands (`(<write>, *p)`);
@@ -973,6 +987,9 @@ class THIRRootSlot(THIRExpr):
     name: str = ""
     value: THIRExpr = None  # type: ignore[assignment]
     build_first: bool = False
+    # DIRECT: the constructor's arguments build the value in the slot;
+    # otherwise the value moves into it (the storage-write decider's fill).
+    fill: 'WriteFill | None' = None
 
 
 @dataclass(frozen=True)
@@ -1584,6 +1601,10 @@ class THIRCtorCall(THIRExpr):
     # Only inline materialization sites have full-expression backing.
     full_expression_storage: THIROwnedRecord | None = None
 
+    @property
+    def builds_from_args(self) -> bool:
+        return not self.brace_init
+
 
 @dataclass(frozen=True)
 class THIRVarargPack(THIRExpr):
@@ -2137,6 +2158,20 @@ class THIRContainerLiteral(THIRExpr):
     elem_cpp: str | None = None
     typed_brace_cpp: str | None = None
     bare_empty: bool = False
+
+    @property
+    def renders_bare_brace(self) -> bool:
+        """Whether the literal renders as a bare brace (`{1, 2}`), which
+        only an assignment or a declaration of the spelled type deduces:
+        a list or `Array` literal with no self-describing spelling."""
+        if self.typed_brace_cpp is not None or self.make_container:
+            return False
+        t = unwrap_qualifiers(self.result_type)
+        if is_dict(t) or is_set(t):
+            return False
+        if not self.elements and is_list(t):
+            return self.bare_empty
+        return True
 
 
 @dataclass(frozen=True)
@@ -3163,7 +3198,7 @@ def binding_cpp_name(name: str, rec: 'BindingRepr | None') -> str:
 
 class HoistDecl(NamedTuple):
     """A hoisted predeclaration line `cpp_type name<init>;`. `init` is the
-    placeholder suffix (`emit_prims.placeholder_init`), empty for a bare
+    placeholder suffix (`typesys.placeholder_suffix`), empty for a bare
     `T x;`."""
     name: str
     cpp_type: str
@@ -3224,6 +3259,9 @@ class THIRVarDecl(THIRStmt):
     form: Form = Form.VALUE
     is_const: bool = False
     cpp_local_representation: 'LocalBinding | None' = None
+    # Without `init`: the declarator suffix of a slot declared before its
+    # first value (`storage_write.placeholder`).
+    placeholder: str = ""
     # A nullable borrow-tuple decl (`t: tuple[..] | None = make_pair(..)`)
     # bound from an owning call: the storage spelling of the function-local
     # `std::optional<...>` slot the rvalue emplaces into, which the decl
@@ -3287,7 +3325,7 @@ class PtrSlotKind(Enum):
     #   * `RECORD_HOISTED` -- a HOISTED local's decl inside a loop/branch:
     #     the `std::optional<T> __slot_N;` pre-decl rides the function-top
     #     hoist lines and the decl re-emplaces per execution
-    #     (`T* x = &*(__slot_N = init);`).
+    #     (`T* x = &*::tpy::slot_write(__slot_N, init);`).
     RECORD_RVALUE = auto()
     RECORD_HOISTED = auto()
     # `p: Optional[P] = Conformer(...)` for a @dynamic P: the slot types at
@@ -3397,9 +3435,9 @@ class THIRPtrLocalDecl(THIRStmt):
     # DYN_PROTOCOL only: the protocol base pointer spelling (`Base` of
     # `Base* p`), distinct from `cpp_type` (the concrete/adapter SLOT spelling).
     base_cpp: str | None = None
-    # RECORD_HOISTED over a generator / coroutine frame, which is not
-    # assignable: the slot is re-emplaced instead (see THIRAssign.rebuild).
-    rebuild: bool = False
+    # RECORD_HOISTED: how the hoisted slot takes the value (the
+    # storage-write decider's fill, `WriteFill.WRITE` or a brace's ASSIGN).
+    fill: 'WriteFill | None' = None
     # `const T*` (not `T*`): the pointee is a readonly source; only the
     # pointer line takes the prefix -- the rebind `std::optional<T>` slot
     # stays non-const.
@@ -3456,8 +3494,9 @@ class THIRPtrLocalRebind(THIRStmt):
     # not an rvalue reseat of a reference local (allocate as the kind's
     # first write).
     rebind_storage: 'RebindStorage | None' = None
-    # See THIRAssign.rebuild: the slot holds a generator / coroutine frame.
-    rebuild: bool = False
+    # How a slot of the write's own takes the value (the storage-write
+    # decider's fill).
+    fill: 'WriteFill | None' = None
     # A FRAME_RVALUE binding of an open-result local: the C++ spelling of
     # its open `T` (`THIRAssign.open_reseat`).
     open_reseat: 'str | None' = None
@@ -3498,25 +3537,30 @@ class THIRImportInit(THIRStmt):
     calls: tuple[str, ...] = ()
 
 
-class SlotFill(Enum):
-    """How a rebind's storage of its own (`std::optional<X> __slot_N`)
-    takes the new value -- a fact of what the storage holds and of where
-    the rebind lands (`statements.slot_fill`)."""
-    # `slot = v`: the optional's own assignment.
+class WriteFill(Enum):
+    """How a slot write lands its value -- decided once, by the storage-write
+    decider (`thir/lower/storage_write.decide_write`), which also refuses a
+    relocating landing of a value that is not movable."""
+    # A pointer local re-points at a lent value: `p = &v`.
+    REPOINT = auto()
+    # Built at its declaration: `T x = v;` (elided).
+    DIRECT = auto()
+    # `x = v`: a value-type local, an in-place write through the pointer
+    # (`(*p) = v`), a bare brace into an owning slot.
     ASSIGN = auto()
-    # `slot.emplace(v)`: a generator / coroutine object, which is not
-    # assignable.
-    REBUILD = auto()
-    # `slot.emplace(v)`, then the re-lift on its own: the pointer-union
-    # storage, whose current alternative need not be the new member's.
+    # Into an owning optional slot through `::tpy::slot_write`, which
+    # assigns an assignable payload and rebuilds one without assignment.
+    WRITE = auto()
+    # `slot.emplace(v)`: a pointer-union's storage (its alternative may
+    # change), a `@dynamic` adapter slot, a resumable frame's `frame_slot`.
     EMPLACE = auto()
-    # No storage of its own: `(*p) = v` through the pointer.
-    IN_PLACE = auto()
 
 
 class SlotLift(Enum):
     """How a rebound pointer local re-points at what its storage now
     holds, by what that storage holds."""
+    # Nothing re-points: the storage is the binding itself.
+    NONE = auto()
     # The pointee itself, always engaged: `p = &*(slot = v)`.
     ADDRESS = auto()
     # A whole Optional, which may be empty:
@@ -3530,6 +3574,14 @@ class SlotLift(Enum):
     # a pointer form only; at a value form the local takes it:
     # `::tpy::opt_write_fresh(p, slot, v)`.
     OPT_TRAIT = auto()
+
+
+@dataclass(frozen=True)
+class WriteStamp:
+    """The storage-write decider's answer for one slot write: how the value
+    lands (`fill`) and how a pointer local re-points at it (`lift`)."""
+    fill: WriteFill
+    lift: SlotLift = SlotLift.NONE
 
 
 @dataclass(frozen=True)
@@ -3570,25 +3622,24 @@ class THIRAssign(THIRStmt):
     # An rvalue reseat of a pointer-local (`p = Point(2)` over `T* p`):
     # sema's alias-rebind verdict says where the object lands -- IN_PLACE
     # (`(*p) = <rvalue>;`, the superseded object dies here) or OWN (a slot
-    # private to this site, `p = &*(__slot_N = <rvalue>);`). `slot_cpp`
-    # spells the pointee for the OWN slot. None on every other assign.
+    # private to this site, `p = &*::tpy::slot_write(__slot_N, <rvalue>);`).
+    # `slot_cpp` spells the pointee for the OWN slot. None on every other
+    # assign.
     rebind_storage: 'RebindStorage | None' = None
     slot_cpp: 'str | None' = None
-    # The object is a generator / coroutine frame, which is not assignable:
-    # IN_PLACE destroys it and constructs the new one in its storage, OWN
-    # emplaces the site's slot.
     # A binding of an open-result local (`BindingConstruct.OPEN_RESULT`),
     # the C++ spelling of its open `T`: a reference result re-points the
     # local (`reseat_result<T>`), a by-value one fills its slot.
     open_reseat: str | None = None
-    rebuild: bool = False
-    # A pointer-family local's rvalue rebind through storage of its own
-    # (`statements._fresh_pointer_write`): how the storage takes the value
-    # and how the local re-points at it. `inline_slot`: the storage is
+    # How the storage takes the value (the storage-write decider's fill):
+    # a pointer-family local's rvalue rebind through storage of its own
+    # (`statements._fresh_pointer_write`), with how the local re-points at
+    # it, or (no `rebind_storage`) a hoisted owning optional's write
+    # (`::tpy::slot_write(x, v)`). `inline_slot`: the storage is
     # declared at the write itself (`V __slot_N = v;`), not anchored --
     # a pointer-union local whose declaration took no rebind slot
     # (BUGS.md#union-inline-slot-block-scoped-reseat).
-    fill: 'SlotFill | None' = None
+    fill: 'WriteFill | None' = None
     relift: SlotLift = SlotLift.ADDRESS
     inline_slot: bool = False
     # SlotLift.VARIANT: the borrow the local takes of the storage the
@@ -4236,7 +4287,8 @@ class TupleElemBind(Enum):
                   slot (`T __slot_N = std::move(<get>);` + `&__slot_N`),
                   later `_rvalue_reseat` on the element pointer (IN_PLACE
                   `(*std::get<i>(t)) = std::move(<get>);`, OWN
-                  `std::get<i>(t) = &*(__slot_N = std::move(<get>));`)
+                  `std::get<i>(t) = &*::tpy::slot_write(__slot_N,
+                  std::move(<get>));`)
         BORROW -> the element pointer re-points at the holder's
                   (`std::get<i>(t) = <get>;`)
         VALUE  -> a value element moves out of the holder
@@ -4252,7 +4304,7 @@ class THIRTupleElemTarget:
     OWNED element the storage verdict (None: the first binding's own slot)
     and the object's C++ type; in a resumable frame the frame field its
     object takes (`field`, None: in place) and whether that object is a
-    frame rebuilt in the field (`rebuild`)."""
+    frame field's fill (`fill`)."""
     index: int
     elem_type: TpyType
     bind: TupleElemBind
@@ -4263,7 +4315,7 @@ class THIRTupleElemTarget:
     own_slot: THIRRebindSlot | None = field(
         default=None, kw_only=True, compare=False, repr=False)
     field: str | None = None
-    rebuild: bool = False
+    fill: 'WriteFill | None' = None
 
     @property
     def own_slot_cpp(self) -> 'str | None':
@@ -4570,9 +4622,15 @@ class THIRWithItem:
     takes_exc_val: bool
     target_cpp: 'str | None' = None
     frame_ctx: 'THIRFrameHolder | None' = None
+    # With `frame_ctx`: how the frame field takes the owned manager (the
+    # storage-write decider's fill).
+    manager_fill: 'WriteFill | None' = None
     # FRAME_POINTER over a by-value `__enter__` result: the frame's PTR_SLOT
     # holder the object lands in.
     target_field: 'THIRFrameHolder | None' = None
+    # A FRAME_SLOT / FRAME_FIELD / FRAME_POINTER target: how it takes the
+    # `__enter__()` result (the storage-write decider's fill).
+    target_fill: 'WriteFill | None' = None
 
 
 @dataclass(frozen=True)
@@ -4760,18 +4818,24 @@ class THIRErrorReturnBind(THIRStmt):
     """A var-decl / name-assign whose init is a DIRECT @error_return call --
     the statement-level unwrap block:
 
-        [<cpp_type> <name>;]            // predecl when first binding
+        [<cpp_type>* <name>;]           // first binding, pointer local
         {
             auto __try_tmp_N = <call>;
             <check>                     // goto-except / propagate / panic
             <name> = ::tpy::unwrap_ref_move(*__try_tmp_N);
         }
 
-    `decl_cpp` is the predecl's pre-rendered C++ type (`unwrap_ref_type(
+    A first binding of a value local is initialized from the block instead:
+
+        <cpp_type> <name> = ({ auto __try_tmp_N = <call>; <check>
+                               ::tpy::unwrap_ref_move(*__try_tmp_N); });
+
+    `decl_cpp` is the declaration's pre-rendered C++ type (`unwrap_ref_type(
     fi.return_type).to_cpp()`), None when the name is
     already declared (a reassign, or a try-hoisted local). `ptr_rebind`
     switches the bind line to a rebind-slot pointer reseat
-    (`<name> = &*(__slot_N = ::tpy::unwrap_ref_move(*__try_tmp_N));`) --
+    (`<name> = &*::tpy::slot_write(__slot_N,
+    ::tpy::unwrap_ref_move(*__try_tmp_N));`) --
     the `_ptr_from_rvalue_slot` arm.
     `alias_bind` switches it to the borrow-aliasing pointer bind
     (`<name> = &(::tpy::unwrap_ref(*__try_tmp_N));` -- an aliasing result
@@ -4785,9 +4849,6 @@ class THIRErrorReturnBind(THIRStmt):
     name: str
     call: THIRExpr
     decl_cpp: 'str | None' = None
-    # The predecl's value type, whose placeholder it takes
-    # (`emit_prims.placeholder_init`); None for a pointer predecl.
-    decl_type: 'TpyType | None' = None
     ptr_rebind: bool = False
     # With `ptr_rebind`: the reseat's storage verdict and OWN slot pointee
     # spelling (see THIRAssign.rebind_storage).
@@ -4800,6 +4861,9 @@ class THIRErrorReturnBind(THIRStmt):
     frame_slot: 'str | None' = None
     alias_bind: bool = False
     target: 'THIRExpr | None' = None
+    # How the bound local or its slot of its own takes the checked value
+    # (the storage-write decider's fill).
+    fill: 'WriteFill | None' = None
     # Its propagate check returns: `THIRReturn.staged`.
     staged: bool = False
     # See THIRAssign.own_slot.
@@ -4879,6 +4943,9 @@ class THIRMatchBinding:
     # the emit composes `{base}{alias_path}` before sanitizing, or the name
     # would drop those segments.
     alias_path: str = ""
+    # 'assign_move' only: how the hoisted owning optional takes the moved
+    # subject (the storage-write decider's fill).
+    fill: 'WriteFill | None' = None
 
 
 @dataclass(frozen=True)

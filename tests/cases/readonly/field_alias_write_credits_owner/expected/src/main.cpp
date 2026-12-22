@@ -775,7 +775,7 @@ int32_t inv_rebound_getter(G& s) {
     Cell* q = &__slot_1;
     Cell& r = (*q);
     std::optional<Cell> __slot_2;
-    q = &*(__slot_2 = Cell(10));
+    q = &*::tpy::slot_write(__slot_2, Cell(10));
     r.n = ::tpy::add_check<int32_t>(r.n, 1);
     return (::tpy::add_check<int32_t>(r.n, q->n));
 }

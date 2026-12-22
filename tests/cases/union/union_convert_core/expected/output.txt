@@ -64,7 +64,4 @@ shadow_alias_member 5
 shadow_recursive 3 4
 shadow_new 4
 shadow_element 7
-nomove_return 3
-nomove_sinks 4
-nomove_mixed 1 5
 shadow_module [3]

@@ -51,7 +51,7 @@ void test_try_load() {
         {
             auto __try_tmp_4 = Item::try_load_json("_tpy_test_json_io3.json");
             if (!__try_tmp_4.has_value()) { __err_opt_3 = std::move(__try_tmp_4.error()); goto __except_3; }
-            c = ::tpy::unwrap_ref_move(*__try_tmp_4);
+            ::tpy::slot_write(c, ::tpy::unwrap_ref_move(*__try_tmp_4));
         }
         std::cout << c->name << "\n" << ::tpy::check_signals;
         goto __after_try_3;
@@ -94,7 +94,7 @@ void test_try_load_bad() {
         {
             auto __try_tmp_6 = Item::try_load_json("_tpy_test_json_io_bad.json");
             if (!__try_tmp_6.has_value()) { __err_opt_5 = std::move(__try_tmp_6.error()); goto __except_5; }
-            c = ::tpy::unwrap_ref_move(*__try_tmp_6);
+            ::tpy::slot_write(c, ::tpy::unwrap_ref_move(*__try_tmp_6));
         }
         std::cout << c->name << "\n" << ::tpy::check_signals;
         goto __after_try_5;
@@ -118,37 +118,33 @@ std::expected<Item, ::tpystd::tplib::json::parser::JsonError> Item::__json_decod
     int32_t count = 0;
     bool active = false;
     while (__reader.has_next()) {
-        std::string_view __key;
-        {
+        std::string_view __key = ({
             auto __try_tmp_8 = __reader.read_key_raw();
             if (!__try_tmp_8.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_8.error()));
-            __key = ::tpy::unwrap_ref_move(*__try_tmp_8);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_8);
+        });
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "name") {
-            std::string __tpy_m_name;
-            {
+            std::string __tpy_m_name = ({
                 auto __try_tmp_9 = __reader.read_str();
                 if (!__try_tmp_9.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_9.error()));
-                __tpy_m_name = ::tpy::unwrap_ref_move(*__try_tmp_9);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_9);
+            });
             name = __tpy_m_name;
         } else if (__match_subject_1 == "count") {
-            int64_t __tpy_m_raw;
-            {
+            int64_t __tpy_m_raw = ({
                 auto __try_tmp_10 = __reader.read_int();
                 if (!__try_tmp_10.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_10.error()));
-                __tpy_m_raw = ::tpy::unwrap_ref_move(*__try_tmp_10);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_10);
+            });
             int32_t __tpy_m_count = ::tpy::int_cast_check<int32_t>(__tpy_m_raw);
             count = __tpy_m_count;
         } else if (__match_subject_1 == "active") {
-            bool __tpy_m_active;
-            {
+            bool __tpy_m_active = ({
                 auto __try_tmp_11 = __reader.read_bool();
                 if (!__try_tmp_11.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_11.error()));
-                __tpy_m_active = ::tpy::unwrap_ref_move(*__try_tmp_11);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_11);
+            });
             active = __tpy_m_active;
         } else {
             {

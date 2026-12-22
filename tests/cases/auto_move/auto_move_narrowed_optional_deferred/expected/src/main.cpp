@@ -19,7 +19,7 @@ int32_t consume(Handle&& h) {
 int32_t test() {
     Handle* h = nullptr;
     std::optional<Handle> __slot_1;
-    h = &*(__slot_1 = Handle());
+    h = &*::tpy::slot_write(__slot_1, Handle());
     h->value = 77;
     if (!((h != nullptr))) ::tpy::raise_assertion_error();
     return ::tpyapp::main::consume(std::move((*h)));

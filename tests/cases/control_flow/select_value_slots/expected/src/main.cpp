@@ -102,7 +102,7 @@ void reassigned(bool c, bool d, std::vector<std::string>& log) {
     z->n = ::tpy::add_check<int32_t>(z->n, 1);
     int32_t first = z->n;
     std::optional<C> __slot_2;
-    z = &*(__slot_2 = ((d) ? (C(3)) : (::tpyapp::main::make(log))));
+    z = &*::tpy::slot_write(__slot_2, ((d) ? (C(3)) : (::tpyapp::main::make(log))));
     z->n = ::tpy::add_check<int32_t>(z->n, 1);
     std::cout << "reassigned" << " " << ::tpy::print_bool(c) << " " << ::tpy::print_bool(d) << " " << first << " " << z->n << "\n" << ::tpy::check_signals;
 }
@@ -120,9 +120,9 @@ void hoisted(bool c, bool d) {
     std::optional<C> __slot_2;
     C* y;
     if (c) {
-        y = &*(__slot_1 = C(1));
+        y = &*::tpy::slot_write(__slot_1, C(1));
     } else {
-        y = &*(__slot_2 = ((d) ? (C(2)) : (C(3))));
+        y = &*::tpy::slot_write(__slot_2, ((d) ? (C(2)) : (C(3))));
     }
     y->n = ::tpy::add_check<int32_t>(y->n, 1);
     std::cout << "hoisted" << " " << ::tpy::print_bool(c) << " " << ::tpy::print_bool(d) << " " << y->n << "\n" << ::tpy::check_signals;

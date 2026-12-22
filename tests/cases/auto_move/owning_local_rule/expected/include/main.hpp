@@ -447,7 +447,7 @@ inline Box M::ret(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return Box((*b));
 }
@@ -462,7 +462,7 @@ inline int32_t M::own_arg(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     Box __tmp_1 = (*b);
     return ::tpyapp::main::take(std::move(__tmp_1));
@@ -478,7 +478,7 @@ inline Box M::receiver(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Box(1));
+        b = &*::tpy::slot_write(__slot_1, Box(1));
     }
     return Box((*b)).finish();
 }

@@ -37,7 +37,7 @@ void test_own_list_both_branches(bool flag) {
     std::optional<std::vector<int32_t>> __slot_2;
     std::vector<int32_t>* items;
     if (flag) {
-        items = &*(__slot_1 = ::tpyapp::main::make_list());
+        items = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make_list());
     } else {
         items = &*(__slot_2 = std::vector<int32_t>{4, 5, 6});
     }
@@ -74,7 +74,7 @@ void test_list_reassigned_mixed(bool flag) {
 void test_record_one_branch(bool flag) {
     std::optional<Point> p;
     if (flag) {
-        p = Point(1, 2);
+        ::tpy::slot_write(p, Point(1, 2));
     } else {
         return;
     }
@@ -92,9 +92,9 @@ void test_record_both_branches(bool flag) {
     std::optional<Point> __slot_2;
     Point* p;
     if (flag) {
-        p = &*(__slot_1 = Point(1, 2));
+        p = &*::tpy::slot_write(__slot_1, Point(1, 2));
     } else {
-        p = &*(__slot_2 = Point(3, 4));
+        p = &*::tpy::slot_write(__slot_2, Point(3, 4));
     }
     std::cout << p->x << " " << p->y << "\n" << ::tpy::check_signals;
 }
@@ -110,7 +110,7 @@ void test_optional_record_one_branch(bool flag) {
     std::optional<Point> __slot_1;
     Point* p;
     if (flag) {
-        p = &*(__slot_1 = Point(5, 6));
+        p = &*::tpy::slot_write(__slot_1, Point(5, 6));
     } else {
         return;
     }

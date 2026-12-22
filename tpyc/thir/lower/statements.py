@@ -86,7 +86,7 @@ from ...parse.nodes import (
     is_super_del_call,
     read_names,
 )
-from ...typesys import (
+from ...typesys import (placeholder_suffix,
     CallSpellingKind, call_spelling, dyn_protocol_borrow_result,peel_binding, peel_slot, pointer_repr_optional,
                        returns_cpp_reference_shape, store_takes_elements, without_readonly)
 from ...typesys import (
@@ -216,7 +216,7 @@ from ..scalar_leaves import record_owner, storage_leaf
 from ..nodes import (HoistDecl, mapped_node, SeatLifetime, declares_temporaries, THIRCall, THIRStubCallee, THIRStoragePlacement, THIRHoistedBinding,
     builds_assigned_record,
     THIRCtorCall, THIRBorrowTupleLiteral, Form, OpenTSink, PrintForm,
-    PtrSlotKind, SlotFill, SlotLift,
+    PtrSlotKind, SlotLift, WriteFill,
     THIRArgTemp, THIRAssert, THIRAssign, THIRBinOp, THIRBreak,
     THIRBytesLiteral, THIRCoerce,
     THIRContainerLiteral, THIRContinue,
@@ -339,6 +339,14 @@ from .context import (
     binding_source_sites,
     nested_def_prescan,
 )
+from .storage_write import (borrow_tuple_placeholder, enter_source,
+                            lent_unless_value,
+                            global_first_fill, moved_type,
+                            stamp_open_result,
+                            PlaceholderPos, WriteDest, WriteRoute,
+                            WriteSource, placeholder,
+                            stamp_write,
+                            write_braced, write_route, write_source)
 from .checks import (_dunder_call_receiver_ok, owned_literal_layout,
     CallForm, call_form,
     BindingSource,
@@ -2334,8 +2342,9 @@ def _rebind_rvalue_source_ok(init: TpyExpr, target_t: TpyType,
     if copy_construct_source(init, analyzer, frozenset()) is not None:
         return True
     # An rvalue F1-record METHOD call (`cur = nxt.clone()` ->
-    # `cur = &*(__slot_N = nxt->clone());`): the reseat twin of the decl's
-    # method-rvalue REBIND_SLOT admission, same shared disjunct.
+    # `cur = &*::tpy::slot_write(__slot_N, nxt->clone());`): the reseat
+    # twin of the decl's method-rvalue REBIND_SLOT admission, same shared
+    # disjunct.
     if _method_rvalue_record_like(init, analyzer):
         return True
     if (isinstance(init, (TpyCall, TpyMethodCall))
@@ -2384,6 +2393,7 @@ def _closed_frame_first_decl(stmt: TpyVarDecl,
     return THIRStmtSeq(stmts=(
         THIRVarDecl(name=hoist.name, resolved_type=vtype, init=None,
                     cpp_type=hoist.cpp_type,
+                    placeholder=placeholder_suffix(vtype),
                     loc=getattr(stmt, "loc", None)),
         bind))
 
@@ -2578,7 +2588,9 @@ def _value_hoist_entry(rec: BindingRepr, vtype: TpyType,
     cpp = (generic_opt_trait_cpp(vtype, rec.const)
            if rec.construct is BindingConstruct.OPT_TRAIT
            else lc.render_type(render_src))
-    return HoistDecl(rec.name, cpp, emit_prims.placeholder_init(vtype, cpp),
+    return HoistDecl(rec.name, cpp,
+                     placeholder(lc, rec.name, render_src,
+                                 getattr(rec.site, "loc", None)),
                      binding=rec)
 
 
@@ -2885,7 +2897,14 @@ def _lower_ptr_tuple_binding(stmt: TpyVarDecl, ptt: 'TupleType',
                 storage=storage,
                 slot_cpp=lc.render_type(unwrap_readonly(unwrap_ref_type(
                     unwrap_send_sync(unwrap_own(et))))),
-                field=fld, rebuild=frame and frame_object_slot(et)))
+                field=fld,
+                fill=(stamp_write(
+                    lc, (WriteDest.IN_PLACE
+                         if storage is RebindStorage.IN_PLACE
+                         else WriteDest.OWN_SLOT),
+                    unwrap_own(et), name=stmt.name, loc=loc,
+                    source=WriteSource.RELOCATED).fill
+                      if storage is not None else None)))
         elif TupleType._element_is_pointer_repr(et):
             targets.append(THIRTupleElemTarget(
                 index=i, elem_type=et, bind=TupleElemBind.BORROW))
@@ -3052,7 +3071,9 @@ def _borrow_tuple_hoist_entry(rec: BindingRepr, var_type: 'TupleType',
         _record_hoisted_binding(bindings, rec, var_type, lc)
     cpp = (var_type.to_cpp_return_const() if rec.const
            else var_type.to_cpp_return())
-    return HoistDecl(name, cpp, emit_prims.placeholder_init(var_type, cpp))
+    return HoistDecl(name, cpp,
+                     borrow_tuple_placeholder(lc, name, var_type,
+                                              getattr(rec.site, "loc", None)))
 
 
 def _optional_storage_hoist_entry(name: str, var_type: TpyType,
@@ -3210,8 +3231,8 @@ def _error_return_value_bind(stmt, name: str, init: TpyExpr, er_fi, vtype,
         return open_result_write(name, init, stmt, declared.get(name, vtype),
                                  lc, declared, loc, stmt_reject_reason(stmt))
     # A rebind-slot pointer local reseats through its own optional slot --
-    # the same `p = &*(__slot_N = <rvalue>)` render THIRAssign emits, with
-    # the unwrap as the rvalue. Emit reads the slot off `rebind_slots`, so
+    # the same `p = &*::tpy::slot_write(__slot_N, <rvalue>)` render
+    # THIRAssign emits, with the unwrap as the rvalue. Emit reads the slot off `rebind_slots`, so
     # the name must already be declared (its decl allocated the slot); the
     # ptr-variant union locals are excluded because their reseat goes
     # through `union_convert` (ref), not the bare slot address.
@@ -3236,19 +3257,18 @@ def _error_return_value_bind(stmt, name: str, init: TpyExpr, er_fi, vtype,
             or lc.prior_binding(name).frame_slot):
         note_detail("error_return.bind_target")
         raise ThirUnsupported(stmt_reject_reason(stmt))
-    decl_cpp = decl_type = None
+    decl_cpp = None
     first_ptr_bind = False
-    if name not in declared:
-        # First binding: predecl `T name;` before the unwrap block (the goto
-        # / early return would cross an initialized declaration). The
-        # predecl spells the callee's SUCCESS type (`fi.return_type`), not
-        # the decl annotation.
+    first_bind = name not in declared
+    if first_bind:
+        # First binding: the declaration spells the callee's SUCCESS type
+        # (`fi.return_type`), not the decl annotation.
         var_type = er_fi.return_type
         bare = (unwrap_readonly(unwrap_ref_type(var_type))
                 if isinstance(var_type, TpyType) else None)
         inner = bare.wrapped if isinstance(bare, OwnType) else bare
-        # The predecl needs a default-constructible plain-value slot whose
-        # later reads route on the declared type: the scalar/char/enum/
+        # The local is a plain-value slot whose later reads route on the
+        # declared type: the scalar/char/enum/
         # str-family/F1-record families.
         if not (_eligible_scalar(inner) or _eligible_char(inner)
                 or _eligible_enum(inner, analyzer) is not None
@@ -3256,22 +3276,20 @@ def _error_return_value_bind(stmt, name: str, init: TpyExpr, er_fi, vtype,
                 or _resolved_bytes_value(inner, analyzer) is not None
                 or _f1_record(inner, analyzer)
                 # A recursive-alias WRAPPER union (`Own[JsonValue]`) is a
-                # by-value struct with a defaulted ctor, so it predecls and
-                # assigns exactly like the F1-record slot; its reads route
+                # by-value struct, so it binds exactly like the F1-record
+                # slot; its reads route
                 # on the declared union like any other union binding.
                 or (_eligible_wrapper_union(inner, analyzer) is not None
                     and _witness("er.bind_slot_wrapper_union"))):
             note_detail("error_return.bind_slot")
             raise ThirUnsupported(stmt_reject_reason(stmt))
-        decl_type = unwrap_ref_type(var_type)
-        decl_cpp = lc.render_type(decl_type)
+        decl_cpp = lc.render_type(unwrap_ref_type(var_type))
         if lc.declaring(name).pointer:
             # An rvalue-reassigned record binds as a pointer-local over
             # per-site storage (the F2d shape), so a later rebind under a
             # live alias can take storage of its own. This first bind
             # materializes the unwrapped value in a slot the pointer aims at.
             decl_cpp = f"{decl_cpp}*"
-            decl_type = None
             ptr_rebind = True
             first_ptr_bind = True
         declared[name] = vtype
@@ -3287,13 +3305,52 @@ def _error_return_value_bind(stmt, name: str, init: TpyExpr, er_fi, vtype,
         storage = (RebindStorage.OWN if first_ptr_bind
                    else _rebind_storage(stmt, name, lc))
         slot_cpp = _rebind_slot_cpp(declared[name], lc)
+        dest = (WriteDest.IN_PLACE if storage is RebindStorage.IN_PLACE
+                else WriteDest.OWN_SLOT)
     else:
         storage = slot_cpp = None
+        dest = WriteDest.OPT_LOCAL if hoisted_opt else WriteDest.VALUE
+    # The checked value is moved out of the call's try temp into the local.
+    fill = stamp_write(lc, dest, declared[name], name=name, loc=loc,
+                       source=WriteSource.RELOCATED, checked=True,
+                       route=(WriteRoute.ERROR_RETURN
+                              if first_bind and not hoisted_opt
+                              else None)).fill
     return THIRErrorReturnBind(
-        name=name, call=call, decl_cpp=decl_cpp, decl_type=decl_type,
+        name=name, call=call, decl_cpp=decl_cpp,
         ptr_rebind=ptr_rebind,
-        rebind_storage=storage, slot_cpp=slot_cpp,
+        rebind_storage=storage, slot_cpp=slot_cpp, fill=fill,
         staged=lc.exit_staged, loc=loc)
+
+def _frame_with_target_fill(item: TpyWithItem, arm: WithTargetArm,
+                            field: 'THIRFrameHolder | None',
+                            lc: '_LowerCtx') -> 'WriteFill | None':
+    """How a resumable leaf `with` target takes `__enter__()`'s result:
+    emplaced into its frame slot, assigned to its frame field, or -- a
+    pointer target -- written into the item's own frame field (a by-value
+    result) or aimed at (a lent one)."""
+    if arm not in (WithTargetArm.FRAME_SLOT, WithTargetArm.FRAME_FIELD,
+                   WithTargetArm.FRAME_POINTER):
+        return None
+    enter_t = item.enter_type
+    held = (unwrap_readonly(unwrap_own(unwrap_ref_type(enter_t)))
+            if isinstance(enter_t, TpyType) else VoidType())
+    loc = item.context_expr.loc
+    if arm is WithTargetArm.FRAME_POINTER:
+        if field is None:
+            return stamp_write(lc, WriteDest.POINTER, held, name=item.target,
+                               loc=loc, source=WriteSource.BORROW).fill
+        return stamp_write(lc, WriteDest.OWN_SLOT, held, name=item.target,
+                           loc=loc, source=WriteSource.PRVALUE).fill
+    if arm is WithTargetArm.FRAME_SLOT:
+        dest = WriteDest.FRAME_SLOT
+    else:
+        dest = (WriteDest.VALUE if held.is_value_type()
+                else WriteDest.POINTER)
+    return stamp_write(lc, dest, held, name=item.target, loc=loc,
+                       source=enter_source(enter_t),
+                       value_only=lent_unless_value(enter_t)).fill
+
 
 def _owned_record_decl_ok(stmt: TpyVarDecl, vtype: 'TpyType | None',
                           prescan: _Prescan,
@@ -3504,8 +3561,8 @@ def _opt_slot_rvalue_shape(init: TpyExpr, inner: TpyType, analyzer) -> bool:
     return (_record_rvalue_source_shape(init, analyzer)
             # A by-value METHOD call at any reference-typed slot (the
             # argparse builder's accumulator reseat): the same
-            # `p = &*(__slot_N = <rvalue>);` rebind render, type-blind past
-            # the exact-inner equality above.
+            # `p = &*::tpy::slot_write(__slot_N, <rvalue>);` rebind render,
+            # type-blind past the exact-inner equality above.
             or (isinstance(init, TpyMethodCall)
                 and record_like(it_u, analyzer)
                 and is_rvalue_source(analyzer, init))
@@ -3799,8 +3856,8 @@ def _lower_record_ptr_slot_decl(stmt: TpyVarDecl, vtype: TpyType,
                                 loc) -> THIRPtrLocalDecl:
     """First decl of an escape-hoist PLAIN-record pointer-local from a
     record-rvalue init: a HOISTED name (DECL_RECORD_HOISTED_SLOT,
-    `T* x = &*(__slot_N = init);` over a function-top `std::optional<T>`
-    pre-decl) or a name-reassigned (not rvalue-reassigned) local
+    `T* x = &*::tpy::slot_write(__slot_N, init);` over a function-top
+    `std::optional<T>` pre-decl) or a name-reassigned (not rvalue-reassigned) local
     (`T __slot_N = init;\\nT* x = &__slot_N;` -- the REBIND_SLOT render
     minus the rebind slot). The rvalue type must
     EQUAL the declared record -- a subclass rvalue retypes the slot (the
@@ -3848,10 +3905,13 @@ def _lower_record_ptr_slot_decl(stmt: TpyVarDecl, vtype: TpyType,
     else:
         kind = PtrSlotKind.RECORD_RVALUE
         _witness("decl.record_slot_rvalue")
+    fill = (stamp_write(lc, WriteDest.OWN_SLOT, vtype, name=stmt.name,
+                        loc=loc, source=write_source(init)).fill
+            if hoisted else None)
     return THIRPtrLocalDecl(
         name=stmt.name, resolved_type=vtype, kind=kind, init=init,
         owned_storage=borrowed_record(vtype, rec.const, lc.analyzer),
-        cpp_type=lc.render_type(vtype), rebuild=frame_object_slot(vtype),
+        cpp_type=lc.render_type(vtype), fill=fill,
         is_const=rec.const, loc=loc)
 
 
@@ -4026,7 +4086,8 @@ def _lower_global_slot_write(stmt: TpyVarDecl, lc: _LowerCtx,
         # rvalue the materializing slot -- all separate renders. A slot this
         # global already allocated is irrelevant to the pass-through: the
         # bare assign does not touch it, and emit keeps the plain THIRAssign
-        # off the `&*(__slot_N = ...)` reseat arm by its null `rebind_storage`.
+        # off the `&*::tpy::slot_write(__slot_N, ...)` reseat arm by its null
+        # `rebind_storage`.
         if (init_bare.uses_pointer_repr()
                 and isinstance(stmt.init, (TpyCall, TpyMethodCall))
                 and not call_hands_back_value(stmt.init)):
@@ -4251,21 +4312,31 @@ def _lower_global_slot_write(stmt: TpyVarDecl, lc: _LowerCtx,
         _witness("top_level.global_hoist_slot")
         storage = (None if first_write
                    else _rebind_storage(stmt, stmt.name, lc))
+        value = _slot_fill_value(init, slot_t, storage, lc)
         return THIRPtrLocalRebind(
             name=stmt.name, kind=PtrSlotKind.GLOBAL_HOIST_RVALUE,
-            value=_slot_fill_value(init, slot_t, storage, lc),
+            value=value,
             val_cpp=lc.render_type(slot_t), rebind_storage=storage,
-            rebuild=frame_object_slot(slot_t), loc=loc)
+            fill=_global_slot_fill(stmt.name, slot_t, value, storage, lc,
+                                   loc, stmt.init), loc=loc)
     if stmt.name in lc.global_slot_assigned:
         _witness("top_level.global_slot_reuse")
         storage = _rebind_storage(stmt, stmt.name, lc)
+        value = _slot_fill_value(init, slot_t, storage, lc)
         return THIRPtrLocalRebind(
             name=stmt.name, kind=PtrSlotKind.GLOBAL_REBIND,
-            value=_slot_fill_value(init, slot_t, storage, lc),
+            value=value,
             val_cpp=lc.render_type(slot_t), rebind_storage=storage,
-            rebuild=frame_object_slot(slot_t), loc=loc)
+            fill=_global_slot_fill(stmt.name, slot_t, value, storage, lc,
+                                   loc, stmt.init), loc=loc)
     lc.global_slot_assigned.add(stmt.name)
     _witness("top_level.global_slot")
+    # The first value is the static slot's initializer: built there, or,
+    # for a subclass value sliced into it, moved.
+    stamp_write(lc, WriteDest.GLOBAL_SLOT, moved_type(lc, stmt.init, slot_t),
+                name=stmt.name, loc=loc, source=write_source(init),
+                first=True, binding_t=slot_t,
+                same_type=moved_type(lc, stmt.init, slot_t) == slot_t)
     return THIRPtrLocalDecl(
         name=stmt.name, resolved_type=vtype,
         kind=PtrSlotKind.GLOBAL_RVALUE, init=init,
@@ -4478,6 +4549,13 @@ def _dyn_slot_source(stmt, proto: TpyType, lc: _LowerCtx,
                  + ("ref" if entry.entry is DynEntry.REF else "alias"))
     slot_cpp = dyn_slot_cpp(proto, entry, lc.render_type(entry.concrete),
                             analyzer)
+    if slot_cpp is not None:
+        # The adapter built in the slot is a value sink (TODO.md
+        # "Movability: one fact over one walk"): never refused here.
+        stamp_write(lc, WriteDest.ADAPTER,
+                    unwrap_readonly(unwrap_ref_type(concrete_type)),
+                    name=getattr(stmt, "name", ""), loc=stmt.loc,
+                    source=write_source(value, lent=not entry.owns))
     return entry, slot_cpp, value
 
 
@@ -4851,7 +4929,8 @@ def _lower_stmt(stmt: TpyStmt, lc: _LowerCtx, declared: dict[str, TpyType],
             compound = bool(stmt.sub_bodies())
             if compound:
                 lc.compound_decls.append(
-                    CompoundEntry(stmt, declared, [], loop_depth))
+                    CompoundEntry(stmt, declared, [], loop_depth,
+                                  frozenset(declared)))
             try:
                 with (lc.planning(stmt_bound(stmt, lc)),
                       _filled_scope(stmt.init if isinstance(stmt, TpyVarDecl)
@@ -6940,10 +7019,13 @@ def _fresh_unpack_write(stmt: TpyTupleUnpack, i: int, rec: BindingRepr,
                                 lc, loc)
         declared[name] = tt
         if rec.storage_hoisted:
+            fill = stamp_write(lc, WriteDest.OWN_SLOT, unwrap_readonly(tt),
+                               name=name, loc=loc,
+                               source=WriteSource.RELOCATED).fill
             return THIRPtrLocalDecl(name=name, resolved_type=tt,
                                     kind=PtrSlotKind.RECORD_HOISTED,
                                     init=value, cpp_type=cpp, binding=rec,
-                                    loc=loc)
+                                    fill=fill, loc=loc)
         return THIRVarDecl(name=name, resolved_type=tt, init=value,
                            cpp_type=cpp, form=Form.BORROW,
                            cpp_local_representation=LocalBinding.REBIND_SLOT,
@@ -7003,6 +7085,11 @@ def _fresh_unpack_write(stmt: TpyTupleUnpack, i: int, rec: BindingRepr,
     value = _unpack_convert(r, _unpack_local_slot(stmt, i, tt, rec.form,
                                            SlotConstruct.DIRECT_INIT, lc),
                             lc, loc)
+    # An owned element is moved out of the tuple into the local.
+    stamp_write(lc, WriteDest.DIRECT, unwrap_readonly(tt), name=name, loc=loc,
+                source=(WriteSource.RELOCATED if stmt.owns_target(i)
+                        else write_source(value, lent=True)),
+                route=(None if lc.frame is not None else WriteRoute.UNPACK))
     declared[name] = tt
     return THIRVarDecl(name=name, resolved_type=tt, init=value, cpp_type=cpp,
                        binding=rec, loc=loc)
@@ -7098,14 +7185,13 @@ def _owned_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
     hoist, an earlier binding, an earlier target of the same statement):
     the owning optional takes it in place (`optional_storage_write`), a
     pointer local through storage of its own (`own_storage_write`), as a
-    fresh assignment's object lands. None for any other binding, and for
-    an object C++ cannot relocate into that storage."""
+    fresh assignment's object lands; the storage-write decider refuses an
+    object that is not movable. None for any other binding."""
     an = lc.analyzer
     name = stmt.targets[i]
     tt = unwrap_ref_type(_bindings.unpack_target_type(stmt, i, an))
     if not (stmt.owns_target(i) and src.owns and record_like(tt, an)
-            and name in declared and not lc.resumable_leaf_mode
-            and unwrap_readonly(tt).is_movable()):
+            and name in declared and not lc.resumable_leaf_mode):
         return None
     target = lc.declaring(name)
     pointer_write = (target.pointer and target.form is BindingForm.POINTER
@@ -7300,9 +7386,12 @@ def _frame_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
                                                SlotConstruct.DIRECT_INIT, lc),
                                 lc, loc, reason="res.unpack")
         _witness("res.unpack_rebind_ptr")
+        fill = stamp_write(lc, WriteDest.OWN_SLOT, unwrap_own(tt),
+                           name=name, loc=loc,
+                           source=WriteSource.RELOCATED).fill
         return THIRPtrLocalRebind(name=name, kind=PtrSlotKind.FRAME_RVALUE,
                                   value=value, val_cpp=fld, binding=rec,
-                                  loc=loc)
+                                  fill=fill, loc=loc)
     if lc.frame_local(name, FrameLocalClass.UNPACK_PTR) or (
             stmt.is_loop_head
             and lc.frame_local(name, FrameLocalClass.OPT_PTR)):
@@ -7352,6 +7441,9 @@ def _frame_unpack_write(stmt: TpyTupleUnpack, i: int, src: _UnpackElems,
         value = _unpack_convert(r, _unpack_local_slot(stmt, i, slot_t, BindingForm.VALUE,
                                                SlotConstruct.DIRECT_INIT, lc),
                                 lc, loc, reason="res.unpack")
+        stamp_write(lc, WriteDest.FRAME_SLOT, slot_t, name=name, loc=loc,
+                    source=(WriteSource.RELOCATED if src.owns
+                            else WriteSource.BORROW))
         return THIRFrameSlotWrite(name=name, value=value,
                                   cpp_type=lc.render_type(slot_t),
                                   binding=rec, loc=loc)
@@ -7594,6 +7686,8 @@ def _lower_frame_slot_write(stmt: TpyVarDecl, lc: '_LowerCtx',
                 init, owned_tuple_storage_type(_fsw_eff), lc, declared,
                 use=_ExprUse(allow_temps=True))
             _witness("res.frame_own_tuple_literal")
+        stamp_write(lc, WriteDest.FRAME_SLOT, _fsw_eff, name=stmt.name,
+                    loc=stmt.loc)
         return THIRFrameSlotWrite(
             name=stmt.name, value=value,
             cpp_type=lc.render_type(unwrap_readonly(unwrap_ref_type(
@@ -7645,6 +7739,9 @@ def _lower_frame_slot_write(stmt: TpyVarDecl, lc: '_LowerCtx',
         landing = lookup_landing(lc.analyzer.ctx.union_landings,
                                  binding_boundary(stmt))
         value = land_paths(value, st, landing or {}, lc.analyzer)
+    stamp_write(lc, WriteDest.FRAME_SLOT, moved_type(lc, init, slot_t),
+                name=stmt.name, loc=stmt.loc,
+                source=write_source(value, lent=True), src=init)
     return THIRFrameSlotWrite(
         name=stmt.name, value=value, cpp_type=lc.render_type(slot_t),
         loc=stmt.loc)
@@ -7765,6 +7862,8 @@ def _lower_frame_field_assign(stmt: TpyVarDecl, lc: '_LowerCtx',
                                 use=_ExprUse(result=_ExprResultUse.STORAGE,
                                              allow_temps=True))
             _witness("res.frame_union_call")
+            stamp_write(lc, WriteDest.VALUE, _fu, name=stmt.name,
+                        loc=stmt.loc, source=write_source(value), src=init)
             return THIRAssign(
                 target=THIRName(name=stmt.name,
                                 cpp_name=lc.name_cpp(stmt.name),
@@ -7803,6 +7902,10 @@ def _lower_frame_field_assign(stmt: TpyVarDecl, lc: '_LowerCtx',
         # Sema's last-use move, as at the sync reassignment.
         value = THIRMove(result_type=value.result_type, value=value,
                          form=value.form, loc=stmt.loc)
+    stamp_write(lc, WriteDest.VALUE,
+                moved_type(lc, init, unwrap_readonly(declared[stmt.name])),
+                name=stmt.name, loc=stmt.loc,
+                source=write_source(value, lent=True), src=init)
     _witness("res.decl_assign")
     return THIRAssign(
         target=THIRName(name=stmt.name,
@@ -8673,6 +8776,8 @@ def _lower_no_init_decl(stmt: TpyVarDecl, scope: '_LowerScope',
         _witness("decl.no_init_value")
         declared[stmt.name] = nt
         return THIRVarDecl(name=stmt.name, resolved_type=nt, init=None,
+                           placeholder=placeholder(lc, stmt.name, nt, loc,
+                                                   PlaceholderPos.DECL),
                            loc=loc)
     note_detail("decl.no_init")
     raise ThirUnsupported(stmt_reject_reason(stmt))
@@ -8742,6 +8847,9 @@ def open_result_write(name: str, value: TpyExpr, site: object,
     write carries the walrus's `binding`."""
     open_t = unwrap_readonly(unwrap_ref_type(vtype))
     reseat = type_arg_cpp(open_t, ArgPos.FUNCTION, lc.render_type)
+    stamp_open_result(lc, open_t, lc.analyzer.get_expr_type(value),
+                      name=name, loc=loc,
+                      lent=not is_rvalue_source(lc.analyzer, value))
     frame_slot = (rebind_ptr_frame_field(lc, site, reason)
                   if lc.frame_local(name, FrameLocalClass.REBIND_PTR)
                   else None)
@@ -9088,6 +9196,14 @@ def _decl_ptr_variant_slot(stmt, vtype, rec, scope, loc):
                      allow_temps=True))
     # The value-variant slot is the union's storage, built from the member
     # sema landed the value in.
+    # A member value is converted into the union's storage (moved into
+    # the variant); a whole union value of the storage type is built in
+    # place.
+    stamp_write(lc, (WriteDest.UNION_DECL if member is not None
+                     else WriteDest.DIRECT),
+                member if member is not None else ptr_u,
+                name=stmt.name, loc=loc, source=write_source(u_slot_init),
+                route=WriteRoute.OPTIONAL)
     u_slot_init = land_value(u_slot_init, ptr_u, member, lc.analyzer)
     _witness("decl.union_slot_rvalue")
     declared[stmt.name] = vtype
@@ -9794,26 +9910,6 @@ def _fresh_source_read(init: TpyExpr, slot_t: TpyType,
         init, slot_t, lc, declared, loc, use=use), lc)
 
 
-def slot_fill(held_t: TpyType, storage: RebindStorage, *,
-              variant: bool) -> SlotFill:
-    """How a rebind's storage of its own takes the value it holds, of type
-    `held_t`, where sema's verdict lands it (`storage`): a pointer-variant
-    local's union storage (`variant`) is emplaced (the alternative it holds
-    need not be the new one's), an in-place rebind of the pointee writes
-    through the pointer, a generator or coroutine object (not assignable)
-    is rebuilt, anything else -- a plain pointer's whole union included --
-    is assigned."""
-    held = unwrap_readonly(held_t)
-    if variant:
-        return SlotFill.EMPLACE
-    if frame_object_slot(held):
-        return SlotFill.REBUILD
-    if (storage is RebindStorage.IN_PLACE
-            and not isinstance(held, OptionalType)):
-        return SlotFill.IN_PLACE
-    return SlotFill.ASSIGN
-
-
 def _fresh_pointer_write(stmt: 'TpyVarDecl | BindingSource',
                          vtype: 'TpyType | None', ptr_u: 'UnionType | None',
                          lc: '_LowerCtx', declared: dict[str, TpyType],
@@ -9837,14 +9933,40 @@ def _fresh_pointer_write(stmt: 'TpyVarDecl | BindingSource',
     return own_storage_write(stmt.name, vtype, plan.expr,
                              unwrap_readonly(plan.storage_request.type),
                              storage, ptr_u, site, lc, loc,
-                             lambda: stmt_reject_reason(stmt))
+                             lambda: stmt_reject_reason(stmt),
+                             src=stmt.init)
+
+
+def _global_slot_fill(name: str, slot_t: TpyType, value: THIRExpr,
+                      storage: 'RebindStorage | None', lc: '_LowerCtx',
+                      loc: 'SourceLocation | None',
+                      source: 'TpyExpr | None') -> WriteFill:
+    """A module global's write into its hoisted `std::optional` slot or a
+    slot of its own (no `storage` verdict: the first value, which lands in
+    the hoisted slot), or in place through the pointer."""
+    held = moved_type(lc, source, slot_t)
+    if storage is None and not lc.compound_decls:
+        # The module's straight-line first value.
+        return global_first_fill(lc, held, slot_t, name=name, loc=loc,
+                                 source=write_source(value),
+                                 braced=write_braced(value))
+    dest = (WriteDest.IN_PLACE if storage is RebindStorage.IN_PLACE
+            else WriteDest.OWN_SLOT)
+    return stamp_write(lc, dest, held, name=name, loc=loc,
+                       source=write_source(value),
+                       braced=write_braced(value), src=source).fill
 
 
 def optional_storage_write(name: str, target_t: TpyType, value: THIRExpr,
-                           lc: '_LowerCtx', loc) -> THIRAssign:
+                           lc: '_LowerCtx', loc,
+                           src: 'TpyExpr | None' = None) -> THIRAssign:
     """THE write of an object into a single-bind non-value local's owning
     `std::optional<T>` (a hoist's `optional_storage`), by every binding
-    form that hands one over."""
+    form that hands one over; `src` is the value's source expression."""
+    stamp = stamp_write(lc, WriteDest.OPT_LOCAL,
+                        moved_type(lc, src, target_t), name=name,
+                        loc=loc, source=write_source(value),
+                        braced=write_braced(value), src=src)
     return THIRAssign(
         target=THIRName(result_type=target_t, name=name,
                         cpp_name=lc.name_cpp(name), loc=loc),
@@ -9854,7 +9976,7 @@ def optional_storage_write(name: str, target_t: TpyType, value: THIRExpr,
             if builds_assigned_record(value) and unwrap_readonly(
                 unwrap_ref_type(value.result_type)) == target_t
             else None),
-        rebuild=frame_object_slot(target_t),
+        fill=stamp.fill,
         loc=loc)
 
 
@@ -9862,19 +9984,37 @@ def own_storage_write(name: str, vtype: 'TpyType | None', value: THIRExpr,
                       held_t: TpyType, storage: RebindStorage,
                       ptr_u: 'UnionType | None', site: object,
                       lc: '_LowerCtx', loc,
-                      reason: Callable[[], str]) -> THIRAssign:
+                      reason: Callable[[], str],
+                      src: 'TpyExpr | None' = None) -> THIRAssign:
     """THE write of a fresh object into a pointer-family local's storage
     of its own, by every binding form that hands one over (an assignment,
     a walrus, an owned unpack element): `value`,
-    of type `held_t`, fills the storage as what it holds takes a value
-    (`slot_fill`), and the local re-points at it -- a generic `T | None`
-    local only at a pointer instantiation, which the runtime decides."""
+    of type `held_t`, fills the storage as the storage-write decider
+    stamps it, and the local re-points at it -- a generic `T | None`
+    local only at a pointer instantiation, which the runtime decides. A
+    pointer-variant local's union storage is emplaced (the alternative it
+    holds need not be the new one's); an in-place rebind of the pointee
+    writes through the pointer."""
     an = lc.analyzer
     rec = lc.declaring(name)
     trait = rec.construct is BindingConstruct.OPT_TRAIT
-    fill = slot_fill(held_t, storage, variant=ptr_u is not None)
+    held = unwrap_readonly(held_t)
+    in_place = (ptr_u is None and storage is RebindStorage.IN_PLACE
+                and not isinstance(held, OptionalType))
+    dest = (WriteDest.VARIANT if ptr_u is not None
+            else WriteDest.IN_PLACE if in_place else WriteDest.OWN_SLOT)
+    # What moves is the value as written: a union's member, a subclass.
+    moved_t = moved_type(lc, src, held_t)
+    if ptr_u is not None and src is None:
+        vt = unwrap_readonly(unwrap_own(unwrap_ref_type(value.result_type)))
+        if any(vt == m for m in ptr_u.members):
+            moved_t = vt
+    fill = stamp_write(lc, dest, moved_t, name=name, loc=loc,
+                       source=write_source(value),
+                       braced=write_braced(value), binding_t=rec.type,
+                       src=src).fill
     frame_slot = None
-    if lc.resumable_leaf_mode and fill is not SlotFill.IN_PLACE:
+    if lc.resumable_leaf_mode and not in_place:
         frame_slot = frame_ptr_slot_name(lc.frame, site)
         if frame_slot is None:
             note_detail("decl.opt_reseat_source")
@@ -9883,7 +10023,7 @@ def own_storage_write(name: str, vtype: 'TpyType | None', value: THIRExpr,
     if trait:
         # The instantiation decides whether the storage holds the value
         # (a pointer form) or the local does (a value form).
-        assert isinstance(held_t, OptionalType) and fill is SlotFill.ASSIGN
+        assert isinstance(held_t, OptionalType)
         relift = SlotLift.OPT_TRAIT
         slot_cpp = generic_opt_fresh_slot_cpp(held_t, constructed=False)
     elif ptr_u is not None:
@@ -9893,13 +10033,13 @@ def own_storage_write(name: str, vtype: 'TpyType | None', value: THIRExpr,
                   else SlotLift.ADDRESS)
         pointee = _rebind_slot_target(held_t, an)
         slot_cpp = lc.render_type(pointee)
-        if fill is not SlotFill.IN_PLACE:
+        if not in_place:
             value = _spell_brace(value, pointee, lc)
     return THIRAssign(
         target=THIRName(result_type=vtype, name=name,
                         cpp_name=lc.name_cpp(name), loc=loc),
         value=value,
-        rebind_storage=(RebindStorage.IN_PLACE if fill is SlotFill.IN_PLACE
+        rebind_storage=(RebindStorage.IN_PLACE if in_place
                         else RebindStorage.OWN),
         slot_cpp=slot_cpp, fill=fill, relift=relift,
         inline_slot=(relift is SlotLift.VARIANT and not rec.rebind_slot
@@ -10067,13 +10207,10 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
             # comprehension arm at all; the admission alone would only
             # move the reject.
             _witness("reseat.opt_storage_comp")
-            return THIRAssign(
-                target=THIRName(result_type=target_t, name=stmt.name,
-                                cpp_name=lc.name_cpp(stmt.name),
-                                loc=loc),
-                value=_comprehensions._lower_comprehension(
-                    stmt.init, target_t, lc, declared),
-                loc=loc)
+            return optional_storage_write(
+                stmt.name, target_t, _comprehensions._lower_comprehension(
+                    stmt.init, target_t, lc, declared), lc, loc,
+                src=stmt.init)
         move = _move_through_source(stmt, target_t, lc)
         # The optional stands at the block head, where the predecl
         # checked what the frame borrows (`_optional_storage_hoist_entry`).
@@ -10090,7 +10227,8 @@ def _lower_existing_binding(stmt: 'TpyVarDecl | BindingSource',
         # itself -- moved, copied or fresh: the optional built from the
         # subclass would run a user `__init__` taking it.
         value = as_base_of_read(value, target_t, lc) or value
-        return optional_storage_write(stmt.name, target_t, value, lc, loc)
+        return optional_storage_write(stmt.name, target_t, value, lc, loc,
+                                      src=stmt.init)
     # Every other write of a pointer local is its one write
     # (`_lower_pointer_write`).
     if lc.declaring(stmt.name).pointer and stmt.name in declared:
@@ -11275,6 +11413,17 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
                 # renders a fresh value (`&b`), which a move cannot steal.
                 init = THIRMove(result_type=init.result_type, value=init,
                                 form=init.form, loc=loc)
+            if not (lc.top_level_scope or lc.module_init_body
+                    or lc.prescan.binds_global(stmt.name)
+                    or global_name_binding(stmt.name, vtype, lc)
+                    is not None):
+                # A module global of a value type is assigned in its
+                # namespace storage, which no slot write decides.
+                stamp_write(lc, WriteDest.VALUE,
+                            moved_type(lc, stmt.init, unwrap_readonly(tgt_t)),
+                            name=stmt.name, loc=loc,
+                            source=write_source(init, lent=True),
+                            src=stmt.init)
             # A write-seeded native-linkage global's target spells the BARE
             # C name (`g_counter = val;` -- the global-write arm's
             # native_global_names target).
@@ -11364,6 +11513,17 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
             cpp_type = lc.render_type(resolve_tuple_pending(vtype, analyzer))
         else:
             cpp_type = None
+        declared = unwrap_readonly(vtype)
+        held = moved_type(lc, stmt.init, declared)
+        route = (write_route(lc, declared, stmt.name)[0]
+                 if init is not None and held != declared else None)
+        if route is WriteRoute.OPTIONAL:
+            # Built as its own type, then converted into the declared
+            # Optional or union (`std::optional<P> p = P(5);`): the value
+            # moves. A tuple's elements are value sinks.
+            stamp_write(lc, WriteDest.DIRECT, held, name=stmt.name, loc=loc,
+                        source=write_source(init, lent=True),
+                        same_type=False, route=route, src=stmt.init)
         return THIRVarDecl(
             name=stmt.name, resolved_type=vtype, init=init, cpp_type=cpp_type,
             tuple_layout=tuple_layout(vtype, analyzer),
@@ -14213,6 +14373,9 @@ def _lower_with(stmt: TpyWith, lc: _LowerCtx, declared: dict[str, TpyType],
                   WithTargetArm.FRAME_SLOT: "with.frame_slot_target",
                   WithTargetArm.FRAME_FIELD: "with.frame_field_target",
                   WithTargetArm.FRAME_POINTER: "with.frame_pointer_target"}[arm])
+        target_field = (frame_ptr_slot_field(lc.frame, item)
+                        if arm is WithTargetArm.FRAME_POINTER else None)
+        target_fill = _frame_with_target_fill(item, arm, target_field, lc)
         if (arm is WithTargetArm.FRAME_FIELD
                 and lc.frame_local(item.target, FrameLocalClass.BORROW_TUPLE)):
             _witness("with.frame_btuple_target")
@@ -14242,8 +14405,15 @@ def _lower_with(stmt: TpyWith, lc: _LowerCtx, declared: dict[str, TpyType],
             target_cpp=(_with_ptr_target_cpp(item.target, et, lc)
                         if arm is WithTargetArm.PTR_DECL else None),
             frame_ctx=frame_ctx,
-            target_field=(frame_ptr_slot_field(lc.frame, item)
-                          if arm is WithTargetArm.FRAME_POINTER else None),
+            manager_fill=(stamp_write(
+                lc, WriteDest.FRAME_SLOT,
+                unwrap_readonly(unwrap_own(unwrap_ref_type(
+                    lc.analyzer.get_expr_type(item.context_expr)))),
+                name=item.target or "",
+                loc=item.context_expr.loc).fill
+                if frame_ctx is not None else None),
+            target_field=target_field,
+            target_fill=target_fill,
         ))
         # A value target a later binding assigns again is declared where
         # that binding sees it, as one read after is.
@@ -14351,7 +14521,10 @@ def _with_item_outside_scope(stmt: TpyWith, item: TpyWithItem,
         bound_t = held_type(bound_t)
         cpp = lc.render_type(bound_t)
         hoist_decls.append(HoistDecl(
-            it.target, cpp, emit_prims.placeholder_init(bound_t, cpp)))
+            it.target, cpp,
+            placeholder(lc, it.target, bound_t,
+                        getattr(item, "loc", None) or stmt.loc,
+                        statement="with")))
         return replace(it, target_arm=WithTargetArm.ASSIGN)
     if it.target_arm is WithTargetArm.REF:
         # A reference cannot be declared before its scope: a pointer is,

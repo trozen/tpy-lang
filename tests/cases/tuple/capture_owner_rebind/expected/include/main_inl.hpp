@@ -18,14 +18,14 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_suspended::__next__() 
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        current = &*(__ptr_slot_f0 = Cell(1));
+        current = &*::tpy::slot_write(__ptr_slot_f0, Cell(1));
         saved = std::tuple<Cell*>(current);
         current->value = 4;
         __state = S_RESUME_0;
         return std::get<0>(saved)->value;
     }
     case S_RESUME_0: {  // after: yield saved[0].value
-        current = &*(__ptr_slot_f1 = Cell(2));
+        current = &*::tpy::slot_write(__ptr_slot_f1, Cell(2));
         std::get<0>(saved)->value = 9;
         __state = S_RESUME_1;
         return current->value;

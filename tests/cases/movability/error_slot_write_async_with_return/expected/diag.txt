@@ -1,0 +1,3 @@
+main.py:22: error: cannot return a P from this async with: P is not movable (marked @nomove)
+  a return inside it hands its value back through the coroutine's frame, as its exit awaits, so the value moves there;
+  return the value after the `async with` statement

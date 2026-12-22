@@ -15,7 +15,7 @@ void test() {
     Point* p = nullptr;
     std::cout << ::tpy::print_bool((p == nullptr)) << "\n" << ::tpy::check_signals;
     std::optional<Point> __slot_1;
-    p = &*(__slot_1 = Point(1, 2));
+    p = &*::tpy::slot_write(__slot_1, Point(1, 2));
     std::cout << ::tpy::print_bool((p == nullptr)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((p != nullptr)) << "\n" << ::tpy::check_signals;
     std::cout << p->x << "\n" << ::tpy::check_signals;

@@ -1,0 +1,3 @@
+main.py:17: error: cannot move a P into 'G' here: P is not movable (marked @nomove)
+  'G' is bound inside the if, so its value moves into storage declared ahead of the if;
+  bind 'G' once, from a function that picks the value (G = <function>(<condition>))

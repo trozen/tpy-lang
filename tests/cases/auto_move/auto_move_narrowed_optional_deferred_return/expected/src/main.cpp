@@ -13,7 +13,7 @@ namespace tpyapp::main {
 Handle extract() {
     Handle* h = nullptr;
     std::optional<Handle> __slot_1;
-    h = &*(__slot_1 = Handle());
+    h = &*::tpy::slot_write(__slot_1, Handle());
     h->value = 88;
     if (!((h != nullptr))) ::tpy::raise_assertion_error();
     return std::move((*h));

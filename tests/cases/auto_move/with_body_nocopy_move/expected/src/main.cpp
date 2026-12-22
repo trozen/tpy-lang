@@ -16,7 +16,7 @@ void main() {
     auto __ctx_1 = Guard();
     __ctx_1.__enter__();
     try {
-        a = ::tpystd::tplib::box::Box<int32_t>(7);
+        ::tpy::slot_write(a, ::tpystd::tplib::box::Box<int32_t>(7));
         boxes.push_back(std::move((*a)));
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {

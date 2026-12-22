@@ -70,7 +70,7 @@ void method_section() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_2 = B(i));
+        B* b = &*::tpy::slot_write(__slot_2, B(i));
         holder = &(b->rec_m());
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "method in-loop:" << " " << b->m.x << "\n" << ::tpy::check_signals;
@@ -94,7 +94,7 @@ void method_arg_section() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_2 = B(i));
+        B* b = &*::tpy::slot_write(__slot_2, B(i));
         holder = &(b->at(i));
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "method_arg in-loop:" << " " << b->m.x << "\n" << ::tpy::check_signals;
@@ -118,7 +118,7 @@ void free_function_section() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_2 = B(i));
+        B* b = &*::tpy::slot_write(__slot_2, B(i));
         holder = &(::tpyapp::main::first((*b)));
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "free in-loop:" << " " << b->m.x << "\n" << ::tpy::check_signals;
@@ -142,7 +142,7 @@ void chain_section() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_2 = B(i));
+        B* b = &*::tpy::slot_write(__slot_2, B(i));
         holder = &(b->mid.rec_m());
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "chain in-loop:" << " " << b->mid.r.x << "\n" << ::tpy::check_signals;
@@ -168,7 +168,7 @@ void second_arg_section() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_2 = B(i));
+        B* b = &*::tpy::slot_write(__slot_2, B(i));
         holder = &(::tpyapp::main::second_of(k, (*b)));
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "second_arg in-loop:" << " " << b->m.x << " " << k.m.x << "\n" << ::tpy::check_signals;
@@ -192,7 +192,7 @@ void chain_of_calls_section() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_2 = B(i));
+        B* b = &*::tpy::slot_write(__slot_2, B(i));
         holder = &(b->mid_m().rec_m());
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "chain_of_calls in-loop:" << " " << b->mid.r.x << "\n" << ::tpy::check_signals;
@@ -218,7 +218,7 @@ void ternary_section() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_2 = B(i));
+        B* b = &*::tpy::slot_write(__slot_2, B(i));
         holder = &((((i > 0)) ? (b->rec_m()) : (k.rec_m())));
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "ternary in-loop:" << " " << b->m.x << " " << k.m.x << "\n" << ::tpy::check_signals;
@@ -247,7 +247,7 @@ void optional_section() {
     B k = B(9);
     Rec* v = ::tpy::optional_to_ptr(k.opt());
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_1 = B(i));
+        B* b = &*::tpy::slot_write(__slot_1, B(i));
         v = b->opt_m();
         if ((v != nullptr)) {
             v->x = ::tpy::add_check<int32_t>(v->x, 10);
@@ -284,13 +284,13 @@ void while_nested_section() {
     Rec* holder = &__slot_1;
     int32_t i = 0;
     while ((i < 3)) {
-        B* b = &*(__slot_2 = B(i));
+        B* b = &*::tpy::slot_write(__slot_2, B(i));
         holder = &(b->rec_m());
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     std::cout << "while:" << " " << holder->x << "\n" << ::tpy::check_signals;
     for (int32_t j = 0; j < 2; ++j) {
-        B* c = &*(__slot_3 = B((::tpy::add_check<int32_t>(j, 20))));
+        B* c = &*::tpy::slot_write(__slot_3, B((::tpy::add_check<int32_t>(j, 20))));
         for (int32_t n = 0; n < 2; ++n) {
             holder = &(::tpyapp::main::first((*c)));
         }
@@ -314,8 +314,8 @@ void two_roots_section() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* p = &*(__slot_2 = B(i));
-        B* q = &*(__slot_3 = B((::tpy::add_check<int32_t>(i, 10))));
+        B* p = &*::tpy::slot_write(__slot_2, B(i));
+        B* q = &*::tpy::slot_write(__slot_3, B((::tpy::add_check<int32_t>(i, 10))));
         holder = &(::tpyapp::main::either((*p), (*q), (i == 1)));
         holder->x = ::tpy::add_check<int32_t>(holder->x, 100);
         std::cout << "two roots in-loop:" << " " << p->m.x << " " << q->m.x << "\n" << ::tpy::check_signals;
@@ -337,7 +337,7 @@ void nocopy_section() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        Sealed* s = &*(__slot_2 = Sealed(i));
+        Sealed* s = &*::tpy::slot_write(__slot_2, Sealed(i));
         holder = &(s->rec_m());
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "nocopy in-loop:" << " " << s->m.x << "\n" << ::tpy::check_signals;
@@ -445,21 +445,21 @@ void callee_shape_section() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_2 = B(i));
+        B* b = &*::tpy::slot_write(__slot_2, B(i));
         holder = &(b->alias_m());
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "callee alias in-loop:" << " " << b->m.x << "\n" << ::tpy::check_signals;
     }
     std::cout << "callee alias:" << " " << holder->x << "\n" << ::tpy::check_signals;
     for (int32_t i = 0; i < 3; ++i) {
-        B* c = &*(__slot_3 = B(i));
+        B* c = &*::tpy::slot_write(__slot_3, B(i));
         holder = &(c->mid_rec());
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "callee field-call in-loop:" << " " << c->mid.r.x << "\n" << ::tpy::check_signals;
     }
     std::cout << "callee field-call:" << " " << holder->x << "\n" << ::tpy::check_signals;
     for (int32_t i = 0; i < 3; ++i) {
-        B* d = &*(__slot_4 = B(i));
+        B* d = &*::tpy::slot_write(__slot_4, B(i));
         holder = &(::tpyapp::main::reseated((*d), k, (i > 0)));
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "callee reseated in-loop:" << " " << d->m.x << " " << k.m.x << "\n" << ::tpy::check_signals;
@@ -490,7 +490,7 @@ void nested_def_section() {
         Rec __slot_1 = Rec(0);
         Rec* holder = &__slot_1;
         for (int32_t i = 0; i < 3; ++i) {
-            B* b = &*(__slot_2 = B(i));
+            B* b = &*::tpy::slot_write(__slot_2, B(i));
             holder = &(b->rec_m());
             holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
             std::cout << "nested in-loop:" << " " << b->m.x << "\n" << ::tpy::check_signals;
@@ -549,7 +549,7 @@ int32_t __gen_gen_host::inner() {
     std::optional<Rec> r;
     {
         try {
-            r = Rec(5);
+            ::tpy::slot_write(r, Rec(5));
         } catch (...) {
             throw;
         }
@@ -578,7 +578,7 @@ void copy_section() {
     std::optional<Rec> __slot_2;
     for (int32_t i = 0; i < 3; ++i) {
         B b = B(i);
-        holder = &*(__slot_2 = Rec(b.rec_m()));
+        holder = &*::tpy::slot_write(__slot_2, Rec(b.rec_m()));
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "copy in-loop:" << " " << b.m.x << "\n" << ::tpy::check_signals;
     }
@@ -612,7 +612,7 @@ void inverse_section(B& p) {
         B b = B(i);
         holder = &(outer.rec_m());
         holder = &(::tpyapp::main::first(p));
-        holder = &*(__slot_2 = b.own_m());
+        holder = &*::tpy::slot_write(__slot_2, b.own_m());
         total = ::tpy::add_check<int32_t>(total, b.val_m());
         Rec& inner = b.rec_m();
         inner.x = ::tpy::add_check<int32_t>(inner.x, 1);
@@ -702,13 +702,13 @@ void Forward::run() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        B* t = &*(__slot_2 = B(i));
+        B* t = &*::tpy::slot_write(__slot_2, B(i));
         holder = &(this->own_q((*t)));
         holder->x = ::tpy::add_check<int32_t>(holder->x, 1);
     }
     std::cout << "forward sibling:" << " " << holder->x << " " << this->q.x << "\n" << ::tpy::check_signals;
     for (int32_t i = 0; i < 3; ++i) {
-        B* b = &*(__slot_3 = B(i));
+        B* b = &*::tpy::slot_write(__slot_3, B(i));
         holder = &(::tpyapp::main::later((*b)));
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "forward in-loop:" << " " << b->m.x << "\n" << ::tpy::check_signals;
@@ -730,7 +730,7 @@ void __tpy_init() {
     initialized = true;
 
     static std::optional<B> __global_slot_1;
-    TOP = &*(__global_slot_1 = B(60));
+    TOP = &*::tpy::slot_write(__global_slot_1, B(60));
     TOP_HOLD = &(TOP->rec_m());
     TOP_HOLD->x = ::tpy::add_check<int32_t>(TOP_HOLD->x, 1);
     std::cout << "module level:" << " " << TOP_HOLD->x << " " << TOP->m.x << "\n" << ::tpy::check_signals;

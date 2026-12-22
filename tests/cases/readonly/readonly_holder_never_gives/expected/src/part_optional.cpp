@@ -19,7 +19,7 @@ void declared_opt(bool present) {
     const ::tpyapp::fixtures::A* o = nullptr;
     std::optional<::tpyapp::fixtures::A> __slot_1;
     if (present) {
-        o = &*(__slot_1 = ::tpyapp::fixtures::A(20));
+        o = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::A(20));
     }
     if ((o != nullptr)) {
         ::tpyapp::fixtures::A __tmp_1 = (*o);

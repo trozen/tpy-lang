@@ -16,7 +16,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_rvalue_init::__next__(
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        saved = &*(__ptr_slot_f0 = Point(42));
+        saved = &*::tpy::slot_write(__ptr_slot_f0, Point(42));
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(3));
         __state = S_JOIN_0;
@@ -73,7 +73,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_rebind_after_alias::__
         return 1;
     }
     case S_RESUME_0: {  // after: yield 1
-        saved = &*(__ptr_slot_f0 = Point(9));
+        saved = &*::tpy::slot_write(__ptr_slot_f0, Point(9));
         __state = S_RESUME_1;
         return 2;
     }
@@ -112,7 +112,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_rebind_after_none::__n
         return 1;
     }
     case S_RESUME_0: {  // after: yield 1
-        saved = &*(__ptr_slot_f0 = Point(5));
+        saved = &*::tpy::slot_write(__ptr_slot_f0, Point(5));
         __state = S_RESUME_1;
         return 2;
     }
@@ -147,7 +147,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_own_opt_call::__next__
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        got = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::make_opt(3));
+        got = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make_opt(3)));
         __state = S_RESUME_0;
         return 1;
     }
@@ -205,7 +205,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_loop_rebind::__next__(
     }
     case S_JOIN_0: {
         if ((i < n)) {
-            saved = &*(__ptr_slot_f0 = Point((::tpy::mul_check<int32_t>(i, 100))));
+            saved = &*::tpy::slot_write(__ptr_slot_f0, Point((::tpy::mul_check<int32_t>(i, 100))));
             __state = S_RESUME_0;
             return i;
         } else {

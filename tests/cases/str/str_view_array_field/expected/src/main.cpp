@@ -63,7 +63,7 @@ void test_record_reassigned() {
     Person* p = &__slot_1;
     std::string s = p->name;
     std::optional<Person> __slot_2;
-    p = &*(__slot_2 = Person("Eve", 35));
+    p = &*::tpy::slot_write(__slot_2, Person("Eve", 35));
     std::cout << s << "\n" << ::tpy::check_signals;
 }
 

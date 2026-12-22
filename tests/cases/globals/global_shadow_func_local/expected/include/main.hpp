@@ -76,9 +76,9 @@ inline void Picker::pick(bool cond) {
     std::optional<Point> __slot_2;
     Point* p;
     if (cond) {
-        p = &*(__slot_1 = Point(this->val, this->val));
+        p = &*::tpy::slot_write(__slot_1, Point(this->val, this->val));
     } else {
-        p = &*(__slot_2 = Point(0, 0));
+        p = &*::tpy::slot_write(__slot_2, Point(0, 0));
     }
     std::cout << p->x << " " << p->y << "\n" << ::tpy::check_signals;
 }

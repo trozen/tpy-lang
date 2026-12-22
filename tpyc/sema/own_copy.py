@@ -295,6 +295,13 @@ class OwnCopyVerdicts:
         self.walk_low: dict[tuple, int] = {}
         self.cycle_members: dict[tuple, list[tuple]] = {}
         self.cycle_owner: dict[tuple, tuple] = {}
+        # Every body the walk formed, once per instantiation: (its
+        # FunctionInfo, its type substitution, its integer arguments, the
+        # root edge whose walk reached it first). Read after lowering by the
+        # storage-write verdicts a generic body leaves open
+        # (`storage_write.check_open_obligations`).
+        self.bodies: list[tuple] = []
+        self.root_edge: 'OwnCopyEdge | None' = None
 
     def record(self, obligation: OwnCopyObligation, level: DiagnosticLevel,
                message: str) -> None:
@@ -406,13 +413,17 @@ class OwnCopyEdge:
     # The frame of the body's own generator expression: what it copies is
     # the enclosing body's, reported as that member's.
     inline: bool = False
+    # The integer arguments (`Array[P, N]` at `N = 1`): no copy verdict
+    # reads them, the storage-write verdicts of the bodies formed do
+    # (`OwnCopyVerdicts.bodies`).
+    extents: tuple[tuple[str, int], ...] = ()
 
     def key(self) -> tuple:
         """Identity for dedupe: a RecordInfo / FunctionInfo is not hashable.
         The call location is no part of it -- an instantiation is walked
         once, and the copies only it makes are replayed at each call that
         reaches it (`OwnCopyVerdicts.instantiation_copies`)."""
-        return (id(self.callee), self.subst, self.is_record)
+        return (id(self.callee), self.subst, self.is_record, self.extents)
 
 
 def site_key(module: str, loc: object) -> tuple:
@@ -770,11 +781,15 @@ def obligation_params(obligation) -> set[str]:
 
 def _discharge_function(ctx, type_ops, fi, subst: dict, seen: set,
                         verdicts: OwnCopyVerdicts, copies: list,
-                        member: str = "", class_part: bool = True):
+                        member: str = "", class_part: bool = True,
+                        extents: 'dict[str, int] | None' = None):
     """`class_part` False: a member call, whose class's own obligations
     and forwards (`of_class`) its class's instantiation answers. A step
     of `_walk_edge`: yields each instantiation it forms, and is sent
-    that one's copies."""
+    that one's copies. `extents` are the instantiation's integer
+    arguments, passed on to what it forms."""
+    extents = extents or {}
+    verdicts.bodies.append((fi, subst, extents, verdicts.root_edge))
     for obligation in fi.own_copy_obligations:
         if not class_part and obligation.of_class:
             continue
@@ -786,36 +801,56 @@ def _discharge_function(ctx, type_ops, fi, subst: dict, seen: set,
             (name, _collapse_readonly(type_ops.substitute_types(value, subst)))
             for name, value in forward.subst
         )
+        passed = _passed_extents(forward.subst, forward.extents, extents)
         if forward.inline and not class_part:
             # A generator expression's frame is the member's own body: its
             # class part is answered where the member's is.
             found = []
             yield from _discharge_function(ctx, type_ops, forward.callee,
                                            dict(composed), seen, verdicts,
-                                           found, member, class_part=False)
+                                           found, member, class_part=False,
+                                           extents=dict(passed))
         else:
             found = yield OwnCopyEdge(forward.callee, composed,
-                                      forward.is_record)
+                                      forward.is_record, extents=passed)
         if forward.inline and member:
             found = [(o, t, m or member) for o, t, m in found]
         copies.extend(found)
 
 
-def _class_edge(ctx, type_ops, typ: TpyType) -> 'OwnCopyEdge | None':
+def _passed_extents(pairs, own: tuple, enclosing: 'dict[str, int]'
+                    ) -> tuple[tuple[str, int], ...]:
+    """The integer arguments an instantiation formed inside another one
+    takes: its own, and each argument naming an enclosing integer
+    parameter (`Array[P, N]` inside `Runner[N]` at `N = 1`)."""
+    out = list(own)
+    for name, value in pairs:
+        if isinstance(value, int) and not isinstance(value, bool):
+            out.append((name, value))
+        elif (isinstance(value, TypeParamRef)
+                and value.name in enclosing):
+            out.append((name, enclosing[value.name]))
+    return tuple(out)
+
+
+def _class_edge(ctx, type_ops, typ: TpyType,
+                extents: 'dict[str, int] | None' = None
+                ) -> 'OwnCopyEdge | None':
     """The instantiation a generic class type at its arguments forms, as a
     written one does (`TypeOps._note_class_formation`); None for any other
-    type."""
+    type. `extents`: the enclosing instantiation's integer arguments."""
     if not isinstance(typ, NominalType) or not typ.type_args:
         return None
     info = ctx.registry.get_record_for_type(typ)
     if (info is None or not info.is_generic()
             or len(typ.type_args) != len(info.type_params)):
         return None
-    pairs = tuple((n, v) for n, v in type_ops.record_subst(typ, info).items()
-                  if isinstance(v, TpyType))
-    if not pairs:
+    args = type_ops.record_subst(typ, info).items()
+    pairs = tuple((n, v) for n, v in args if isinstance(v, TpyType))
+    passed = _passed_extents(args, (), extents or {})
+    if not pairs and not passed:
         return None
-    return OwnCopyEdge(info, pairs, True)
+    return OwnCopyEdge(info, pairs, True, extents=passed)
 
 
 def _owner_class_edge(ctx, edge: OwnCopyEdge) -> 'OwnCopyEdge | None':
@@ -829,12 +864,11 @@ def _owner_class_edge(ctx, edge: OwnCopyEdge) -> 'OwnCopyEdge | None':
     owner = ctx.registry.find_record_by_qname(fi.owning_type_qname)
     params = (owner.type_params or ()) if owner is not None else ()
     subst = dict(edge.subst)
-    # An integer argument is no part of an edge (`record_own_copy_
-    # instantiation`), so the formation's key holds only the types.
     pairs = tuple((p, subst[p]) for p in params if p in subst)
-    if not pairs:
+    extents = tuple((n, v) for n, v in edge.extents if n in params)
+    if not pairs and not extents:
         return None
-    return OwnCopyEdge(owner, pairs, True)
+    return OwnCopyEdge(owner, pairs, True, extents=extents)
 
 
 def _record_methods(record_info):
@@ -847,19 +881,22 @@ def _record_methods(record_info):
 
 
 def _discharge_record(ctx, type_ops, record_info, subst: dict,
-                      seen: set, verdicts: OwnCopyVerdicts, copies: list):
+                      seen: set, verdicts: OwnCopyVerdicts, copies: list,
+                      extents: 'dict[str, int] | None' = None):
     """A step of `_walk_edge`, as `_discharge_function` is."""
+    extents = extents or {}
     copies.extend(_field_slots(record_info, subst))
     for fi in _record_methods(record_info):
         yield from _discharge_function(ctx, type_ops, fi.root, subst, seen,
                                        verdicts, copies,
-                                       member_site(record_info, fi.root))
+                                       member_site(record_info, fi.root),
+                                       extents=extents)
     # A field's class is formed with this one (`class Outer[T]: b: Box[T]`
     # at `Outer[Own[P]]` holds a `Box[Own[P]]`), written nowhere else.
     for fld in record_info.fields:
         held = type_ops.substitute_types(fld.type, subst)
         for part in named_class_types(held):
-            inner = _class_edge(ctx, type_ops, part)
+            inner = _class_edge(ctx, type_ops, part, extents)
             if inner is not None and not _nested_too_deep(verdicts, inner):
                 copies.extend((yield inner))
     # An ancestor named only through an intermediate generic (`class Kid(
@@ -877,9 +914,12 @@ def _discharge_record(ctx, type_ops, record_info, subst: dict,
             for name, value in zip(parent_info.type_params, parent_args)
             if isinstance(value, TpyType)
         )
-        if not composed:
+        passed = _passed_extents(
+            tuple(zip(parent_info.type_params, parent_args)), (), extents)
+        if not composed and not passed:
             continue
-        copies.extend((yield OwnCopyEdge(parent_info, composed, True)))
+        copies.extend((yield OwnCopyEdge(parent_info, composed, True,
+                                         extents=passed)))
 
 
 # How many instantiations of one class at ever larger arguments a field
@@ -934,6 +974,7 @@ def discharge_edge(ctx, type_ops, edge: OwnCopyEdge, seen: set,
     a diamond of forwards from being walked twice; `verdicts` is the
     compilation's table the walk records into.
     """
+    verdicts.root_edge = edge
     copies = _walk_edge(ctx, type_ops, edge, seen, verdicts)
     refused = next(((o, t, m) for o, t, m in copies
                     if isinstance(o, OwnCompositeLeaf)), None)
@@ -1157,10 +1198,11 @@ def _walk_steps(ctx, type_ops, edge: OwnCopyEdge, seen: set,
     verdicts.walk_low[key] = index
     copies: list = []
     subst = dict(edge.subst)
+    extents = dict(edge.extents)
     try:
         if edge.is_record:
             yield from _discharge_record(ctx, type_ops, edge.callee, subst,
-                                         seen, verdicts, copies)
+                                         seen, verdicts, copies, extents)
         else:
             owner = _owner_class_edge(ctx, edge)
             if owner is not None and owner.key() not in seen:
@@ -1169,7 +1211,8 @@ def _walk_steps(ctx, type_ops, edge: OwnCopyEdge, seen: set,
                 copies.extend((yield owner))
             yield from _discharge_function(ctx, type_ops, edge.callee,
                                            subst, seen, verdicts, copies,
-                                           class_part=owner is None)
+                                           class_part=owner is None,
+                                           extents=extents)
             copies.extend(untwinned_binding_result(edge))
     finally:
         stack.pop()
@@ -1223,3 +1266,4 @@ def lost_write_message(call: TpyCallLike) -> str:
             f"is an iterator, or this is a generic body); a write through it "
             f"is lost -- bind it to a name first (the binding warns), or "
             f"spell the copy with copy(...)")
+

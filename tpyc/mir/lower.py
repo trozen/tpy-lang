@@ -3192,7 +3192,6 @@ class _Lowering:
         own (OWN), or into the referent in place (IN_PLACE, or a local whose
         slot is its storage)."""
         _plain(stmt, {"target", "value", "rebind_storage", "slot_cpp", "fill"})
-        _require(stmt, stmt.fill is not th.SlotFill.REBUILD, "unsupported metadata: rebuild")
         name = self.reference_name(stmt.target)
         shape = self.bound(name)
         _require(stmt, name not in self.parameters, "reference parameter reseat")
@@ -4957,7 +4956,6 @@ class _Lowering:
         _require(stmt, isinstance(stmt, th.THIRAssign) and stmt.relift is th.SlotLift.ADDRESS,
                  "unsupported optional reseat")
         _plain(stmt, {"target", "value", "optional_layout", "rebind_storage", "slot_cpp", "fill"})
-        _require(stmt, stmt.fill is not th.SlotFill.REBUILD, "unsupported metadata: rebuild")
         _require(stmt, isinstance(stmt.target, th.THIRName), "optional assignment needs local")
         _plain(stmt.target, {"name", "is_last_use", "is_movable"})
         name = stmt.target.name

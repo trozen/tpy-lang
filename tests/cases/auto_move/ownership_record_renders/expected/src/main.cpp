@@ -41,9 +41,9 @@ void hoist_field(H& h, int32_t k) {
     A* a;
     {
         try {
-            a = &*(__slot_1 = ::tpyapp::main::make(k));
+            a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
         } catch (const ::tpy::ValueError&) {
-            a = &*(__slot_2 = A(7));
+            a = &*::tpy::slot_write(__slot_2, A(7));
         }
     }
     h.p = std::move((*a));
@@ -62,9 +62,9 @@ void hoist_append(std::vector<A>& out, int32_t k) {
     A* a;
     {
         try {
-            a = &*(__slot_1 = ::tpyapp::main::make(k));
+            a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
         } catch (const ::tpy::ValueError&) {
-            a = &*(__slot_2 = A(7));
+            a = &*::tpy::slot_write(__slot_2, A(7));
         }
     }
     out.push_back(std::move((*a)));
@@ -83,9 +83,9 @@ int32_t hoist_own_arg(int32_t k) {
     A* a;
     {
         try {
-            a = &*(__slot_1 = ::tpyapp::main::make(k));
+            a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
         } catch (const ::tpy::ValueError&) {
-            a = &*(__slot_2 = A(7));
+            a = &*::tpy::slot_write(__slot_2, A(7));
         }
     }
     return ::tpyapp::main::take(std::move((*a)));
@@ -104,9 +104,9 @@ A hoist_return(int32_t k) {
     A* a;
     {
         try {
-            a = &*(__slot_1 = ::tpyapp::main::make(k));
+            a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
         } catch (const ::tpy::ValueError&) {
-            a = &*(__slot_2 = A(7));
+            a = &*::tpy::slot_write(__slot_2, A(7));
         }
     }
     return std::move((*a));
@@ -134,9 +134,9 @@ __gen_hoist_gen hoist_gen(H& h, int32_t k) {
         __state = S_DONE;  // until a yield sets where to resume
         {
             try {
-                a = &*(__ptr_slot_f0 = ::tpyapp::main::make(k));
+                a = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make(k));
             } catch (const ::tpy::ValueError&) {
-                a = &*(__ptr_slot_f1 = A(7));
+                a = &*::tpy::slot_write(__ptr_slot_f1, A(7));
             }
         }
         b.emplace(::tpyapp::main::make((::tpy::add_check<int32_t>(k, 1))));
@@ -179,9 +179,9 @@ __coro_hoist_async hoist_async(H& h, int32_t k) {
         __state = S_DONE;  // until a yield sets where to resume
         {
             try {
-                a = &*(__ptr_slot_f0 = ::tpyapp::main::make(k));
+                a = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make(k));
             } catch (const ::tpy::ValueError&) {
-                a = &*(__ptr_slot_f1 = A(7));
+                a = &*::tpy::slot_write(__ptr_slot_f1, A(7));
             }
         }
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -227,9 +227,9 @@ std::expected<void, EE> hoist_error_return(H& h, int32_t k) {
     A* a;
     {
         try {
-            a = &*(__slot_1 = ::tpyapp::main::make(k));
+            a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
         } catch (const ::tpy::ValueError&) {
-            a = &*(__slot_2 = A(7));
+            a = &*::tpy::slot_write(__slot_2, A(7));
         }
     }
     h.p = std::move((*a));
@@ -252,9 +252,9 @@ void hoist_nested(H& h, int32_t k) {
         A* a;
         {
             try {
-                a = &*(__slot_1 = ::tpyapp::main::make(k));
+                a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
             } catch (const ::tpy::ValueError&) {
-                a = &*(__slot_2 = A(7));
+                a = &*::tpy::slot_write(__slot_2, A(7));
             }
         }
         h.p = std::move((*a));
@@ -307,12 +307,12 @@ void joined_fresh(H& h, bool c) {
     std::tuple<A*, A*> ft;
     if (c) {
         auto __tup_1 = std::tuple<A, A>{A(1), A(2)};
-        std::get<0>(ft) = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
-        std::get<1>(ft) = &*(__slot_2 = std::move(std::get<1>(__tup_1)));
+        std::get<0>(ft) = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
+        std::get<1>(ft) = &*::tpy::slot_write(__slot_2, std::move(std::get<1>(__tup_1)));
     } else {
         auto __tup_2 = std::tuple<A, A>{A(3), A(4)};
-        std::get<0>(ft) = &*(__slot_3 = std::move(std::get<0>(__tup_2)));
-        std::get<1>(ft) = &*(__slot_4 = std::move(std::get<1>(__tup_2)));
+        std::get<0>(ft) = &*::tpy::slot_write(__slot_3, std::move(std::get<0>(__tup_2)));
+        std::get<1>(ft) = &*::tpy::slot_write(__slot_4, std::move(std::get<1>(__tup_2)));
     }
     h.m = std::tuple<A, A>{std::move((*std::get<0>(ft))), std::move((*std::get<1>(ft)))};
 }
@@ -331,11 +331,11 @@ void hoisted_mixed(H& h, Q& q, int32_t k) {
     {
         try {
             auto __tup_1 = std::tuple<A, Q*>{::tpyapp::main::make(k), &(q)};
-            std::get<0>(m) = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
+            std::get<0>(m) = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
             std::get<1>(m) = std::get<1>(__tup_1);
         } catch (const ::tpy::ValueError&) {
             auto __tup_2 = std::tuple<A, Q*>{A(7), &(q)};
-            std::get<0>(m) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(m) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
             std::get<1>(m) = std::get<1>(__tup_2);
         }
     }
@@ -358,9 +358,9 @@ A hoisted_finally(int32_t k) {
     A* a;
     {
         try {
-            a = &*(__slot_1 = ::tpyapp::main::make(k));
+            a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
         } catch (const ::tpy::ValueError&) {
-            a = &*(__slot_2 = A(7));
+            a = &*::tpy::slot_write(__slot_2, A(7));
         }
     }
     {
@@ -397,9 +397,9 @@ A hoisted_finally(int32_t k) {
         __state = S_DONE;  // until a yield sets where to resume
         {
             try {
-                a = &*(__ptr_slot_f0 = ::tpyapp::main::make(k));
+                a = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make(k));
             } catch (const ::tpy::ValueError&) {
-                a = &*(__ptr_slot_f1 = A(7));
+                a = &*::tpy::slot_write(__ptr_slot_f1, A(7));
             }
         }
         __state = S_JOIN_0;
@@ -549,7 +549,7 @@ void try_finally_store(H& h, int32_t k) {
     std::optional<A> x;
     {
         try {
-            x = ::tpyapp::main::make(k);
+            ::tpy::slot_write(x, ::tpyapp::main::make(k));
         } catch (...) {
             std::cout << "try_finally_store finally" << "\n" << ::tpy::check_signals;
             throw;
@@ -570,7 +570,7 @@ void try_finally_nocopy(H& h, int32_t k) {
     std::optional<N> x;
     {
         try {
-            x = N(k);
+            ::tpy::slot_write(x, N(k));
         } catch (...) {
             std::cout << "try_finally_nocopy finally" << "\n" << ::tpy::check_signals;
             throw;

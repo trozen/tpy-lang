@@ -34,7 +34,7 @@ int32_t reseat_position(bool c) {
     Base* b = nullptr;
     std::optional<Base> __slot_1;
     if (c) {
-        b = &*(__slot_1 = Child());
+        b = &*::tpy::slot_write(__slot_1, Child());
     }
     if ((b == nullptr)) {
         return -1;
@@ -59,7 +59,7 @@ __gen_gen gen() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        b = &*(__ptr_slot_f0 = Child());
+        b = &*::tpy::slot_write(__ptr_slot_f0, Child());
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

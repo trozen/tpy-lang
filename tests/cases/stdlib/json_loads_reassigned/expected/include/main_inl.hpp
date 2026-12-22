@@ -14,8 +14,8 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_in_generator::__ne
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        v = &*(__ptr_slot_f0 = ::tpystd::json::loads("[1]"));
-        v = &*(__ptr_slot_f1 = ::tpystd::json::loads("[5, 6]"));
+        v = &*::tpy::slot_write(__ptr_slot_f0, ::tpystd::json::loads("[1]"));
+        v = &*::tpy::slot_write(__ptr_slot_f1, ::tpystd::json::loads("[5, 6]"));
         __state = S_RESUME_0;
         return ::tpystd::json::dumps((*v), 0, false);
     }

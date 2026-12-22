@@ -21,7 +21,7 @@ std::vector<R> mk() {
 void free_walrus() {
     std::vector<R> xs = ::tpyapp::part_walrus::mk();
     std::optional<std::vector<R>> ys;
-    int32_t t = ::tpyapp::part_walrus::take((ys = std::move(xs), *ys));
+    int32_t t = ::tpyapp::part_walrus::take((::tpy::slot_write(ys, std::move(xs)), *ys));
     std::cout << "walrus free" << " " << t << " " << ::tpy::__len__((*ys)) << "\n" << ::tpy::check_signals;
 }
 
@@ -33,7 +33,7 @@ void free_walrus() {
 void gen_walrus() {
     std::vector<R> xs = ::tpyapp::part_walrus::mk();
     std::optional<std::vector<R>> ys;
-    auto it = ::tpyapp::part_walrus::gen((ys = std::move(xs), *ys));
+    auto it = ::tpyapp::part_walrus::gen((::tpy::slot_write(ys, std::move(xs)), *ys));
     std::cout << "walrus gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(it)) << " " << ::tpy::__len__((*ys)) << "\n" << ::tpy::check_signals;
 }
 
@@ -47,7 +47,7 @@ void method_gen_walrus() {
     std::vector<R> xs = ::tpyapp::part_walrus::mk();
     G g = G();
     std::optional<std::vector<R>> ys;
-    auto it = g.mgen((ys = std::move(xs), *ys));
+    auto it = g.mgen((::tpy::slot_write(ys, std::move(xs)), *ys));
     std::cout << "walrus method gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(it)) << " " << ::tpy::__len__((*ys)) << "\n" << ::tpy::check_signals;
 }
 

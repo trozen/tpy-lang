@@ -23,7 +23,7 @@ int32_t use(Holder& h, bool c) {
     if (c) {
         auto __tup_1 = ::tpyapp::main::make_pair(9);
         std::get<0>(t) = std::move(std::get<0>(__tup_1));
-        std::get<1>(t) = &*(__slot_1 = std::move(std::get<1>(__tup_1)));
+        std::get<1>(t) = &*::tpy::slot_write(__slot_1, std::move(std::get<1>(__tup_1)));
     } else {
         t = std::tuple<int32_t, Box*>{std::get<0>(h.pair), &(std::get<1>(h.pair))};
     }

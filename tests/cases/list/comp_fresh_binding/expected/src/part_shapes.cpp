@@ -263,7 +263,7 @@ void view_hoist(bool flag, std::vector<std::tuple<std::string, int32_t>>& pairs)
     std::string_view s;
     if (flag) {
         s = "hello";
-        r = &*(__slot_1 = ({
+        r = &*::tpy::slot_write(__slot_1, ({
             std::vector<int32_t> __result;
             auto& __obj_0 = pairs;
             __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -545,7 +545,7 @@ void rebound(bool k, std::vector<Box>& ps) {
     Box* a = &__slot_1;
     std::optional<Box> __slot_2;
     if (k) {
-        a = &*(__slot_2 = Box(2));
+        a = &*::tpy::slot_write(__slot_2, Box(2));
     }
     std::vector<int32_t> s = ({
         std::vector<int32_t> __result;

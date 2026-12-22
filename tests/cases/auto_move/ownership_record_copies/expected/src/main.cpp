@@ -35,12 +35,12 @@ void joined_swapped(H& h, A& a, bool c) {
     std::tuple<A*, A*> ft;
     if (c) {
         auto __tup_1 = std::tuple<A, A*>{A(1), &(a)};
-        std::get<0>(ft) = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(ft) = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
         std::get<1>(ft) = std::get<1>(__tup_1);
     } else {
         auto __tup_2 = std::tuple<A*, A>{&(a), A(2)};
         std::get<0>(ft) = std::get<0>(__tup_2);
-        std::get<1>(ft) = &*(__slot_2 = std::move(std::get<1>(__tup_2)));
+        std::get<1>(ft) = &*::tpy::slot_write(__slot_2, std::move(std::get<1>(__tup_2)));
     }
     h.t = std::tuple<A, A>{(*std::get<0>(ft)), (*std::get<1>(ft))};
 }
@@ -57,7 +57,7 @@ void borrowed_arm(H& h, int32_t k) {
     A* a;
     {
         try {
-            a = &*(__slot_1 = ::tpyapp::main::make(k));
+            a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
         } catch (const ::tpy::ValueError&) {
             a = &(h.q);
         }
@@ -78,7 +78,7 @@ void if_borrowed_arm(H& h, std::vector<A>& out, bool c) {
     if (c) {
         v = &(h.q);
     } else {
-        v = &*(__slot_1 = ::tpyapp::main::make(7));
+        v = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(7));
     }
     A __tmp_1 = (*v);
     out.push_back(std::move(__tmp_1));
@@ -100,7 +100,7 @@ A borrowed_arm_finally(H& h, int32_t k) {
     A* a;
     {
         try {
-            a = &*(__slot_1 = ::tpyapp::main::make(k));
+            a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
         } catch (const ::tpy::ValueError&) {
             a = &(h.q);
         }
@@ -139,9 +139,9 @@ A finally_rebind(int32_t k) {
     A* a;
     {
         try {
-            a = &*(__slot_1 = ::tpyapp::main::make(k));
+            a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(k));
         } catch (const ::tpy::ValueError&) {
-            a = &*(__slot_2 = A(7));
+            a = &*::tpy::slot_write(__slot_2, A(7));
         }
     }
     std::optional<A> __slot_3;
@@ -151,12 +151,12 @@ A finally_rebind(int32_t k) {
             A __tpy_ret_0 = A((*a));
             __fin_ran_2 = true;
             std::cout << "finally_rebind reads" << " " << ::tpy::__len__(a->items) << "\n" << ::tpy::check_signals;
-            a = &*(__slot_3 = A(9));
+            a = &*::tpy::slot_write(__slot_3, A(9));
             return __tpy_ret_0;
         } catch (...) {
             if (!__fin_ran_2) {
                 std::cout << "finally_rebind reads" << " " << ::tpy::__len__(a->items) << "\n" << ::tpy::check_signals;
-                a = &*(__slot_3 = A(9));
+                a = &*::tpy::slot_write(__slot_3, A(9));
             }
             throw;
         }
@@ -244,9 +244,9 @@ __coro_own_param_suspend own_param_suspend(A a) {
         __state = S_DONE;  // until a yield sets where to resume
         {
             try {
-                a = &*(__ptr_slot_f0 = ::tpyapp::main::make(k));
+                a = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make(k));
             } catch (const ::tpy::ValueError&) {
-                a = &*(__ptr_slot_f1 = A(7));
+                a = &*::tpy::slot_write(__ptr_slot_f1, A(7));
             }
         }
         __state = S_JOIN_1;

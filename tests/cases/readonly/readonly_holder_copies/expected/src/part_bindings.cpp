@@ -10,7 +10,7 @@ namespace tpyapp::part_bindings {
 //         del w  # tpyc: ok
 void walrus_del() {
     std::optional<::tpyapp::fixtures::A> w;
-    if (((w = ::tpyapp::fixtures::mk(1), *w).v > 0)) {
+    if (((::tpy::slot_write(w, ::tpyapp::fixtures::mk(1)), *w).v > 0)) {
         ::tpyapp::fixtures::show("walrus", (*w));
     }
 }

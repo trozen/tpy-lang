@@ -23,6 +23,8 @@ _CPP_TESTS = PROJECT_ROOT / "runtime" / "cpp" / "tests"
 # failure, so the C++ file owns its own assertions.
 _SELFCHECKS = [
     ("test_frame_slot_forms.cpp", "resumable-frame slot storage forms"),
+    ("test_slot_write_forms.cpp",
+     "slot_write assigns an assignable payload, rebuilds one without assignment, and reads an aliasing source first"),
     ("test_handover_forms.cpp",
      "an owning element slot hands over exact containers only, copying no element"),
     ("test_frame_state_pin.cpp",

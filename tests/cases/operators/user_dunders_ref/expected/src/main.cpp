@@ -99,7 +99,7 @@ void test_binop_assign() {
     Vec* v = &__slot_1;
     Vec inc = Vec(10.0, 20.0);
     std::optional<Vec> __slot_2;
-    v = &*(__slot_2 = (((*v)) + (inc)));
+    v = &*::tpy::slot_write(__slot_2, (((*v)) + (inc)));
     std::cout << ::tpy::print_float(v->x) << " " << ::tpy::print_float(v->y) << "\n" << ::tpy::check_signals;
 }
 

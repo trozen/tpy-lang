@@ -17,7 +17,7 @@ int32_t __gen_gen::inner() {
     Rec* holder = &__slot_1;
     for (int32_t q = 0; q < 3; ++q) {
         auto __tup_1 = ::tpyapp::main::pair(q);
-        B* b = &*(__slot_2 = std::move(std::get<0>(__tup_1)));
+        B* b = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_1)));
         int32_t c = std::get<1>(__tup_1);
         holder = &(b->rec_m());
     }

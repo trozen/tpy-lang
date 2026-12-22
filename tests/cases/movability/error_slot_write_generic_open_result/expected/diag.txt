@@ -1,0 +1,3 @@
+main.py:19: error: cannot move a P into 'z' here: at `pick[Own[P]]` (called at main.py:27), P is not movable (marked @nomove)
+  'z' is bound inside the if, so its value moves into storage declared ahead of the if;
+  bind 'z' once, after the if or with a conditional expression (z = <value> if <condition> else <other value>)

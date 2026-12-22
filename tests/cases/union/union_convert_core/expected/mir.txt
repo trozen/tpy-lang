@@ -9,13 +9,13 @@ fixtures::Node.__init__@6:4: covered (storage: no_proof_required), summary: know
 fixtures::Holder.__init__@11:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 fixtures::Leaf.__init__@38:4: covered (storage: no_proof_required), summary: known
 main::__tpy_init: uncovered (module initialization)
-main::spot@19:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::first@25:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::make@29:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::field_val@34:0: uncovered (unsupported metadata: cpp_local_representation), summary: opaque (unsupported metadata: cpp_local_representation)
-main::param_ro@39:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::main@44:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::Spot.__init__@15:4: covered (storage: no_proof_required), summary: known
+main::spot@18:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::first@24:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::make@28:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::field_val@33:0: uncovered (unsupported metadata: cpp_local_representation), summary: opaque (unsupported metadata: cpp_local_representation)
+main::param_ro@38:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::main@43:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Spot.__init__@14:4: covered (storage: no_proof_required), summary: known
 part_elements::__tpy_init: uncovered (module initialization)
 part_elements::pick@9:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 part_elements::take_own@15:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
@@ -24,17 +24,6 @@ part_elements::bump_nl@35:0: covered (storage: no_proof_required), summary: know
 part_elements::mut_val@40:0: covered (storage: no_proof_required), summary: known
 part_elements::alias_param@45:0: covered (storage: no_proof_required), summary: known
 part_elements::main@51:0: uncovered (unsupported union record holding), summary: opaque (unsupported union record holding)
-part_nomove::__tpy_init: uncovered (module initialization)
-part_nomove::val@30:0: covered (storage: no_proof_required), summary: opaque (summary record: custom record special member)
-part_nomove::node_val@36:0: covered (storage: no_proof_required), summary: known
-part_nomove::mk@42:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_nomove::lit@49:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-part_nomove::app_mixed@56:0: uncovered (unsupported union declaration), summary: opaque (unsupported union declaration)
-part_nomove::main@63:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-part_nomove::P1.__copy__@14:4: uncovered (custom record special member)
-part_nomove::P1.__init__@11:4: uncovered (custom record special member), summary: opaque (custom record special member)
-part_nomove::P2.__init__@21:4: covered (storage: no_proof_required), summary: known
-part_nomove::Node.__init__@26:4: covered (storage: no_proof_required), summary: known
 part_nullable::__tpy_init: uncovered (module initialization)
 part_nullable::describe@13:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 part_nullable::bump_n@21:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)

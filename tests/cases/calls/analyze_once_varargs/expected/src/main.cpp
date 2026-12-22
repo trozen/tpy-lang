@@ -34,7 +34,7 @@ void main() {
     std::array<int32_t, 3> __tmp_1{std::move(*c).take().v, std::move(d).take().v, 3};
     std::cout << "plain:" << " " << ::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_1)) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_2;
-    c = &*(__slot_2 = B(4));
+    c = &*::tpy::slot_write(__slot_2, B(4));
     std::array<int32_t, 2> __tmp_2{std::move(*c).take().v, 5};
     std::cout << "generic:" << " " << ::tpyapp::main::count<int32_t>(::tpy::varargs<int32_t>(__tmp_2)) << "\n" << ::tpy::check_signals;
 }

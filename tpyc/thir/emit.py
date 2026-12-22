@@ -45,7 +45,7 @@ from ..typesys import (NoneType, none_of_cpp, open_type_param, opt_has_value_cpp
 from .source import BindingRepr, TraitAbi
 from .emit_signature import ClosureSpelling, lambda_signature_cpp, nested_signature_cpp
 from .frame import LeafRole
-from .nodes import (binding_cpp_name, deref_hops_cpp, SlotFill, SlotLift, UnionStep, THIRUnionSlotLift, THIRRebindSlot, THIRStoragePlacement, Form, PrintForm,
+from .nodes import (binding_cpp_name, deref_hops_cpp, WriteFill, SlotLift, UnionStep, THIRUnionSlotLift, THIRRebindSlot, THIRStoragePlacement, Form, PrintForm,
     PtrSlotKind, TruthinessMode, THIRArgTemp, THIRTempRead, THIRInlineTemp, BOUND_SOURCE_READ,
     THIRLent, THIRAssert, THIRAssign, THIRBinOp,
     THIRDynCast, THIRHold,
@@ -1484,32 +1484,29 @@ def _own_slot(state: '_EmitState', own_slot: 'THIRRebindSlot | None') -> str:
 
 
 def _rvalue_reseat_expr(name: str, val_cpp: str, state: '_EmitState', *,
-                        rebuild: bool, own_cpp: 'str | None' = None,
+                        fill: 'WriteFill | None', own_cpp: 'str | None' = None,
                         own_slot: 'THIRRebindSlot | None' = None,
                         frame_slot: 'str | None' = None) -> str:
     """The expression of an rvalue reseat of pointer-local `name`: into a
     slot private to the site -- `frame_slot`, the resumable frame field the
     prescan reserved for it, else the one the write's `own_slot_cpp`
-    (`own_cpp`) asks for -- or, with neither, in place through the pointer.
-    A frame (`rebuild`) is not assignable, and a name holding one is never
-    rebound (sema), so a frame reaches here only as a first binding in a
-    branch or a loop body, which emplaces the site's slot."""
+    (`own_cpp`) asks for -- or, with neither, in place through the
+    pointer."""
     slot = frame_slot
     if slot is None:
         if own_cpp is None:
-            assert not rebuild, "a generator rebind reached emit"
             return f"(*{name}) = {val_cpp}"
         slot = _own_slot(state, own_slot)
-    return f"{name} = {own_slot_fill(slot, val_cpp, rebuild)}"
+    return f"{name} = {own_slot_fill(slot, val_cpp, fill)}"
 
 
 def _rvalue_reseat(out: TextIO, indent: str, name: str, val_cpp: str,
-                   state: '_EmitState', *, rebuild: bool,
+                   state: '_EmitState', *, fill: 'WriteFill | None',
                    own_cpp: 'str | None' = None,
                    own_slot: 'THIRRebindSlot | None' = None,
                    frame_slot: 'str | None' = None) -> None:
     """`_rvalue_reseat_expr` as a statement."""
-    write = _rvalue_reseat_expr(name, val_cpp, state, rebuild=rebuild,
+    write = _rvalue_reseat_expr(name, val_cpp, state, fill=fill,
                                 own_cpp=own_cpp, own_slot=own_slot,
                                 frame_slot=frame_slot)
     out.write(f"{indent}{write};\n")
@@ -1544,7 +1541,7 @@ def binding_write_parts(
                 return [f"::tpy::reseat_result<{stmt.open_reseat}>("
                         f"{name}, {stmt.val_cpp}, {value_cpp})"]
             return [_rvalue_reseat_expr(name, value_cpp, state,
-                                        rebuild=stmt.rebuild,
+                                        fill=stmt.fill,
                                         frame_slot=stmt.val_cpp)]
         if stmt.kind is PtrSlotKind.DYN_PROTOCOL:
             # @dynamic rebind: a FRESH hoisted optional slot per reseat (a
@@ -1576,7 +1573,7 @@ def binding_write_parts(
             val_cpp = _emit_expr(stmt.value, state)
             _witness("top_level.global_hoist_slot")
             return [_rvalue_reseat_expr(name, val_cpp, state,
-                                        rebuild=stmt.rebuild,
+                                        fill=stmt.fill,
                                         own_cpp=stmt.own_slot_cpp,
                                         own_slot=stmt.own_slot)]
         if stmt.kind is PtrSlotKind.GLOBAL_NULL:
@@ -1596,21 +1593,20 @@ def binding_write_parts(
             val_cpp = _emit_expr(stmt.value, state)
             _witness("top_level.global_slot_reuse")
             return [_rvalue_reseat_expr(name, val_cpp, state,
-                                        rebuild=stmt.rebuild,
+                                        fill=stmt.fill,
                                         own_cpp=stmt.own_slot_cpp,
                                         own_slot=stmt.own_slot)]
         raise THIRCodeGenError(f"unhandled pointer-local write {stmt.kind}")
     # A THIRAssign: target is a THIRName (`x = ...`) or, for F2b, a
     # THIRFieldAccess (`recv.field = ...` / `recv->field = ...`); _emit_expr
     # renders both. An F2d rebind-slot pointer-local reseat reuses its
-    # optional slot: `p = &*(__slot_N = <rvalue>);`.
-    if (stmt.rebuild and stmt.rebind_storage is None
+    # optional slot: `p = &*::tpy::slot_write(__slot_N, <rvalue>);`.
+    if (stmt.fill is WriteFill.WRITE and stmt.rebind_storage is None
             and isinstance(stmt.target, THIRName)):
-        # A frame first bound in a `try` / `with` body fills the
-        # enclosing block's `std::optional` slot: frames are not
-        # assignable, so it is emplaced.
+        # A hoisted owning optional (`optional_storage_write`): the
+        # helper assigns an assignable payload, rebuilds one without.
         v = _emit_expr(stmt.value, state)
-        return [f"{stmt.target.name_cpp}.emplace({v})"]
+        return [_slot_write_cpp(stmt.target.name_cpp, v, stmt.fill)]
     if stmt.btuple_lent is not None and isinstance(stmt.target, THIRName):
         # Owning-call reseat of a nullable borrow-tuple local: emplace
         # into the binding's owning slot, then take the payload lent
@@ -1622,7 +1618,7 @@ def binding_write_parts(
                 f"{stmt.target.name_cpp} = "
                 f"{stmt.btuple_opt_cpp}"
                 f"{{{_emit_lent(stmt.btuple_lent, slot, state)}}}"]
-    if stmt.fill is not None:
+    if stmt.fill is not None and stmt.rebind_storage is not None:
         return _fresh_write_parts(stmt, state)
     if stmt.rebind_storage is not None:
         # Rvalue reseat of a pointer-local: sema's alias-rebind verdict
@@ -1639,7 +1635,7 @@ def binding_write_parts(
                     f"{stmt.target.name_cpp}, {slot}, "
                     f"{value_cpp})"]
         return [_rvalue_reseat_expr(stmt.target.name_cpp,
-                                    value_cpp, state, rebuild=stmt.rebuild,
+                                    value_cpp, state, fill=stmt.fill,
                                     own_cpp=stmt.own_slot_cpp,
                                     own_slot=stmt.own_slot)]
     # Receiver eval (class-constant writes) renders first, then the
@@ -1666,7 +1662,7 @@ def _fresh_write_parts(stmt: 'THIRAssign', state: '_EmitState') -> list[str]:
     assert isinstance(stmt.target, THIRName)
     name = stmt.target.name_cpp
     value_cpp = _emit_expr(stmt.value, state)
-    if stmt.fill is SlotFill.IN_PLACE:
+    if stmt.writes_in_place:
         return [f"(*{name}) = {value_cpp}"]
     if stmt.inline_slot:
         # Declared at the write, in the write's own block.
@@ -1675,30 +1671,28 @@ def _fresh_write_parts(stmt: 'THIRAssign', state: '_EmitState') -> list[str]:
                 f"{name} = {_slot_lift_cpp(stmt.slot_lift, f'__slot_{n}')}"]
     slot = (stmt.frame_slot if stmt.frame_slot is not None
             else _own_slot(state, stmt.own_slot))
-    if stmt.fill is SlotFill.EMPLACE:
+    if stmt.fill is WriteFill.EMPLACE:
         assert stmt.relift is SlotLift.VARIANT
         return [f"{slot}.emplace({value_cpp})",
                 f"{name} = {_slot_lift_cpp(stmt.slot_lift, f'*{slot}')}"]
     if stmt.relift is SlotLift.OPTIONAL:
-        assert stmt.fill is SlotFill.ASSIGN
-        return [f"{name} = ::tpy::optional_to_ptr({slot} = {value_cpp})"]
+        return [f"{name} = ::tpy::optional_to_ptr("
+                f"{_slot_write_cpp(slot, value_cpp, stmt.fill)})"]
     if stmt.relift is SlotLift.OPT_TRAIT:
-        assert stmt.fill is SlotFill.ASSIGN
         return [f"::tpy::opt_write_fresh({name}, {slot}, {value_cpp})"]
-    return [f"{name} = "
-            f"{own_slot_fill(slot, value_cpp, stmt.fill is SlotFill.REBUILD)}"]
+    return [f"{name} = {own_slot_fill(slot, value_cpp, stmt.fill)}"]
 
 
 def _emit_slot_pointer(out: TextIO, indent: str, cpp: str, name: str,
                        val_cpp: str, state: '_EmitState', *,
                        hoisted: bool = False, const: bool = False,
-                       rebuild: bool = False) -> None:
+                       fill: 'WriteFill | None' = None) -> None:
     """The first binding of a rebound reference local: its object lands in
     a slot of its own, which the pointer aims at -- `T __slot_N = v;` and
     `T* name = &__slot_N;` -- so a rebind re-points the pointer and an
     alias keeps the object. A `hoisted` slot is declared at the body's top
     (an alias of it is kept across loop passes) and each pass refills it
-    (`T* name = &*(__slot_N = v);`)."""
+    (`T* name = &*::tpy::slot_write(__slot_N, v);`)."""
     cpfx = "const " if const else ""
     if hoisted:
         n = state.next_slot()
@@ -1707,8 +1701,8 @@ def _emit_slot_pointer(out: TextIO, indent: str, cpp: str, name: str,
         state.hoist_lines.append(
             f"{state.slot_static}std::optional<{cpp}> "
             f"{state.slot_prefix}_{n};")
-        fill = own_slot_fill(f"{state.slot_prefix}_{n}", val_cpp, rebuild)
-        out.write(f"{indent}{cpfx}{cpp}* {name} = {fill};\n")
+        fill_cpp = own_slot_fill(f"{state.slot_prefix}_{n}", val_cpp, fill)
+        out.write(f"{indent}{cpfx}{cpp}* {name} = {fill_cpp};\n")
         return
     state.assert_local_slot()
     n = state.next_slot()
@@ -1717,12 +1711,13 @@ def _emit_slot_pointer(out: TextIO, indent: str, cpp: str, name: str,
 
 
 def frame_with_pointer_bind(target: str, enter_cpp: str,
-                            field: 'str | None') -> str:
+                            field: 'str | None',
+                            fill: 'WriteFill | None') -> str:
     """The bind of a pointer-form frame `with ... as` target: a by-value
-    `__enter__()` result lands in the item's own frame `field` (the ptr-slot
-    prescan's), a lent one is aimed at."""
-    value = (own_slot_fill(field, enter_cpp, False) if field is not None
-             else f"&({enter_cpp})")
+    `__enter__()` result written into the item's own frame `field` (the
+    ptr-slot prescan's) as `fill` says, a lent one aimed at (REPOINT)."""
+    value = (own_slot_fill(field, enter_cpp, fill)
+             if fill is not WriteFill.REPOINT else f"&({enter_cpp})")
     return f"{target} = {value};"
 
 
@@ -1742,12 +1737,19 @@ def _dyn_hoisted_slot(slot_cpp: str, value: 'THIRExpr',
     return slot, val_cpp
 
 
-def own_slot_fill(slot: str, val_cpp: str, rebuild: bool) -> str:
+def own_slot_fill(slot: str, val_cpp: str, fill: 'WriteFill | None') -> str:
     """The address of `val_cpp` landed in an OWN reseat's `slot`, which a
     rebound pointer local re-points at."""
-    if rebuild:
-        return f"&{slot}.emplace({val_cpp})"
-    return f"&*({slot} = {val_cpp})"
+    return f"&*{_slot_write_cpp(slot, val_cpp, fill)}"
+
+
+def _slot_write_cpp(slot: str, val_cpp: str, fill: 'WriteFill | None') -> str:
+    """`val_cpp` written into owning optional `slot` as its decided fill:
+    through `::tpy::slot_write`, or a bare brace's assignment."""
+    assert fill in (WriteFill.WRITE, WriteFill.ASSIGN), fill
+    if fill is WriteFill.ASSIGN:
+        return f"({slot} = {val_cpp})"
+    return f"::tpy::slot_write({slot}, {val_cpp})"
 
 
 def _emit_hoist_decls(out: TextIO, indent: str, stmt: THIRStmt,
@@ -1777,7 +1779,7 @@ def _emit_tuple_target(out: TextIO, indent: str, stmt: THIRTupleUnpack,
             value = f"&{slot}"
         elif t.bind is TupleElemBind.OWNED:
             _rvalue_reseat(out, indent, lhs, f"std::move({get})", state,
-                           rebuild=t.rebuild, own_cpp=t.own_slot_cpp,
+                           fill=t.fill, own_cpp=t.own_slot_cpp,
                            own_slot=t.own_slot, frame_slot=t.field)
             continue
         elif t.bind is TupleElemBind.BORROW:
@@ -1885,7 +1887,13 @@ def _emit_expr_node(e: THIRExpr, state: _EmitState) -> str:
             slot = _own_slot(state, e.own_slot)
             v = f"({slot}.emplace({v}), {_emit_lent(e.lent, slot, state)})"
         if e.fill_cpp is not None:
-            v = own_slot_fill(_own_slot(state, e.own_slot), v, False)
+            v = own_slot_fill(_own_slot(state, e.own_slot), v, e.fill)
+        elif e.fill is WriteFill.WRITE:
+            # The walrus's own owning optional, written through the helper.
+            write = _slot_write_cpp(e.cpp_name, v, e.fill)
+            if e.tail == "deref":
+                return f"({write}, *{e.cpp_name})"
+            return f"({write})"
         if e.addr_of:
             v = f"&({v})"
         if e.tail == "deref":
@@ -2137,8 +2145,7 @@ def _emit_expr_node(e: THIRExpr, state: _EmitState) -> str:
     if isinstance(e, THIRVarargArray):
         return _emit_vararg_array(e, state)
     if isinstance(e, THIRRootSlot):
-        if (isinstance(e.value, THIRCtorCall) and not e.value.brace_init
-                and not e.build_first):
+        if e.fill is WriteFill.DIRECT:
             args = ", ".join(_emit_expr(a, state) for a in e.value.args)
         else:
             args = _emit_expr(e.value, state)
@@ -3234,6 +3241,7 @@ def _emit_with_items(out: TextIO, stmt: THIRWith, indent_level: int,
             # frame field aliases `__enter__()`'s result, so the manager
             # lives in the skeleton-declared `__with_ctx_<K>` field and
             # `__ctx_N` binds through it (the frame_ctx arm).
+            assert item.manager_fill is WriteFill.EMPLACE, item.manager_fill
             out.write(f"{indent}{item.frame_ctx.name}"
                       f".emplace({ctx_cpp});\n")
             out.write(f"{indent}auto& __ctx_{n} = "
@@ -3262,6 +3270,7 @@ def _emit_with_items(out: TextIO, stmt: THIRWith, indent_level: int,
         elif item.target_arm is WithTargetArm.ASSIGN:
             out.write(f"{indent}{target} = __ctx_{n}.__enter__();\n")
         elif item.target_arm is WithTargetArm.FRAME_SLOT:
+            assert item.target_fill is WriteFill.EMPLACE, item.target_fill
             out.write(f"{indent}{target}"
                       f".emplace(__ctx_{n}.__enter__());\n")
         elif item.target_arm is WithTargetArm.FRAME_FIELD:
@@ -3270,7 +3279,7 @@ def _emit_with_items(out: TextIO, stmt: THIRWith, indent_level: int,
             out.write(f"{indent}" + frame_with_pointer_bind(
                 target, f"__ctx_{n}.__enter__()",
                 item.target_field.name if item.target_field is not None
-                else None)
+                else None, item.target_fill)
                 + "\n")
         else:
             out.write(f"{indent}__ctx_{n}.__enter__();\n")
@@ -3642,7 +3651,11 @@ def _emit_match_binding(out: TextIO, binding: 'THIRMatchBinding | None',
     elif binding.mode == "assign_addr":
         out.write(f"{inner}{name} = &({rhs});\n")
     elif binding.mode == "assign_move":
-        out.write(f"{inner}{name} = std::move({rhs});\n")
+        if binding.fill is WriteFill.WRITE:
+            out.write(f"{inner}" + _slot_write_cpp(
+                name, f"std::move({rhs})", binding.fill) + ";\n")
+        else:
+            out.write(f"{inner}{name} = std::move({rhs});\n")
     elif binding.mode == "frame_emplace":
         # Resumable dispatch-hook capture into a frame_slot local: the
         # slot's emplace copy, a frame-resident bind.
@@ -4496,8 +4509,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
             cpp = stmt.cpp_type if stmt.cpp_type is not None \
                 else stmt.resolved_type.to_cpp()
             # An init-less decl is a slot declared before its first value.
-            init = emit_prims.placeholder_init(stmt.resolved_type, cpp)
-            out.write(f"{indent}{cpp} {name}{init};\n")
+            out.write(f"{indent}{cpp} {name}{stmt.placeholder};\n")
         elif stmt.btuple_slot_cpp is not None:
             # Nullable borrow-tuple decl off an owning call: the rvalue
             # emplaces into the binding's owning slot (`own_slot`), which the
@@ -4573,13 +4585,13 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
             # Hoisted record pointer-local: the `std::optional<T>` slot
             # pre-decl rides the function-top hoist lines; the decl statement
             # re-emplaces per execution and re-points the alias
-            # (`T* x = &*(__slot_N = init);`).
+            # (`T* x = &*::tpy::slot_write(__slot_N, init);`).
             init_cpp = _emit_expr(stmt.init, state)
             # The hoist line spells the scope's own prefix + static, so the
             # module-scope flavor is lifetime-safe.
             _emit_slot_pointer(out, indent, stmt.cpp_type, name, init_cpp,
                                state, hoisted=True, const=stmt.is_const,
-                               rebuild=stmt.rebuild)
+                               fill=stmt.fill)
         elif stmt.kind is PtrSlotKind.UNION_RVALUE:
             init_cpp = _emit_expr(stmt.init, state)
             # Flush position, like the plain-decl arms: a member-ctor init's
@@ -4904,10 +4916,20 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
         call_cpp = _emit_expr(stmt.call, state)
         state.temps.flush(out, indent)
         name = binding_cpp_name(stmt.name, stmt.binding)
-        if stmt.decl_cpp is not None:
-            init = emit_prims.placeholder_init(stmt.decl_type, stmt.decl_cpp)
-            out.write(f"{indent}{stmt.decl_cpp} {name}{init};\n")
         inner = indent + INDENT
+        if stmt.decl_cpp is not None \
+                and not (stmt.ptr_rebind or stmt.alias_bind):
+            # Initialized from the checked value: a declaration ahead of the
+            # check would default-construct the local first.
+            out.write(f"{indent}{stmt.decl_cpp} {name} = ({{\n")
+            out.write(f"{inner}auto {tmp} = {call_cpp};\n")
+            out.write(_er_check_stmt(tmp, inner, state, stmt.staged))
+            out.write(f"{inner}::tpy::unwrap_ref_move(*{tmp});\n")
+            out.write(f"{indent}}});\n")
+            _witness("er.bind")
+            return
+        if stmt.decl_cpp is not None:
+            out.write(f"{indent}{stmt.decl_cpp} {name};\n")
         out.write(f"{indent}{{\n")
         out.write(f"{inner}auto {tmp} = {call_cpp};\n")
         out.write(_er_check_stmt(tmp, inner, state, stmt.staged))
@@ -4928,13 +4950,18 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
                           f"::tpy::unwrap_ref_move(*{tmp}));\n")
             else:
                 slot = _own_slot(state, stmt.own_slot)
-                out.write(f"{inner}{name} = &*({slot} = "
-                          f"::tpy::unwrap_ref_move(*{tmp}));\n")
+                fill = own_slot_fill(slot, f"::tpy::unwrap_ref_move(*{tmp})",
+                                     stmt.fill)
+                out.write(f"{inner}{name} = {fill};\n")
             _witness("er.bind_ptr_rebind")
         elif stmt.alias_bind:
             out.write(f"{inner}{name} = &(::tpy::unwrap_ref(*{tmp}));\n")
             _witness("er.bind_alias")
+        elif stmt.fill is WriteFill.WRITE:
+            out.write(f"{inner}" + _slot_write_cpp(
+                name, f"::tpy::unwrap_ref_move(*{tmp})", stmt.fill) + ";\n")
         else:
+            assert stmt.fill is WriteFill.ASSIGN, stmt.fill
             out.write(f"{inner}{name} = ::tpy::unwrap_ref_move(*{tmp});\n")
         out.write(f"{indent}}}\n")
         _witness("er.bind")

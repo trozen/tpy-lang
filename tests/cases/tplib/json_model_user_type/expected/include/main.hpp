@@ -173,12 +173,11 @@ inline void Seconds::__json_encode__(::tpystd::tplib::json::writer::JsonWriter& 
 //     raw = reader.read_int()
 //     return Seconds(int32(raw))
 inline std::expected<Seconds, ::tpystd::tplib::json::parser::JsonError> Seconds::__json_decode__(::tpystd::tplib::json::parser::JsonReader& reader) {
-    int64_t raw;
-    {
+    int64_t raw = ({
         auto __try_tmp_1 = reader.read_int();
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        raw = ::tpy::unwrap_ref_move(*__try_tmp_1);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_1);
+    });
     return Seconds(::tpy::int_cast_check<int32_t>(raw));
 }
 
@@ -203,7 +202,7 @@ inline Event Event::from_json(std::string_view __s) {
         {
             auto __try_tmp_3 = Event::__json_decode__(__reader);
             if (!__try_tmp_3.has_value()) { __err_opt_2 = std::move(__try_tmp_3.error()); goto __except_2; }
-            __result = &*(__slot_1 = ::tpy::unwrap_ref_move(*__try_tmp_3));
+            __result = &*::tpy::slot_write(__slot_1, ::tpy::unwrap_ref_move(*__try_tmp_3));
         }
         goto __after_try_2;
         // except tplib.json.parser.JsonError:
@@ -315,7 +314,7 @@ inline Schedule Schedule::from_json(std::string_view __s) {
         {
             auto __try_tmp_5 = Schedule::__json_decode__(__reader);
             if (!__try_tmp_5.has_value()) { __err_opt_4 = std::move(__try_tmp_5.error()); goto __except_4; }
-            __result = &*(__slot_1 = ::tpy::unwrap_ref_move(*__try_tmp_5));
+            __result = &*::tpy::slot_write(__slot_1, ::tpy::unwrap_ref_move(*__try_tmp_5));
         }
         goto __after_try_4;
         // except tplib.json.parser.JsonError:

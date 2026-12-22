@@ -111,7 +111,7 @@ void in_nested(int32_t n) {
     };
     std::vector<int32_t>& alias = (*r_c);
     std::optional<std::vector<int32_t>> __slot_4;
-    r_c = &*(__slot_4 = inner());
+    r_c = &*::tpy::slot_write(__slot_4, inner());
     alias.push_back(9);
     std::cout << "nested:" << " " << ::tpy::ListPrinter((*r_c)) << " " << ::tpy::ListPrinter(alias) << "\n" << ::tpy::check_signals;
 }
@@ -124,12 +124,11 @@ void in_nested(int32_t n) {
 //     r_x = twice(r_x)  # tpyc: ok
 //     return r_x
 std::expected<int32_t, Bad> in_error_return(int32_t n) {
-    int32_t r_x;
-    {
+    int32_t r_x = ({
         auto __try_tmp_1 = ::tpyapp::part_scopes::twice(n);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        r_x = ::tpy::unwrap_ref_move(*__try_tmp_1);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_1);
+    });
     {
         auto __try_tmp_2 = ::tpyapp::part_scopes::twice(r_x);
         if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));

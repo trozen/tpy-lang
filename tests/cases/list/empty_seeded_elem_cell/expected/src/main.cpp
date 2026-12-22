@@ -212,7 +212,7 @@ void with_pos() {
     auto __ctx_1 = Guard(8);
     auto tag = __ctx_1.__enter__();
     try {
-        ys = std::vector<int32_t>{};
+        ::tpy::slot_write(ys, std::vector<int32_t>{});
         ys->push_back(tag);
         std::cout << "with:" << " " << ::tpy::ListPrinter((*ys)) << "\n" << ::tpy::check_signals;
         goto __with_exit_1;

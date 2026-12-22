@@ -69,6 +69,8 @@ from .compilation_context import activate_compiler, rendering
 from .codegen_cpp.analyzed import AnalyzedModule
 from .codegen_cpp.generator import RenderUnit, env_for
 from .thir.reject import kept_by_survey
+from .thir.lower.storage_write import (check_open_obligations,
+                                       placeholder_warning)
 from .facts import FactError, FactState, is_published, note_seal, provides
 from .typesys import (AliasRef, RenderEnv, binding_alias_decl, cell_alias_decl, reexported_alias, RecursiveAliasInstanceType, CallSpellingKind, ModuleVarInfo, call_spelling, is_binding,
     TpyType, INT32, INT64, BIGINT, VOID, NominalType,
@@ -752,7 +754,7 @@ class ProgramEmission:
     """A program's emission (`Compiler.emit_program`): its modules in
     order, and the MIR warnings added once every module printed."""
     modules: list[EmittedModule] = field(default_factory=list)
-    mir_warnings: 'list[tuple[CompiledModule, Diagnostic]]' = field(default_factory=list)
+    held_warnings: 'list[tuple[CompiledModule, Diagnostic]]' = field(default_factory=list)
 
 
 # What a caller runs MIR as, over the lowered modules: each module's
@@ -1061,6 +1063,13 @@ class Compiler:
         # `typesys.cpp_default_init` per record, keyed by the instantiation's
         # type args (`()` for a record's own definition).
         self.default_ctor_facts: IdentityMap = IdentityMap()
+        # `typesys.storage_move` per generic record at concrete type args,
+        # and `sema.init_effects`' answers per record and type args.
+        self.storage_move_facts: IdentityMap = IdentityMap()
+        self.init_inert_facts: IdentityMap = IdentityMap()
+        # The module whose bodies are being lowered: lowering records its
+        # placeholder runs and open slot moves there.
+        self.lowering_module: 'LoweredModule | None' = None
         # Each def's module and its name there (owners dot-separated). A
         # def's own name does not tell it from a namesake under another
         # owner, and its owners are known only where a walk meets it, so the
@@ -1196,6 +1205,9 @@ class Compiler:
             self.render_env = RenderEnv.EMPTY
             self.program_emission = None
             self.default_ctor_facts = IdentityMap()
+            self.storage_move_facts = IdentityMap()
+            self.init_inert_facts = IdentityMap()
+            self.lowering_module = None
             self.union_display_names = {}
             self.union_wrapper_index = {}
             self.wrapper_of_key = {}
@@ -4960,6 +4972,11 @@ class Compiler:
             assert compiled.analyzer is not None
             codegen = self._make_codegen(compiled, options)
             lowered = self._lower_module(codegen, compiled, compiled.name)
+            # One module's emission warns and refuses as the program's does.
+            for owner, warning in self._placeholder_warnings(
+                    [(compiled, lowered)]):
+                assert owner.analyzer is not None
+                insert_in_source_order(owner.analyzer.diagnostics, warning)
             sources, printer = self._print_module_sources(
                 compiled, AnalyzedModule(lowered), options)
             codegen.printer = printer
@@ -5041,11 +5058,16 @@ class Compiler:
                     compiled, codegen, lowered,
                     lower_faces=_face_delta(before, self._thir_face_witnesses),
                     seconds=time.monotonic() - start))
+            # A placeholder's extra `__init__` run warns like MIR's
+            # warnings do: once printing succeeded.
+            placeholders = self._placeholder_warnings(
+                [(m.compiled, m.lowered) for m in emission.modules])
             analyzed: dict[str, AnalyzedModule] = {}
             held: list[tuple[CompiledModule, Diagnostic]] = []
             if mir is not None:
                 analyzed, held = mir(self, [(m.compiled, m.lowered)
                                             for m in emission.modules])
+            held = placeholders + held
             for module in emission.modules:
                 before = dict(self._thir_face_witnesses)
                 start = time.monotonic()
@@ -5066,8 +5088,33 @@ class Compiler:
             for compiled, warning in held:
                 assert compiled.analyzer is not None
                 insert_in_source_order(compiled.analyzer.diagnostics, warning)
-            emission.mir_warnings = held
+            emission.held_warnings = held
             return emission
+
+    def _placeholder_warnings(
+            self, modules: 'list[tuple[CompiledModule, LoweredModule | None]]'
+    ) -> 'list[tuple[CompiledModule, Diagnostic]]':
+        """The warning of every placeholder lowering found running an
+        `__init__` with effects (`storage_write.PlaceholderRun`), and of
+        every generic body's placeholder or slot move an instantiation
+        decides (`storage_write.check_open_obligations`, which raises a
+        slot move it refuses)."""
+        out: list[tuple[CompiledModule, Diagnostic]] = []
+        by_func: dict = {}
+        for compiled, lowered in modules:
+            assert lowered is not None
+            for run in lowered.placeholder_runs:
+                out.append((compiled, Diagnostic(
+                    DiagnosticLevel.WARNING, placeholder_warning(run),
+                    run.loc)))
+            for func, obligation in lowered.open_obligations:
+                by_func.setdefault(id(func), (func, compiled, []))[2].append(
+                    obligation)
+        if by_func:
+            for compiled, diag in check_open_obligations(
+                    self, list(by_func.values())):
+                out.append((compiled, diag))
+        return out
 
     def write_module_sources(self, sources: ModuleSources, layout: BuildLayout,
                              mod_name: str) -> tuple[Path | None, Path | None]:

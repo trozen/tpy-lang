@@ -23,7 +23,7 @@ int32_t literal_position(F& f) {
         std::cout << "literal: after decl" << " " << ::tpy::__len__((*a)) << "\n" << ::tpy::check_signals;
     }
     std::optional<std::vector<int32_t>> __slot_2;
-    a = &*(__slot_2 = f.make());
+    a = &*::tpy::slot_write(__slot_2, f.make());
     if ((a == nullptr)) {
         return -1;
     }
@@ -47,7 +47,7 @@ int32_t none_arm_position(F& f, bool c) {
         a = nullptr;
     }
     std::optional<std::vector<int32_t>> __slot_2;
-    a = &*(__slot_2 = f.make());
+    a = &*::tpy::slot_write(__slot_2, f.make());
     if ((a == nullptr)) {
         return -1;
     }
@@ -89,7 +89,7 @@ int32_t Builder::build() {
         a->push_back(3);
     }
     std::optional<std::vector<int32_t>> __slot_2;
-    a = &*(__slot_2 = this->f.make());
+    a = &*::tpy::slot_write(__slot_2, this->f.make());
     if ((a == nullptr)) {
         return -1;
     }

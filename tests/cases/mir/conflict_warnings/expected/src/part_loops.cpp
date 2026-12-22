@@ -24,7 +24,7 @@ void after_for(int32_t k) {
     int32_t __stop_0 = k;
     for (int32_t i = 0; i < __stop_0; ++i) {
         std::string buf = ::tpyapp::part_loops::mk(i);
-        tk = &*(__slot_2 = Tok(buf, i));
+        tk = &*::tpy::slot_write(__slot_2, Tok(buf, i));
     }
     std::cout << "after_for" << " " << ::tpy::__getitem__(tk->s, 0) << "\n" << ::tpy::check_signals;
 }
@@ -45,7 +45,7 @@ void after_while(int32_t k) {
     std::optional<Tok> __slot_2;
     while ((i < k)) {
         std::string buf = ::tpyapp::part_loops::mk(i);
-        tk = &*(__slot_2 = Tok(buf, i));
+        tk = &*::tpy::slot_write(__slot_2, Tok(buf, i));
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     std::cout << "after_while" << " " << ::tpy::__getitem__(tk->s, 0) << "\n" << ::tpy::check_signals;
@@ -68,7 +68,7 @@ void inner_loop(int32_t k) {
         int32_t __stop_1 = k;
         for (int32_t i = 0; i < __stop_1; ++i) {
             std::string buf = ::tpyapp::part_loops::mk((::tpy::add_check<int32_t>(i, j)));
-            tk = &*(__slot_2 = Tok(buf, i));
+            tk = &*::tpy::slot_write(__slot_2, Tok(buf, i));
         }
         std::cout << "inner_loop" << " " << ::tpy::__getitem__(tk->s, 0) << "\n" << ::tpy::check_signals;
     }
@@ -107,7 +107,7 @@ void cond_store(int32_t k) {
     for (int32_t i = 0; i < __stop_0; ++i) {
         std::string buf = ::tpyapp::part_loops::mk(i);
         if ((i == 2)) {
-            tk = &*(__slot_2 = Tok(buf, i));
+            tk = &*::tpy::slot_write(__slot_2, Tok(buf, i));
         }
     }
     std::cout << "cond_store" << " " << ::tpy::__getitem__(tk->s, 0) << "\n" << ::tpy::check_signals;
@@ -145,7 +145,7 @@ void loop_var(std::vector<std::string>& ss) {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         std::string s = *__beg_0;
-        tk = &*(__slot_2 = Tok(s, 0));
+        tk = &*::tpy::slot_write(__slot_2, Tok(s, 0));
     }
     std::cout << "loop_var" << " " << ::tpy::__getitem__(tk->s, 0) << "\n" << ::tpy::check_signals;
 }
@@ -162,7 +162,7 @@ void temp_in_loop(int32_t k) {
     std::optional<Tok> __slot_2;
     int32_t __stop_0 = k;
     for (int32_t i = 0; i < __stop_0; ++i) {
-        tk = &*(__slot_2 = Tok(::tpyapp::part_loops::mk(i), i));
+        tk = &*::tpy::slot_write(__slot_2, Tok(::tpyapp::part_loops::mk(i), i));
     }
     std::cout << "temp_in_loop" << " " << ::tpy::__getitem__(tk->s, 0) << "\n" << ::tpy::check_signals;
 }
@@ -183,7 +183,7 @@ void store_break(int32_t k) {
     int32_t __stop_0 = k;
     for (int32_t i = 0; i < __stop_0; ++i) {
         std::string buf = ::tpyapp::part_loops::mk(i);
-        tk = &*(__slot_2 = Tok(buf, i));
+        tk = &*::tpy::slot_write(__slot_2, Tok(buf, i));
         if ((i == 1)) {
             break;
         }
@@ -339,7 +339,7 @@ void external_loop(Buf& b, int32_t k) {
     std::optional<Tok> __slot_2;
     int32_t __stop_0 = k;
     for (int32_t i = 0; i < __stop_0; ++i) {
-        t = &*(__slot_2 = Tok(b.s, i));
+        t = &*::tpy::slot_write(__slot_2, Tok(b.s, i));
         b.s = (::tpy::str_repeat(std::string(::tpy::__str__(i)), 40));
     }
     std::cout << "external_loop" << " " << ::tpy::__getitem__(t->s, 0) << "\n" << ::tpy::check_signals;
@@ -374,7 +374,7 @@ void local_field_loop(int32_t k) {
     std::optional<Tok> __slot_2;
     int32_t __stop_0 = k;
     for (int32_t i = 0; i < __stop_0; ++i) {
-        t = &*(__slot_2 = Tok(b.s, i));
+        t = &*::tpy::slot_write(__slot_2, Tok(b.s, i));
         b.s = (::tpy::str_repeat(std::string(::tpy::__str__(i)), 40));
     }
     std::cout << "local_field_loop" << " " << ::tpy::__getitem__(t->s, 0) << "\n" << ::tpy::check_signals;
@@ -395,9 +395,9 @@ void external_loop_reset(Buf& b, int32_t k) {
     std::optional<Tok> __slot_3;
     int32_t __stop_0 = k;
     for (int32_t i = 0; i < __stop_0; ++i) {
-        t = &*(__slot_2 = Tok(b.s, i));
+        t = &*::tpy::slot_write(__slot_2, Tok(b.s, i));
         b.s = (::tpy::str_repeat(std::string(::tpy::__str__(i)), 40));
-        t = &*(__slot_3 = Tok("safe", 0));
+        t = &*::tpy::slot_write(__slot_3, Tok("safe", 0));
     }
     std::cout << "external_loop_reset" << " " << ::tpy::__getitem__(t->s, 0) << "\n" << ::tpy::check_signals;
 }

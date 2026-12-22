@@ -93,7 +93,7 @@ void slot_hint() {
     std::vector<int32_t>* ys = &__slot_1;
     std::vector<int32_t>& zs = (*ys);
     std::optional<std::vector<int32_t>> __slot_2;
-    std::cout << "slot_hint" << " " << ::tpy::__len__((ys = &*(__slot_2 = std::vector<int32_t>{}), (*ys))) << "\n" << ::tpy::check_signals;
+    std::cout << "slot_hint" << " " << ::tpy::__len__((ys = &*::tpy::slot_write(__slot_2, std::vector<int32_t>{}), (*ys))) << "\n" << ::tpy::check_signals;
     ys->push_back(5);
     std::cout << "slot_hint" << " " << ::tpy::ListPrinter(zs) << " " << ::tpy::ListPrinter((*ys)) << "\n" << ::tpy::check_signals;
 }

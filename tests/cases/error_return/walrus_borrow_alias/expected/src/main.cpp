@@ -107,7 +107,7 @@ std::vector<int32_t> make() {
 //     print(fresh)
 void owned_walrus() {
     std::optional<std::vector<int32_t>> fresh;
-    if ((::tpy::__len__((fresh = ::tpyapp::main::make(), *fresh)) > 0)) {
+    if ((::tpy::__len__((::tpy::slot_write(fresh, ::tpyapp::main::make()), *fresh)) > 0)) {
         (*fresh).push_back(30);
     }
     std::cout << ::tpy::ListPrinter((*fresh)) << "\n" << ::tpy::check_signals;

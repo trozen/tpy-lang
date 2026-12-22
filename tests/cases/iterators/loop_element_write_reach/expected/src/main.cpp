@@ -1369,7 +1369,7 @@ void rebind_zip(std::vector<Acc>& vs, std::vector<int32_t>& ks) {
             auto&& __for_tup_8 = ::tpy::unwrap_ref(*__r_1);
             auto* v = &(::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<0>(__for_tup_8))));
             int32_t k = std::get<1>(__for_tup_8);
-            v = &*(__slot_1 = (((*v)) + (k)));
+            v = &*::tpy::slot_write(__slot_1, (((*v)) + (k)));
             std::cout << "rebind_zip: v" << " " << v->n << "\n" << ::tpy::check_signals;
         }
     }

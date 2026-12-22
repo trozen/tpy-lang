@@ -26,14 +26,14 @@ void main() {
     B* c = &__slot_1;
     std::cout << "call:" << " " << k.m<B>(std::move(*c).take()).v << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_2;
-    c = &*(__slot_2 = B(2));
+    c = &*::tpy::slot_write(__slot_2, B(2));
     std::cout << "field:" << " " << k.m<int32_t>(std::move(*c).take().v) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_3;
-    c = &*(__slot_3 = B(3));
+    c = &*::tpy::slot_write(__slot_3, B(3));
     std::cout << "list:" << " " << k.first<int32_t>(::tpy::as_mut_lvalue(std::vector<int32_t>{std::move(*c).take().v})) << "\n" << ::tpy::check_signals;
     std::cout << "calls:" << " " << k.n << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_4;
-    c = &*(__slot_4 = B(4));
+    c = &*::tpy::slot_write(__slot_4, B(4));
     Bag<B> bag = Bag<B>();
     bag.put(std::move(*c).take());
     std::cout << "pending-receiver:" << " " << ::tpy::__getitem__(bag.items, 0).v << "\n" << ::tpy::check_signals;

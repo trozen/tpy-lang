@@ -42,7 +42,7 @@ void test_raise_reassigned() {
         try {
             AppError __slot_1 = AppError(1);
             AppError* e = &__slot_1;
-            e = &*(__slot_2 = AppError(2));
+            e = &*::tpy::slot_write(__slot_2, AppError(2));
             (*e).__raise__();
         } catch (AppError& __exc_caught) {
             std::cout << __exc_caught.code << "\n" << ::tpy::check_signals;

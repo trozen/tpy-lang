@@ -71,7 +71,7 @@ void __tpy_init() {
     storage->drop(1);
     storage->drop(2);
     static std::optional<::tpy::UninitArrayStorage<Point, 3>> __global_slot_2;
-    points = &*(__global_slot_2 = ::tpy::UninitArrayStorage<Point, 3>());
+    points = &*::tpy::slot_write(__global_slot_2, ::tpy::UninitArrayStorage<Point, 3>());
     points->init(0, Point(1, 2));
     points->init(1, Point(3, 4));
     pt = &(points->load(static_cast<uint32_t>(0)));

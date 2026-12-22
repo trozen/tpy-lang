@@ -1,0 +1,10 @@
+noisy init 9
+finally 9
+loud init 7
+finally ref 8
+tuple_loop [11, 22]
+dict_items [3601]
+enumerated [3600, 7201]
+async_pairs 10803
+walrus_rebind [2, 2]
+lambda_capture [4, 3]

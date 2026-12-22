@@ -71,7 +71,7 @@ void test_borrow_cleared_no_warn() {
     std::vector<Point> data = {Point(1, 2), Point(3, 4)};
     Point* first = &(::tpyapp::main::get_first(data));
     std::optional<Point> __slot_1;
-    first = &*(__slot_1 = Point(9, 9));
+    first = &*::tpy::slot_write(__slot_1, Point(9, 9));
     ::tpy::list_extend(data, std::array<Point, 1>{Point(5, 6)});
     std::cout << ::tpy::__len__(data) << "\n" << ::tpy::check_signals;
 }

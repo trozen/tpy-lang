@@ -101,7 +101,7 @@ void stores(bool flag, Cat& c2) {
     Cat __slot_1 = Cat(::tpy::BigInt(1));
     Cat* c = &__slot_1;
     std::optional<Cat> __slot_2;
-    c = &*(__slot_2 = Cat(::tpy::BigInt(2)));
+    c = &*::tpy::slot_write(__slot_2, Cat(::tpy::BigInt(2)));
     p.u = std::move((*c));
     std::cout << "records-store-local" << " " << ::tpy::print_bool(p.has_cat()) << "\n" << ::tpy::check_signals;
 }

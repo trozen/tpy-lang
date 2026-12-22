@@ -40,7 +40,7 @@ void assign_before_if(bool cond) {
     Point* x = &__slot_1;
     std::optional<Point> __slot_2;
     if (cond) {
-        x = &*(__slot_2 = Point(3, 4));
+        x = &*::tpy::slot_write(__slot_2, Point(3, 4));
     }
     std::cout << x->x << " " << x->y << "\n" << ::tpy::check_signals;
 }

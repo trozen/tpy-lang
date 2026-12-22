@@ -172,7 +172,7 @@ void rebound_sink_first() {
     int32_t k = std::get<1>(__tup_1);
     A r = ::tpyapp::main::sinka("rebound_sink_first", std::move((*p)));
     std::optional<A> __slot_1;
-    p = &*(__slot_1 = A(9));
+    p = &*::tpy::slot_write(__slot_1, A(9));
     p->v = ::tpy::add_check<int32_t>(p->v, k);
     r.v = ::tpy::add_check<int32_t>(r.v, 100);
     std::cout << "rebound_sink_first" << " " << p->v << " " << r.v << "\n" << ::tpy::check_signals;
@@ -194,7 +194,7 @@ void rebound_rebind_first() {
     p->v = ::tpy::add_check<int32_t>(p->v, 50);
     std::cout << "rebound_rebind_first" << " " << p->v << "\n" << ::tpy::check_signals;
     std::optional<A> __slot_1;
-    p = &*(__slot_1 = A(9));
+    p = &*::tpy::slot_write(__slot_1, A(9));
     A r = ::tpyapp::main::sinka("rebound_rebind_first", std::move((*p)));
     r.v = ::tpy::add_check<int32_t>(r.v, 100);
     std::cout << "rebound_rebind_first" << " " << r.v << " " << k << "\n" << ::tpy::check_signals;
@@ -254,7 +254,7 @@ void loop_rebound() {
         A* a = &(std::get<0>(__tup_1));
         int32_t n = std::get<1>(__tup_1);
         A r = ::tpyapp::main::sinka("loop_rebound", std::move((*a)));
-        a = &*(__slot_1 = A(0));
+        a = &*::tpy::slot_write(__slot_1, A(0));
         a->v = ::tpy::add_check<int32_t>(a->v, n);
         r.v = ::tpy::add_check<int32_t>(r.v, 100);
         std::cout << "loop_rebound" << " " << a->v << " " << r.v << "\n" << ::tpy::check_signals;

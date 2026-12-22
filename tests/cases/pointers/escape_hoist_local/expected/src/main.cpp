@@ -15,7 +15,7 @@ void loop_escape() {
     Point __slot_1 = Point(0, 0);
     Point* saved = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        Point* p = &*(__slot_2 = Point(i, i));
+        Point* p = &*::tpy::slot_write(__slot_2, Point(i, i));
         saved = p;
     }
     std::cout << saved->x << " " << saved->y << "\n" << ::tpy::check_signals;

@@ -23,9 +23,9 @@ void in_block(bool c, ::tpyapp::fixtures::V x, ::tpyapp::fixtures::V y) {
     std::optional<__gen_chars> __slot_2;
     __gen_chars* g;
     if (c) {
-        g = &__slot_1.emplace(::tpyapp::part_frames::chars(x.name));
+        g = &*::tpy::slot_write(__slot_1, ::tpyapp::part_frames::chars(x.name));
     } else {
-        g = &__slot_2.emplace(::tpyapp::part_frames::chars(y.name));
+        g = &*::tpy::slot_write(__slot_2, ::tpyapp::part_frames::chars(y.name));
     }
     auto& __src_0 = (*g);
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -45,7 +45,7 @@ void in_block(bool c, ::tpyapp::fixtures::V x, ::tpyapp::fixtures::V y) {
 void after_loop(::tpyapp::fixtures::V v) {
     std::optional<__gen_chars> g;
     for (int32_t i = 0; i < 2; ++i) {
-        g.emplace(::tpyapp::part_frames::chars(v.name));
+        ::tpy::slot_write(g, ::tpyapp::part_frames::chars(v.name));
     }
     auto& __src_1 = (*g);
     auto&& __itr_1 = ::tpy::__iter__(__src_1);

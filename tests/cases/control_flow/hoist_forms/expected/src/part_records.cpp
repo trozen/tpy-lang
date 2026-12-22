@@ -41,9 +41,9 @@ void atomic_forms(bool c) {
     std::optional<::tpyapp::fixtures::AH> __slot_2;
     ::tpyapp::fixtures::AH* x;
     if (c) {
-        x = &*(__slot_1 = ::tpyapp::fixtures::AH(1));
+        x = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::AH(1));
     } else {
-        x = &*(__slot_2 = ::tpyapp::fixtures::AH(2));
+        x = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::AH(2));
     }
     ::tpyapp::fixtures::AH& keep = (*x);
     x->a.store(5);
@@ -52,33 +52,33 @@ void atomic_forms(bool c) {
     std::optional<::tpyapp::fixtures::AH> __slot_4;
     ::tpyapp::fixtures::AH* y;
     for (int32_t i = 0; i < 3; ++i) {
-        y = &*(__slot_3 = ::tpyapp::fixtures::AH(i));
-        y = &*(__slot_4 = ::tpyapp::fixtures::AH((::tpy::add_check<int32_t>(y->a.load(), 10))));
+        y = &*::tpy::slot_write(__slot_3, ::tpyapp::fixtures::AH(i));
+        y = &*::tpy::slot_write(__slot_4, ::tpyapp::fixtures::AH((::tpy::add_check<int32_t>(y->a.load(), 10))));
     }
     std::cout << "atomic loop" << " " << y->a.load() << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::Box2<::tpyapp::fixtures::AH>> __slot_5;
     std::optional<::tpyapp::fixtures::Box2<::tpyapp::fixtures::AH>> __slot_6;
     ::tpyapp::fixtures::Box2<::tpyapp::fixtures::AH>* b;
     if (c) {
-        b = &*(__slot_5 = ::tpyapp::fixtures::Box2<::tpyapp::fixtures::AH>(::tpyapp::fixtures::AH(3)));
+        b = &*::tpy::slot_write(__slot_5, ::tpyapp::fixtures::Box2<::tpyapp::fixtures::AH>(::tpyapp::fixtures::AH(3)));
     } else {
-        b = &*(__slot_6 = ::tpyapp::fixtures::Box2<::tpyapp::fixtures::AH>(::tpyapp::fixtures::AH(4)));
+        b = &*::tpy::slot_write(__slot_6, ::tpyapp::fixtures::Box2<::tpyapp::fixtures::AH>(::tpyapp::fixtures::AH(4)));
     }
     ::tpyapp::fixtures::Box2<::tpyapp::fixtures::AH>& kb = (*b);
     b->item.a.store((::tpy::add_check<int32_t>(b->item.a.load(), 30)));
     std::cout << "atomic generic" << " " << kb.item.a.load() << "\n" << ::tpy::check_signals;
     std::optional<::tpystd::tpy::atomic::Atomic<int32_t>> a;
     for (int32_t i = 0; i < 2; ++i) {
-        a = ::tpystd::tpy::atomic::Atomic<int32_t>(i);
+        ::tpy::slot_write(a, ::tpystd::tpy::atomic::Atomic<int32_t>(i));
     }
     std::cout << "atomic bare loop" << " " << a->load() << "\n" << ::tpy::check_signals;
     std::optional<::tpystd::tpy::atomic::Atomic<int32_t>> __slot_7;
     std::optional<::tpystd::tpy::atomic::Atomic<int32_t>> __slot_8;
     ::tpystd::tpy::atomic::Atomic<int32_t>* e;
     if (c) {
-        e = &*(__slot_7 = ::tpystd::tpy::atomic::Atomic<int32_t>(6));
+        e = &*::tpy::slot_write(__slot_7, ::tpystd::tpy::atomic::Atomic<int32_t>(6));
     } else {
-        e = &*(__slot_8 = ::tpystd::tpy::atomic::Atomic<int32_t>(7));
+        e = &*::tpy::slot_write(__slot_8, ::tpystd::tpy::atomic::Atomic<int32_t>(7));
     }
     (*e).__iadd__(1);
     std::cout << "atomic bare arms" << " " << e->load() << "\n" << ::tpy::check_signals;
@@ -126,9 +126,9 @@ void mutex_forms(bool c) {
     std::optional<::tpystd::tpy::sync::Mutex<std::vector<int32_t>>> __slot_2;
     ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>* m;
     if (c) {
-        m = &*(__slot_1 = ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>::new_(std::vector<int32_t>{1}));
+        m = &*::tpy::slot_write(__slot_1, ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>::new_(std::vector<int32_t>{1}));
     } else {
-        m = &*(__slot_2 = ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>::new_(std::vector<int32_t>{2}));
+        m = &*::tpy::slot_write(__slot_2, ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>::new_(std::vector<int32_t>{2}));
     }
     auto __ctx_1 = m->lock();
     auto& g = __ctx_1.__enter__();
@@ -162,8 +162,8 @@ void mutex_forms(bool c) {
     std::optional<::tpystd::tpy::sync::Mutex<std::vector<int32_t>>> __slot_4;
     ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>* n;
     for (int32_t i = 0; i < 3; ++i) {
-        n = &*(__slot_3 = ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>::new_(std::vector<int32_t>{i}));
-        n = &*(__slot_4 = ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>::new_(std::vector<int32_t>{(::tpy::add_check<int32_t>(i, 10))}));
+        n = &*::tpy::slot_write(__slot_3, ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>::new_(std::vector<int32_t>{i}));
+        n = &*::tpy::slot_write(__slot_4, ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>::new_(std::vector<int32_t>{(::tpy::add_check<int32_t>(i, 10))}));
     }
     auto __ctx_3 = n->lock();
     auto& g3 = __ctx_3.__enter__();
@@ -197,8 +197,8 @@ void mutex_forms(bool c) {
     std::optional<::tpystd::tpy::sync::RwLock<std::vector<int32_t>>> __slot_6;
     ::tpystd::tpy::sync::RwLock<std::vector<int32_t>>* r;
     for (int32_t i = 0; i < 2; ++i) {
-        r = &*(__slot_5 = ::tpystd::tpy::sync::RwLock<std::vector<int32_t>>::new_(std::vector<int32_t>{i}));
-        r = &*(__slot_6 = ::tpystd::tpy::sync::RwLock<std::vector<int32_t>>::new_(std::vector<int32_t>{(::tpy::add_check<int32_t>(i, 20))}));
+        r = &*::tpy::slot_write(__slot_5, ::tpystd::tpy::sync::RwLock<std::vector<int32_t>>::new_(std::vector<int32_t>{i}));
+        r = &*::tpy::slot_write(__slot_6, ::tpystd::tpy::sync::RwLock<std::vector<int32_t>>::new_(std::vector<int32_t>{(::tpy::add_check<int32_t>(i, 20))}));
     }
     auto __ctx_5 = r->write();
     auto& w = __ctx_5.__enter__();
@@ -232,16 +232,16 @@ void mutex_forms(bool c) {
     std::optional<::tpystd::tpy::sync::Condvar> __slot_8;
     ::tpystd::tpy::sync::Condvar* cv;
     if (c) {
-        cv = &*(__slot_7 = ::tpystd::tpy::sync::Condvar());
+        cv = &*::tpy::slot_write(__slot_7, ::tpystd::tpy::sync::Condvar());
     } else {
-        cv = &*(__slot_8 = ::tpystd::tpy::sync::Condvar());
+        cv = &*::tpy::slot_write(__slot_8, ::tpystd::tpy::sync::Condvar());
     }
     std::optional<::tpystd::tpy::sync::Condvar> __slot_9;
     std::optional<::tpystd::tpy::sync::Condvar> __slot_10;
     ::tpystd::tpy::sync::Condvar* cv2;
     for (int32_t i = 0; i < 2; ++i) {
-        cv2 = &*(__slot_9 = ::tpystd::tpy::sync::Condvar());
-        cv2 = &*(__slot_10 = ::tpystd::tpy::sync::Condvar());
+        cv2 = &*::tpy::slot_write(__slot_9, ::tpystd::tpy::sync::Condvar());
+        cv2 = &*::tpy::slot_write(__slot_10, ::tpystd::tpy::sync::Condvar());
     }
     cv->notify_all();
     cv2->notify_one();
@@ -282,7 +282,7 @@ void tuple_forms() {
     std::tuple<::tpyapp::fixtures::P*, int32_t> t;
     for (int32_t i = 0; i < 3; ++i) {
         auto __tup_1 = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(i), (::tpy::mul_check<int32_t>(i, 2))};
-        std::get<0>(t) = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
     }
     ::tpyapp::fixtures::P* alias = std::get<0>(t);
@@ -292,7 +292,7 @@ void tuple_forms() {
     std::tuple<::tpyapp::fixtures::P*, int32_t> tc;
     for (int32_t i = 0; i < 3; ++i) {
         auto __tup_2 = ::tpyapp::fixtures::make_mixed(i);
-        std::get<0>(tc) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(tc) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(tc) = std::move(std::get<1>(__tup_2));
     }
     alias = std::get<0>(tc);
@@ -303,12 +303,12 @@ void tuple_forms() {
     std::tuple<::tpyapp::fixtures::P*, int32_t> te;
     for (int32_t i = 0; i < 3; ++i) {
         auto __tup_3 = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(i), i};
-        std::get<0>(te) = &*(__slot_3 = std::move(std::get<0>(__tup_3)));
+        std::get<0>(te) = &*::tpy::slot_write(__slot_3, std::move(std::get<0>(__tup_3)));
         std::get<1>(te) = std::move(std::get<1>(__tup_3));
     }
     {
         auto __tup_4 = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(9), 9};
-        std::get<0>(te) = &*(__slot_4 = std::move(std::get<0>(__tup_4)));
+        std::get<0>(te) = &*::tpy::slot_write(__slot_4, std::move(std::get<0>(__tup_4)));
         std::get<1>(te) = std::move(std::get<1>(__tup_4));
     }
     __after_else_2:;
@@ -320,7 +320,7 @@ void tuple_forms() {
     std::tuple<::tpyapp::fixtures::P*, int32_t> tw;
     while ((n < 3)) {
         auto __tup_5 = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(n), n};
-        std::get<0>(tw) = &*(__slot_5 = std::move(std::get<0>(__tup_5)));
+        std::get<0>(tw) = &*::tpy::slot_write(__slot_5, std::move(std::get<0>(__tup_5)));
         std::get<1>(tw) = std::move(std::get<1>(__tup_5));
         n = ::tpy::add_check<int32_t>(n, 1);
     }

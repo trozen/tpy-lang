@@ -48,7 +48,7 @@ int32_t probe(bool flag) {
         __ctx_2.__exit__({}, nullptr, {});
     }
     std::optional<Reg> __slot_1;
-    g = &*(__slot_1 = g->next());
+    g = &*::tpy::slot_write(__slot_1, g->next());
     return g->n;
 }
 

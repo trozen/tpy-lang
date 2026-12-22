@@ -66,7 +66,7 @@ Point reassigned(bool flag, int32_t n) {
     Point* p = &__slot_1;
     std::optional<Point> __slot_2;
     if (flag) {
-        p = &*(__slot_2 = Point(0, n));
+        p = &*::tpy::slot_write(__slot_2, Point(0, n));
     }
     return std::move((*p));
 }
@@ -80,7 +80,7 @@ Point reseat_return(int32_t n) {
     Point __slot_1 = ::tpyapp::main::make(n);
     Point* p = &__slot_1;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = ::tpyapp::main::make((::tpy::add_check<int32_t>(n, 1))));
+    p = &*::tpy::slot_write(__slot_2, ::tpyapp::main::make((::tpy::add_check<int32_t>(n, 1))));
     return std::move((*p));
 }
 
@@ -118,7 +118,7 @@ int32_t reseat(int32_t n) {
     Point __slot_1 = ::tpyapp::main::make(n);
     Point* p = &__slot_1;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = ::tpyapp::main::make((::tpy::add_check<int32_t>(n, 1))));
+    p = &*::tpy::slot_write(__slot_2, ::tpyapp::main::make((::tpy::add_check<int32_t>(n, 1))));
     return p->x;
 }
 
@@ -191,7 +191,7 @@ int32_t maybe(bool flag, int32_t n) {
     Point* p = nullptr;
     std::optional<Point> __slot_1;
     if (flag) {
-        p = &*(__slot_1 = ::tpyapp::main::make(n));
+        p = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make(n));
     }
     if ((p != nullptr)) {
         return p->x;

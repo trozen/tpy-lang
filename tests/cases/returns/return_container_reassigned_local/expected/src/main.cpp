@@ -34,7 +34,7 @@ std::vector<int32_t> longest(int32_t n) {
     for (int32_t i = 0; i < __stop_0; ++i) {
         std::vector<int32_t> cur = ::tpyapp::main::gen(i);
         if ((::tpy::__len__(cur) > ::tpy::__len__((*best)))) {
-            best = &*(__slot_2 = std::vector<int32_t>(cur));
+            best = &*::tpy::slot_write(__slot_2, std::vector<int32_t>(cur));
         }
     }
     return std::move((*best));
@@ -55,7 +55,7 @@ std::vector<int32_t> longest(int32_t n) {
     for (int32_t i = 0; i < __stop_0; ++i) {
         ::tpy::ordered_map<std::string, int32_t> fresh = ::tpy::ordered_map<std::string, int32_t>();
         ::tpy::__setitem__(fresh, "n", i);
-        acc = &*(__slot_2 = ::tpy::ordered_map<std::string, int32_t>(fresh));
+        acc = &*::tpy::slot_write(__slot_2, ::tpy::ordered_map<std::string, int32_t>(fresh));
     }
     return std::move((*acc));
 }
@@ -73,7 +73,7 @@ std::vector<int32_t> longest(int32_t n) {
     int32_t __stop_0 = n;
     for (int32_t i = 0; i < __stop_0; ++i) {
         ::tpy::ordered_set<int32_t> fresh = ::tpy::ordered_set<int32_t>({i});
-        s = &*(__slot_2 = ::tpy::ordered_set<int32_t>(fresh));
+        s = &*::tpy::slot_write(__slot_2, ::tpy::ordered_set<int32_t>(fresh));
     }
     return std::move((*s));
 }

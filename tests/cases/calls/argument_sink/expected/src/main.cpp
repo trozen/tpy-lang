@@ -668,7 +668,7 @@ void walrus_args() {
     q->v = ::tpy::add_check<int32_t>(q->v, 1);
     std::cout << "walrus_name" << " " << q->v << " " << h.v << "\n" << ::tpy::check_signals;
     std::optional<A> f;
-    ::tpyapp::main::wkeep((f = A(1), *f));
+    ::tpyapp::main::wkeep((::tpy::slot_write(f, A(1)), *f));
     (*f).v = ::tpy::add_check<int32_t>((*f).v, 1);
     std::cout << "walrus_fresh" << " " << (*f).v << "\n" << ::tpy::check_signals;
     WSink ws = WSink();
@@ -682,7 +682,7 @@ void walrus_args() {
     zs->push_back(8);
     std::cout << "walrus_list" << " " << ::tpy::__len__(ys) << " " << ::tpy::__getitem__(ys, 3) << " " << ::tpy::__getitem__((*zs), 2) << "\n" << ::tpy::check_signals;
     std::optional<A> o;
-    A __tmp_1 = (o = A(1), *o);
+    A __tmp_1 = (::tpy::slot_write(o, A(1)), *o);
     int32_t r = ::tpyapp::main::wkeep_own(std::move(__tmp_1));
     std::cout << "walrus_own" << " " << r << " " << ::tpy::print_bool(((*o).v > 0)) << "\n" << ::tpy::check_signals;
 }

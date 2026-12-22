@@ -157,7 +157,7 @@ int32_t hoisted() {
     while ((i < 2)) {
         {
             try {
-                items = &*(__slot_1 = ::tpyapp::main::mk_list());
+                items = &*::tpy::slot_write(__slot_1, ::tpyapp::main::mk_list());
             } catch (const ::tpy::Exception&) {
                 break;
             }
@@ -166,7 +166,7 @@ int32_t hoisted() {
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     std::optional<std::vector<int32_t>> __slot_2;
-    items = &*(__slot_2 = ::tpyapp::main::mk_list());
+    items = &*::tpy::slot_write(__slot_2, ::tpyapp::main::mk_list());
     items->push_back(5);
     return (::tpy::add_check<int32_t>(total, ::tpy::__len__((*items))));
 }

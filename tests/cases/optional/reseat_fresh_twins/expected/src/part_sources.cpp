@@ -30,7 +30,7 @@ void literal_temps() {
     ::tpy::ordered_set<int32_t> __slot_3 = ::tpy::ordered_set<int32_t>({1});
     ::tpy::ordered_set<int32_t>* s = &__slot_3;
     std::optional<::tpy::ordered_set<int32_t>> __slot_4;
-    s = &*(__slot_4 = ::tpy::ordered_set<int32_t>({::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(9)}))}));
+    s = &*::tpy::slot_write(__slot_4, ::tpy::ordered_set<int32_t>({::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(9)}))}));
     if ((xs != nullptr)) {
         xs->push_back(0);
     }

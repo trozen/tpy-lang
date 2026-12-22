@@ -483,7 +483,7 @@ inline void Plain::tried() {
     std::optional<::tpyapp::bags::Bag<int32_t>> b;
     {
         try {
-            b = ::tpyapp::bags::Bag<int32_t>();
+            ::tpy::slot_write(b, ::tpyapp::bags::Bag<int32_t>());
             b->put(8);
             std::cout << "try" << " " << ::tpy::ListPrinter(b->items) << "\n" << ::tpy::check_signals;
         } catch (...) {

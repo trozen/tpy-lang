@@ -112,19 +112,19 @@ void main() {
     B* c = &__slot_1;
     std::cout << "generic-ctor:" << " " << Holder<B>(std::move(*c).take()).item.v << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_2;
-    c = &*(__slot_2 = B(2));
+    c = &*::tpy::slot_write(__slot_2, B(2));
     std::cout << "generic-ctor-field:" << " " << Holder<int32_t>(std::move(*c).take().v).item << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_3;
-    c = &*(__slot_3 = B(3));
+    c = &*::tpy::slot_write(__slot_3, B(3));
     std::cout << "group:" << " " << ::tpy::OSError(std::move(*c).take().v, std::string_view("three")).error_number << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_4;
-    c = &*(__slot_4 = B(4));
+    c = &*::tpy::slot_write(__slot_4, B(4));
     std::cout << "group-fstring:" << " " << std::string(::tpy::__str__(::tpy::OSError(std::format("{}", std::move(*c).take().v)))) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_5;
-    c = &*(__slot_5 = B(5));
+    c = &*::tpy::slot_write(__slot_5, B(5));
     std::cout << "group-select:" << " " << ::tpy::OSError(std::move(*c).take().v, std::string_view("five")).error_number << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_6;
-    c = &*(__slot_6 = B(6));
+    c = &*::tpy::slot_write(__slot_6, B(6));
     {
         try {
             throw E(std::move(*c).take().v);
@@ -133,7 +133,7 @@ void main() {
         }
     }
     std::optional<B> __slot_7;
-    c = &*(__slot_7 = B(7));
+    c = &*::tpy::slot_write(__slot_7, B(7));
     {
         try {
             ::tpy::OSError(std::move(*c).take().v, std::string_view("seven")).__raise__();
@@ -146,7 +146,7 @@ void main() {
     std::cout << "ctor-dispatch-list:" << " " << ::tpyapp::main::bags__list_Bag_int64(::tpy::as_mut_lvalue(std::vector<Bag<int64_t>>{Bag<int64_t>()})) << "\n" << ::tpy::check_signals;
     std::cout << "ctor-dispatch-dict:" << " " << ::tpyapp::main::bag_map__dict_str_Bag_int64(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, Bag<int64_t>>({{"k", Bag<int64_t>()}}))) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_8;
-    c = &*(__slot_8 = B(8));
+    c = &*::tpy::slot_write(__slot_8, B(8));
     std::cout << "ctor-dispatch-consume:" << " " << ::tpyapp::main::tagged__list_Tagged_B_int64(::tpy::as_mut_lvalue(std::vector<Tagged<B, int64_t>>{Tagged<B, int64_t>(std::move(*c).take())})) << "\n" << ::tpy::check_signals;
     Shelf s = Shelf();
     std::cout << "ctor-method-list:" << " " << s.put__list_Bag_int64(::tpy::as_mut_lvalue(std::vector<Bag<int64_t>>{Bag<int64_t>()})) << "\n" << ::tpy::check_signals;

@@ -24,7 +24,7 @@ void rebind_gap() {
     Point* saved = &__slot_2;
     std::optional<Point> __slot_3;
     for (int32_t i = 0; i < 3; ++i) {
-        p = &*(__slot_3 = Point(i, i));
+        p = &*::tpy::slot_write(__slot_3, Point(i, i));
         saved = p;
     }
     std::cout << saved->x << " " << saved->y << "\n" << ::tpy::check_signals;

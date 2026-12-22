@@ -23,7 +23,7 @@ std::string rebound(int32_t x) {
     Point* p = ::tpy::optional_to_ptr(__slot_1);
     std::string first = (((p == nullptr)) ? ("none") : (p->tag));
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point("set"));
+    p = &*::tpy::slot_write(__slot_2, Point("set"));
     p->tag = (::tpy::str_concat(p->tag, "!"));
     return (::tpy::str_concat((::tpy::str_concat(first, "/")), p->tag));
 }
@@ -40,7 +40,7 @@ std::string branch_rebound(int32_t x) {
     Point* p = ::tpy::optional_to_ptr(__slot_1);
     std::optional<Point> __slot_2;
     if ((x > 1)) {
-        p = &*(__slot_2 = Point("set"));
+        p = &*::tpy::slot_write(__slot_2, Point("set"));
     }
     return (((p == nullptr)) ? ("none") : (p->tag));
 }

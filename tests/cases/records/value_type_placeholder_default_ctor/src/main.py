@@ -24,8 +24,8 @@ class Plain(ValueType):
 
 
 def pick(c: bool) -> None:
-    # if hoist: the placeholder runs `Noisy()` before the arm's own call
-    if c:
+    # if hoist: the placeholder runs `Noisy()` before the arm's own call, and says so
+    if c:  # tpyc: warning(/created empty/)
         z = Noisy(1)  # tpyc: ok
     else:
         z = Noisy(2)

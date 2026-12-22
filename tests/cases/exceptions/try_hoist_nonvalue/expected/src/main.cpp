@@ -32,7 +32,7 @@ void test_record_try_hoist() {
     std::optional<Point> p;
     {
         try {
-            p = Point(10, 20);
+            ::tpy::slot_write(p, Point(10, 20));
         } catch (const ::tpy::Exception&) {
             return;
         }

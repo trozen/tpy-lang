@@ -26,7 +26,7 @@ void main() {
     p->x = 0;
     p->y = 0;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point());
+    p = &*::tpy::slot_write(__slot_2, Point());
     p->x = 1;
     p->y = 2;
     Point& alias = (*p);

@@ -90,7 +90,7 @@ void context_manager_closes() {
     auto __ctx_1 = ::tpystd::tplib::requests::Session();
     auto& s = __ctx_1.__enter__();
     try {
-        conn = ::tpystd::http::client::HTTPConnection("api.test", 80);
+        ::tpy::slot_write(conn, ::tpystd::http::client::HTTPConnection("api.test", 80));
         conn->sock = std::move(a);
         s._connection = ::tpystd::tplib::box::Box<::tpystd::http::client::HTTPConnection>(std::move((*conn)));
         goto __with_exit_1;

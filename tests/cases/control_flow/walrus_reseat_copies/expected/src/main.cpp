@@ -50,7 +50,7 @@ void old_alias() {
     A& y = (*x);
     std::vector<A> l = std::vector<A>{};
     std::optional<A> __slot_2;
-    A __tmp_1 = (x = &*(__slot_2 = A(7)), (*x));
+    A __tmp_1 = (x = &*::tpy::slot_write(__slot_2, A(7)), (*x));
     l.push_back(std::move(__tmp_1));
     y.n = 70;
     std::cout << "old_alias" << " " << y.n << " " << ::tpy::__getitem__(l, 0).n << "\n" << ::tpy::check_signals;
@@ -84,7 +84,7 @@ void guard_alias(int32_t k) {
         break;
     }
     case 2: {
-        if (((x = &*(__slot_2 = A(7)), x)->n > 0)) {
+        if (((x = &*::tpy::slot_write(__slot_2, A(7)), x)->n > 0)) {
             std::cout << "guard_alias" << " " << ::tpy::__len__(l) << "\n" << ::tpy::check_signals;
         } else {
             goto __match_default_2;
@@ -183,7 +183,7 @@ void tuple_append_live() {
     A* b = &__slot_1;
     std::vector<std::tuple<A, int32_t>> l = std::vector<std::tuple<A, int32_t>>{};
     std::optional<A> __slot_2;
-    l.push_back(std::tuple<A, int32_t>{(b = &*(__slot_2 = A(2)), A((*b))), 1});
+    l.push_back(std::tuple<A, int32_t>{(b = &*::tpy::slot_write(__slot_2, A(2)), A((*b))), 1});
     b->n = 50;
     std::cout << "tuple_append_live" << " " << std::get<0>(::tpy::__getitem__(l, 0)).n << " " << b->n << "\n" << ::tpy::check_signals;
 }

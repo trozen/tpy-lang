@@ -21,7 +21,7 @@ std::string branch_first(int32_t x) {
     std::optional<Point> __slot_1;
     Point* p;
     if ((x > 1)) {
-        p = ::tpy::optional_to_ptr(__slot_1 = ::tpyapp::main::make_holder(x).value);
+        p = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_1, ::tpyapp::main::make_holder(x).value));
     } else {
         p = nullptr;
     }

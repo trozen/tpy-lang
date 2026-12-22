@@ -1,0 +1,3 @@
+main.py:14: error: cannot return a V from this try: at `lent_return_generic[V]` (called at main.py:21), V is not movable (marked @nomove)
+  a return inside it hands its value back through the coroutine's frame, as its finally awaits, so the value moves there;
+  return the value after the try statement

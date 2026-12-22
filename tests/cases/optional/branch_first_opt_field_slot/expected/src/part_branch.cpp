@@ -29,7 +29,7 @@ int32_t in_if(int32_t n) {
     std::optional<A> __slot_1;
     A* p;
     if ((n > 0)) {
-        p = ::tpy::optional_to_ptr(__slot_1 = ::tpyapp::part_branch::make_holder(n).o);
+        p = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_1, ::tpyapp::part_branch::make_holder(n).o));
     } else {
         p = nullptr;
     }
@@ -52,7 +52,7 @@ int32_t in_with(int32_t n) {
     auto __ctx_1 = Ctx();
     __ctx_1.__enter__();
     try {
-        p = ::tpy::optional_to_ptr(__slot_1 = ::tpyapp::part_branch::make_holder(n).o);
+        p = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_1, ::tpyapp::part_branch::make_holder(n).o));
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {
         __ctx_1.__exit__({}, &__exc_1, {});
@@ -83,7 +83,7 @@ int32_t in_try_finally(int32_t n) {
     A* p;
     {
         try {
-            p = ::tpy::optional_to_ptr(__slot_1 = ::tpyapp::part_branch::make_holder(n).o);
+            p = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_1, ::tpyapp::part_branch::make_holder(n).o));
         } catch (...) {
             std::cout << "branch finally" << "\n" << ::tpy::check_signals;
             throw;
@@ -110,7 +110,7 @@ int32_t in_try_except(int32_t n) {
     A* p;
     {
         try {
-            p = ::tpy::optional_to_ptr(__slot_1 = ::tpyapp::part_branch::make_holder(n).o);
+            p = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_1, ::tpyapp::part_branch::make_holder(n).o));
         } catch (const ::tpy::ValueError&) {
             p = nullptr;
         }
@@ -133,7 +133,7 @@ int32_t in_for(int32_t n) {
     A* p = nullptr;
     std::optional<A> __slot_1;
     for (int32_t i = 0; i < 1; ++i) {
-        p = ::tpy::optional_to_ptr(__slot_1 = ::tpyapp::part_branch::make_holder((::tpy::add_check<int32_t>(n, i))).o);
+        p = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_1, ::tpyapp::part_branch::make_holder((::tpy::add_check<int32_t>(n, i))).o));
     }
     if ((p != nullptr)) {
         p->n = ::tpy::add_check<int32_t>(p->n, 1);
@@ -156,7 +156,7 @@ int32_t in_while(int32_t n) {
     A* p = nullptr;
     std::optional<A> __slot_1;
     while ((k < 1)) {
-        p = ::tpy::optional_to_ptr(__slot_1 = ::tpyapp::part_branch::make_holder(n).o);
+        p = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_1, ::tpyapp::part_branch::make_holder(n).o));
         k = ::tpy::add_check<int32_t>(k, 1);
     }
     if ((p != nullptr)) {

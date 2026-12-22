@@ -102,7 +102,7 @@ inline std::string Driver::run() {
     Point* p = ::tpy::optional_to_ptr(__slot_1);
     p = nullptr;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point("again"));
+    p = &*::tpy::slot_write(__slot_2, Point("again"));
     return p->tag;
 }
 void __tpy_init();

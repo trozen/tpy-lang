@@ -92,7 +92,7 @@ __tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::st
             __tpy_argparse_i = (::tpy::add_check<int32_t>(__tpy_argparse_i, 2));
             __tpy_argparse_seen_include = true;
         } else if ((__tpy_argparse_tok == "--paths")) {
-            __tpy_argparse_acc_paths = &*(__slot_2 = std::vector<Tag>{});
+            __tpy_argparse_acc_paths = &*::tpy::slot_write(__slot_2, std::vector<Tag>{});
             int32_t __tpy_argparse_j = (::tpy::add_check<int32_t>(__tpy_argparse_i, 1));
             while (((__tpy_argparse_j < ::tpy::__len__(argv)) && (!(::tpy::str_startswith(::tpy::__getitem__(argv, __tpy_argparse_j), "-"))))) {
                 __tpy_argparse_acc_paths->push_back(Tag::from_arg(::tpy::__getitem__(argv, __tpy_argparse_j)));
@@ -111,11 +111,11 @@ __tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::st
     }
     std::optional<std::vector<Tag>> __slot_3;
     if (__tpy_argparse_seen_include) {
-        include = &*(__slot_3 = std::vector<Tag>(__tpy_argparse_acc_include));
+        include = &*::tpy::slot_write(__slot_3, std::vector<Tag>(__tpy_argparse_acc_include));
     }
     std::optional<std::vector<Tag>> __slot_4;
     if (__tpy_argparse_seen_paths) {
-        paths = &*(__slot_4 = std::vector<Tag>((*__tpy_argparse_acc_paths)));
+        paths = &*::tpy::slot_write(__slot_4, std::vector<Tag>((*__tpy_argparse_acc_paths)));
     }
     return __tpy_builder_argparse_args_1(std::move(include ? std::optional<std::vector<Tag>>(std::move(*include)) : std::nullopt), std::move(paths ? std::optional<std::vector<Tag>>(std::move(*paths)) : std::nullopt));
 }

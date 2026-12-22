@@ -305,7 +305,7 @@ void loop_reuse() {
     __gen_counter __slot_1 = ::tpyapp::main::counter(1000);
     __gen_counter* h = &__slot_1;
     for (int32_t i = 0; i < 2; ++i) {
-        __gen_counter* g = &__slot_2.emplace(::tpyapp::main::counter((::tpy::mul_check<int32_t>(i, 100))));
+        __gen_counter* g = &*::tpy::slot_write(__slot_2, ::tpyapp::main::counter((::tpy::mul_check<int32_t>(i, 100))));
         if ((i == 0)) {
             h = g;
         }
@@ -358,7 +358,7 @@ void try_first_bound() {
     std::optional<__gen_counter> g;
     {
         try {
-            g.emplace(::tpyapp::main::counter(7));
+            ::tpy::slot_write(g, ::tpyapp::main::counter(7));
         } catch (const ::tpy::ValueError&) {
             return;
         }
@@ -475,7 +475,7 @@ void with_first_bound() {
     auto& f = __ctx_2.__enter__();
     try {
         f.write("y");
-        g.emplace(::tpyapp::main::counter(3));
+        ::tpy::slot_write(g, ::tpyapp::main::counter(3));
         goto __with_exit_2;
     } catch (::tpy::BaseException& __exc_2) {
         __ctx_2.__exit__({}, &__exc_2, {});
@@ -501,9 +501,9 @@ void branch_first_bound(std::vector<int32_t>& xs, bool c) {
     std::optional<__gen_iter_list> __slot_2;
     __gen_iter_list* h;
     if (c) {
-        h = &__slot_1.emplace(::tpyapp::main::iter_list(xs));
+        h = &*::tpy::slot_write(__slot_1, ::tpyapp::main::iter_list(xs));
     } else {
-        h = &__slot_2.emplace(::tpyapp::main::iter_list(xs));
+        h = &*::tpy::slot_write(__slot_2, ::tpyapp::main::iter_list(xs));
     }
     std::cout << "branch_first_bound" << " " << ::tpyapp::main::first((*h)) << " " << ::tpyapp::main::first((*h)) << "\n" << ::tpy::check_signals;
 }

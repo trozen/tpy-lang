@@ -67,14 +67,14 @@ void loops() {
     std::optional<Cell> __slot_1;
     Cell* c;
     while ((remaining > 0)) {
-        c = &*(__slot_1 = Cell(remaining));
+        c = &*::tpy::slot_write(__slot_1, Cell(remaining));
         const Cell& saved = ::tpyapp::main::observe((*c));
         std::cout << "while" << " " << saved.value << "\n" << ::tpy::check_signals;
         remaining = ::tpy::sub_check<int32_t>(remaining, 1);
     }
     std::optional<Cell> __slot_2;
     for (int32_t index = 0; index < 2; ++index) {
-        c = &*(__slot_2 = Cell(index));
+        c = &*::tpy::slot_write(__slot_2, Cell(index));
         const Cell& item = ::tpyapp::main::observe((*c));
         std::cout << "for" << " " << item.value << "\n" << ::tpy::check_signals;
     }

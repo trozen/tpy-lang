@@ -57,13 +57,13 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_head_rebind::__nex
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::P(3));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::P(3));
         old = x;
         {
             ::tpyapp::fixtures::P __tmp_1 = ::tpyapp::fixtures::P(7);
             __with_ctx_0.emplace(HeadCM(__tmp_1));
             auto& __ctx_4 = (*__with_ctx_0);
-            x = &*(__ptr_slot_f1 = __ctx_4.__enter__());
+            x = &*::tpy::slot_write(__ptr_slot_f1, __ctx_4.__enter__());
             try {
                 x->v = ::tpy::add_check<int32_t>(x->v, 1);
                 goto __with_exit_4;

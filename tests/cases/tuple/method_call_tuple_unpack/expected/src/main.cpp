@@ -111,7 +111,7 @@ void bound() {
     std::cout << "bound" << " " << ::tpy::ListPrinter((*a)) << " " << b << " " << ::tpy::ListPrinter(c) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<std::string>> __slot_2;
     auto __tup_2 = ::tpy::pop_back(stack);
-    std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+    std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
     std::get<1>(t) = std::move(std::get<1>(__tup_2));
     std::optional<std::vector<std::string>> __slot_3;
     a = &*(__slot_3 = std::vector<std::string>{"q"});

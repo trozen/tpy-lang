@@ -31,7 +31,7 @@ void main() {
         try {
             p = nullptr;
             ::tpyapp::main::boom();
-            p = &*(__slot_2 = Point(4));
+            p = &*::tpy::slot_write(__slot_2, Point(4));
         } catch (...) {
             std::cout << ::tpy::none_attr(p, "x").x << "\n" << ::tpy::check_signals;
             throw;

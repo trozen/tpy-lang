@@ -199,7 +199,7 @@ std::string rebind_handle() {
     Pet* p = &b->get();
     std::optional<::tpystd::tplib::box::Box<Pet>> __slot_2;
     if (Dog* __p_ptr = dynamic_cast<Dog*>(p); (__p_ptr != nullptr)) {
-        b = &*(__slot_2 = ::tpystd::tplib::box::Box<Cat>(Cat()));
+        b = &*::tpy::slot_write(__slot_2, ::tpystd::tplib::box::Box<Cat>(Cat()));
         return (::tpy::str_concat("rebind_handle: ", b->get().name()));
     }
     return "rebind_handle: unreachable";

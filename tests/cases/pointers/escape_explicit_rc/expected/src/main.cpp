@@ -20,7 +20,7 @@ void rc_is_shared() {
     for (int32_t i = 0; i < 3; ++i) {
         ::tpystd::tplib::rc::Rc<Point> p = Rc<Point>::new_<Point>(Point(i));
         if ((i == 0)) {
-            saved = &*(__slot_2 = p.clone());
+            saved = &*::tpy::slot_write(__slot_2, p.clone());
             p.get().x = 99;
         }
     }
@@ -42,7 +42,7 @@ void rc_outlives_the_loop() {
     for (int32_t i = 0; i < 4; ++i) {
         ::tpystd::tplib::rc::Rc<Point> p = Rc<Point>::new_<Point>(Point(i));
         if ((i == 1)) {
-            saved = &*(__slot_2 = p.clone());
+            saved = &*::tpy::slot_write(__slot_2, p.clone());
         }
     }
     saved->get().x = 77;

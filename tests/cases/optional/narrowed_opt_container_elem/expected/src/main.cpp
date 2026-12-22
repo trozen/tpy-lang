@@ -477,7 +477,7 @@ void with_body() {
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        d = &*(__ptr_slot_f0 = ::tpy::ordered_map<std::string, std::vector<int32_t>>({{"o", {1, 2}}}));
+        d = &*::tpy::slot_write(__ptr_slot_f0, ::tpy::ordered_map<std::string, std::vector<int32_t>>({{"o", {1, 2}}}));
         if ((d != nullptr)) {
             ::tpy::__getitem__((*d), "o").push_back(3);
             std::cout << "coro" << " " << ::tpy::__getitem__(::tpy::__getitem__((*d), "o"), 2) << "\n" << ::tpy::check_signals;

@@ -43,7 +43,7 @@ std::optional<::tpyapp::fixtures::A> return_unnarrowed(bool c) {
     const ::tpyapp::fixtures::A* o = nullptr;
     std::optional<::tpyapp::fixtures::A> __slot_1;
     if (c) {
-        o = &*(__slot_1 = ::tpyapp::fixtures::A(24));
+        o = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::A(24));
     }
     return ::tpy::ptr_to_optional(o);
 }

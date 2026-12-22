@@ -54,20 +54,18 @@ int32_t p_val(::tpy::Union<P1*, P2*> u) {
     return __u.v;
 }
 
-// def append_nomove(xs: list[P1 | P2], k: int32) -> None:
-//     u: P1 | P2 = P1(k)
-//     if k > 100:
-//         u = P2(k)
-//     xs.append(u)  # @nomove TPy members: copied in too, as on master
-void append_nomove(std::vector<::tpy::Union<P1, P2>>& xs, int32_t k) {
-    ::tpy::Union<::tpyapp::part_last_use::P1, ::tpyapp::part_last_use::P2> __slot_1 = P1(k);
-    ::tpy::Union<P1*, P2*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::P1*, ::tpyapp::part_last_use::P2*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<::tpyapp::part_last_use::P1, ::tpyapp::part_last_use::P2>> __slot_2;
-    if ((k > 100)) {
-        __slot_2.emplace(P2(k));
-        u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::P1*, ::tpyapp::part_last_use::P2*>, ::tpy::uc::ref_all>(*__slot_2);
-    }
+// def append_nomove(xs: list[P1 | P2], u: P1 | P2) -> None:
+//     # A value sink, not a slot write: a lent @nomove union is copied in.
+//     xs.append(u)  # tpyc: warning(/copies P1 \| P2 into owned storage/)
+void append_nomove(std::vector<::tpy::Union<P1, P2>>& xs, ::tpy::Union<P1*, P2*> u) {
     xs.push_back(::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::P1, ::tpyapp::part_last_use::P2>, ::tpy::uc::deref_all>(u));
+}
+
+// def lit_nomove(u: P1 | P2) -> Own[list[P1 | P2]]:
+//     # The list literal's element: copied.
+//     return [u]  # tpyc: warning(/copies P1 \| P2 into owned storage/)
+std::vector<::tpy::Union<P1, P2>> lit_nomove(::tpy::Union<P1*, P2*> u) {
+    return ::tpy::make_vector<::tpy::Union<::tpyapp::part_last_use::P1, ::tpyapp::part_last_use::P2>>(::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::P1, ::tpyapp::part_last_use::P2>, ::tpy::uc::deref_all>(u));
 }
 
 // def main() -> None:
@@ -77,8 +75,9 @@ void append_nomove(std::vector<::tpy::Union<P1, P2>>& xs, int32_t k) {
 //     append_hook_scalar(ds, 3)
 //     print("last_use_hook", dup_v(hs[0]), ds[0].v)
 //     ps: list[P1 | P2] = []
-//     append_nomove(ps, 3)
-//     print("last_use_nomove", p_val(ps[0]))
+//     append_nomove(ps, P1(3))
+//     qs = lit_nomove(P2(4))
+//     print("sink_nomove", p_val(ps[0]), p_val(qs[0]))
 void main() {
     std::vector<::tpy::Union<Dup, Leaf>> hs = std::vector<::tpy::Union<Dup, Leaf>>{};
     ::tpyapp::part_last_use::append_hook(hs, 3);
@@ -86,8 +85,9 @@ void main() {
     ::tpyapp::part_last_use::append_hook_scalar(ds, 3);
     std::cout << "last_use_hook" << " " << ::tpyapp::part_last_use::dup_v(::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::Dup*, ::tpyapp::part_last_use::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(hs, 0))) << " " << ::tpy::__getitem__(ds, 0).v << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<P1, P2>> ps = std::vector<::tpy::Union<P1, P2>>{};
-    ::tpyapp::part_last_use::append_nomove(ps, 3);
-    std::cout << "last_use_nomove" << " " << ::tpyapp::part_last_use::p_val(::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::P1*, ::tpyapp::part_last_use::P2*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ps, 0))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_last_use::append_nomove(ps, ::tpy::Union<P1*, P2*>{&(::tpy::as_mut_lvalue(P1(3)))});
+    std::vector<::tpy::Union<P1, P2>> qs = ::tpyapp::part_last_use::lit_nomove(::tpy::Union<P1*, P2*>{&(::tpy::as_mut_lvalue(P2(4)))});
+    std::cout << "sink_nomove" << " " << ::tpyapp::part_last_use::p_val(::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::P1*, ::tpyapp::part_last_use::P2*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ps, 0))) << " " << ::tpyapp::part_last_use::p_val(::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::P1*, ::tpyapp::part_last_use::P2*>, ::tpy::uc::ref_all>(::tpy::__getitem__(qs, 0))) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init() {

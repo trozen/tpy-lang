@@ -68,7 +68,7 @@ std::vector<int32_t> fin_twin() {
     if (f) {
         r = &(p);
     } else {
-        r = &*(__slot_1 = RBase());
+        r = &*::tpy::slot_write(__slot_1, RBase());
     }
     return RBase((*r));
 }
@@ -85,7 +85,7 @@ RBase mixed_twin(RBase& p, bool f) {
     if (f) {
         r = &(p);
     } else {
-        r = &*(__slot_1 = RBase());
+        r = &*::tpy::slot_write(__slot_1, RBase());
     }
     return RBase((*r));
 }

@@ -1,0 +1,3 @@
+main.py:19: error: cannot move a P into 'z' here: P is not movable (marked @nomove)
+  'z' already holds a P, so the new value moves into storage of its own;
+  give the new value a new name

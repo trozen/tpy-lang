@@ -499,7 +499,7 @@ void subscripts() {
     ::tpy::ordered_map<std::string, ::tpy::BigInt>* d = nullptr;
     std::optional<::tpy::ordered_map<std::string, ::tpy::BigInt>> __slot_1;
     if ((::tpyapp::main::bump() < 0)) {
-        d = &*(__slot_1 = ::tpy::ordered_map<std::string, ::tpy::BigInt>({{"k", ::tpy::BigInt(1)}}));
+        d = &*::tpy::slot_write(__slot_1, ::tpy::ordered_map<std::string, ::tpy::BigInt>({{"k", ::tpy::BigInt(1)}}));
     }
     {
         try {
@@ -988,11 +988,11 @@ void finally_return(bool flag) {
                 auto __try_tmp_4 = ::tpyapp::main::fail_return(flag);
                 if (!__try_tmp_4.has_value()) goto __except_3;
             }
-            p = &*(__slot_1 = P(::tpy::BigInt(1)));
+            p = &*::tpy::slot_write(__slot_1, P(::tpy::BigInt(1)));
             goto __after_try_3;
             // except E:
             __except_3:;
-            q = &*(__slot_2 = P(::tpy::BigInt(2)));
+            q = &*::tpy::slot_write(__slot_2, P(::tpy::BigInt(2)));
             __after_try_3:;
         } catch (...) {
             {
@@ -1054,9 +1054,9 @@ void finally_throw(bool flag) {
         try {
             try {
                 ::tpyapp::main::fail_throw(flag);
-                p = &*(__slot_1 = P(::tpy::BigInt(1)));
+                p = &*::tpy::slot_write(__slot_1, P(::tpy::BigInt(1)));
             } catch (const ::tpy::ValueError&) {
-                q = &*(__slot_2 = P(::tpy::BigInt(2)));
+                q = &*::tpy::slot_write(__slot_2, P(::tpy::BigInt(2)));
             }
         } catch (...) {
             {

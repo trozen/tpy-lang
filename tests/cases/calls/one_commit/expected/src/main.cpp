@@ -180,12 +180,11 @@ void pending_error_return() {
 //     return r
 std::expected<int32_t, Bad> pending_error_return_propagates() {
     DBag<int32_t> b = DBag<int32_t>();
-    int32_t r;
-    {
+    int32_t r = ({
         auto __try_tmp_4 = b.check(-1);
         if (!__try_tmp_4.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_4.error()));
-        r = ::tpy::unwrap_ref_move(*__try_tmp_4);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_4);
+    });
     b.put(r);
     return r;
 }

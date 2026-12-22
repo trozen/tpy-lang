@@ -225,7 +225,7 @@ int32_t keep_backing(::tpyapp::fixtures::H& a, bool flag) {
     if ((a.p.has_value())) {
         std::optional<::tpyapp::fixtures::P> r;
         if (flag) {
-            r = ::tpyapp::fixtures::P(5);
+            ::tpy::slot_write(r, ::tpyapp::fixtures::P(5));
         } else {
             return 0;
         }

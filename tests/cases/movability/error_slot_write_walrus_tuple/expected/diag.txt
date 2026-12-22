@@ -1,0 +1,5 @@
+main.py:17: error: cannot move a tuple[P, int32] into 't' here: tuple[P, int32] is not movable
+  't' is declared ahead of the if, so the value moves into its storage;
+  bind 't' where it is used
+tuple[P, int32] is not movable
++-- element 0: P is not movable (marked @nomove)

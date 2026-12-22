@@ -23,11 +23,11 @@ int32_t use(bool c) {
     if (c) {
         auto __tup_1 = ::tpyapp::main::make_pair(9);
         std::get<0>(t) = std::move(std::get<0>(__tup_1));
-        std::get<1>(t) = &*(__slot_1 = std::move(std::get<1>(__tup_1)));
+        std::get<1>(t) = &*::tpy::slot_write(__slot_1, std::move(std::get<1>(__tup_1)));
     } else {
         auto __tup_2 = ::tpyapp::main::make_pair(5);
         std::get<0>(t) = std::move(std::get<0>(__tup_2));
-        std::get<1>(t) = &*(__slot_2 = std::move(std::get<1>(__tup_2)));
+        std::get<1>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<1>(__tup_2)));
     }
     return std::get<1>(t)->val;
 }

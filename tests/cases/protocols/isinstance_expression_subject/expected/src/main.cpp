@@ -322,10 +322,10 @@ void walrus_forms() {
         }
     }
     std::optional<A> m;
-    bool f = ({ (void)((m = ::tpyapp::main::make_a("walrus:"), *m)); true; });
+    bool f = ({ (void)((::tpy::slot_write(m, ::tpyapp::main::make_a("walrus:")), *m)); true; });
     std::cout << "walrus: fold" << " " << ::tpy::print_bool(f) << " " << (*m).a << "\n" << ::tpy::check_signals;
     std::optional<A> m2;
-    bool g = ({ (void)((m2 = ::tpyapp::main::make_a("walrus: false"), *m2)); false; });
+    bool g = ({ (void)((::tpy::slot_write(m2, ::tpyapp::main::make_a("walrus: false")), *m2)); false; });
     (*m2).a = ((*m2).a) + (::tpy::BigInt(1));
     std::cout << "walrus: fold false" << " " << ::tpy::print_bool(g) << " " << (*m2).a << "\n" << ::tpy::check_signals;
     Pet* o = nullptr;

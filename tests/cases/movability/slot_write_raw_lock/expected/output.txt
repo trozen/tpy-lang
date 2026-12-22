@@ -1,0 +1,10 @@
+hoist 2
+rebind 5 11
+walrus 7
+capture_in 8
+capture_after 8
+optional 3
+optional none
+frame_with [5, 9]
+try_hoist 4
+first_bind 6

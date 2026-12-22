@@ -24,10 +24,10 @@ int32_t test(bool cond) {
     std::optional<Point> __slot_2;
     Point* p;
     if (cond) {
-        p = &*(__slot_1 = Point());
+        p = &*::tpy::slot_write(__slot_1, Point());
         p->x = 42;
     } else {
-        p = &*(__slot_2 = Point());
+        p = &*::tpy::slot_write(__slot_2, Point());
         p->x = 99;
     }
     return ::tpyapp::main::consume(std::move((*p)));

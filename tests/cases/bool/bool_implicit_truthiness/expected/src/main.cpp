@@ -41,7 +41,7 @@ void main() {
     std::optional<Container> __slot_2;
     while (c3->__bool__()) {
         std::cout << c3->count << "\n" << ::tpy::check_signals;
-        c3 = &*(__slot_2 = Container(((c3->count) - (::tpy::BigInt(1)))));
+        c3 = &*::tpy::slot_write(__slot_2, Container(((c3->count) - (::tpy::BigInt(1)))));
     }
     if ((!(c2.__bool__()))) {
         std::cout << "c2 falsy" << "\n" << ::tpy::check_signals;

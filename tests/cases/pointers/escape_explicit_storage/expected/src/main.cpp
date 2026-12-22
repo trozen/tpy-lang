@@ -20,7 +20,7 @@ void copy_is_independent() {
     for (int32_t i = 0; i < 3; ++i) {
         Point p = Point(i);
         if ((i == 0)) {
-            saved = &*(__slot_2 = Point(p));
+            saved = &*::tpy::slot_write(__slot_2, Point(p));
             p.x = 99;
         }
     }
@@ -44,7 +44,7 @@ void copy_outlives_the_loop() {
     for (int32_t i = 0; i < 4; ++i) {
         Point p = Point(i);
         if ((i == 1)) {
-            saved = &*(__slot_2 = Point(p));
+            saved = &*::tpy::slot_write(__slot_2, Point(p));
         }
     }
     saved->x = 77;
@@ -68,7 +68,7 @@ void copy_into_optional_target() {
     for (int32_t i = 0; i < 3; ++i) {
         Point p = Point(i);
         if ((saved == nullptr)) {
-            saved = &*(__slot_1 = Point(p));
+            saved = &*::tpy::slot_write(__slot_1, Point(p));
             p.x = 99;
         }
     }

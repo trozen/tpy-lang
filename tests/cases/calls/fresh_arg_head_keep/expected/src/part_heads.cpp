@@ -98,7 +98,7 @@ void plain() {
         Src __tmp_6 = Src(400);
         auto __match_subject_1 = Walk(__tmp_6);
         {
-            m = std::move(__match_subject_1);
+            ::tpy::slot_write(m, std::move(__match_subject_1));
             std::cout << "head match" << " " << m->n() << "\n" << ::tpy::check_signals;
         }
     }

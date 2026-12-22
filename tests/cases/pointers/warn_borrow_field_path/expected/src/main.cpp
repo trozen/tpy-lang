@@ -55,7 +55,7 @@ void reassign_clears_borrow() {
     Container* c = &__slot_1;
     Point* ptr = &::tpy::__getitem__(c->items, 0);
     std::optional<Container> __slot_2;
-    c = &*(__slot_2 = Container());
+    c = &*::tpy::slot_write(__slot_2, Container());
     c->items.push_back(Point(7, 8));
     std::cout << ::tpy::__len__(c->items) << "\n" << ::tpy::check_signals;
 }

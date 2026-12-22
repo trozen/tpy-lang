@@ -27,7 +27,7 @@ void alias_survives_rebind() {
     Counter* c = &__slot_1;
     Counter& alias = (*c);
     std::optional<Counter> __slot_2;
-    c = &*(__slot_2 = Counter(10));
+    c = &*::tpy::slot_write(__slot_2, Counter(10));
     alias.bump();
     std::cout << "alias:" << " " << alias.n << " " << "c:" << " " << c->n << "\n" << ::tpy::check_signals;
 }
@@ -48,7 +48,7 @@ void rebind_in_loop() {
     int32_t i = 0;
     std::optional<Counter> __slot_2;
     while ((i < 3)) {
-        c = &*(__slot_2 = Counter(i));
+        c = &*::tpy::slot_write(__slot_2, Counter(i));
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     first.bump();
@@ -105,7 +105,7 @@ void scalar_deep(bool c) {
     Counter& saved = ::tpy::__getitem__(t->inner.cs, 1);
     std::optional<Deep> __slot_2;
     if (c) {
-        t = &*(__slot_2 = Deep(10));
+        t = &*::tpy::slot_write(__slot_2, Deep(10));
     }
     saved.bump();
     std::cout << "scalar-deep" << " " << saved.n << " " << ::tpy::__getitem__(t->inner.cs, 1).n << "\n" << ::tpy::check_signals;
@@ -122,7 +122,7 @@ void self_view(bool c) {
     Viewing* t = &__slot_1;
     std::optional<Viewing> __slot_2;
     if (c) {
-        t = &*(__slot_2 = Viewing(10, t->s));
+        t = &*::tpy::slot_write(__slot_2, Viewing(10, t->s));
     }
     std::cout << "self-view" << " " << t->v << "\n" << ::tpy::check_signals;
 }
@@ -142,7 +142,7 @@ void with_scalar(bool c) {
     __ctx_1.__enter__();
     try {
         if (c) {
-            t = &*(__slot_2 = Managed(10));
+            t = &*::tpy::slot_write(__slot_2, Managed(10));
         }
         std::cout << "with-scalar body" << " " << t->n << "\n" << ::tpy::check_signals;
         goto __with_exit_1;
@@ -171,7 +171,7 @@ void constructor_escape(bool c) {
     Escaping* t = &__slot_1;
     std::optional<Escaping> __slot_2;
     if (c) {
-        t = &*(__slot_2 = Escaping(10, k));
+        t = &*::tpy::slot_write(__slot_2, Escaping(10, k));
     }
     ::tpy::none_attr(k.p, "bump").bump();
     std::cout << "constructor-escape" << " " << k.p->n << " " << t->c.n << "\n" << ::tpy::check_signals;
@@ -193,7 +193,7 @@ void setter_escape(bool c) {
     t->set_value(3);
     std::optional<Escaping> __slot_2;
     if (c) {
-        t = &*(__slot_2 = Escaping(10, k));
+        t = &*::tpy::slot_write(__slot_2, Escaping(10, k));
     }
     ::tpy::none_attr(k.p, "bump").bump();
     std::cout << "setter-escape" << " " << k.p->n << " " << t->c.n << "\n" << ::tpy::check_signals;
@@ -215,7 +215,7 @@ void getitem_escape(bool c) {
     (*t)[0].n = 3;
     std::optional<Escaping> __slot_2;
     if (c) {
-        t = &*(__slot_2 = Escaping(10, k));
+        t = &*::tpy::slot_write(__slot_2, Escaping(10, k));
     }
     ::tpy::none_attr(k.p, "bump").bump();
     std::cout << "getitem-escape" << " " << k.p->n << " " << t->c.n << "\n" << ::tpy::check_signals;
@@ -291,7 +291,7 @@ void dict_root(bool c) {
     A& saved = ::tpy::__getitem__(::tpy::__getitem__((*d), 1).xs, 1);
     std::optional<::tpy::ordered_map<int32_t, HA>> __slot_2;
     if (c) {
-        d = &*(__slot_2 = ::tpy::ordered_map<int32_t, HA>({{1, HA(20)}}));
+        d = &*::tpy::slot_write(__slot_2, ::tpy::ordered_map<int32_t, HA>({{1, HA(20)}}));
     }
     saved.x = ::tpy::add_check<int32_t>(saved.x, 75);
     std::cout << "dict-root" << " " << saved.x << " " << ::tpy::__getitem__(::tpy::__getitem__((*d), 1).xs, 1).x << "\n" << ::tpy::check_signals;
@@ -321,8 +321,8 @@ void hoisted_loop() {
     std::optional<Counter> __slot_3;
     Counter* p;
     for (int32_t i = 0; i < 1; ++i) {
-        p = &*(__slot_2 = Counter(i));
-        p = &*(__slot_3 = Counter((::tpy::add_check<int32_t>(i, 3))));
+        p = &*::tpy::slot_write(__slot_2, Counter(i));
+        p = &*::tpy::slot_write(__slot_3, Counter((::tpy::add_check<int32_t>(i, 3))));
         keep = p;
     }
     keep->bump();
@@ -348,8 +348,8 @@ void hoisted_if() {
     std::optional<Counter> __slot_3;
     Counter* p;
     for (int32_t i = 0; i < 3; ++i) {
-        p = &*(__slot_2 = Counter(i));
-        p = &*(__slot_3 = Counter((::tpy::add_check<int32_t>(i, 3))));
+        p = &*::tpy::slot_write(__slot_2, Counter(i));
+        p = &*::tpy::slot_write(__slot_3, Counter((::tpy::add_check<int32_t>(i, 3))));
         if ((i == 2)) {
             keep = p;
             break;
@@ -378,9 +378,9 @@ void hoisted_nested_if() {
     std::optional<Counter> __slot_3;
     Counter* p;
     for (int32_t i = 0; i < 3; ++i) {
-        p = &*(__slot_2 = Counter(i));
+        p = &*::tpy::slot_write(__slot_2, Counter(i));
         if ((i == 1)) {
-            p = &*(__slot_3 = Counter((::tpy::add_check<int32_t>(i, 10))));
+            p = &*::tpy::slot_write(__slot_3, Counter((::tpy::add_check<int32_t>(i, 10))));
             keep = p;
         }
     }
@@ -425,12 +425,12 @@ void block_nested_if(bool d) {
     if ((keep->n == 0)) {
         Counter* p;
         if (d) {
-            p = &*(__slot_2 = Counter(1));
+            p = &*::tpy::slot_write(__slot_2, Counter(1));
         } else {
-            p = &*(__slot_3 = Counter(2));
+            p = &*::tpy::slot_write(__slot_3, Counter(2));
         }
         keep = p;
-        p = &*(__slot_4 = Counter(5));
+        p = &*::tpy::slot_write(__slot_4, Counter(5));
         keep->bump();
         std::cout << "block-nested-if in" << " " << keep->n << " " << p->n << "\n" << ::tpy::check_signals;
     }
@@ -462,9 +462,9 @@ void block_try_loop() {
         Counter* p;
         {
             try {
-                p = &*(__slot_2 = Counter((::tpy::add_check<int32_t>(i, 1))));
+                p = &*::tpy::slot_write(__slot_2, Counter((::tpy::add_check<int32_t>(i, 1))));
             } catch (const ::tpy::ValueError&) {
-                p = &*(__slot_3 = Counter(9));
+                p = &*::tpy::slot_write(__slot_3, Counter(9));
             }
         }
         keep = p;
@@ -498,13 +498,13 @@ std::expected<int32_t, Fail> block_er(bool c) {
         {
             auto __try_tmp_1 = ::tpyapp::main::make_counter(1);
             if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-            p = &*(__slot_2 = ::tpy::unwrap_ref_move(*__try_tmp_1));
+            p = &*::tpy::slot_write(__slot_2, ::tpy::unwrap_ref_move(*__try_tmp_1));
         }
         keep = p;
         {
             auto __try_tmp_2 = ::tpyapp::main::make_counter(20);
             if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));
-            p = &*(__slot_3 = ::tpy::unwrap_ref_move(*__try_tmp_2));
+            p = &*::tpy::slot_write(__slot_3, ::tpy::unwrap_ref_move(*__try_tmp_2));
         }
         keep->bump();
         std::cout << "block-er in" << " " << keep->n << " " << p->n << "\n" << ::tpy::check_signals;
@@ -545,24 +545,24 @@ void block_finally(bool c) {
         {
             bool __fin_ran_2 = false;
             try {
-                p = &*(__slot_3 = Counter((::tpy::add_check<int32_t>(10, i))));
+                p = &*::tpy::slot_write(__slot_3, Counter((::tpy::add_check<int32_t>(10, i))));
                 if (c) {
                     __fin_ran_2 = true;
                     keep = p;
-                    p = &*(__slot_4 = Counter((::tpy::add_check<int32_t>(20, i))));
+                    p = &*::tpy::slot_write(__slot_4, Counter((::tpy::add_check<int32_t>(20, i))));
                     keep->bump();
                     continue;
                 }
             } catch (...) {
                 if (!__fin_ran_2) {
                     keep = p;
-                    p = &*(__slot_4 = Counter((::tpy::add_check<int32_t>(20, i))));
+                    p = &*::tpy::slot_write(__slot_4, Counter((::tpy::add_check<int32_t>(20, i))));
                     keep->bump();
                 }
                 throw;
             }
             keep = p;
-            p = &*(__slot_4 = Counter((::tpy::add_check<int32_t>(20, i))));
+            p = &*::tpy::slot_write(__slot_4, Counter((::tpy::add_check<int32_t>(20, i))));
             keep->bump();
         }
         std::cout << "block-finally body" << " " << keep->n << " " << p->n << "\n" << ::tpy::check_signals;
@@ -593,11 +593,11 @@ void block_arm_rebind(bool c) {
     std::optional<Counter> __slot_4;
     Counter* p;
     if (c) {
-        p = &*(__slot_2 = Counter(1));
+        p = &*::tpy::slot_write(__slot_2, Counter(1));
         keep = p;
-        p = &*(__slot_3 = Counter(2));
+        p = &*::tpy::slot_write(__slot_3, Counter(2));
     } else {
-        p = &*(__slot_4 = Counter(3));
+        p = &*::tpy::slot_write(__slot_4, Counter(3));
     }
     std::array<Counter, 3> junk = {Counter(70), Counter(80), Counter(90)};
     keep->bump();
@@ -629,13 +629,13 @@ std::expected<int32_t, Fail> block_er_nested(int32_t n) {
             {
                 auto __try_tmp_3 = ::tpyapp::main::make_counter(n);
                 if (!__try_tmp_3.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_3.error()));
-                p = &*(__slot_2 = ::tpy::unwrap_ref_move(*__try_tmp_3));
+                p = &*::tpy::slot_write(__slot_2, ::tpy::unwrap_ref_move(*__try_tmp_3));
             }
             keep = p;
             {
                 auto __try_tmp_4 = ::tpyapp::main::make_counter((::tpy::add_check<int32_t>(n, 10)));
                 if (!__try_tmp_4.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_4.error()));
-                p = &*(__slot_3 = ::tpy::unwrap_ref_move(*__try_tmp_4));
+                p = &*::tpy::slot_write(__slot_3, ::tpy::unwrap_ref_move(*__try_tmp_4));
             }
             std::cout << "block-er-nested in" << " " << keep->n << " " << p->n << "\n" << ::tpy::check_signals;
         }
@@ -672,7 +672,7 @@ void block_unpack_borrow(Counter& b, bool c) {
         auto __tup_1 = ::tpyapp::main::lend_counter(b);
         Counter* x = std::get<0>(__tup_1);
         int32_t k = std::get<1>(__tup_1);
-        x = &*(__slot_2 = Counter(5));
+        x = &*::tpy::slot_write(__slot_2, Counter(5));
         keep = x;
         std::cout << "block-unpack-borrow in" << " " << x->n << " " << k << "\n" << ::tpy::check_signals;
     }
@@ -698,7 +698,7 @@ void block_borrow_first(Counter& seed, bool c) {
     std::optional<Counter> __slot_2;
     if (c) {
         Counter* p = &(seed);
-        p = &*(__slot_2 = Counter(2));
+        p = &*::tpy::slot_write(__slot_2, Counter(2));
         keep = p;
         std::cout << "block-borrow-first in" << " " << p->n << "\n" << ::tpy::check_signals;
     }
@@ -730,7 +730,7 @@ void block_alias_rebind(bool c) {
         Tagged __slot_2 = Tagged(1);
         Tagged* p = &__slot_2;
         Tagged& q = (*p);
-        p = &*(__slot_3 = Tagged(5));
+        p = &*::tpy::slot_write(__slot_3, Tagged(5));
         keep = p;
         q.bump();
         std::cout << "block-alias-rebind in" << " " << q.n << " " << p->n << "\n" << ::tpy::check_signals;
@@ -763,7 +763,7 @@ void arm_alias_rebind_try() {
             Counter __slot_2 = Counter(1);
             Counter* p = &__slot_2;
             Counter& q = (*p);
-            p = &*(__slot_3 = Counter(5));
+            p = &*::tpy::slot_write(__slot_3, Counter(5));
             keep = p;
             q.bump();
         } catch (const ::tpy::ValueError&) {
@@ -798,7 +798,7 @@ void arm_alias_rebind_match(bool c) {
         Counter __slot_2 = Counter(1);
         Counter* p = &__slot_2;
         Counter& q = (*p);
-        p = &*(__slot_3 = Counter(5));
+        p = &*::tpy::slot_write(__slot_3, Counter(5));
         keep = p;
         q.bump();
     } else {
@@ -831,7 +831,7 @@ void arm_alias_rebind_else(bool c) {
         Counter __slot_2 = Counter(1);
         Counter* p = &__slot_2;
         Counter& q = (*p);
-        p = &*(__slot_3 = Counter(5));
+        p = &*::tpy::slot_write(__slot_3, Counter(5));
         keep = p;
         q.bump();
     }
@@ -860,7 +860,7 @@ void arm_alias_rebind_optional(bool c) {
         Counter __slot_2 = Counter(1);
         Counter* p = &__slot_2;
         Counter& q = (*p);
-        p = &*(__slot_3 = Counter(5));
+        p = &*::tpy::slot_write(__slot_3, Counter(5));
         keep = p;
         q.bump();
     }
@@ -895,7 +895,7 @@ void block_unpack_own(bool c) {
         auto __tup_1 = ::tpyapp::main::make_tagged_pair(1);
         Tagged* p = &(std::get<0>(__tup_1));
         int32_t k = std::get<1>(__tup_1);
-        p = &*(__slot_2 = Tagged(2));
+        p = &*::tpy::slot_write(__slot_2, Tagged(2));
         out = p;
         std::cout << "block-unpack-own in" << " " << p->n << " " << k << "\n" << ::tpy::check_signals;
     }
@@ -926,7 +926,7 @@ void slot_drop_plain() {
     Viewer __slot_1 = Viewer(a.s);
     Viewer* w = &__slot_1;
     std::optional<Viewer> __slot_2;
-    w = &*(__slot_2 = Viewer(a.s));
+    w = &*::tpy::slot_write(__slot_2, Viewer(a.s));
     std::cout << "slot-drop-plain" << " " << w->v << "\n" << ::tpy::check_signals;
 }
 
@@ -948,9 +948,9 @@ __gen_slot_drop_gen slot_drop_gen(bool c) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = Src(1));
+        p = &*::tpy::slot_write(__ptr_slot_f0, Src(1));
         if (c) {
-            p = &*(__ptr_slot_f1 = Src(3));
+            p = &*::tpy::slot_write(__ptr_slot_f1, Src(3));
         }
         w.emplace(Viewer(p->s));
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -1035,9 +1035,9 @@ void slot_drop_unpack_plain() {
     Viewer __slot_1 = Viewer(p->s);
     Viewer* w = &__slot_1;
     std::optional<Src> __slot_2;
-    p = &*(__slot_2 = Src(9));
+    p = &*::tpy::slot_write(__slot_2, Src(9));
     std::optional<Viewer> __slot_3;
-    w = &*(__slot_3 = Viewer(p->s));
+    w = &*::tpy::slot_write(__slot_3, Viewer(p->s));
     std::cout << "slot-drop-unpack-plain" << " " << w->v << " " << ::tpy::__len__(p->s) << " " << q.s << "\n" << ::tpy::check_signals;
 }
 
@@ -1065,7 +1065,7 @@ void slot_drop_view_before(int32_t n) {
     Viewer __slot_1 = Viewer("first-literal");
     Viewer* w = &__slot_1;
     std::optional<Viewer> __slot_2;
-    w = &*(__slot_2 = Viewer(s));
+    w = &*::tpy::slot_write(__slot_2, Viewer(s));
     std::cout << "slot-drop-view-before" << " " << ::tpy::__len__(w->v) << "\n" << ::tpy::check_signals;
 }
 
@@ -1082,7 +1082,7 @@ void slot_drop_view_after(int32_t n) {
     Viewer* w = &__slot_1;
     std::string s = (::tpy::str_repeat("abcdefghijklmnopqrstuvwxyz0123456789-", n));
     std::optional<Viewer> __slot_2;
-    w = &*(__slot_2 = Viewer(s));
+    w = &*::tpy::slot_write(__slot_2, Viewer(s));
     std::cout << "slot-drop-view-after" << " " << ::tpy::__len__(w->v) << "\n" << ::tpy::check_signals;
 }
 
@@ -1105,7 +1105,7 @@ void slot_drop_borrow_unpack(Viewer& w0) {
     Viewer* x = std::get<0>(__tup_1);
     int32_t k = std::get<1>(__tup_1);
     std::optional<Viewer> __slot_1;
-    x = &*(__slot_1 = Viewer(a.s));
+    x = &*::tpy::slot_write(__slot_1, Viewer(a.s));
     std::cout << "slot-drop-borrow-unpack" << " " << ::tpy::__len__(x->v) << " " << k << "\n" << ::tpy::check_signals;
 }
 
@@ -1352,7 +1352,7 @@ void __tpy_init() {
     GXS = &__global_slot_2;
     GYS = GXS;
     static std::optional<std::vector<std::vector<A>>> __global_slot_3;
-    GXS = &*(__global_slot_3 = std::vector<std::vector<A>>{{A(9), A(8)}});
+    GXS = &*::tpy::slot_write(__global_slot_3, std::vector<std::vector<A>>{{A(9), A(8)}});
     ::tpy::__getitem__(::tpy::__getitem__((*GYS), 0), 1).x = ::tpy::add_check<int32_t>(::tpy::__getitem__(::tpy::__getitem__((*GYS), 0), 1).x, 100);
     std::cout << "global-rebind" << " " << ::tpy::__getitem__(::tpy::__getitem__((*GYS), 0), 1).x << " " << ::tpy::__getitem__(::tpy::__getitem__((*GXS), 0), 1).x << "\n" << ::tpy::check_signals;
     ::tpyapp::main::main();

@@ -24,7 +24,7 @@ std::array<int32_t, 3> fresh_array() {
     ::tpy::ByteArray* buf = &__slot_1;
     std::optional<::tpy::ByteArray> __slot_2;
     if ((n > 2)) {
-        buf = &*(__slot_2 = ::tpy::ByteArray(::tpy::bytes_literal("cde", 3)));
+        buf = &*::tpy::slot_write(__slot_2, ::tpy::ByteArray(::tpy::bytes_literal("cde", 3)));
     }
     return std::move((*buf));
 }
@@ -54,7 +54,7 @@ std::vector<::tpystd::tplib::box::Box<int32_t>> grow_boxes(int32_t n) {
     std::vector<::tpystd::tplib::box::Box<int32_t>>* bs = &__slot_1;
     std::optional<std::vector<::tpystd::tplib::box::Box<int32_t>>> __slot_2;
     if ((n > 2)) {
-        bs = &*(__slot_2 = ::tpy::make_vector<::tpystd::tplib::box::Box<int32_t>>(::tpystd::tplib::box::Box<int32_t>(2), ::tpystd::tplib::box::Box<int32_t>(3)));
+        bs = &*::tpy::slot_write(__slot_2, ::tpy::make_vector<::tpystd::tplib::box::Box<int32_t>>(::tpystd::tplib::box::Box<int32_t>(2), ::tpystd::tplib::box::Box<int32_t>(3)));
     }
     return std::move((*bs));
 }

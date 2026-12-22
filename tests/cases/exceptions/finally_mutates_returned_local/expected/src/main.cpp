@@ -65,7 +65,7 @@ std::optional<Box> ret_optional(bool flag) {
     Box* b = nullptr;
     std::optional<Box> __slot_1;
     if (flag) {
-        b = &*(__slot_1 = Box());
+        b = &*::tpy::slot_write(__slot_1, Box());
     }
     {
         bool __fin_ran_3 = false;
@@ -129,12 +129,12 @@ Box ret_rebound() {
         try {
             Box __tpy_ret_0 = std::move((*b));
             __fin_ran_5 = true;
-            b = &*(__slot_2 = Box());
+            b = &*::tpy::slot_write(__slot_2, Box());
             b->n = 99;
             return __tpy_ret_0;
         } catch (...) {
             if (!__fin_ran_5) {
-                b = &*(__slot_2 = Box());
+                b = &*::tpy::slot_write(__slot_2, Box());
                 b->n = 99;
             }
             throw;
@@ -234,13 +234,13 @@ Box ret_finally_override() {
             [[maybe_unused]] auto* __tpy_retp_0 = &(b);
             __fin_ran_9 = true;
             b.n = ::tpy::add_check<int32_t>(b.n, 1);
-            c = Box();
+            ::tpy::slot_write(c, Box());
             c->n = 99;
             return std::move((*c));
         } catch (...) {
             if (!__fin_ran_9) {
                 b.n = ::tpy::add_check<int32_t>(b.n, 1);
-                c = Box();
+                ::tpy::slot_write(c, Box());
                 c->n = 99;
                 return std::move((*c));
             }

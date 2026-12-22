@@ -51,7 +51,7 @@ int32_t branch(bool flag) {
     Cell source = Cell(3);
     std::optional<Cell> target;
     if (flag) {
-        target = std::move(source);
+        ::tpy::slot_write(target, std::move(source));
     } else {
         return 0;
     }
@@ -91,7 +91,7 @@ int32_t hoisted_chain(bool flag) {
     Cell first = Cell(4);
     std::optional<Cell> source;
     if (flag) {
-        source = std::move(first);
+        ::tpy::slot_write(source, std::move(first));
     } else {
         return 0;
     }
@@ -155,14 +155,14 @@ int32_t hoisted_loops() {
     std::optional<Cell> target;
     for (int32_t i = 0; i < 3; ++i) {
         Cell source = Cell(i);
-        target = std::move(source);
+        ::tpy::slot_write(target, std::move(source));
     }
     int32_t result = target->value;
     int32_t count = 3;
     std::optional<Cell> last;
     while (true) {
         Cell original = Cell(count);
-        last = std::move(original);
+        ::tpy::slot_write(last, std::move(original));
         count = ::tpy::sub_check<int32_t>(count, 1);
         if ((count == 0)) {
             break;
@@ -206,8 +206,8 @@ int32_t managed() {
     auto __ctx_1 = Manager();
     auto value = __ctx_1.__enter__();
     try {
-        source = Cell(value);
-        target = std::move((*source));
+        ::tpy::slot_write(source, Cell(value));
+        ::tpy::slot_write(target, std::move((*source)));
         target->value = ::tpy::add_check<int32_t>(target->value, 10);
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {
@@ -236,8 +236,8 @@ int32_t finalized() {
     {
         bool __fin_ran_2 = false;
         try {
-            source = Cell(5);
-            target = std::move((*source));
+            ::tpy::slot_write(source, Cell(5));
+            ::tpy::slot_write(target, std::move((*source)));
             int32_t __tpy_ret_0 = target->value;
             __fin_ran_2 = true;
             std::cout << "finally exit" << "\n" << ::tpy::check_signals;
@@ -266,7 +266,7 @@ int32_t matched(int32_t tag) {
     auto& __match_subject_1 = tag;
     switch (__match_subject_1) {
     case 1: {
-        target = std::move(source);
+        ::tpy::slot_write(target, std::move(source));
         break;
     }
     default: {
@@ -361,7 +361,7 @@ void hoisted_containers(bool flag) {
     source.push_back(Cell(2));
     std::optional<std::vector<Cell>> target;
     if (flag) {
-        target = std::move(source);
+        ::tpy::slot_write(target, std::move(source));
     } else {
         return;
     }
@@ -370,7 +370,7 @@ void hoisted_containers(bool flag) {
     std::optional<::tpy::ordered_map<int32_t, Cell>> table;
     auto& __match_subject_1 = flag;
     if (__match_subject_1 == true) {
-        table = std::move(mapping);
+        ::tpy::slot_write(table, std::move(mapping));
     } else {
         return;
     }
@@ -436,7 +436,7 @@ void copies(bool flag) {
     }
     std::optional<Item> hoisted;
     if (flag) {
-        hoisted = Item(::tpy::__getitem__(items, 0));
+        ::tpy::slot_write(hoisted, Item(::tpy::__getitem__(items, 0)));
     } else {
         return;
     }
@@ -459,7 +459,7 @@ void escape_copy() {
     Item __slot_1 = Item(0);
     Item* holder = &__slot_1;
     for (int32_t i = 0; i < 2; ++i) {
-        Wrapper* duplicate = &*(__slot_2 = Wrapper(::tpy::__getitem__(items, i)));
+        Wrapper* duplicate = &*::tpy::slot_write(__slot_2, Wrapper(::tpy::__getitem__(items, i)));
         holder = &(duplicate->item);
     }
     holder->value = 9;
@@ -841,7 +841,7 @@ void escape_move() {
     Cell* holder = &__slot_1;
     for (int32_t i = 0; i < 2; ++i) {
         MoveWrapper source = MoveWrapper(i);
-        MoveWrapper* duplicate = &*(__slot_2 = std::move(source));
+        MoveWrapper* duplicate = &*::tpy::slot_write(__slot_2, std::move(source));
         holder = &(duplicate->item);
     }
     holder->value = 22;

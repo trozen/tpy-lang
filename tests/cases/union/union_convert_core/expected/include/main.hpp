@@ -7,7 +7,6 @@
 #include "tpystd/coro.hpp"
 #include "fixtures.hpp"
 #include "part_elements.hpp"
-#include "part_nomove.hpp"
 #include "part_nullable.hpp"
 #include "part_scopes.hpp"
 #include "part_shadow.hpp"

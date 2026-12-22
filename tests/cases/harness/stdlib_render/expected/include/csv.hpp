@@ -324,7 +324,7 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen__parse_rows<
                 return ::tpy::make_unexpected(::tpy::StopIteration{});
             }
             row.emplace(std::vector<std::string>{});
-            parts = &*(__ptr_slot_f0 = std::vector<std::string>{});
+            parts = &*::tpy::slot_write(__ptr_slot_f0, std::vector<std::string>{});
             i = 0;
             n = ::tpy::__len__(line);
             in_quotes = false;
@@ -371,7 +371,7 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen__parse_rows<
                 }
                 if ((c == delimiter)) {
                     (*row).push_back(::tpy::str_join("", (*parts)));
-                    parts = &*(__ptr_slot_f1 = std::vector<std::string>{});
+                    parts = &*::tpy::slot_write(__ptr_slot_f1, std::vector<std::string>{});
                     at_field_start = true;
                     i = ::tpy::add_check<int32_t>(i, 1);
                     continue;
@@ -560,7 +560,7 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen_reader<T_fp>
                 return ::tpy::make_unexpected(::tpy::StopIteration{});
             }
             row.emplace(std::vector<std::string>{});
-            parts = &*(__ptr_slot_f0 = std::vector<std::string>{});
+            parts = &*::tpy::slot_write(__ptr_slot_f0, std::vector<std::string>{});
             i = 0;
             n = ::tpy::__len__(line);
             in_quotes = false;
@@ -607,7 +607,7 @@ std::expected<std::vector<std::string>, ::tpy::StopIteration> __gen_reader<T_fp>
                 }
                 if ((c == delimiter)) {
                     (*row).push_back(::tpy::str_join("", (*parts)));
-                    parts = &*(__ptr_slot_f1 = std::vector<std::string>{});
+                    parts = &*::tpy::slot_write(__ptr_slot_f1, std::vector<std::string>{});
                     at_field_start = true;
                     i = ::tpy::add_check<int32_t>(i, 1);
                     continue;

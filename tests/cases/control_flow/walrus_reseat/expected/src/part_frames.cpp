@@ -153,13 +153,13 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_with::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __with_ctx_0.emplace(::tpyapp::fixtures::OwnCtx());
-        p = &*(__ptr_slot_f0 = (*__with_ctx_0).__enter__());
+        p = &*::tpy::slot_write(__ptr_slot_f0, (*__with_ctx_0).__enter__());
         __state = S_JOIN_1;
         continue;
     }
     case S_RESUME_0: {  // after: yield 0
         try {
-            if (((p = &*(__ptr_slot_f1 = ::tpyapp::fixtures::A(2)), p)->n > 0)) {
+            if (((p = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::A(2)), p)->n > 0)) {
                 q->n = ::tpy::add_check<int32_t>(q->n, 10);
             }
             std::cout << "gen_with" << " " << q->n << " " << p->n << "\n" << ::tpy::check_signals;

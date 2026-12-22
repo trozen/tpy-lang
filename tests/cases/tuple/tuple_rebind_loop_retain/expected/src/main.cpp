@@ -26,7 +26,7 @@ void loop_retain(Box& v) {
     std::optional<Box> __slot_2;
     for (int32_t i = 0; i < 3; ++i) {
         auto __tup_2 = ::tpyapp::main::make_mixed((::tpy::add_check<int32_t>(10, i)), (*std::get<0>(p)));
-        std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(p) = std::get<1>(__tup_2);
         std::cout << "loop-retain" << " " << std::get<0>(p)->n << " " << std::get<1>(p)->n << "\n" << ::tpy::check_signals;
     }
@@ -57,7 +57,7 @@ void holder_loop() {
     for (int32_t k = 0; k < 3; ++k) {
         N& a = (*std::get<0>(t));
         auto __tup_2 = std::tuple<N, int32_t>{N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))), 6};
-        std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = std::move(std::get<1>(__tup_2));
         out.push_back(::tpy::__getitem__(a.ns, 0));
     }
@@ -95,7 +95,7 @@ void nested_loop_rebind(bool c) {
                 out.push_back(x);
                 if ((c && (i == 1))) {
                     auto __tup_2 = std::tuple<N, int32_t>{N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))), 6};
-                    std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+                    std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
                     std::get<1>(t) = std::move(std::get<1>(__tup_2));
                 }
             }
@@ -116,7 +116,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_nested_loop_rebind::__nex
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<N, int32_t>{N(1), 5};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(3));
@@ -126,7 +126,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_nested_loop_rebind::__nex
     case S_RESUME_0: {  // after: yield x
         if ((c && (i == 1))) {
             auto __tup_2 = std::tuple<N, int32_t>{N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))), 6};
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
         __state = S_JOIN_1;
@@ -202,7 +202,7 @@ __coro_pause pause(int32_t n) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<N, int32_t>{N(1), 5};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
         out.emplace(std::vector<int32_t>{});
         __for_i_0.emplace(int32_t(0));
@@ -218,7 +218,7 @@ __coro_pause pause(int32_t n) {
         (*out).push_back(__await_lift_0);
         if ((c && (i == 1))) {
             auto __tup_2 = std::tuple<N, int32_t>{N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))), 6};
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
         __state = S_JOIN_1;
@@ -286,7 +286,7 @@ void scalar_nested_loop_rebind(bool c) {
             out.push_back(x);
             j = ::tpy::add_check<int32_t>(j, 1);
             if ((c && (j == 2))) {
-                p = &*(__slot_2 = N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))));
+                p = &*::tpy::slot_write(__slot_2, N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))));
             }
         }
     }
@@ -313,7 +313,7 @@ void holder_two_hop_loop(bool c) {
         Box& saved = ::tpy::__getitem__(std::get<0>(t)->xs, 1);
         if ((c && (k == 0))) {
             auto __tup_2 = std::tuple<NB, int32_t>{NB(10), 6};
-            std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
         saved.n = ::tpy::add_check<int32_t>(saved.n, 100);
@@ -347,7 +347,7 @@ void fresh_iterable_loop(bool c) {
                 int32_t v = ::tpy::unwrap_ref(*__r_2);
                 if (c) {
                     auto __tup_2 = std::tuple<N, int32_t>{N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))), 6};
-                    std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+                    std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
                     std::get<1>(t) = std::move(std::get<1>(__tup_2));
                 }
                 out.push_back((::tpy::add_check<int32_t>(v, ::tpy::__getitem__(std::get<0>(t)->ns, 0))));
@@ -386,7 +386,7 @@ void range_len_loop(bool c) {
         for (int32_t i = 0; i < __stop_1; ++i) {
             if (c) {
                 auto __tup_2 = std::tuple<N, int32_t>{N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))), 6};
-                std::get<0>(t) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+                std::get<0>(t) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
                 std::get<1>(t) = std::move(std::get<1>(__tup_2));
             }
             out.push_back(::tpy::__getitem__(std::get<0>(t)->ns, i));
@@ -399,7 +399,7 @@ void range_len_loop(bool c) {
         int32_t __stop_3 = ::tpy::__len__(p->ns);
         for (int32_t i = 0; i < __stop_3; ++i) {
             if (c) {
-                p = &*(__slot_4 = N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))));
+                p = &*::tpy::slot_write(__slot_4, N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))));
             }
             out.push_back(::tpy::__getitem__(p->ns, i));
         }

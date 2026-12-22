@@ -21,7 +21,7 @@ void mapper(std::vector<B>& xs) {
 void walrus(bool z) {
     B t = B(false);
     std::optional<B> w;
-    if (((w = std::move(t), *w).__bool__() && z)) {
+    if (((::tpy::slot_write(w, std::move(t)), *w).__bool__() && z)) {
         std::cout << "fixed walrus in" << " " << ::tpy::print_bool((*w).v) << "\n" << ::tpy::check_signals;
     } else {
         std::cout << "fixed walrus out" << "\n" << ::tpy::check_signals;

@@ -177,6 +177,13 @@ class LoweredModule:
         self.native_global_names: dict[str, str] = {}
         self.globals_plan = GlobalsPlan()
         self.stats = LoweringStats()
+        # Every placeholder whose default construction runs an `__init__`
+        # with effects (`storage_write.PlaceholderRun`), and every slot
+        # write or placeholder an instantiation decides
+        # (`storage_write.OpenSlotMove` / `OpenPlaceholder`), with the
+        # function whose body holds it.
+        self.placeholder_runs: list = []
+        self.open_obligations: list = []
         # A native module is declaration-only: nothing past its plain
         # bodies lowers (its init is the driver's, not a lowered body).
         self.native = False
@@ -208,6 +215,8 @@ class LoweredModule:
         for landing in list(self.defaults):
             self.defaults[landing] = MappingProxyType(dict(self.defaults[landing]))
         self.resumable_order = tuple(self.resumable_order)
+        self.placeholder_runs = tuple(self.placeholder_runs)
+        self.open_obligations = tuple(self.open_obligations)
         self.same_module_generators = MappingProxyType(
             dict(self.same_module_generators))
         self.native_global_names = MappingProxyType(dict(self.native_global_names))

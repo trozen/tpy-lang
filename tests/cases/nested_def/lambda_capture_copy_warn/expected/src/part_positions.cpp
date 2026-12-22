@@ -145,12 +145,11 @@ std::expected<::tpyapp::fixtures::P, Fail> er_make(int32_t n) {
 std::expected<int32_t, Fail> er_body(int32_t n) {
     std::vector<int32_t> xs = {n};
     std::function<int32_t()> f = [xs]() mutable -> int32_t { return ::tpy::__len__(xs); };
-    ::tpyapp::fixtures::P q;
-    {
+    ::tpyapp::fixtures::P q = ({
         auto __try_tmp_1 = ::tpyapp::part_positions::er_make(n);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        q = ::tpy::unwrap_ref_move(*__try_tmp_1);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_1);
+    });
     std::function<int32_t()> g = [q]() mutable -> int32_t { return q.n; };
     xs.push_back(2);
     q.n = 3;

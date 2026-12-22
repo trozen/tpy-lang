@@ -40,11 +40,11 @@ void __tpy_init() {
     static ::tpy::ordered_set<int32_t> __global_slot_3 = ::tpy::ordered_set<int32_t>();
     c = &__global_slot_3;
     static std::optional<::tpy::ordered_set<int32_t>> __global_slot_4;
-    a = &*(__global_slot_4 = ::tpy::ordered_set<int32_t>({1, 2, 3}));
+    a = &*::tpy::slot_write(__global_slot_4, ::tpy::ordered_set<int32_t>({1, 2, 3}));
     static std::optional<::tpy::ordered_set<int32_t>> __global_slot_5;
-    b = &*(__global_slot_5 = ::tpy::ordered_set<int32_t>({3, 4, 5}));
+    b = &*::tpy::slot_write(__global_slot_5, ::tpy::ordered_set<int32_t>({3, 4, 5}));
     static std::optional<::tpy::ordered_set<int32_t>> __global_slot_6;
-    c = &*(__global_slot_6 = ::tpy::ordered_set<int32_t>(::tpy::as_lvalue((::tpy::set_union((*a), (*b))))));
+    c = &*::tpy::slot_write(__global_slot_6, ::tpy::ordered_set<int32_t>(::tpy::as_lvalue((::tpy::set_union((*a), (*b))))));
     int32_t __stop_0 = 7;
     for (int32_t __range_0 = 1; __range_0 < __stop_0; ++__range_0) {
         x = __range_0;
@@ -54,7 +54,7 @@ void __tpy_init() {
     }
     std::cout << "---" << "\n" << ::tpy::check_signals;
     static std::optional<::tpy::ordered_set<int32_t>> __global_slot_7;
-    c = &*(__global_slot_7 = ::tpy::ordered_set<int32_t>(::tpy::as_lvalue((::tpy::set_intersection((*a), (*b))))));
+    c = &*::tpy::slot_write(__global_slot_7, ::tpy::ordered_set<int32_t>(::tpy::as_lvalue((::tpy::set_intersection((*a), (*b))))));
     int32_t __stop_1 = 7;
     for (int32_t __range_1 = 1; __range_1 < __stop_1; ++__range_1) {
         x = __range_1;
@@ -64,7 +64,7 @@ void __tpy_init() {
     }
     std::cout << "---" << "\n" << ::tpy::check_signals;
     static std::optional<::tpy::ordered_set<int32_t>> __global_slot_8;
-    c = &*(__global_slot_8 = ::tpy::ordered_set<int32_t>(::tpy::as_lvalue((::tpy::set_difference((*a), (*b))))));
+    c = &*::tpy::slot_write(__global_slot_8, ::tpy::ordered_set<int32_t>(::tpy::as_lvalue((::tpy::set_difference((*a), (*b))))));
     int32_t __stop_2 = 7;
     for (int32_t __range_2 = 1; __range_2 < __stop_2; ++__range_2) {
         x = __range_2;
@@ -74,7 +74,7 @@ void __tpy_init() {
     }
     std::cout << "---" << "\n" << ::tpy::check_signals;
     static std::optional<::tpy::ordered_set<int32_t>> __global_slot_9;
-    c = &*(__global_slot_9 = ::tpy::ordered_set<int32_t>(::tpy::as_lvalue((::tpy::set_union(::tpy::set_construct<int32_t>(::tpy::Range<int32_t>(1, 4)), ::tpy::ordered_set<int32_t>({7}))))));
+    c = &*::tpy::slot_write(__global_slot_9, ::tpy::ordered_set<int32_t>(::tpy::as_lvalue((::tpy::set_union(::tpy::set_construct<int32_t>(::tpy::Range<int32_t>(1, 4)), ::tpy::ordered_set<int32_t>({7}))))));
     int32_t __stop_3 = 9;
     for (int32_t __range_3 = 1; __range_3 < __stop_3; ++__range_3) {
         x = __range_3;

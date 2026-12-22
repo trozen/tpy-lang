@@ -17,13 +17,13 @@ inline std::expected<::tpy::val_or_ref<P>, ::tpy::StopIteration> __gen_ternary_g
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &*(__ptr_slot_f0 = P(1));
+        a = &*::tpy::slot_write(__ptr_slot_f0, P(1));
         b.emplace(P(2));
         __state = S_RESUME_0;
         return (*b);
     }
     case S_RESUME_0: {  // after: yield b
-        a = &*(__ptr_slot_f1 = P(3));
+        a = &*::tpy::slot_write(__ptr_slot_f1, P(3));
         __state = S_RESUME_1;
         return ((flag) ? ((*a)) : ((*b)));
     }
@@ -60,12 +60,12 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_print_gen::__next__() 
         xs = &*(__ptr_slot_f1 = std::vector<int32_t>{3, 4});
         xs->push_back(5);
         std::cout << "print gen:" << " " << ::tpy::ListPrinter((*xs)) << "\n" << ::tpy::check_signals;
-        d = &*(__ptr_slot_f2 = ::tpy::ordered_map<int32_t, int32_t>({{1, 2}}));
+        d = &*::tpy::slot_write(__ptr_slot_f2, ::tpy::ordered_map<int32_t, int32_t>({{1, 2}}));
         __state = S_RESUME_1;
         return 1;
     }
     case S_RESUME_1: {  // after: yield 1
-        d = &*(__ptr_slot_f3 = ::tpy::ordered_map<int32_t, int32_t>({{3, 4}}));
+        d = &*::tpy::slot_write(__ptr_slot_f3, ::tpy::ordered_map<int32_t, int32_t>({{3, 4}}));
         std::cout << "print gen:" << " " << ::tpy::DictPrinter((*d)) << "\n" << ::tpy::check_signals;
         __state = S_DONE;
         return ::tpy::make_unexpected(::tpy::StopIteration{});
@@ -129,15 +129,15 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_unpack_gen::__next__()
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = P(1));
+        p = &*::tpy::slot_write(__ptr_slot_f0, P(1));
         __state = S_RESUME_0;
         return p->n;
     }
     case S_RESUME_0: {  // after: yield p.n
-        p = &*(__ptr_slot_f1 = P(2));
+        p = &*::tpy::slot_write(__ptr_slot_f1, P(2));
         old = p;
         auto __tup_1 = ::tpyapp::main::mk(3);
-        p = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_1)));
+        p = &*::tpy::slot_write(__ptr_slot_f2, std::move(std::get<0>(__tup_1)));
         k = std::get<1>(__tup_1);
         p->n = ::tpy::add_check<int32_t>(p->n, 10);
         std::cout << "unpack gen:" << " " << old->n << " " << p->n << " " << k << "\n" << ::tpy::check_signals;
@@ -165,14 +165,14 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_unpack_only_gen::__nex
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &*(__ptr_slot_f0 = P(1));
+        a = &*::tpy::slot_write(__ptr_slot_f0, P(1));
         keep = a;
         __state = S_RESUME_0;
         return a->n;
     }
     case S_RESUME_0: {  // after: yield a.n
         auto __tup_1 = ::tpyapp::main::mk2(10);
-        a = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_1)));
+        a = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_1)));
         b.emplace(std::move(std::get<1>(__tup_1)));
         a->n = ::tpy::add_check<int32_t>(a->n, 5);
         std::cout << "unpack_only gen:" << " " << keep->n << " " << a->n << " " << (*b).n << "\n" << ::tpy::check_signals;
@@ -202,7 +202,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_unpack_only_loop_gen::
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &*(__ptr_slot_f0 = P(1));
+        a = &*::tpy::slot_write(__ptr_slot_f0, P(1));
         keep = a;
         __state = S_RESUME_0;
         return a->n;
@@ -223,7 +223,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_unpack_only_loop_gen::
         }
         i = ((*__for_i_0))++;
         auto __tup_1 = ::tpyapp::main::mk2((::tpy::mul_check<int32_t>(i, 10)));
-        a = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_1)));
+        a = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_1)));
         b.emplace(std::move(std::get<1>(__tup_1)));
         __state = S_RESUME_1;
         return (::tpy::add_check<int32_t>(a->n, (*b).n));
@@ -292,10 +292,10 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_with_leaf_gen::__next_
         __state = S_DONE;  // until a yield sets where to resume
         __with_ctx_0.emplace(Ctx());
         auto& __ctx_1 = (*__with_ctx_0);
-        p = &*(__ptr_slot_f0 = __ctx_1.__enter__());
+        p = &*::tpy::slot_write(__ptr_slot_f0, __ctx_1.__enter__());
         try {
             q = p;
-            p = &*(__ptr_slot_f1 = P(2));
+            p = &*::tpy::slot_write(__ptr_slot_f1, P(2));
             q->n = ::tpy::add_check<int32_t>(q->n, 10);
             goto __with_exit_1;
         } catch (::tpy::BaseException& __exc_1) {
@@ -338,7 +338,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_with_target_bound_gen:
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        t = &*(__ptr_slot_f0 = Res(1));
+        t = &*::tpy::slot_write(__ptr_slot_f0, Res(1));
         keep = t;
         __state = S_RESUME_0;
         return 0;
@@ -385,12 +385,12 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_with_target_rebound_ge
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = Res(1));
+        p = &*::tpy::slot_write(__ptr_slot_f0, Res(1));
         __state = S_RESUME_0;
         return 0;
     }
     case S_RESUME_0: {  // after: yield 0
-        p = &*(__ptr_slot_f1 = Res(2));
+        p = &*::tpy::slot_write(__ptr_slot_f1, Res(2));
         keep = p;
         __with_ctx_0.emplace(Res(3));
         auto& __ctx_4 = (*__with_ctx_0);

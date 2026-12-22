@@ -243,7 +243,7 @@ inline std::expected<std::tuple<A*, int32_t>, ::tpy::StopIteration> __gen_bt_fra
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::owned();
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
         __state = S_RESUME_0;
         return t;
@@ -251,7 +251,7 @@ inline std::expected<std::tuple<A*, int32_t>, ::tpy::StopIteration> __gen_bt_fra
     case S_RESUME_0: {  // after: yield t  # tpyc: ok
         std::cout << "bt_frame resumed" << " " << std::get<0>(t)->v << "\n" << ::tpy::check_signals;
         auto __tup_2 = ::tpyapp::main::owned();
-        std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = std::move(std::get<1>(__tup_2));
         __state = S_RESUME_1;
         return t;
@@ -489,14 +489,14 @@ inline std::expected<std::tuple<A*, A*>, ::tpy::StopIteration> __gen_rebound_who
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
-        std::get<0>(p) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
         __state = S_RESUME_0;
         return p;
     }
     case S_RESUME_0: {  // after: yield p  # tpyc: ok
         auto __tup_2 = ::tpyapp::main::make_mixed(2, v);
-        std::get<0>(p) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(p) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
         std::get<1>(p) = std::get<1>(__tup_2);
         __state = S_RESUME_1;
         return p;
@@ -878,7 +878,7 @@ inline std::expected<std::optional<L>, ::tpy::StopIteration> __gen_opt_owned::__
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &*(__ptr_slot_f0 = L(1));
+        a = &*::tpy::slot_write(__ptr_slot_f0, L(1));
         __state = S_RESUME_0;
         return ::tpy::ptr_to_optional_move(a);
     }
@@ -903,7 +903,7 @@ inline std::expected<std::optional<A>, ::tpy::StopIteration> __gen_opt_a::__next
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &*(__ptr_slot_f0 = A(7));
+        a = &*::tpy::slot_write(__ptr_slot_f0, A(7));
         __state = S_RESUME_0;
         return ::tpy::ptr_to_optional_move(a);
     }

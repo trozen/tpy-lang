@@ -251,54 +251,61 @@ class CodeGenerator:
         ]
         envs = self.build_render_env(module)
         lowered = LoweredModule(module_name, envs)
-        lowered.inputs = ModuleInputs(
-            module=module, is_entry_point=is_entry_point,
-            emits_inl=emits_inl, inl_modules=tuple(inl_modules or ()),
-            # The printer picks the module's headers and includes off these:
-            # copies the caller and the lowering ctx cannot reach keep them
-            # as lowering saw them.
-            module_cycles=MappingProxyType(dict(module_cycles or {})),
-            user_module_imports=frozenset(user_module_imports),
-            all_user_modules=frozenset(actual_user_modules),
-            implicit_stdlib_modules=frozenset(implicit_stdlib_modules))
-        self.ctx.lowered = lowered
-        self._method_records = self._records_of_methods(module)
-        self._collect_module_generators(module)
-        lowered.same_module_generators = self.gen_async.same_module_generators
-        self.ctx.top_level_decls = dict(self.analyzer.ctx.top_level_decls)
-        self.ctx.macro_dep_modules = set(self.analyzer.ctx.macro_dep_modules)
-        header = env_for(envs, RenderUnit.HEADER)
-        with rendering(header):
-            self._lower_module_header(module, lowered)
-        if not lowered.native:
-            frames = self._header_frames(module)
-            for func, record_name, _is_async in frames:
-                self._lower_frame(func, record_name, lowered)
-            self._lower_frame_leaves(frames, lowered)
-            for func in module.functions:
-                if self._genexpr_in_source(func):
-                    self._lower_frame(func, None, lowered)
-                    self._lower_leaves(func, None, lowered)
+        compiler = require_current_compiler()
+        # The channel lowering records placeholder runs and open slot moves
+        # on (`storage_write`).
+        compiler.lowering_module = lowered
+        try:
+            lowered.inputs = ModuleInputs(
+                module=module, is_entry_point=is_entry_point,
+                emits_inl=emits_inl, inl_modules=tuple(inl_modules or ()),
+                # The printer picks the module's headers and includes off these:
+                # copies the caller and the lowering ctx cannot reach keep them
+                # as lowering saw them.
+                module_cycles=MappingProxyType(dict(module_cycles or {})),
+                user_module_imports=frozenset(user_module_imports),
+                all_user_modules=frozenset(actual_user_modules),
+                implicit_stdlib_modules=frozenset(implicit_stdlib_modules))
+            self.ctx.lowered = lowered
+            self._method_records = self._records_of_methods(module)
+            self._collect_module_generators(module)
+            lowered.same_module_generators = self.gen_async.same_module_generators
+            self.ctx.top_level_decls = dict(self.analyzer.ctx.top_level_decls)
+            self.ctx.macro_dep_modules = set(self.analyzer.ctx.macro_dep_modules)
+            header = env_for(envs, RenderUnit.HEADER)
             with rendering(header):
-                self._lower_finals(lowered)
-                for record, _shadowed in self._records_in_shadow(module.records):
-                    self._lower_class_constants(
-                        self.analyzer.registry.get_record(record.name), lowered)
-                self._lower_declaration_defaults(module, lowered)
-            if glue and module.directives.ext_module:
-                with rendering(env_for(envs, RenderUnit.GLUE)):
-                    for use in self.extension.glue_default_uses(module, module_name):
-                        self._lower_default_use(use, lowered)
-            with self._body_scope(None, lowered):
-                self._lower_module_init(module, lowered)
-        raise_deferred_rejects()
-        if not lowered.native:
-            # Every unit lowered: each union member sema landed was applied.
-            # A native module prints declarations only, no initializer.
-            _check_landings_read(self.analyzer.ctx.union_landings)
-        lowered.stats.routed_bodies = (len(lowered.thir_functions)
-                                       + len(lowered.thir_constructors))
-        lowered.seal()
+                self._lower_module_header(module, lowered)
+            if not lowered.native:
+                frames = self._header_frames(module)
+                for func, record_name, _is_async in frames:
+                    self._lower_frame(func, record_name, lowered)
+                self._lower_frame_leaves(frames, lowered)
+                for func in module.functions:
+                    if self._genexpr_in_source(func):
+                        self._lower_frame(func, None, lowered)
+                        self._lower_leaves(func, None, lowered)
+                with rendering(header):
+                    self._lower_finals(lowered)
+                    for record, _shadowed in self._records_in_shadow(module.records):
+                        self._lower_class_constants(
+                            self.analyzer.registry.get_record(record.name), lowered)
+                    self._lower_declaration_defaults(module, lowered)
+                if glue and module.directives.ext_module:
+                    with rendering(env_for(envs, RenderUnit.GLUE)):
+                        for use in self.extension.glue_default_uses(module, module_name):
+                            self._lower_default_use(use, lowered)
+                with self._body_scope(None, lowered):
+                    self._lower_module_init(module, lowered)
+            raise_deferred_rejects()
+            if not lowered.native:
+                # Every unit lowered: each union member sema landed was applied.
+                # A native module prints declarations only, no initializer.
+                _check_landings_read(self.analyzer.ctx.union_landings)
+            lowered.stats.routed_bodies = (len(lowered.thir_functions)
+                                           + len(lowered.thir_constructors))
+            lowered.seal()
+        finally:
+            compiler.lowering_module = None
         return lowered
 
     def _lower_module_header(self, module: TpyModule,

@@ -927,7 +927,7 @@ std::string loop_rebind_narrowed() {
         } else {
             out += "b";
         }
-        o = &*(__slot_1 = Dog("l"));
+        o = &*::tpy::slot_write(__slot_1, Dog("l"));
         m = "b";
     }
     return out;

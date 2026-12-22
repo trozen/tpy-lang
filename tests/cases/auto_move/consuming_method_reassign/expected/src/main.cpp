@@ -16,7 +16,7 @@ void main() {
     Wrapper* w = &__slot_1;
     ::tpy::BigInt r1 = std::move(*w).take();
     std::optional<Wrapper> __slot_2;
-    w = &*(__slot_2 = Wrapper(::tpy::BigInt(99)));
+    w = &*::tpy::slot_write(__slot_2, Wrapper(::tpy::BigInt(99)));
     ::tpy::BigInt r2 = std::move(*w).take();
     std::cout << r1 << "\n" << ::tpy::check_signals;
     std::cout << r2 << "\n" << ::tpy::check_signals;

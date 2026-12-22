@@ -87,26 +87,24 @@ std::expected<Event, ::tpystd::tplib::json::parser::JsonError> Event::__json_dec
     Seconds* when = nullptr;
     std::optional<Seconds> __slot_1;
     while (__reader.has_next()) {
-        std::string_view __key;
-        {
+        std::string_view __key = ({
             auto __try_tmp_7 = __reader.read_key_raw();
             if (!__try_tmp_7.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_7.error()));
-            __key = ::tpy::unwrap_ref_move(*__try_tmp_7);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_7);
+        });
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "name") {
-            std::string __tpy_m_name;
-            {
+            std::string __tpy_m_name = ({
                 auto __try_tmp_8 = __reader.read_str();
                 if (!__try_tmp_8.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_8.error()));
-                __tpy_m_name = ::tpy::unwrap_ref_move(*__try_tmp_8);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_8);
+            });
             name = __tpy_m_name;
         } else if (__match_subject_1 == "when") {
             {
                 auto __try_tmp_9 = Seconds::__json_decode__(__reader);
                 if (!__try_tmp_9.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_9.error()));
-                when = &*(__slot_1 = ::tpy::unwrap_ref_move(*__try_tmp_9));
+                when = &*::tpy::slot_write(__slot_1, ::tpy::unwrap_ref_move(*__try_tmp_9));
             }
         } else {
             {
@@ -136,12 +134,11 @@ std::expected<Schedule, ::tpystd::tplib::json::parser::JsonError> Schedule::__js
     std::optional<Seconds> __slot_1;
     std::optional<Seconds> __slot_2;
     while (__reader.has_next()) {
-        std::string_view __key;
-        {
+        std::string_view __key = ({
             auto __try_tmp_13 = __reader.read_key_raw();
             if (!__try_tmp_13.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_13.error()));
-            __key = ::tpy::unwrap_ref_move(*__try_tmp_13);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_13);
+        });
         auto& __match_subject_1 = __key;
         if (__match_subject_1 == "events") {
             {
@@ -149,12 +146,11 @@ std::expected<Schedule, ::tpystd::tplib::json::parser::JsonError> Schedule::__js
                 if (!__try_tmp_14.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_14.error()));
             }
             while (__reader.has_next()) {
-                Event __tpy_m_elem;
-                {
+                Event __tpy_m_elem = ({
                     auto __try_tmp_15 = Event::__json_decode__(__reader);
                     if (!__try_tmp_15.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_15.error()));
-                    __tpy_m_elem = ::tpy::unwrap_ref_move(*__try_tmp_15);
-                }
+                    ::tpy::unwrap_ref_move(*__try_tmp_15);
+                });
                 events.push_back(std::move(__tpy_m_elem));
             }
             {
@@ -165,7 +161,7 @@ std::expected<Schedule, ::tpystd::tplib::json::parser::JsonError> Schedule::__js
             {
                 auto __try_tmp_17 = Seconds::__json_decode__(__reader);
                 if (!__try_tmp_17.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_17.error()));
-                default_duration = &*(__slot_1 = ::tpy::unwrap_ref_move(*__try_tmp_17));
+                default_duration = &*::tpy::slot_write(__slot_1, ::tpy::unwrap_ref_move(*__try_tmp_17));
             }
         } else if (__match_subject_1 == "deadline") {
             if ((__reader.peek() == ::tpystd::tplib::json::parser::JsonToken::NONE)) {
@@ -177,7 +173,7 @@ std::expected<Schedule, ::tpystd::tplib::json::parser::JsonError> Schedule::__js
                 {
                     auto __try_tmp_19 = Seconds::__json_decode__(__reader);
                     if (!__try_tmp_19.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_19.error()));
-                    deadline = &*(__slot_2 = ::tpy::unwrap_ref_move(*__try_tmp_19));
+                    deadline = &*::tpy::slot_write(__slot_2, ::tpy::unwrap_ref_move(*__try_tmp_19));
                 }
             }
         } else {

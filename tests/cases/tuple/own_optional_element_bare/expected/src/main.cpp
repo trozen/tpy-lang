@@ -154,7 +154,7 @@ void rebind_fresh(std::tuple<P, int32_t>&& t) {
     P* a = &(std::get<0>(t));
     int32_t n = std::get<1>(t);
     std::optional<P> __slot_1;
-    a = &*(__slot_1 = P(9));
+    a = &*::tpy::slot_write(__slot_1, P(9));
     P b = std::move(std::get<0>(t));
     int32_t m = std::get<1>(t);
     if (true) {
@@ -174,7 +174,7 @@ int32_t rebind_consumed_fresh(std::tuple<P, int32_t>&& t) {
     P* a = &__slot_1;
     int32_t n = std::get<1>(t);
     std::optional<P> __slot_2;
-    a = &*(__slot_2 = P(9));
+    a = &*::tpy::slot_write(__slot_2, P(9));
     if (true) {
         return (::tpy::add_check<int32_t>(a->x, n));
     }
@@ -422,7 +422,7 @@ int32_t shadowed(std::tuple<P, int32_t>&& t) {
     P& c = std::get<0>(t);
     int32_t m = std::get<1>(t);
     std::optional<P> __slot_1;
-    a = &*(__slot_1 = P(9));
+    a = &*::tpy::slot_write(__slot_1, P(9));
     std::function<std::function<int32_t()>(P&)> mk = [](P& a) -> std::function<int32_t()> { return [a]() mutable -> int32_t { return a.x; }; };
     P q = P(4);
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>((mk(q))(), a->x)), n));

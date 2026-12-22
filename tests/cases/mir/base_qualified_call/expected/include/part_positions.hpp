@@ -227,18 +227,16 @@ inline void Child::set_twin(const ::tpy::BigInt& v) {
 //     b = Base.fallible(self, k + 1)
 //     return a + b
 inline std::expected<::tpy::BigInt, Fail> Child::twice(const ::tpy::BigInt& k) {
-    ::tpy::BigInt a;
-    {
+    ::tpy::BigInt a = ({
         auto __try_tmp_1 = this->Base::fallible(k);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        a = ::tpy::unwrap_ref_move(*__try_tmp_1);
-    }
-    ::tpy::BigInt b;
-    {
+        ::tpy::unwrap_ref_move(*__try_tmp_1);
+    });
+    ::tpy::BigInt b = ({
         auto __try_tmp_2 = this->Base::fallible(((k) + (::tpy::BigInt(1))));
         if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));
-        b = ::tpy::unwrap_ref_move(*__try_tmp_2);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_2);
+    });
     return ((a) + (b));
 }
 void __tpy_init();

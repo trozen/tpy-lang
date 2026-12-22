@@ -43,7 +43,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
         j = ((*__for_i_0))++;
         patch = nullptr;
         if ((j != 1)) {
-            patch = &*(__ptr_slot_f0 = Pic(j));
+            patch = &*::tpy::slot_write(__ptr_slot_f0, Pic(j));
         }
         (*patches).push_back(patch ? std::optional<Pic>(std::move(*patch)) : std::nullopt);
         __state = S_RESUME_0;

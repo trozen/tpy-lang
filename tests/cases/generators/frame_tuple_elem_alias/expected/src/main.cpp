@@ -145,8 +145,8 @@ __gen_list_of_tuples_after_rebind list_of_tuples_after_rebind(bool c) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<A, A>{A(1), A(2)};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
-        std::get<1>(t) = &*(__ptr_slot_f1 = std::move(std::get<1>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
+        std::get<1>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<1>(__tup_1)));
         saved.emplace(A((*std::get<0>(t))));
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
@@ -160,8 +160,8 @@ __gen_list_of_tuples_after_rebind list_of_tuples_after_rebind(bool c) {
         (*saved).x = 6;
         if (c) {
             auto __tup_2 = std::tuple<A, A>{A(9), A(8)};
-            std::get<0>(t) = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_2)));
-            std::get<1>(t) = &*(__ptr_slot_f3 = std::move(std::get<1>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f2, std::move(std::get<0>(__tup_2)));
+            std::get<1>(t) = &*::tpy::slot_write(__ptr_slot_f3, std::move(std::get<1>(__tup_2)));
         }
         __state = S_DONE;
         int32_t __tpy_async_ret = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>((*saved).x, 100)), std::get<0>(t)->x));
@@ -195,7 +195,7 @@ __coro_co_copy co_copy(bool c) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = std::tuple<A, A*>{A(1), &(b)};
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::get<1>(__tup_1);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
@@ -208,7 +208,7 @@ __coro_co_copy co_copy(bool c) {
         __sub_0.reset();
         if (c) {
             auto __tup_2 = std::tuple<A, A*>{A(9), &(b)};
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::get<1>(__tup_2);
         }
         saved = std::get<0>(t);

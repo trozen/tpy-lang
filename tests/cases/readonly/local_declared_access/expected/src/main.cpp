@@ -141,7 +141,7 @@ void __tpy_init() {
     ::tpyapp::part_async::__tpy_init();
     ::tpyapp::part_frames::__tpy_init();
     static std::optional<::tpyapp::fixtures::A> __global_slot_1;
-    g = &*(__global_slot_1 = ::tpyapp::fixtures::A(1));
+    g = &*::tpy::slot_write(__global_slot_1, ::tpyapp::fixtures::A(1));
     h = g;
     g->n = ::tpy::add_check<int32_t>(g->n, 1);
     std::cout << "module" << " " << h->n << "\n" << ::tpy::check_signals;

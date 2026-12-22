@@ -272,7 +272,7 @@ template<typename __tpy_tp_T, typename __F0>
     std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        acc = &*(__slot_2 = func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, i))));
+        acc = &*::tpy::slot_write(__slot_2, func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, i))));
     }
     return std::move((*acc));
 }

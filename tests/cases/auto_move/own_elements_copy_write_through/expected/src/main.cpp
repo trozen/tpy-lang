@@ -164,7 +164,7 @@ void with_target() {
     auto& __ctx_1 = h;
     auto& wi = __ctx_1.__enter__();
     try {
-        out = ::tpyapp::main::bump_all(wi);
+        ::tpy::slot_write(out, ::tpyapp::main::bump_all(wi));
         std::cout << "with target" << " " << ::tpy::__len__((*out)) << " " << ::tpy::__getitem__(h.items, 0).value << " " << ::tpy::__getitem__((*out), 0).value << "\n" << ::tpy::check_signals;
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {

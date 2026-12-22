@@ -27,35 +27,31 @@ std::expected<void, ::tpystd::tplib::json::parser::JsonError> test_basic_object(
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
     }
     while (reader.has_next()) {
-        std::string key;
-        {
+        std::string key = ({
             auto __try_tmp_2 = reader.read_key();
             if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));
-            key = ::tpy::unwrap_ref_move(*__try_tmp_2);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_2);
+        });
         if ((key == "name")) {
-            std::string v;
-            {
+            std::string v = ({
                 auto __try_tmp_3 = reader.read_str();
                 if (!__try_tmp_3.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_3.error()));
-                v = ::tpy::unwrap_ref_move(*__try_tmp_3);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_3);
+            });
             std::cout << v << "\n" << ::tpy::check_signals;
         } else if ((key == "age")) {
-            int64_t v2;
-            {
+            int64_t v2 = ({
                 auto __try_tmp_4 = reader.read_int();
                 if (!__try_tmp_4.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_4.error()));
-                v2 = ::tpy::unwrap_ref_move(*__try_tmp_4);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_4);
+            });
             std::cout << v2 << "\n" << ::tpy::check_signals;
         } else if ((key == "active")) {
-            bool v3;
-            {
+            bool v3 = ({
                 auto __try_tmp_5 = reader.read_bool();
                 if (!__try_tmp_5.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_5.error()));
-                v3 = ::tpy::unwrap_ref_move(*__try_tmp_5);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_5);
+            });
             std::cout << ::tpy::print_bool(v3) << "\n" << ::tpy::check_signals;
         }
     }
@@ -94,31 +90,28 @@ std::expected<void, ::tpystd::tplib::json::parser::JsonError> test_nested() {
         if (!__try_tmp_7.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_7.error()));
     }
     while (reader.has_next()) {
-        std::string key;
-        {
+        std::string key = ({
             auto __try_tmp_8 = reader.read_key();
             if (!__try_tmp_8.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_8.error()));
-            key = ::tpy::unwrap_ref_move(*__try_tmp_8);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_8);
+        });
         if ((key == "user")) {
             {
                 auto __try_tmp_9 = reader.read_object_start();
                 if (!__try_tmp_9.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_9.error()));
             }
             while (reader.has_next()) {
-                std::string k;
-                {
+                std::string k = ({
                     auto __try_tmp_10 = reader.read_key();
                     if (!__try_tmp_10.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_10.error()));
-                    k = ::tpy::unwrap_ref_move(*__try_tmp_10);
-                }
+                    ::tpy::unwrap_ref_move(*__try_tmp_10);
+                });
                 if ((k == "name")) {
-                    std::string v;
-                    {
+                    std::string v = ({
                         auto __try_tmp_11 = reader.read_str();
                         if (!__try_tmp_11.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_11.error()));
-                        v = ::tpy::unwrap_ref_move(*__try_tmp_11);
-                    }
+                        ::tpy::unwrap_ref_move(*__try_tmp_11);
+                    });
                     std::cout << v << "\n" << ::tpy::check_signals;
                 }
             }
@@ -132,12 +125,11 @@ std::expected<void, ::tpystd::tplib::json::parser::JsonError> test_nested() {
                 if (!__try_tmp_13.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_13.error()));
             }
             while (reader.has_next()) {
-                int64_t v2;
-                {
+                int64_t v2 = ({
                     auto __try_tmp_14 = reader.read_int();
                     if (!__try_tmp_14.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_14.error()));
-                    v2 = ::tpy::unwrap_ref_move(*__try_tmp_14);
-                }
+                    ::tpy::unwrap_ref_move(*__try_tmp_14);
+                });
                 std::cout << v2 << "\n" << ::tpy::check_signals;
             }
             {
@@ -175,12 +167,11 @@ std::expected<void, ::tpystd::tplib::json::parser::JsonError> test_null_and_esca
         if (!__try_tmp_17.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_17.error()));
     }
     while (reader.has_next()) {
-        std::string key;
-        {
+        std::string key = ({
             auto __try_tmp_18 = reader.read_key();
             if (!__try_tmp_18.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_18.error()));
-            key = ::tpy::unwrap_ref_move(*__try_tmp_18);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_18);
+        });
         if ((key == "x")) {
             ::tpystd::tplib::json::parser::JsonToken tok = reader.peek();
             if ((tok == ::tpystd::tplib::json::parser::JsonToken::NONE)) {
@@ -191,12 +182,11 @@ std::expected<void, ::tpystd::tplib::json::parser::JsonError> test_null_and_esca
                 std::cout << "null" << "\n" << ::tpy::check_signals;
             }
         } else if ((key == "msg")) {
-            std::string v;
-            {
+            std::string v = ({
                 auto __try_tmp_20 = reader.read_str();
                 if (!__try_tmp_20.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_20.error()));
-                v = ::tpy::unwrap_ref_move(*__try_tmp_20);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_20);
+            });
             std::cout << v << "\n" << ::tpy::check_signals;
         }
     }
@@ -222,12 +212,11 @@ std::expected<void, ::tpystd::tplib::json::parser::JsonError> test_float() {
         if (!__try_tmp_22.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_22.error()));
     }
     while (reader.has_next()) {
-        double v;
-        {
+        double v = ({
             auto __try_tmp_23 = reader.read_float();
             if (!__try_tmp_23.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_23.error()));
-            v = ::tpy::unwrap_ref_move(*__try_tmp_23);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_23);
+        });
         std::cout << ::tpy::print_float(v) << "\n" << ::tpy::check_signals;
     }
     {
@@ -259,27 +248,24 @@ std::expected<void, ::tpystd::tplib::json::parser::JsonError> test_skip() {
         if (!__try_tmp_25.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_25.error()));
     }
     while (reader.has_next()) {
-        std::string key;
-        {
+        std::string key = ({
             auto __try_tmp_26 = reader.read_key();
             if (!__try_tmp_26.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_26.error()));
-            key = ::tpy::unwrap_ref_move(*__try_tmp_26);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_26);
+        });
         if ((key == "keep")) {
-            int64_t v;
-            {
+            int64_t v = ({
                 auto __try_tmp_27 = reader.read_int();
                 if (!__try_tmp_27.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_27.error()));
-                v = ::tpy::unwrap_ref_move(*__try_tmp_27);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_27);
+            });
             std::cout << v << "\n" << ::tpy::check_signals;
         } else if ((key == "also")) {
-            std::string v2;
-            {
+            std::string v2 = ({
                 auto __try_tmp_28 = reader.read_str();
                 if (!__try_tmp_28.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_28.error()));
-                v2 = ::tpy::unwrap_ref_move(*__try_tmp_28);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_28);
+            });
             std::cout << v2 << "\n" << ::tpy::check_signals;
         } else {
             {
@@ -317,12 +303,11 @@ std::expected<void, ::tpystd::tplib::json::parser::JsonError> test_empty_contain
         if (!__try_tmp_31.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_31.error()));
     }
     while (reader.has_next()) {
-        std::string key;
-        {
+        std::string key = ({
             auto __try_tmp_32 = reader.read_key();
             if (!__try_tmp_32.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_32.error()));
-            key = ::tpy::unwrap_ref_move(*__try_tmp_32);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_32);
+        });
         if ((key == "obj")) {
             {
                 auto __try_tmp_33 = reader.read_object_start();
@@ -367,12 +352,11 @@ std::expected<void, ::tpystd::tplib::json::parser::JsonError> test_negative_int(
         if (!__try_tmp_38.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_38.error()));
     }
     while (reader.has_next()) {
-        int64_t v;
-        {
+        int64_t v = ({
             auto __try_tmp_39 = reader.read_int();
             if (!__try_tmp_39.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_39.error()));
-            v = ::tpy::unwrap_ref_move(*__try_tmp_39);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_39);
+        });
         std::cout << v << "\n" << ::tpy::check_signals;
     }
     {
@@ -399,19 +383,17 @@ std::expected<void, ::tpystd::tplib::json::parser::JsonError> test_raw_methods()
         if (!__try_tmp_41.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_41.error()));
     }
     while (reader.has_next()) {
-        std::string_view key;
-        {
+        std::string_view key = ({
             auto __try_tmp_42 = reader.read_key_raw();
             if (!__try_tmp_42.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_42.error()));
-            key = ::tpy::unwrap_ref_move(*__try_tmp_42);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_42);
+        });
         std::cout << key << "\n" << ::tpy::check_signals;
-        std::string_view v;
-        {
+        std::string_view v = ({
             auto __try_tmp_43 = reader.read_str_raw();
             if (!__try_tmp_43.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_43.error()));
-            v = ::tpy::unwrap_ref_move(*__try_tmp_43);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_43);
+        });
         std::cout << v << "\n" << ::tpy::check_signals;
     }
     {

@@ -103,13 +103,13 @@ namespace tpystd::urllib::request {
         if ((pnum.has_value())) {
             hport = ((*pnum)).to_fixed_check<int32_t>();
         }
-        conn = &*(__slot_1 = ::tpystd::tplib::box::Box<::tpystd::http::client::HTTPSConnection>(::tpystd::http::client::HTTPSConnection((*host), hport, timeout, context)));
+        conn = &*::tpy::slot_write(__slot_1, ::tpystd::tplib::box::Box<::tpystd::http::client::HTTPSConnection>(::tpystd::http::client::HTTPSConnection((*host), hport, timeout, context)));
     } else {
         int32_t port = HTTP_PORT;
         if ((pnum.has_value())) {
             port = ((*pnum)).to_fixed_check<int32_t>();
         }
-        conn = &*(__slot_2 = ::tpystd::tplib::box::Box<::tpystd::http::client::HTTPConnection>(::tpystd::http::client::HTTPConnection((*host), port, timeout)));
+        conn = &*::tpy::slot_write(__slot_2, ::tpystd::tplib::box::Box<::tpystd::http::client::HTTPConnection>(::tpystd::http::client::HTTPConnection((*host), port, timeout)));
     }
     conn->__deref__().request(method, target, data, nullptr);
     return conn->__deref__().getresponse();

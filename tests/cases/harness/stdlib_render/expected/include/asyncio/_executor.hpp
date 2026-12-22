@@ -1015,7 +1015,7 @@ inline ::tpystd::tpy::Poll<__tpy_tp_T> TaskState<__tpy_tp_T>::__poll__(::tpystd:
     {
         try {
             this->polling = true;
-            p = frame->get().__poll__(w);
+            ::tpy::slot_write(p, frame->get().__poll__(w));
             this->polling = false;
             if (this->_take_must_cancel(p->is_ready(), w)) {
                 return ::tpystd::coro::poll_pending<::tpy::unowned_t<__tpy_tp_T>>();
@@ -1122,7 +1122,7 @@ inline bool TaskState<__tpy_tp_T>::poll_any(::tpystd::coro::Waker w) {
     {
         try {
             this->polling = true;
-            p = frame->get().__poll__(w);
+            ::tpy::slot_write(p, frame->get().__poll__(w));
             this->polling = false;
             if (this->_take_must_cancel(p->is_ready(), w)) {
                 return false;

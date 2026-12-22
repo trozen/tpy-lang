@@ -18,7 +18,7 @@ void while_escape() {
     Point* saved = &__slot_1;
     int32_t i = 0;
     while ((i < 3)) {
-        Point* p = &*(__slot_2 = Point(i, i));
+        Point* p = &*::tpy::slot_write(__slot_2, Point(i, i));
         saved = p;
         i = (::tpy::add_check<int32_t>(i, 1));
     }

@@ -29,7 +29,7 @@ void main() {
     Point& alias = (*p);
     std::cout << alias.x << "\n" << ::tpy::check_signals;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point());
+    p = &*::tpy::slot_write(__slot_2, Point());
     p->x = 10;
     p->y = 20;
     std::cout << ::tpyapp::main::consume(std::move((*p))) << "\n" << ::tpy::check_signals;

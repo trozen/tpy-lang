@@ -25,7 +25,7 @@ int32_t test(Point& a, bool cond) {
     p->x = 10;
     std::optional<Point> __slot_2;
     if (cond) {
-        p = &*(__slot_2 = Point());
+        p = &*::tpy::slot_write(__slot_2, Point());
         p->x = 20;
     } else {
         p = &(a);

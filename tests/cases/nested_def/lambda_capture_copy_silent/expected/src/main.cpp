@@ -161,7 +161,7 @@ void hoisted_loop() {
     P __slot_1 = P(0);
     P* keep = &__slot_1;
     for (int32_t i = 0; i < 2; ++i) {
-        P* x = &*(__slot_2 = P(i));
+        P* x = &*::tpy::slot_write(__slot_2, P(i));
         keep = x;
         fs.push_back([x]() mutable -> int32_t { return x->n; });
     }
@@ -239,7 +239,7 @@ void loop_optional() {
     std::vector<std::function<int32_t()>> fs = std::vector<std::function<int32_t()>>{};
     std::optional<P> __slot_2;
     for (int32_t i = 0; i < 2; ++i) {
-        p = &*(__slot_2 = P(i));
+        p = &*::tpy::slot_write(__slot_2, P(i));
         fs.push_back([p]() mutable -> int32_t { return (((p != nullptr)) ? (p->n) : (-1)); });
     }
     std::cout << "loop_optional:" << " " << (::tpy::__getitem__(fs, 0))() << " " << (::tpy::__getitem__(fs, 1))() << "\n" << ::tpy::check_signals;
@@ -278,7 +278,7 @@ void outer_slot_rec() {
     P* p = &__slot_1;
     std::optional<P> __slot_2;
     for (int32_t i = 0; i < 3; ++i) {
-        p = &*(__slot_2 = P((::tpy::add_check<int32_t>(i, 1))));
+        p = &*::tpy::slot_write(__slot_2, P((::tpy::add_check<int32_t>(i, 1))));
         fs.push_back([p]() mutable -> int32_t { return p->n; });
     }
     p->n = 50;

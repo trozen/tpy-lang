@@ -16,7 +16,7 @@ void free_self() {
     std::vector<int32_t> __slot_1 = {1, 2, 3};
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         auto& __obj_0 = (*xs);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -42,7 +42,7 @@ void other_source() {
     std::vector<int32_t> __slot_1 = {9};
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         auto& __obj_0 = ys;
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -66,7 +66,7 @@ void filtered() {
     std::vector<int32_t> __slot_1 = {1, 2, 3, 4, 5};
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         auto& __obj_0 = (*xs);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -94,7 +94,7 @@ void loop() {
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
     for (int32_t _ = 0; _ < 3; ++_) {
-        xs = &*(__slot_2 = ({
+        xs = &*::tpy::slot_write(__slot_2, ({
             std::vector<int32_t> __result;
             auto& __obj_1 = (*xs);
             __result.reserve(static_cast<std::size_t>(__obj_1.size()));
@@ -123,7 +123,7 @@ void if_body_after_empty() {
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
     if ((::tpy::__len__(ys) > 1)) {
-        xs = &*(__slot_2 = ({
+        xs = &*::tpy::slot_write(__slot_2, ({
             std::vector<int32_t> __result;
             auto& __obj_0 = ys;
             __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -151,7 +151,7 @@ int32_t both_arms(int32_t k) {
     std::optional<std::vector<int32_t>> __slot_2;
     std::vector<int32_t>* ys;
     if ((k > 0)) {
-        ys = &*(__slot_1 = ({
+        ys = &*::tpy::slot_write(__slot_1, ({
             std::vector<int32_t> __result;
             if (4 > 0) __result.reserve(static_cast<size_t>(4));
             for (int32_t i = 0; i < 4; ++i) {
@@ -160,7 +160,7 @@ int32_t both_arms(int32_t k) {
             std::move(__result);
         }));
     } else {
-        ys = &*(__slot_2 = ({
+        ys = &*::tpy::slot_write(__slot_2, ({
             std::vector<int32_t> __result;
             if (4 > 0) __result.reserve(static_cast<size_t>(4));
             for (int32_t i = 0; i < 4; ++i) {
@@ -194,7 +194,7 @@ void comp_first() {
     });
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         auto& __obj_1 = (*xs);
         __result.reserve(static_cast<std::size_t>(__obj_1.size()));
@@ -219,7 +219,7 @@ void dict_comp() {
     ::tpy::ordered_map<int32_t, int32_t> __slot_1 = ::tpy::ordered_map<int32_t, int32_t>({{1, 2}});
     ::tpy::ordered_map<int32_t, int32_t>* d = &__slot_1;
     std::optional<::tpy::ordered_map<int32_t, int32_t>> __slot_2;
-    d = &*(__slot_2 = ({
+    d = &*::tpy::slot_write(__slot_2, ({
         ::tpy::ordered_map<int32_t, int32_t> __result;
         auto& __obj_0 = (*d);
         auto __beg_0 = __obj_0.begin();
@@ -241,7 +241,7 @@ void set_comp() {
     ::tpy::ordered_set<int32_t> __slot_1 = ::tpy::ordered_set<int32_t>({1, 2});
     ::tpy::ordered_set<int32_t>* s = &__slot_1;
     std::optional<::tpy::ordered_set<int32_t>> __slot_2;
-    s = &*(__slot_2 = ({
+    s = &*::tpy::slot_write(__slot_2, ({
         ::tpy::ordered_set<int32_t> __result;
         auto& __obj_0 = (*s);
         auto __beg_0 = __obj_0.begin();
@@ -263,7 +263,7 @@ void str_elems() {
     std::vector<std::string> __slot_1 = {"a", "b"};
     std::vector<std::string>* words = &__slot_1;
     std::optional<std::vector<std::string>> __slot_2;
-    words = &*(__slot_2 = ({
+    words = &*::tpy::slot_write(__slot_2, ({
         std::vector<std::string> __result;
         auto& __obj_0 = (*words);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -286,7 +286,7 @@ void tuple_elems() {
     std::vector<std::tuple<int32_t, int32_t>> __slot_1 = {std::tuple<int32_t, int32_t>{1, 2}};
     std::vector<std::tuple<int32_t, int32_t>>* xs = &__slot_1;
     std::optional<std::vector<std::tuple<int32_t, int32_t>>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<std::tuple<int32_t, int32_t>> __result;
         auto& __obj_0 = (*xs);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -315,7 +315,7 @@ void record_elems() {
     std::vector<P>* xs = &__slot_1;
     P& p = ::tpy::__getitem__((*xs), 0);
     std::optional<std::vector<P>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<P> __result;
         auto& __obj_0 = (*xs);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -347,7 +347,7 @@ void closure() {
         return ::tpy::__getitem__((*xs), 0);
     };
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         auto& __obj_0 = (*xs);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -374,7 +374,7 @@ void with_body() {
     auto __ctx_1 = Guard();
     __ctx_1.__enter__();
     try {
-        xs = &*(__slot_2 = ({
+        xs = &*::tpy::slot_write(__slot_2, ({
             std::vector<int32_t> __result;
             auto& __obj_0 = (*xs);
             __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -411,7 +411,7 @@ void try_finally() {
     std::optional<std::vector<int32_t>> __slot_2;
     {
         try {
-            xs = &*(__slot_2 = ({
+            xs = &*::tpy::slot_write(__slot_2, ({
                 std::vector<int32_t> __result;
                 auto& __obj_0 = (*xs);
                 __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -448,7 +448,7 @@ void match_arm() {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        xs = &*(__slot_2 = ({
+        xs = &*::tpy::slot_write(__slot_2, ({
             std::vector<int32_t> __result;
             auto& __obj_0 = (*xs);
             __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -479,7 +479,7 @@ std::expected<int32_t, Fail> err_ret() {
     std::vector<int32_t> __slot_1 = {1, 2, 3};
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ({
+    xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         auto& __obj_0 = (*xs);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -505,7 +505,7 @@ std::expected<int32_t, Fail> err_ret() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         xs = &*(__ptr_slot_f0 = std::vector<int32_t>{1, 2, 3});
-        xs = &*(__ptr_slot_f1 = ({
+        xs = &*::tpy::slot_write(__ptr_slot_f1, ({
             std::vector<int32_t> __result;
             auto& __obj_0 = (*xs);
             __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -589,10 +589,10 @@ void call_rebinds() {
     std::vector<int32_t> __slot_1 = {3, 1, 2};
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = ::tpy::builtin_sorted<::tpy::storage_t<int32_t>>((*xs)));
+    xs = &*::tpy::slot_write(__slot_2, ::tpy::builtin_sorted<::tpy::storage_t<int32_t>>((*xs)));
     std::cout << "call_rebinds sorted:" << " " << ::tpy::ListPrinter((*xs)) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<int32_t>> __slot_3;
-    xs = &*(__slot_3 = ::tpy::construct<std::vector<int32_t>>(::tpyapp::main::__genexpr_call_rebinds_1((*xs))));
+    xs = &*::tpy::slot_write(__slot_3, ::tpy::construct<std::vector<int32_t>>(::tpyapp::main::__genexpr_call_rebinds_1((*xs))));
     std::cout << "call_rebinds list:" << " " << ::tpy::ListPrinter((*xs)) << "\n" << ::tpy::check_signals;
 }
 
@@ -684,7 +684,7 @@ void __tpy_init() {
     static std::vector<int32_t> __global_slot_1 = {1, 2, 3};
     gxs = &__global_slot_1;
     static std::optional<std::vector<int32_t>> __global_slot_2;
-    gxs = &*(__global_slot_2 = ({
+    gxs = &*::tpy::slot_write(__global_slot_2, ({
         std::vector<int32_t> __result;
         auto& __obj_0 = (*gxs);
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));

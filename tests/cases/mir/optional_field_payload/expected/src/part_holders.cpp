@@ -211,7 +211,7 @@ int32_t local_refill_held(int32_t n) {
     int32_t i = 0;
     std::optional<::tpyapp::fixtures::H> __slot_2;
     while ((i < n)) {
-        o = &*(__slot_2 = ::tpyapp::fixtures::H(i));
+        o = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::H(i));
         total = ::tpy::add_check<int32_t>(total, r->v);
         if (((o != nullptr) && (o->o.has_value()))) {
             r = &((*o->o));

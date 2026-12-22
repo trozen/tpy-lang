@@ -71,7 +71,7 @@ from ..thir.lower.frame import (
     frame_name_of,
 )
 from ..thir.frame import region_cleanups
-from ..thir.nodes import OpenTSink
+from ..thir.nodes import OpenTSink, WithTargetArm, WriteFill
 from .frame_names import frame_struct_name, sub_struct_qualname
 from .frame_fields import FrameField, order_frame_fields
 
@@ -844,8 +844,9 @@ class AsyncCoroCodegen:
                 payload = holder.type
                 ftype = spell(payload, lambda: async_payload_cpp(
                     payload, self.types.type_to_cpp))
-                init = emit_prims.placeholder_init(
-                    unwrap_ref_type(payload), ftype)
+                init = holder.placeholder
+                if holder.deferred:
+                    ftype = f"::tpy::frame_slot<{ftype}>"
             loop_machinery.append(FrameField(
                 name=fname, decl=f"{INDENT}{ftype} {fname}{init};\n"))
 
@@ -1109,15 +1110,13 @@ class AsyncCoroCodegen:
         elif kind is FrameLocalKind.BORROW_TUPLE:
             bt = verdict.effective_type or ltype_inner
             cpp_type = self.types.tuple_borrow_cpp(bt, const=verdict.const)
-            init = emit_prims.placeholder_init(bt, cpp_type)
-            out.write(f"{INDENT}{cpp_type} {cpp_name}{init};\n")
+            out.write(f"{INDENT}{cpp_type} {cpp_name}{verdict.placeholder};\n")
         elif kind is FrameLocalKind.OPT_TRAIT:
             out.write(f"{INDENT}{generic_opt_trait_cpp(ltype_inner, verdict.const)}"
                       f" {cpp_name}{{}};\n")
         elif kind is FrameLocalKind.VALUE:
             cpp_type = self.types.type_to_cpp(ltype_inner)
-            init = emit_prims.placeholder_init(ltype_inner, cpp_type)
-            out.write(f"{INDENT}{cpp_type} {cpp_name}{init};\n")
+            out.write(f"{INDENT}{cpp_type} {cpp_name}{verdict.placeholder};\n")
         elif kind is FrameLocalKind.OPT_PTR:
             inner_cpp = self.types.type_to_cpp(
                 unwrap_readonly(unwrap_readonly(ltype_inner).inner))
@@ -1442,6 +1441,9 @@ class AsyncCoroCodegen:
         )
 
         self.ctx.in_generator_body = True
+        for holder in self._frame_of(func).try_finally_fields:
+            if holder.write is WriteFill.EMPLACE:
+                self.ctx.generator_frame_slot_locals.add(holder.name)
         # Nested defs are frame members: register their names up front so
         # call sites in any resume case (and finally-helper bodies) render
         # the unqualified member call.
@@ -1985,7 +1987,7 @@ class AsyncCoroCodegen:
                 # gutted object); the deferral needs a parked discriminant
                 # at AsyncFinallyExit -- tracked in BUGS.md.
                 expr_cpp = self._async_return_value_cpp(ret, out, indent)
-                out.write(f"{indent}this->{pending_slot} = {expr_cpp};\n")
+                out.write(f"{indent}{self._pending_write(pending_slot, expr_cpp)}\n")
             out.write(f"{indent}this->{pending_flag} = true;\n")
             # Walk finally frames pushed by regions INSIDE the CFG-
             # based finally (above the boundary). Frames pushed by
@@ -2686,6 +2688,18 @@ class AsyncCoroCodegen:
             # can't read a stale name (each case re-declares its own).
             self.ctx.resumable_region_guards.clear()
             self.ctx.live_finally_guards.clear()
+
+    def _pending_write(self, slot: str, value_cpp: str) -> str:
+        """A pending return's write into its frame holder: a `frame_slot`
+        holder (`THIRFrameHolder.deferred`) is emplaced."""
+        if slot in self.ctx.generator_frame_slot_locals:
+            return f"this->{slot}.emplace({value_cpp});"
+        return f"this->{slot} = {value_cpp};"
+
+    def _pending_read(self, slot: str) -> str:
+        if slot in self.ctx.generator_frame_slot_locals:
+            return f"(*this->{slot})"
+        return f"this->{slot}"
 
     def _snapshot_pending_return_ctx(self) -> tuple:
         return (self.ctx.async_pending_return_flag,
@@ -3709,8 +3723,9 @@ class AsyncCoroCodegen:
                 outer_boundary = self.ctx.async_pending_return_boundary
                 inner_slot = stmt.pending_return_slot
                 if outer_slot is not None and inner_slot is not None:
-                    out.write(f"{inner}this->{outer_slot} = "
-                              f"std::move(this->{inner_slot});\n")
+                    moved = f"std::move({self._pending_read(inner_slot)})"
+                    out.write(f"{inner}"
+                              f"{self._pending_write(outer_slot, moved)}\n")
                 out.write(f"{inner}this->{outer_flag} = true;\n")
                 # Walk helpers between this exit and the outer finally
                 # entry; helpers BELOW the outer (`outer_boundary`) stay
@@ -3738,7 +3753,7 @@ class AsyncCoroCodegen:
                         out.write(f"{inner}{POLL_VOID_READY_RETURN}\n")
                     else:
                         out.write(f"{inner}return ::tpystd::tpy::Poll<{ret_cpp}>::ready"
-                                  f"(std::move(this->{slot}));\n")
+                                  f"(std::move({self._pending_read(slot)}));\n")
             out.write(f"{indent}}}\n")
         out.write(f"{indent}if (this->{f}) {{\n")
         out.write(f"{inner}std::exception_ptr __tmp = this->{f};\n")
@@ -3762,16 +3777,13 @@ class AsyncCoroCodegen:
         if item.target is not None:
             target = escape_cpp_name(item.target)
             enter_call = f"(*__with_ctx_{ctx_n}).__enter__()"
-            if self._frame_of(func).pointer_with_target(item.target):
-                slot = self._frame_of(func).ptr_slot_field(item)
+            if stmt.target_arm is WithTargetArm.FRAME_POINTER:
                 out.write(f"{indent}" + frame_with_pointer_bind(
-                    target, enter_call,
-                    slot.name if slot is not None else None) + "\n")
-            elif self._frame_of(func).slot_backed(item.target):
-                # A non-value `as`-target hoisted across a yield is backed by
-                # `tpy::frame_slot<T>` (deleted operator=); construct via
-                # emplace, mirroring the var-decl / reassign frame-slot paths.
-                # Pointer-form Optional targets stay `T*` and bind with `=`.
+                    target, enter_call, stmt.target_field,
+                    stmt.target_fill) + "\n")
+            elif stmt.target_arm is WithTargetArm.FRAME_SLOT:
+                # A `frame_slot<T>` target has no `operator=`.
+                assert stmt.target_fill is WriteFill.EMPLACE, stmt.target_fill
                 out.write(f"{indent}{target}.emplace({enter_call});\n")
             else:
                 out.write(f"{indent}{target} = {enter_call};\n")
@@ -3796,12 +3808,13 @@ class AsyncCoroCodegen:
         ctx_n, item = stmt.ctx_n, stmt.item
         ctx_expr = self._leaf.render_expr(stmt.manager, indent=indent)
         self.ctx.temps.flush(out, indent)
-        if item.manager_borrowed:
+        if stmt.manager_fill is WriteFill.REPOINT:
             if stmt.manager in self._leaf.published.pointer_sources:
                 out.write(f"{indent}__with_ctx_{ctx_n} = {ctx_expr};\n")
             else:
                 out.write(f"{indent}__with_ctx_{ctx_n} = &({ctx_expr});\n")
         else:
+            assert stmt.manager_fill is WriteFill.EMPLACE, stmt.manager_fill
             out.write(f"{indent}__with_ctx_{ctx_n}.emplace({ctx_expr});\n")
 
     def _emit_with_exit(self, out: "TextIO", indent: str,
@@ -4005,6 +4018,8 @@ class AsyncCoroCodegen:
                 bind_post = [f"{cpp_var} = &(*({it})++);"]
             elif info.opt_ptr_loop_var == stmt.var:
                 bind_post = [f"{cpp_var} = ::tpy::optional_to_ptr(*({it})++);"]
+            elif t.var_fill is WriteFill.EMPLACE:
+                bind_post = [f"{cpp_var}.emplace(*({it})++);"]
             else:
                 bind_post = [f"{cpp_var} = *({it})++;"]
             return ("", f"{it} == {end}", f"!({it} == {end})", bind_post)
@@ -4044,9 +4059,9 @@ class AsyncCoroCodegen:
             # (BUGS.md#frame-own-list-param-loop-var-ill-formed).
             owned = f"::tpy::own_bind(*{r})"
             bind_post = ([f"{cpp_var}.emplace({owned});"]
-                         if self._frame_of(func).slot_backed(stmt.var)
+                         if t.var_fill is WriteFill.EMPLACE
                          else [f"{cpp_var} = {owned};"])
-        elif self._frame_of(func).slot_backed(stmt.var):
+        elif t.var_fill is WriteFill.EMPLACE:
             bind_post = [f"{cpp_var}.emplace({elem});"]
         else:
             bind_post = [f"{cpp_var} = {elem};"]
@@ -4192,9 +4207,13 @@ class AsyncCoroCodegen:
         if (payload.kind is AwaitKind.ASSIGN
                 or payload.kind is AwaitKind.VARDECL):
             target = escape_cpp_name(payload.bind_target)
-            if self._frame_of(func).slot_backed(payload.bind_target):
+            if payload.bind is WriteFill.EMPLACE:
                 out.write(f"{indent}{target}.emplace({moved});\n")
             else:
+                # A plain field takes the value; a pointer field the
+                # awaited result's address.
+                assert payload.bind in (WriteFill.ASSIGN,
+                                        WriteFill.REPOINT), payload.bind
                 out.write(f"{indent}{target} = {moved};\n")
         elif payload.kind is AwaitKind.RETURN:
             # `return await h.borrow()` at an OWNING return: the sub's
@@ -4228,8 +4247,9 @@ class AsyncCoroCodegen:
                 boundary = self.ctx.async_pending_return_boundary
                 assert target_state is not None
                 if pending_slot is not None and not self._is_void_return(func):
-                    out.write(f"{indent}this->{pending_slot} = "
-                              f"std::move(__ret{suspension_index});\n")
+                    moved = f"std::move(__ret{suspension_index})"
+                    out.write(f"{indent}"
+                              f"{self._pending_write(pending_slot, moved)}\n")
                 else:
                     out.write(f"{indent}(void)__ret{suspension_index};\n")
                 out.write(f"{indent}this->{pending_flag} = true;\n")

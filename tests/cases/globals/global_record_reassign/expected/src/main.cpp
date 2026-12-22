@@ -25,10 +25,10 @@ void __tpy_init() {
     c = &__global_slot_1;
     std::cout << c->value << "\n" << ::tpy::check_signals;
     static std::optional<Container> __global_slot_2;
-    c = &*(__global_slot_2 = Container(2));
+    c = &*::tpy::slot_write(__global_slot_2, Container(2));
     std::cout << c->value << "\n" << ::tpy::check_signals;
     static std::optional<Container> __global_slot_3;
-    c = &*(__global_slot_3 = Container(3));
+    c = &*::tpy::slot_write(__global_slot_3, Container(3));
     std::cout << c->value << "\n" << ::tpy::check_signals;
 }
 

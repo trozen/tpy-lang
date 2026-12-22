@@ -10,6 +10,7 @@ from ..thir.scalar_leaves import (  # noqa: F401
     MIRClass, owned_leaf, primitive_leaf, primitive_owned_leaf, storage_leaf, view_compatible,
 )
 from ..typesys import (
+    ConcreteFrameType, unwrap_own, unwrap_readonly, unwrap_ref_type,
     FLOAT, INT32, FloatLiteralType, IntLiteralType, OptionalType, Representation, TpyType, UnionType,
     passing_representation, through_view,
 )
@@ -96,5 +97,36 @@ def require(node: object, condition: bool, reason: str) -> None:
 
 def plain(node: object, allowed: set[str]) -> None:
     # New non-default metadata must not silently acquire scalar semantics.
+    if _landing_fill(node):
+        allowed = allowed | {"fill"}
     member = unsupported_metadata(node, allowed)
     require(node, member is None, f"unsupported metadata: {member}")
+    # A generator / coroutine object is rebuilt in its slot, not assigned:
+    # a replacement MIR does not model.
+    require(node, not _frame_fill(node), "unsupported metadata: rebuild")
+
+
+def _landing_fill(node: object) -> bool:
+    """A write's fill that lands the value in the binding's own storage --
+    assigned, or through `slot_write` -- the same value either way; a
+    reseat's fill (`THIRAssign.rebind_storage`) is its consumer's to
+    admit."""
+    if getattr(node, "fill", None) not in (th.WriteFill.WRITE,
+                                           th.WriteFill.ASSIGN):
+        return False
+    return not (isinstance(node, th.THIRAssign)
+                and node.rebind_storage is not None)
+
+
+def _frame_fill(node: object) -> bool:
+    if getattr(node, "fill", None) is None:
+        return False
+    t = getattr(node, "resolved_type", None)
+    if t is None:
+        t = getattr(getattr(node, "target", None), "result_type", None)
+    if t is None:
+        t = getattr(getattr(node, "value", None), "result_type", None)
+    if t is None:
+        t = getattr(node, "elem_type", None)
+    return t is not None and isinstance(
+        unwrap_own(unwrap_readonly(unwrap_ref_type(t))), ConcreteFrameType)

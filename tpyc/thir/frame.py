@@ -168,6 +168,9 @@ class FrameLocalLayout:
     payload: 'str | None' = None
     effective_type: 'TpyType | None' = None
     open_result: bool = False
+    # A VALUE or BORROW_TUPLE field: its declarator suffix, built with the
+    # frame before its first value (`placeholder_suffix`).
+    placeholder: str = ""
 
 
 class LeafRole(Enum):
@@ -282,6 +285,15 @@ class THIRFrameHolder:
     # the embedding edge of the frame it holds by value
     # (`frame_embedding_edge`), which the struct order reads.
     embeds: 'tuple[str, str | None] | None' = None
+    # A RETURN holder of a value type whose default construction runs an
+    # `__init__` with effects: a `frame_slot`, empty until the pending
+    # return fills it.
+    deferred: bool = False
+    # A RETURN holder: how a pending return's value lands in it (the
+    # storage-write decider's fill), and the declarator suffix of a holder
+    # built with the frame (`placeholder_suffix`).
+    write: 'WriteFill | None' = None
+    placeholder: str = ""
 
 
 def same_module_dep_unit(owner: 'NominalType | None', frame_name: str,
@@ -468,6 +480,9 @@ class THIRAwaitSuspension:
     # than rendering a synthesized parse-tree node. Set by
     # `_build_async_with`; None for ordinary user awaits.
     async_with_kind: 'AsyncWithKind | None' = None
+    # ASSIGN / VARDECL: how the bound local takes the awaited value (the
+    # storage-write decider's fill, stamped once the frame is laid out).
+    bind: 'WriteFill | None' = None
     async_with_ctx_n: int | None = None
     # Set by `_build_async_for` so emit can synthesize
     # `__sub_<i>.emplace(*__for_itr_<uid>)` and look up the sub-coro
@@ -746,6 +761,10 @@ class THIRForAdvance:
     iterable: 'THIRLeafSlot | None' = None
     step: 'THIRLeafSlot | None' = None
     var: 'str | None' = None
+    # How the loop variable takes each element (the storage-write
+    # decider's fill, stamped once the frame is laid out): EMPLACE into a
+    # `frame_slot`, ASSIGN into a plain field, REPOINT a pointer field.
+    var_fill: 'WriteFill | None' = None
 
 
 @dataclass(frozen=True)
@@ -875,6 +894,16 @@ class THIRWithEnter:
     manager: THIRLeafSlot
     # The `with` statement the item belongs to.
     host: 'TpyStmt | None' = None
+    # How `__with_ctx_<n>` takes the manager (the storage-write decider's
+    # fill): EMPLACE an owned one, REPOINT at a borrowed one.
+    manager_fill: 'WriteFill | None' = None
+    # How the `as` target takes `__enter__()`'s result (the storage-write
+    # decider's fill), by its arm: FRAME_POINTER (a by-value result written
+    # into `target_field`, which the pointer aims at, or a lent one aimed
+    # at), FRAME_SLOT (emplaced), FRAME_FIELD (assigned).
+    target_fill: 'WriteFill | None' = None
+    target_arm: 'WithTargetArm | None' = None
+    target_field: 'str | None' = None
 
 
 @dataclass(frozen=True)
@@ -898,6 +927,8 @@ class THIRAsyncWithSetup:
     manager: THIRLeafSlot
     # The `async with` statement the item belongs to.
     host: 'TpyStmt | None' = None
+    # As `THIRWithEnter.manager_fill`.
+    manager_fill: 'WriteFill | None' = None
 
 
 THIRBlockStmt = Union[THIRLeafSlot, THIRForIterSetup, THIRWithEnter,

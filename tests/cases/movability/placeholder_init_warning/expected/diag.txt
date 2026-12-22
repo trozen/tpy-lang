@@ -1,0 +1,19 @@
+part_classes.py:73: warning: 'q' is created empty before the if, which runs `Builds.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_classes.py:82: warning: 'h' is created empty before the if, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_classes.py:91: warning: 'f' is created empty before the if, which runs `Factory.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_classes.py:100: warning: 'a' is created empty before the if, which runs `Prop.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_positions.py:24: warning: 'z' is created empty before the with, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_positions.py:31: warning: 'z' is created empty before the loop, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_positions.py:40: warning: 'item' is created empty before the loop, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_positions.py:47: warning: 'z' is created empty before the try, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_positions.py:56: warning: 'z' is created empty before the match, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_unproven.py:56: warning: field 'n' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+part_unproven.py:64: warning: field 'n' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)
+part_unproven.py:93: warning: 'w' is created empty before the if, which runs `Shown.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_unproven.py:106: warning: 'b' is created empty before the if, which runs `Negated.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_unproven.py:119: warning: 'u' is created empty before the if, which runs `Unstored.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_unproven.py:132: warning: 'g' is created empty before the if, which runs `Leaves.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+part_unproven.py:145: warning: 'e' is created empty before the if, which runs `Early.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+main.py:30: warning: 'w' is created empty before the statement holding its `:=`, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+main.py:50: warning: 'c' is created empty where it is declared, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`
+main.py:66: warning: 'z' is created empty before the if, which runs `Noisy.__init__()` once more than CPython; give it a value first, or keep work out of `__init__`; at `hoist[Noisy]` (called at main.py:93)

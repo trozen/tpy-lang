@@ -207,7 +207,7 @@ def test_producer_and_mir_agree_with_the_existing_optional_assignment(artifacts:
         assert writes[0].storage_write == MIRStorageWrite(MIRStorageWriteMode.IN_PLACE)
         emitted = cpp[cpp.index(f" {name}("):]
         emitted = emitted.split("\n}\n", 1)[0]
-        assert emitted.index(f"std::optional<{fact.type}> cell;") < emitted.index("cell =")
+        assert emitted.index(f"std::optional<{fact.type}> cell;") < emitted.index("::tpy::slot_write(cell, ")
         assert ".emplace(" not in emitted
     assert "Cell& alias = (*cell);" in cpp
 

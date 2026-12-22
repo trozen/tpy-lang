@@ -41,7 +41,7 @@ void test_rebind_from_temp() {
     Point* v = nullptr;
     Point p = Point(3, 4);
     std::optional<Point> __slot_1;
-    v = ::tpy::optional_to_ptr(__slot_1 = ::tpyapp::main::make_holder(p).value);
+    v = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_1, ::tpyapp::main::make_holder(p).value));
     std::cout << ::tpy::print_bool((v != nullptr)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::none_attr(v, "x").x << "\n" << ::tpy::check_signals;
 }
@@ -61,7 +61,7 @@ void test_rebind_in_block() {
     Point p = Point(5, 6);
     std::optional<Point> __slot_1;
     if (true) {
-        v = ::tpy::optional_to_ptr(__slot_1 = ::tpyapp::main::make_holder(p).value);
+        v = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_1, ::tpyapp::main::make_holder(p).value));
     }
     std::cout << ::tpy::print_bool((v != nullptr)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::none_attr(v, "x").x << "\n" << ::tpy::check_signals;

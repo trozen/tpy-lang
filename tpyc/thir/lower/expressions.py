@@ -718,6 +718,11 @@ _MEMBERSHIP_RECV = _ExprUse(pos=SinkPos.RECEIVER,
                             forms=_TRANSIENT_OK)
 
 
+from .storage_write import (PlaceholderPos, WriteDest, WriteRoute,
+                            WriteSource,
+                            borrow_tuple_placeholder, moved_type,
+                            placeholder, stamp_write, write_braced,
+                            write_source)
 from .checks import (
     BindingSource,
     _ptr_value_field_read_recv_ok,
@@ -9234,6 +9239,9 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                                           allow_temps=True,
                                           pos=SinkPos.WALRUS_TARGET))
             _witness("expr.walrus_btuple_emplace")
+            # The call's tuple moves into the binding's owning slot.
+            stamp_write(lc, WriteDest.OPT_LOCAL, vtu, name=e.target, loc=loc,
+                        source=write_source(wv), walrus=True)
             node = THIRWalrus(
                 result_type=vtu, name=e.target,
                 cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
@@ -9414,6 +9422,8 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                              pos=SinkPos.WALRUS_TARGET))
             declared[e.target] = cvt
             _witness("expr.walrus_btuple_slot")
+            stamp_write(lc, WriteDest.OPT_LOCAL, vtu, name=e.target, loc=loc,
+                        source=write_source(lowered_value), walrus=True)
             wrec = lc.binding(e.target)
             lent = slot_payload_lent(cvt, lc)
             cpp_type = cvt.to_cpp_return()
@@ -9422,7 +9432,8 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value,
                 cpp_type=cpp_type,
-                placeholder=emit_prims.placeholder_init(cvt, cpp_type),
+                placeholder=borrow_tuple_placeholder(
+                    lc, e.target, cvt, loc, PlaceholderPos.WALRUS),
                 slot_cpp=lc.render_type(cvt), lent=lent,
                 tail="name", loc=loc, binding=wrec)
             lc.storage_slots.stamp(node, e)
@@ -9484,7 +9495,8 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 result_type=vtu, name=e.target,
                 cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value, cpp_type=cpp_type,
-                placeholder=emit_prims.placeholder_init(vtu, cpp_type),
+                placeholder=borrow_tuple_placeholder(
+                    lc, e.target, vtu, loc, PlaceholderPos.WALRUS),
                 loc=loc)
         if rung_owned:
             # An owned record, or an OWNED-MOVABLE tuple (`(t :=
@@ -9545,7 +9557,12 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                     value=lowered_value,
                     cpp_type=f"{lc.render_type(vtu)}*", init="nullptr",
                     fill_cpp=lc.render_type(vtu), tail="deref", loc=loc,
-                    binding=wrec)
+                    binding=wrec,
+                    fill=stamp_write(lc, WriteDest.OWN_SLOT, vtu,
+                                     name=e.target, loc=loc,
+                                     source=write_source(lowered_value),
+                                     braced=write_braced(lowered_value),
+                                     src=e.value, walrus=True).fill)
                 lc.storage_slots.stamp(node, e)
                 return node
             _witness("expr.walrus_owned_slot")
@@ -9554,7 +9571,12 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
                 value=lowered_value,
                 cpp_type=f"std::optional<{lc.render_type(vtu)}>",
-                tail="deref", loc=loc)
+                tail="deref", loc=loc,
+                fill=stamp_write(lc, WriteDest.OPT_LOCAL, vtu,
+                                 name=e.target, loc=loc,
+                                 source=write_source(lowered_value),
+                                 braced=write_braced(lowered_value),
+                                 src=e.value, walrus=True).fill)
         if rung_vopt:
             # Value-opt scalar walrus: REASSIGN (`(x := None)` on a
             # declared `int32 | None` local) is the plain in-place assign
@@ -9650,7 +9672,10 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
             value=lowered_value,
             cpp_type=cpp_type,
-            placeholder=(emit_prims.placeholder_init(vtu, cpp_type)
+            placeholder=(placeholder(
+                lc, e.target, vtu,
+                loc,
+                PlaceholderPos.WALRUS)
                          if cpp_type is not None else ""),
             loc=loc)
     if isinstance(e, TpyIfExpr):
@@ -9864,7 +9889,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 return THIRCoerce(
                     result_type=rtype,
                     expr=_lower_expr(e.args[1], lc, declared),
-                    coercion_name="any_cast",
+                    coercion_name="from_any",
                     wrap=("::tpy::any_cast_or_panic<"
                           f"{lc.render_type(e.cast_target_type)}>({{0}})"),
                     loc=loc)
@@ -12246,8 +12271,9 @@ def _lower_rebinding_walrus(e: 'TpyNamedExpr', lc: '_LowerCtx',
             cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
             value=node.init,
             cpp_type=cpp_type,
-            placeholder=emit_prims.placeholder_init(node.resolved_type,
-                                                    cpp_type),
+            placeholder=placeholder(
+                lc, e.target, node.resolved_type,
+                loc, PlaceholderPos.WALRUS),
             loc=loc, binding=lc.binding(e.target),
             read=_lower_expr(walrus_binding_read(e), lc, declared, use=use,
                              allow_whole_optional=allow_whole_optional))
@@ -12410,6 +12436,9 @@ def _lower_frame_walrus(e: 'TpyNamedExpr', vtu: TpyType, lc: '_LowerCtx',
                                 else _NO_FORMS)))
         declared[e.target] = vtu
         _witness("expr.walrus_frame_slot")
+        stamp_write(lc, WriteDest.FRAME_SLOT, moved_type(lc, e.value, vtu),
+                    name=e.target, loc=loc,
+                    source=write_source(value, lent=True), src=e.value)
         return THIRWalrus(
             result_type=vtu, name=e.target, cpp_name=cpp_name,
             value=value, emplace_cpp=lc.render_type(vtu), loc=loc)
@@ -17618,9 +17647,18 @@ def root_slot(node: THIRArgTemp, lc: '_LowerCtx') -> THIRExpr:
     cpp = node.cpp_type or lc.render_type(node.result_type)
     static = "static " if place.kind is RootPlace.MODULE else ""
     place.decls.append(HoistDecl(name, f"{static}std::optional<{cpp}>"))
+    # A constructor's own arguments build the value in the slot; any other
+    # value moves into it.
+    in_place = node.init.builds_from_args and not place.engaged
+    fill = stamp_write(
+        lc, WriteDest.DIRECT if in_place else WriteDest.OPT_LOCAL,
+        unwrap_readonly(unwrap_ref_type(node.result_type)), name="",
+        loc=node.loc, source=WriteSource.PRVALUE,
+        route=WriteRoute.WITH_ROOT,
+        statement="loop" if place.engaged else "statement").fill
     return THIRRootSlot(result_type=node.result_type, name=name,
                         value=node.init, build_first=place.engaged,
-                        form=Form.BORROW, loc=node.loc)
+                        fill=fill, form=Form.BORROW, loc=node.loc)
 
 
 def _frame_holder_seat(node: THIRArgTemp, lc: '_LowerCtx',

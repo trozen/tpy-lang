@@ -20,7 +20,7 @@ IDer mk_ider(int32_t n) {
 void at_if(bool f) {
     std::optional<Base> b;
     if (f) {
-        b = static_cast<Base&&>(Der(1));
+        ::tpy::slot_write(b, static_cast<Base&&>(Der(1)));
     } else {
         return;
     }
@@ -41,7 +41,7 @@ void at_elif(int32_t k) {
     if ((k == 0)) {
         return;
     } else if ((k == 1)) {
-        b = static_cast<Base&&>(Der(2));
+        ::tpy::slot_write(b, static_cast<Base&&>(Der(2)));
     } else {
         return;
     }
@@ -63,7 +63,7 @@ void at_try(bool f) {
     std::optional<Base> b;
     {
         try {
-            b = static_cast<Base&&>(Der(3));
+            ::tpy::slot_write(b, static_cast<Base&&>(Der(3)));
             keep = &((*b));
         } catch (const ::tpy::ValueError&) {
             return;
@@ -81,7 +81,7 @@ void at_try(bool f) {
 void at_while() {
     std::optional<Base> b;
     while (true) {
-        b = static_cast<Base&&>(Der(4));
+        ::tpy::slot_write(b, static_cast<Base&&>(Der(4)));
         break;
     }
     std::cout << "while" << " " << b->n << "\n" << ::tpy::check_signals;
@@ -95,7 +95,7 @@ void at_while() {
 void at_for() {
     std::optional<Base> b;
     for (int32_t i = 0; i < 1; ++i) {
-        b = static_cast<Base&&>(Der((::tpy::add_check<int32_t>(5, i))));
+        ::tpy::slot_write(b, static_cast<Base&&>(Der((::tpy::add_check<int32_t>(5, i)))));
     }
     std::cout << "for" << " " << b->n << "\n" << ::tpy::check_signals;
 }
@@ -110,7 +110,7 @@ void at_with() {
     auto __ctx_1 = Ctx();
     auto k = __ctx_1.__enter__();
     try {
-        b = static_cast<Base&&>(Der((::tpy::add_check<int32_t>(5, k))));
+        ::tpy::slot_write(b, static_cast<Base&&>(Der((::tpy::add_check<int32_t>(5, k)))));
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {
         __ctx_1.__exit__({}, &__exc_1, {});
@@ -137,7 +137,7 @@ void at_match(int32_t k) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        b = static_cast<Base&&>(Der(7));
+        ::tpy::slot_write(b, static_cast<Base&&>(Der(7)));
         break;
     }
     default: {
@@ -160,7 +160,7 @@ void at_closure(bool f) {
     auto inner = [&f]() -> int32_t {
         std::optional<Base> b;
         if (f) {
-            b = static_cast<Base&&>(Der(10));
+            ::tpy::slot_write(b, static_cast<Base&&>(Der(10)));
         } else {
             return 0;
         }
@@ -180,7 +180,7 @@ void at_closure(bool f) {
 std::expected<int32_t, Fail> at_error_return(bool f) {
     std::optional<Base> b;
     if (f) {
-        b = static_cast<Base&&>(Der(11));
+        ::tpy::slot_write(b, static_cast<Base&&>(Der(11)));
     } else {
         return ::tpy::make_unexpected(Fail{});
     }
@@ -197,7 +197,7 @@ std::expected<int32_t, Fail> at_error_return(bool f) {
 void from_call(bool f) {
     std::optional<IBase> b;
     if (f) {
-        b = static_cast<IBase&&>(::tpyapp::main::mk_ider(12));
+        ::tpy::slot_write(b, static_cast<IBase&&>(::tpyapp::main::mk_ider(12)));
     } else {
         return;
     }
@@ -216,7 +216,7 @@ void from_moved(bool f) {
     IDer d = IDer(13);
     std::optional<IBase> b;
     if (f) {
-        b = static_cast<IBase&&>(std::move(d));
+        ::tpy::slot_write(b, static_cast<IBase&&>(std::move(d)));
     } else {
         return;
     }
@@ -235,7 +235,7 @@ void from_copy(bool f) {
     IDer d = IDer(14);
     std::optional<IBase> b;
     if (f) {
-        b = static_cast<const IBase&>(d);
+        ::tpy::slot_write(b, static_cast<const IBase&>(d));
     } else {
         return;
     }
@@ -273,7 +273,7 @@ void copy_hook(bool f) {
     std::cout << "hook_tuple" << " " << std::get<0>(t).n << " " << d.n << "\n" << ::tpy::check_signals;
     std::optional<Base> b;
     if (f) {
-        b = static_cast<Base&&>(HDer(d));
+        ::tpy::slot_write(b, static_cast<Base&&>(HDer(d)));
     } else {
         return;
     }
@@ -292,7 +292,7 @@ void generic_copy_hook(bool f) {
     GDer<int32_t> d = GDer<int32_t>(25, 7);
     std::optional<Base> b;
     if (f) {
-        b = static_cast<Base&&>(GDer<int32_t>(d));
+        ::tpy::slot_write(b, static_cast<Base&&>(GDer<int32_t>(d)));
     } else {
         return;
     }
@@ -346,7 +346,7 @@ void alias_used_later(bool f) {
 void same_class(bool f) {
     std::optional<Base> b;
     if (f) {
-        b = Base(17);
+        ::tpy::slot_write(b, Base(17));
     } else {
         return;
     }
@@ -365,9 +365,9 @@ void two_arm(bool f) {
     std::optional<Base> __slot_2;
     Base* b;
     if (f) {
-        b = &*(__slot_1 = Der(18));
+        b = &*::tpy::slot_write(__slot_1, Der(18));
     } else {
-        b = &*(__slot_2 = Der(19));
+        b = &*::tpy::slot_write(__slot_2, Der(19));
     }
     std::cout << "two_arm" << " " << b->n << "\n" << ::tpy::check_signals;
 }

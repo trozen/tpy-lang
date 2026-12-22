@@ -138,7 +138,7 @@ void exit_closes_pool() {
     auto __ctx_1 = ::tpystd::tplib::requests::Session();
     auto& s = __ctx_1.__enter__();
     try {
-        conn = ::tpystd::http::client::HTTPConnection("api.test", 80);
+        ::tpy::slot_write(conn, ::tpystd::http::client::HTTPConnection("api.test", 80));
         conn->sock = std::move(a);
         ::tpy::__setitem__(s._pool, ::tpystd::tplib::requests::_pool_key("http://api.test/", ::tpy::Union<bool, std::string>(true)), ::tpystd::tplib::box::Box<::tpystd::http::client::HTTPConnection>(std::move((*conn))));
         goto __with_exit_1;

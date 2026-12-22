@@ -398,7 +398,7 @@ def test_real_producer_stamps_storage_duration_and_constructor_entry() -> None:
         hoisted = re.search(r"std::optional<Cell> (__slot_\d+);", before_branch)
         assert hoisted
         assert re.search(r"Cell __slot_\d+ = Cell\(1\);", before_branch)
-        assert f"current = &*({hoisted[1]} = Cell(2));" in body[body.index("if ("):]
+        assert f"current = &*::tpy::slot_write({hoisted[1]}, Cell(2));" in body[body.index("if ("):]
         result = analyze(retained)
         saved = next(s for s in retained.slots if s.name == "saved")
         carried = [refs for live in result.active.values() for leaf, refs in live.items() if leaf.root == saved.id]

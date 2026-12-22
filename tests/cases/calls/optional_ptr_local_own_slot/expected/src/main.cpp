@@ -80,7 +80,7 @@ void append_try_reassigned(::tpy::ordered_map<::tpy::Bytes, int32_t>& d) {
         Pic* patch = nullptr;
         {
             try {
-                patch = &*(__slot_1 = Pic(::tpy::__getitem__(d, name)));
+                patch = &*::tpy::slot_write(__slot_1, Pic(::tpy::__getitem__(d, name)));
             } catch (const ::tpy::KeyError&) {
                 patch = nullptr;
             }
@@ -105,7 +105,7 @@ void append_branch_reassigned(bool c) {
     Pic* patch = nullptr;
     std::optional<Pic> __slot_1;
     if (c) {
-        patch = &*(__slot_1 = Pic(1));
+        patch = &*::tpy::slot_write(__slot_1, Pic(1));
     }
     patches.push_back(patch ? std::optional<Pic>(std::move(*patch)) : std::nullopt);
     ::tpyapp::main::bump_all(patches);
@@ -156,7 +156,7 @@ void other_slots(bool c) {
     Pic* patch = nullptr;
     std::optional<Pic> __slot_1;
     if (c) {
-        patch = &*(__slot_1 = Pic(5));
+        patch = &*::tpy::slot_write(__slot_1, Pic(5));
     }
     ::tpyapp::main::take_own_opt(patch ? std::optional<Pic>(std::move(*patch)) : std::nullopt, sink);
     ::tpyapp::main::bump_all(sink);
@@ -164,14 +164,14 @@ void other_slots(bool c) {
     Pic* other = nullptr;
     std::optional<Pic> __slot_2;
     if (c) {
-        other = &*(__slot_2 = Pic(6));
+        other = &*::tpy::slot_write(__slot_2, Pic(6));
     }
     std::cout << "opt_own_spelling" << " " << ::tpyapp::main::take_opt_own(::tpy::ptr_to_optional_move(other)) << "\n" << ::tpy::check_signals;
     Bag b = Bag();
     Pic* third = nullptr;
     std::optional<Pic> __slot_3;
     if (c) {
-        third = &*(__slot_3 = Pic(7));
+        third = &*::tpy::slot_write(__slot_3, Pic(7));
     }
     b.add(third ? std::optional<Pic>(std::move(*third)) : std::nullopt);
     ::tpyapp::main::bump_all(b.items);
@@ -179,7 +179,7 @@ void other_slots(bool c) {
     Pic* fourth = nullptr;
     std::optional<Pic> __slot_4;
     if (c) {
-        fourth = &*(__slot_4 = Pic(8));
+        fourth = &*::tpy::slot_write(__slot_4, Pic(8));
     }
     Bag::put(fourth ? std::optional<Pic>(std::move(*fourth)) : std::nullopt, sink);
     ::tpyapp::main::bump_all(sink);
@@ -204,7 +204,7 @@ void setdefault_slot(bool c) {
     Pic* patch = nullptr;
     std::optional<Pic> __slot_1;
     if (c) {
-        patch = &*(__slot_1 = Pic(3));
+        patch = &*::tpy::slot_write(__slot_1, Pic(3));
     }
     ::tpy::dict_setdefault(d, "a", patch ? std::optional<Pic>(std::move(*patch)) : std::nullopt);
     Pic* stored = ::tpy::optional_to_ptr(::tpy::__getitem__(d, "a"));
@@ -250,12 +250,12 @@ __gen_gen gen(int32_t k) {
         patches.emplace(std::vector<std::optional<Pic>>{});
         patch = nullptr;
         if (c) {
-            patch = &*(__ptr_slot_f0 = Pic(20));
+            patch = &*::tpy::slot_write(__ptr_slot_f0, Pic(20));
         }
         (*patches).push_back(patch ? std::optional<Pic>(std::move(*patch)) : std::nullopt);
         other = nullptr;
         if (c) {
-            other = &*(__ptr_slot_f1 = Pic(21));
+            other = &*::tpy::slot_write(__ptr_slot_f1, Pic(21));
         }
         ::tpyapp::main::take_own_opt(other ? std::optional<Pic>(std::move(*other)) : std::nullopt, (*patches));
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -269,7 +269,7 @@ __gen_gen gen(int32_t k) {
         __sub_0.reset();
         third = nullptr;
         if (c) {
-            third = &*(__ptr_slot_f2 = Pic(22));
+            third = &*::tpy::slot_write(__ptr_slot_f2, Pic(22));
         }
         b.emplace(Bag());
         (*b).add(third ? std::optional<Pic>(std::move(*third)) : std::nullopt);

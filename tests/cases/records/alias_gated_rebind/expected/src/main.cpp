@@ -33,7 +33,7 @@ void free_alias() {
     Point* p = &__slot_1;
     Point& alias = (*p);
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(50));
+    p = &*::tpy::slot_write(__slot_2, Point(50));
     alias.bump();
     std::cout << "free_alias:" << " " << alias.x << " " << p->x << "\n" << ::tpy::check_signals;
 }
@@ -49,10 +49,10 @@ void free_drop() {
     Counted __slot_1 = Counted("a");
     Counted* r = &__slot_1;
     std::optional<Counted> __slot_2;
-    r = &*(__slot_2 = Counted("b"));
+    r = &*::tpy::slot_write(__slot_2, Counted("b"));
     std::cout << "free_drop alive:" << " " << r->name << "\n" << ::tpy::check_signals;
     std::optional<Counted> __slot_3;
-    r = &*(__slot_3 = Counted("c"));
+    r = &*::tpy::slot_write(__slot_3, Counted("c"));
     std::cout << "free_drop alive:" << " " << r->name << "\n" << ::tpy::check_signals;
 }
 
@@ -68,10 +68,10 @@ void second_rebind() {
     Point __slot_1 = Point(3);
     Point* p = &__slot_1;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(4));
+    p = &*::tpy::slot_write(__slot_2, Point(4));
     Point& alias = (*p);
     std::optional<Point> __slot_3;
-    p = &*(__slot_3 = Point(50));
+    p = &*::tpy::slot_write(__slot_3, Point(50));
     alias.bump();
     std::cout << "second_rebind:" << " " << alias.x << " " << p->x << "\n" << ::tpy::check_signals;
 }
@@ -88,7 +88,7 @@ void field_chain() {
     Holder* h = &__slot_1;
     Point& inner = h->inner;
     std::optional<Holder> __slot_2;
-    h = &*(__slot_2 = Holder(Point(50)));
+    h = &*::tpy::slot_write(__slot_2, Holder(Point(50)));
     inner.bump();
     std::cout << "field_chain:" << " " << inner.x << " " << h->inner.x << "\n" << ::tpy::check_signals;
 }
@@ -124,7 +124,7 @@ void ptr_copy() {
     Point* q = &(*p);
     Point* r = q;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(50));
+    p = &*::tpy::slot_write(__slot_2, Point(50));
     r->x = ::tpy::add_check<int32_t>(r->x, 100);
     std::cout << "ptr_copy:" << " " << r->x << " " << p->x << "\n" << ::tpy::check_signals;
 }
@@ -146,7 +146,7 @@ void dead_alias() {
     Noisy& alias = (*r);
     std::cout << "dead_alias:" << " " << alias.name << "\n" << ::tpy::check_signals;
     std::optional<Noisy> __slot_2;
-    r = &*(__slot_2 = Noisy("d2"));
+    r = &*::tpy::slot_write(__slot_2, Noisy("d2"));
     std::cout << "dead_alias alive:" << " " << r->name << "\n" << ::tpy::check_signals;
     r->armed = false;
 }
@@ -167,10 +167,10 @@ void after_branch(bool c) {
     Point& alias = (*p);
     std::optional<Point> __slot_2;
     if (c) {
-        p = &*(__slot_2 = Point(16));
+        p = &*::tpy::slot_write(__slot_2, Point(16));
     }
     std::optional<Point> __slot_3;
-    p = &*(__slot_3 = Point(50));
+    p = &*::tpy::slot_write(__slot_3, Point(50));
     alias.bump();
     std::cout << "after_branch:" << " " << alias.x << " " << p->x << "\n" << ::tpy::check_signals;
 }
@@ -193,11 +193,11 @@ void after_loop() {
     Point* p = &__slot_2;
     std::optional<Point> __slot_3;
     for (int32_t i = 0; i < 2; ++i) {
-        p = &*(__slot_3 = Point(i));
+        p = &*::tpy::slot_write(__slot_3, Point(i));
         saved = p;
     }
     std::optional<Point> __slot_4;
-    p = &*(__slot_4 = Point(50));
+    p = &*::tpy::slot_write(__slot_4, Point(50));
     saved->bump();
     std::cout << "after_loop:" << " " << saved->x << " " << p->x << "\n" << ::tpy::check_signals;
 }
@@ -219,7 +219,7 @@ void loan_before_loop() {
     int32_t i = 0;
     std::optional<Point> __slot_2;
     while ((i < 2)) {
-        p = &*(__slot_2 = Point(i));
+        p = &*::tpy::slot_write(__slot_2, Point(i));
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     alias.bump();
@@ -238,7 +238,7 @@ void borrow_call() {
     Holder* h = &__slot_1;
     Point& q = h->peek();
     std::optional<Holder> __slot_2;
-    h = &*(__slot_2 = Holder(Point(60)));
+    h = &*::tpy::slot_write(__slot_2, Holder(Point(60)));
     q.bump();
     std::cout << "borrow_call:" << " " << q.x << " " << h->inner.x << "\n" << ::tpy::check_signals;
 }
@@ -256,7 +256,7 @@ void ptr_escapes_into_record() {
     Point* p = &__slot_1;
     Wrap w = Wrap(&(*p));
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(50));
+    p = &*::tpy::slot_write(__slot_2, Point(50));
     ::tpy::none_attr(w.p, "x").x = ::tpy::add_check<int32_t>(::tpy::none_attr(w.p, "x").x, 100);
     std::cout << "ptr_escapes:" << " " << w.p->x << " " << p->x << "\n" << ::tpy::check_signals;
 }
@@ -274,7 +274,7 @@ void generator_holds_receiver() {
     Walker* wk = &__slot_1;
     __gen_Walker_walk g = wk->walk();
     std::optional<Walker> __slot_2;
-    wk = &*(__slot_2 = Walker(50));
+    wk = &*::tpy::slot_write(__slot_2, Walker(50));
     auto& __src_0 = g;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
@@ -325,7 +325,7 @@ void run_gen_drop() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = Point(2));
+        p = &*::tpy::slot_write(__ptr_slot_f0, Point(2));
         alias = p;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
@@ -336,7 +336,7 @@ void run_gen_drop() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        p = &*(__ptr_slot_f1 = Point(50));
+        p = &*::tpy::slot_write(__ptr_slot_f1, Point(50));
         alias->bump();
         __state = S_DONE;
         int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(alias->x, p->x));
@@ -369,7 +369,7 @@ void nested_def_section() {
         Point* n = &__slot_1;
         Point& nalias = (*n);
         std::optional<Point> __slot_2;
-        n = &*(__slot_2 = Point(50));
+        n = &*::tpy::slot_write(__slot_2, Point(50));
         nalias.bump();
         std::cout << "nested_def:" << " " << nalias.x << " " << n->x << "\n" << ::tpy::check_signals;
     };
@@ -391,9 +391,9 @@ void with_body() {
     auto __ctx_1 = Guard();
     __ctx_1.__enter__();
     try {
-        p = &*(__slot_1 = Point(12));
+        p = &*::tpy::slot_write(__slot_1, Point(12));
         alias = p;
-        p = &*(__slot_2 = Point(50));
+        p = &*::tpy::slot_write(__slot_2, Point(50));
         alias->bump();
         std::cout << "with_body:" << " " << alias->x << " " << p->x << "\n" << ::tpy::check_signals;
         goto __with_exit_1;
@@ -424,7 +424,7 @@ void try_finally() {
     std::optional<Point> __slot_2;
     {
         try {
-            p = &*(__slot_2 = Point(50));
+            p = &*::tpy::slot_write(__slot_2, Point(50));
         } catch (...) {
             alias.bump();
             std::cout << "try_finally:" << " " << alias.x << " " << p->x << "\n" << ::tpy::check_signals;
@@ -455,11 +455,11 @@ void match_arm(int32_t n) {
     auto& __match_subject_1 = n;
     switch (__match_subject_1) {
     case 0: {
-        p = &*(__slot_2 = Point(50));
+        p = &*::tpy::slot_write(__slot_2, Point(50));
         break;
     }
     default: {
-        p = &*(__slot_3 = Point(60));
+        p = &*::tpy::slot_write(__slot_3, Point(60));
         break;
     }
     }
@@ -493,14 +493,14 @@ std::expected<int32_t, Fail> error_return_body() {
     {
         auto __try_tmp_1 = ::tpyapp::main::make_point(15);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        p = &*(__slot_1 = ::tpy::unwrap_ref_move(*__try_tmp_1));
+        p = &*::tpy::slot_write(__slot_1, ::tpy::unwrap_ref_move(*__try_tmp_1));
     }
     Point& alias = (*p);
     std::optional<Point> __slot_2;
     {
         auto __try_tmp_2 = ::tpyapp::main::make_point(50);
         if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));
-        p = &*(__slot_2 = ::tpy::unwrap_ref_move(*__try_tmp_2));
+        p = &*::tpy::slot_write(__slot_2, ::tpy::unwrap_ref_move(*__try_tmp_2));
     }
     alias.bump();
     return (::tpy::add_check<int32_t>(alias.x, p->x));
@@ -626,14 +626,14 @@ void __tpy_init() {
     g = &__global_slot_2;
     galias = g;
     static std::optional<Point> __global_slot_3;
-    g = &*(__global_slot_3 = Point(50));
+    g = &*::tpy::slot_write(__global_slot_3, Point(50));
     galias->bump();
     std::cout << "module:" << " " << galias->x << " " << g->x << "\n" << ::tpy::check_signals;
     static Noisy __global_slot_4 = Noisy("m1");
     gr = &__global_slot_4;
     gr->armed = false;
     static std::optional<Noisy> __global_slot_5;
-    gr = &*(__global_slot_5 = Noisy("m2"));
+    gr = &*::tpy::slot_write(__global_slot_5, Noisy("m2"));
     std::cout << "module alive:" << " " << gr->name << "\n" << ::tpy::check_signals;
     gr->armed = false;
 }

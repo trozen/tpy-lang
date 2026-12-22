@@ -26,12 +26,11 @@ template<::tpystd::typing::Iterator<int32_t> T_it>
 void drain(T_it&& it) {
     {
         while (true) {
-            int32_t v;
-            {
+            int32_t v = ({
                 auto __try_tmp_2 = it.__next__();
                 if (!__try_tmp_2.has_value()) goto __except_1;
-                v = ::tpy::unwrap_ref_move(*__try_tmp_2);
-            }
+                ::tpy::unwrap_ref_move(*__try_tmp_2);
+            });
             std::cout << "protocol" << " " << v << "\n" << ::tpy::check_signals;
         }
         goto __after_try_1;

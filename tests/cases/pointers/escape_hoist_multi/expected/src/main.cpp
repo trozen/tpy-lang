@@ -24,8 +24,8 @@ void multi_hoist() {
     Point __slot_2 = Point(0, 0);
     Point* saved_b = &__slot_2;
     for (int32_t i = 0; i < 3; ++i) {
-        Point* a = &*(__slot_3 = Point(i, 10));
-        Point* b = &*(__slot_4 = Point(20, i));
+        Point* a = &*::tpy::slot_write(__slot_3, Point(i, 10));
+        Point* b = &*::tpy::slot_write(__slot_4, Point(20, i));
         saved_a = a;
         saved_b = b;
     }

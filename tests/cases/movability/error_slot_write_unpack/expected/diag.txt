@@ -1,0 +1,4 @@
+main.py:12: warning: Own[P] element 0 of tuple param 't' is never consumed (unpacked into 'a', which is not stored in a field, forwarded to another Own[T], or returned)
+main.py:13: error: cannot move a P into 'a' here: P is not movable (marked @nomove)
+  'a' takes its element out of the tuple, so the value moves into it;
+  read the element where it is used instead of unpacking it

@@ -1,0 +1,3 @@
+main.py:14: error: cannot move a P into 'm' here: P is not movable (marked @nomove)
+  'm' captures the match's fresh subject, so the value moves into its storage;
+  bind the subject to a name first and match that name

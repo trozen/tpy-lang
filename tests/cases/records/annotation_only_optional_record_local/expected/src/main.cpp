@@ -14,7 +14,7 @@ namespace tpyapp::main {
 int32_t build(int32_t x) {
     R* r = nullptr;
     std::optional<R> __slot_1;
-    r = &*(__slot_1 = R(x));
+    r = &*::tpy::slot_write(__slot_1, R(x));
     if ((r != nullptr)) {
         r->x = (::tpy::add_check<int32_t>(r->x, 1));
         return r->x;

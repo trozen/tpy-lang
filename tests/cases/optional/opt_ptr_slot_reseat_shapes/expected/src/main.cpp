@@ -31,9 +31,9 @@ int32_t param_reseat(Cell* a, Cell& b) {
 int32_t double_rvalue_reseat() {
     Inner* p = nullptr;
     std::optional<Inner> __slot_1;
-    p = &*(__slot_1 = Inner(1));
+    p = &*::tpy::slot_write(__slot_1, Inner(1));
     std::optional<Inner> __slot_2;
-    p = &*(__slot_2 = Inner(2));
+    p = &*::tpy::slot_write(__slot_2, Inner(2));
     if ((p != nullptr)) {
         return p->value;
     }

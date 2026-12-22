@@ -65,13 +65,13 @@ void main() {
     Counter* c = &__slot_1;
     std::cout << "ternary_skipped" << " " << ::tpyapp::main::comp_in_ternary((*c), false, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_2;
-    c = &*(__slot_2 = Counter());
+    c = &*::tpy::slot_write(__slot_2, Counter());
     std::cout << "ternary_taken" << " " << ::tpyapp::main::comp_in_ternary((*c), true, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_3;
-    c = &*(__slot_3 = Counter());
+    c = &*::tpy::slot_write(__slot_3, Counter());
     std::cout << "and_skipped" << " " << ::tpy::print_bool(::tpyapp::main::comp_in_and((*c), false, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}))) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_4;
-    c = &*(__slot_4 = Counter());
+    c = &*::tpy::slot_write(__slot_4, Counter());
     std::cout << "and_taken" << " " << ::tpy::print_bool(::tpyapp::main::comp_in_and((*c), true, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}))) << " " << c->n << "\n" << ::tpy::check_signals;
 }
 

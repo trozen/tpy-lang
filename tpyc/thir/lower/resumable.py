@@ -82,6 +82,7 @@ from ...parse.nodes import (
     TpyStmt,
     TpyTupleUnpack,
     TpyVarDecl,
+    TpyWithItem,
 )
 from ...typesys import generic_opt_trait_type, open_type_param, repr_shape, union_borrow_form
 from ...typesys import unit_opt_instantiation
@@ -119,6 +120,10 @@ from ...sema.own_copy import OptTraitKey
 from ...codegen_cpp import emit_prims
 from ...cpp_names import escape_cpp_name
 from ...codegen_cpp.forms import is_plain_nonvalue
+from ..nodes import WithTargetArm, WriteFill
+from .storage_write import (WriteDest, WriteReq, WriteRoute, WriteSource,
+                            borrow_tuple_held, enter_source, frame_word, lent_unless_value,
+                            stamp)
 from ..frame import (
     AwaitKind,
     AwaitMode,
@@ -1523,6 +1528,118 @@ def frame_loop_facts(func: TpyFunction, rstate) -> FrameLoopFacts:
                           storage_tuple)
 
 
+def _stamp_frame_writes(cfg: THIRResumableFrame, analyzer,
+                        func: TpyFunction) -> None:
+    """The frame's own writes of a user value -- an await's bound local, a
+    loop variable, a `with` manager and target -- decided by the
+    storage-write decider once the frame is laid out (an open one's
+    obligation kept on `func`); the printer formats the stamp."""
+    types = {loc.name: loc.type for loc in cfg.locals}
+    # A borrow tuple's lent elements are pointers (`borrow_tuple_held`).
+    borrow_tuples = {loc.name for loc in cfg.locals
+                     if loc.placement.kind is FrameLocalKind.BORROW_TUPLE
+                     and isinstance(loc.type, TpyType)}
+    # An awaited value's lift (`(await f()).n`) is the expression's own
+    # temporary, read where the expression is: a value sink, not a slot
+    # write of a binding.
+    lifts = {loc.name for loc in cfg.locals if loc.one_shot}
+
+    def write(dest: WriteDest, held: 'TpyType | None', source: WriteSource,
+              name: str, loc: 'SourceLocation | None', *,
+              value_only: bool = False,
+              borrow_tuple: bool = False) -> WriteFill:
+        if not isinstance(held, TpyType):
+            held = VoidType()
+        return stamp(WriteReq(
+            dest=dest, held_t=unwrap_readonly(unwrap_own(unwrap_ref_type(
+                held))), source=source, name=name, loc=loc,
+            route=WriteRoute.FRAME, statement=frame_word(cfg.shape),
+            borrow_tuple=borrow_tuple), func,
+            value_only=value_only).fill
+
+    def local_dest(name: str) -> WriteDest:
+        if cfg.pointer_local(name):
+            return WriteDest.POINTER
+        if cfg.slot_backed(name):
+            return WriteDest.FRAME_SLOT
+        held = types.get(name)
+        if name in borrow_tuples:
+            held = borrow_tuple_held(held)
+        # A plain field of a reference type is a pointer (`P* m`).
+        return (WriteDest.VALUE if not isinstance(held, TpyType)
+                or held.is_value_type() else WriteDest.POINTER)
+
+    def var_fill(name: str, owned: bool,
+                 loc: 'SourceLocation | None') -> WriteFill:
+        return write(local_dest(name), types.get(name),
+                     WriteSource.RELOCATED if owned else WriteSource.BORROW,
+                     name, loc, borrow_tuple=name in borrow_tuples)
+
+    def manager_fill(item: TpyWithItem) -> WriteFill:
+        if item.manager_borrowed:
+            return write(WriteDest.POINTER, None, WriteSource.BORROW,
+                         item.target or "", item.context_expr.loc)
+        return write(WriteDest.FRAME_SLOT,
+                     analyzer.get_expr_type(item.context_expr),
+                     WriteSource.PRVALUE, item.target or "",
+                     item.context_expr.loc)
+
+    def target_write(item: TpyWithItem) -> dict:
+        """The `as` target's arm, fill and, for a pointer target over a
+        by-value result, the frame field the object lands in."""
+        name = item.target
+        if name is None:
+            return dict(target_arm=WithTargetArm.NONE, target_fill=None)
+        loc = item.context_expr.loc
+        if cfg.pointer_with_target(name):
+            field = cfg.ptr_slot_field(item)
+            if field is not None:
+                return dict(
+                    target_arm=WithTargetArm.FRAME_POINTER,
+                    target_field=field.name,
+                    target_fill=write(WriteDest.OWN_SLOT, item.enter_type,
+                                      WriteSource.PRVALUE, name, loc))
+            return dict(target_arm=WithTargetArm.FRAME_POINTER,
+                        target_fill=write(WriteDest.POINTER, None,
+                                          WriteSource.BORROW, name, loc))
+        dest = local_dest(name)
+        return dict(
+            target_arm=(WithTargetArm.FRAME_SLOT
+                        if dest is WriteDest.FRAME_SLOT
+                        else WithTargetArm.FRAME_FIELD),
+            target_fill=write(dest, item.enter_type,
+                              enter_source(item.enter_type), name, loc,
+                              value_only=lent_unless_value(item.enter_type)))
+
+    stamped: dict[int, THIRSuspend] = {}
+    for bb in cfg.blocks.values():
+        for i, s in enumerate(bb.stmts):
+            if isinstance(s, THIRWithEnter):
+                bb.stmts[i] = replace(
+                    s, manager_fill=manager_fill(s.item),
+                    **target_write(s.item))
+            elif isinstance(s, THIRAsyncWithSetup):
+                bb.stmts[i] = replace(s, manager_fill=manager_fill(s.item))
+        t = bb.terminator
+        if isinstance(t, THIRSuspend) and isinstance(t.payload,
+                                                     THIRAwaitSuspension):
+            p = t.payload
+            if (p.kind in (AwaitKind.ASSIGN, AwaitKind.VARDECL)
+                    and p.bind_target is not None):
+                loc = p.host_stmt.loc if p.host_stmt is not None else None
+                bb.terminator = replace(t, payload=replace(
+                    p, bind=var_fill(p.bind_target,
+                                     p.bind_target not in lifts, loc)))
+                stamped[id(t)] = bb.terminator
+        elif isinstance(t, THIRForAdvance) and t.var is not None:
+            owned = (t.stmt.binds_whole_step
+                     or isinstance(unwrap_ref_type(t.stmt.elem_type), OwnType))
+            bb.terminator = replace(t, var_fill=var_fill(
+                t.var, owned, t.stmt.loc))
+    # The suspension list holds the same terminators.
+    cfg.suspensions[:] = [stamped.get(id(s), s) for s in cfg.suspensions]
+
+
 def frame_local_class(lname: str, ltype, kind, analyzer,
                       loops: FrameLoopFacts, one_shot: bool
                       ) -> 'FrameLocalClass | None':
@@ -1879,6 +1996,7 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
         if cls is None:
             return _reject("res.local_storage")
         classes[lname] = cls
+    _stamp_frame_writes(cfg, analyzer, func)
     # Helper-based finally bodies (cfg.finally_helpers) route: their
     # statements lower into the leaves table below and emit through the seam
     # from gen_coro_finally_top_def. A CFG-based finally (its body suspends)

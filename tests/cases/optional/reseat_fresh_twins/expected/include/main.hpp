@@ -91,7 +91,7 @@ inline void Runner::ctor() {
     ::tpyapp::fixtures::A* z = ::tpy::optional_to_ptr(__slot_1);
     ::tpyapp::fixtures::A* w = z;
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    z = &*(__slot_2 = ::tpyapp::fixtures::A(this->k));
+    z = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::A(this->k));
     std::cout << "method" << " " << ::tpyapp::fixtures::show(z) << " " << ::tpyapp::fixtures::show(w) << "\n" << ::tpy::check_signals;
 }
 

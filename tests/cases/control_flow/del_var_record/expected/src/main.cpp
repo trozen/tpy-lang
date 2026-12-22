@@ -22,7 +22,7 @@ void main() {
     std::cout << p->x << "\n" << ::tpy::check_signals;
     { auto __del_sink = std::move(*p); }
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(::tpy::BigInt(3), ::tpy::BigInt(4)));
+    p = &*::tpy::slot_write(__slot_2, Point(::tpy::BigInt(3), ::tpy::BigInt(4)));
     std::cout << p->x << "\n" << ::tpy::check_signals;
     ::tpyapp::main::one_arm(true);
     ::tpyapp::main::one_arm(false);
@@ -44,7 +44,7 @@ void one_arm(bool c) {
     Point* q = nullptr;
     std::optional<Point> __slot_1;
     if (c) {
-        q = &*(__slot_1 = Point(::tpy::BigInt(5), ::tpy::BigInt(6)));
+        q = &*::tpy::slot_write(__slot_1, Point(::tpy::BigInt(5), ::tpy::BigInt(6)));
     }
     std::cout << "one_arm" << " " << ::tpy::print_bool(c) << "\n" << ::tpy::check_signals;
 }
@@ -85,14 +85,14 @@ void readonly_rebound(bool c) {
     const N* p = &__slot_1;
     std::optional<N> __slot_2;
     if (c) {
-        p = &*(__slot_2 = N(::tpy::BigInt(2)));
+        p = &*::tpy::slot_write(__slot_2, N(::tpy::BigInt(2)));
     }
     std::cout << "readonly_rebound" << " " << p->v << "\n" << ::tpy::check_signals;
     N __slot_3 = N(::tpy::BigInt(3));
     const N* q = &__slot_3;
     std::optional<N> __slot_4;
     if (c) {
-        q = &*(__slot_4 = N(::tpy::BigInt(4)));
+        q = &*::tpy::slot_write(__slot_4, N(::tpy::BigInt(4)));
     }
     if (true) {
         std::cout << "readonly_opt_rebound" << " " << q->v << "\n" << ::tpy::check_signals;

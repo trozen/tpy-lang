@@ -28,7 +28,7 @@ int32_t outer(int32_t flag) {
         Point* p = &__slot_1;
         std::optional<Point> __slot_2;
         if ((k > 0)) {
-            p = &*(__slot_2 = Point((::tpy::mul_check<int32_t>(k, 10))));
+            p = &*::tpy::slot_write(__slot_2, Point((::tpy::mul_check<int32_t>(k, 10))));
         }
         return p->x;
     };
@@ -37,7 +37,7 @@ int32_t outer(int32_t flag) {
         Point* p = &__slot_3;
         Point& alias = (*p);
         std::optional<Point> __slot_4;
-        p = &*(__slot_4 = Point((::tpy::mul_check<int32_t>(k, 100))));
+        p = &*::tpy::slot_write(__slot_4, Point((::tpy::mul_check<int32_t>(k, 100))));
         alias.bump();
         return (::tpy::add_check<int32_t>(alias.x, p->x));
     };
@@ -45,7 +45,7 @@ int32_t outer(int32_t flag) {
     Point* p = &__slot_5;
     std::optional<Point> __slot_6;
     if ((flag > 0)) {
-        p = &*(__slot_6 = Point(99));
+        p = &*::tpy::slot_write(__slot_6, Point(99));
     }
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(p->x, inner(flag))), inner_alias(flag)));
 }

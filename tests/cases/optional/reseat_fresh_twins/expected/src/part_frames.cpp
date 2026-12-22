@@ -38,14 +38,14 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_g_copy::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::P(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::P(1));
         __state = S_JOIN_1;
         continue;
     }
     case S_RESUME_0: {  // after: yield 0
         bool __fin_ran_1 = false;
         try {
-            x = &*(__ptr_slot_f1 = ::tpyapp::fixtures::P(p));
+            x = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::P(p));
             if ((x != nullptr)) {
                 x->n = ::tpy::add_check<int32_t>(x->n, 10);
             }

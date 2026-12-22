@@ -1065,11 +1065,11 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                 all_cpp_paths.append(cpp_path)
                 progress.translated(compiled.name, t_file)
 
-        mir_warnings = emission.mir_warnings
-        if mir_warnings:
+        held_warnings = emission.held_warnings
+        if held_warnings:
             if not building:
                 # Sema's warnings were printed before codegen.
-                for compiled, diag in mir_warnings:
+                for compiled, diag in held_warnings:
                     print(diag.format(source_name_of(compiled.path), source_name_of),
                           file=sys.stderr)
             # The summary and the build cache list every warning in source order.

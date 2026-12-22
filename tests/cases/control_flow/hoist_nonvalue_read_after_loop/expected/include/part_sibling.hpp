@@ -89,7 +89,7 @@ inline std::ostream& operator<<(std::ostream& os, const SibBuilt& obj) {
 inline void SibHolder::run() {
     std::optional<::tpyapp::fixtures::Flat> f;
     for (int32_t i = 0; i < 2; ++i) {
-        f = ::tpyapp::fixtures::Flat(i);
+        ::tpy::slot_write(f, ::tpyapp::fixtures::Flat(i));
     }
     for (int32_t k = 0; k < 2; ++k) {
         std::cout << "sib_method" << " " << k << "\n" << ::tpy::check_signals;
@@ -109,7 +109,7 @@ inline void SibHolder::run() {
 inline SibBuilt::SibBuilt() {
     std::optional<::tpyapp::fixtures::Flat> f;
     for (int32_t i = 0; i < 2; ++i) {
-        f = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 20)));
+        ::tpy::slot_write(f, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, 20))));
     }
     for (int32_t k = 0; k < 2; ++k) {
     }

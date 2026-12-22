@@ -75,6 +75,17 @@ class _Guard(Generic[T]):
 MutexGuard = ReadGuard = WriteGuard = _Guard
 
 
+class _RawMutex:
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+
+    def lock(self) -> None:
+        self._lock.acquire()
+
+    def unlock(self) -> None:
+        self._lock.release()
+
+
 class Mutex(Generic[T]):
     def __init__(self, value: T) -> None:
         self._value = value

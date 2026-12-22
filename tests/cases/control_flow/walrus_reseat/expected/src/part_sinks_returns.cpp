@@ -23,15 +23,15 @@ void arg_sink() {
     ::tpyapp::fixtures::A* x = &__slot_1;
     std::vector<::tpyapp::fixtures::A> l = std::vector<::tpyapp::fixtures::A>{};
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    ::tpyapp::fixtures::A __tmp_1 = (x = &*(__slot_2 = ::tpyapp::fixtures::A(2)), (*x));
+    ::tpyapp::fixtures::A __tmp_1 = (x = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::A(2)), (*x));
     l.push_back(std::move(__tmp_1));
     std::cout << "arg_sink" << " " << ::tpy::__getitem__(l, 0).n << " " << x->n << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::A> __slot_3;
-    ::tpyapp::fixtures::A __tmp_2 = (x = &*(__slot_3 = ::tpyapp::fixtures::A(3)), (*x));
+    ::tpyapp::fixtures::A __tmp_2 = (x = &*::tpy::slot_write(__slot_3, ::tpyapp::fixtures::A(3)), (*x));
     ::tpyapp::fixtures::W w = ::tpyapp::fixtures::W(std::move(__tmp_2));
     std::cout << "arg_sink" << " " << w.a.n << " " << x->n << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::A> __slot_4;
-    l.push_back(std::move((x = &*(__slot_4 = ::tpyapp::fixtures::A(5)), (*x))));
+    l.push_back(std::move((x = &*::tpy::slot_write(__slot_4, ::tpyapp::fixtures::A(5)), (*x))));
     ::tpy::__getitem__(l, 1).n = ::tpy::add_check<int32_t>(::tpy::__getitem__(l, 1).n, 10);
     std::cout << "arg_sink" << " " << ::tpy::__len__(l) << " " << ::tpy::__getitem__(l, 1).n << "\n" << ::tpy::check_signals;
 }
@@ -51,7 +51,7 @@ void arg_sink() {
     keep.n = ::tpy::add_check<int32_t>(keep.n, 100);
     std::cout << "own_return" << " " << keep.n << " " << x->n << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    return std::move((x = &*(__slot_2 = ::tpyapp::fixtures::A(3)), (*x)));
+    return std::move((x = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::A(3)), (*x)));
 }
 
 // def borrowed_return(h: H) -> Own[A]:
@@ -104,7 +104,7 @@ void borrowed_sink(::tpyapp::fixtures::H& h) {
     {
         bool __fin_ran_1 = false;
         try {
-            auto* __tpy_retp_0 = &((*(b = &*(__slot_2 = ::tpyapp::fixtures::A(2)), b)));
+            auto* __tpy_retp_0 = &((*(b = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::A(2)), b)));
             __fin_ran_1 = true;
             b->n = ::tpy::add_check<int32_t>(b->n, 90);
             keep.n = ::tpy::add_check<int32_t>(keep.n, 1000);
@@ -133,7 +133,7 @@ void borrowed_sink(::tpyapp::fixtures::H& h) {
     {
         bool __fin_ran_2 = false;
         try {
-            auto* __tpy_retp_0 = &((*(b = &*(__slot_2 = ::tpyapp::fixtures::N(2)), b)));
+            auto* __tpy_retp_0 = &((*(b = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::N(2)), b)));
             __fin_ran_2 = true;
             b->n = 99;
             return std::move((*__tpy_retp_0));
@@ -156,7 +156,7 @@ void borrowed_sink(::tpyapp::fixtures::H& h) {
     ::tpyapp::fixtures::N* x = &__slot_1;
     std::cout << "own_return_nocopy" << " " << x->n << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::N> __slot_2;
-    return std::move((x = &*(__slot_2 = ::tpyapp::fixtures::N(2)), (*x)));
+    return std::move((x = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::N(2)), (*x)));
 }
 
 // def main() -> None:

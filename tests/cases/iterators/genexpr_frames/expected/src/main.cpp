@@ -4480,7 +4480,7 @@ void main() {
     Node& kept = (*cur);
     int32_t before = ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_79(xs, (*cur)));
     std::optional<Node> __slot_2;
-    cur = &*(__slot_2 = Node(100));
+    cur = &*::tpy::slot_write(__slot_2, Node(100));
     std::cout << "capture_reseated" << " " << before << " " << ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_80(xs, (*cur))) << " " << kept.v << "\n" << ::tpy::check_signals;
     int32_t top = 3;
     {

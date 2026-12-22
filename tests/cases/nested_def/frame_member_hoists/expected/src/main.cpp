@@ -13,9 +13,9 @@ int32_t __gen_gen_own_slot::inner(int32_t k) {
     Rec* r;
     {
         try {
-            r = &*(__slot_1 = Rec(k));
+            r = &*::tpy::slot_write(__slot_1, Rec(k));
         } catch (const ::tpy::ValueError&) {
-            r = &*(__slot_2 = Rec(5));
+            r = &*::tpy::slot_write(__slot_2, Rec(5));
         }
     }
     return (::tpy::add_check<int32_t>(r->x, (*fl).x));
@@ -31,7 +31,7 @@ int32_t __gen_gen_escape_hoist::inner() {
     Rec __slot_1 = Rec(0);
     Rec* holder = &__slot_1;
     for (int32_t q = 0; q < 3; ++q) {
-        B* b = &*(__slot_2 = B(q));
+        B* b = &*::tpy::slot_write(__slot_2, B(q));
         holder = &(b->m);
         holder->x = ::tpy::add_check<int32_t>(holder->x, 10);
         std::cout << "escape in-loop:" << " " << b->m.x << "\n" << ::tpy::check_signals;
@@ -101,9 +101,9 @@ int32_t __gen_gen_per_resume::inner(int32_t k) {
     Rec* r;
     {
         try {
-            r = &*(__slot_1 = Rec(k));
+            r = &*::tpy::slot_write(__slot_1, Rec(k));
         } catch (const ::tpy::ValueError&) {
-            r = &*(__slot_2 = Rec(5));
+            r = &*::tpy::slot_write(__slot_2, Rec(5));
         }
     }
     return r->x;
@@ -119,7 +119,7 @@ int32_t __gen_gen_rebind_alias::inner(int32_t k) {
     Rec* p = &__slot_1;
     Rec& alias = (*p);
     std::optional<Rec> __slot_2;
-    p = &*(__slot_2 = Rec((::tpy::mul_check<int32_t>(k, 100))));
+    p = &*::tpy::slot_write(__slot_2, Rec((::tpy::mul_check<int32_t>(k, 100))));
     alias.x = ::tpy::add_check<int32_t>(alias.x, 1);
     std::cout << "rebind_alias in:" << " " << alias.x << " " << p->x << "\n" << ::tpy::check_signals;
     return (::tpy::add_check<int32_t>(alias.x, p->x));

@@ -1,0 +1,30 @@
+direct 2
+owned_call 4
+ternary 11
+returned 8 8
+argument 5
+module_global 41
+exit 6
+union_movable 2
+generic_lent 109 2
+generic_movable 2
+generic_owned 13
+tuple_element 1 2
+select 3 2
+select_or 7 2
+walrus_rebind 6
+stable_select 2 3
+deref_ptr 9
+exit 4
+with_root_ctor 14
+frame_with [5, 6]
+frame_walrus [7]
+frame_union [7]
+each_lent [1, 1]
+comp_hoist [1, 2, 3, 9]
+gen_two_arm 2
+pending_return 22 11
+with_lent 4
+awaited_temporary 9
+await_tuple 2 12
+await_tuple_generic 1 9

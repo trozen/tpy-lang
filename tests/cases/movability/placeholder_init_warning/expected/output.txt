@@ -1,0 +1,103 @@
+loud init 0
+loud init 1
+noisy init 0
+noisy init 2
+walrus 2
+noisy init 4
+err 4
+noisy init 0
+noisy init 5
+decl 5
+quiet 1
+noisy init 7
+noisy init 8
+noisy init 0
+generic 1
+generic int 1
+noisy init 0
+noisy init 6
+frame 6
+frame 9
+base req 10
+inherited_required 10
+supplied_default 3 1
+inner init 0
+inner init 1
+builds 1
+noisy init 0
+noisy init 1
+holds 1
+tick init 0
+tick init 0
+factory 1
+setter 0
+setter 1
+prop 1
+stores 1
+empty 0
+noisy init 0
+noisy init 2
+gen_local 2
+noisy init 3
+gen_local 3
+noisy init 0
+noisy init 0
+noisy init 5
+gen_copy 5
+noisy init 6
+gen_copy 5
+gen_copy 6
+noisy init 10
+noisy init 11
+noisy init 0
+gen_loop 10
+gen_loop 11
+noisy init 12
+noisy init 0
+noisy init 0
+gen_tuple_loop 13
+noisy init 0
+noisy init 2
+gen_tuple 2
+gen_tuple 5
+noisy init 14
+noisy init 0
+gen_wrap 1
+noisy init 0
+noisy init 8
+async 8
+noisy init 15
+noisy init 0
+gen_match [30]
+ref init 3
+walrus_borrow_tuple 3
+noisy init 0
+noisy init 1
+with 1
+noisy init 0
+noisy init 2
+loop 2
+noisy init 7
+noisy init 0
+loop var 7
+noisy init 0
+noisy init 3
+try 3
+noisy init 0
+noisy init 5
+match 5
+talks str 0
+talks str 1
+conversion talks 1
+talks neg 2
+talks neg 1
+operator -1 -1
+noisy init 0
+noisy init 0
+unstored 1 1
+noisy init 0
+noisy init 0
+generic record 1 1
+late init 0
+late init 1
+source order 1

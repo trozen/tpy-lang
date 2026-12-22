@@ -24,7 +24,7 @@ P mk(int32_t v) {
 void holder(std::vector<int32_t>& xs) {
     Holder h = Holder(::tpy::as_mut_lvalue(std::vector<int32_t>{1}));
     std::optional<P> q;
-    h.p = (q = ::tpyapp::main::mk(2), *q);
+    h.p = (::tpy::slot_write(q, ::tpyapp::main::mk(2)), *q);
     (*q).v = 51;
     h.xs = (::tpy::truthy(xs) ? xs : std::vector<int32_t>{});
     xs.push_back(96);
@@ -540,7 +540,7 @@ void main() {
 //         print("method.accessor", byval.v, s.v.v)
 void Holder::writes(std::vector<int32_t>& xs, std::vector<int32_t>* items, Src& s) {
     std::optional<P> q;
-    this->p = (q = ::tpyapp::main::mk(1), *q);
+    this->p = (::tpy::slot_write(q, ::tpyapp::main::mk(1)), *q);
     (*q).v = 50;
     std::cout << "method.walrus" << " " << this->p.v << " " << (*q).v << "\n" << ::tpy::check_signals;
     auto&& __tmp_1 = std::vector<int32_t>{7};

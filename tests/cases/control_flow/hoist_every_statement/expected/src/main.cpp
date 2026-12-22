@@ -52,7 +52,7 @@ void try_error_return(Holder& h) {
         {
             auto __try_tmp_2 = ::tpyapp::main::decode(5);
             if (!__try_tmp_2.has_value()) goto __except_1;
-            b = &*(__slot_1 = ::tpy::unwrap_ref_move(*__try_tmp_2));
+            b = &*::tpy::slot_write(__slot_1, ::tpy::unwrap_ref_move(*__try_tmp_2));
         }
         goto __after_try_1;
         // except Bad:
@@ -89,7 +89,7 @@ void while_error_return(Holder& h) {
             {
                 auto __try_tmp_4 = ::tpyapp::main::decode((::tpy::add_check<int32_t>(5, n)));
                 if (!__try_tmp_4.has_value()) goto __except_3;
-                b = &*(__slot_1 = ::tpy::unwrap_ref_move(*__try_tmp_4));
+                b = &*::tpy::slot_write(__slot_1, ::tpy::unwrap_ref_move(*__try_tmp_4));
             }
             goto __after_try_3;
             // except Bad:
@@ -125,7 +125,7 @@ void for_error_return(Holder& h) {
             {
                 auto __try_tmp_6 = ::tpyapp::main::decode((::tpy::add_check<int32_t>(10, i)));
                 if (!__try_tmp_6.has_value()) goto __except_5;
-                b = &*(__slot_1 = ::tpy::unwrap_ref_move(*__try_tmp_6));
+                b = &*::tpy::slot_write(__slot_1, ::tpy::unwrap_ref_move(*__try_tmp_6));
             }
             goto __after_try_5;
             // except Bad:
@@ -163,7 +163,7 @@ void with_error_return(Holder& h) {
             {
                 auto __try_tmp_8 = ::tpyapp::main::decode(5);
                 if (!__try_tmp_8.has_value()) goto __except_7;
-                b = &*(__slot_1 = ::tpy::unwrap_ref_move(*__try_tmp_8));
+                b = &*::tpy::slot_write(__slot_1, ::tpy::unwrap_ref_move(*__try_tmp_8));
             }
             goto __after_try_7;
             // except Bad:
@@ -205,7 +205,7 @@ void while_reseat(Box& a, int32_t n) {
     std::optional<Box> __slot_1;
     Box* x;
     while (true) {
-        x = &*(__slot_1 = Box(n));
+        x = &*::tpy::slot_write(__slot_1, Box(n));
         break;
     }
     Box& y = (*x);
@@ -213,7 +213,7 @@ void while_reseat(Box& a, int32_t n) {
     y.val = ::tpy::add_check<int32_t>(y.val, 1);
     x->val = ::tpy::add_check<int32_t>(x->val, 5);
     std::optional<Box> __slot_2;
-    x = &*(__slot_2 = Box(99));
+    x = &*::tpy::slot_write(__slot_2, Box(99));
     y.val = ::tpy::add_check<int32_t>(y.val, 1);
     std::cout << "while_reseat" << " " << y.val << " " << a.val << " " << x->val << "\n" << ::tpy::check_signals;
 }
@@ -236,9 +236,9 @@ void try_reseat(Box& a, int32_t n) {
     Box* x;
     {
         try {
-            x = &*(__slot_1 = Box(n));
+            x = &*::tpy::slot_write(__slot_1, Box(n));
         } catch (const ::tpy::ValueError&) {
-            x = &*(__slot_2 = Box(0));
+            x = &*::tpy::slot_write(__slot_2, Box(0));
         }
     }
     Box& y = (*x);
@@ -246,7 +246,7 @@ void try_reseat(Box& a, int32_t n) {
     y.val = ::tpy::add_check<int32_t>(y.val, 1);
     x->val = ::tpy::add_check<int32_t>(x->val, 5);
     std::optional<Box> __slot_3;
-    x = &*(__slot_3 = Box(99));
+    x = &*::tpy::slot_write(__slot_3, Box(99));
     y.val = ::tpy::add_check<int32_t>(y.val, 1);
     std::cout << "try_reseat" << " " << y.val << " " << a.val << " " << x->val << "\n" << ::tpy::check_signals;
 }
@@ -267,7 +267,7 @@ void with_reseat(Box& a, int32_t n) {
     auto __ctx_2 = Ctx();
     __ctx_2.__enter__();
     try {
-        x = &*(__slot_1 = Box(n));
+        x = &*::tpy::slot_write(__slot_1, Box(n));
         goto __with_exit_2;
     } catch (::tpy::BaseException& __exc_2) {
         __ctx_2.__exit__({}, &__exc_2, {});
@@ -283,7 +283,7 @@ void with_reseat(Box& a, int32_t n) {
     y.val = ::tpy::add_check<int32_t>(y.val, 1);
     x->val = ::tpy::add_check<int32_t>(x->val, 5);
     std::optional<Box> __slot_2;
-    x = &*(__slot_2 = Box(99));
+    x = &*::tpy::slot_write(__slot_2, Box(99));
     y.val = ::tpy::add_check<int32_t>(y.val, 1);
     std::cout << "with_reseat" << " " << y.val << " " << a.val << " " << x->val << "\n" << ::tpy::check_signals;
 }
@@ -302,14 +302,14 @@ void for_reseat(Box& a, int32_t n) {
     std::optional<Box> __slot_1;
     Box* x;
     for (int32_t _i = 0; _i < 1; ++_i) {
-        x = &*(__slot_1 = Box(n));
+        x = &*::tpy::slot_write(__slot_1, Box(n));
     }
     Box& y = (*x);
     x = &(a);
     y.val = ::tpy::add_check<int32_t>(y.val, 1);
     x->val = ::tpy::add_check<int32_t>(x->val, 5);
     std::optional<Box> __slot_2;
-    x = &*(__slot_2 = Box(99));
+    x = &*::tpy::slot_write(__slot_2, Box(99));
     y.val = ::tpy::add_check<int32_t>(y.val, 1);
     std::cout << "for_reseat" << " " << y.val << " " << a.val << " " << x->val << "\n" << ::tpy::check_signals;
 }
@@ -713,7 +713,7 @@ void addr_for(int32_t n) {
     std::tuple<int32_t, Box*> o;
     int32_t r;
     for (int32_t _i = 0; _i < 1; ++_i) {
-        b = Box(n);
+        ::tpy::slot_write(b, Box(n));
         t = std::tuple<int32_t, Box*>{n, &((*b))};
         o = std::tuple<int32_t, Box*>{n, &((*b))};
         r = ::tpyapp::main::take_opt(&((*b)));
@@ -756,7 +756,7 @@ void addr_while(int32_t n) {
     std::tuple<int32_t, Box*> o;
     int32_t r;
     while (true) {
-        b = Box(n);
+        ::tpy::slot_write(b, Box(n));
         t = std::tuple<int32_t, Box*>{n, &((*b))};
         o = std::tuple<int32_t, Box*>{n, &((*b))};
         r = ::tpyapp::main::take_opt(&((*b)));
@@ -799,7 +799,7 @@ void addr_with(int32_t n) {
     auto __ctx_7 = Ctx();
     __ctx_7.__enter__();
     try {
-        b = Box(n);
+        ::tpy::slot_write(b, Box(n));
         t = std::tuple<int32_t, Box*>{n, &((*b))};
         o = std::tuple<int32_t, Box*>{n, &((*b))};
         r = ::tpyapp::main::take_opt(&((*b)));
@@ -851,7 +851,7 @@ void addr_try(int32_t n) {
     std::tuple<int32_t, Box*> t;
     {
         try {
-            b = Box(n);
+            ::tpy::slot_write(b, Box(n));
             t = std::tuple<int32_t, Box*>{n, &((*b))};
             o = std::tuple<int32_t, Box*>{n, &((*b))};
             r = ::tpyapp::main::take_opt(&((*b)));
@@ -884,7 +884,7 @@ void addr_if(int32_t n) {
     std::optional<Box> b;
     std::tuple<int32_t, Box*> t;
     if ((n > 0)) {
-        b = Box(n);
+        ::tpy::slot_write(b, Box(n));
         t = std::tuple<int32_t, Box*>{n, &((*b))};
     } else {
         return;
@@ -926,7 +926,7 @@ void own_opt_elem(std::optional<Box>&& o, int32_t n) {
 std::optional<Box> ret_opt(int32_t n) {
     std::optional<Box> b;
     for (int32_t _i = 0; _i < 1; ++_i) {
-        b = Box(n);
+        ::tpy::slot_write(b, Box(n));
     }
     return std::move((*b));
 }
@@ -944,7 +944,7 @@ std::optional<Box> ret_opt(int32_t n) {
 void field_opt(OptHolder& h, int32_t n) {
     std::optional<Box> b;
     for (int32_t _i = 0; _i < 1; ++_i) {
-        b = Box(n);
+        ::tpy::slot_write(b, Box(n));
     }
     h.opt = std::move((*b));
     if ((h.opt.has_value())) {
@@ -968,7 +968,7 @@ void field_opt(OptHolder& h, int32_t n) {
 void field_opt_kept(OptHolder& h, int32_t n) {
     std::optional<Box> b;
     for (int32_t _i = 0; _i < 1; ++_i) {
-        b = Box(n);
+        ::tpy::slot_write(b, Box(n));
     }
     h.opt = (*b);
     Box* w = ::tpy::optional_to_ptr(h.opt);
@@ -1322,7 +1322,7 @@ void __tpy_init() {
     {
         try {
             mod_b = mod_src;
-            mod_b = &*(__global_slot_2 = ::tpyapp::main::make_box(9));
+            mod_b = &*::tpy::slot_write(__global_slot_2, ::tpyapp::main::make_box(9));
         } catch (const ::tpy::ValueError&) {
             mod_b = mod_src;
         }

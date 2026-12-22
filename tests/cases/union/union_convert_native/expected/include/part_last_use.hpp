@@ -22,8 +22,10 @@ void append_hook(std::vector<::tpy::Union<Dup, Leaf>>& xs, int32_t k);
 void append_hook_scalar(std::vector<Dup>& xs, int32_t k);
 // def p_val(u: P1 | P2) -> int32:
 int32_t p_val(::tpy::Union<P1*, P2*> u);
-// def append_nomove(xs: list[P1 | P2], k: int32) -> None:
-void append_nomove(std::vector<::tpy::Union<P1, P2>>& xs, int32_t k);
+// def append_nomove(xs: list[P1 | P2], u: P1 | P2) -> None:
+void append_nomove(std::vector<::tpy::Union<P1, P2>>& xs, ::tpy::Union<P1*, P2*> u);
+// def lit_nomove(u: P1 | P2) -> Own[list[P1 | P2]]:
+std::vector<::tpy::Union<P1, P2>> lit_nomove(::tpy::Union<P1*, P2*> u);
 // def main() -> None:
 void main();
 

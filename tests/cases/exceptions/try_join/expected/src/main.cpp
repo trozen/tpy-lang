@@ -370,7 +370,7 @@ void __tpy_init() {
         }
     }
     static std::optional<::tpy::ValueError> __global_slot_2;
-    mod_e = &*(__global_slot_2 = ::tpy::ValueError("after"));
+    mod_e = &*::tpy::slot_write(__global_slot_2, ::tpy::ValueError("after"));
     ::tpyapp::main::main();
 }
 

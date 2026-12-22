@@ -233,11 +233,11 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_literal_then_call::__n
         __state = S_DONE;  // until a yield sets where to resume
         if (c) {
             auto __tup_1 = std::tuple<A, int32_t>{A(1), 2};
-            std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
             std::get<1>(t) = std::move(std::get<1>(__tup_1));
         } else {
             auto __tup_2 = ::tpyapp::main::make_pair();
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
         __state = S_RESUME_0;
@@ -272,11 +272,11 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_call_then_literal::__n
         __state = S_DONE;  // until a yield sets where to resume
         if (c) {
             auto __tup_1 = ::tpyapp::main::make_pair();
-            std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
             std::get<1>(t) = std::move(std::get<1>(__tup_1));
         } else {
             auto __tup_2 = std::tuple<A, int32_t>{A(1), 2};
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::move(std::get<1>(__tup_2));
         }
         __state = S_RESUME_0;
@@ -310,14 +310,14 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_call_reassigned::__nex
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::make_pair();
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::move(std::get<1>(__tup_1));
         __state = S_RESUME_0;
         return std::get<0>(t)->v;
     }
     case S_RESUME_0: {  // after: yield t[0].v
         auto __tup_2 = ::tpyapp::main::make_pair();
-        std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
         std::get<1>(t) = std::move(std::get<1>(__tup_2));
         std::get<0>(t)->v = ::tpy::add_check<int32_t>(std::get<0>(t)->v, 1);
         __state = S_RESUME_1;

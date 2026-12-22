@@ -96,7 +96,7 @@ void loop_body(Box& h) {
     std::optional<Box> __slot_1;
     ::tpyapp::fixtures::P* v = &(h.pv());
     for (int32_t i = 0; i < 2; ++i) {
-        Box* b = &*(__slot_1 = Box(i));
+        Box* b = &*::tpy::slot_write(__slot_1, Box(i));
         v = &(b->pv());
         v->n = ::tpy::add_check<int32_t>(v->n, 10);
         std::cout << "loop_body" << " " << b->v.n << "\n" << ::tpy::check_signals;
@@ -120,13 +120,13 @@ void pointer_fresh_rebind(Box& h, ::tpyapp::fixtures::P& d, bool flag) {
     ::tpyapp::fixtures::P* v = &(h.pv());
     std::optional<::tpyapp::fixtures::P> __slot_1;
     if (flag) {
-        v = &*(__slot_1 = ::tpyapp::fixtures::P(40));
+        v = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::P(40));
     }
     v->n = ::tpy::add_check<int32_t>(v->n, 1);
     ::tpyapp::fixtures::P* o = &(d);
     std::optional<::tpyapp::fixtures::P> __slot_2;
     if (flag) {
-        o = &*(__slot_2 = ::tpyapp::fixtures::P(50));
+        o = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::P(50));
     }
     if ((o != nullptr)) {
         o->n = ::tpy::add_check<int32_t>(o->n, 1);

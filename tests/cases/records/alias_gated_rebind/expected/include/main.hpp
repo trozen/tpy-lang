@@ -468,7 +468,7 @@ inline Built::Built() {
     Point* p = &__slot_1;
     Point& alias = (*p);
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(50));
+    p = &*::tpy::slot_write(__slot_2, Point(50));
     alias.bump();
     this->a = alias.x;
     this->b = p->x;
@@ -485,7 +485,7 @@ inline void Runner::run() {
     Point* p = &__slot_1;
     Point& alias = (*p);
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(50));
+    p = &*::tpy::slot_write(__slot_2, Point(50));
     alias.bump();
     std::cout << "method:" << " " << alias.x << " " << p->x << "\n" << ::tpy::check_signals;
 }

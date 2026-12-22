@@ -24,9 +24,9 @@ void closure_body(bool c) {
         std::optional<::tpyapp::fixtures::AH> __slot_2;
         ::tpyapp::fixtures::AH* z;
         if (c) {
-            z = &*(__slot_1 = ::tpyapp::fixtures::AH(k));
+            z = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::AH(k));
         } else {
-            z = &*(__slot_2 = ::tpyapp::fixtures::AH((::tpy::add_check<int32_t>(k, 1))));
+            z = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::AH((::tpy::add_check<int32_t>(k, 1))));
         }
         ::tpyapp::fixtures::AH& keep = (*z);
         z->a.store((::tpy::add_check<int32_t>(z->a.load(), 1)));
@@ -52,9 +52,9 @@ void with_body(bool c) {
     auto& p = __ctx_1.__enter__();
     try {
         if (c) {
-            z = &*(__slot_1 = ::tpyapp::fixtures::AH(p.v));
+            z = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::AH(p.v));
         } else {
-            z = &*(__slot_2 = ::tpyapp::fixtures::AH((::tpy::add_check<int32_t>(p.v, 1))));
+            z = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::AH((::tpy::add_check<int32_t>(p.v, 1))));
         }
         p.v = ::tpy::add_check<int32_t>(p.v, 100);
         std::cout << "with body" << " " << z->a.load() << " " << p.v << "\n" << ::tpy::check_signals;
@@ -88,9 +88,9 @@ void try_finally(bool c) {
     {
         try {
             if (c) {
-                z = &*(__slot_1 = ::tpyapp::fixtures::AH(6));
+                z = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::AH(6));
             } else {
-                z = &*(__slot_2 = ::tpyapp::fixtures::AH(7));
+                z = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::AH(7));
             }
             z->a.store((::tpy::add_check<int32_t>(z->a.load(), 1)));
         } catch (...) {
@@ -127,12 +127,12 @@ void match_arm(int32_t k, bool c) {
         ::tpyapp::fixtures::P* b;
         if (c) {
             auto __tup_1 = ::tpyapp::fixtures::make_pair(8);
-            a = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
-            b = &*(__slot_2 = std::move(std::get<1>(__tup_1)));
+            a = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
+            b = &*::tpy::slot_write(__slot_2, std::move(std::get<1>(__tup_1)));
         } else {
             auto __tup_2 = ::tpyapp::fixtures::make_pair(9);
-            a = &*(__slot_3 = std::move(std::get<0>(__tup_2)));
-            b = &*(__slot_4 = std::move(std::get<1>(__tup_2)));
+            a = &*::tpy::slot_write(__slot_3, std::move(std::get<0>(__tup_2)));
+            b = &*::tpy::slot_write(__slot_4, std::move(std::get<1>(__tup_2)));
         }
         ::tpyapp::fixtures::P& keep = (*a);
         a->v = ::tpy::add_check<int32_t>(a->v, 1);
@@ -161,9 +161,9 @@ std::expected<int32_t, Bad> er_body(bool c) {
     std::optional<::tpyapp::fixtures::AH> __slot_2;
     ::tpyapp::fixtures::AH* z;
     if (c) {
-        z = &*(__slot_1 = ::tpyapp::fixtures::AH(11));
+        z = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::AH(11));
     } else {
-        z = &*(__slot_2 = ::tpyapp::fixtures::AH(12));
+        z = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::AH(12));
     }
     if ((z->a.load() > 100)) {
         return ::tpy::make_unexpected(Bad{});
@@ -193,9 +193,9 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rows::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         if (c) {
-            x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::AH(1));
+            x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::AH(1));
         } else {
-            x = &*(__ptr_slot_f1 = ::tpyapp::fixtures::AH(2));
+            x = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::AH(2));
         }
         __state = S_RESUME_0;
         return x->a.load();
@@ -232,11 +232,11 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rows::__next__() {
     case S_JOIN_0: {
         if (!((*__for_i_0) < (*__for_stop_0))) {
             auto __tup_1 = ::tpyapp::fixtures::make_pair(30);
-            a = &*(__ptr_slot_f2 = std::move(std::get<0>(__tup_1)));
-            b = &*(__ptr_slot_f3 = std::move(std::get<1>(__tup_1)));
+            a = &*::tpy::slot_write(__ptr_slot_f2, std::move(std::get<0>(__tup_1)));
+            b = &*::tpy::slot_write(__ptr_slot_f3, std::move(std::get<1>(__tup_1)));
             auto __tup_2 = ::tpyapp::fixtures::make_pair((::tpy::add_check<int32_t>(a->v, 2)));
-            a = &*(__ptr_slot_f4 = std::move(std::get<0>(__tup_2)));
-            b = &*(__ptr_slot_f5 = std::move(std::get<1>(__tup_2)));
+            a = &*::tpy::slot_write(__ptr_slot_f4, std::move(std::get<0>(__tup_2)));
+            b = &*::tpy::slot_write(__ptr_slot_f5, std::move(std::get<1>(__tup_2)));
             __state = S_RESUME_2;
             return a->v;
         }

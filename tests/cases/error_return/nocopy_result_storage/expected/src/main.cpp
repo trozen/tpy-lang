@@ -21,12 +21,11 @@ std::expected<Payload, E> make(int32_t n) {
 //     p = make(n)
 //     return p
 std::expected<Payload, E> chain(int32_t n) {
-    Payload p;
-    {
+    Payload p = ({
         auto __try_tmp_3 = ::tpyapp::main::make(n);
         if (!__try_tmp_3.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_3.error()));
-        p = ::tpy::unwrap_ref_move(*__try_tmp_3);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_3);
+    });
     return p;
 }
 
@@ -61,7 +60,7 @@ void main() {
         {
             auto __try_tmp_5 = ::tpyapp::main::make(5);
             if (!__try_tmp_5.has_value()) goto __except_4;
-            a = ::tpy::unwrap_ref_move(*__try_tmp_5);
+            ::tpy::slot_write(a, ::tpy::unwrap_ref_move(*__try_tmp_5));
         }
         // else:
         {
@@ -78,7 +77,7 @@ void main() {
         {
             auto __try_tmp_7 = ::tpyapp::main::chain(6);
             if (!__try_tmp_7.has_value()) goto __except_6;
-            b = ::tpy::unwrap_ref_move(*__try_tmp_7);
+            ::tpy::slot_write(b, ::tpy::unwrap_ref_move(*__try_tmp_7));
         }
         // else:
         {
@@ -100,7 +99,7 @@ void main() {
         {
             auto __try_tmp_9 = ::tpyapp::main::make(-1);
             if (!__try_tmp_9.has_value()) goto __except_8;
-            c = ::tpy::unwrap_ref_move(*__try_tmp_9);
+            ::tpy::slot_write(c, ::tpy::unwrap_ref_move(*__try_tmp_9));
         }
         goto __after_try_8;
         // except E:

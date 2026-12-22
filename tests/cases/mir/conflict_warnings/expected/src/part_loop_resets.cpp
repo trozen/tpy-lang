@@ -48,9 +48,9 @@ void reset_in_body(int32_t k) {
     int32_t __stop_0 = k;
     for (int32_t i = 0; i < __stop_0; ++i) {
         std::string buf = ::tpyapp::part_loop_resets::mk(i);
-        tk = &*(__slot_2 = Tok(buf, i));
+        tk = &*::tpy::slot_write(__slot_2, Tok(buf, i));
         std::cout << "reset_in_body" << " " << ::tpy::__getitem__(tk->s, 0) << "\n" << ::tpy::check_signals;
-        tk = &*(__slot_3 = Tok("y", 0));
+        tk = &*::tpy::slot_write(__slot_3, Tok("y", 0));
     }
     std::cout << "reset_in_body" << " " << ::tpy::__getitem__(tk->s, 0) << "\n" << ::tpy::check_signals;
 }
@@ -69,7 +69,7 @@ void outer_buf(int32_t k) {
     std::optional<Tok> __slot_2;
     int32_t __stop_0 = k;
     for (int32_t i = 0; i < __stop_0; ++i) {
-        tk = &*(__slot_2 = Tok(buf, i));
+        tk = &*::tpy::slot_write(__slot_2, Tok(buf, i));
     }
     std::cout << "outer_buf" << " " << ::tpy::__getitem__(tk->s, 0) << "\n" << ::tpy::check_signals;
 }
@@ -364,7 +364,7 @@ void nested_reset(::tpyapp::part_loops::Buf& b, int32_t k) {
     for (int32_t j = 0; j < __stop_0; ++j) {
         int32_t __stop_1 = k;
         for (int32_t i = 0; i < __stop_1; ++i) {
-            t = &*(__slot_2 = Tok(b.s, i));
+            t = &*::tpy::slot_write(__slot_2, Tok(b.s, i));
             b.s = (::tpy::str_repeat(std::string(::tpy::__str__(i)), 40));
         }
         t->s = "safe";
@@ -440,7 +440,7 @@ void next_iter(int32_t k) {
     for (int32_t i = 0; i < __stop_0; ++i) {
         std::cout << "next_iter" << " " << ::tpy::__getitem__(prev->s, 0) << "\n" << ::tpy::check_signals;
         std::string buf = ::tpyapp::part_loop_resets::mk(i);
-        prev = &*(__slot_2 = Tok(buf, i));
+        prev = &*::tpy::slot_write(__slot_2, Tok(buf, i));
     }
 }
 

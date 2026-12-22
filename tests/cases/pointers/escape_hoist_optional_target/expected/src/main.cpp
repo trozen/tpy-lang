@@ -15,7 +15,7 @@ void optional_target() {
     std::optional<Point> __slot_1;
     Point* saved = nullptr;
     for (int32_t i = 0; i < 3; ++i) {
-        Point* p = &*(__slot_1 = Point(i));
+        Point* p = &*::tpy::slot_write(__slot_1, Point(i));
         saved = p;
     }
     if ((saved != nullptr)) {

@@ -19,6 +19,9 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace as dc_replace
 from typing import TYPE_CHECKING
 
+from ...sema.init_effects import InitEffects, init_has_effects
+from .storage_write import (WriteDest, WriteReq, WriteRoute, WriteSource,
+                            borrow_tuple_held, stamp)
 from ...identity_map import IdentityMap, IdentitySet
 from ...sema.dead_arms import replace_child
 from .callables import body_param_decls
@@ -37,7 +40,9 @@ from ...parse.nodes import (
     walk_expr_tree, TpyNamedExpr,
 )
 from ...typesys import (
-    IntLiteralType, NominalType, TpyType, OptionalType, OwnType,
+    CppDefaultInit, IntLiteralType, placeholder_suffix, ResultPosition,
+    ResultRepresentation, classify_result_representation, NominalType, TpyType, OptionalType,
+    OwnType, cpp_default_init,
     ReadonlyType, TupleType, TypeParamRef, VoidType, unwrap_readonly, unwrap_ref_type, unwrap_own, unwrap_send_sync,
     varargs_as_const, is_readonly_ptr, is_dyn_protocol,
     pointer_repr_optional, is_protocol_type,
@@ -581,6 +586,13 @@ def build_resumable_frame(func: TpyFunction, record_name: 'str | None',
     frame = FrameBuilder(func, record_name, shape, deps).build()
     validate_resumable_frame(frame)
     return frame
+
+
+def stored_empty(t: TpyType) -> bool:
+    """Whether a pending return of value type `t` waits in an empty slot:
+    building its holder with the frame would run an `__init__` with
+    effects, or might at an open `T` (`init_has_effects`)."""
+    return init_has_effects(t)[0] is not InitEffects.NO
 
 
 class FrameBuilder:
@@ -1284,6 +1296,8 @@ class FrameBuilder:
             # conversion into the trait form: it keeps the frame form below.
             kind = FrameLocalKind.OPT_TRAIT
         elif ltype_inner.is_value_type():
+            # Built with the frame, so a value type's effectful `__init__`
+            # runs an extra time (BUGS.md#frame-local-default-init-runs-user-init).
             kind = FrameLocalKind.VALUE
         elif pointer_repr_optional(ltype_inner) is not None:
             # Pointer-repr Optional: bare `T* = nullptr` aliases the
@@ -1352,6 +1366,12 @@ class FrameBuilder:
         for lname, ltype in (func.generator_locals or []):
             kind, payload, effective_type = self._frame_local_form(
                 lname, unwrap_ref_type(ltype), inp)
+            init = ""
+            if kind is FrameLocalKind.BORROW_TUPLE:
+                init = placeholder_suffix(
+                    effective_type or unwrap_ref_type(ltype))
+            elif kind is FrameLocalKind.VALUE:
+                init = placeholder_suffix(unwrap_ref_type(ltype))
             bindings[lname] = FrameLocalLayout(
                 kind=kind,
                 # A pointer into const storage needs `const T*`. The binding's
@@ -1367,7 +1387,8 @@ class FrameBuilder:
                        and lname in state.const_frame_bindings),
                 payload=payload,
                 effective_type=effective_type,
-                open_result=lname in inp.open_result_names)
+                open_result=lname in inp.open_result_names,
+                placeholder=init)
 
         state.frame_layout = FrameLayoutPlan(
             bindings=bindings, pointer_tuples=frozenset(inp.pointer_tuples))
@@ -2449,6 +2470,8 @@ class FrameBuilder:
             return state.try_finally_uid_map
         uid_map: IdentityMap = IdentityMap()
         fields_out: list[tuple[str, FinallySlot]] = []
+        # Per RETURN holder, the statement whose returns park in it.
+        returns_in: list[TpyStmt] = []
         counter = [0]
         has_ret = not returns_void(func)
 
@@ -2474,6 +2497,7 @@ class FrameBuilder:
                         if has_ret and not (self.shape is ResumableShape.GENERATOR):
                             fields_out.append(
                                 (f"__finally_ret_{cur_uid}", FinallySlot.RETURN))
+                            returns_in.append(s)
                 # `async with` desugars to a try/finally where the
                 # finally body is `await __cm.__aexit__(...)`. The
                 # synthetic finally needs the same set of frame slots
@@ -2491,17 +2515,61 @@ class FrameBuilder:
                         if has_ret:
                             fields_out.append(
                                 (f"__finally_ret_{cur_uid}", FinallySlot.RETURN))
+                            returns_in.append(s)
                 if hasattr(s, "sub_bodies"):
                     for b in s.sub_bodies():
                         walk(b)
 
         walk(body)
         state.try_finally_uid_map = uid_map
-        state.try_finally_fields = tuple(
-            THIRFrameHolder(HolderRole.TRY_FINALLY, n, finally_slot=slot,
-                            type=(func.return_type
-                                  if slot is FinallySlot.RETURN else None))
-            for n, slot in fields_out)
+        ret_t = func.return_type
+        ret_held = (unwrap_own(unwrap_ref_type(ret_t))
+                    if ret_t is not None else None)
+        ret_form = (classify_result_representation(
+            ret_t, position=ResultPosition.ASYNC_PAYLOAD)
+            if ret_t is not None else None)
+        # A tuple waits in its result form: its lent elements are pointers,
+        # which move nothing.
+        ret_tuple = ret_form is ResultRepresentation.RESULT_TUPLE
+        moved_held = (borrow_tuple_held(ret_held) if ret_tuple
+                      else ret_held)
+        # A borrow-contract return waits as a pointer to its value; a
+        # generic `-> T` one (`val_or_ptr_t<T>`) where `T` binds a
+        # reference type.
+        ret_lent = ret_form is ResultRepresentation.ASYNC_POINTER
+        # A pending return of a type the frame cannot build ahead of its
+        # value waits in an empty slot, as such a frame local does.
+        ret_slot_backed = (moved_held is not None and not ret_lent
+                           and (stored_empty(moved_held)
+                                or cpp_default_init(moved_held)
+                                is CppDefaultInit.NONE))
+        holders = []
+        parked = iter(returns_in)
+        for n, slot in fields_out:
+            if slot is not FinallySlot.RETURN:
+                holders.append(THIRFrameHolder(
+                    HolderRole.TRY_FINALLY, n, finally_slot=slot))
+                continue
+            host = next(parked)
+            # A return inside the try waits in the holder while the
+            # finally awaits: its value moves there.
+            write = stamp(WriteReq(
+                dest=(WriteDest.POINTER if ret_lent
+                      else WriteDest.FRAME_SLOT if ret_slot_backed
+                      else WriteDest.VALUE),
+                held_t=ret_held, source=WriteSource.PRVALUE, name="",
+                loc=host.loc, route=WriteRoute.PENDING_RETURN,
+                statement=("async with" if isinstance(host, TpyWith)
+                           else "try"),
+                borrow_tuple=ret_tuple),
+                func, value_only=ret_form is ResultRepresentation.ASYNC_TRAIT
+            ).fill if ret_held is not None else None
+            holders.append(THIRFrameHolder(
+                HolderRole.TRY_FINALLY, n, finally_slot=slot, type=ret_t,
+                deferred=ret_slot_backed, write=write,
+                placeholder=("" if ret_slot_backed
+                             else placeholder_suffix(unwrap_ref_type(ret_t)))))
+        state.try_finally_fields = tuple(holders)
         state.try_finally_prescanned = True
         return uid_map
 

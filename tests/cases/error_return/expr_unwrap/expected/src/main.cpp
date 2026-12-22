@@ -248,7 +248,7 @@ void main() {
         {
             auto __try_tmp_22 = ::tpyapp::main::modify(::tpy::BigInt(1), ::tpy::BigInt(2));
             if (!__try_tmp_22.has_value()) goto __except_21;
-            v7 = ::tpy::unwrap_ref_move(*__try_tmp_22);
+            ::tpy::slot_write(v7, ::tpy::unwrap_ref_move(*__try_tmp_22));
         }
         // else:
         {
@@ -266,7 +266,7 @@ void main() {
         {
             auto __try_tmp_24 = ::tpyapp::main::modify(::tpy::BigInt(-1), ::tpy::BigInt(2));
             if (!__try_tmp_24.has_value()) goto __except_23;
-            v8 = ::tpy::unwrap_ref_move(*__try_tmp_24);
+            ::tpy::slot_write(v8, ::tpy::unwrap_ref_move(*__try_tmp_24));
         }
         goto __after_try_23;
         // except E:

@@ -65,22 +65,22 @@ void main() {
     Counter* c = &__slot_1;
     std::cout << "inline_skipped" << " " << ::tpy::print_bool(::tpyapp::main::inline_chain((*c), 5, 1)) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_2;
-    c = &*(__slot_2 = Counter());
+    c = &*::tpy::slot_write(__slot_2, Counter());
     std::cout << "inline_taken" << " " << ::tpy::print_bool(::tpyapp::main::first_pair_only((*c), 0, 5)) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_3;
-    c = &*(__slot_3 = Counter());
+    c = &*::tpy::slot_write(__slot_3, Counter());
     std::cout << "stmtexpr_skipped" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain((*c), 5, ::tpy::as_mut_lvalue(std::vector<int32_t>{1}))) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_4;
-    c = &*(__slot_4 = Counter());
+    c = &*::tpy::slot_write(__slot_4, Counter());
     std::cout << "stmtexpr_taken" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain((*c), 0, ::tpy::as_mut_lvalue(std::vector<int32_t>{5}))) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_5;
-    c = &*(__slot_5 = Counter());
+    c = &*::tpy::slot_write(__slot_5, Counter());
     std::cout << "long_skip_first" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain_long((*c), 5, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 9}))) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_6;
-    c = &*(__slot_6 = Counter());
+    c = &*::tpy::slot_write(__slot_6, Counter());
     std::cout << "long_skip_mid" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain_long((*c), 0, ::tpy::as_mut_lvalue(std::vector<int32_t>{5, 1}))) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_7;
-    c = &*(__slot_7 = Counter());
+    c = &*::tpy::slot_write(__slot_7, Counter());
     std::cout << "long_taken" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain_long((*c), 0, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 5}))) << " " << c->n << "\n" << ::tpy::check_signals;
 }
 

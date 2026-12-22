@@ -212,7 +212,7 @@ std::vector<std::tuple<P, P>> in_finally(P& p) {
     {
         try {
             t = std::tuple<P*, P*>{&(p), &(p)};
-            ys = &*(__slot_2 = ::tpy::make_vector<std::tuple<P, P>>(std::tuple<P, P>{(*std::get<0>(t)), (*std::get<1>(t))}));
+            ys = &*::tpy::slot_write(__slot_2, ::tpy::make_vector<std::tuple<P, P>>(std::tuple<P, P>{(*std::get<0>(t)), (*std::get<1>(t))}));
         } catch (...) {
             std::cout << "finally" << "\n" << ::tpy::check_signals;
             throw;
@@ -360,7 +360,7 @@ void main() {
         {
             auto __try_tmp_2 = ::tpyapp::main::in_error_return(a);
             if (!__try_tmp_2.has_value()) goto __except_1;
-            y18 = &*(__slot_2 = ::tpy::unwrap_ref_move(*__try_tmp_2));
+            y18 = &*::tpy::slot_write(__slot_2, ::tpy::unwrap_ref_move(*__try_tmp_2));
         }
         goto __after_try_1;
         // except Bad:

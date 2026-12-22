@@ -67,7 +67,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_dead_after_jumps::__next__() 
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        m = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::part_frame_writes::mko(1));
+        m = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::part_frame_writes::mko(1)));
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(3));
         __state = S_JOIN_0;
@@ -323,7 +323,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_while_head_temp::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = A(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, A(1));
         y = x;
         passes = 0;
         __state = S_RESUME_0;
@@ -342,7 +342,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_while_head_temp::__next__() {
     case S_RESUME_0:  // after: yield 0
     case S_JOIN_0: {
         std::array<int32_t, 2> __tmp_1{calls.tick(), 10};
-        if (((x = &*(__ptr_slot_f1 = A(::tpyapp::part_frame_writes::total(::tpy::varargs<int32_t>(__tmp_1)))), x) != nullptr)) {
+        if (((x = &*::tpy::slot_write(__ptr_slot_f1, A(::tpyapp::part_frame_writes::total(::tpy::varargs<int32_t>(__tmp_1)))), x) != nullptr)) {
             x->n = ::tpy::add_check<int32_t>(x->n, 1);
             __state = S_RESUME_1;
             return x->n;
@@ -395,15 +395,15 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_nested_walrus::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = A(1));
-        q = &*(__ptr_slot_f1 = A(2));
+        p = &*::tpy::slot_write(__ptr_slot_f0, A(1));
+        q = &*::tpy::slot_write(__ptr_slot_f1, A(2));
         a = p;
         b = q;
         __state = S_RESUME_0;
         return 0;
     }
     case S_RESUME_0: {  // after: yield 0
-        if (((p = &*(__ptr_slot_f2 = A((q = &*(__ptr_slot_f3 = A(k)), q)->n)), p)->n > 0)) {
+        if (((p = &*::tpy::slot_write(__ptr_slot_f2, A((q = &*::tpy::slot_write(__ptr_slot_f3, A(k)), q)->n)), p)->n > 0)) {
             p->n = ::tpy::add_check<int32_t>(p->n, 1);
             __state = S_RESUME_1;
             return p->n;

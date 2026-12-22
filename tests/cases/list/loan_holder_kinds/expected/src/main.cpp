@@ -41,7 +41,7 @@ void comp_in_iterable() {
             out.push_back(x);
             j = ::tpy::add_check<int32_t>(j, 1);
             if ((j == 2)) {
-                p = &*(__slot_2 = N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))));
+                p = &*::tpy::slot_write(__slot_2, N((::tpy::mul_check<int32_t>(10, (::tpy::add_check<int32_t>(k, 1))))));
             }
         }
     }
@@ -111,7 +111,7 @@ __gen_gen gen(int32_t n) {
 //     del g  # tpyc: ok
 void generator_alias() {
     std::optional<__gen_gen> g;
-    g.emplace(::tpyapp::main::gen(3));
+    ::tpy::slot_write(g, ::tpyapp::main::gen(3));
     __gen_gen& __for_iter = (*g);
     std::cout << "generator_alias" << " " << ::tpy::next_or(__for_iter, -1) << "\n" << ::tpy::check_signals;
 }
@@ -138,7 +138,7 @@ void named_like_sink(bool go) {
     int32_t i = 0;
     std::optional<P> __slot_2;
     while ((i < 2)) {
-        p = &*(__slot_2 = P(i));
+        p = &*::tpy::slot_write(__slot_2, P(i));
         if (go) {
             std::cout << "named_like_sink" << " " << ::tpy::none_attr(__escaped, "v").v << "\n" << ::tpy::check_signals;
         }

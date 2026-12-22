@@ -71,7 +71,7 @@ void main() {
     Obj* e = &__slot_1;
     Obj& f = (*e);
     std::optional<Obj> __slot_2;
-    e = &*(__slot_2 = Obj(::tpy::BigInt(0)));
+    e = &*::tpy::slot_write(__slot_2, Obj(::tpy::BigInt(0)));
     std::cout << e->val << " " << f.val << "\n" << ::tpy::check_signals;
     Obj g = Obj(::tpy::BigInt(7));
     Obj& h = g;

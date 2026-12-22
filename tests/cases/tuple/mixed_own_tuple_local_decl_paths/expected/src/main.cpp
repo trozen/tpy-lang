@@ -23,7 +23,7 @@ int32_t rebind(Box& b, Box& c) {
     std::get<1>(p)->val = 11;
     std::optional<Box> __slot_2;
     auto __tup_2 = ::tpyapp::main::make_mixed(c);
-    std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+    std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
     std::get<1>(p) = std::get<1>(__tup_2);
     std::get<1>(p)->val = 22;
     return std::get<0>(p)->val;
@@ -42,11 +42,11 @@ int32_t branch_hoisted(Box& b, Box& c, bool pick) {
     std::tuple<Box*, Box*> p;
     if (pick) {
         auto __tup_1 = ::tpyapp::main::make_mixed(b);
-        std::get<0>(p) = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(p) = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
         std::get<1>(p) = std::get<1>(__tup_1);
     } else {
         auto __tup_2 = ::tpyapp::main::make_mixed(c);
-        std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(p) = std::get<1>(__tup_2);
     }
     std::get<1>(p)->val = 33;
@@ -71,11 +71,11 @@ int32_t loop_carried(Box& b, Box& c) {
         std::tuple<Box*, Box*> p;
         if ((i == 0)) {
             auto __tup_1 = ::tpyapp::main::make_mixed(b);
-            std::get<0>(p) = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
+            std::get<0>(p) = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
             std::get<1>(p) = std::get<1>(__tup_1);
         } else {
             auto __tup_2 = ::tpyapp::main::make_mixed(c);
-            std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
             std::get<1>(p) = std::get<1>(__tup_2);
         }
         std::get<1>(p)->val = (::tpy::add_check<int32_t>(44, i));
@@ -98,11 +98,11 @@ int32_t try_hoisted(Box& b) {
     {
         try {
             auto __tup_1 = ::tpyapp::main::make_mixed(b);
-            std::get<0>(p) = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
+            std::get<0>(p) = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
             std::get<1>(p) = std::get<1>(__tup_1);
         } catch (const ::tpy::ValueError&) {
             auto __tup_2 = ::tpyapp::main::make_mixed(b);
-            std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
             std::get<1>(p) = std::get<1>(__tup_2);
         }
     }

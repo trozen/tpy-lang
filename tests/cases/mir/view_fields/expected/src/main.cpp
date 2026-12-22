@@ -82,7 +82,7 @@ void copied_rebind(int32_t k, bool flag) {
     u.n = 7;
     std::cout << "copied_rebind" << " " << t->n << "\n" << ::tpy::check_signals;
     std::optional<Tok> __slot_2;
-    t = &*(__slot_2 = Tok(b, 2));
+    t = &*::tpy::slot_write(__slot_2, Tok(b, 2));
     if (flag) {
         a = ::tpyapp::main::mk((::tpy::add_check<int32_t>(k, 2)));
     }
@@ -368,7 +368,7 @@ void branch(int32_t k, bool flag) {
     Tok* t = &__slot_1;
     std::optional<Tok> __slot_2;
     if (flag) {
-        t = &*(__slot_2 = Tok(a, 2));
+        t = &*::tpy::slot_write(__slot_2, Tok(a, 2));
     }
     std::cout << "branch" << " " << t->s << "\n" << ::tpy::check_signals;
 }
@@ -403,7 +403,7 @@ int32_t refill_two(int32_t k, bool flag) {
     std::string_view src = a;
     std::optional<Tag> t;
     while (true) {
-        t = Tag(src, i);
+        ::tpy::slot_write(t, Tag(src, i));
         Tag& alias = (*t);
         alias.n = 2;
         total = ::tpy::add_check<int32_t>(total, (::tpy::add_check<int32_t>(::tpy::__len__(alias.s), t->n)));

@@ -23,11 +23,11 @@ namespace tpyapp::main {
     std::optional<Point> __slot_2;
     Point* p;
     for (int32_t i = 0; i < 3; ++i) {
-        p = &*(__slot_2 = Point(::tpy::BigInt(i)));
+        p = &*::tpy::slot_write(__slot_2, Point(::tpy::BigInt(i)));
         saved = p;
     }
     std::optional<Point> __slot_3;
-    p = &*(__slot_3 = Point(::tpy::BigInt(9)));
+    p = &*::tpy::slot_write(__slot_3, Point(::tpy::BigInt(9)));
     return ((((saved->x) * (::tpy::BigInt(100)))) + (p->x));
 }
 
@@ -44,10 +44,10 @@ namespace tpyapp::main {
     std::optional<Point> __slot_1;
     Point* p;
     for (int32_t i = 0; i < 2; ++i) {
-        p = &*(__slot_1 = Point(::tpy::BigInt(i)));
+        p = &*::tpy::slot_write(__slot_1, Point(::tpy::BigInt(i)));
     }
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(::tpy::BigInt(9)));
+    p = &*::tpy::slot_write(__slot_2, Point(::tpy::BigInt(9)));
     Point& q = (*p);
     q.x = ::tpy::BigInt(55);
     return p->x;

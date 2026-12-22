@@ -47,7 +47,7 @@ inline std::expected<::tpy::val_or_ref<::tpy::ByteArray>, ::tpy::StopIteration> 
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        buf = &*(__ptr_slot_f0 = ::tpy::ByteArray(::tpy::bytes_literal("g", 1)));
+        buf = &*::tpy::slot_write(__ptr_slot_f0, ::tpy::ByteArray(::tpy::bytes_literal("g", 1)));
         held = buf;
         ::tpy::bytearray_iadd((*buf), ::tpy::bytes_literal("1", 1));
         __state = S_RESUME_0;
@@ -55,7 +55,7 @@ inline std::expected<::tpy::val_or_ref<::tpy::ByteArray>, ::tpy::StopIteration> 
     }
     case S_RESUME_0: {  // after: yield held
         if (again) {
-            buf = &*(__ptr_slot_f1 = ::tpy::ByteArray(::tpy::bytes_literal("n", 1)));
+            buf = &*::tpy::slot_write(__ptr_slot_f1, ::tpy::ByteArray(::tpy::bytes_literal("n", 1)));
         }
         ::tpy::bytearray_iadd((*buf), ::tpy::bytes_literal("2", 1));
         __state = S_RESUME_1;
@@ -83,10 +83,10 @@ inline std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_record_rebou
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        r = &*(__ptr_slot_f0 = Counter(::tpy::BigInt(1)));
+        r = &*::tpy::slot_write(__ptr_slot_f0, Counter(::tpy::BigInt(1)));
         rl = r;
         if (again) {
-            r = &*(__ptr_slot_f1 = Counter(::tpy::BigInt(10)));
+            r = &*::tpy::slot_write(__ptr_slot_f1, Counter(::tpy::BigInt(10)));
         }
         (*r).__iadd__(::tpy::BigInt(2));
         __state = S_RESUME_0;

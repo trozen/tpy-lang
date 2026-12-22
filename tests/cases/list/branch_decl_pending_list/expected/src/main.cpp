@@ -37,9 +37,9 @@ namespace tpyapp::main {
     std::optional<::tpy::ordered_map<std::string, int32_t>> __slot_2;
     ::tpy::ordered_map<std::string, int32_t>* d;
     if (c) {
-        d = &*(__slot_1 = ::tpy::ordered_map<std::string, int32_t>({{"a", 1}}));
+        d = &*::tpy::slot_write(__slot_1, ::tpy::ordered_map<std::string, int32_t>({{"a", 1}}));
     } else {
-        d = &*(__slot_2 = ::tpy::ordered_map<std::string, int32_t>({{"b", 2}, {"c", 3}}));
+        d = &*::tpy::slot_write(__slot_2, ::tpy::ordered_map<std::string, int32_t>({{"b", 2}, {"c", 3}}));
     }
     return ::tpy::BigInt(::tpy::__len__((*d)));
 }
@@ -55,9 +55,9 @@ namespace tpyapp::main {
     std::optional<::tpy::ordered_set<int32_t>> __slot_2;
     ::tpy::ordered_set<int32_t>* s;
     if (c) {
-        s = &*(__slot_1 = ::tpy::ordered_set<int32_t>({1, 2}));
+        s = &*::tpy::slot_write(__slot_1, ::tpy::ordered_set<int32_t>({1, 2}));
     } else {
-        s = &*(__slot_2 = ::tpy::ordered_set<int32_t>({3}));
+        s = &*::tpy::slot_write(__slot_2, ::tpy::ordered_set<int32_t>({3}));
     }
     return ::tpy::BigInt(::tpy::__len__((*s)));
 }

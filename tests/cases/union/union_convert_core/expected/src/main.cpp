@@ -86,7 +86,6 @@ int32_t param_ro(::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u, ::tpyapp::
 //     part_nullable.main()
 //     part_wrap.main()
 //     part_shadow.main()
-//     part_nomove.main()
 void main() {
     ::tpyapp::fixtures::Node n = ::tpyapp::fixtures::Node(1);
     ::tpyapp::fixtures::Holder h = ::tpyapp::fixtures::Holder(::tpy::Union<::tpyapp::fixtures::Node*, int32_t*>{&(n)});
@@ -119,7 +118,6 @@ void main() {
     ::tpyapp::part_nullable::main();
     ::tpyapp::part_wrap::main();
     ::tpyapp::part_shadow::main();
-    ::tpyapp::part_nomove::main();
 }
 
 // from fixtures import Node, Holder, show, bump, peek
@@ -128,7 +126,6 @@ void main() {
 // import part_nullable
 // import part_wrap
 // import part_shadow
-// import part_nomove
 //
 // main()
 // # A module-level comprehension variable named like a record of this module

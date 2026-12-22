@@ -1,0 +1,3 @@
+main.py:25: error: cannot move a P into 'e' here: P is not movable (marked @nomove)
+  'e' receives the result after the call's error check, so the value moves into it;
+  a call without @error_return binds in place

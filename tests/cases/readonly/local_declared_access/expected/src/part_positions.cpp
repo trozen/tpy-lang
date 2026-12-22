@@ -144,7 +144,7 @@ void owned_moves(bool c) {
     const ::tpyapp::fixtures::A* r = &__slot_3;
     std::optional<::tpyapp::fixtures::A> __slot_4;
     if (c) {
-        r = &*(__slot_4 = ::tpyapp::fixtures::A(5));
+        r = &*::tpy::slot_write(__slot_4, ::tpyapp::fixtures::A(5));
     }
     if (true) {
         ::tpyapp::fixtures::A __tmp_3 = (*r);
@@ -209,7 +209,7 @@ void owned_block_moves(bool c) {
     std::optional<::tpyapp::fixtures::A> __slot_2;
     if (c) {
         auto __tup_1 = ::tpyapp::part_positions::mk_a_pair(5);
-        w = &*(__slot_2 = std::move(std::get<0>(__tup_1)));
+        w = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_1)));
         int32_t k = std::get<1>(__tup_1);
     }
     ::tpyapp::fixtures::A __tmp_1 = (*w);
@@ -218,16 +218,16 @@ void owned_block_moves(bool c) {
     std::optional<::tpyapp::fixtures::A> __slot_4;
     const ::tpyapp::fixtures::A* p;
     if (c) {
-        p = &*(__slot_3 = ::tpyapp::fixtures::A(3));
+        p = &*::tpy::slot_write(__slot_3, ::tpyapp::fixtures::A(3));
     } else {
-        p = &*(__slot_4 = ::tpyapp::fixtures::A(4));
+        p = &*::tpy::slot_write(__slot_4, ::tpyapp::fixtures::A(4));
     }
     ::tpyapp::fixtures::A __tmp_2 = (*p);
     std::cout << "move_arms" << " " << ::tpyapp::fixtures::take(std::move(__tmp_2)) << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::A> __slot_5;
     const ::tpyapp::fixtures::A* q;
     for (int32_t i = 0; i < 2; ++i) {
-        q = &*(__slot_5 = ::tpyapp::fixtures::A(i));
+        q = &*::tpy::slot_write(__slot_5, ::tpyapp::fixtures::A(i));
     }
     ::tpyapp::fixtures::A __tmp_3 = (*q);
     std::cout << "move_loop" << " " << ::tpyapp::fixtures::take(std::move(__tmp_3)) << "\n" << ::tpy::check_signals;
@@ -253,7 +253,7 @@ int32_t owned_one_arm(bool c) {
     const ::tpyapp::fixtures::A* p = nullptr;
     std::optional<::tpyapp::fixtures::A> __slot_1;
     if (c) {
-        p = &*(__slot_1 = ::tpyapp::fixtures::A(1));
+        p = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::A(1));
     }
     if ((p != nullptr)) {
         ::tpyapp::fixtures::A __tmp_1 = (*p);
@@ -264,7 +264,7 @@ int32_t owned_one_arm(bool c) {
     std::optional<::tpyapp::fixtures::A> __slot_2;
     const ::tpyapp::fixtures::A* q;
     if (c) {
-        q = &*(__slot_2 = ::tpyapp::fixtures::A(2));
+        q = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::A(2));
     } else {
         return -2;
     }

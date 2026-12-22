@@ -140,7 +140,7 @@ void rebind_fresh(std::tuple<std::optional<P>, int32_t>&& t) {
     P* a = ::tpy::optional_to_ptr(std::get<0>(t));
     int32_t n = std::get<1>(t);
     std::optional<P> __slot_1;
-    a = &*(__slot_1 = P(9));
+    a = &*::tpy::slot_write(__slot_1, P(9));
     std::optional<P> b = std::move(std::get<0>(t));
     int32_t m = std::get<1>(t);
     if ((b.has_value())) {
@@ -455,7 +455,7 @@ void main() {
         bool flag = *__beg_0;
         P* o = nullptr;
         if (flag) {
-            o = &*(__slot_1 = P(10));
+            o = &*::tpy::slot_write(__slot_1, P(10));
         }
         std::cout << "call maybe none" << " " << ::tpyapp::main::consume(std::tuple<std::optional<P>, int32_t>{::tpy::ptr_to_optional_move(o), 1}) << "\n" << ::tpy::check_signals;
     }

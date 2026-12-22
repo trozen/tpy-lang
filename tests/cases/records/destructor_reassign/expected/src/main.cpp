@@ -25,9 +25,9 @@ void test_straight() {
     Resource __slot_1 = Resource("a");
     Resource* r = &__slot_1;
     std::optional<Resource> __slot_2;
-    r = &*(__slot_2 = Resource("b"));
+    r = &*::tpy::slot_write(__slot_2, Resource("b"));
     std::optional<Resource> __slot_3;
-    r = &*(__slot_3 = Resource("c"));
+    r = &*::tpy::slot_write(__slot_3, Resource("c"));
     std::cout << "straight alive:" << " " << r->name << "\n" << ::tpy::check_signals;
 }
 
@@ -42,7 +42,7 @@ void test_loop() {
     Resource* r = &__slot_1;
     std::optional<Resource> __slot_2;
     for (int32_t i = 0; i < 3; ++i) {
-        r = &*(__slot_2 = Resource("loop"));
+        r = &*::tpy::slot_write(__slot_2, Resource("loop"));
     }
     std::cout << "loop alive:" << " " << r->name << "\n" << ::tpy::check_signals;
 }
@@ -58,7 +58,7 @@ void test_conditional(int32_t flag) {
     Resource* r = &__slot_1;
     std::optional<Resource> __slot_2;
     if ((flag > 0)) {
-        r = &*(__slot_2 = Resource("branch"));
+        r = &*::tpy::slot_write(__slot_2, Resource("branch"));
     }
     std::cout << "conditional alive:" << " " << r->name << "\n" << ::tpy::check_signals;
 }

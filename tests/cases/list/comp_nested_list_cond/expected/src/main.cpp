@@ -34,7 +34,7 @@ void main() {
     ::tpy::__setitem__(::tpy::__getitem__(rows, 0), 0, 99);
     std::cout << ::tpy::ListPrinter(rows) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<std::array<int32_t, 2>>> cols;
-    std::cout << ::tpy::ListPrinter((cols = ({
+    std::cout << ::tpy::ListPrinter((::tpy::slot_write(cols, ({
         std::vector<std::array<int32_t, 2>> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
         for (int32_t j = 0; j < 3; ++j) {
@@ -43,7 +43,7 @@ void main() {
             }
         }
         std::move(__result);
-    }), *cols)) << "\n" << ::tpy::check_signals;
+    })), *cols)) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__(::tpy::__getitem__((*cols), 1), 0, 77);
     std::cout << ::tpy::ListPrinter((*cols)) << "\n" << ::tpy::check_signals;
 }

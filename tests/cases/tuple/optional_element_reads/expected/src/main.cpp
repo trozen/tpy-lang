@@ -605,7 +605,7 @@ void rebind_rvalue(int32_t n) {
     std::tuple<std::optional<Box>, int32_t> t = ::tpyapp::main::mk_own(n);
     Box* e = ::tpy::optional_to_ptr(std::get<0>(t));
     std::optional<Box> __slot_1;
-    e = &*(__slot_1 = Box(9));
+    e = &*::tpy::slot_write(__slot_1, Box(9));
     e->n = 38;
     std::cout << "rebind rvalue" << " " << ::tpyapp::main::peek(::tpy::optional_to_ptr(std::get<0>(t))) << " " << e->n << "\n" << ::tpy::check_signals;
 }
@@ -623,7 +623,7 @@ void rebind_branch(const std::tuple<Box*, int32_t>& t, bool c) {
     Box* e = std::get<0>(t);
     std::optional<Box> __slot_1;
     if (c) {
-        e = &*(__slot_1 = Box(9));
+        e = &*::tpy::slot_write(__slot_1, Box(9));
     }
     std::cout << "rebind branch" << " " << ::tpyapp::main::peek(e) << "\n" << ::tpy::check_signals;
     e = std::get<0>(t);

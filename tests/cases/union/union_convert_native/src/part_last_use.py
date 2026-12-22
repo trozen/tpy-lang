@@ -59,11 +59,14 @@ def p_val(u: P1 | P2) -> int32:
     return u.v
 
 
-def append_nomove(xs: list[P1 | P2], k: int32) -> None:
-    u: P1 | P2 = P1(k)
-    if k > 100:
-        u = P2(k)
-    xs.append(u)  # @nomove TPy members: copied in too, as on master
+def append_nomove(xs: list[P1 | P2], u: P1 | P2) -> None:
+    # A value sink, not a slot write: a lent @nomove union is copied in.
+    xs.append(u)  # tpyc: warning(/copies P1 \| P2 into owned storage/)
+
+
+def lit_nomove(u: P1 | P2) -> Own[list[P1 | P2]]:
+    # The list literal's element: copied.
+    return [u]  # tpyc: warning(/copies P1 \| P2 into owned storage/)
 
 
 def main() -> None:
@@ -73,5 +76,6 @@ def main() -> None:
     append_hook_scalar(ds, 3)
     print("last_use_hook", dup_v(hs[0]), ds[0].v)
     ps: list[P1 | P2] = []
-    append_nomove(ps, 3)
-    print("last_use_nomove", p_val(ps[0]))
+    append_nomove(ps, P1(3))
+    qs = lit_nomove(P2(4))
+    print("sink_nomove", p_val(ps[0]), p_val(qs[0]))

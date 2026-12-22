@@ -1,0 +1,7 @@
+main.py:19: warning: Own[T] param 'a' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:19: warning: Own[T] param 'b' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:23: error: cannot move a Wrap[P] into 'z' here: at `choose[P]` (called at main.py:28), Wrap[P] is not movable
+  'z' is bound inside the if, so its value moves into storage declared ahead of the if;
+  bind 'z' once, after the if or with a conditional expression (z = <value> if <condition> else <other value>)
+Wrap[P] is not movable
++-- field 'x: P' is not movable (marked @nomove)

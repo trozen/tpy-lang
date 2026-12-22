@@ -26,7 +26,7 @@ void main() {
     Handle& alias = (*h);
     std::cout << alias.fd << "\n" << ::tpy::check_signals;
     std::optional<Handle> __slot_2;
-    h = &*(__slot_2 = Handle());
+    h = &*::tpy::slot_write(__slot_2, Handle());
     h->fd = 99;
     std::cout << ::tpyapp::main::close(std::move((*h))) << "\n" << ::tpy::check_signals;
     std::cout << alias.fd << "\n" << ::tpy::check_signals;

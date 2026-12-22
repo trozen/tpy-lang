@@ -44,7 +44,7 @@ void main() {
     A d = ::tpyapp::main::keep(std::move(__tmp_2));
     std::cout << "own_borrow_call" << " " << d.v << " " << ph.p.v << "\n" << ::tpy::check_signals;
     std::optional<A> o;
-    A __tmp_3 = (o = A(1), *o);
+    A __tmp_3 = (::tpy::slot_write(o, A(1)), *o);
     int32_t r = ::tpyapp::main::eat_a(std::move(__tmp_3));
     std::cout << "walrus_own" << " " << r << " " << (*o).v << "\n" << ::tpy::check_signals;
     std::cout << "template_pointer_param" << " " << ::tpy::print_bool((!::tpy::opt_has_value(&(h.a)))) << "\n" << ::tpy::check_signals;

@@ -106,7 +106,7 @@ void with_as(bool c, Ctx& src) {
         __with_exit_1:
         __ctx_1.__exit__({}, nullptr, {});
     } else {
-        d = &*(__slot_1 = Ctx(0));
+        d = &*::tpy::slot_write(__slot_1, Ctx(0));
     }
     d->n = ::tpy::add_check<int32_t>(d->n, 5);
     std::cout << "with" << " " << src.n << " " << d->n << "\n" << ::tpy::check_signals;

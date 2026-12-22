@@ -35,7 +35,7 @@ void main() {
         if ((nxt == nullptr)) {
             break;
         }
-        cur = &*(__slot_2 = nxt->clone());
+        cur = &*::tpy::slot_write(__slot_2, nxt->clone());
     }
 }
 

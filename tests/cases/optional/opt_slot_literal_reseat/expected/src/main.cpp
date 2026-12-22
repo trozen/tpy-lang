@@ -115,7 +115,7 @@ int32_t branch_hoisted(F& f, bool c, bool d) {
     std::optional<std::vector<int32_t>> __slot_1;
     std::vector<int32_t>* xs;
     if (c) {
-        xs = &*(__slot_1 = f.make());
+        xs = &*::tpy::slot_write(__slot_1, f.make());
     } else {
         xs = nullptr;
     }
@@ -167,7 +167,7 @@ __gen_gen_call_then_literal gen_call_then_literal(const F& f) {
         (void)std::move(__r0).value();
         __sub_0.reset();
         if (c) {
-            d = &*(__ptr_slot_f0 = ::tpy::ordered_map<int32_t, int32_t>({{1, 10}, {2, 20}}));
+            d = &*::tpy::slot_write(__ptr_slot_f0, ::tpy::ordered_map<int32_t, int32_t>({{1, 10}, {2, 20}}));
         }
         if ((d == nullptr)) {
             __state = S_DONE;
@@ -204,7 +204,7 @@ __coro_coro_literal coro_literal(bool c) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        a = &*(__ptr_slot_f0 = f.make());
+        a = &*::tpy::slot_write(__ptr_slot_f0, f.make());
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

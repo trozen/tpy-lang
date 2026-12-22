@@ -19,7 +19,7 @@ void unpack_alias() {
     for (int32_t i = 0; i < 2; ++i) {
         ::tpyapp::fixtures::P& prev = (*z);
         auto __tup_2 = ::tpyapp::fixtures::make_mixed(i);
-        z = &*(__slot_1 = std::move(std::get<0>(__tup_2)));
+        z = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_2)));
         k = std::get<1>(__tup_2);
         std::cout << "alias unpack" << " " << z->v << " " << ::tpy::print_bool((prev.v >= -1)) << "\n" << ::tpy::check_signals;
     }

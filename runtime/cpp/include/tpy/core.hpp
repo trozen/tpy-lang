@@ -574,16 +574,6 @@ inline std::string demangle_type_name(const char* mangled) {
     return result;
 }
 
-/**
- * Panic and abort - called on fatal runtime errors.
- */
-TPY_COLD_NORETURN inline void tpy_panic(std::string_view msg) {
-    std::fputs("TurboPython panic: ", stderr);
-    std::fwrite(msg.data(), 1, msg.size(), stderr);
-    std::fputc('\n', stderr);
-    std::exit(1);
-}
-
 // The body of a protocol adapter's mutating override when the adapter borrows a
 // const object (`RefAdapter<P, const T>`): C++ needs the vtable slot filled, but
 // the object only sits behind a readonly protocol reference, so sema and C++

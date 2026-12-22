@@ -55,6 +55,7 @@ from ..thir.signature import (ParamDecl, Position, ResultShape, body_info, body_
 from ..thir.emit_signature import (ClosureSpelling, param_type_cpp, result_cpp,
                                    spells_declared_type, template_head)
 from ..thir.nodes import body_header, incoming_storage_names
+from ..typesys import placeholder_suffix
 from .type_resolution import (resolve_global_binding_type,
                               resolve_stmt_type_cascade)
 from ..emitted_members import EmittedMember, RefQualifier, signature_is_template
@@ -1109,11 +1110,11 @@ class FunctionGenerator:
             cpp_type = self.types.tuple_borrow_cpp(
                 unwrap_readonly(var_type),
                 const=isinstance(var_type, ReadonlyType))
-            init = emit_prims.placeholder_init(var_type, cpp_type) or "{}"
+            init = placeholder_suffix(var_type) or "{}"
             out.write(f"{cpp_type} {stmt.name}{init};\n")
         elif is_value:
             # C++ primitives need explicit zero-init; class types (BigInt, string_view) don't
-            init = (emit_prims.placeholder_init(var_type, cpp_type)
+            init = (placeholder_suffix(var_type)
                     or ("{}" if (is_primitive_type(var_type)
                                  or isinstance(var_type, PtrType)) else ""))
             out.write(f"{cpp_type} {stmt.name}{init};\n")

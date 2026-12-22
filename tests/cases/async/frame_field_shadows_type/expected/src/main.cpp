@@ -596,7 +596,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Shade_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = ::tpyapp::main::mk(k));
+        p = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::mk(k));
         __sub_0.emplace(k);
         __state = S_RESUME_0;
         continue;
@@ -606,7 +606,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Shade_gen::__next__() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        p = &*(__ptr_slot_f1 = ::tpyapp::main::mk((::tpy::add_check<int32_t>(k, 1))));
+        p = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::main::mk((::tpy::add_check<int32_t>(k, 1))));
         __sub_1.emplace(k);
         __state = S_RESUME_1;
         continue;

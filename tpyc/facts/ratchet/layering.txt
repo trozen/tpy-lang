@@ -89,6 +89,8 @@ thir/lower/frame -> codegen_cpp/frame_names [top] recursive_delegation_error,sub
 thir/lower/frame_seat -> codegen_cpp [pkg] <package>
 thir/lower/frame_seat -> codegen_cpp/context [top] CodeGenError
 thir/lower/frame_seat -> codegen_cpp/forms [top] LoopBinding,binds_handed_over_step,loop_binding_kind
+thir/lower/storage_write -> codegen_cpp [pkg] <package>
+thir/lower/storage_write -> codegen_cpp/context [top] SlotWriteRefused
 thir/lower/functions -> codegen_cpp [pkg] <package>
 thir/lower/functions -> codegen_cpp/context [top] contains_named_expr,escape_cpp_name,imported_variable_cpp,module_init_function,module_native_global_names,qualify_native_name
 thir/lower/functions -> codegen_cpp/emit_prims [top] *

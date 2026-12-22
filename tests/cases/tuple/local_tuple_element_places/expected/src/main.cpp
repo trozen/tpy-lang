@@ -326,7 +326,7 @@ void main() {
     ::tpyapp::main::literal_local((*b));
     std::cout << "literal_local" << " " << b->n << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_2;
-    b = &*(__slot_2 = Box(0));
+    b = &*::tpy::slot_write(__slot_2, Box(0));
     std::cout << "literal_mixed" << " " << ::tpyapp::main::literal_mixed((*b)) << " " << b->n << "\n" << ::tpy::check_signals;
     std::cout << "literal_mixed_optional" << " " << ::tpyapp::main::literal_mixed_optional(&::tpy::as_mut_lvalue(Box(0))) << "\n" << ::tpy::check_signals;
     std::cout << "const_alias" << " " << ::tpyapp::main::const_alias(xs) << "\n" << ::tpy::check_signals;
@@ -336,11 +336,11 @@ void main() {
     std::cout << "nested_shadow" << " " << ::tpyapp::main::nested_shadow(::tpy::as_mut_lvalue(std::vector<std::tuple<Box, int32_t>>{std::tuple<Box, int32_t>{Box(1), 0}, std::tuple<Box, int32_t>{Box(2), 0}}), ::tpy::as_mut_lvalue(Box(0))) << "\n" << ::tpy::check_signals;
     std::cout << "readonly_optional_unpack" << " " << ::tpyapp::main::readonly_optional_unpack([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(4), 1})) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_3;
-    b = &*(__slot_3 = Box(0));
+    b = &*::tpy::slot_write(__slot_3, Box(0));
     ::tpyapp::main::call_local((*b));
     std::cout << "call_local" << " " << b->n << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_4;
-    b = &*(__slot_4 = Box(0));
+    b = &*::tpy::slot_write(__slot_4, Box(0));
     std::cout << "mixed_local" << " " << ::tpyapp::main::mixed_local((*b)) << " " << b->n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::elem_of_param_list(xs);
     std::cout << "elem_of_param_list" << " " << std::get<0>(::tpy::__getitem__(xs, 0)).n << "\n" << ::tpy::check_signals;

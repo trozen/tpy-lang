@@ -33,7 +33,7 @@ std::vector<int32_t> longest(int32_t n) {
     for (int32_t i = 0; i < __stop_0; ++i) {
         std::vector<int32_t> cur = ::tpyapp::main::gen(i);
         if ((::tpy::__len__(cur) > ::tpy::__len__((*best)))) {
-            best = &*(__slot_2 = std::vector<int32_t>(cur));
+            best = &*::tpy::slot_write(__slot_2, std::vector<int32_t>(cur));
         }
     }
     return std::move((*best));

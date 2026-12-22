@@ -94,7 +94,7 @@ void main() {
     ::tpy::set_intersection_update((*s), big);
     std::cout << "stored iand" << " " << ::tpy::__len__((*s)) << "\n" << ::tpy::check_signals;
     std::optional<::tpy::ordered_set<::tpyapp::fixtures::K>> __slot_2;
-    s = &*(__slot_2 = ::tpyapp::part_stored_hash::changed_set());
+    s = &*::tpy::slot_write(__slot_2, ::tpyapp::part_stored_hash::changed_set());
     ::tpy::set_difference_update((*s), t);
     std::cout << "stored isub" << " " << ::tpy::__len__((*s)) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_set<::tpyapp::fixtures::K> c = ::tpy::set_construct<::tpyapp::fixtures::K>(::tpyapp::part_stored_hash::changed_set());

@@ -19,13 +19,13 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_section::__next__(
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = &*(__ptr_slot_f0 = Point(1));
+        p = &*::tpy::slot_write(__ptr_slot_f0, Point(1));
         saved = p;
         __state = S_RESUME_0;
         return p->x;
     }
     case S_RESUME_0: {  // after: yield p.x
-        p = &*(__ptr_slot_f1 = Point(2));
+        p = &*::tpy::slot_write(__ptr_slot_f1, Point(2));
         saved->bump();
         __state = S_RESUME_1;
         return saved->x;
@@ -53,12 +53,12 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_drop::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        r = &*(__ptr_slot_f0 = Counted("g1"));
+        r = &*::tpy::slot_write(__ptr_slot_f0, Counted("g1"));
         __state = S_RESUME_0;
         return 1;
     }
     case S_RESUME_0: {  // after: yield 1
-        r = &*(__ptr_slot_f1 = Counted("g2"));
+        r = &*::tpy::slot_write(__ptr_slot_f1, Counted("g2"));
         __state = S_RESUME_1;
         return 2;
     }

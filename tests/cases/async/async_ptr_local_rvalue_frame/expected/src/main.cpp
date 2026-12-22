@@ -17,7 +17,7 @@ namespace tpyapp::main {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        saved = &*(__ptr_slot_f0 = Point(42));
+        saved = &*::tpy::slot_write(__ptr_slot_f0, Point(42));
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -27,7 +27,7 @@ namespace tpyapp::main {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        saved = &*(__ptr_slot_f1 = Point(7));
+        saved = &*::tpy::slot_write(__ptr_slot_f1, Point(7));
         __sub_1.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_1;
         continue;

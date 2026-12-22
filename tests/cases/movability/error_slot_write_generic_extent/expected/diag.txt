@@ -1,0 +1,5 @@
+main.py:17: error: cannot move a Array[P, 1] into 'a' here: at `Runner.pick[1, bool]` (called at main.py:23), Array[P, 1] is not movable
+  'a' is bound inside the if, so its value moves into storage declared ahead of the if;
+  bind 'a' once, after the if or with a conditional expression (a = <value> if <condition> else <other value>)
+Array[P, 1] is not movable
++-- element 'P' is not movable (marked @nomove)

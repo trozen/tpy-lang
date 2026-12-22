@@ -136,7 +136,7 @@ void genexpr_rebind(A& v) {
     std::tuple<A*, A*> p{&__slot_1, std::get<1>(__tup_1)};
     std::optional<A> __slot_2;
     auto __tup_2 = ::tpyapp::main::make_mixed(2, v);
-    std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+    std::get<0>(p) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
     std::get<1>(p) = std::get<1>(__tup_2);
     {
         auto __src_0 = ::tpyapp::main::__genexpr_genexpr_rebind_1(2, p);

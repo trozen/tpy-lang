@@ -36,8 +36,8 @@ __gen_in_generator in_generator() {
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        v = &*(__ptr_slot_f0 = ::tpystd::json::loads("[1]"));
-        v = &*(__ptr_slot_f1 = ::tpystd::json::loads("[7]"));
+        v = &*::tpy::slot_write(__ptr_slot_f0, ::tpystd::json::loads("[1]"));
+        v = &*::tpy::slot_write(__ptr_slot_f1, ::tpystd::json::loads("[7]"));
         std::cout << "async" << " " << ::tpystd::json::dumps((*v), 0, false) << "\n" << ::tpy::check_signals;
         __state = S_DONE;
         return ::tpystd::tpy::Poll<::std::monostate>::ready(::std::monostate{});

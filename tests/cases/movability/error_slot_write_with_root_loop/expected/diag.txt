@@ -1,0 +1,3 @@
+main.py:21: error: cannot move a P into the `with` manager's storage: P is not movable (marked @nomove)
+  the `with` manager is read after the loop it runs in through its target, so each pass's manager moves into storage declared ahead of the loop;
+  use the target inside the `with` statement

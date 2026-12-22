@@ -275,7 +275,7 @@ __coro_co_pins_sub co_pins_sub(int32_t k) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        s = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(6));
+        s = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(6));
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

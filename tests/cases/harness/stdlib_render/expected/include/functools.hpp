@@ -78,7 +78,7 @@ template<typename __tpy_tp_T, typename __tpy_tp_U, ::tpystd::typing::Iterable<__
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
         ::tpy::borrow_like_t<::tpy::unowned_t<__tpy_tp_T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
-        acc = &*(__slot_2 = func(::tpy::param_pass<__tpy_tp_U>((*acc)), ::tpy::param_pass<__tpy_tp_T>(x)));
+        acc = &*::tpy::slot_write(__slot_2, func(::tpy::param_pass<__tpy_tp_U>((*acc)), ::tpy::param_pass<__tpy_tp_T>(x)));
     }
     return std::move((*acc));
 }
@@ -133,7 +133,7 @@ template<typename __tpy_tp_T, typename __F0>
     std::optional<::tpy::storage_t<__tpy_tp_T>> __slot_2;
     int32_t __stop_0 = ::tpy::__len__(a);
     for (int32_t i = 2; i < __stop_0; ++i) {
-        acc = &*(__slot_2 = func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, i))));
+        acc = &*::tpy::slot_write(__slot_2, func(::tpy::param_pass<__tpy_tp_T>((*acc)), ::tpy::param_pass<__tpy_tp_T>(::tpy::__getitem__(a, i))));
     }
     return std::move((*acc));
 }

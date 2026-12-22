@@ -101,7 +101,7 @@ std::vector<int32_t> gen_narrow(bool c) {
     std::vector<R>* o = nullptr;
     std::optional<std::vector<R>> __slot_1;
     if (c) {
-        o = &*(__slot_1 = ::tpyapp::part_handover::mk());
+        o = &*::tpy::slot_write(__slot_1, ::tpyapp::part_handover::mk());
     }
     if ((o != nullptr)) {
         return ::tpy::construct<std::vector<int32_t>>(::tpyapp::part_handover::gen(std::move((*o))));
@@ -122,7 +122,7 @@ std::vector<int32_t> gen_narrow(bool c) {
         __state = S_DONE;  // until a yield sets where to resume
         o = nullptr;
         if (c) {
-            o = &*(__ptr_slot_f0 = ::tpyapp::part_handover::mk());
+            o = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::part_handover::mk());
         }
         if ((o != nullptr)) {
             __sub_0.emplace(std::move((*o)));

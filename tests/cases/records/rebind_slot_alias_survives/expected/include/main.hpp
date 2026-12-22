@@ -757,8 +757,8 @@ inline void Looper::run() {
     std::optional<Counter> __slot_3;
     Counter* p;
     for (int32_t i = 0; i < 1; ++i) {
-        p = &*(__slot_2 = Counter(i));
-        p = &*(__slot_3 = Counter((::tpy::add_check<int32_t>(i, 7))));
+        p = &*::tpy::slot_write(__slot_2, Counter(i));
+        p = &*::tpy::slot_write(__slot_3, Counter((::tpy::add_check<int32_t>(i, 7))));
         keep = p;
     }
     keep->bump();

@@ -35,7 +35,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_sibling_arms::__next__(
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         if (a) {
-            if (((q = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::part_sibling_arms::mko(::tpy::BigInt(1))), q) != nullptr)) {
+            if (((q = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::part_sibling_arms::mko(::tpy::BigInt(1)))), q) != nullptr)) {
                 __state = S_RESUME_0;
                 return q->v;
             } else {
@@ -43,7 +43,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_sibling_arms::__next__(
                 continue;
             }
         } else {
-            if (((q = ::tpy::optional_to_ptr(__ptr_slot_f1 = ::tpyapp::part_sibling_arms::mko(::tpy::BigInt(2))), q) != nullptr)) {
+            if (((q = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f1, ::tpyapp::part_sibling_arms::mko(::tpy::BigInt(2)))), q) != nullptr)) {
                 __state = S_RESUME_2;
                 return ((q->v) + (::tpy::BigInt(100)));
             } else {
@@ -101,7 +101,7 @@ __gen_sibling_arms sibling_arms(bool a) {
         __state = S_DONE;  // until a yield sets where to resume
         out.emplace(std::vector<::tpy::BigInt>{});
         if (a) {
-            if (((q = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::part_sibling_arms::mko(::tpy::BigInt(1))), q) != nullptr)) {
+            if (((q = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::part_sibling_arms::mko(::tpy::BigInt(1)))), q) != nullptr)) {
                 __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
                 __state = S_RESUME_0;
                 continue;
@@ -110,7 +110,7 @@ __gen_sibling_arms sibling_arms(bool a) {
                 continue;
             }
         } else {
-            if (((q = ::tpy::optional_to_ptr(__ptr_slot_f1 = ::tpyapp::part_sibling_arms::mko(::tpy::BigInt(2))), q) != nullptr)) {
+            if (((q = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f1, ::tpyapp::part_sibling_arms::mko(::tpy::BigInt(2)))), q) != nullptr)) {
                 __sub_1.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
                 __state = S_RESUME_1;
                 continue;

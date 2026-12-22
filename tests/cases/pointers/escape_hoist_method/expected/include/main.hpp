@@ -73,7 +73,7 @@ inline void Finder::find_last(int32_t n) {
     Point* saved = &__slot_1;
     int32_t __stop_0 = n;
     for (int32_t i = 0; i < __stop_0; ++i) {
-        Point* p = &*(__slot_2 = Point(i, (::tpy::mul_check<int32_t>(i, 2))));
+        Point* p = &*::tpy::slot_write(__slot_2, Point(i, (::tpy::mul_check<int32_t>(i, 2))));
         saved = p;
     }
     this->result = (*saved);

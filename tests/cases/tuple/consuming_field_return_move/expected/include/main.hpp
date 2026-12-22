@@ -1201,11 +1201,11 @@ inline int32_t H::sibling_loop_guard() && {
     std::optional<Guard> __slot_1;
     Guard* gd;
     for (int32_t i = 0; i < 1; ++i) {
-        gd = &*(__slot_1 = Guard(&this->a, "sibling_loop_guard"));
+        gd = &*::tpy::slot_write(__slot_1, Guard(&this->a, "sibling_loop_guard"));
     }
     std::optional<Guard> __slot_2;
     for (int32_t j = 0; j < 1; ++j) {
-        gd = &*(__slot_2 = Guard(&this->a, "sibling_loop_guard"));
+        gd = &*::tpy::slot_write(__slot_2, Guard(&this->a, "sibling_loop_guard"));
     }
     return ::tpyapp::main::take_ro(std::tuple<P, P>{P(this->a), P(this->b)});
 }

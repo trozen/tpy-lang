@@ -69,7 +69,7 @@ void pointer_sources(::tpyapp::fixtures::Sq* o) {
     std::optional<::tpy::RefAdapter<::tpyapp::fixtures::Shape, ::tpyapp::fixtures::Sq>> __slot_2;
     std::optional<::tpyapp::fixtures::Sq> b;
     for (int32_t _i = 0; _i < 1; ++_i) {
-        b = ::tpyapp::fixtures::Sq(2);
+        ::tpy::slot_write(b, ::tpyapp::fixtures::Sq(2));
     }
     ::tpy::RefAdapter<::tpyapp::fixtures::Shape, ::tpyapp::fixtures::Sq> __slot_1{(*b)};
     ::tpyapp::fixtures::Shape* s = &__slot_1;

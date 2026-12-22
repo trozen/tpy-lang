@@ -69,7 +69,7 @@ void main() {
     std::optional<std::vector<int32_t>> __slot_2;
     {
         try {
-            items = &*(__slot_2 = ::tpyapp::main::get_list());
+            items = &*::tpy::slot_write(__slot_2, ::tpyapp::main::get_list());
         } catch (...) {
             std::cout << ::tpy::__len__((*items)) << "\n" << ::tpy::check_signals;
             throw;

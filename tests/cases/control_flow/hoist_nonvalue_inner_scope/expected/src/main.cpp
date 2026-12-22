@@ -27,9 +27,9 @@ void for_record() {
     for (int32_t i = 0; i < 3; ++i) {
         Flat* f;
         if (((::tpy::mod_floor<int32_t>(i, 2)) == 0)) {
-            f = &*(__slot_1 = Flat(i));
+            f = &*::tpy::slot_write(__slot_1, Flat(i));
         } else {
-            f = &*(__slot_2 = Flat((::tpy::add_check<int32_t>(i, 10))));
+            f = &*::tpy::slot_write(__slot_2, Flat((::tpy::add_check<int32_t>(i, 10))));
         }
         f->n = ::tpy::add_check<int32_t>(f->n, 1);
         Flat& g = (*f);
@@ -77,7 +77,7 @@ void for_own_call(bool flag) {
     for (int32_t i = 0; i < 2; ++i) {
         std::vector<int32_t>* items;
         if (flag) {
-            items = &*(__slot_1 = ::tpyapp::main::make_list());
+            items = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make_list());
         } else {
             items = &*(__slot_2 = std::vector<int32_t>{i});
         }
@@ -103,7 +103,7 @@ void while_one_arm() {
         i = ::tpy::add_check<int32_t>(i, 1);
         std::optional<Flat> f;
         if (((::tpy::mod_floor<int32_t>(i, 2)) == 0)) {
-            f = Flat(i);
+            ::tpy::slot_write(f, Flat(i));
         } else {
             continue;
         }
@@ -129,9 +129,9 @@ void nested_if(bool a, bool b) {
     if (a) {
         Flat* f;
         if (b) {
-            f = &*(__slot_1 = Flat(1));
+            f = &*::tpy::slot_write(__slot_1, Flat(1));
         } else {
-            f = &*(__slot_2 = Flat(2));
+            f = &*::tpy::slot_write(__slot_2, Flat(2));
         }
         f->n = ::tpy::add_check<int32_t>(f->n, 1);
         std::cout << "nested_if" << " " << f->n << "\n" << ::tpy::check_signals;
@@ -161,9 +161,9 @@ void sibling_decl(bool a) {
         Flat* f;
         for (int32_t i = 0; i < 2; ++i) {
             if ((i == 0)) {
-                f = &*(__slot_1 = Flat(i));
+                f = &*::tpy::slot_write(__slot_1, Flat(i));
             } else {
-                f = &*(__slot_2 = Flat((::tpy::add_check<int32_t>(i, 10))));
+                f = &*::tpy::slot_write(__slot_2, Flat((::tpy::add_check<int32_t>(i, 10))));
             }
             f->n = ::tpy::add_check<int32_t>(f->n, 1);
             std::cout << "sibling_decl" << " " << f->n << "\n" << ::tpy::check_signals;
@@ -193,14 +193,14 @@ void post_loop_redecl() {
     Flat* f;
     for (int32_t i = 0; i < 2; ++i) {
         if ((i == 0)) {
-            f = &*(__slot_1 = Flat(i));
+            f = &*::tpy::slot_write(__slot_1, Flat(i));
         } else {
-            f = &*(__slot_2 = Flat((::tpy::add_check<int32_t>(i, 10))));
+            f = &*::tpy::slot_write(__slot_2, Flat((::tpy::add_check<int32_t>(i, 10))));
         }
         std::cout << "post_loop_redecl" << " " << f->n << "\n" << ::tpy::check_signals;
     }
     std::optional<Flat> __slot_3;
-    f = &*(__slot_3 = Flat(99));
+    f = &*::tpy::slot_write(__slot_3, Flat(99));
     f->n = ::tpy::add_check<int32_t>(f->n, 1);
     std::cout << "post_loop_redecl" << " " << f->n << "\n" << ::tpy::check_signals;
 }
@@ -247,7 +247,7 @@ void optional_both_arms() {
     for (int32_t i = 0; i < 3; ++i) {
         Pic* p;
         if (((::tpy::mod_floor<int32_t>(i, 2)) == 0)) {
-            p = &*(__slot_1 = Pic(i));
+            p = &*::tpy::slot_write(__slot_1, Pic(i));
         } else {
             p = nullptr;
         }
@@ -278,7 +278,7 @@ void optional_slot_loop() {
     for (int32_t i = 0; i < 3; ++i) {
         Pic* p = nullptr;
         if (((::tpy::mod_floor<int32_t>(i, 2)) == 0)) {
-            p = &*(__slot_1 = Pic(i));
+            p = &*::tpy::slot_write(__slot_1, Pic(i));
         }
         Pic* q = p;
         if ((q != nullptr)) {
@@ -349,16 +349,16 @@ void optional_redecl_post_loop() {
     for (int32_t i = 0; i < 2; ++i) {
         p = nullptr;
         if ((i == 0)) {
-            p = &*(__slot_1 = Pic(i));
+            p = &*::tpy::slot_write(__slot_1, Pic(i));
         }
         if ((p != nullptr)) {
             std::cout << "optional_redecl_post_loop" << " " << p->n << "\n" << ::tpy::check_signals;
         }
     }
     std::optional<Pic> __slot_2;
-    p = &*(__slot_2 = Pic(9));
+    p = &*::tpy::slot_write(__slot_2, Pic(9));
     std::optional<Pic> __slot_3;
-    p = &*(__slot_3 = Pic(10));
+    p = &*::tpy::slot_write(__slot_3, Pic(10));
     if ((p != nullptr)) {
         p->n = ::tpy::add_check<int32_t>(p->n, 1);
         std::cout << "optional_redecl_post_loop" << " " << p->n << "\n" << ::tpy::check_signals;
@@ -383,9 +383,9 @@ void with_body() {
     auto n = __ctx_1.__enter__();
     try {
         if ((n > 0)) {
-            f = &*(__slot_1 = Flat(n));
+            f = &*::tpy::slot_write(__slot_1, Flat(n));
         } else {
-            f = &*(__slot_2 = Flat(0));
+            f = &*::tpy::slot_write(__slot_2, Flat(0));
         }
         f->n = ::tpy::add_check<int32_t>(f->n, 1);
         std::cout << "with_body" << " " << f->n << "\n" << ::tpy::check_signals;
@@ -421,9 +421,9 @@ void try_body() {
             try {
                 Flat* f;
                 if ((i == 0)) {
-                    f = &*(__slot_1 = Flat(1));
+                    f = &*::tpy::slot_write(__slot_1, Flat(1));
                 } else {
-                    f = &*(__slot_2 = Flat(2));
+                    f = &*::tpy::slot_write(__slot_2, Flat(2));
                 }
                 f->n = ::tpy::add_check<int32_t>(f->n, 1);
                 std::cout << "try_body" << " " << f->n << "\n" << ::tpy::check_signals;
@@ -454,9 +454,9 @@ void match_arm(int32_t k) {
     case 0: {
         Flat* f;
         if ((k == 0)) {
-            f = &*(__slot_1 = Flat(10));
+            f = &*::tpy::slot_write(__slot_1, Flat(10));
         } else {
-            f = &*(__slot_2 = Flat(11));
+            f = &*::tpy::slot_write(__slot_2, Flat(11));
         }
         f->n = ::tpy::add_check<int32_t>(f->n, 1);
         std::cout << "match_arm" << " " << f->n << "\n" << ::tpy::check_signals;
@@ -489,9 +489,9 @@ void closure() {
         for (int32_t j = 0; j < 2; ++j) {
             Flat* f;
             if ((j == 0)) {
-                f = &*(__slot_1 = Flat(k));
+                f = &*::tpy::slot_write(__slot_1, Flat(k));
             } else {
-                f = &*(__slot_2 = Flat((::tpy::add_check<int32_t>(k, j))));
+                f = &*::tpy::slot_write(__slot_2, Flat((::tpy::add_check<int32_t>(k, j))));
             }
             f->n = ::tpy::add_check<int32_t>(f->n, 1);
             k = ::tpy::add_check<int32_t>(k, f->n);
@@ -518,9 +518,9 @@ std::expected<int32_t, MyErr> error_return_body(int32_t i) {
     for (int32_t j = 0; j < 2; ++j) {
         Flat* f;
         if ((j == 0)) {
-            f = &*(__slot_1 = Flat(i));
+            f = &*::tpy::slot_write(__slot_1, Flat(i));
         } else {
-            f = &*(__slot_2 = Flat((::tpy::add_check<int32_t>(i, j))));
+            f = &*::tpy::slot_write(__slot_2, Flat((::tpy::add_check<int32_t>(i, j))));
         }
         f->n = ::tpy::add_check<int32_t>(f->n, 1);
         i = ::tpy::add_check<int32_t>(i, f->n);
@@ -546,7 +546,7 @@ void with_optional(int32_t k) {
     auto __ctx_2 = CM(1);
     auto n = __ctx_2.__enter__();
     try {
-        p = &*(__slot_1 = Pic((::tpy::add_check<int32_t>(k, n))));
+        p = &*::tpy::slot_write(__slot_1, Pic((::tpy::add_check<int32_t>(k, n))));
         if ((k == 1)) {
             p = nullptr;
         }
@@ -586,7 +586,7 @@ void try_optional(int32_t k) {
     Pic* p;
     {
         try {
-            p = &*(__slot_1 = Pic(k));
+            p = &*::tpy::slot_write(__slot_1, Pic(k));
             if ((k == 1)) {
                 p = nullptr;
             }

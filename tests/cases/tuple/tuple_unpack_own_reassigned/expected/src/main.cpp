@@ -26,7 +26,7 @@ void main() {
     Counter* a = &(std::get<0>(__tup_1));
     auto&& b = std::move(std::get<1>(__tup_1));
     std::optional<Counter> __slot_1;
-    a = &*(__slot_1 = ::tpyapp::main::make_one());
+    a = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make_one());
     std::cout << a->n << "\n" << ::tpy::check_signals;
     std::cout << b.n << "\n" << ::tpy::check_signals;
 }

@@ -19,9 +19,9 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_hoist_gen::__next__() 
         __state = S_DONE;  // until a yield sets where to resume
         {
             try {
-                a = &*(__ptr_slot_f0 = ::tpyapp::main::make(k));
+                a = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make(k));
             } catch (const ::tpy::ValueError&) {
-                a = &*(__ptr_slot_f1 = A(7));
+                a = &*::tpy::slot_write(__ptr_slot_f1, A(7));
             }
         }
         __state = S_RESUME_0;

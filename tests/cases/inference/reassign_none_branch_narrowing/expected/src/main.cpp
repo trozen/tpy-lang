@@ -20,7 +20,7 @@ void test_if_branch() {
     Box* b = nullptr;
     std::optional<Box> __slot_1;
     if (true) {
-        b = &*(__slot_1 = ::tpyapp::main::make_box());
+        b = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make_box());
     }
     if ((b != nullptr)) {
         std::cout << b->v << "\n" << ::tpy::check_signals;
@@ -42,7 +42,7 @@ void test_elif_branch() {
     std::optional<Box> __slot_1;
     if (false) {
     } else if (true) {
-        b = &*(__slot_1 = ::tpyapp::main::make_box());
+        b = &*::tpy::slot_write(__slot_1, ::tpyapp::main::make_box());
     }
     if ((b != nullptr)) {
         std::cout << b->v << "\n" << ::tpy::check_signals;

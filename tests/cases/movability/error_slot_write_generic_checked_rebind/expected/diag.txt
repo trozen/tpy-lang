@@ -1,0 +1,5 @@
+main.py:31: error: cannot move a Wrap[P] into 'e' here: at `f[P]` (called at main.py:37), Wrap[P] is not movable
+  'e' already holds a Wrap[P], so the new value moves into storage of its own;
+  give the new value a new name, from a call without @error_return
+Wrap[P] is not movable
++-- field 'x: P' is not movable (marked @nomove)

@@ -19,7 +19,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_select::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
         y = x;
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(2));
@@ -27,7 +27,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_select::__next__() {
         continue;
     }
     case S_RESUME_0: {  // after: yield i
-        x = &*(__ptr_slot_f1 = ((c) ? (::tpyapp::fixtures::A((::tpy::add_check<int32_t>(5, i)))) : (::tpyapp::fixtures::A(0))));
+        x = &*::tpy::slot_write(__ptr_slot_f1, ((c) ? (::tpyapp::fixtures::A((::tpy::add_check<int32_t>(5, i)))) : (::tpyapp::fixtures::A(0))));
         if ((x != nullptr)) {
             x->n = ::tpy::add_check<int32_t>(x->n, 10);
         }
@@ -68,7 +68,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_comp::__next__() {
         return 0;
     }
     case S_RESUME_0: {  // after: yield 0
-        xs = &*(__ptr_slot_f1 = ({
+        xs = &*::tpy::slot_write(__ptr_slot_f1, ({
             std::vector<int32_t> __result;
             if (3 > 0) __result.reserve(static_cast<size_t>(3));
             for (int32_t i = 0; i < 3; ++i) {
@@ -104,16 +104,16 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_temps::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        v = ::tpy::optional_to_ptr(__ptr_slot_f1 = ::tpyapp::fixtures::make_opt(2));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
+        v = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::make_opt(2)));
         w = v;
         __state = S_RESUME_0;
         return 0;
     }
     case S_RESUME_0: {  // after: yield 0
         if (c) {
-            x = &*(__ptr_slot_f2 = ::tpyapp::fixtures::A(::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(7)}))));
-            v = ::tpy::optional_to_ptr(__ptr_slot_f3 = ::tpyapp::fixtures::make_opt(::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(8)}))));
+            x = &*::tpy::slot_write(__ptr_slot_f2, ::tpyapp::fixtures::A(::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(7)}))));
+            v = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f3, ::tpyapp::fixtures::make_opt(::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(8)})))));
         }
         if ((v != nullptr)) {
             v->n = ::tpy::add_check<int32_t>(v->n, 100);
@@ -171,7 +171,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_walrus_hoisted::__ne
     case S_RESUME_0: {  // after: yield 0
         bool __fin_ran_2 = false;
         try {
-            if (((p = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::fixtures::make_opt(6)), p) != nullptr)) {
+            if (((p = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::make_opt(6))), p) != nullptr)) {
                 p->n = ::tpy::add_check<int32_t>(p->n, 1);
             }
             __fin_ran_2 = true;
@@ -218,13 +218,13 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_walrus_select::__nex
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
         y = x;
         __state = S_RESUME_0;
         return 0;
     }
     case S_RESUME_0: {  // after: yield 0
-        if (((x = &*(__ptr_slot_f1 = ((c) ? (::tpyapp::fixtures::A(2)) : (::tpyapp::fixtures::A(3)))), x) != nullptr)) {
+        if (((x = &*::tpy::slot_write(__ptr_slot_f1, ((c) ? (::tpyapp::fixtures::A(2)) : (::tpyapp::fixtures::A(3)))), x) != nullptr)) {
             x->n = ::tpy::add_check<int32_t>(x->n, 10);
         }
         std::cout << "gen walrus select" << " " << ::tpyapp::fixtures::show(x) << " " << ::tpyapp::fixtures::show(y) << "\n" << ::tpy::check_signals;
@@ -254,7 +254,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_walrus_comp::__next_
         return 0;
     }
     case S_RESUME_0: {  // after: yield 0
-        if (((xs = &*(__ptr_slot_f1 = ({
+        if (((xs = &*::tpy::slot_write(__ptr_slot_f1, ({
             std::vector<int32_t> __result;
             if (4 > 0) __result.reserve(static_cast<size_t>(4));
             for (int32_t i = 0; i < 4; ++i) {
@@ -285,14 +285,14 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_walrus_varargs::__ne
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
         y = x;
         __state = S_RESUME_0;
         return 0;
     }
     case S_RESUME_0: {  // after: yield 0
         std::array<int32_t, 2> __tmp_1{3, 4};
-        if (((x = &*(__ptr_slot_f1 = ::tpyapp::fixtures::A(::tpyapp::frame_fixtures::total(::tpy::varargs<int32_t>(__tmp_1)))), x) != nullptr)) {
+        if (((x = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::A(::tpyapp::frame_fixtures::total(::tpy::varargs<int32_t>(__tmp_1)))), x) != nullptr)) {
             x->n = ::tpy::add_check<int32_t>(x->n, 1);
         }
         std::cout << "gen walrus varargs" << " " << ::tpyapp::fixtures::show(x) << " " << ::tpyapp::fixtures::show(y) << "\n" << ::tpy::check_signals;
@@ -316,7 +316,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_while_head::__next__
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
         k = 3;
         __state = S_JOIN_0;
         continue;
@@ -327,7 +327,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_g_while_head::__next__
         continue;
     }
     case S_JOIN_0: {
-        if (((x = ::tpy::optional_to_ptr(__ptr_slot_f1 = ::tpyapp::fixtures::make_opt((::tpy::sub_check<int32_t>(k, calls.tick())))), x) != nullptr)) {
+        if (((x = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::make_opt((::tpy::sub_check<int32_t>(k, calls.tick()))))), x) != nullptr)) {
             __state = S_RESUME_0;
             return x->n;
         } else {

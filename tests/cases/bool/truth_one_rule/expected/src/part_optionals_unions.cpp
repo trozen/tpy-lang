@@ -60,7 +60,7 @@ bool local(int32_t n) {
     ::tpyapp::fixtures::Flag* f = nullptr;
     std::optional<::tpyapp::fixtures::Flag> __slot_1;
     if ((n > 0)) {
-        f = &*(__slot_1 = ::tpyapp::fixtures::Flag((n > 1)));
+        f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flag((n > 1)));
     }
     return ((f != nullptr) && f->__bool__());
 }

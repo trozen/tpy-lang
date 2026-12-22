@@ -17,7 +17,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::make_holder(x).value);
+        p = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make_holder(x).value));
         __state = S_RESUME_0;
         return (((p == nullptr)) ? ("none") : (p->tag));
     }
@@ -48,12 +48,12 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_gen_rebind::__next
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::make_holder(x).value);
+        p = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make_holder(x).value));
         __state = S_RESUME_0;
         return (((p == nullptr)) ? ("none") : (p->tag));
     }
     case S_RESUME_0: {  // after: yield "none" if p is None else p.tag
-        p = &*(__ptr_slot_f1 = Point("set"));
+        p = &*::tpy::slot_write(__ptr_slot_f1, Point("set"));
         __state = S_RESUME_1;
         return (((p == nullptr)) ? ("none") : (p->tag));
     }
@@ -115,7 +115,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_gen_branch::__next
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         if ((x >= 0)) {
-            p = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::make_holder(x).value);
+            p = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make_holder(x).value));
             __state = S_RESUME_0;
             return (((p == nullptr)) ? ("none") : (p->tag));
         } else {
@@ -171,7 +171,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_gen_loop::__next__
             return ::tpy::make_unexpected(::tpy::StopIteration{});
         }
         _ = ((*__for_i_0))++;
-        p = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::make_holder(x).value);
+        p = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make_holder(x).value));
         __state = S_RESUME_0;
         return (((p == nullptr)) ? ("none") : (p->tag));
     }
@@ -191,7 +191,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_Runner_walk::__nex
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        p = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::make_holder(__self.n).value);
+        p = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::make_holder(__self.n).value));
         __state = S_RESUME_0;
         return (((p == nullptr)) ? ("none") : (p->tag));
     }

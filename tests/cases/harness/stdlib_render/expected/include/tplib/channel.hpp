@@ -609,7 +609,7 @@ inline ::tpy::own_return_t<__tpy_tp_T> Receiver<__tpy_tp_T>::recv() const {
         if (g.get()._is_empty()) {
             throw ChannelClosed("recv on closed channel");
         }
-        value = g.get()._pop();
+        ::tpy::slot_write(value, g.get()._pop());
         goto __with_exit_6;
     } catch (::tpy::BaseException& __exc_6) {
         __ctx_6.__exit__({}, &__exc_6, {});

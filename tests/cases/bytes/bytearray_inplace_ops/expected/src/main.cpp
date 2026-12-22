@@ -215,7 +215,7 @@ void rebound_ops(bool again) {
     std::optional<::tpy::ByteArray> __slot_3;
     std::optional<std::vector<int32_t>> __slot_4;
     if (again) {
-        ba = &*(__slot_3 = ::tpy::ByteArray(::tpy::bytes_literal("new", 3)));
+        ba = &*::tpy::slot_write(__slot_3, ::tpy::ByteArray(::tpy::bytes_literal("new", 3)));
         xs = &*(__slot_4 = std::vector<int32_t>{9});
     }
     std::cout << "rebound" << " " << ::tpy::ByteArrayPrinter(al) << " " << ::tpy::ByteArrayPrinter((*ba)) << " " << ::tpy::ListPrinter(xl) << " " << ::tpy::ListPrinter((*xs)) << "\n" << ::tpy::check_signals;
@@ -242,7 +242,7 @@ void rebound_more(bool again) {
     ::tpy::set_intersection_update((*s), ::tpy::ordered_set<int32_t>({2}));
     std::optional<::tpy::ordered_set<int32_t>> __slot_2;
     if (again) {
-        s = &*(__slot_2 = ::tpy::ordered_set<int32_t>({7}));
+        s = &*::tpy::slot_write(__slot_2, ::tpy::ordered_set<int32_t>({7}));
     }
     Counter __slot_3 = Counter(::tpy::BigInt(1));
     Counter* r = &__slot_3;
@@ -250,7 +250,7 @@ void rebound_more(bool again) {
     (*r).__iadd__(::tpy::BigInt(5));
     std::optional<Counter> __slot_4;
     if (again) {
-        r = &*(__slot_4 = Counter(::tpy::BigInt(9)));
+        r = &*::tpy::slot_write(__slot_4, Counter(::tpy::BigInt(9)));
     }
     (*r).__iadd__(::tpy::BigInt(1));
     std::cout << "rebound_more" << " " << ::tpy::SetPrinter(sl) << " " << ::tpy::SetPrinter((*s)) << " " << rl.n << " " << r->n << "\n" << ::tpy::check_signals;
@@ -296,7 +296,7 @@ void imul_rebound(bool again) {
     ::tpy::ByteArray& al = (*ba);
     std::optional<::tpy::ByteArray> __slot_2;
     if (again) {
-        ba = &*(__slot_2 = ::tpy::ByteArray(::tpy::bytes_literal("z", 1)));
+        ba = &*::tpy::slot_write(__slot_2, ::tpy::ByteArray(::tpy::bytes_literal("z", 1)));
     }
     ::tpy::bytearray_irepeat((*ba), 3);
     std::cout << "imul_rebound" << " " << ::tpy::ByteArrayPrinter(al) << " " << ::tpy::ByteArrayPrinter((*ba)) << "\n" << ::tpy::check_signals;

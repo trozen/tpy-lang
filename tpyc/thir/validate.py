@@ -77,7 +77,7 @@ from .scalar_leaves import (
 )
 from .signature import (DeclaredContract, ParamDecl, ResultDecl, ResultShape,
                         construction_result, initializer_stub)
-from .nodes import (FORM_CONVERSIONS, SlotFill, UNION_MEMBER_COERCION, declares_error, iter_children,
+from .nodes import (FORM_CONVERSIONS, WriteFill, UNION_MEMBER_COERCION, declares_error, iter_children,
     own_flush_children,
     may_leave_function,
     FLUSHING_REBIND_KINDS, Form, OpenTSink, SeatLifetime,
@@ -123,7 +123,7 @@ from .frame import (
     THIRResumableFrame, THIRSuspend, THIRTryRegion, THIRFallOff,
     THIRWithEnter, THIRWithRegion, THIRYieldSuspension, terminator_targets,
 )
-from ..parse.nodes import TpyAwait, TpyExpr, TpyNamedExpr, TpyStmt
+from ..parse.nodes import RebindStorage, TpyAwait, TpyExpr, TpyNamedExpr, TpyStmt
 from .source import UNBOUND, BindingConstruct, BindingForm, BindingRepr, TraitAbi
 from .temp_plan import if_chain
 
@@ -752,7 +752,7 @@ def _frame_fill_problem(node: THIRAssign) -> 'str | None':
     frame, the one body with frame fields."""
     if not _IN_FRAME.get():
         return "a frame-field fill outside a resumable frame"
-    if node.fill is None or node.fill is SlotFill.IN_PLACE:
+    if node.fill is None or node.rebind_storage is RebindStorage.IN_PLACE:
         return "a frame-field fill that fills no storage of its own"
     if node.inline_slot:
         return "a frame-field fill with an inline slot"
@@ -2899,7 +2899,7 @@ def _slot_lift_problem(node: 'THIRPtrLocalDecl | THIRAssign'
         needs, what, spelled = (node.relift is SlotLift.VARIANT,
                                 "a union re-lifting write", node.slot_cpp)
         # The union storage is emplaced, then re-lifted; nothing else is.
-        emplaced = node.fill is SlotFill.EMPLACE or node.inline_slot
+        emplaced = node.fill is WriteFill.EMPLACE or node.inline_slot
         if needs and not emplaced:
             return f"{what} filling its slot {node.fill}"
     if not needs:

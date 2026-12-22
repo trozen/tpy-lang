@@ -307,7 +307,7 @@ inline Rec::Rec(int32_t v) : v(v) {}
 inline void Holder::rebind(std::vector<double>& xs, std::vector<double>& fs) {
     std::vector<double>* ys = &(xs);
     std::optional<std::vector<double>> __slot_1;
-    ys = &*(__slot_1 = ({
+    ys = &*::tpy::slot_write(__slot_1, ({
         std::vector<double> __result;
         auto& __obj_0 = fs;
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));

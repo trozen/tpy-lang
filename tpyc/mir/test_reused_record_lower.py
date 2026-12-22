@@ -58,7 +58,7 @@ def replace_copy(source: Cell, n: int32) -> int32:
     write, = (s for s in analyze_storage(prepared(fn)).writes.values() if isinstance(s.value, MIRCopy))
     # A retained reseat copies into the record its fill then moves into the site's own sum.
     assert write.storage_write.mode is (MIRStorageWriteMode.INITIALIZE if retained else MIRStorageWriteMode.IN_PLACE)
-    assert ("current = &*(__slot_2 = Cell(source));" if retained else "(*current) = Cell(source);") in cpp
+    assert ("current = &*::tpy::slot_write(__slot_2, Cell(source));" if retained else "(*current) = Cell(source);") in cpp
     field = fn.records[0].fields[0].id
     for n in (0, 3):
         heap = {0: {field: 3}}
@@ -383,8 +383,8 @@ def escaped(source: Cell, n: int32) -> int32:
     write, = (s for s in analyze_storage(prepared(fn)).writes.values() if isinstance(s.value, MIRMove if move else MIRCopy))
     # The transfer builds the record its fill then moves into the hoisted local's own sum.
     assert write.storage_write.mode is MIRStorageWriteMode.INITIALIZE
-    assert ("Cell* duplicate = &*(__slot_2 = std::move(original));" if move else
-            "Cell* duplicate = &*(__slot_2 = Cell(source));") in cpp
+    assert ("Cell* duplicate = &*::tpy::slot_write(__slot_2, std::move(original));" if move else
+            "Cell* duplicate = &*::tpy::slot_write(__slot_2, Cell(source));") in cpp
     field = fn.records[0].fields[0].id
     for n in (0, 3):
         heap = {0: {field: 3}}
@@ -419,8 +419,8 @@ def example(flag: bool) -> int32:
     assert assignment.value.base_copy and assignment.value.move is move
     assert assignment.optional_record_assignment is not None
     assert assignment.value.result_type == assignment.target.result_type
-    assert ("target = static_cast<Cell&&>(std::move(original));" if move
-            else "target = static_cast<const Cell&>(original);") in cpp
+    assert ("::tpy::slot_write(target, static_cast<Cell&&>(std::move(original)));" if move
+            else "::tpy::slot_write(target, static_cast<const Cell&>(original));") in cpp
     result = lower_function(function, MIRBodyId("reused", "derived"),
                             definitions=compiled_definitions(compiler, tuple(ctx.thir_constructors.values())))
     assert isinstance(result, MIRNotCovered), result

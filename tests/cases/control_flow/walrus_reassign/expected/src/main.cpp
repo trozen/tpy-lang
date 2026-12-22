@@ -276,12 +276,11 @@ std::expected<::tpy::BigInt, Fail> make_big(const ::tpy::BigInt& n) {
 //     big = make_big(n)
 //     out.append(big)  # tpyc: ok
 std::expected<void, Fail> big_append(const ::tpy::BigInt& n, std::vector<::tpy::BigInt>& out) {
-    ::tpy::BigInt big;
-    {
+    ::tpy::BigInt big = ({
         auto __try_tmp_1 = ::tpyapp::main::make_big(n);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        big = ::tpy::unwrap_ref_move(*__try_tmp_1);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_1);
+    });
     out.push_back(big);
     return {};
 }
@@ -305,12 +304,11 @@ std::expected<std::string, Fail> make_s(std::string_view x) {
 //     print("er_iter kept", kept)
 std::expected<void, Fail> er_iter(std::string_view x) {
     std::string kept = "";
-    std::string s;
-    {
+    std::string s = ({
         auto __try_tmp_2 = ::tpyapp::main::make_s(x);
         if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));
-        s = ::tpy::unwrap_ref_move(*__try_tmp_2);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_2);
+    });
     auto it = ::tpy::__iter__(s);
     kept = s;
     auto& __src_0 = it;
@@ -362,12 +360,11 @@ std::expected<R, Fail> make_r(const ::tpy::BigInt& n) {
 //     out[0].n += 10
 //     print("ref_movers", out[0].n, len(out))
 std::expected<void, Fail> ref_movers(const ::tpy::BigInt& n, std::vector<R>& out) {
-    R r;
-    {
+    R r = ({
         auto __try_tmp_3 = ::tpyapp::main::make_r(n);
         if (!__try_tmp_3.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_3.error()));
-        r = ::tpy::unwrap_ref_move(*__try_tmp_3);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_3);
+    });
     out.push_back(std::move(r));
     ::tpy::__getitem__(out, 0).n = (::tpy::__getitem__(out, 0).n) + (::tpy::BigInt(10));
     std::cout << "ref_movers" << " " << ::tpy::__getitem__(out, 0).n << " " << ::tpy::__len__(out) << "\n" << ::tpy::check_signals;

@@ -19,7 +19,7 @@ void main() {
     alias->x = 7;
     std::cout << pt.x << " " << alias->x << "\n" << ::tpy::check_signals;
     std::optional<Point> __slot_1;
-    alias = &*(__slot_1 = Point(3, 4));
+    alias = &*::tpy::slot_write(__slot_1, Point(3, 4));
     std::cout << pt.x << " " << alias->x << "\n" << ::tpy::check_signals;
 }
 

@@ -363,11 +363,11 @@ void blk_if(bool flag) {
     ::tpyapp::fixtures::Flat* f;
     if (flag) {
         for (int32_t i = 0; i < 2; ++i) {
-            f = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+            f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
         }
     } else {
         for (int32_t j = 0; j < 2; ++j) {
-            f = &*(__slot_2 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(j, 70))));
+            f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(j, 70))));
         }
     }
     f->n = ::tpy::add_check<int32_t>(f->n, 1);
@@ -390,10 +390,10 @@ void blk_if_mixed(bool flag) {
     ::tpyapp::fixtures::Flat* f;
     if (flag) {
         for (int32_t i = 0; i < 2; ++i) {
-            f = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+            f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
         }
     } else {
-        f = &*(__slot_2 = ::tpyapp::fixtures::Flat(99));
+        f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat(99));
     }
     f->n = ::tpy::add_check<int32_t>(f->n, 1);
     std::cout << "blk_if_mixed" << " " << f->n << "\n" << ::tpy::check_signals;
@@ -414,10 +414,10 @@ void blk_if_mixed_rev(bool flag) {
     std::optional<::tpyapp::fixtures::Flat> __slot_2;
     ::tpyapp::fixtures::Flat* f;
     if (flag) {
-        f = &*(__slot_1 = ::tpyapp::fixtures::Flat(99));
+        f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(99));
     } else {
         for (int32_t j = 0; j < 2; ++j) {
-            f = &*(__slot_2 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(j, 70))));
+            f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(j, 70))));
         }
     }
     f->n = ::tpy::add_check<int32_t>(f->n, 1);
@@ -438,11 +438,11 @@ void blk_pre_loop_arm(bool flag) {
     std::optional<::tpyapp::fixtures::Flat> __slot_1;
     ::tpyapp::fixtures::Flat* f;
     for (int32_t i = 0; i < 2; ++i) {
-        f = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+        f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
     }
     std::optional<::tpyapp::fixtures::Flat> __slot_2;
     if (flag) {
-        f = &*(__slot_2 = ::tpyapp::fixtures::Flat(99));
+        f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat(99));
     }
     f->n = ::tpy::add_check<int32_t>(f->n, 1);
     std::cout << "blk_pre_loop_arm" << " " << f->n << "\n" << ::tpy::check_signals;
@@ -462,7 +462,7 @@ void blk_pre_loop_arm(bool flag) {
 void blk_read_in_both_arms(bool flag) {
     std::optional<::tpyapp::fixtures::Pic> p;
     for (int32_t i = 0; i < 2; ++i) {
-        p = ::tpyapp::fixtures::Pic(i);
+        ::tpy::slot_write(p, ::tpyapp::fixtures::Pic(i));
     }
     if (flag) {
         p->n = ::tpy::add_check<int32_t>(p->n, 1);
@@ -493,12 +493,12 @@ void blk_loop_in_both_arms(bool flag) {
     ::tpyapp::fixtures::Flat* f;
     if (flag) {
         for (int32_t i = 0; i < 2; ++i) {
-            f = &*(__slot_1 = ::tpyapp::fixtures::Flat(i));
+            f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat(i));
         }
         f->n = ::tpy::add_check<int32_t>(f->n, 1);
     } else {
         for (int32_t k = 0; k < 3; ++k) {
-            f = &*(__slot_2 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(k, 10))));
+            f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(k, 10))));
         }
         f->n = ::tpy::add_check<int32_t>(f->n, 2);
     }
@@ -543,7 +543,7 @@ void blk_with() {
     auto k = __ctx_1.__enter__();
     try {
         for (int32_t i = 0; i < 2; ++i) {
-            f = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, k)));
+            ::tpy::slot_write(f, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, k))));
         }
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {
@@ -576,11 +576,11 @@ void blk_try(int32_t n) {
     {
         try {
             for (int32_t i = 0; i < 2; ++i) {
-                f = &*(__slot_1 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, n))));
+                f = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(i, n))));
             }
         } catch (const ::tpy::ValueError&) {
             for (int32_t j = 0; j < 2; ++j) {
-                f = &*(__slot_2 = ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(j, 50))));
+                f = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Flat((::tpy::add_check<int32_t>(j, 50))));
             }
         }
     }

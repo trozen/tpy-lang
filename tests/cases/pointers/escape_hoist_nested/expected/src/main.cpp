@@ -17,7 +17,7 @@ void nested_loop_escape() {
         Point __slot_1 = Point(i, 0);
         Point* outer = &__slot_1;
         for (int32_t j = 0; j < 3; ++j) {
-            Point* inner = &*(__slot_2 = Point(j, j));
+            Point* inner = &*::tpy::slot_write(__slot_2, Point(j, j));
             outer = inner;
         }
         std::cout << outer->x << " " << outer->y << "\n" << ::tpy::check_signals;

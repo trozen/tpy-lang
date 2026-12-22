@@ -137,7 +137,7 @@ void del_fresh_only(bool c) {
     ::tpyapp::fixtures::Box* a = &__slot_1;
     std::optional<::tpyapp::fixtures::Box> __slot_2;
     if (c) {
-        a = &*(__slot_2 = ::tpyapp::fixtures::Box(2));
+        a = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Box(2));
     }
     { auto __del_sink = std::move(*a); }
     std::cout << "del_fresh_only done" << "\n" << ::tpy::check_signals;
@@ -156,7 +156,7 @@ void del_alias(bool c) {
     ::tpyapp::fixtures::Box* a = &__slot_1;
     std::optional<::tpyapp::fixtures::Box> __slot_2;
     if (c) {
-        a = &*(__slot_2 = ::tpyapp::fixtures::Box(2));
+        a = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Box(2));
     }
     ::tpyapp::fixtures::Box& b = (*a);
     std::cout << "del_alias" << " " << ::tpy::__len__(b.xs) << " " << b.n << "\n" << ::tpy::check_signals;
@@ -175,7 +175,7 @@ void del_keep(bool c) {
     ::tpyapp::fixtures::Box* a = &__slot_1;
     std::optional<::tpyapp::fixtures::Box> __slot_2;
     if (c) {
-        a = &*(__slot_2 = ::tpyapp::fixtures::Box(2));
+        a = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Box(2));
     }
     std::array<::tpyapp::fixtures::Box, 1> keep = {std::move((*a))};
     { auto __del_sink = std::move(*a); }
@@ -247,7 +247,7 @@ void del_with(::tpyapp::fixtures::Box& m) {
     ::tpyapp::fixtures::Box __slot_1 = ::tpyapp::fixtures::Box(1);
     ::tpyapp::fixtures::Box* a = &__slot_1;
     std::optional<::tpyapp::fixtures::Box> __slot_2;
-    a = &*(__slot_2 = ::tpyapp::fixtures::Box(2));
+    a = &*::tpy::slot_write(__slot_2, ::tpyapp::fixtures::Box(2));
     auto& __ctx_1 = m;
     a = &(__ctx_1.__enter__());
     try {
@@ -293,7 +293,7 @@ void del_except() {
 void del_walrus(std::vector<::tpyapp::fixtures::Box>& ps) {
     std::optional<::tpyapp::fixtures::Box> __slot_1;
     ::tpyapp::fixtures::Box* a = nullptr;
-    if (((a = &*(__slot_1 = ::tpyapp::fixtures::Box(5)), *a).n > 0)) {
+    if (((a = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::Box(5)), *a).n > 0)) {
         a = &(::tpy::__getitem__(ps, 0));
     }
     std::cout << "del_targets walrus" << " " << ::tpy::__len__(::tpy::__getitem__(ps, 0).xs) << "\n" << ::tpy::check_signals;

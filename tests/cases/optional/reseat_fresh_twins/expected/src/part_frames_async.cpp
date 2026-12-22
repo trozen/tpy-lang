@@ -20,7 +20,7 @@ namespace tpyapp::part_frames_async {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
         y = x;
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(2));
@@ -32,7 +32,7 @@ namespace tpyapp::part_frames_async {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        x = &*(__ptr_slot_f1 = ((c) ? (::tpyapp::fixtures::A((::tpy::add_check<int32_t>(5, i)))) : (::tpyapp::fixtures::A(0))));
+        x = &*::tpy::slot_write(__ptr_slot_f1, ((c) ? (::tpyapp::fixtures::A((::tpy::add_check<int32_t>(5, i)))) : (::tpyapp::fixtures::A(0))));
         if ((x != nullptr)) {
             x->n = ::tpy::add_check<int32_t>(x->n, 10);
         }
@@ -85,7 +85,7 @@ __coro_a_select a_select(bool c) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        xs = &*(__ptr_slot_f1 = ({
+        xs = &*::tpy::slot_write(__ptr_slot_f1, ({
             std::vector<int32_t> __result;
             if (3 > 0) __result.reserve(static_cast<size_t>(3));
             for (int32_t i = 0; i < 3; ++i) {
@@ -127,8 +127,8 @@ __coro_a_comp a_comp() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
-        v = ::tpy::optional_to_ptr(__ptr_slot_f1 = ::tpyapp::fixtures::make_opt(2));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
+        v = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::make_opt(2)));
         w = v;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
@@ -140,8 +140,8 @@ __coro_a_comp a_comp() {
         (void)std::move(__r0).value();
         __sub_0.reset();
         if (c) {
-            x = &*(__ptr_slot_f2 = ::tpyapp::fixtures::A(::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(7)}))));
-            v = ::tpy::optional_to_ptr(__ptr_slot_f3 = ::tpyapp::fixtures::make_opt(::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(8)}))));
+            x = &*::tpy::slot_write(__ptr_slot_f2, ::tpyapp::fixtures::A(::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(7)}))));
+            v = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f3, ::tpyapp::fixtures::make_opt(::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(8)})))));
         }
         if ((v != nullptr)) {
             v->n = ::tpy::add_check<int32_t>(v->n, 100);
@@ -176,7 +176,7 @@ __coro_a_temps a_temps(bool c) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::P(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::P(1));
         __state = S_JOIN_1;
         continue;
     }
@@ -187,7 +187,7 @@ __coro_a_temps a_temps(bool c) {
             if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
             (void)std::move(__r0).value();
             __sub_0.reset();
-            x = &*(__ptr_slot_f1 = ::tpyapp::fixtures::P(p));
+            x = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::P(p));
             if ((x != nullptr)) {
                 x->n = ::tpy::add_check<int32_t>(x->n, 10);
             }
@@ -294,7 +294,7 @@ __coro_a_list_temps a_list_temps() {
             if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
             (void)std::move(__r0).value();
             __sub_0.reset();
-            if (((p = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::fixtures::make_opt(6)), p) != nullptr)) {
+            if (((p = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::make_opt(6))), p) != nullptr)) {
                 p->n = ::tpy::add_check<int32_t>(p->n, 1);
             }
             __fin_ran_3 = true;
@@ -357,7 +357,7 @@ __coro_a_walrus_hoisted a_walrus_hoisted() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
         y = x;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
@@ -368,7 +368,7 @@ __coro_a_walrus_hoisted a_walrus_hoisted() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        if (((x = &*(__ptr_slot_f1 = ((c) ? (::tpyapp::fixtures::A(2)) : (::tpyapp::fixtures::A(3)))), x) != nullptr)) {
+        if (((x = &*::tpy::slot_write(__ptr_slot_f1, ((c) ? (::tpyapp::fixtures::A(2)) : (::tpyapp::fixtures::A(3)))), x) != nullptr)) {
             x->n = ::tpy::add_check<int32_t>(x->n, 10);
         }
         std::cout << "async walrus select" << " " << ::tpyapp::fixtures::show(x) << " " << ::tpyapp::fixtures::show(y) << "\n" << ::tpy::check_signals;
@@ -409,7 +409,7 @@ __coro_a_walrus_select a_walrus_select(bool c) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        if (((xs = &*(__ptr_slot_f1 = ({
+        if (((xs = &*::tpy::slot_write(__ptr_slot_f1, ({
             std::vector<int32_t> __result;
             if (4 > 0) __result.reserve(static_cast<size_t>(4));
             for (int32_t i = 0; i < 4; ++i) {
@@ -446,7 +446,7 @@ __coro_a_walrus_comp a_walrus_comp() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
         y = x;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
@@ -458,7 +458,7 @@ __coro_a_walrus_comp a_walrus_comp() {
         (void)std::move(__r0).value();
         __sub_0.reset();
         std::array<int32_t, 2> __tmp_1{3, 4};
-        if (((x = &*(__ptr_slot_f1 = ::tpyapp::fixtures::A(::tpyapp::frame_fixtures::total(::tpy::varargs<int32_t>(__tmp_1)))), x) != nullptr)) {
+        if (((x = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::A(::tpyapp::frame_fixtures::total(::tpy::varargs<int32_t>(__tmp_1)))), x) != nullptr)) {
             x->n = ::tpy::add_check<int32_t>(x->n, 1);
         }
         std::cout << "async walrus varargs" << " " << ::tpyapp::fixtures::show(x) << " " << ::tpyapp::fixtures::show(y) << "\n" << ::tpy::check_signals;
@@ -488,7 +488,7 @@ __coro_a_walrus_varargs a_walrus_varargs() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        x = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
+        x = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
         k = 3;
         __state = S_JOIN_0;
         continue;
@@ -503,7 +503,7 @@ __coro_a_walrus_varargs a_walrus_varargs() {
         continue;
     }
     case S_JOIN_0: {
-        if (((x = ::tpy::optional_to_ptr(__ptr_slot_f1 = ::tpyapp::fixtures::make_opt((::tpy::sub_check<int32_t>(k, calls.tick())))), x) != nullptr)) {
+        if (((x = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::make_opt((::tpy::sub_check<int32_t>(k, calls.tick()))))), x) != nullptr)) {
             __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
             __state = S_RESUME_0;
             continue;

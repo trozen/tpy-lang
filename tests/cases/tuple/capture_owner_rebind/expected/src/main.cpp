@@ -28,7 +28,7 @@ void literal() {
     auto saved = std::tuple<Cell*, Cell*, int32_t>{current, current, current->value};
     current->value = 4;
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::cout << "literal before" << " " << std::get<0>(saved)->value << " " << current->value << " " << std::get<2>(saved) << "\n" << ::tpy::check_signals;
     std::get<1>(saved)->value = 9;
     std::cout << "literal after" << " " << std::get<0>(saved)->value << " " << current->value << " " << std::get<2>(saved) << "\n" << ::tpy::check_signals;
@@ -47,7 +47,7 @@ void singleton() {
     auto saved = std::tuple<Cell*>(current);
     current->value = 4;
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::get<0>(saved)->value = 9;
     std::cout << "singleton" << " " << std::get<0>(saved)->value << " " << current->value << "\n" << ::tpy::check_signals;
 }
@@ -74,7 +74,7 @@ void copies() {
     other.value = 5;
     current->value = 4;
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::get<0>(saved)->value = 9;
     std::cout << "copies" << " " << std::get<0>(saved)->value << " " << std::get<0>(pair)->value << " " << current->value << "\n" << ::tpy::check_signals;
 }
@@ -99,7 +99,7 @@ void reassigned() {
     saved = std::tuple<Cell*>(current);
     current->value = 4;
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::get<0>(saved)->value = 9;
     std::cout << "reassigned" << " " << std::get<0>(saved)->value << " " << current->value << " " << other.value << "\n" << ::tpy::check_signals;
 }
@@ -120,7 +120,7 @@ void self_assignment() {
     current->value = 4;
     saved = saved;
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::get<0>(saved)->value = 9;
     std::cout << "self" << " " << std::get<0>(saved)->value << " " << current->value << "\n" << ::tpy::check_signals;
 }
@@ -139,7 +139,7 @@ void call_result() {
     auto saved = ::tpyapp::main::borrowed((*current));
     current->value = 4;
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::get<0>(saved)->value = 9;
     std::cout << "call" << " " << std::get<0>(saved)->value << " " << current->value << "\n" << ::tpy::check_signals;
 }
@@ -162,9 +162,9 @@ void branch(bool flag) {
     std::optional<Cell> __slot_2;
     std::optional<Cell> __slot_3;
     if (flag) {
-        current = &*(__slot_2 = Cell(2));
+        current = &*::tpy::slot_write(__slot_2, Cell(2));
     } else {
-        current = &*(__slot_3 = Cell(3));
+        current = &*::tpy::slot_write(__slot_3, Cell(3));
     }
     std::get<0>(saved)->value = 9;
     std::cout << "branch" << " " << ::tpy::print_bool(flag) << " " << std::get<0>(saved)->value << " " << current->value << "\n" << ::tpy::check_signals;
@@ -181,7 +181,7 @@ void scalar_inverse() {
     Cell* current = &__slot_1;
     std::tuple<int32_t> saved = std::tuple<int32_t>(current->value);
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::cout << "scalar" << " " << std::get<0>(saved) << " " << current->value << "\n" << ::tpy::check_signals;
 }
 
@@ -200,7 +200,7 @@ void walrus() {
     std::cout << "walrus scalar" << " " << std::get<0>((saved = std::tuple<int32_t, Cell*>{1, current})) << "\n" << ::tpy::check_signals;
     current->value = 4;
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::get<1>(saved)->value = 9;
     std::cout << "walrus" << " " << std::get<1>(saved)->value << " " << current->value << "\n" << ::tpy::check_signals;
 }
@@ -217,7 +217,7 @@ void moved_inverse() {
     Cell* current = &__slot_1;
     auto saved = std::tuple<Cell>(std::move((*current)));
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::get<0>(saved).value = 9;
     std::cout << "moved" << " " << std::get<0>(saved).value << " " << current->value << "\n" << ::tpy::check_signals;
 }
@@ -241,7 +241,7 @@ __gen_suspended suspended() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        current = &*(__ptr_slot_f0 = Cell(1));
+        current = &*::tpy::slot_write(__ptr_slot_f0, Cell(1));
         saved = std::tuple<Cell*>(current);
         current->value = 4;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -253,7 +253,7 @@ __gen_suspended suspended() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        current = &*(__ptr_slot_f1 = Cell(2));
+        current = &*::tpy::slot_write(__ptr_slot_f1, Cell(2));
         std::get<0>(saved)->value = 9;
         __state = S_DONE;
         int32_t __tpy_async_ret = current->value;
@@ -287,7 +287,7 @@ void closure() {
         auto saved = std::tuple<Cell*>(current);
         current->value = 4;
         std::optional<Cell> __slot_2;
-        current = &*(__slot_2 = Cell(2));
+        current = &*::tpy::slot_write(__slot_2, Cell(2));
         std::get<0>(saved)->value = 9;
         return current->value;
     };

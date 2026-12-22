@@ -335,7 +335,7 @@ void tuples() {
     std::optional<R> __slot_2;
     auto __tup_2 = std::tuple<int32_t, R>{5, R(5)};
     std::get<0>(tr) = std::move(std::get<0>(__tup_2));
-    std::get<1>(tr) = &*(__slot_2 = std::move(std::get<1>(__tup_2)));
+    std::get<1>(tr) = &*::tpy::slot_write(__slot_2, std::move(std::get<1>(__tup_2)));
     ::tpyapp::main::show("tuple record", g2);
     R __tmp_1 = R(3);
     auto __tmp_2 = ::tpyapp::main::gen_text(std::tuple<int32_t, const R*>{1, &(__tmp_1)});
@@ -378,7 +378,7 @@ void pointers() {
         orr->n = 9;
     }
     std::optional<R> __slot_2;
-    orr = ::tpy::optional_to_ptr(__slot_2 = ::tpyapp::main::maybe_r(5));
+    orr = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_2, ::tpyapp::main::maybe_r(5)));
     ::tpyapp::main::show("optional record", g2);
     ::tpy::Union<::tpyapp::main::R, ::std::int32_t> __slot_3 = ::tpyapp::main::pick(2);
     ::tpy::Union<R*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::R*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_3);
@@ -678,7 +678,7 @@ __gen_relay relay() {
         __await_lift_6 = std::move(__r6).value();
         __sub_6 = nullptr;
         std::cout << "async tuple record" << " " << __await_lift_6 << "\n" << ::tpy::check_signals;
-        orr = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::maybe_r(1));
+        orr = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f0, ::tpyapp::main::maybe_r(1)));
         c6 = ::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::coro_text(auto(orr)));
         if ((orr != nullptr)) {
             orr->n = 9;

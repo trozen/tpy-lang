@@ -77,7 +77,7 @@ void rows(std::string_view tag) {
     int32_t k = std::get<1>(__tup_1);
     P& q = (*p);
     std::optional<P> __slot_1;
-    p = &*(__slot_1 = P(2));
+    p = &*::tpy::slot_write(__slot_1, P(2));
     q.n = ::tpy::add_check<int32_t>(q.n, 10);
     std::cout << tag << " " << "unpack_rvalue" << " " << q.n << " " << p->n << " " << k << "\n" << ::tpy::check_signals;
     P other = P(100);
@@ -91,15 +91,15 @@ void rows(std::string_view tag) {
     std::optional<P> __slot_2;
     std::optional<P> __slot_3;
     P* w = nullptr;
-    if (((w = &*(__slot_2 = ::tpyapp::main::mk1(1)), *w).n > 0)) {
+    if (((w = &*::tpy::slot_write(__slot_2, ::tpyapp::main::mk1(1)), *w).n > 0)) {
         P& v = (*w);
-        w = &*(__slot_3 = P(2));
+        w = &*::tpy::slot_write(__slot_3, P(2));
         v.n = ::tpy::add_check<int32_t>(v.n, 10);
         std::cout << tag << " " << "walrus_rvalue" << " " << v.n << " " << w->n << "\n" << ::tpy::check_signals;
     }
     std::optional<P> __slot_4;
     P* x = nullptr;
-    if (((x = &*(__slot_4 = ::tpyapp::main::mk1(6)), *x).n > 0)) {
+    if (((x = &*::tpy::slot_write(__slot_4, ::tpyapp::main::mk1(6)), *x).n > 0)) {
         P& y = (*x);
         x = &(other);
         other.n = ::tpy::add_check<int32_t>(other.n, 1);
@@ -115,7 +115,7 @@ void rows(std::string_view tag) {
             auto&& __own_1 = ::tpy::own_bind(*__r_1);
             P* s = &__own_1;
             P& t = (*s);
-            s = &*(__slot_5 = P(9));
+            s = &*::tpy::slot_write(__slot_5, P(9));
             t.n = ::tpy::add_check<int32_t>(t.n, 10);
             std::cout << tag << " " << "for_own_rvalue" << " " << t.n << " " << s->n << "\n" << ::tpy::check_signals;
         }
@@ -157,7 +157,7 @@ void free_function() {
             P* p = &(std::get<0>(__for_tup_0));
             int32_t k = std::get<1>(__for_tup_0);
             P& q = (*p);
-            p = &*(__slot_1 = P(2));
+            p = &*::tpy::slot_write(__slot_1, P(2));
             q.n = ::tpy::add_check<int32_t>(q.n, 10);
             std::cout << "free" << " " << "head_unpack" << " " << q.n << " " << p->n << " " << k << "\n" << ::tpy::check_signals;
         }
@@ -186,9 +186,9 @@ void while_head() {
     std::optional<P> __slot_1;
     std::optional<P> __slot_2;
     P* p = nullptr;
-    while (((p = &*(__slot_1 = ::tpyapp::main::mk1(i)), *p).n < 2)) {
+    while (((p = &*::tpy::slot_write(__slot_1, ::tpyapp::main::mk1(i)), *p).n < 2)) {
         P& q = (*p);
-        p = &*(__slot_2 = P(50));
+        p = &*::tpy::slot_write(__slot_2, P(50));
         q.n = ::tpy::add_check<int32_t>(q.n, 10);
         i = ::tpy::add_check<int32_t>(i, 1);
         std::cout << "while" << " " << "in_pass" << " " << q.n << " " << p->n << "\n" << ::tpy::check_signals;
@@ -196,12 +196,12 @@ void while_head() {
     i = 0;
     std::optional<P> __slot_3;
     P* r = nullptr;
-    while (((r = &*(__slot_3 = ::tpyapp::main::mk1(i)), *r).n < 3)) {
+    while (((r = &*::tpy::slot_write(__slot_3, ::tpyapp::main::mk1(i)), *r).n < 3)) {
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     P& s = (*r);
     std::optional<P> __slot_4;
-    r = &*(__slot_4 = P(100));
+    r = &*::tpy::slot_write(__slot_4, P(100));
     s.n = ::tpy::add_check<int32_t>(s.n, 6);
     std::cout << "while" << " " << "after_loop" << " " << s.n << " " << r->n << "\n" << ::tpy::check_signals;
 }
@@ -230,7 +230,7 @@ void while_head_alias_across_passes() {
     P* keep = &__slot_1;
     std::optional<P> __slot_2;
     P* p = nullptr;
-    while (((p = &*(__slot_2 = ::tpyapp::main::mk1(i)), *p).n < 3)) {
+    while (((p = &*::tpy::slot_write(__slot_2, ::tpyapp::main::mk1(i)), *p).n < 3)) {
         if ((i == 0)) {
             keep = p;
         }
@@ -241,9 +241,9 @@ void while_head_alias_across_passes() {
     i = 0;
     std::optional<P> __slot_4;
     std::optional<P> r;
-    while (((r = ::tpyapp::main::mk1(i), *r).n < 3)) {
+    while (((::tpy::slot_write(r, ::tpyapp::main::mk1(i)), *r).n < 3)) {
         if ((i == 0)) {
-            kept = &*(__slot_4 = P((*r)));
+            kept = &*::tpy::slot_write(__slot_4, P((*r)));
         }
         i = ::tpy::add_check<int32_t>(i, 1);
     }
@@ -271,7 +271,7 @@ void nested() {
         int32_t k = std::get<1>(__tup_1);
         P& q = (*p);
         std::optional<P> __slot_1;
-        p = &*(__slot_1 = P(2));
+        p = &*::tpy::slot_write(__slot_1, P(2));
         q.n = ::tpy::add_check<int32_t>(q.n, 10);
         std::cout << "nested" << " " << "unpack_rvalue" << " " << q.n << " " << p->n << " " << k << "\n" << ::tpy::check_signals;
         std::optional<P> __slot_2;
@@ -284,7 +284,7 @@ void nested() {
                 auto&& __own_1 = ::tpy::own_bind(*__r_1);
                 P* s = &__own_1;
                 P& t = (*s);
-                s = &*(__slot_2 = P(9));
+                s = &*::tpy::slot_write(__slot_2, P(9));
                 t.n = ::tpy::add_check<int32_t>(t.n, 10);
                 std::cout << "nested" << " " << "for_own_rvalue" << " " << t.n << " " << s->n << "\n" << ::tpy::check_signals;
             }
@@ -324,13 +324,13 @@ void in_try() {
             P* p = &(std::get<0>(__tup_1));
             int32_t k = std::get<1>(__tup_1);
             P& q = (*p);
-            p = &*(__slot_1 = P(2));
+            p = &*::tpy::slot_write(__slot_1, P(2));
             q.n = ::tpy::add_check<int32_t>(q.n, 10);
             std::cout << "try" << " " << "unpack_rvalue" << " " << q.n << " " << p->n << " " << k << "\n" << ::tpy::check_signals;
             P* w = nullptr;
-            if (((w = &*(__slot_2 = ::tpyapp::main::mk1(1)), *w).n > 0)) {
+            if (((w = &*::tpy::slot_write(__slot_2, ::tpyapp::main::mk1(1)), *w).n > 0)) {
                 P& v = (*w);
-                w = &*(__slot_3 = P(2));
+                w = &*::tpy::slot_write(__slot_3, P(2));
                 v.n = ::tpy::add_check<int32_t>(v.n, 10);
                 std::cout << "try" << " " << "walrus_rvalue" << " " << v.n << " " << w->n << "\n" << ::tpy::check_signals;
             }
@@ -381,13 +381,13 @@ void in_match(int32_t v) {
         P* p = &(std::get<0>(__tup_1));
         int32_t k = std::get<1>(__tup_1);
         P& q = (*p);
-        p = &*(__slot_1 = P(2));
+        p = &*::tpy::slot_write(__slot_1, P(2));
         q.n = ::tpy::add_check<int32_t>(q.n, 10);
         std::cout << "match" << " " << "unpack_rvalue" << " " << q.n << " " << p->n << " " << k << "\n" << ::tpy::check_signals;
         P* w = nullptr;
-        if (((w = &*(__slot_2 = ::tpyapp::main::mk1(1)), *w).n > 0)) {
+        if (((w = &*::tpy::slot_write(__slot_2, ::tpyapp::main::mk1(1)), *w).n > 0)) {
             P& x = (*w);
-            w = &*(__slot_3 = P(2));
+            w = &*::tpy::slot_write(__slot_3, P(2));
             x.n = ::tpy::add_check<int32_t>(x.n, 10);
             std::cout << "match" << " " << "walrus_rvalue" << " " << x.n << " " << w->n << "\n" << ::tpy::check_signals;
         }
@@ -419,7 +419,7 @@ void in_if(bool c) {
         P* p = &(std::get<0>(__tup_1));
         int32_t k = std::get<1>(__tup_1);
         P& q = (*p);
-        p = &*(__slot_1 = P(2));
+        p = &*::tpy::slot_write(__slot_1, P(2));
         q.n = ::tpy::add_check<int32_t>(q.n, 10);
         std::cout << "if" << " " << "unpack_rvalue" << " " << q.n << " " << p->n << " " << k << "\n" << ::tpy::check_signals;
         {
@@ -431,7 +431,7 @@ void in_if(bool c) {
                 auto&& __own_1 = ::tpy::own_bind(*__r_1);
                 P* s = &__own_1;
                 P& t = (*s);
-                s = &*(__slot_2 = P(9));
+                s = &*::tpy::slot_write(__slot_2, P(9));
                 t.n = ::tpy::add_check<int32_t>(t.n, 10);
                 std::cout << "if" << " " << "for_own_rvalue" << " " << t.n << " " << s->n << "\n" << ::tpy::check_signals;
             }
@@ -460,13 +460,13 @@ void in_loop() {
         P* p = &(std::get<0>(__tup_1));
         int32_t k = std::get<1>(__tup_1);
         P& q = (*p);
-        p = &*(__slot_1 = P((::tpy::add_check<int32_t>(20, i))));
+        p = &*::tpy::slot_write(__slot_1, P((::tpy::add_check<int32_t>(20, i))));
         q.n = ::tpy::add_check<int32_t>(q.n, 10);
         std::cout << "loop" << " " << "unpack_rvalue" << " " << q.n << " " << p->n << " " << k << "\n" << ::tpy::check_signals;
         P* w = nullptr;
-        if (((w = &*(__slot_2 = ::tpyapp::main::mk1(i)), *w).n >= 0)) {
+        if (((w = &*::tpy::slot_write(__slot_2, ::tpyapp::main::mk1(i)), *w).n >= 0)) {
             P& x = (*w);
-            w = &*(__slot_3 = P((::tpy::add_check<int32_t>(30, i))));
+            w = &*::tpy::slot_write(__slot_3, P((::tpy::add_check<int32_t>(30, i))));
             x.n = ::tpy::add_check<int32_t>(x.n, 10);
             std::cout << "loop" << " " << "walrus_rvalue" << " " << x.n << " " << w->n << "\n" << ::tpy::check_signals;
         }
@@ -489,7 +489,7 @@ std::expected<void, Err> error_return_bind() {
     {
         auto __try_tmp_1 = ::tpyapp::main::make(1);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        p = &*(__slot_1 = ::tpy::unwrap_ref_move(*__try_tmp_1));
+        p = &*::tpy::slot_write(__slot_1, ::tpy::unwrap_ref_move(*__try_tmp_1));
     }
     P& q = (*p);
     p = &(other);
@@ -520,7 +520,7 @@ P* pick(std::vector<P>& xs) {
 void declarations(Outer& o) {
     P* saved = &(o.inner);
     std::optional<P> __slot_1;
-    saved = &*(__slot_1 = P(23));
+    saved = &*::tpy::slot_write(__slot_1, P(23));
     saved->n = ::tpy::add_check<int32_t>(saved->n, 1);
     std::cout << "decl" << " " << "field_alias_rvalue" << " " << saved->n << " " << o.inner.n << "\n" << ::tpy::check_signals;
     std::vector<P> xs = {P(7)};
@@ -556,7 +556,7 @@ void inverse() {
     q.n = ::tpy::add_check<int32_t>(q.n, 1);
     std::cout << "inverse" << " " << "unpack_once" << " " << p.n << " " << q.n << " " << k << "\n" << ::tpy::check_signals;
     std::optional<P> w;
-    if (((w = ::tpyapp::main::mk1(4), *w).n > 0)) {
+    if (((::tpy::slot_write(w, ::tpyapp::main::mk1(4)), *w).n > 0)) {
         P& x = (*w);
         x.n = ::tpy::add_check<int32_t>(x.n, 1);
         std::cout << "inverse" << " " << "walrus_once" << " " << (*w).n << " " << x.n << "\n" << ::tpy::check_signals;
@@ -642,7 +642,7 @@ void with_lent() {
     P* p = &(__ctx_1.__enter__());
     try {
         q = p;
-        p = &*(__slot_1 = P(2));
+        p = &*::tpy::slot_write(__slot_1, P(2));
         q->n = ::tpy::add_check<int32_t>(q->n, 10);
         std::cout << "with" << " " << "lent_rvalue" << " " << q->n << " " << p->n << " " << c.p.n << "\n" << ::tpy::check_signals;
         goto __with_exit_1;
@@ -687,7 +687,7 @@ void loop_escape_hoist() {
     int32_t j;
     for (int32_t i = 0; i < 2; ++i) {
         auto __tup_1 = ::tpyapp::main::pair(i);
-        Pm* b = &*(__slot_2 = std::move(std::get<0>(__tup_1)));
+        Pm* b = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_1)));
         j = std::get<1>(__tup_1);
         holder = &(b->m);
     }
@@ -698,7 +698,7 @@ void loop_escape_hoist() {
     std::optional<P> __slot_4;
     for (int32_t i = 0; i < 2; ++i) {
         P* w = nullptr;
-        if (((w = &*(__slot_4 = ::tpyapp::main::mk1(i)), *w).n >= 0)) {
+        if (((w = &*::tpy::slot_write(__slot_4, ::tpyapp::main::mk1(i)), *w).n >= 0)) {
             kept = w;
         }
     }
@@ -708,7 +708,7 @@ void loop_escape_hoist() {
     P* keep = &__slot_5;
     for (int32_t i = 0; i < 3; ++i) {
         auto __tup_2 = ::tpyapp::main::mk(i);
-        P* p = &*(__slot_6 = std::move(std::get<0>(__tup_2)));
+        P* p = &*::tpy::slot_write(__slot_6, std::move(std::get<0>(__tup_2)));
         int32_t k = std::get<1>(__tup_2);
         keep = p;
     }
@@ -767,9 +767,9 @@ void elif_head(bool c) {
         std::cout << "elif" << " " << "unreachable" << "\n" << ::tpy::check_signals;
     } else {
         P* p = nullptr;
-        if (((p = &*(__slot_1 = ::tpyapp::main::mk1(1)), *p).n > 0)) {
+        if (((p = &*::tpy::slot_write(__slot_1, ::tpyapp::main::mk1(1)), *p).n > 0)) {
             P& q = (*p);
-            p = &*(__slot_2 = P(2));
+            p = &*::tpy::slot_write(__slot_2, P(2));
             q.n = ::tpy::add_check<int32_t>(q.n, 10);
             std::cout << "elif" << " " << "walrus_rvalue" << " " << q.n << " " << p->n << "\n" << ::tpy::check_signals;
         }
@@ -791,7 +791,7 @@ void while_last_pass() {
     P* keep = &__slot_1;
     std::optional<P> __slot_2;
     P* p = nullptr;
-    while (((p = &*(__slot_2 = ::tpyapp::main::mk1(i)), *p).n < 3)) {
+    while (((p = &*::tpy::slot_write(__slot_2, ::tpyapp::main::mk1(i)), *p).n < 3)) {
         keep = p;
         i = ::tpy::add_check<int32_t>(i, 1);
     }
@@ -873,9 +873,9 @@ void containers() {
     std::optional<::tpy::ordered_map<std::string, int32_t>> __slot_2;
     std::optional<::tpy::ordered_map<std::string, int32_t>> __slot_3;
     ::tpy::ordered_map<std::string, int32_t>* w = nullptr;
-    if ((::tpy::__len__((w = &*(__slot_2 = ::tpyapp::main::mkd()), *w)) > 0)) {
+    if ((::tpy::__len__((w = &*::tpy::slot_write(__slot_2, ::tpyapp::main::mkd()), *w)) > 0)) {
         ::tpy::ordered_map<std::string, int32_t>& v = (*w);
-        w = &*(__slot_3 = ::tpy::ordered_map<std::string, int32_t>({{"q", 8}}));
+        w = &*::tpy::slot_write(__slot_3, ::tpy::ordered_map<std::string, int32_t>({{"q", 8}}));
         ::tpy::__setitem__(v, "r", 3);
         std::cout << "containers" << " " << "dict_walrus" << " " << ::tpy::__len__((*w)) << " " << ::tpy::__len__(v) << "\n" << ::tpy::check_signals;
     }
@@ -973,7 +973,7 @@ void take_then_rebind() {
             auto&& __own_1 = ::tpy::own_bind(*__r_1);
             L* p = &__own_1;
             L r = ::tpyapp::main::ltake(std::move((*p)));
-            p = &*(__slot_1 = L(9));
+            p = &*::tpy::slot_write(__slot_1, L(9));
             r.xs.push_back(1);
             p->xs.push_back(2);
             std::cout << "take_rebind" << " " << "in_loop" << " " << ::tpy::ListPrinter(r.xs) << " " << ::tpy::ListPrinter(p->xs) << "\n" << ::tpy::check_signals;
@@ -1189,7 +1189,7 @@ void declaration_rows(P& o) {
     P* p = &__slot_1;
     P& r = (*p);
     std::optional<P> __slot_2;
-    p = &*(__slot_2 = P(2));
+    p = &*::tpy::slot_write(__slot_2, P(2));
     r.n = ::tpy::add_check<int32_t>(r.n, 10);
     std::cout << "decl" << " " << "copy_rebound" << " " << r.n << " " << p->n << " " << o.n << "\n" << ::tpy::check_signals;
     std::vector<int32_t> __slot_3 = ::tpy::from_range<std::vector<int32_t>>(::tpy::repeat_range<int32_t>(3, {0}));
@@ -1305,14 +1305,14 @@ void compare_operands() {
     std::cout << "compare" << " " << "unpack_lt" << " " << ::tpy::print_bool(((Cl(5)) < ((*b)))) << " " << ::tpy::print_bool((((*b)) < (Cl(6)))) << " " << j << "\n" << ::tpy::check_signals;
     std::optional<Ce> __slot_1;
     Ce* w = nullptr;
-    if (((w = &*(__slot_1 = ::tpyapp::main::mke1(1)), *w).n > 0)) {
+    if (((w = &*::tpy::slot_write(__slot_1, ::tpyapp::main::mke1(1)), *w).n > 0)) {
         w = &(oe);
         oe.n = ::tpy::add_check<int32_t>(oe.n, 1);
         std::cout << "compare" << " " << "walrus_eq" << " " << ::tpy::print_bool((((*w)) == (Ce(7)))) << " " << ::tpy::print_bool((!(((*w)) == (oe)))) << "\n" << ::tpy::check_signals;
     }
     std::optional<Cl> __slot_2;
     Cl* v = nullptr;
-    if (((v = &*(__slot_2 = ::tpyapp::main::mkl1(1)), *v).n > 0)) {
+    if (((v = &*::tpy::slot_write(__slot_2, ::tpyapp::main::mkl1(1)), *v).n > 0)) {
         v = &(ol);
         ol.n = ::tpy::add_check<int32_t>(ol.n, 1);
         std::cout << "compare" << " " << "walrus_lt" << " " << ::tpy::print_bool(((Cl(6)) < ((*v)))) << " " << ::tpy::print_bool((((*v)) < (Cl(7)))) << "\n" << ::tpy::check_signals;
@@ -1407,13 +1407,13 @@ Holder::Holder() {
     int32_t k = std::get<1>(__tup_1);
     P& q = (*p);
     std::optional<P> __slot_1;
-    p = &*(__slot_1 = P(2));
+    p = &*::tpy::slot_write(__slot_1, P(2));
     q.n = ::tpy::add_check<int32_t>(q.n, 10);
     std::cout << "ctor" << " " << "unpack_rvalue" << " " << q.n << " " << p->n << " " << k << "\n" << ::tpy::check_signals;
     P other = P(100);
     std::optional<P> __slot_2;
     P* x = nullptr;
-    if (((x = &*(__slot_2 = ::tpyapp::main::mk1(6)), *x).n > 0)) {
+    if (((x = &*::tpy::slot_write(__slot_2, ::tpyapp::main::mk1(6)), *x).n > 0)) {
         P& y = (*x);
         x = &(other);
         other.n = ::tpy::add_check<int32_t>(other.n, 1);
@@ -1429,7 +1429,7 @@ Holder::Holder() {
             auto&& __own_1 = ::tpy::own_bind(*__r_1);
             P* s = &__own_1;
             P& t = (*s);
-            s = &*(__slot_3 = P(9));
+            s = &*::tpy::slot_write(__slot_3, P(9));
             t.n = ::tpy::add_check<int32_t>(t.n, 10);
             std::cout << "ctor" << " " << "for_own_rvalue" << " " << t.n << " " << s->n << "\n" << ::tpy::check_signals;
         }
@@ -1466,9 +1466,9 @@ void Holder::method() {
     std::optional<P> __slot_1;
     std::optional<P> __slot_2;
     P* w = nullptr;
-    if (((w = &*(__slot_1 = ::tpyapp::main::mk1(1)), *w).n > 0)) {
+    if (((w = &*::tpy::slot_write(__slot_1, ::tpyapp::main::mk1(1)), *w).n > 0)) {
         P& v = (*w);
-        w = &*(__slot_2 = P(2));
+        w = &*::tpy::slot_write(__slot_2, P(2));
         v.n = ::tpy::add_check<int32_t>(v.n, 10);
         std::cout << "method" << " " << "walrus_rvalue" << " " << v.n << " " << w->n << "\n" << ::tpy::check_signals;
     }
@@ -1589,7 +1589,7 @@ void __tpy_init() {
             auto&& __own_1 = ::tpy::own_bind(*__r_1);
             P* mp = &__own_1;
             P& mq = (*mp);
-            mp = &*(__global_slot_2 = P(10));
+            mp = &*::tpy::slot_write(__global_slot_2, P(10));
             mq.n = ::tpy::add_check<int32_t>(mq.n, 10);
             std::cout << "module" << " " << "for_own_rvalue" << " " << mq.n << " " << mp->n << "\n" << ::tpy::check_signals;
         }

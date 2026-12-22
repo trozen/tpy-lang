@@ -400,9 +400,9 @@ void plain_branch_param(bool c, std::vector<int32_t>& xs) {
     std::optional<__gen_items> __slot_2;
     __gen_items* g;
     if (c) {
-        g = &__slot_1.emplace(::tpyapp::main::items(xs));
+        g = &*::tpy::slot_write(__slot_1, ::tpyapp::main::items(xs));
     } else {
-        g = &__slot_2.emplace(::tpyapp::main::items(xs));
+        g = &*::tpy::slot_write(__slot_2, ::tpyapp::main::items(xs));
     }
     std::cout << "plain_branch_param" << " " << ::tpyapp::main::first((*g)) << "\n" << ::tpy::check_signals;
     std::cout << "plain_branch_param after" << "\n" << ::tpy::check_signals;
@@ -475,7 +475,7 @@ void plain_with_param(Tally& t) {
     auto& __ctx_3 = t;
     __ctx_3.__enter__();
     try {
-        g.emplace(::tpyapp::main::items(t.xs));
+        ::tpy::slot_write(g, ::tpyapp::main::items(t.xs));
         std::cout << "plain_with_param" << " " << ::tpyapp::main::first((*g)) << "\n" << ::tpy::check_signals;
         goto __with_exit_3;
     } catch (::tpy::BaseException& __exc_3) {
@@ -559,7 +559,7 @@ void plain_refill_del(std::vector<std::vector<int32_t>>& rows) {
         auto&& row = *__beg_0;
         std::vector<int32_t> xs = {::tpy::__getitem__(row, 0), ::tpy::__getitem__(row, 1)};
         std::optional<__gen_items> g;
-        g.emplace(::tpyapp::main::items(xs));
+        ::tpy::slot_write(g, ::tpyapp::main::items(xs));
         std::cout << "plain_refill_del" << " " << ::tpyapp::main::first((*g)) << "\n" << ::tpy::check_signals;
         g.reset();
     }
@@ -577,7 +577,7 @@ void plain_refill_del(std::vector<std::vector<int32_t>>& rows) {
 void plain_param_after_loop(std::vector<int32_t>& xs) {
     std::optional<__gen_items> g;
     for (int32_t i = 0; i < 2; ++i) {
-        g.emplace(::tpyapp::main::items(xs));
+        ::tpy::slot_write(g, ::tpyapp::main::items(xs));
         std::cout << "plain_param_after_loop" << " " << i << " " << ::tpyapp::main::first((*g)) << "\n" << ::tpy::check_signals;
     }
     int32_t v = ::tpyapp::main::first((*g));
@@ -634,7 +634,7 @@ void plain_alias(std::vector<int32_t>& xs) {
 //     print("plain_del after", xs[0])
 void plain_del(std::vector<int32_t>& xs) {
     std::optional<__gen_mutating> g;
-    g.emplace(::tpyapp::main::mutating(xs));
+    ::tpy::slot_write(g, ::tpyapp::main::mutating(xs));
     std::cout << "plain_del" << " " << ::tpyapp::main::first((*g)) << "\n" << ::tpy::check_signals;
     g.reset();
     std::cout << "plain_del after" << " " << ::tpy::__getitem__(xs, 0) << "\n" << ::tpy::check_signals;

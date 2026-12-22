@@ -62,7 +62,7 @@ __coro_f f() {
         __state = S_DONE;  // until a yield sets where to resume
         b = nullptr;
         if (flag) {
-            b = &*(__ptr_slot_f0 = Box());
+            b = &*::tpy::slot_write(__ptr_slot_f0, Box());
         }
         {
             bool __fin_ran_2 = false;

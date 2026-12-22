@@ -52,7 +52,7 @@ void main() {
     std::optional<Box> s;
     auto __match_subject_3 = ::tpyapp::main::make();
     {
-        s = std::move(__match_subject_3);
+        ::tpy::slot_write(s, std::move(__match_subject_3));
         s->v = ::tpy::BigInt(11);
         std::cout << s->v << "\n" << ::tpy::check_signals;
     }

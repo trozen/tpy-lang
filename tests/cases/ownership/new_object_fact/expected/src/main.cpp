@@ -413,7 +413,7 @@ void poly_rebound() {
     Kennel __slot_1 = Kennel(1, ::tpystd::tplib::box::Box<Hound>(Hound()));
     Kennel* k = &__slot_1;
     std::optional<Kennel> __slot_2;
-    k = &*(__slot_2 = Kennel(2, ::tpystd::tplib::box::Box<Hound>(Hound())));
+    k = &*::tpy::slot_write(__slot_2, Kennel(2, ::tpystd::tplib::box::Box<Hound>(Hound())));
     auto& __match_subject_1 = k->a;
     if (Hound* __mpoly_0 = dynamic_cast<Hound*>(&__match_subject_1)) {
         Hound& __case_0 = *__mpoly_0;
@@ -753,14 +753,14 @@ void subjects_d() {
     std::optional<Item> ai;
     auto __match_subject_9 = ::tpy::any_cast_or_panic<Item>(anyv);
     {
-        ai = std::move(__match_subject_9);
+        ::tpy::slot_write(ai, std::move(__match_subject_9));
         ai->n = ::tpy::add_check<int32_t>(ai->n, 1);
         std::cout << "any-cast" << " " << ai->n << "\n" << ::tpy::check_signals;
     }
     std::optional<Item> m;
     auto __match_subject_10 = ::tpyapp::main::make_item();
     {
-        m = std::move(__match_subject_10);
+        ::tpy::slot_write(m, std::move(__match_subject_10));
         m->n = ::tpy::add_check<int32_t>(m->n, 1);
         std::cout << "record-new" << " " << m->n << "\n" << ::tpy::check_signals;
     }

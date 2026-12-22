@@ -7,6 +7,8 @@ from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, replace
 from enum import Enum
 from typing import NamedTuple
+from .storage_write import (WriteDest, WriteRoute, WriteSource,
+                            stamp_write)
 from ...parse.nodes import (
     is_property_getter_read,
     past_cast,
@@ -2146,6 +2148,12 @@ def _hook_mode_binding(b: 'THIRMatchBinding | None', lc: _LowerCtx
         return b
     if lc.binding(b.name).frame_slot:
         if b.mode in ("assign", "copy", "ref"):
+            # The slot copy-constructs the captured part.
+            held = lc.binding(b.name).type
+            if isinstance(held, TpyType):
+                stamp_write(lc, WriteDest.FRAME_SLOT, unwrap_readonly(held),
+                            name=b.name, loc=None,
+                            source=WriteSource.BORROW)
             return replace(b, mode="frame_emplace")
         raise ThirUnsupported("res.match_binding")
     if b.mode == "assign":
@@ -2273,7 +2281,14 @@ def _lower_match_record(stmt: TpyMatch, lc: _LowerCtx,
             else:
                 mode = _capture_mode(bnode, lc)
             _witness(f"match.bind_{mode}")
-            binding = THIRMatchBinding(name=bnode.name, mode=mode)
+            binding = THIRMatchBinding(
+                name=bnode.name, mode=mode,
+                fill=(stamp_write(lc, WriteDest.OPT_LOCAL, subj_type,
+                                  name=bnode.name, loc=bnode.loc,
+                                  source=WriteSource.RELOCATED,
+                                  route=WriteRoute.HOIST_STATEMENT,
+                                  statement="subject").fill
+                      if mode == "assign_move" else None))
             if not here and not brec.borrowed_capture:
                 # A reused hoist keeps the declaring match's type: a
                 # RE-TYPING nested reuse is a sema error, so overwriting

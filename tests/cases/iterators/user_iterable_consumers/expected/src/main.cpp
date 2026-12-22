@@ -287,7 +287,7 @@ void main() {
     Bag __slot_1 = Bag();
     Bag* again = &__slot_1;
     std::optional<Bag> __slot_2;
-    again = &*(__slot_2 = Bag());
+    again = &*::tpy::slot_write(__slot_2, Bag());
     again->items.push_back("c");
     std::cout << "comp_rebound" << " " << ::tpy::ListPrinter(({
         std::vector<std::string> __result;
@@ -528,7 +528,7 @@ void main() {
         std::move(__result);
     })) << " " << c2->n << "\n" << ::tpy::check_signals;
     std::optional<Cnt> __slot_4;
-    c2 = &*(__slot_4 = Cnt(2));
+    c2 = &*::tpy::slot_write(__slot_4, Cnt(2));
     std::cout << "reassigned" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __src_42 = (*c2);
@@ -553,7 +553,7 @@ void main() {
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
     std::optional<Cnt> __slot_5;
-    c2 = &*(__slot_5 = Cnt(2));
+    c2 = &*::tpy::slot_write(__slot_5, Cnt(2));
     std::cout << "reassigned_set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpy::set_construct<int32_t>((*c2)))) << " " << c2->n << "\n" << ::tpy::check_signals;
     Tx t = Tx();
     t.begin();

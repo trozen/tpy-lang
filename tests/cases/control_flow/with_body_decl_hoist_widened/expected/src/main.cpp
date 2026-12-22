@@ -156,7 +156,7 @@ int32_t kept_manager_and_reseat() {
         }
         __with_exit_6:
         __ctx_6.__exit__({}, nullptr, {});
-        inner = &*(__slot_1 = inner->next());
+        inner = &*::tpy::slot_write(__slot_1, inner->next());
         std::cout << outer.n << "\n" << ::tpy::check_signals;
         goto __with_exit_5;
     } catch (::tpy::BaseException& __exc_5) {

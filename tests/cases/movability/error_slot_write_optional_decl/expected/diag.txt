@@ -1,0 +1,3 @@
+main.py:13: error: cannot move a P into 'p' here: P is not movable (marked @nomove)
+  a P | None (or a union holding P) holds its value inline, so the P moves into it;
+  the move is what is refused: bind the value to a name of its own and store that name (p = <name>)

@@ -222,12 +222,11 @@ void match_arm(int32_t tag, Coord p) {
 //     c = Coord(c.column + 1, 0)  # tpyc: ok
 //     return c.column
 std::expected<int32_t, Err> err_bind(std::string_view s) {
-    Coord c{};
-    {
+    Coord c = ({
         auto __try_tmp_1 = ::tpyapp::main::parse(s);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        c = ::tpy::unwrap_ref_move(*__try_tmp_1);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_1);
+    });
     c = Coord((::tpy::add_check<int32_t>(c.column, 1)), 0);
     return c.column;
 }

@@ -144,11 +144,11 @@ void show(std::string_view tag, ::tpy::Union<FBase*, int32_t*> r) {
         try {
             ::tpy::Union<FBase, int32_t> __tpy_ret_0 = static_cast<FBase&&>(std::move((*s)));
             __fin_ran_6 = true;
-            s = &*(__slot_2 = FSub(7));
+            s = &*::tpy::slot_write(__slot_2, FSub(7));
             return __tpy_ret_0;
         } catch (...) {
             if (!__fin_ran_6) {
-                s = &*(__slot_2 = FSub(7));
+                s = &*::tpy::slot_write(__slot_2, FSub(7));
             }
             throw;
         }
@@ -170,7 +170,7 @@ void show(std::string_view tag, ::tpy::Union<FBase*, int32_t*> r) {
     FSub* s = &__slot_1;
     std::optional<FSub> __slot_2;
     if (flag) {
-        s = &*(__slot_2 = FSub(2));
+        s = &*::tpy::slot_write(__slot_2, FSub(2));
     }
     {
         bool __fin_ran_7 = false;
@@ -201,7 +201,7 @@ void show(std::string_view tag, ::tpy::Union<FBase*, int32_t*> r) {
     FBase* s = &__slot_1;
     std::optional<FBase> __slot_2;
     if (flag) {
-        s = &*(__slot_2 = FBase(::tpy::as_mut_lvalue(FSub(2))));
+        s = &*::tpy::slot_write(__slot_2, FBase(::tpy::as_mut_lvalue(FSub(2))));
     }
     {
         bool __fin_ran_8 = false;

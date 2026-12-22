@@ -158,7 +158,7 @@ inline Runner::Runner() {
     auto saved = std::tuple<Cell*>(current);
     current->value = 4;
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::get<0>(saved)->value = 9;
     this->result = current->value;
 }
@@ -177,7 +177,7 @@ inline void Runner::run() {
     auto saved = std::tuple<Cell*>(current);
     current->value = 4;
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::get<0>(saved)->value = 9;
     std::cout << "method" << " " << std::get<0>(saved)->value << " " << current->value << " " << this->result << "\n" << ::tpy::check_signals;
 }
@@ -196,7 +196,7 @@ void generic(::tpy::param_val_or_ref_t<__tpy_tp_T> seed) {
     auto saved = std::tuple<Cell*>(current);
     current->value = 4;
     std::optional<Cell> __slot_2;
-    current = &*(__slot_2 = Cell(2));
+    current = &*::tpy::slot_write(__slot_2, Cell(2));
     std::get<0>(saved)->value = 9;
     std::cout << "generic" << " " << ::tpy::ValuePrinter(seed) << " " << std::get<0>(saved)->value << " " << current->value << "\n" << ::tpy::check_signals;
 }

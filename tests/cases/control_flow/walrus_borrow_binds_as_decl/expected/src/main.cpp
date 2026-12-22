@@ -121,7 +121,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     case S_JOIN_0: {
         f->n = ::tpy::add_check<int32_t>(f->n, 100);
         auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
-        std::get<0>(t) = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         std::get<1>(t) = std::get<1>(__tup_1);
         if (((a = std::get<1>(t), *a).n > 0)) {
             __state = S_RESUME_1;
@@ -135,7 +135,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     case S_JOIN_1: {
         if (c) {
             auto __tup_2 = ::tpyapp::main::make_mixed(9, v);
-            std::get<0>(t) = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+            std::get<0>(t) = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
             std::get<1>(t) = std::get<1>(__tup_2);
         }
         a->n = ::tpy::add_check<int32_t>(a->n, 1000);
@@ -450,7 +450,7 @@ void try_owned() {
     std::optional<Animal> p;
     {
         try {
-            if (((p = Animal(), *p).n > 0)) {
+            if (((::tpy::slot_write(p, Animal()), *p).n > 0)) {
                 p->n = ::tpy::add_check<int32_t>(p->n, 3);
             }
         } catch (...) {
@@ -603,11 +603,11 @@ void branch_fresh(bool c) {
     std::optional<Animal> __slot_2;
     Animal* p;
     if (c) {
-        if (((p = &*(__slot_1 = Animal()), *p).n > 0)) {
+        if (((p = &*::tpy::slot_write(__slot_1, Animal()), *p).n > 0)) {
             p->n = ::tpy::add_check<int32_t>(p->n, 6);
         }
     } else {
-        p = &*(__slot_2 = Animal());
+        p = &*::tpy::slot_write(__slot_2, Animal());
     }
     std::cout << "branch fresh" << " " << p->n << "\n" << ::tpy::check_signals;
 }
@@ -653,7 +653,7 @@ void try_fresh_then_borrow() {
     Animal* p;
     {
         try {
-            if (((p = &*(__slot_1 = Animal()), *p).n > 0)) {
+            if (((p = &*::tpy::slot_write(__slot_1, Animal()), *p).n > 0)) {
                 p->n = ::tpy::add_check<int32_t>(p->n, 10);
             }
             p = &(a);
@@ -684,9 +684,9 @@ void try_name_moves(int32_t k) {
     std::optional<Animal> q;
     {
         try {
-            q = Animal();
+            ::tpy::slot_write(q, Animal());
             q->n = k;
-            if (((p = std::move((*q)), *p).n > 0)) {
+            if (((::tpy::slot_write(p, std::move((*q))), *p).n > 0)) {
                 std::cout << "try name moves in" << " " << p->n << "\n" << ::tpy::check_signals;
             }
         } catch (...) {
@@ -713,7 +713,7 @@ void over_hoisted_owner(int32_t k) {
     std::optional<Animal> q;
     {
         try {
-            q = Animal();
+            ::tpy::slot_write(q, Animal());
             q->n = k;
         } catch (...) {
             std::cout << "over hoisted owner finally" << "\n" << ::tpy::check_signals;
@@ -737,7 +737,7 @@ void over_hoisted_owner(int32_t k) {
 void name_moves() {
     Animal q = Animal();
     std::optional<Animal> p;
-    if (((p = std::move(q), *p).n > 0)) {
+    if (((::tpy::slot_write(p, std::move(q)), *p).n > 0)) {
         (*p).n = ::tpy::add_check<int32_t>((*p).n, 5);
     }
     std::cout << "name moves" << " " << (*p).n << "\n" << ::tpy::check_signals;
@@ -759,7 +759,7 @@ void borrow_then_own() {
         p->n = ::tpy::add_check<int32_t>(p->n, 7);
     }
     std::optional<Animal> __slot_1;
-    p = &*(__slot_1 = Animal());
+    p = &*::tpy::slot_write(__slot_1, Animal());
     p->n = 20;
     std::cout << "borrow then own" << " " << h.a.n << " " << p->n << "\n" << ::tpy::check_signals;
 }

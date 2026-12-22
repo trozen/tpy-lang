@@ -80,7 +80,7 @@ std::optional<Box> opt_via_closure(bool flag) {
     Box* b = nullptr;
     std::optional<Box> __slot_1;
     if (flag) {
-        b = &*(__slot_1 = Box());
+        b = &*::tpy::slot_write(__slot_1, Box());
     }
     auto bump = [&b]() {
         if ((b != nullptr)) {

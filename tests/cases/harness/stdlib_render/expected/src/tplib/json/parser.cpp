@@ -711,23 +711,21 @@ std::expected<std::string, JsonError> JsonReader::_unescape(int32_t start, int32
                 if ((!(((::tpy::add_check<int32_t>(i, 4)) < end)))) {
                     return ::tpy::make_unexpected(JsonError("Invalid \\uXXXX escape", i));
                 }
-                int32_t code;
-                {
+                int32_t code = ({
                     auto __try_tmp_6 = this->_parse_hex4((::tpy::add_check<int32_t>(i, 1)));
                     if (!__try_tmp_6.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_6.error()));
-                    code = ::tpy::unwrap_ref_move(*__try_tmp_6);
-                }
+                    ::tpy::unwrap_ref_move(*__try_tmp_6);
+                });
                 i = ::tpy::add_check<int32_t>(i, 4);
                 if ((((((code >= 55296) && (code <= 56319)) && ((::tpy::add_check<int32_t>(i, 2)) < end)) && (::tpy::__getitem__(this->_data, (::tpy::add_check<int32_t>(i, 1))) == '\\')) && (::tpy::__getitem__(this->_data, (::tpy::add_check<int32_t>(i, 2))) == 'u'))) {
                     if ((!(((::tpy::add_check<int32_t>(i, 6)) < end)))) {
                         return ::tpy::make_unexpected(JsonError("Invalid \\uXXXX escape", (::tpy::add_check<int32_t>(i, 2))));
                     }
-                    int32_t low;
-                    {
+                    int32_t low = ({
                         auto __try_tmp_7 = this->_parse_hex4((::tpy::add_check<int32_t>(i, 3)));
                         if (!__try_tmp_7.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_7.error()));
-                        low = ::tpy::unwrap_ref_move(*__try_tmp_7);
-                    }
+                        ::tpy::unwrap_ref_move(*__try_tmp_7);
+                    });
                     if (((low >= 56320) && (low <= 57343))) {
                         code = (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(65536, (::tpy::lshift_check<int32_t>((::tpy::sub_check<int32_t>(code, 55296)), 10)))), (::tpy::sub_check<int32_t>(low, 56320))));
                         i = ::tpy::add_check<int32_t>(i, 6);

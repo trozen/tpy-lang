@@ -234,7 +234,7 @@ void float32_width() {
     ::tpy::ordered_map<std::string, float> __slot_1 = ::tpy::ordered_map<std::string, float>({{"a", static_cast<float>(0.25)}});
     ::tpy::ordered_map<std::string, float>* e = &__slot_1;
     std::optional<::tpy::ordered_map<std::string, float>> __slot_2;
-    e = &*(__slot_2 = ::tpy::ordered_map<std::string, float>({{"k", static_cast<float>(0.5)}}));
+    e = &*::tpy::slot_write(__slot_2, ::tpy::ordered_map<std::string, float>({{"k", static_cast<float>(0.5)}}));
     std::cout << "float32_width" << " " << ::tpy::print_float(static_cast<double>(::tpy::__getitem__((*e), "k"))) << "\n" << ::tpy::check_signals;
 }
 
@@ -258,7 +258,7 @@ void lambda_params(const std::function<double(double)>& h) {
 void generic_t(std::vector<double>& xs) {
     std::vector<double>* ys = &(xs);
     std::optional<std::vector<double>> __slot_1;
-    ys = &*(__slot_1 = ::tpyapp::main::empty_list<double>(3));
+    ys = &*::tpy::slot_write(__slot_1, ::tpyapp::main::empty_list<double>(3));
     ys->push_back(2.5);
     std::cout << "generic_t" << " " << ::tpy::ListPrinter((*ys)) << "\n" << ::tpy::check_signals;
 }
@@ -289,7 +289,7 @@ void nested_empty(std::vector<std::vector<double>>& xss) {
 void float_values(std::vector<double>& xs, std::vector<double>& fs) {
     std::vector<double>* ys = &(xs);
     std::optional<std::vector<double>> __slot_1;
-    ys = &*(__slot_1 = ({
+    ys = &*::tpy::slot_write(__slot_1, ({
         std::vector<double> __result;
         auto& __obj_0 = fs;
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -327,7 +327,7 @@ void int_hint_round(double v) {
 void generic_method(std::vector<double>& xs) {
     std::vector<double>* ys = &(xs);
     std::optional<std::vector<double>> __slot_1;
-    ys = &*(__slot_1 = Maker().make_list<double>(3));
+    ys = &*::tpy::slot_write(__slot_1, Maker().make_list<double>(3));
     ys->push_back(2.5);
     std::cout << "generic_method" << " " << ::tpy::ListPrinter((*ys)) << "\n" << ::tpy::check_signals;
 }
@@ -358,8 +358,8 @@ __gen_gen_body gen_body(std::vector<double>& fs) {
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        e = &*(__ptr_slot_f0 = ::tpy::ordered_map<std::string, float>({{"a", static_cast<float>(0.25)}}));
-        e = &*(__ptr_slot_f1 = ::tpy::ordered_map<std::string, float>({{"k", static_cast<float>(0.5)}}));
+        e = &*::tpy::slot_write(__ptr_slot_f0, ::tpy::ordered_map<std::string, float>({{"a", static_cast<float>(0.25)}}));
+        e = &*::tpy::slot_write(__ptr_slot_f1, ::tpy::ordered_map<std::string, float>({{"k", static_cast<float>(0.5)}}));
         __state = S_DONE;
         double __tpy_async_ret = (static_cast<double>(::tpy::__getitem__((*e), "k")) + (::tpy::__getitem__(fs, 0)));
         return ::tpystd::tpy::Poll<double>::ready(std::move(__tpy_async_ret));
@@ -726,7 +726,7 @@ void __tpy_init() {
     static ::tpy::ordered_map<std::string, float> __global_slot_1 = ::tpy::ordered_map<std::string, float>({{"a", static_cast<float>(0.25)}});
     mod_e = &__global_slot_1;
     static std::optional<::tpy::ordered_map<std::string, float>> __global_slot_2;
-    mod_e = &*(__global_slot_2 = ::tpy::ordered_map<std::string, float>({{"k", static_cast<float>(0.5)}}));
+    mod_e = &*::tpy::slot_write(__global_slot_2, ::tpy::ordered_map<std::string, float>({{"k", static_cast<float>(0.5)}}));
     std::cout << "module" << " " << ::tpy::print_float(static_cast<double>(::tpy::__getitem__((*mod_e), "k"))) << "\n" << ::tpy::check_signals;
 }
 

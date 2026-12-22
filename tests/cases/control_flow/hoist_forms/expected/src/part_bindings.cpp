@@ -62,12 +62,12 @@ void unpack_forms(bool c) {
     ::tpyapp::fixtures::P* y;
     if (c) {
         auto __tup_1 = ::tpyapp::fixtures::make_pair(1);
-        x = &*(__slot_1 = std::move(std::get<0>(__tup_1)));
-        y = &*(__slot_2 = std::move(std::get<1>(__tup_1)));
+        x = &*::tpy::slot_write(__slot_1, std::move(std::get<0>(__tup_1)));
+        y = &*::tpy::slot_write(__slot_2, std::move(std::get<1>(__tup_1)));
     } else {
         auto __tup_2 = ::tpyapp::fixtures::make_pair(5);
-        x = &*(__slot_3 = std::move(std::get<0>(__tup_2)));
-        y = &*(__slot_4 = std::move(std::get<1>(__tup_2)));
+        x = &*::tpy::slot_write(__slot_3, std::move(std::get<0>(__tup_2)));
+        y = &*::tpy::slot_write(__slot_4, std::move(std::get<1>(__tup_2)));
     }
     ::tpyapp::fixtures::P& keep = (*x);
     x->v = ::tpy::add_check<int32_t>(x->v, 100);
@@ -76,7 +76,7 @@ void unpack_forms(bool c) {
     int32_t k;
     for (int32_t i = 0; i < 3; ++i) {
         auto __tup_3 = ::tpyapp::fixtures::make_mixed(i);
-        z = std::move(std::get<0>(__tup_3));
+        ::tpy::slot_write(z, std::move(std::get<0>(__tup_3)));
         k = std::get<1>(__tup_3);
     }
     ::tpyapp::fixtures::P& kz = (*z);
@@ -87,7 +87,7 @@ void unpack_forms(bool c) {
     ::tpyapp::fixtures::P* old = w;
     std::optional<::tpyapp::fixtures::P> __slot_6;
     auto __tup_4 = ::tpyapp::fixtures::make_mixed(7);
-    w = &*(__slot_6 = std::move(std::get<0>(__tup_4)));
+    w = &*::tpy::slot_write(__slot_6, std::move(std::get<0>(__tup_4)));
     k = std::get<1>(__tup_4);
     w->v = ::tpy::add_check<int32_t>(w->v, 1);
     std::cout << "unpack rebind" << " " << w->v << " " << old->v << "\n" << ::tpy::check_signals;
@@ -97,8 +97,8 @@ void unpack_forms(bool c) {
     std::optional<::tpyapp::fixtures::P> __slot_8;
     std::optional<::tpyapp::fixtures::P> __slot_9;
     auto __tup_5 = ::tpyapp::fixtures::make_pair(5);
-    r = &*(__slot_8 = std::move(std::get<0>(__tup_5)));
-    r = &*(__slot_9 = std::move(std::get<1>(__tup_5)));
+    r = &*::tpy::slot_write(__slot_8, std::move(std::get<0>(__tup_5)));
+    r = &*::tpy::slot_write(__slot_9, std::move(std::get<1>(__tup_5)));
     r->v = ::tpy::add_check<int32_t>(r->v, 1);
     std::cout << "unpack repeat" << " " << r->v << " " << old->v << "\n" << ::tpy::check_signals;
     std::vector<int32_t> __slot_10 = {1};
@@ -106,7 +106,7 @@ void unpack_forms(bool c) {
     std::vector<int32_t>& old_xs = (*xs);
     std::optional<std::vector<int32_t>> __slot_11;
     auto __tup_6 = ::tpyapp::fixtures::make_list(3);
-    xs = &*(__slot_11 = std::move(std::get<0>(__tup_6)));
+    xs = &*::tpy::slot_write(__slot_11, std::move(std::get<0>(__tup_6)));
     int32_t n = std::get<1>(__tup_6);
     xs->push_back(n);
     std::cout << "unpack list" << " " << ::tpy::ListPrinter((*xs)) << " " << ::tpy::ListPrinter(old_xs) << "\n" << ::tpy::check_signals;
@@ -115,7 +115,7 @@ void unpack_forms(bool c) {
     ::tpy::ordered_map<int32_t, int32_t>& old_d = (*d);
     std::optional<::tpy::ordered_map<int32_t, int32_t>> __slot_13;
     auto __tup_7 = ::tpyapp::fixtures::make_dict(3);
-    d = &*(__slot_13 = std::move(std::get<0>(__tup_7)));
+    d = &*::tpy::slot_write(__slot_13, std::move(std::get<0>(__tup_7)));
     n = std::get<1>(__tup_7);
     ::tpy::__setitem__((*d), 2, n);
     std::cout << "unpack dict" << " " << ::tpy::DictPrinter((*d)) << " " << ::tpy::DictPrinter(old_d) << "\n" << ::tpy::check_signals;
@@ -124,7 +124,7 @@ void unpack_forms(bool c) {
     ::tpy::ordered_set<int32_t>& old_st = (*st);
     std::optional<::tpy::ordered_set<int32_t>> __slot_15;
     auto __tup_8 = ::tpyapp::fixtures::make_set(3);
-    st = &*(__slot_15 = std::move(std::get<0>(__tup_8)));
+    st = &*::tpy::slot_write(__slot_15, std::move(std::get<0>(__tup_8)));
     n = std::get<1>(__tup_8);
     st->insert(n);
     std::cout << "unpack set" << " " << ::tpy::print_bool((old_st.contains(1))) << " " << ::tpy::print_bool(((*st).contains(3))) << " " << ::tpy::print_bool(((*st).contains(4))) << " " << ::tpy::print_bool(((*st).contains(1))) << "\n" << ::tpy::check_signals;
@@ -142,7 +142,7 @@ void unpack_forms(bool c) {
 void walrus_forms() {
     std::optional<::tpyapp::fixtures::P> w;
     for (int32_t i = 0; i < 3; ++i) {
-        if (((w = ::tpyapp::fixtures::P(i), *w).v >= 0)) {
+        if (((::tpy::slot_write(w, ::tpyapp::fixtures::P(i)), *w).v >= 0)) {
         }
     }
     ::tpyapp::fixtures::P& kw = (*w);

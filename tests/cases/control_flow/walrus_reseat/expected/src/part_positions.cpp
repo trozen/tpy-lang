@@ -22,7 +22,7 @@ void loop_clobber(::tpyapp::fixtures::H& h) {
     std::optional<::tpyapp::fixtures::A> __slot_1;
     while ((i < 1)) {
         prev = x;
-        std::cout << "loop_clobber" << " " << (x = &*(__slot_1 = ::tpyapp::fixtures::A(i)), x)->n << " " << prev->n << "\n" << ::tpy::check_signals;
+        std::cout << "loop_clobber" << " " << (x = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::A(i)), x)->n << " " << prev->n << "\n" << ::tpy::check_signals;
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     std::cout << "loop_clobber" << " " << prev->n << " " << x->n << "\n" << ::tpy::check_signals;

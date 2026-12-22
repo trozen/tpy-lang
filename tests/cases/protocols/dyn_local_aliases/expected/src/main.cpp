@@ -45,9 +45,9 @@ void __tpy_init() {
     static std::optional<::tpy::RefAdapter<::tpyapp::fixtures::Shape, ::tpyapp::fixtures::Sq>> __global_slot_3;
     ::tpyapp::main::main();
     static std::optional<::tpyapp::fixtures::Sq> __global_slot_1;
-    G = &*(__global_slot_1 = ::tpyapp::fixtures::Sq(2));
+    G = &*::tpy::slot_write(__global_slot_1, ::tpyapp::fixtures::Sq(2));
     static std::optional<::tpyapp::fixtures::Dog> __global_slot_2;
-    D = &*(__global_slot_2 = ::tpyapp::fixtures::Dog(3));
+    D = &*::tpy::slot_write(__global_slot_2, ::tpyapp::fixtures::Dog(3));
     __global_slot_3.emplace((*G));
     S = &*__global_slot_3;
     S->grow();

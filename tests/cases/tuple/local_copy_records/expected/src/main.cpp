@@ -31,7 +31,7 @@ void free_fn(const std::tuple<A*, int32_t>& t) {
     std::cout << "free_fn decl" << " " << std::get<0>(t)->v << " " << std::get<0>(q)->v << "\n" << ::tpy::check_signals;
     std::optional<A> __slot_2;
     auto __tup_2 = std::tuple<A, int32_t>{(*std::get<0>(t)), std::get<1>(t)};
-    std::get<0>(q) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+    std::get<0>(q) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
     std::get<1>(q) = std::move(std::get<1>(__tup_2));
     std::get<0>(q)->v = 6;
     std::cout << "free_fn rebind" << " " << std::get<0>(t)->v << " " << std::get<0>(q)->v << "\n" << ::tpy::check_signals;
@@ -44,7 +44,7 @@ void free_fn(const std::tuple<A*, int32_t>& t) {
 //     print("walrus after", t[0].v, w[0].v)
 void walrus(const std::tuple<A*, int32_t>& t) {
     std::optional<std::tuple<A, int32_t>> w;
-    std::cout << "walrus" << " " << std::get<0>((w = std::tuple<A, int32_t>{(*std::get<0>(t)), std::get<1>(t)}, *w)).v << "\n" << ::tpy::check_signals;
+    std::cout << "walrus" << " " << std::get<0>((::tpy::slot_write(w, std::tuple<A, int32_t>{(*std::get<0>(t)), std::get<1>(t)}), *w)).v << "\n" << ::tpy::check_signals;
     std::get<0>((*w)).v = 7;
     std::cout << "walrus after" << " " << std::get<0>(t)->v << " " << std::get<0>((*w)).v << "\n" << ::tpy::check_signals;
 }

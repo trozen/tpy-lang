@@ -63,7 +63,7 @@ int32_t opt_look_ro(const ::tpyapp::fixtures::Shape* s) {
 void optional_param(::tpyapp::fixtures::Sq* o, const ::tpyapp::fixtures::Sq& q, ::tpyapp::fixtures::Sq& m) {
     std::optional<::tpyapp::fixtures::Sq> b;
     for (int32_t _i = 0; _i < 1; ++_i) {
-        b = ::tpyapp::fixtures::Sq(2);
+        ::tpy::slot_write(b, ::tpyapp::fixtures::Sq(2));
     }
     b->grow();
     ::tpy::RefAdapter<::tpyapp::fixtures::Shape, ::tpyapp::fixtures::Sq> __tmp_1{(*b)};

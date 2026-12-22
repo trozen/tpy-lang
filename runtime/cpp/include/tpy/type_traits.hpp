@@ -10,6 +10,8 @@
 #include <array>
 #include <concepts>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <iterator>
 #include <memory>
@@ -1052,6 +1054,120 @@ decltype(auto) param_handoff(Src&& s) {
     }
 }
 
+// Panic and abort - called on fatal runtime errors. Defined here rather than
+// in core.hpp so a TU reaching `slot_write` through this header alone has the
+// panic its failed landing ends in.
+[[noreturn, gnu::noinline, gnu::cold]] inline void tpy_panic(
+    std::string_view msg) {
+    std::fputs("TurboPython panic: ", stderr);
+    std::fwrite(msg.data(), 1, msg.size(), stderr);
+    std::fputc('\n', stderr);
+    std::exit(1);
+}
+
+namespace detail {
+[[noreturn]] inline void land_failed() {
+    tpy_panic("moving a value into its storage raised after the old value "
+              "was released");
+}
+
+// The old payload is gone when this runs: a throw would leave a pointer the
+// program published into the slot aimed at nothing, so it panics instead.
+template <class T, class Src>
+void land(std::optional<T>& slot, Src&& v) {
+    try {
+        slot.emplace(std::forward<Src>(v));
+    } catch (...) {
+        land_failed();
+    }
+}
+}  // namespace detail
+
+// The write of a value into an owning slot a local points into (`p =
+// &*::tpy::slot_write(__slot_1, v)`). C++ picks the form per payload type: a
+// payload that takes an assignment from the source is assigned, so a source
+// aliasing the old value stays valid; a pointer is no value here: it would
+// convert into `std::optional<bool>` as its null test.
+template <class T, class Src>
+    requires (std::is_assignable_v<std::optional<T>&, T&&>
+              && std::is_assignable_v<std::optional<T>&, Src&&>
+              && (std::is_pointer_v<T>
+                  || (!std::is_pointer_v<std::remove_cvref_t<Src>>
+                      && !std::is_null_pointer_v<std::remove_cvref_t<Src>>)))
+std::optional<T>& slot_write(std::optional<T>& slot, Src&& s) {
+    slot = std::forward<Src>(s);
+    return slot;
+}
+
+// A converting source (a `BytesView` into `optional<Bytes>`): built first,
+// then assigned, so a view of the old payload is read before it changes.
+template <class T, class Src>
+    requires (std::is_assignable_v<std::optional<T>&, T&&>
+              && !std::is_assignable_v<std::optional<T>&, Src&&>
+              && !is_std_optional_v<std::remove_cvref_t<Src>>
+              && !std::is_pointer_v<std::remove_cvref_t<Src>>
+              && !std::is_null_pointer_v<std::remove_cvref_t<Src>>)
+std::optional<T>& slot_write(std::optional<T>& slot, Src&& s) {
+    T next(std::forward<Src>(s));
+    slot = std::move(next);
+    return slot;
+}
+
+// A payload without assignment (a raw-lock holder, a frame): the parameter is
+// the new value, complete before the old one goes (a prvalue is elided into
+// it; anything else is moved, copied or converted while the old one lives).
+template <class T>
+    requires (!std::is_assignable_v<std::optional<T>&, T&&>)
+std::optional<T>& slot_write(std::optional<T>& slot,
+                             std::type_identity_t<T> s) {
+    slot.reset();
+    detail::land(slot, std::move(s));
+    return slot;
+}
+
+// An optional source into such a payload: its value when engaged; empty
+// empties the slot, as `slot = opt` does for an assignable payload.
+template <class T, class U>
+    requires (!std::is_assignable_v<std::optional<T>&, T&&>)
+std::optional<T>& slot_write(std::optional<T>& slot, std::optional<U>&& s) {
+    if (!s.has_value()) {
+        slot.reset();
+        return slot;
+    }
+    return ::tpy::slot_write(slot, T(std::move(*s)));
+}
+
+// A source such a payload builds from only explicitly (a `span` into a holder
+// whose converting constructor is `explicit`): the by-value parameter cannot
+// take it, so it is built here, while the old payload lives.
+template <class T, class Src>
+    requires (!std::is_assignable_v<std::optional<T>&, T&&>
+              && !is_std_optional_v<std::remove_cvref_t<Src>>
+              && std::is_constructible_v<T, Src&&>
+              && !std::is_convertible_v<Src&&, T>)
+std::optional<T>& slot_write(std::optional<T>& slot, Src&& s) {
+    return ::tpy::slot_write(slot, T(std::forward<Src>(s)));
+}
+
+namespace detail {
+// `reseat_result`'s write: its rvalue source is a call result or a try temp's
+// unwrap, never the slot's own payload, so a payload without assignment is
+// landed with one move. Only a `T` rvalue lands directly: any other source is
+// built into a `T` by `slot_write` first, so a throwing conversion leaves the
+// old payload in place rather than terminating with the slot empty.
+template <class T, class Src>
+std::optional<T>& slot_write_separate(std::optional<T>& slot, Src&& s) {
+    if constexpr (std::is_assignable_v<std::optional<T>&, T&&>
+                  || !std::is_same_v<Src, T>) {
+        return ::tpy::slot_write(slot, std::forward<Src>(s));
+    } else {
+        slot.reset();
+        detail::land(slot, std::move(s));
+        return slot;
+    }
+}
+}  // namespace detail
+
 // Whether an open-`T` result binding from `Src` aliases its source: a
 // reference at a reference storage type. A raw pointer (`T = Ptr[A]`) is a
 // value: the binding copies the pointer, as the twin's `A* best` does.
@@ -1070,14 +1186,8 @@ template <class T, class Ptr, class Slot, class Src>
 void reseat_result(Ptr& p, Slot& slot, Src&& s) {
     if constexpr (result_aliases_v<T, Src>) {
         p = &s;
-    } else if constexpr (std::is_assignable_v<Slot&, Src&&>) {
-        p = &*(slot = std::forward<Src>(s));
     } else {
-        // A view source (a `bytes` parameter's `BytesView`) builds the
-        // storage type, as the twin's `Bytes acc{z}`; it is built before
-        // the slot is assigned, so a source aliasing the slot stays valid.
-        storage_t<T> value(std::forward<Src>(s));
-        p = &*(slot = std::move(value));
+        p = &*detail::slot_write_separate(slot, std::forward<Src>(s));
     }
 }
 
@@ -1106,12 +1216,10 @@ using opt_fresh_slot_t = std::conditional_t<
 
 // The write of a fresh value -- a `T | None` result or a `T` -- into a generic
 // `T | None` local: at the pointer form the value lands in the write's storage
-// and the local points at it, at the value form the local takes the value. The
-// storage is assigned, so a source aliasing its payload (`m = d.get(k, m)`)
-// stays valid; a payload without assignment is rebuilt in place instead, at
-// either form (BUGS.md#opt-write-fresh-emplace-self-alias). An empty result
-// leaves the pointer form's storage alone, since an alias may still point into
-// what an earlier pass put there. A pointer is no fresh value: at the value form it would convert into
+// and the local points at it, at the value form the local takes the value,
+// both through `slot_write`. An empty result leaves the pointer form's storage
+// alone, since an alias may still point into what an earlier pass put there. A
+// pointer is no fresh value: at the value form it would convert into
 // `std::optional<bool>` as its null test.
 template <class Dest, class Slot, class Src>
     requires (std::is_pointer_v<Dest>
@@ -1121,23 +1229,20 @@ Dest& opt_write_fresh(Dest& dest, std::optional<Slot>& slot, Src&& s) {
     if constexpr (std::is_pointer_v<Dest>) {
         if constexpr (is_std_optional_v<std::remove_cvref_t<Src>>) {
             if (!s.has_value()) return dest = nullptr;
-            return ::tpy::opt_write_fresh(dest, slot, *std::forward<Src>(s));
-        } else if constexpr (std::is_assignable_v<Slot&, Src&&>) {
-            return dest = &*(slot = std::forward<Src>(s));
+            return dest = &*::tpy::slot_write(slot, *std::forward<Src>(s));
         } else {
-            return dest = &slot.emplace(std::forward<Src>(s));
+            return dest = &*::tpy::slot_write(slot, std::forward<Src>(s));
         }
-    } else if constexpr (std::is_assignable_v<Dest&, Src&&>) {
-        return dest = std::forward<Src>(s);
-    } else if constexpr (is_std_optional_v<std::remove_cvref_t<Src>>) {
+    } else if constexpr (is_std_optional_v<std::remove_cvref_t<Src>>
+                         && !std::is_assignable_v<Dest&, Src&&>) {
         if (!s.has_value()) {
             dest.reset();
             return dest;
         }
-        dest.emplace(*std::forward<Src>(s));
+        ::tpy::slot_write(dest, *std::forward<Src>(s));
         return dest;
     } else {
-        dest.emplace(std::forward<Src>(s));
+        ::tpy::slot_write(dest, std::forward<Src>(s));
         return dest;
     }
 }

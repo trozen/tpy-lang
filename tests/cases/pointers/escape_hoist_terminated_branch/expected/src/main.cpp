@@ -22,7 +22,7 @@ void terminated_branch() {
     Point* saved = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
         std::vector<Point> items = {Point(99, 99)};
-        Point* p = &*(__slot_2 = Point(i, i));
+        Point* p = &*::tpy::slot_write(__slot_2, Point(i, i));
         if ((i == 0)) {
             p = &(::tpy::__getitem__(items, 0));
             continue;

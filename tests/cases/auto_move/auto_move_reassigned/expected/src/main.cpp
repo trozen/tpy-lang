@@ -21,7 +21,7 @@ int32_t test() {
     Point* p = &__slot_1;
     p->x = 10;
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point());
+    p = &*::tpy::slot_write(__slot_2, Point());
     p->x = 20;
     return ::tpyapp::main::consume(std::move((*p)));
 }

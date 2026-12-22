@@ -370,9 +370,9 @@ void main(bool flag) {
     std::optional<::tpyapp::defs::__gen_gen> __slot_2;
     ::tpyapp::defs::__gen_gen* g;
     if (flag) {
-        g = &__slot_1.emplace(::tpyapp::defs::gen(::tpyapp::defs::S, 9));
+        g = &*::tpy::slot_write(__slot_1, ::tpyapp::defs::gen(::tpyapp::defs::S, 9));
     } else {
-        g = &__slot_2.emplace(::tpyapp::defs::gen(::tpyapp::defs::S, 8));
+        g = &*::tpy::slot_write(__slot_2, ::tpyapp::defs::gen(::tpyapp::defs::S, 8));
     }
     auto& __src_3 = (*g);
     auto&& __itr_3 = ::tpy::__iter__(__src_3);

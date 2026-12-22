@@ -131,7 +131,7 @@ __gen_unpack_own_gen unpack_own_gen(::tpyapp::fixtures::P& d) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::part_forms::pack(d);
-        a = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        a = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         b = std::get<1>(__tup_1);
         a->n = ::tpy::add_check<int32_t>(a->n, 1);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -143,7 +143,7 @@ __gen_unpack_own_gen unpack_own_gen(::tpyapp::fixtures::P& d) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        a = &*(__ptr_slot_f1 = ::tpyapp::fixtures::P(9));
+        a = &*::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::P(9));
         a->n = ::tpy::add_check<int32_t>(a->n, 1);
         __state = S_DONE;
         int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(a->n, b->n));
@@ -172,7 +172,7 @@ int32_t unpack_own_sync(::tpyapp::fixtures::P& d) {
     const ::tpyapp::fixtures::P& b = (*std::get<1>(__tup_1));
     a->n = ::tpy::add_check<int32_t>(a->n, 1);
     std::optional<::tpyapp::fixtures::P> __slot_1;
-    a = &*(__slot_1 = ::tpyapp::fixtures::P(a->n));
+    a = &*::tpy::slot_write(__slot_1, ::tpyapp::fixtures::P(a->n));
     a->n = ::tpy::add_check<int32_t>(a->n, 1);
     return (::tpy::add_check<int32_t>(a->n, b.n));
 }

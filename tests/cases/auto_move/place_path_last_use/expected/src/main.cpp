@@ -829,7 +829,7 @@ void narrowed_root(bool c) {
     HC* h = nullptr;
     std::optional<HC> __slot_1;
     if (c) {
-        h = &*(__slot_1 = ::tpyapp::main::mkc(54));
+        h = &*::tpy::slot_write(__slot_1, ::tpyapp::main::mkc(54));
     }
     if ((h != nullptr)) {
         A __tmp_1 = h->a;

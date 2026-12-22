@@ -2125,6 +2125,9 @@ class CompoundEntry(NamedTuple):
     declared: 'dict[str, TpyType]'
     decls: 'list[HoistDecl]'
     loop_depth: int
+    # The names bound before the statement: a write of one inside it
+    # rebinds, any other is declared ahead of it.
+    before: 'frozenset[str]' = frozenset()
 
 
 class _LowerCtx:

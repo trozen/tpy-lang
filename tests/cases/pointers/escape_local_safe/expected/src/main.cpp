@@ -17,7 +17,7 @@ void loop_escape_copy_ok() {
     std::optional<Point> __slot_2;
     for (int32_t i = 0; i < 3; ++i) {
         Point p = Point(i, i);
-        saved = &*(__slot_2 = Point(p));
+        saved = &*::tpy::slot_write(__slot_2, Point(p));
     }
     std::cout << saved->x << " " << saved->y << "\n" << ::tpy::check_signals;
 }
@@ -33,7 +33,7 @@ void loop_rvalue_ok() {
     Point* saved = &__slot_1;
     std::optional<Point> __slot_2;
     for (int32_t i = 0; i < 3; ++i) {
-        saved = &*(__slot_2 = Point(i, i));
+        saved = &*::tpy::slot_write(__slot_2, Point(i, i));
     }
     std::cout << saved->x << " " << saved->y << "\n" << ::tpy::check_signals;
 }
@@ -167,7 +167,7 @@ void lvalue_init_rvalue_rebind() {
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& p = *__beg_0;
         if ((p.x > best->x)) {
-            best = &*(__slot_1 = Point(p));
+            best = &*::tpy::slot_write(__slot_1, Point(p));
         }
     }
     std::cout << best->x << " " << best->y << "\n" << ::tpy::check_signals;
@@ -186,7 +186,7 @@ void rvalue_alias_preserved() {
     Point* p = &__slot_1;
     Point& alias = (*p);
     std::optional<Point> __slot_2;
-    p = &*(__slot_2 = Point(2, 2));
+    p = &*::tpy::slot_write(__slot_2, Point(2, 2));
     std::cout << alias.x << " " << alias.y << "\n" << ::tpy::check_signals;
     std::cout << p->x << " " << p->y << "\n" << ::tpy::check_signals;
 }
@@ -202,7 +202,7 @@ void if_branch_rvalue_rebind() {
     Point* p = &__slot_1;
     std::optional<Point> __slot_2;
     if ((p->x > 0)) {
-        p = &*(__slot_2 = Point(2, 2));
+        p = &*::tpy::slot_write(__slot_2, Point(2, 2));
     }
     std::cout << p->x << " " << p->y << "\n" << ::tpy::check_signals;
 }
@@ -221,9 +221,9 @@ void if_else_rvalue_rebinds() {
     std::optional<Point> __slot_2;
     std::optional<Point> __slot_3;
     if ((p->x > 0)) {
-        p = &*(__slot_2 = Point(2, 2));
+        p = &*::tpy::slot_write(__slot_2, Point(2, 2));
     } else {
-        p = &*(__slot_3 = Point(3, 3));
+        p = &*::tpy::slot_write(__slot_3, Point(3, 3));
     }
     std::cout << p->x << " " << p->y << "\n" << ::tpy::check_signals;
 }
@@ -242,7 +242,7 @@ void if_alias_preserved() {
     Point& alias = (*p);
     std::optional<Point> __slot_2;
     if ((p->x > 0)) {
-        p = &*(__slot_2 = Point(2, 2));
+        p = &*::tpy::slot_write(__slot_2, Point(2, 2));
     }
     std::cout << alias.x << " " << alias.y << "\n" << ::tpy::check_signals;
     std::cout << p->x << " " << p->y << "\n" << ::tpy::check_signals;
@@ -262,7 +262,7 @@ void while_rvalue_rebind() {
     int32_t i = 0;
     std::optional<Point> __slot_2;
     while ((i < 3)) {
-        p = &*(__slot_2 = Point(i, i));
+        p = &*::tpy::slot_write(__slot_2, Point(i, i));
         i = (::tpy::add_check<int32_t>(i, 1));
     }
     std::cout << p->x << " " << p->y << "\n" << ::tpy::check_signals;

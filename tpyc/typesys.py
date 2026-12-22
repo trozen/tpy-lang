@@ -11,6 +11,7 @@ Defines the core types available in TurboPython:
 """
 
 from __future__ import annotations
+import math
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace as dc_replace
 from enum import Enum, auto
@@ -23,8 +24,8 @@ from .module_names import public_module_name
 from .compilation_context import compiled_module, get_current_compiler, require_current_compiler
 from .identity_map import IdentityMap, IdentitySet, Shared
 from .symbol_binding import SymbolKind, is_kind, walk_attribute_chain
-from .facts import (FACT_CHECKS, Kind, Seal, check_trait_query, fact, is_published,
-                    note_fallback_read, records_unsolved)
+from .facts import (FACT_CHECKS, Kind, Seal, check_trait_query, current_state,
+                    fact, is_published, note_fallback_read, records_unsolved)
 
 if TYPE_CHECKING:
     from .sema.storage_walk import StorageKey
@@ -9324,6 +9325,7 @@ _ELEMENT_FROM_FIRST_ARG_CATEGORIES = frozenset({
 from .type_def_registry import is_string_type as _is_string_type, is_bytearray_type as _is_bytearray_type, enum_info_of as _enum_info_of, protocol_info_of as _protocol_info_of
 from .type_def_registry import is_borrowing_view_type as _is_borrowing_view_type
 from .type_def_registry import is_big_int_type as _is_big_int_type
+from .type_def_registry import type_def_of as _type_def_of
 
 
 def holds_borrowing_view(t: 'TpyType | None') -> bool:
@@ -10204,6 +10206,15 @@ def placeholder_value_inits(typ: TpyType) -> bool:
         rec.is_native and shape.init_override is not None)
 
 
+
+def placeholder_suffix(t: 'TpyType | None') -> str:
+    """The declarator suffix of a slot declared before its first value:
+    `{}` (value-initialized, `P p{};`) where `placeholder_value_inits`
+    asks for it, else "" for the bare `T x;`."""
+    if isinstance(t, TpyType) and placeholder_value_inits(t):
+        return "{}"
+    return ""
+
 def emits_default_ctor(rec: 'RecordInfo') -> bool:
     """Whether codegen gives `rec` -- a record with an `__init__` or copy
     operations -- a C++ default constructor where it would otherwise have
@@ -10246,7 +10257,7 @@ def record_default_init_blocker(rec: 'RecordInfo', type_args: tuple = ()
     return "a field or ancestor has no zero-argument constructor"
 
 
-def _unwrap_storage(typ: TpyType) -> TpyType:
+def unwrap_storage(typ: TpyType) -> TpyType:
     """Peel the wrappers that do not change a slot's C++ storage type. An
     owned `@dynamic` protocol keeps its `Own`: it is a handle
     (`std::unique_ptr` / `std::optional<coro>`), not the protocol."""
@@ -10261,12 +10272,100 @@ def _unwrap_storage(typ: TpyType) -> TpyType:
         t = u
 
 
+class StepKind(Enum):
+    """What one step of the storage walk (`stored_parts`) reached: a leaf
+    holding nothing a capability walks into, a composite of parts, or a
+    record at its type arguments."""
+    OPEN = auto()       # a type parameter: the instantiation answers
+    VALUE = auto()      # a scalar, enum, pointer, view, callable, None, Any
+    CLOSURE = auto()    # a template-mode callable: the closure type
+    OPAQUE = auto()     # a protocol or an unknown type
+    HEAP = auto()       # a native owning its parts through a heap buffer
+    NATIVE = auto()     # a native whose layout the compiler cannot see
+    FRAME = auto()      # a generator / coroutine frame
+    OPTIONAL = auto()   # `T | None` at its storage form
+    UNION = auto()      # every alternative of a union / recursive wrapper
+    TUPLE = auto()      # every element
+    ARRAY = auto()      # `T` x `extent` (None: an open extent)
+    RECORD = auto()     # a record (a native one included) at its type args
+
+
+class Step(NamedTuple):
+    """One step of the storage walk: `parts` are (blocker clause, part type)
+    pairs, the clause wrapping a part's reason; a record carries its
+    `RecordInfo`, type args and the TypeDef's own default-construction
+    verdict (`init_override`) for a runtime type the compiler cannot
+    introspect."""
+    kind: StepKind
+    parts: tuple = ()
+    record: 'RecordInfo | None' = None
+    type_args: tuple = ()
+    init_override: 'CppDefaultInit | None' = None
+    extent: int | None = None
+
+
+def stored_parts(typ: TpyType) -> Step:
+    """What a value of `typ` physically holds at its storage form, one step
+    down: the shared walk every storage capability (MOVE, DEFAULT_INIT,
+    `init_has_effects`) sets its own boundary on. Keys on the TypeDef's
+    `indirecting` / `elements` facts and the record's declarations, never on
+    a type's name."""
+    from .type_def_registry import is_array, is_enum_type, type_def_of
+    t = unwrap_storage(typ)
+    if isinstance(t, TypeParamRef):
+        return Step(StepKind.OPEN)
+    if is_fn_type(t):
+        return Step(StepKind.CLOSURE)
+    if isinstance(t, OptionalType):
+        return Step(StepKind.OPTIONAL, parts=(
+            ((lambda r: f"its value '{t.inner}' ({r})"), t.inner),))
+    if isinstance(t, (PtrType, CallableType, NoneType, AnyType, OwnType,
+                      IntLiteralType, FloatLiteralType, PendingListType,
+                      PendingDictType, PendingSetType, PendingViewType)):
+        return Step(StepKind.VALUE)
+    if isinstance(t, TupleType):
+        return Step(StepKind.TUPLE, parts=tuple(
+            ((lambda r, i=i: f"tuple element {i} ({r})"), e)
+            for i, e in enumerate(t.element_types)))
+    alts = union_or_wrapper_alternatives(t)
+    if alts:
+        return Step(StepKind.UNION, parts=tuple(
+            ((lambda r, a=a: f"its alternative '{a}' ({r})"), a)
+            for a in alts))
+    if isinstance(t, ConcreteFrameType):
+        return Step(StepKind.FRAME)
+    if not isinstance(t, NominalType) or t.is_protocol:
+        return Step(StepKind.OPAQUE)
+    if is_enum_type(t):
+        return Step(StepKind.VALUE)
+    if is_array(t):
+        elem = t.get_element_type()
+        if elem is None:
+            return Step(StepKind.OPAQUE)
+        n = t.type_args[1] if len(t.type_args) > 1 else None
+        return Step(StepKind.ARRAY, parts=(
+            ((lambda r: f"array element type ({r})"), elem),),
+            extent=n if isinstance(n, int) else None)
+    td = type_def_of(t)
+    if td is None:
+        return Step(StepKind.OPAQUE)
+    rec = td.record
+    override = td.cpp_default_init
+    if override is None and (rec is None or rec.builtin_type_key):
+        override = CppDefaultInit.NONE
+    kind = StepKind.RECORD
+    if rec is None or rec.is_native or rec.builtin_type_key:
+        # `list` / `dict` / `set` own elements too: the buffer handoff is
+        # what a move does, so indirecting is asked first.
+        kind = StepKind.HEAP if td.is_indirecting else StepKind.NATIVE
+    return Step(kind, record=rec, type_args=tuple(t.type_args),
+                init_override=override)
+
+
 class _Shape(NamedTuple):
-    """One step of the walk over a storage type: a leaf's own fact, a
-    composite's parts (each with the blocker clause that wraps a part's
-    reason), or a record at its type args, whose `init` a TypeDef's own
-    verdict replaces (`init_override`) for a runtime type the compiler
-    cannot introspect."""
+    """DEFAULT_INIT's view of one `stored_parts` step: a leaf's own fact, a
+    composite's parts, or a record at its type args with the TypeDef's own
+    verdict (`init_override`)."""
     leaf: 'CppDefaultInit | None' = None
     parts: tuple = ()
     record: 'RecordInfo | None' = None
@@ -10275,39 +10374,33 @@ class _Shape(NamedTuple):
 
 
 def _storage_shape(typ: TpyType) -> _Shape:
-    from .type_def_registry import is_array, is_enum_type, type_def_of
-    t = _unwrap_storage(typ)
-    if isinstance(t, TypeParamRef):
-        # Decided where the template is instantiated.
+    """DEFAULT_INIT's boundary over the shared walk: an Optional is empty and
+    a union builds its first alternative (a `void`-like one is inert)."""
+    step = stored_parts(typ)
+    k = step.kind
+    if k in (StepKind.OPEN, StepKind.VALUE, StepKind.OPTIONAL):
         return _Shape(leaf=CppDefaultInit.INERT)
-    if is_fn_type(t):
-        # A template-mode callable is the instantiation's closure type.
+    if k in (StepKind.CLOSURE, StepKind.OPAQUE):
         return _Shape(leaf=CppDefaultInit.NONE)
-    if isinstance(t, (OptionalType, PtrType, CallableType, NoneType, AnyType,
-                      OwnType, IntLiteralType, FloatLiteralType, PendingListType,
-                      PendingDictType, PendingSetType, PendingViewType)):
-        return _Shape(leaf=CppDefaultInit.INERT)
-    if isinstance(t, TupleType):
-        return _Shape(parts=tuple(
-            ((lambda r, i=i: f"tuple element {i} ({r})"), e)
-            for i, e in enumerate(t.element_types)))
-    first = _first_alternative(t)
-    if first is not None:
+    if k is StepKind.FRAME:
+        return _frame_default_shape(typ)
+    if k is StepKind.UNION:
+        first = step.parts[0][1]
         if is_void_like_type(first):
             return _Shape(leaf=CppDefaultInit.INERT)
         return _Shape(parts=(
             ((lambda r: f"its first alternative '{first}' ({r})"), first),))
-    if not isinstance(t, NominalType) or t.is_protocol:
-        return _Shape(leaf=CppDefaultInit.NONE)
-    if is_enum_type(t):
-        return _Shape(leaf=CppDefaultInit.INERT)
-    if is_array(t):
-        elem = t.get_element_type()
-        if elem is None:
-            return _Shape(leaf=CppDefaultInit.NONE)
-        return _Shape(parts=(
-            ((lambda r: f"array element type ({r})"), elem),))
-    td = type_def_of(t)
+    if k in (StepKind.TUPLE, StepKind.ARRAY):
+        return _Shape(parts=step.parts)
+    return _Shape(record=step.record, type_args=step.type_args,
+                  init_override=step.init_override)
+
+
+def _frame_default_shape(typ: TpyType) -> _Shape:
+    """A frame object's TypeDef verdict, as the record walk reads any
+    nominal's."""
+    t = unwrap_storage(typ)
+    td = _type_def_of(t)
     if td is None:
         return _Shape(leaf=CppDefaultInit.NONE)
     rec = td.record
@@ -10316,6 +10409,181 @@ def _storage_shape(typ: TpyType) -> _Shape:
         override = CppDefaultInit.NONE
     return _Shape(record=rec, type_args=tuple(t.type_args),
                   init_override=override)
+
+
+class MoveVerdict(Enum):
+    """MOVE of a storage type: whether a value of it can be relocated into
+    storage it was not built in (the `@nomove` rule), or whether that
+    depends on an open type parameter or extent the instantiation fills."""
+    MOVABLE = auto()
+    NOT_MOVABLE = auto()
+    DEPENDS = auto()
+
+    def join(self, other: 'MoveVerdict') -> 'MoveVerdict':
+        if MoveVerdict.NOT_MOVABLE in (self, other):
+            return MoveVerdict.NOT_MOVABLE
+        if MoveVerdict.DEPENDS in (self, other):
+            return MoveVerdict.DEPENDS
+        return MoveVerdict.MOVABLE
+
+
+class CycleWalk:
+    """A walk over records that may reach a record again while that
+    record's own answer is in progress: there it takes the walk's assumed
+    answer, which stands only inside that walk. An answer computed under
+    the assumption about a record further up is not final, so only final
+    answers (and `decisive` ones, which no assumption could have turned)
+    are stored; the root's answer is final once it finishes."""
+
+    def __init__(self) -> None:
+        self._depth: dict = {}
+        # The shallowest in-progress record an assumed answer stood for.
+        self._low: float = math.inf
+
+    def visit(self, key: Any, compute: Callable[[], Any], assumed: Any,
+              store: Callable[[Any], None] | None = None,
+              decisive: Callable[[Any], bool] = lambda _r: False) -> Any:
+        depth = self._depth.get(key)
+        if depth is not None:
+            self._low = min(self._low, depth)
+            return assumed
+        depth = len(self._depth)
+        self._depth[key] = depth
+        outer, self._low = self._low, math.inf
+        try:
+            result = compute()
+        finally:
+            del self._depth[key]
+        low = self._low
+        self._low = min(outer, low)
+        if store is not None and (low >= depth or decisive(result)):
+            store(result)
+        return result
+
+
+def storage_move(typ: TpyType) -> MoveVerdict:
+    """MOVE over the storage walk: a `@nomove` record (a native stub's
+    included) is not movable, `__move__` makes its owner movable, a heap
+    buffer or a frame moves whole, every other composite moves its parts."""
+    return _step_move(stored_parts(typ), CycleWalk())
+
+
+def _step_move(step: Step, walk: CycleWalk) -> MoveVerdict:
+    k = step.kind
+    if k is StepKind.OPEN:
+        return MoveVerdict.DEPENDS
+    if k in (StepKind.OPTIONAL, StepKind.UNION, StepKind.TUPLE,
+             StepKind.ARRAY):
+        verdict = MoveVerdict.MOVABLE
+        for _clause, part in step.parts:
+            verdict = verdict.join(_step_move(stored_parts(part), walk))
+        if k is StepKind.ARRAY:
+            if step.extent == 0:
+                return MoveVerdict.MOVABLE
+            if step.extent is None and verdict is MoveVerdict.NOT_MOVABLE:
+                # Zero elements move nothing: the extent decides.
+                return MoveVerdict.DEPENDS
+        return verdict
+    if k is StepKind.NATIVE:
+        rec = step.record
+        return (MoveVerdict.NOT_MOVABLE
+                if rec is not None and rec.move_override is False
+                else MoveVerdict.MOVABLE)
+    if k is StepKind.RECORD:
+        return _record_move(step.record, step.type_args, walk)
+    return MoveVerdict.MOVABLE
+
+
+def _record_move(rec: 'RecordInfo', type_args: tuple,
+                 walk: CycleWalk) -> MoveVerdict:
+    if rec.move_override is False:
+        return MoveVerdict.NOT_MOVABLE
+    if rec.has_move:
+        return MoveVerdict.MOVABLE
+    args = tuple(type_args)
+    if not rec.type_params or not args:
+        # The record at its own root: the solved fact.
+        return (MoveVerdict.MOVABLE if rec.is_storage_movable
+                else MoveVerdict.NOT_MOVABLE)
+    memo = _move_memo()
+    per_rec = memo.get(rec) if memo is not None else None
+    if per_rec is not None and args in per_rec:
+        return per_rec[args]
+
+    def store(verdict: MoveVerdict) -> None:
+        if memo is not None:
+            memo.setdefault(rec, {})[args] = verdict
+
+    # A record reached again inside its own parts is assumed movable: it
+    # adds no part of its own.
+    return walk.visit((rec.qualified_name(), args),
+                      lambda: record_parts_move(rec, args, walk),
+                      MoveVerdict.MOVABLE, store,
+                      lambda v: v is MoveVerdict.NOT_MOVABLE)
+
+
+def record_parts_move(rec: 'RecordInfo', type_args: tuple,
+                      walk: CycleWalk | None = None) -> MoveVerdict:
+    """MOVE of a record's stored parts at `type_args`: every field (one with
+    an in-class default too) and every base; the record's own `@nomove` /
+    `__move__` are its caller's."""
+    if walk is None:
+        walk = CycleWalk()
+    verdict = MoveVerdict.MOVABLE
+    for fld, t in labeled_fields_and_parents_under_args(rec, tuple(type_args)):
+        if fld is None and isinstance(t, NominalType) and t.is_protocol:
+            continue
+        verdict = verdict.join(_step_move(stored_parts(t), walk))
+        if verdict is MoveVerdict.NOT_MOVABLE:
+            return verdict
+    return verdict
+
+
+def _move_memo() -> 'IdentityMap | None':
+    """The per-compilation MOVE memo of generic records at concrete args;
+    None while a facts solve is open (its answers are provisional)."""
+    compiler = get_current_compiler()
+    if compiler is None:
+        return None
+    state = current_state()
+    if state is not None and state.solves:
+        return None
+    return compiler.storage_move_facts
+
+
+def storage_move_parts(t: TpyType) -> 'Iterator[tuple[tuple, str, TpyType]]':
+    """The parts MOVE walks one step below `t`, labeled for the explanation
+    chain (`storage_write.refusal_text`)."""
+    step = stored_parts(t)
+    k = step.kind
+    if k in (StepKind.OPTIONAL, StepKind.UNION, StepKind.TUPLE,
+             StepKind.ARRAY):
+        for i, (_clause, part) in enumerate(step.parts):
+            label = {StepKind.OPTIONAL: f"value '{part}'",
+                     StepKind.UNION: f"alternative '{part}'",
+                     StepKind.TUPLE: f"element {i}: {part}",
+                     StepKind.ARRAY: f"element '{part}'"}[k]
+            yield (k.name, i, part), label, part
+        return
+    if k is StepKind.RECORD:
+        rec = step.record
+        if rec.move_override is False or rec.has_move:
+            return
+        for fld, ft in labeled_fields_and_parents_under_args(
+                rec, step.type_args):
+            if fld is not None:
+                yield ("field", fld.name, ft), f"field '{fld.name}: {ft}'", ft
+            elif not (isinstance(ft, NominalType) and ft.is_protocol):
+                yield ("base", ft), f"base '{ft}'", ft
+
+
+def storage_move_leaf_reason(t: TpyType) -> str:
+    step = stored_parts(t)
+    if (step.kind in (StepKind.RECORD, StepKind.NATIVE)
+            and step.record is not None
+            and step.record.move_override is False):
+        return "marked @nomove"
+    return "not movable"
 
 
 def _type_fact(typ: TpyType, visiting: set) -> tuple[CppDefaultInit, bool]:
@@ -10920,6 +11188,14 @@ class RecordInfo:
         """The record may move across threads: every field and base is Send
         (a field naming a type parameter counts as Send here and is checked
         per instantiation), unless @unsafe_send / @nosend decides."""
+
+    @fact(Seal.TYPES, Kind.DERIVED,
+          cycle_peer_default=lambda r: r.move_override is not False)
+    def is_storage_movable(self) -> bool:  # type: ignore[empty-body]
+        """MOVE at the record's own root (`typesys.storage_move`): not
+        `@nomove`, and `__move__` or every stored part (a field with an
+        in-class default included, a base) movable; a part naming a type
+        parameter counts as movable here and is asked per instantiation."""
 
     @fact(Seal.TYPES, Kind.DERIVED, cycle_peer_default=lambda _r: False)
     def is_sync(self) -> bool:  # type: ignore[empty-body]

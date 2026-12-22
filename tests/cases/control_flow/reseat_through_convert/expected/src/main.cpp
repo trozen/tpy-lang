@@ -314,7 +314,7 @@ void engaged(int32_t n) {
     A* b = &__slot_1;
     std::optional<A> __slot_2;
     for (int32_t i = 0; i < 1; ++i) {
-        b = &*(__slot_2 = A(n));
+        b = &*::tpy::slot_write(__slot_2, A(n));
         q = b;
     }
     if ((q != nullptr)) {

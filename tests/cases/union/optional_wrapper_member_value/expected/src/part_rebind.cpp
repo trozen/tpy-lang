@@ -23,11 +23,11 @@ void rebind() {
     ::tpyapp::fixtures::Expr* x = nullptr;
     std::cout << "rebind none" << " " << ::tpyapp::part_rebind::check(x) << "\n" << ::tpy::check_signals;
     std::optional<::tpyapp::fixtures::Expr> __slot_1;
-    x = &*(__slot_1 = 0);
+    x = &*::tpy::slot_write(__slot_1, 0);
     std::cout << "rebind zero" << " " << ::tpyapp::part_rebind::check(x) << "\n" << ::tpy::check_signals;
     int32_t v = 5;
     std::optional<::tpyapp::fixtures::Expr> __slot_2;
-    x = &*(__slot_2 = v);
+    x = &*::tpy::slot_write(__slot_2, v);
     std::cout << "rebind var" << " " << ::tpyapp::part_rebind::check(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -39,7 +39,7 @@ void rebind() {
 void walrus() {
     ::tpyapp::fixtures::Expr* x = nullptr;
     std::optional<::tpyapp::fixtures::Expr> __slot_1;
-    std::cout << "walrus" << " " << ::tpyapp::part_rebind::check((x = &*(__slot_1 = 3), x)) << "\n" << ::tpy::check_signals;
+    std::cout << "walrus" << " " << ::tpyapp::part_rebind::check((x = &*::tpy::slot_write(__slot_1, 3), x)) << "\n" << ::tpy::check_signals;
     std::cout << "walrus after" << " " << ::tpyapp::part_rebind::check(x) << "\n" << ::tpy::check_signals;
 }
 

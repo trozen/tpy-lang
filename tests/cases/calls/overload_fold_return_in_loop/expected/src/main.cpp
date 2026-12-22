@@ -119,7 +119,7 @@ void bump(A& a) {
     std::optional<A> __slot_1;
     A* y;
     if (true) {
-        y = &*(__slot_1 = A(x));
+        y = &*::tpy::slot_write(__slot_1, A(x));
     }
     ::tpyapp::main::bump((*y));
     return y->x;
@@ -132,7 +132,7 @@ void bump(A& a) {
     A* y;
     if (false) {
     } else {
-        y = &*(__slot_1 = A(::tpy::BigInt(0)));
+        y = &*::tpy::slot_write(__slot_1, A(::tpy::BigInt(0)));
     }
     ::tpyapp::main::bump((*y));
     return y->x;
@@ -237,7 +237,7 @@ void bump(A& a) {
     auto& __match_subject_1 = v;
     {
         x = __match_subject_1.x;
-        r = &*(__slot_1 = A(x));
+        r = &*::tpy::slot_write(__slot_1, A(x));
     }
     ::tpyapp::main::bump((*r));
     return r->x;
@@ -252,7 +252,7 @@ void bump(A& a) {
     auto& __match_subject_1 = v;
     {
         y = __match_subject_1.y;
-        r = &*(__slot_1 = A(((y) * (::tpy::BigInt(10)))));
+        r = &*::tpy::slot_write(__slot_1, A(((y) * (::tpy::BigInt(10)))));
     }
     ::tpyapp::main::bump((*r));
     return r->x;
@@ -283,10 +283,10 @@ void bump(A& a) {
     std::optional<A> __slot_1;
     A* y;
     if (true) {
-        y = &*(__slot_1 = A(x));
+        y = &*::tpy::slot_write(__slot_1, A(x));
     }
     std::optional<A> __slot_2;
-    y = &*(__slot_2 = A(((y->x) + (::tpy::BigInt(1)))));
+    y = &*::tpy::slot_write(__slot_2, A(((y->x) + (::tpy::BigInt(1)))));
     return y->x;
 }
 
@@ -297,10 +297,10 @@ void bump(A& a) {
     A* y;
     if (false) {
     } else {
-        y = &*(__slot_1 = A(::tpy::BigInt(0)));
+        y = &*::tpy::slot_write(__slot_1, A(::tpy::BigInt(0)));
     }
     std::optional<A> __slot_2;
-    y = &*(__slot_2 = A(((y->x) + (::tpy::BigInt(1)))));
+    y = &*::tpy::slot_write(__slot_2, A(((y->x) + (::tpy::BigInt(1)))));
     return y->x;
 }
 

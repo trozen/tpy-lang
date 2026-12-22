@@ -26,18 +26,16 @@ std::expected<int32_t, NotFound> lookup(std::vector<int32_t>& items, int32_t tar
 //     ib = lookup(items, b)
 //     return ia + ib
 std::expected<int32_t, NotFound> lookup_twice(std::vector<int32_t>& items, int32_t a, int32_t b) {
-    int32_t ia;
-    {
+    int32_t ia = ({
         auto __try_tmp_1 = ::tpyapp::main::lookup(items, a);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
-        ia = ::tpy::unwrap_ref_move(*__try_tmp_1);
-    }
-    int32_t ib;
-    {
+        ::tpy::unwrap_ref_move(*__try_tmp_1);
+    });
+    int32_t ib = ({
         auto __try_tmp_2 = ::tpyapp::main::lookup(items, b);
         if (!__try_tmp_2.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_2.error()));
-        ib = ::tpy::unwrap_ref_move(*__try_tmp_2);
-    }
+        ::tpy::unwrap_ref_move(*__try_tmp_2);
+    });
     return (::tpy::add_check<int32_t>(ia, ib));
 }
 
@@ -55,12 +53,11 @@ std::expected<int32_t, NotFound> lookup_sum(std::vector<int32_t>& items, std::ve
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         int32_t t = *__beg_0;
-        int32_t idx;
-        {
+        int32_t idx = ({
             auto __try_tmp_3 = ::tpyapp::main::lookup_twice(items, t, t);
             if (!__try_tmp_3.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_3.error()));
-            idx = ::tpy::unwrap_ref_move(*__try_tmp_3);
-        }
+            ::tpy::unwrap_ref_move(*__try_tmp_3);
+        });
         total = ::tpy::add_check<int32_t>(total, idx);
     }
     return total;

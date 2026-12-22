@@ -239,7 +239,7 @@ int32_t local_rebound(Box& b, bool again) {
     std::optional<Tok> __slot_2;
     if (again) {
         auto __tup_2 = ::tpyapp::main::mk_tok(b);
-        std::get<0>(u) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
+        std::get<0>(u) = &*::tpy::slot_write(__slot_2, std::move(std::get<0>(__tup_2)));
         std::get<1>(u) = std::get<1>(__tup_2);
     }
     return ::tpyapp::main::mixed_take(std::tuple<Tok, Box*>{std::move((*std::get<0>(u))), std::get<1>(u)});

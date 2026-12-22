@@ -16,7 +16,7 @@ void rebinding() {
     ::tpyapp::fixtures::A* x = &__slot_1;
     ::tpyapp::fixtures::A& y = (*x);
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    if (((x = ::tpy::optional_to_ptr(__slot_2 = ::tpyapp::fixtures::make_opt(4)), x) != nullptr)) {
+    if (((x = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_2, ::tpyapp::fixtures::make_opt(4))), x) != nullptr)) {
         x->n = ::tpy::add_check<int32_t>(x->n, 1);
     }
     std::cout << "walrus" << " " << ::tpyapp::fixtures::show(x) << " " << ::tpyapp::fixtures::show(&(y)) << "\n" << ::tpy::check_signals;
@@ -35,7 +35,7 @@ void hoisted() {
     ::tpyapp::fixtures::A* p;
     {
         try {
-            if (((p = ::tpy::optional_to_ptr(__slot_1 = ::tpyapp::fixtures::make_opt(6)), p) != nullptr)) {
+            if (((p = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_1, ::tpyapp::fixtures::make_opt(6))), p) != nullptr)) {
                 p->n = ::tpy::add_check<int32_t>(p->n, 1);
             }
         } catch (...) {
@@ -62,7 +62,7 @@ void while_head() {
     int32_t total = 0;
     int32_t k = 3;
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    while (((x = ::tpy::optional_to_ptr(__slot_2 = ::tpyapp::fixtures::make_opt(k)), x) != nullptr)) {
+    while (((x = ::tpy::optional_to_ptr(::tpy::slot_write(__slot_2, ::tpyapp::fixtures::make_opt(k))), x) != nullptr)) {
         total = ::tpy::add_check<int32_t>(total, x->n);
         k = ::tpy::sub_check<int32_t>(k, 1);
     }
@@ -81,7 +81,7 @@ void select(bool c) {
     ::tpyapp::fixtures::A* x = &__slot_1;
     ::tpyapp::fixtures::A& y = (*x);
     std::optional<::tpyapp::fixtures::A> __slot_2;
-    if (((x = &*(__slot_2 = ((c) ? (::tpyapp::fixtures::A(2)) : (::tpyapp::fixtures::A(3)))), x) != nullptr)) {
+    if (((x = &*::tpy::slot_write(__slot_2, ((c) ? (::tpyapp::fixtures::A(2)) : (::tpyapp::fixtures::A(3)))), x) != nullptr)) {
         x->n = ::tpy::add_check<int32_t>(x->n, 10);
     }
     std::cout << "select" << " " << ::tpyapp::fixtures::show(x) << " " << ::tpyapp::fixtures::show(&(y)) << "\n" << ::tpy::check_signals;
@@ -100,7 +100,7 @@ void comprehension() {
     std::vector<int32_t>* xs = &__slot_1;
     std::vector<int32_t>& ys = (*xs);
     std::optional<std::vector<int32_t>> __slot_2;
-    if (((xs = &*(__slot_2 = ({
+    if (((xs = &*::tpy::slot_write(__slot_2, ({
         std::vector<int32_t> __result;
         if (4 > 0) __result.reserve(static_cast<size_t>(4));
         for (int32_t i = 0; i < 4; ++i) {

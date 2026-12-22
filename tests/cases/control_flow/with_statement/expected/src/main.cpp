@@ -271,7 +271,7 @@ void test_body_record_var_survives_scope() {
     auto __ctx_11 = Logger("T");
     auto& t = __ctx_11.__enter__();
     try {
-        inner = Logger("inner");
+        ::tpy::slot_write(inner, Logger("inner"));
         inner->log("inside");
         goto __with_exit_11;
     } catch (::tpy::BaseException& __exc_11) {

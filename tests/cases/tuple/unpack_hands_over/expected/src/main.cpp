@@ -205,7 +205,7 @@ void fn_next() {
 //     print("fn_walrus", t[0].v, x.v, n)
 void fn_walrus() {
     std::optional<std::tuple<A, int32_t>> t;
-    auto&& __tup_1 = (t = ::tpyapp::main::mk_whole(6), *t);
+    auto&& __tup_1 = (::tpy::slot_write(t, ::tpyapp::main::mk_whole(6)), *t);
     A& x = std::get<0>(__tup_1);
     int32_t n = std::get<1>(__tup_1);
     x.v = 60;
@@ -491,7 +491,7 @@ __gen_gen_own_rebind gen_own_rebind() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         auto __tup_1 = ::tpyapp::main::mk_whole(1);
-        a = &*(__ptr_slot_f0 = std::move(std::get<0>(__tup_1)));
+        a = &*::tpy::slot_write(__ptr_slot_f0, std::move(std::get<0>(__tup_1)));
         k = std::get<1>(__tup_1);
         keep = a;
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -504,7 +504,7 @@ __gen_gen_own_rebind gen_own_rebind() {
         (void)std::move(__r0).value();
         __sub_0.reset();
         auto __tup_2 = ::tpyapp::main::mk_whole(2);
-        a = &*(__ptr_slot_f1 = std::move(std::get<0>(__tup_2)));
+        a = &*::tpy::slot_write(__ptr_slot_f1, std::move(std::get<0>(__tup_2)));
         k = std::get<1>(__tup_2);
         keep->v = ::tpy::add_check<int32_t>(keep->v, 100);
         __sub_1.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -691,7 +691,7 @@ void scalar_lent_rebind(std::vector<A>& ys) {
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto* y = &(*__beg_0);
         y->v = ::tpy::add_check<int32_t>(y->v, 1);
-        y = &*(__slot_1 = A(60));
+        y = &*::tpy::slot_write(__slot_1, A(60));
         y->v = ::tpy::add_check<int32_t>(y->v, 1);
     }
     std::cout << "scalar_lent_rebind" << " " << ::tpy::__getitem__(ys, 0).v << " " << ::tpy::__getitem__(ys, 1).v << "\n" << ::tpy::check_signals;

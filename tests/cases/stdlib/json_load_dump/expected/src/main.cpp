@@ -66,7 +66,7 @@ void file_roundtrip() {
     auto __ctx_2 = ::tpy::builtin_open(path);
     f = &(__ctx_2.__enter__());
     try {
-        v2 = ::tpystd::json::load((*f));
+        ::tpy::slot_write(v2, ::tpystd::json::load((*f)));
         goto __with_exit_2;
     } catch (::tpy::BaseException& __exc_2) {
         __ctx_2.__exit__({}, &__exc_2, {});

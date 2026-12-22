@@ -59,7 +59,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rebind_after_join:
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         if (c) {
-            p = &*(__ptr_slot_f0 = ::tpyapp::fixtures::A(1));
+            p = &*::tpy::slot_write(__ptr_slot_f0, ::tpyapp::fixtures::A(1));
             __state = S_RESUME_0;
             return 0;
         } else {
@@ -75,7 +75,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rebind_after_join:
     case S_RESUME_0:  // after: yield 0
     case S_RESUME_1:  // after: yield 1
     case S_JOIN_0: {
-        p = ::tpy::optional_to_ptr(__ptr_slot_f1 = ::tpyapp::fixtures::make_holder(5).o);
+        p = ::tpy::optional_to_ptr(::tpy::slot_write(__ptr_slot_f1, ::tpyapp::fixtures::make_holder(5).o));
         __state = S_RESUME_2;
         return (((p == nullptr)) ? (99) : (p->n));
     }

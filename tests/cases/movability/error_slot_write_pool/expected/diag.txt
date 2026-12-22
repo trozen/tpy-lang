@@ -1,0 +1,5 @@
+main.py:20: error: cannot move a Pool into 'z' here: Pool is not movable
+  'z' is bound inside the if, so its value moves into storage declared ahead of the if;
+  bind 'z' once, after the if or with a conditional expression (z = <value> if <condition> else <other value>)
+Pool is not movable
++-- field '_s: UninitArrayStorage[str, 2]' is not movable (marked @nomove)
