@@ -7,6 +7,8 @@
 #include "tpystd/coro.hpp"
 #include "tpystd/asyncio.hpp"
 #include "tpystd/asyncio/_executor/_executor.hpp"
+#include "part_import_cycle.hpp"
+#include "part_import_cycle_back.hpp"
 
 extern "C" int32_t DG_FrameCount;
 namespace engine { extern int32_t score; }

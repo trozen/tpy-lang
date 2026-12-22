@@ -11,6 +11,9 @@ struct B;
 
 extern ::tpy::BigInt z;
 extern int32_t _ready;
+extern ::tpy::BigInt dead_arm;
+extern ::tpy::BigInt skipped_walrus;
+extern bool _skipped;
 inline constexpr std::string_view __name__ = "rt";
 
 // class B:

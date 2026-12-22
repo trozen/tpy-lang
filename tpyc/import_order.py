@@ -32,8 +32,7 @@ from .parse.nodes import (
     OverloadForm, TpyFunction,
 )
 from .run_bindings import (
-    RunBindingKind, declaration_kind, import_bindings, statement_at,
-    statement_bindings,
+    RunBindingKind, declaration_kind, reached_bindings, statement_at,
 )
 from .symbol_binding import star_exportable
 
@@ -367,8 +366,9 @@ class ImportOrder:
                 space.all_unknown = False
             space.all_updates.append((space.steps[-1], node, stmt))
         else:
-            native = self._modules[space.name].ast.directives.native_module
-            for b in statement_bindings(len(space.steps) - 1, stmt):
+            ast = self._modules[space.name].ast
+            native = ast.directives.native_module
+            for b in reached_bindings(ast).statement_bindings(stmt):
                 if b.kind is RunBindingKind.DECLARATION:
                     # A bare declaration binds nothing -- except in a
                     # native module, whose C++ side provides the value.
@@ -384,7 +384,7 @@ class ImportOrder:
 
     def _execute_import(self, space: _Namespace, stmt: RunStatement,
                         record: ImportRecord) -> None:
-        bindings = import_bindings(len(space.steps) - 1, stmt, record)
+        bindings = reached_bindings(self._modules[space.name].ast).statement_bindings(stmt)
         if record.from_module is None:
             for k, ((dotted, _alias), b) in enumerate(zip(record.modules, bindings)):
                 self._load(space, stmt, dotted, k)

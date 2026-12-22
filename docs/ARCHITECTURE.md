@@ -432,7 +432,7 @@ kind it allows declared before it (`check_constant_read`, call-macro
 arguments included; a member read is refused), and a head name or a
 module `Final` it reads must be the binding in force where the constant
 runs, by the module's source-order bindings (`check_head_binding` over
-`run_bindings.ModuleBindings`; a head some function rebinds through
+`run_bindings.ModuleBindings` as written, `written_bindings`; a head some function rebinds through
 `global` is refused once the close has decided the rebound globals over
 the expanded bodies, `check_constant_heads_not_rebound`); a bare `Final` / `ClassVar` (`Final[_]`) is a
 `TypeHole` the step fills from the value (`TypeOps.fill_type_holes`, the
@@ -1416,7 +1416,13 @@ the binding events of the layer's run of the imports (`ImportOrder`), after
 sema, for the modules that run walks; the waiting definitions are refused
 right after it -- in a prepared layer, which has no run of the imports
 yet, at `finish`, whose last layer judges them for good even when it has
-no module left to analyze. Names bind once per module, not per statement
+no module left to analyze. A module has two binding tables: as written
+(`written_bindings`, built before sema rewrites a statement), which the
+one-definition check, sema's head-binding check, `default_scope_name` and
+the builder trace read; and reached at import (`reached_bindings`, built
+after sema cleared dead arms, folded short-circuits and expanded call
+macros), which the run of the imports and the import-rebind check read.
+Names bind once per module, not per statement
 (BUGS.md#import-rebinds-module-name-refused).
 
 **Shape step, seal, inheritance step.** Declaration sub-phase 2

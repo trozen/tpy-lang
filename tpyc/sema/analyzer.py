@@ -138,7 +138,7 @@ from .nonlocal_binding import (EnclosingScopeFacts, bind_nonlocals,
 
 from ..prescan import ScanResult, local_names_of
 from .alias_rebind import finalize_pointer_tuples, global_write_facts
-from ..run_bindings import ModuleBindings
+from ..run_bindings import written_bindings
 from .frame_close import decide_frame_close, stamp_close_materials
 from .record_traits import derive_record_traits
 from ..facts import (Seal, at_seal, current_state, is_published, note_seal, provides,
@@ -859,6 +859,7 @@ class SemanticAnalyzer:
         # every call-macro expansion in the module.
         self.ctx.macro_data = module.macro_data
         self.ctx.source_lines = module.source_lines
+        self.ctx.module_bindings = written_bindings(module)
         self.ctx.module_def_names = frozenset(
             f.name for owner, f in module_defs(module) if owner is None)
         # Builder-trace expansion (phase 7) needs to splice synthesized
@@ -3765,8 +3766,6 @@ class SemanticAnalyzer:
         depends on declarations alone; one whose annotation leaves the type
         to the value (`Final`, `Final[_]`, `ClassVar`) is deduced here."""
         stmts = module.top_level_stmts or []
-        if self.ctx.module_bindings is None:
-            self.ctx.module_bindings = ModuleBindings(module.run_statements)
         finals = [s for s in stmts
                   if isinstance(s, TpyVarDecl) and isinstance(s.type, FinalType)]
         if finals:

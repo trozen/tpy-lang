@@ -1,7 +1,11 @@
 """`ModuleBindings`: which top-level bindings define a module-level name."""
+from tpyc.compiler import Compiler
+from tpyc.parse.nodes import TpyVarDecl, VarLinkage
 from tpyc.parse.parser import Parser
-from tpyc.run_bindings import (ModuleBindings, deletion_message,
-                                statement_deletions)
+from tpyc.run_bindings import (
+    ModuleBindings, RunBindingKind, deletion_message, reached_bindings,
+    written_bindings,
+)
 
 
 def _bindings(src: str) -> ModuleBindings:
@@ -80,10 +84,8 @@ def test_global_del_in_a_function_is_sema_s() -> None:
 
 
 def test_statement_deletions_keep_source_order() -> None:
-    stmts = Parser().parse("if len('') > 5:\n    del b\n    del a, c\n",
-                           module_name="main").run_statements
-    [stmt] = [s for s in stmts if isinstance(s.node, list)]
-    assert [d.name for d in statement_deletions(0, stmt)] == ["b", "a", "c"]
+    b = _bindings("if len('') > 5:\n    del b\n    del a, c\n")
+    assert [d.name for d in b.deletions] == ["b", "a", "c"]
 
 
 def test_del_of_an_import_is_listed() -> None:
@@ -139,3 +141,94 @@ def test_deletion_message_names_each_kind() -> None:
         assert deletion_message(d.name, first) == (
             f"'C' is defined by {word} on line 1; a module-level definition "
             f"cannot be deleted in TPy")
+
+
+def test_each_table_is_built_once() -> None:
+    m = Parser().parse("x = 1\n", module_name="main")
+    assert written_bindings(m) is written_bindings(m)
+    assert reached_bindings(m) is reached_bindings(m)
+    assert reached_bindings(m) is not written_bindings(m)
+
+
+def test_written_table_keeps_what_sema_rewrites_and_reached_reads_it() -> None:
+    m = Parser().parse("x: int = 1\n", module_name="main")
+    written_bindings(m)
+    [decl] = m.run_statements[0].node
+    assert isinstance(decl, TpyVarDecl)
+    decl.init = None
+    [b] = written_bindings(m).of("x")
+    assert b.kind is RunBindingKind.ASSIGNMENT
+    assert reached_bindings(m).of("x") == []
+
+
+def test_native_global_declaration_binds_in_both_tables() -> None:
+    # Sema drops a `native_global`'s initializer once it set the linkage.
+    m = Parser().parse("x: int = native_global('x')\n", module_name="main")
+    written_bindings(m)
+    [decl] = m.run_statements[0].node
+    decl.linkage = VarLinkage.NATIVE
+    decl.init = None
+    for table in (written_bindings(m), reached_bindings(m)):
+        [b] = table.of("x")
+        assert b.kind is RunBindingKind.ASSIGNMENT
+
+
+def test_written_readers_see_a_dead_arm_binding_after_sema() -> None:
+    # Sema clears the dead arm: only the reached table loses `x`, and sema
+    # reads the written one.
+    [mod] = [m for m in Compiler.from_source("if False:\n    x = 1\n").compile()
+             if m.name == "main"]
+    [b] = written_bindings(mod.ast).of("x")
+    assert b.kind is RunBindingKind.ASSIGNMENT and not b.certain
+    assert reached_bindings(mod.ast).of("x") == []
+    assert mod.analyzer.ctx.module_bindings is written_bindings(mod.ast)
+
+
+def test_multi_target_rows_keep_source_order() -> None:
+    b = _bindings("import sys\nc, a, b = 1, 2, 3\n"
+                  "with open('p') as z, open('q') as a:\n    pass\n"
+                  "match sys.argv:\n    case P(y=z, x=a):\n        pass\n")
+    assert [[r.name for r in b.statement_bindings(st)]
+            for st in b.statements[1:]] == [["c", "a", "b"], ["z", "a"],
+                                            ["z", "a"]]
+
+
+_IF_DEL = "import sys\nif len(sys.argv) > 5:\n    x = 1\n    del x\n"
+
+
+def test_loop_head_walrus_deleted_in_the_body_is_held() -> None:
+    # The head binds `x` again on the run that ends the loop.
+    b = _bindings("def f() -> int:\n    return 0\nwhile (x := f()):\n    del x\n")
+    [held] = b.of("x")
+    assert held.kind is RunBindingKind.ASSIGNMENT and not held.certain
+
+
+def test_variable_deleted_in_its_arm_is_not_held() -> None:
+    assert _bindings(_IF_DEL).of("x") == []
+
+
+def test_variable_bound_in_the_other_arm_is_held() -> None:
+    [x] = _bindings(_IF_DEL + "else:\n    x = 2\n").of("x")
+    assert (x.kind, x.certain) == (RunBindingKind.ASSIGNMENT, False)
+
+
+def test_break_that_may_skip_the_del_keeps_the_variable_held() -> None:
+    b = _bindings("def stop() -> bool:\n    return True\n"
+                  "for i in range(1):\n    x = 1\n    if stop():\n"
+                  "        break\n    del x\n")
+    [x] = b.of("x")
+    assert (x.kind, x.certain) == (RunBindingKind.ASSIGNMENT, False)
+
+
+def test_native_global_in_an_if_block_binds_in_both_tables() -> None:
+    m = Parser().parse("import sys\nif len(sys.argv) > 5:\n"
+                       "    x: int = native_global('x')\n", module_name="main")
+    written_bindings(m)
+    [if_stmt] = m.run_statements[1].node
+    [decl] = if_stmt.then_body
+    assert isinstance(decl, TpyVarDecl)
+    decl.linkage = VarLinkage.NATIVE
+    decl.init = None
+    for table in (written_bindings(m), reached_bindings(m)):
+        [b] = table.of("x")
+        assert (b.kind, b.certain) == (RunBindingKind.ASSIGNMENT, False)

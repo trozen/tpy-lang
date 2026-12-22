@@ -14,6 +14,8 @@ namespace tpyapp::xb {
 using ::tpyapp::rt::B;
 using ::tpyapp::xd::Late;
 
+inline auto& dead_arm = ::tpyapp::rt::dead_arm;
+inline auto& skipped_walrus = ::tpyapp::rt::skipped_walrus;
 inline auto& z = ::tpyapp::rt::z;
 
 inline constexpr std::string_view __name__ = "xb";

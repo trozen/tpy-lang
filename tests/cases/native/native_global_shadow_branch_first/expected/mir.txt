@@ -1,10 +1,15 @@
+cycle_rt::__tpy_init: uncovered (module initialization)
 main::__tpy_init: uncovered (module initialization)
-main::probe@18:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::pick@40:0: covered (storage: no_proof_required), summary: known
-main::guarded@49:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::gen@58:0: covered (storage: no_facts: storage facts have not been published)
-main::routed@68:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::coro@78:0: uncovered (async body)
-main::main@87:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::Engine.step@31:4: covered (storage: no_proof_required), summary: known
-main::Engine.__init__@27:4: covered (storage: no_proof_required), summary: known
+main::probe@20:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::pick@42:0: covered (storage: no_proof_required), summary: known
+main::guarded@51:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::gen@60:0: covered (storage: no_facts: storage facts have not been published)
+main::routed@70:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::coro@80:0: uncovered (async body)
+main::main@89:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Engine.step@33:4: covered (storage: no_proof_required), summary: known
+main::Engine.__init__@29:4: covered (storage: no_proof_required), summary: known
+part_import_cycle::__tpy_init: uncovered (module initialization)
+part_import_cycle::main@11:0: covered (storage: no_proof_required), summary: known
+part_import_cycle_back::__tpy_init: uncovered (module initialization)
+part_import_cycle_back::imported@5:0: covered (storage: no_proof_required), summary: known

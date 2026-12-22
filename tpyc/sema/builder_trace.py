@@ -642,7 +642,8 @@ class BuilderTraceExpander:
 
     def _check_defined(self, name: str, loc: Any) -> None:
         bindings = self.ctx.module_bindings
-        defs = bindings.definition_sites(name) if bindings is not None else []
+        assert bindings is not None
+        defs = bindings.definition_sites(name)
         what = ", which this call declares,"
         if defs:
             raise SemanticError(redefinition_message(

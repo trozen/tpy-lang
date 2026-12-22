@@ -102,8 +102,8 @@ from .symbol_binding import (
     resolve_definer, star_exportable,
 )
 from .run_bindings import (
-    ModuleBindings, RunBinding, RunBindingKind, binding_of, defined_by,
-    deletion_message, import_spelling, redefinition_message,
+    RunBinding, RunBindingKind, defined_by, deletion_message, import_spelling,
+    reached_bindings, redefinition_message, written_bindings,
 )
 from .mir.collect import (call_definitions, enumerate_body_sources, enumerate_sourced_bodies,
                           failed_verdict)
@@ -720,8 +720,6 @@ class CompiledModule:
     # on the module only for the brief sema-phase window between the
     # two calls.
     _skeleton_ids: _SkeletonSnapshot | None = None
-    # Its top-level statements' bindings, read once before sema.
-    bindings: ModuleBindings | None = None
 
 
 @dataclass
@@ -1414,9 +1412,7 @@ class Compiler:
                 # peers (whose own bind_imports may not have run yet).
                 self._pre_populate_reexport_bindings(component)
                 for name in component:
-                    compiled = self.modules[name]
-                    compiled.bindings = ModuleBindings(compiled.ast.run_statements)
-                    self._check_one_definition(compiled, imports_judged=False)
+                    self._check_one_definition(self.modules[name], imports_judged=False)
                 in_cycle = component[0] in cycles
                 # Every alias of the component is resolved before any member
                 # resolves its other positions.
@@ -3768,7 +3764,6 @@ class Compiler:
         # install bindings as they run; the canonical store lives on
         # the CompiledModule. See docs/MUTUAL_IMPORTS_DESIGN.md.
         analyzer.ctx.module_attributes = compiled.module_attributes
-        analyzer.ctx.module_bindings = compiled.bindings
         analyzer.ctx.import_view = (self.import_order.reader(compiled.name)
                                     if self.import_order is not None else None)
 
@@ -4411,7 +4406,7 @@ class Compiler:
             if new is not None and new == prior:
                 continue
             stmt = prior_origin.stmt or prior_origin.at
-            held = (binding_of(prior_origin.stmt, event.name)
+            held = (reached_bindings(compiled.ast).binding_of(prior_origin.stmt, event.name)
                     if prior_origin.stmt is not None else None)
             line = (held.def_loc.line if held is not None and held.def_loc is not None
                     else stmt.line if stmt is not None else None)
@@ -4429,13 +4424,13 @@ class Compiler:
     def _check_one_definition(self, compiled: 'CompiledModule', imports_judged: bool) -> None:
         """Refuse a second definition of a module-level name that is not an
         import (`_check_import_rebinds` judges a later import), and a `del`
-        of a defined name, read from `compiled.bindings`, in source order.
+        of a defined name, read from the module's bindings as written, in
+        source order.
         Until `imports_judged`, a refusal after an import that rebinds the
         name waits for that import's judgement, which refuses it first; an
         import repeating the binding right before it binds the same object,
         so nothing waits for it."""
-        bindings = compiled.bindings
-        assert bindings is not None
+        bindings = written_bindings(compiled.ast)
         events = sorted([*bindings.redefinitions(), *bindings.deleted_definitions()],
                         key=lambda pair: pair[1].position)
         waiting: set[str] = set()

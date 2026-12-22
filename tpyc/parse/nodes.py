@@ -390,6 +390,7 @@ class TruthTest:
 
 if TYPE_CHECKING:
     from ..coercions import Coercion
+    from ..run_bindings import ModuleBindings
     from ..sema.arg_binding import ArgBinding
     from ..holders import Holder
     from ..sema.context import LoanInfo
@@ -1813,6 +1814,13 @@ class TpyVarDecl(TpyStmt):
 
     def exprs(self) -> list[TpyExpr]:
         return [self.init] if self.init else []
+
+    @property
+    def binds_value(self) -> bool:
+        """Whether the declaration binds its name when it runs: not a bare
+        annotation. Sema drops a `native_global`'s initializer once it has
+        recorded its linkage."""
+        return self.init is not None or self.linkage is not VarLinkage.DEFAULT
 
 
 @dataclass
@@ -3811,6 +3819,12 @@ class TpyModule:
     # always None for parser-produced modules). The function-macro phase
     # exposes it as `ctx.module_data`.
     macro_data: 'Any' = None
+    # `run_bindings.written_bindings`' and `reached_bindings`' tables,
+    # each built at its first read.
+    bindings_written: 'ModuleBindings | None' = field(default=None, repr=False,
+                                                      compare=False)
+    bindings_reached: 'ModuleBindings | None' = field(default=None, repr=False,
+                                                      compare=False)
 
     def all_records(self) -> list[TpyRecord]:
         """All records including nested, in definition order (depth-first)."""
@@ -4163,38 +4177,44 @@ def written_names(stmt: TpyStmt, *, match_binds: bool = True,
 
     `walrus=False` leaves the walrus targets out, for a caller that counts
     them one by one (`walrus_bindings`)."""
-    out: set[str] = set()
+    return set(written_name_list(stmt, match_binds=match_binds, walrus=walrus))
+
+
+def written_name_list(stmt: TpyStmt, *, match_binds: bool = True,
+                      walrus: bool = True) -> list[str]:
+    """`written_names` in the order the statement writes them."""
+    out: list[str] = []
     if isinstance(stmt, TpyAugAssign):
         if isinstance(stmt.target, TpyName):
-            out.add(stmt.target.name)
+            out.append(stmt.target.name)
     elif isinstance(stmt, TpyVarDecl):
-        out.add(stmt.name)
+        out.append(stmt.name)
     elif isinstance(stmt, TpyTupleUnpack):
-        out.update(name for name in stmt.targets if name is not None)
+        out.extend(name for name in stmt.targets if name is not None)
     elif isinstance(stmt, TpyDelVar):
-        out.update(stmt.names)
+        out.extend(stmt.names)
     elif isinstance(stmt, TpyForEach):
-        out.add(stmt.var)
+        out.append(stmt.var)
     elif isinstance(stmt, TpyWith):
-        out.update(item.target for item in stmt.items
+        out.extend(item.target for item in stmt.items
                    if item.target is not None)
     elif isinstance(stmt, TpyTry):
         # `except E as v:` binds v -- sub_bodies() covers the handler
         # BODIES only, not the binding names.
-        out.update(h.binding for h in stmt.handlers
+        out.extend(h.binding for h in stmt.handlers
                    if h.binding is not None)
     elif isinstance(stmt, TpyNestedDef):
-        out.add(stmt.func.name)
+        out.append(stmt.func.name)
     elif isinstance(stmt, TpyMatch) and match_binds:
         # A `match` is not its own scope in Python: an arm's captures bind the
         # ENCLOSING function's locals, so a nested match reusing an outer
         # capture name rebinds it rather than shadowing it.
         for case in stmt.cases:
-            out.update(n.name for n in iter_capture_bindings(case.pattern))
+            out.extend(n.name for n in iter_capture_bindings(case.pattern))
 
     if walrus:
-        out.update(ne.target for ne in walrus_bindings(stmt))
-    return out
+        out.extend(ne.target for ne in walrus_bindings(stmt))
+    return list(dict.fromkeys(out))
 
 
 def is_conditional_region(e: TpyExpr) -> bool:
@@ -4626,10 +4646,39 @@ class SynthName(str):
     __slots__ = ()
 
 
+def statement_binds(s: TpyStmt,
+                    bind: 'Callable[[str, SourceLocation | None], None]',
+                    declared: set[str], *, held_after: bool) -> None:
+    """`bound_names_in`'s step for statement `s` itself, not its
+    sub-bodies: `bind` each name it binds, in order, with where (None: a
+    `del`'s name), and add the names it declares `global` / `nonlocal` to
+    `declared`. `held_after` binds only the names still bound once `s`
+    ran: no `except ... as` name (deleted where its handler ends), no bare
+    annotation (`x: int` binds nothing), no `del`."""
+    if isinstance(s, (TpyGlobal, TpyNonlocal)):
+        declared.update(s.names)
+    if isinstance(s, TpyTry):
+        for h in s.handlers:
+            if h.binding is not None and not held_after:
+                bind(h.binding, h.loc or s.loc)
+    elif isinstance(s, TpyMatch):
+        for case in s.cases:
+            for cap in iter_capture_bindings(case.pattern):
+                bind(cap.name, cap.loc or case.loc or s.loc)
+    elif isinstance(s, TpyDelVar):
+        if not held_after:
+            for name in s.names:
+                bind(name, None)
+    elif not (held_after and isinstance(s, TpyVarDecl) and not s.binds_value):
+        for name in written_name_list(s, walrus=False):
+            bind(name, s.loc)
+    for ne in walrus_bindings(s):
+        bind(ne.target, ne.loc or s.loc)
+
+
 def bound_names_in(body: 'list[TpyStmt]', params: 'Iterable[str]' = (),
                    excluded: 'Iterable[str]' = (), *,
                    extra: 'Callable[[TpyStmt], Iterable[str]] | None' = None,
-                   held_after: bool = False,
                    ) -> 'dict[str, SourceLocation | None]':
     """CPython's local set of a function body, order-free: `params` plus
     every name the body binds anywhere (`written_names`: an assignment, an
@@ -4640,9 +4689,7 @@ def bound_names_in(body: 'list[TpyStmt]', params: 'Iterable[str]' = (),
     name only `del` binds): a read of the name anywhere in the body is a
     read of this local, whichever line binds it.
     `extra` names more of a statement's bindings (a caller's own walrus
-    reading). `held_after` keeps only the names still bound once the
-    statements ran: no `except ... as` name (deleted where its handler
-    ends), no bare annotation (`x: int` binds nothing), no `del`."""
+    reading)."""
     found: dict[str, SourceLocation | None] = {}
 
     def bind(name: str, loc: SourceLocation | None) -> None:
@@ -4655,25 +4702,7 @@ def bound_names_in(body: 'list[TpyStmt]', params: 'Iterable[str]' = (),
     declared_outside: set[str] = set(excluded)
 
     def on_stmt(s: TpyStmt) -> None:
-        if isinstance(s, (TpyGlobal, TpyNonlocal)):
-            declared_outside.update(s.names)
-        if isinstance(s, TpyTry):
-            for h in s.handlers:
-                if h.binding is not None and not held_after:
-                    bind(h.binding, h.loc or s.loc)
-        elif isinstance(s, TpyMatch):
-            for case in s.cases:
-                for cap in iter_capture_bindings(case.pattern):
-                    bind(cap.name, cap.loc or case.loc or s.loc)
-        elif isinstance(s, TpyDelVar):
-            if not held_after:
-                for name in s.names:
-                    found.setdefault(name, None)
-        elif not (held_after and isinstance(s, TpyVarDecl) and s.init is None):
-            for name in written_names(s, walrus=False):
-                bind(name, s.loc)
-        for ne in walrus_bindings(s):
-            bind(ne.target, ne.loc or s.loc)
+        statement_binds(s, bind, declared_outside, held_after=False)
         if extra is not None:
             for name in extra(s):
                 bind(name, s.loc)

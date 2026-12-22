@@ -6,6 +6,7 @@
 
 namespace tpyapp::main {
 
+int32_t y{};
 
 // def take(p: Own[P]) -> Own[P]:
 //     return p
@@ -166,18 +167,26 @@ void nocopy_positions() {
 // def main() -> None:
 //     aliasing()
 //     nocopy_positions()
+//     print("walrus dropped", x, y)
 void main() {
     ::tpyapp::main::aliasing();
     ::tpyapp::main::nocopy_positions();
+    std::cout << "walrus dropped" << " " << ::tpyapp::rebind_src::x << " " << y << "\n" << ::tpy::check_signals;
 }
 
 // # A call macro's expansion stands in its call's slot before analysis, so it
 // # behaves and renders as the written-out code: `m_id(x)` is `x` at a local
 // # binding, a for source, an `Own` argument, a @nocopy argument at every
-// # position, and around an `await` (evaluated once).
+// # position, and around an `await` (evaluated once); a walrus in an argument
+// # the expansion drops binds nothing at module level.
 // import asyncio
 //
-// from pm import m_id
+// from pm import discard, m_id
+//
+// # module level: the expansion drops the walrus, so the import is `x`'s only
+// # binding and is accepted (CPython binds `x` first; the import's value wins)
+// y = discard((x := 1))
+// from rebind_src import x  # tpyc: ok
 //
 // main()
 void __tpy_init() {
@@ -186,6 +195,8 @@ void __tpy_init() {
     initialized = true;
 
     ::tpystd::asyncio::__tpy_init();
+    y = 5;
+    ::tpyapp::rebind_src::__tpy_init();
     ::tpyapp::main::main();
 }
 

@@ -3525,8 +3525,9 @@ class SemanticContext:
     # and its call-macro expander (`call_expander`), once created.
     name_allocator: Any = None
     call_expander: Any = None
-    # What the module's top-level statements bind, in source order: the
-    # binding a constant initializer's head name holds when it runs.
+    # What the module's top-level statements bind as written, in source
+    # order (`written_bindings`): the binding a constant initializer's head
+    # name holds when it runs. Set by `bind_imports`, before any reader.
     module_bindings: ModuleBindings | None = None
     # The module's Final globals whose initializer is not a C++ constant
     # expression (`final_is_runtime`): codegen defines them `const`, not
@@ -6441,11 +6442,10 @@ class SemanticContext:
         `prefix`, `runs` (what runs there) and `late_note` word its
         refusal."""
         order = self.module_bindings
-        k = (order.statement_at(reads.at)
-             if order is not None and reads.at is not None else None)
+        assert order is not None
+        k = order.statement_at(reads.at) if reads.at is not None else None
         # A default is evaluated where its def runs, whose body does not.
-        if order is None or k is None or not (prefix is not None
-                                              or order.runs_at_import(k)):
+        if k is None or not (prefix is not None or order.runs_at_import(k)):
             return
         if prefix is None:
             prefix = (f"{reads.label} requires a compile-time constant "
@@ -6583,8 +6583,8 @@ class SemanticContext:
         """Whether the module's first binding of `name` is a `Final`
         declared after `at`, which a constant initializer there cannot
         read yet."""
-        bindings = (self.module_bindings.of(name)
-                    if self.module_bindings is not None else [])
+        assert self.module_bindings is not None
+        bindings = self.module_bindings.of(name)
         first = bindings[0].node if bindings else None
         return (isinstance(first, TpyVarDecl)
                 and isinstance(first.type, FinalType)

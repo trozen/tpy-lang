@@ -8,9 +8,12 @@
 
 namespace tpyapp::main {
 
+inline auto& d = ::tpyapp::q::y;
 inline auto& e = ::tpyapp::q::y;
+inline auto& w = ::tpyapp::q::y;
 inline auto& x = ::tpyapp::q::y;
 
+extern bool skipped;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def fail() -> int:

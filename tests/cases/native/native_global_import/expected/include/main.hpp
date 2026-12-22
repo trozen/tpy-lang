@@ -5,6 +5,7 @@
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
 #include "native_types.hpp"
+#include "part_import_first.hpp"
 
 namespace tpyapp::main {
 

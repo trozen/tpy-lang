@@ -1,0 +1,2 @@
+xb.py:3: warning: CPython cannot import this: 'x' is imported from 'xa' while 'xa' is still being imported -- main.py imports 'xa', and 'xa' imports 'xb' (xa.py:2), and 'x' is only declared (rt.py:3), which binds nothing; CPython raises ImportError (cannot import name 'x' from partially initialized module 'xa'). Give 'x' a value in rt.py.
+main.py:8: error: Type mismatch in variable 'n': expected int, got str

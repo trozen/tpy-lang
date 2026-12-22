@@ -5,6 +5,7 @@
 #include "xa_fwd.hpp"
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "nrt.hpp"
 #include "rt.hpp"
 #include "xb_fwd.hpp"
 #include "xd.hpp"
@@ -14,6 +15,8 @@ namespace tpyapp::xa {
 using ::tpyapp::rt::B;
 using ::tpyapp::xd::Late;
 
+inline auto& dead_arm = ::tpyapp::rt::dead_arm;
+inline auto& skipped_walrus = ::tpyapp::rt::skipped_walrus;
 inline auto& z = ::tpyapp::rt::z;
 
 extern ::tpy::BigInt y;

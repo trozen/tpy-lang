@@ -1,11 +1,12 @@
 # A call macro's expansion stands in its call's slot before analysis, so it
 # behaves and renders as the written-out code: `m_id(x)` is `x` at a local
 # binding, a for source, an `Own` argument, a @nocopy argument at every
-# position, and around an `await` (evaluated once).
+# position, and around an `await` (evaluated once); a walrus in an argument
+# the expansion drops binds nothing at module level.
 import asyncio
 from typing import Callable, Iterator
 
-from pm import m_id
+from pm import discard, m_id
 from tpy import Own, int32, nocopy
 
 
@@ -84,9 +85,16 @@ def nocopy_positions() -> None:
     print("nocopy lambda", f(boxes[0]))
 
 
+# module level: the expansion drops the walrus, so the import is `x`'s only
+# binding and is accepted (CPython binds `x` first; the import's value wins)
+y = discard((x := 1))
+from rebind_src import x  # tpyc: ok
+
+
 def main() -> None:
     aliasing()
     nocopy_positions()
+    print("walrus dropped", x, y)
 
 
 main()

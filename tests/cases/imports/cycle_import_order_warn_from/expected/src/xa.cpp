@@ -13,11 +13,12 @@ void main() {
 }
 
 // # B is bound by the star import from the finished `rt`, before `xa` starts
-// # `xb`; Late only by the star import after it, and y never: it is only declared.
+// # `xb`; Late and optind only by the imports after it, y never: it is only declared.
 // from rt import *  # noqa: F403
 // import xb
 // from xd import *  # noqa: F403
 // y: int
+// from nrt import optind  # noqa: E402
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;

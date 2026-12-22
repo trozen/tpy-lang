@@ -5,11 +5,13 @@
 # return whatever the C++ side holds. The extern is never read, so this program
 # needs no C++ companion and runs under CPython too; the straight-line shadow
 # is native_global_local_shadow. The nested-def position is covered by
-# nested_def/nested_binding_shadows_global.
+# nested_def/nested_binding_shadows_global. part_import_cycle imports a
+# native_global through an import cycle.
 import asyncio
 from tpy.extern import native_global
 from tpy import int32
 from typing import Iterator
+import part_import_cycle
 
 frame_count: int32 = native_global("DG_FrameCount", binding="C")
 score: int32 = native_global("engine::score")
@@ -94,6 +96,7 @@ def main() -> None:
     print()
     print("match:", routed(1), routed(9))
     print("async:", asyncio.run(coro(True)))
+    part_import_cycle.main()
 
 
 main()

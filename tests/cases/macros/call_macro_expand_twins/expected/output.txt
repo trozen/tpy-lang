@@ -7,3 +7,4 @@ bval runs
 nocopy async 14
 nocopy comprehension [1, 2]
 nocopy lambda 1
+walrus dropped 2 5

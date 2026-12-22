@@ -3,10 +3,12 @@
 
 namespace tpyapp::main {
 
+bool skipped{};
 
 // # An import of a name no earlier statement leaves bound is no rebinding: a
-// # handler's `except ... as e` is deleted where the handler ends, and a bare
-// # annotation binds nothing.
+// # handler's `except ... as e` is deleted where the handler ends, a bare
+// # annotation binds nothing, and neither does a walrus in a skipped operand
+// # or an assignment in a dead `if False:` arm.
 // def fail() -> int:
 //     raise ValueError("handled")
 ::tpy::BigInt fail() {
@@ -22,8 +24,18 @@ namespace tpyapp::main {
 // if True:
 //     x: int
 //
+// # `False and ...` skips the walrus, so `w` is unbound when the import runs.
+// skipped = False and (w := 1)
+//
+// # A dead `if False:` arm binds nothing at run time, so the import is the
+// # only binding of `d`.
+// if False:
+//     d = 1
+//
 // print("except_as", e)
 // print("bare_annotation", x)
+// print("skipped_walrus", w, skipped)
+// print("dead_arm", d)
 void __tpy_init() {
     static bool initialized = false;
     if (initialized) return;
@@ -38,8 +50,13 @@ void __tpy_init() {
     ::tpyapp::q::__tpy_init();
     if (true) {
     }
+    skipped = false;
+    if (false) {
+    }
     std::cout << "except_as" << " " << ::tpyapp::q::y << "\n" << ::tpy::check_signals;
     std::cout << "bare_annotation" << " " << ::tpyapp::q::y << "\n" << ::tpy::check_signals;
+    std::cout << "skipped_walrus" << " " << ::tpyapp::q::y << " " << ::tpy::print_bool(skipped) << "\n" << ::tpy::check_signals;
+    std::cout << "dead_arm" << " " << ::tpyapp::q::y << "\n" << ::tpy::check_signals;
 }
 
 } // namespace tpyapp::main

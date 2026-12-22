@@ -10,9 +10,9 @@ from enum import Enum
 from .identity_map import IdentityMap
 from .parse.nodes import (
     ImportRecord, RunStatement, SourceLocation, TpyBreak, TpyContinue, TpyDelVar,
-    TpyEnum, TpyExpr, TpyForEach, TpyFunction, TpyIf,
-    TpyProtocol, TpyRecord, TpyWhile, bound_names_in, defs_in,
-    TpyNamedExpr, TpyStmt, TpyVarDecl, sure_walrus_targets, walk_body_stmts,
+    TpyEnum, TpyExpr, TpyForEach, TpyFunction, TpyIf, TpyModule, TpyNestedDef,
+    TpyProtocol, TpyRecord, TpyWhile, statement_binds,
+    TpyNamedExpr, TpyStmt, TpyVarDecl, sure_walrus_targets,
     walk_expr_tree, walrus_bindings, written_names,
 )
 
@@ -141,117 +141,107 @@ def walrus_outcome(stmt: TpyStmt) -> tuple[set[str], set[str]]:
             raising - reached - otherwise)
 
 
-def _skips_rest(loop: TpyStmt) -> bool:
-    """Whether a `break` / `continue` in `loop` may skip the rest of a
-    block of it."""
-    found = False
+class _StatementWalk:
+    """One walk of a top-level statement: the names it binds, in order,
+    and those it may leave bound (`statement_binds`' `held_after` rule),
+    the first `def` of each, and its `del`s, in walk order: source order
+    but for a `try`, whose `else` and `finally` come before its handlers
+    (`TpyTry.sub_bodies`)."""
 
-    def on_stmt(s: TpyStmt) -> None:
-        nonlocal found
-        found = found or isinstance(s, (TpyBreak, TpyContinue))
+    def __init__(self, stmt: TpyStmt) -> None:
+        self.bound: list[str] = []
+        self.declared: set[str] = set()
+        self.defs: dict[str, SourceLocation] = {}
+        self.dels: list[TpyDelVar] = []
+        self.jumps = 0
+        self.held = self._flow([stmt], frozenset())
 
-    walk_body_stmts([loop], lambda e: None, on_stmt)
-    return found
-
-
-def _held_after(stmts: list[TpyStmt], held: frozenset[str]) -> frozenset[str]:
-    """The names `stmts` may leave bound, `held` bound before them: a `del`
-    unbinds, an `if` holds what either arm may, a loop what running its
-    body none or some times may. A statement whose flow may skip a `del`
-    -- a `try`, `with` or `match`, a loop with a `break` / `continue` --
-    holds every name it binds."""
-    for st in stmts:
-        if isinstance(st, TpyDelVar):
-            held = held - set(st.names)
-            continue
-        if isinstance(st, (TpyIf, TpyWhile, TpyForEach)) and not (
-                isinstance(st, (TpyWhile, TpyForEach)) and _skips_rest(st)):
-            held = held | {ne.target for ne in walrus_bindings(st)}
+    def _flow(self, stmts: list[TpyStmt], held: frozenset[str]) -> frozenset[str]:
+        """The names `stmts` may leave bound, `held` bound before them: a
+        `del` unbinds, an `if` holds what either arm may, a loop what
+        running its body none or some times may. A statement whose flow may
+        skip a `del` -- a `try`, `with` or `match`, a loop with a `break` /
+        `continue` -- holds every name it binds."""
+        for st in stmts:
+            start, jumps = len(self.bound), self.jumps
+            statement_binds(st, lambda name, _loc: self.bound.append(name),
+                            self.declared, held_after=True)
+            if isinstance(st, TpyNestedDef):
+                loc = st.func.loc
+                prior = self.defs.get(st.func.name)
+                # A `try` lists its `else` before its handlers.
+                if loc is not None and (prior is None or (
+                        loc.line, loc.column) < (prior.line, prior.column)):
+                    self.defs[st.func.name] = loc
+            elif isinstance(st, TpyDelVar):
+                self.dels.append(st)
+                held = held - set(st.names)
+                continue
+            elif isinstance(st, (TpyBreak, TpyContinue)):
+                self.jumps += 1
             if isinstance(st, TpyIf):
-                held = (_held_after(st.then_body, held)
-                        | _held_after(st.else_body, held))
-            else:
+                walrus = {ne.target for ne in walrus_bindings(st)}
+                held = (self._flow(st.then_body, held | walrus)
+                        | self._flow(st.else_body, held | walrus))
+                continue
+            if isinstance(st, (TpyWhile, TpyForEach)):
+                walrus = {ne.target for ne in walrus_bindings(st)}
                 head = {st.var} if isinstance(st, TpyForEach) else set()
-                ran = held | _held_after(st.body, held | head)
-                held = _held_after(st.orelse, ran)
-            continue
-        held = held | set(bound_names_in([st], held_after=True))
-    return held
+                ran = held | walrus | self._flow(st.body, held | walrus | head)
+                after = self._flow(st.orelse, ran)
+                if self.jumps == jumps:
+                    held = after
+                    continue
+            else:
+                for sub in st.sub_bodies():
+                    self._flow(sub, held)
+            held = held | set(self.bound[start:])
+        return held
 
 
-def _first_def_sites(stmt: TpyStmt) -> dict[str, SourceLocation]:
-    """The first `def` of each name in compound statement `stmt`, in source
-    order. A `del` does not end one: a module-level definition stays."""
-    defs: dict[str, SourceLocation] = {}
-    for func in defs_in([stmt]):
-        prior = defs.get(func.name)
-        # A `try` lists its `else` before its handlers.
-        if func.loc is not None and (prior is None or (
-                func.loc.line, func.loc.column) < (prior.line, prior.column)):
-            defs[func.name] = func.loc
-    return defs
-
-
-def statement_deletions(index: int, stmt: RunStatement) -> list[RunBinding]:
-    """The module-level `del`s run statement `stmt` holds, in its order. A
-    function body's `del` of a `global` name is sema's to judge."""
-    node = stmt.node
-    if not isinstance(node, list):
-        return []
-    dels: list[TpyDelVar] = []
-    walk_body_stmts(node, lambda e: None, lambda s: (
-        dels.append(s) if isinstance(s, TpyDelVar) else None))
-    return [RunBinding(name, index, stmt, RunBindingKind.DELETION, node=d)
-            for d in dels for name in d.names]
-
-
-def statement_bindings(index: int, stmt: RunStatement) -> list[RunBinding]:
-    """The names run statement `stmt` (the module's `index`-th) binds,
-    in its order."""
+def _statement_row(index: int, stmt: RunStatement
+                   ) -> tuple[list[RunBinding], list[RunBinding]]:
+    """The names run statement `stmt` (the module's `index`-th) binds, in
+    its order, and the module-level `del`s it holds, in theirs. A function
+    body's `del` of a `global` name is sema's to judge."""
     node = stmt.node
     if isinstance(node, ImportRecord):
-        return import_bindings(index, stmt, node)
+        return import_bindings(index, stmt, node), []
     if isinstance(node, str):
-        return [RunBinding(node, index, stmt, RunBindingKind.TYPE_ALIAS)]
-    if isinstance(node, list):
-        out: list[RunBinding] = []
-        for s in node:
-            if isinstance(s, TpyVarDecl):
-                # The initializer's walrus targets bind before the name.
-                unsure, unbound = walrus_outcome(s)
-                out.extend(RunBinding(ne.target, index, stmt,
-                                      RunBindingKind.ASSIGNMENT,
-                                      ne.target not in unsure, node=s)
-                           for ne in walrus_bindings(s)
-                           if ne.target not in unbound)
-                out.append(RunBinding(
-                    s.name, index, stmt,
-                    RunBindingKind.ASSIGNMENT if s.init is not None
-                    else RunBindingKind.DECLARATION, node=s))
-                continue
-            compound = bool(s.sub_bodies())
-            unsure, unbound = (walrus_outcome(s) if not compound
-                               else (set(), set()))
-            defs = _first_def_sites(s) if compound else {}
-            if compound:
-                # A name the statement binds and then deletes is not held.
-                unbound = unbound | (set(bound_names_in([s], held_after=True))
-                                     - _held_after([s], frozenset()) - defs.keys())
-            out.extend(RunBinding(name, index, stmt,
+        return [RunBinding(node, index, stmt, RunBindingKind.TYPE_ALIAS)], []
+    if not isinstance(node, list):
+        if node is None or not hasattr(node, "name"):
+            return [], []
+        return [RunBinding(node.name, index, stmt, RunBindingKind.DEFINITION)], []
+    out: list[RunBinding] = []
+    dels: list[TpyDelVar] = []
+    for s in node:
+        if isinstance(s, TpyVarDecl):
+            # The initializer's walrus targets bind before the name.
+            unsure, unbound = walrus_outcome(s)
+            out.extend(RunBinding(ne.target, index, stmt,
                                   RunBindingKind.ASSIGNMENT,
-                                  not compound and name not in unsure,
-                                  node=s, def_loc=defs.get(name))
-                       for name in bound_names_in([s], held_after=True)
-                       if name not in unbound)
-        return out
-    if node is None or not hasattr(node, "name"):
-        return []
-    return [RunBinding(node.name, index, stmt, RunBindingKind.DEFINITION)]
-
-
-def binding_of(stmt: RunStatement, name: str) -> RunBinding | None:
-    """The binding of `name` run statement `stmt` makes, if it makes one."""
-    return next((b for b in statement_bindings(0, stmt) if b.name == name), None)
+                                  ne.target not in unsure, node=s)
+                       for ne in walrus_bindings(s)
+                       if ne.target not in unbound)
+            out.append(RunBinding(
+                s.name, index, stmt,
+                RunBindingKind.ASSIGNMENT if s.binds_value
+                else RunBindingKind.DECLARATION, node=s))
+            continue
+        compound = bool(s.sub_bodies())
+        unsure, unbound = (set(), set()) if compound else walrus_outcome(s)
+        walk = _StatementWalk(s)
+        dels.extend(walk.dels)
+        # A name the statement binds and then deletes is not held.
+        out.extend(RunBinding(name, index, stmt, RunBindingKind.ASSIGNMENT,
+                              not compound and name not in unsure, node=s,
+                              def_loc=walk.defs.get(name))
+                   for name in dict.fromkeys(walk.bound)
+                   if name not in walk.declared and name not in unbound
+                   and (name in walk.held or name in walk.defs))
+    return out, [RunBinding(name, index, stmt, RunBindingKind.DELETION, node=d)
+                 for d in dels for name in d.names]
 
 
 def declaration_kind(stmt: RunStatement) -> str | None:
@@ -325,23 +315,34 @@ _DEFINING = (RunBindingKind.DEFINITION, RunBindingKind.TYPE_ALIAS,
              RunBindingKind.IMPORT)
 
 
-@dataclass
 class ModuleBindings:
-    """Every binding a module's top-level statements make but a bare
-    annotation's, in source order and by name (a star import's under
-    "*")."""
-    statements: list[RunStatement]
+    """Every binding a module's top-level statements make, in source order
+    and by name (a star import's under "*"), and their module-level
+    `del`s."""
 
-    def __post_init__(self) -> None:
-        self._starts = [(s.loc.line, s.loc.column) for s in self.statements]
-        self._in_order = [b for k, stmt in enumerate(self.statements)
-                          for b in statement_bindings(k, stmt)
+    def __init__(self, statements: list[RunStatement]) -> None:
+        self.statements = statements
+        self._starts = [(s.loc.line, s.loc.column) for s in statements]
+        rows = [_statement_row(k, stmt) for k, stmt in enumerate(statements)]
+        self._rows: IdentityMap[RunStatement, list[RunBinding]] = IdentityMap(
+            (stmt, bound) for stmt, (bound, _dels) in zip(statements, rows))
+        # A bare annotation binds nothing.
+        self._in_order = [b for bound, _dels in rows for b in bound
                           if b.kind is not RunBindingKind.DECLARATION]
-        self.deletions: list[RunBinding] = [b for k, stmt in enumerate(self.statements)
-                                            for b in statement_deletions(k, stmt)]
+        self.deletions: list[RunBinding] = [d for _bound, dels in rows for d in dels]
         self._by_name: dict[str, list[RunBinding]] = {}
         for b in self._in_order:
             self._by_name.setdefault(b.name, []).append(b)
+
+    def statement_bindings(self, stmt: RunStatement) -> list[RunBinding]:
+        """The names run statement `stmt` of the module binds, in its
+        order, a bare annotation's included."""
+        return self._rows[stmt]
+
+    def binding_of(self, stmt: RunStatement, name: str) -> RunBinding | None:
+        """The binding of `name` run statement `stmt` makes, if it makes
+        one."""
+        return next((b for b in self._rows[stmt] if b.name == name), None)
 
     def statement_at(self, loc: SourceLocation) -> int | None:
         return statement_at(self.statements, self._starts, loc)
@@ -416,3 +417,24 @@ class ModuleBindings:
 
 def _defines(b: RunBinding) -> bool:
     return b.kind in _DEFINING or b.def_loc is not None
+
+
+def written_bindings(module: TpyModule) -> ModuleBindings:
+    """The bindings of `module` as written: built at the first call, which
+    comes after discovery (it resolves a relative import's module,
+    `ImportRecord.from_module`) and before sema rewrites any statement."""
+    table = module.bindings_written
+    if table is None:
+        table = module.bindings_written = ModuleBindings(module.run_statements)
+    return table
+
+
+def reached_bindings(module: TpyModule) -> ModuleBindings:
+    """The bindings of `module` reached at import, after sema's rewrites
+    (dead arms cleared, short-circuits folded, call macros expanded): built
+    at the first call, the run of the imports after every body (or after
+    the body that failed)."""
+    table = module.bindings_reached
+    if table is None:
+        table = module.bindings_reached = ModuleBindings(module.run_statements)
+    return table

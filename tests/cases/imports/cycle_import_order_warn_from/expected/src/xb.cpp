@@ -6,9 +6,9 @@ namespace tpyapp::xb {
 
 
 // def read() -> int:
-//     return B(1).k + Late(10).k + y + z
+//     return B(1).k + Late(10).k + y + z + dead_arm + skipped_walrus
 ::tpy::BigInt read() {
-    return ((((((::tpyapp::rt::B(::tpy::BigInt(1)).k) + (::tpyapp::xd::Late(::tpy::BigInt(10)).k))) + (::tpyapp::xa::y))) + (::tpyapp::rt::z));
+    return ((((((((((::tpyapp::rt::B(::tpy::BigInt(1)).k) + (::tpyapp::xd::Late(::tpy::BigInt(10)).k))) + (::tpyapp::xa::y))) + (::tpyapp::rt::z))) + (::tpyapp::rt::dead_arm))) + (::tpyapp::rt::skipped_walrus));
 }
 
 // # `rt` is imported only for the C++ build: BUGS.md#cycle-reexported-global-missing-include.

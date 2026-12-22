@@ -6,13 +6,17 @@
 #include "tpystd/typing/_typing.hpp"
 #include "tpystd/coro.hpp"
 #include "tpystd/asyncio.hpp"
+#include "rebind_src.hpp"
 
 namespace tpyapp::main {
+
+inline auto& x = ::tpyapp::rebind_src::x;
 
 struct P;
 struct Box;
 struct Holder;
 
+extern int32_t y;
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __gen_gen;

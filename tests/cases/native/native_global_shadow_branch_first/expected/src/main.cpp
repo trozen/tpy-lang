@@ -135,6 +135,7 @@ __coro_coro coro(bool c) {
 //     print()
 //     print("match:", routed(1), routed(9))
 //     print("async:", asyncio.run(coro(True)))
+//     part_import_cycle.main()
 void main() {
     std::cout << "free:" << " " << ::tpyapp::main::pick(true) << " " << ::tpyapp::main::pick(false) << "\n" << ::tpy::check_signals;
     std::cout << "method:" << " " << Engine(10).step(true) << "\n" << ::tpy::check_signals;
@@ -153,6 +154,7 @@ void main() {
     std::cout << "\n" << ::tpy::check_signals;
     std::cout << "match:" << " " << ::tpyapp::main::routed(1) << " " << ::tpyapp::main::routed(9) << "\n" << ::tpy::check_signals;
     std::cout << "async:" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::coro(true))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_import_cycle::main();
 }
 
 // # A function-local that SHADOWS a native global and is first bound inside a
@@ -162,9 +164,12 @@ void main() {
 // # return whatever the C++ side holds. The extern is never read, so this program
 // # needs no C++ companion and runs under CPython too; the straight-line shadow
 // # is native_global_local_shadow. The nested-def position is covered by
-// # nested_def/nested_binding_shadows_global.
+// # nested_def/nested_binding_shadows_global. part_import_cycle imports a
+// # native_global through an import cycle.
 // import asyncio
 // from tpy.extern import native_global
+//
+// import part_import_cycle
 //
 // frame_count: int32 = native_global("DG_FrameCount", binding="C")
 // score: int32 = native_global("engine::score")

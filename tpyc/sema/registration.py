@@ -920,7 +920,8 @@ def default_scope_name(ctx: 'SemanticContext', name: str,
             name, level.type_params_of.name, call, of_call=level is where),
             here)
     bound = ctx.global_ns.lookup(name)
-    if bound is None and ctx.module_bindings is not None and any(
+    assert ctx.module_bindings is not None
+    if bound is None and any(
             b.kind is RunBindingKind.IMPORT
             for b in ctx.module_bindings.of(name)):
         # `import pkg.sub`, bound under its whole name, binds `pkg`.

@@ -1,3 +1,5 @@
 main::__tpy_init: uncovered (module initialization)
-main::main@8:0: uncovered (unsupported metadata: cpp), summary: opaque (unsupported metadata: cpp)
+main::main@10:0: uncovered (unsupported metadata: cpp), summary: opaque (unsupported metadata: cpp)
 native_stub::__tpy_init: uncovered (THIR not attempted: an earlier reject ended emission)
+part_import_first::__tpy_init: uncovered (module initialization)
+part_import_first::main@10:0: uncovered (unsupported metadata: cpp), summary: opaque (unsupported metadata: cpp)

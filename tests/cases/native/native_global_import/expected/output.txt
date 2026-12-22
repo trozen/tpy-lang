@@ -6,3 +6,4 @@
 3
 42
 7
+import first: 42
