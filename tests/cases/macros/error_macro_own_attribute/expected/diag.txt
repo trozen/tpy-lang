@@ -1,0 +1,2 @@
+main.py:8: warning: macro 'mark' sets 'note', which is no field of IntLiteral; keep a macro's own data in its module
+main.py:8: error: macro 'mark' sets 'vlaue', which is no field of IntLiteral; keep a macro's own data in its module

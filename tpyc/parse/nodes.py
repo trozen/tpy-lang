@@ -14,12 +14,14 @@ from typing import (Any, Callable, ClassVar, Iterable, Iterator, Literal,
                     NamedTuple, Optional, Sequence, TYPE_CHECKING, TypeVar)
 
 from ..facts import Kind, Seal, fact, facts_of, forget_facts
-from ..identity_map import SHARE, SKIP, seed_identity
+from ..identity_map import SHARE, SKIP, Shared, seed_identity
+from ..macro_state import MACRO_NAME, MacroMisuseError
 from ..typesys import (is_bound_spelling,
     TpyType, NominalType, FieldInfo, FunctionInfo, RecordInfo, PropertyInfo,
     ProtocolInfo, ModuleInfo, ModuleVarInfo, TypeAliasInfo, RecursiveUnionInfo,
     MethodSignature, TypeParamKind, LiteralValue, FunctionLinkage,
-    LiteralType, TypeHole, param_takes_ownership, whole_readonly_declared,
+    LiteralType, TypeHole, DefaultDecl, own_default, param_takes_ownership,
+    whole_readonly_declared,
 )
 
 class NarrowFacts(dict[str, TpyType]):
@@ -218,12 +220,13 @@ class WrittenAnnotation:
     fills, with what resolving it read: the type parameters in `scope`,
     whether a class body admits a bare `ClassVar`, and each `_` (or the
     bare `Final` / `ClassVar` argument) it holds with the hole it resolved
-    to. `TypeResolver.resolve_written` resolves it again, each hole filled,
-    as the spelled annotation."""
+    to, and the resolver of the module that wrote it. Its `resolve_written`
+    resolves it again, each hole filled, as the spelled annotation."""
     ref: 'ResolverInputNode'
     scope: dict[str, TypeParamKind]
     class_body: bool
     holes: tuple[tuple['TpyTypeRef', TypeHole], ...]
+    home: 'TypeResolver'
 
 
 @dataclass(frozen=True)
@@ -267,8 +270,62 @@ type TypeRefNode = ResolverInputNode | TpyInferFromDefaultRef
 
 # AST node types for TurboPython
 
+# What the compiler itself may set on a node beside its fields while a macro
+# runs: the macro boundary's marks and the class swap.
+_MARKS = frozenset(("_tpyc_given", "_tpyc_home", "_tpyc_origin", "_built",
+                    "helper_use", "__class__"))
+
+
+class _Node:
+    """A parse node a macro can reach: its attributes are the fields of its
+    class, and a macro setting any other is refused at the assignment."""
+    __slots__ = ()
+
+    def __setattr__(self, name: str, value: object) -> None:
+        if (MACRO_NAME.get() and name not in type(self).__dataclass_fields__
+                and name not in _MARKS):
+            kind = type(self).__name__.removeprefix("Tpy")
+            raise MacroMisuseError(
+                f"macro '{MACRO_NAME.get()}' sets '{name}', which is no field "
+                f"of {kind}; keep a macro's own data in its module")
+        super().__setattr__(name, value)
+
+
+class _Handed(_Node):
+    """A node a macro may be handed. `_tpyc_given`: what it was then, which
+    `_deep_copy` gives a copy its own of. `_tpyc_home`: where a name of a
+    default is written, which every copy shares."""
+    __slots__ = ("_tpyc_given", "_tpyc_home")
+
+    def __getstate__(self) -> Any:
+        home = getattr(self, "_tpyc_home", None)
+        return (vars(self) if home is None
+                else (vars(self), {"_tpyc_home": home}))
+
+
+class Home(Shared):
+    """Where a name of a default is written, one per name: its module's
+    context, the class whose body holds it, and its location there. A copy
+    not resolved yet is resolved there, wherever it is placed
+    (`registration.resolve_default`)."""
+    __slots__ = ("ctx", "cls", "at")
+
+    def __init__(self, ctx: Any, cls: str, at: 'SourceLocation | None') -> None:
+        self.ctx = ctx
+        self.cls = cls
+        self.at = at
+
+
+def home_of(node: object) -> Home | None:
+    """Where the name `node` starts with (`Lim` of `Lim.RED`), one of a
+    default, is written, if a macro was handed it."""
+    while isinstance(node, (TpyFieldAccess, TpyMethodCall)):
+        node = node.obj
+    return getattr(node, "_tpyc_home", None)
+
+
 @dataclass
-class TpyExpr:
+class TpyExpr(_Handed):
     """Base class for expressions."""
     loc: SourceLocation | None = field(default=None, kw_only=True)
     # Set by sema (`iter_loans.record_iteration_pull`): a step of iterating
@@ -333,7 +390,6 @@ class TruthTest:
 
 if TYPE_CHECKING:
     from ..coercions import Coercion
-    from ..typesys import DefaultDecl
     from ..sema.arg_binding import ArgBinding
     from ..holders import Holder
     from ..sema.context import LoanInfo
@@ -390,7 +446,7 @@ class FormatSpecFields:
 
 
 @dataclass
-class TpyFStringValue:
+class TpyFStringValue(_Handed):
     """Formatted expression inside an f-string: {expr:spec}."""
     expr: TpyExpr
     conversion: int = FSTRING_CONV_NONE
@@ -436,7 +492,7 @@ class DefaultReferent:
     # A read: whether the variable or class constant it reads is `Final`.
     final: bool = False
     # A callee: what it names where the default is written (`ctor` holds
-    # the class's binding).
+    # the binding of the class or function, or of a static method's class).
     callee: 'DefaultCallee | None' = None
 
 
@@ -725,6 +781,14 @@ def _relaid_deepcopy(self, memo):
                        lambda v: copy.deepcopy(v, memo), memo)
 
 
+class MacroSite:
+    """What the call-macro expander found at a call (`TpyCallLike.site`).
+    `saves_operands`: it holds the call's operands, after expansion and
+    before analysis, saved anew when a macro hands the call over
+    (`take_over`)."""
+    saves_operands: ClassVar[bool] = False
+
+
 @dataclass
 class TpyCallLike(TpyExpr):
     """A call whose result sema may stamp a borrow-or-value verdict: a free
@@ -758,8 +822,8 @@ class TpyCallLike(TpyExpr):
     # site's callee was found to be before analysis -- a resolver macro,
     # a failed macro expansion holding its diagnostics, a call to a helper
     # an expansion emitted; None for any other call.
-    site: object = field(default=None, kw_only=True, compare=False,
-                         repr=False)
+    site: MacroSite | None = field(default=None, kw_only=True, compare=False,
+                                   repr=False)
 
     __deepcopy__ = _relaid_deepcopy
 
@@ -1168,7 +1232,7 @@ class TpyListRepeat(TpyExpr):
 
 
 @dataclass
-class TpyComprehensionGenerator:
+class TpyComprehensionGenerator(_Handed):
     """Single generator clause: for var in iterable [if cond]*"""
     var: str
     iterable: TpyExpr
@@ -1664,7 +1728,7 @@ class TryTier(Enum):
 
 
 @dataclass
-class TpyStmt:
+class TpyStmt(_Node):
     """Base class for statements."""
     loc: SourceLocation | None = field(default=None, kw_only=True)
 
@@ -2183,7 +2247,7 @@ class TpyRaise(TpyStmt):
 
 
 @dataclass
-class TpyExceptHandler:
+class TpyExceptHandler(_Node):
     """A single except clause in a try statement.
 
     The parser expands the tuple form `except (A, B):` into one of these per
@@ -2227,7 +2291,7 @@ class TpyTry(TpyStmt):
 
 
 @dataclass
-class TpyWithItem:
+class TpyWithItem(_Node):
     """A single context manager in a with statement."""
     context_expr: TpyExpr
     target: str | None  # as-variable name, or None if no `as`
@@ -2344,7 +2408,7 @@ class TpyNestedDef(TpyStmt):
 # -- Pattern matching nodes --
 
 @dataclass
-class TpyPattern:
+class TpyPattern(_Node):
     """Base class for match/case patterns."""
     loc: SourceLocation | None = field(default=None, kw_only=True)
 
@@ -2442,7 +2506,7 @@ class TpyAsPattern(TpyPattern):
 
 
 @dataclass
-class TpyMatchCase:
+class TpyMatchCase(_Node):
     """A single case arm in a match statement."""
     pattern: TpyPattern
     guard: TpyExpr | None
@@ -2707,7 +2771,7 @@ _DEF_LINKS = frozenset(("clone_of", "overload_stub"))
 # (`ConcreteGenType.frame_fi`).
 _REGISTRY_RECORDS = (FunctionInfo, RecordInfo, PropertyInfo, ProtocolInfo,
                      ModuleInfo, ModuleVarInfo, TypeAliasInfo,
-                     RecursiveUnionInfo, TpyType)
+                     RecursiveUnionInfo, TpyType, Shared)
 
 
 def _shared_with_copy(value: object) -> str | None:
@@ -2716,31 +2780,49 @@ def _shared_with_copy(value: object) -> str | None:
     return SHARE if isinstance(value, _REGISTRY_RECORDS) else None
 
 
-def _record_memo(node: object, visit_def: 'Callable[[TpyFunction], None] | None' = None,
-                 ) -> dict[int, Any]:
-    """A deepcopy memo that keeps every registry record and type under
-    `node` by identity (`_REGISTRY_RECORDS`); `visit_def` sees each def
-    `node` holds."""
-    memo: dict[int, Any] = {}
+def _deep_copy(node: _N, keep: 'Callable[[list[TpyFunction]], Iterable[TpyFunction]]',
+               memo: dict[int, Any]) -> _N:
+    """A deep copy of `node` through `memo` that keeps every registry record
+    and type under it by identity (`_REGISTRY_RECORDS`), and what `keep`
+    answers for the defs `node` holds."""
     seen: set[int] = set()
+    nodes: dict[int, Any] = {}
 
     def visit(v: object) -> object:
-        if isinstance(v, TpyFunction):
-            if visit_def is not None:
-                visit_def(v)
-        elif not is_parse_node(v):
+        if is_parse_node(v):
+            nodes[id(v)] = v
+        else:
             seed_identity(v, memo, _shared_with_copy, seen)
         return v
 
     rewrite_tree(node, visit, skip=_DEF_LINKS)
-    return memo
+    met = list(nodes.values())
+    memo.update((id(d), d) for d in
+                keep([v for v in met if isinstance(v, TpyFunction)]))
+    # Innermost first: the copy's recursion then does not grow with how deep
+    # the nodes nest (a long `elif` or method chain).
+    for v in reversed(met):
+        if isinstance(v, (TpyStmt, TpyExpr)):
+            copy.deepcopy(v, memo)
+    copied = copy.deepcopy(node, memo)
+    for v in met:
+        new = memo.get(id(v))
+        if not isinstance(v, _Handed) or new is None:
+            continue
+        if hasattr(v, "_tpyc_given"):
+            new._tpyc_given = v._tpyc_given.of_copy(memo)
+        origin = getattr(v, "_tpyc_origin", None)
+        if origin is not None:
+            # Its binder is copied after it.
+            new._tpyc_origin = origin.__deepcopy__(memo)
+    return copied
 
 
 def copy_referring(node: _N) -> _N:
     """A deep copy of `node` that refers to the registry records and types
     its original refers to, as `fresh_copy` does, and keeps every fact it
     copies (an expression a macro duplicates, `ast.clone`)."""
-    return copy.deepcopy(node, _record_memo(node))
+    return _deep_copy(node, lambda defs: (), {})
 
 
 def fresh_copy(node: _N) -> _N:
@@ -2750,19 +2832,15 @@ def fresh_copy(node: _N) -> _N:
     own. No object of the copy carries a fact its original had -- each
     provider decides the copy. The one way a def is copied (`fresh_def` is
     it for a whole def)."""
-    held: list[TpyFunction] = []
-    linked: list[TpyFunction] = []
+    def siblings(held: list[TpyFunction]) -> list[TpyFunction]:
+        # A linked def (the original of a clone, an overload's stub) is a
+        # sibling, not part of the copy, unless the copy holds it too.
+        inside = {id(f) for f in held}
+        return [d for f in held for d in (f.clone_of, f.overload_stub)
+                if d is not None and id(d) not in inside]
 
-    def visit_def(f: TpyFunction) -> None:
-        held.append(f)
-        linked.extend(d for d in (f.clone_of, f.overload_stub) if d is not None)
-
-    memo = _record_memo(node, visit_def)
-    inside = {id(f) for f in held}
-    # A linked def (the original of a clone, an overload's stub) is a
-    # sibling, not part of the copy, unless the copy holds it too.
-    memo.update((id(d), d) for d in linked if id(d) not in inside)
-    copied = copy.deepcopy(node, memo)
+    memo: dict[int, Any] = {}
+    copied = _deep_copy(node, siblings, memo)
     owners: dict[type, bool] = {}
     for key, obj in memo.items():
         if id(obj) == key:
@@ -2812,31 +2890,243 @@ class LinkedDefHandedOver(Exception):
                 or name.startswith("__tpy_"))
 
 
-def check_handover(output: Iterable[Any]) -> list[Any]:
-    """Macro output handed over (defs, or a body's statements), read once:
-    raises `LinkedDefHandedOver` when any def in it -- nested defs and
-    generator-expression frames included -- carries a derived link. Runs
-    before anything follows a link of the output."""
-    items = list(output)
+# -- what a macro is handed, and what is taken back ---------------------------
+# A macro holds copies of the program's nodes and the program copies of the
+# macro's, so an edit made after a hand-over reaches nobody.
+
+def _held(v: Any, parts: list[Any]) -> Any:
+    """Field value `v` to compare: its nodes go to `parts`, a container is a
+    tuple, a float its digits (`nan` differs from itself, -0.0 equals 0.0)."""
+    if is_parse_node(v):
+        parts.append(v)
+        return None
+    if isinstance(v, dict):
+        v = v.items()
+    elif not isinstance(v, (list, tuple)):
+        return type(v), v.hex() if isinstance(v, float) else v
+    return tuple(_held(x, parts) for x in v)
+
+
+def is_editable_node(v: object) -> bool:
+    """Whether `v` is a parse node whose fields can be set (a frozen one is
+    a value)."""
+    return is_parse_node(v) and not type(v).__dataclass_params__.frozen
+
+
+# What resolving a default's names found (`registration.resolve_default`):
+# it holds for the name as written there, wherever the node is placed.
+_FOUND = ("default_referent", "enum_member_of", "class_constant_owner",
+          "module_var_access", "default_reads_final")
+# The fields of an unanalyzed node the compiler sets.
+_NOT_WRITTEN = frozenset(("loc", "default_decl", "site", *_FOUND))
+
+
+_NO_DEFAULT = object()
+
+
+def _written(node: Any, names: Iterable[str] = (),
+             ) -> dict[str, tuple[Any, list[Any]]]:
+    """The fields of `node` an author can write (or `names` of them) that do
+    not hold their default, each as its value and nodes (`_held`)."""
+    kind = type(node)
+    out: dict[str, tuple[Any, list[Any]]] = {}
+    for f in names or kind.__dataclass_fields__:
+        v, unset = getattr(node, f), getattr(kind, f, _NO_DEFAULT)
+        if f in _NOT_WRITTEN or v is unset:
+            continue
+        # By value: a copied node holds a copy of a default `frozenset()`.
+        parts: list[Any] = []
+        default: list[Any] = []
+        held = _held(v, parts)
+        if held != _held(unset, default) or parts != default:
+            out[f] = held, parts
+    return out
+
+
+class Given:
+    """What a node was as a macro was handed it (`_Handed`): `fields` as
+    `_written`."""
+    __slots__ = ("fields",)
+
+    def __init__(self, fields: dict[str, tuple[Any, list[Any]]]) -> None:
+        self.fields = fields
+
+    def of_copy(self, memo: dict[int, Any]) -> 'Given':
+        """The mark of the node's copy, compared with its own children."""
+        return Given({f: (value, [memo.get(id(p), p) for p in parts])
+                      for f, (value, parts) in self.fields.items()})
+
+
+def mark_node(node: Any) -> Given:
+    """`mark_given` for `node` alone; its mark."""
+    node._tpyc_given = Given(_written(node))
+    return node._tpyc_given
+
+
+def mark_given(node: _N) -> _N:
+    """`node` and what is under it remember what they are now (`Given`)."""
+    stack: list[Any] = [node]
+    while stack:
+        v = stack.pop()
+        if is_editable_node(v):
+            for _, parts in mark_node(v).fields.values():
+                stack.extend(parts)
+    return node
+
+
+def was_given(node: object) -> bool:
+    """Whether `node` is one a macro was handed, or a copy of one."""
+    return hasattr(node, "_tpyc_given")
+
+
+def left_as_given(node: Any, *names: str, deep: bool = False) -> bool:
+    """Whether fields `names` of a macro's `node` (all when none is named)
+    hold what it was handed: the same nodes, not the same spelling, and
+    equal values; `deep`: and nothing under them changed."""
+    stack = [(node, names)]
+    while stack:
+        v, only = stack.pop()
+        given = getattr(v, "_tpyc_given", None)
+        if given is None:
+            return False
+        now = _written(v, only)
+        for f in only or given.fields.keys() | now.keys():
+            a, b = given.fields.get(f), now.get(f)
+            if a is b:
+                continue
+            if a is None or b is None or a[0] != b[0] or any(
+                    x is not y for x, y in zip(a[1], b[1])):
+                return False
+            if deep:
+                stack.extend((p, ()) for p in b[1] if is_editable_node(p))
+    return True
+
+
+def callee_fields(call: 'TpyCall | TpyMethodCall') -> tuple[str, ...]:
+    """The fields of `call` that spell what it calls."""
+    return ("func",) if isinstance(call, TpyCall) else ("obj", "method")
+
+
+def same_default(a: object, b: object) -> bool:
+    """Whether two defaults are written alike and their names are the same
+    ones (`Home`)."""
+    stack, met = [(a, b)], set()
+    while stack:
+        x, y = stack.pop()
+        if x is y or (id(x), id(y)) in met:
+            continue
+        met.add((id(x), id(y)))
+        if type(x) is not type(y) or home_of(x) is not home_of(y):
+            return False
+        ours, theirs = _written(x), _written(y)
+        if ours.keys() != theirs.keys():
+            return False
+        for f, (held, parts) in ours.items():
+            if held != theirs[f][0]:
+                return False
+            stack.extend(zip(parts, theirs[f][1], strict=True))
+    return True
+
+
+def _names_as_given(node: TpyExpr) -> bool:
+    """Whether what `node` names is spelled as the macro was handed it (of a
+    call, its callee)."""
+    return left_as_given(node, *(callee_fields(node) if isinstance(
+        node, TpyCallLike) else ()), deep=True)
+
+
+def _exprs_of(tree: object) -> list[TpyExpr]:
+    """The expression nodes of `tree`."""
+    out: list[TpyExpr] = []
 
     def visit(v: object) -> object:
-        if (isinstance(v, TpyFunction)
-                and (v.overload_stub is not None or v.clone_of is not None)):
-            raise LinkedDefHandedOver(v)
+        if isinstance(v, TpyExpr):
+            out.append(v)
         return v
 
-    rewrite_tree(items, visit, skip=_DEF_LINKS)
-    return items
+    rewrite_tree(tree, visit)
+    return out
 
 
-def handover_copy(defs: Iterable['TpyFunction']) -> list['TpyFunction']:
-    """The installation's own copies of the defs a macro hands over
-    (`check_handover`, then `fresh_def` each)."""
-    return [fresh_def(d) for d in check_handover(defs)]
+def set_homes(default: TpyExpr, ctx: Any, cls: str) -> None:
+    """The names of `default`, a field's of class `cls`, are written there,
+    but for those placed there from elsewhere."""
+    for v in _exprs_of(default):
+        if isinstance(v, TpyName) and home_of(v) is None:
+            v._tpyc_home = Home(ctx, cls, v.loc or default.loc)
+
+
+def locate_default(default: TpyExpr, old: TpyExpr | None,
+                   loc: SourceLocation | None) -> None:
+    """A field's `default` in place of `old`, declared anew at `loc`, is
+    located there, with every part not written in `old`."""
+    def at(v: TpyExpr) -> tuple | None:
+        return v.loc and (v.loc.file, v.loc.line, v.loc.column)
+    written = {at(v) for v in _exprs_of(old)} - {None}
+    for v in _exprs_of(default):
+        if v is default or at(v) not in written:
+            v.loc = loc
+
+
+def _place_parameter_default(default: TpyExpr, loc: SourceLocation | None
+                             ) -> None:
+    """A def's parameter `default` a macro made from a field's is declared
+    anew at `loc`: its parts have no line of the def's module, as any other
+    a macro builds."""
+    parts = _exprs_of(default)
+    if any(was_given(v) for v in parts):
+        for v in parts:
+            v.loc = None
+    default.default_decl = DefaultDecl(loc, default.default_decl is not None
+                                       and default.default_decl.factory)
+
+
+def take_over(output: object, loc: SourceLocation | None = None,
+              fields: 'Sequence[DefaultDecl | None]' = ()) -> Any:
+    """The program's own copy of `output`, macro output handed over. A name
+    of a default the macro was handed and left as it was means what it meant
+    where it is written; any other is judged, a changed default anew, and a
+    resolver call's operands are read (`TpyCallLike.site`), where the macro
+    puts it. In a body a name not resolved yet is read there. A parameter's
+    default taken from a field is declared at `loc`, unless it is still that
+    of one of the class's `fields`, whose judgment it shares. Raises
+    `LinkedDefHandedOver` when a def in it -- nested defs and
+    generator-expression frames included -- carries a derived link."""
+    defs: list[TpyFunction] = []
+
+    def own(v: Any) -> Any:
+        if isinstance(v, TpyFunction):
+            if v.overload_stub is not None or v.clone_of is not None:
+                raise LinkedDefHandedOver(v)
+            defs.append(v)
+        elif isinstance(v, TpyExpr):
+            if ((home_of(v) is not None
+                 or any(getattr(v, f, None) for f in _FOUND))
+                    and not _names_as_given(v)):
+                v._tpyc_home = None
+                for f in _FOUND:
+                    if hasattr(v, f):
+                        setattr(v, f, getattr(type(v), f))
+            if v.default_decl is not None and not left_as_given(v, deep=True):
+                v.default_decl = DefaultDecl(v.default_decl.loc,
+                                             v.default_decl.factory)
+            if isinstance(v, TpyCallLike) and v.site and v.site.saves_operands:
+                v.site = None
+        return v
+
+    out = [fresh_copy(output)]
+    rewrite_tree(out, own)
+    for func in defs:
+        for d in func.defaults or ():
+            if d is not None:
+                if d.default_decl is None or d.default_decl not in fields:
+                    _place_parameter_default(d, loc)
+                own_default(d, loc)
+    return out[0]
 
 
 @dataclass
-class TpyFunction:
+class TpyFunction(_Node):
     """Function definition.
 
     For generic functions like def first[T](items: list[T]) -> T:
@@ -3288,6 +3578,8 @@ class TpyRecord:
     # Set by sema as each class macro applies: its qname (the macro's own
     # module, through any re-export), whatever the macro generated.
     applied_macros: list[str] = field(default_factory=list)
+    # The positional match names a class macro set.
+    macro_match_args: tuple[str, ...] | None = None
     nested_records: list[TpyRecord] = field(default_factory=list)
     nested_enums: list[TpyEnum] = field(default_factory=list)
     # Bare `@export` inside an ext module: expose this class to the
@@ -4142,9 +4434,9 @@ def is_parse_node(obj: object) -> bool:
     one needs its own test. `ParseError` and the enums are not dataclasses,
     so they answer False.
     """
-    return (is_dataclass(obj) and not isinstance(obj, type)
-            and type(obj).__module__ == __name__
-            and type(obj).__name__ not in _NON_NODE_RECORDS)
+    kind = type(obj)
+    return (kind.__module__ == __name__ and is_dataclass(kind)
+            and kind.__name__ not in _NON_NODE_RECORDS)
 
 
 def keeps_argument_layout(attr: str, old: object, new: object) -> bool:
@@ -4183,7 +4475,9 @@ def rewrite_tree(roots: object, replace: Callable[[object], object],
     """Visit every parse node `roots` holds -- through fields, lists,
     tuples and dicts -- once, in pre-order and field order, storing back
     `replace(v)` for every value; a tuple is rebuilt when an element
-    changes. A field named in `skip` is neither rewritten nor walked."""
+    changes. A field that is unset (None, False) or named in `skip` is
+    neither rewritten nor walked; nor is what a node carries beside its
+    fields."""
     seen: set[int] = set()
     stack: list[object] = []
 
@@ -4203,7 +4497,9 @@ def rewrite_tree(roots: object, replace: Callable[[object], object],
         seen.add(id(node))
         mark = len(stack)
         for attr, v in list(vars(node).items()):
-            if attr in skip:
+            # An unset field holds no node: most of a node's fields.
+            if (v is None or v is False or attr in skip
+                    or attr not in type(node).__dataclass_fields__):
                 continue
             u = fix(v)
             if u is not v:
@@ -4236,13 +4532,7 @@ def unshare(roots: object) -> None:
                 met.add(id(v))
         # A macro may build `Assign(Name, v)` itself.
         if isinstance(v, TpyAssign) and isinstance(v.target, TpyName):
-            out = assignment(v.target, v.value, v.loc)
-            # The statement's provenance marks (a macro expansion's) carry
-            # over to its normalized form.
-            for attr in ("_origin", "_built"):
-                if hasattr(v, attr):
-                    setattr(out, attr, getattr(v, attr))
-            return out
+            return assignment(v.target, v.value, v.loc)
         return v
 
     rewrite_tree(roots, own, skip=frozenset(("subscript_callee",)))

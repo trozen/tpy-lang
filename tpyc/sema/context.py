@@ -7,7 +7,7 @@ Contains the shared state that is passed to all semantic analysis components.
 from __future__ import annotations
 import os
 from contextlib import contextmanager
-from copy import deepcopy
+from copy import copy, deepcopy
 from dataclasses import dataclass, field, replace
 from enum import Enum, auto
 from typing import (Any, Callable, Iterable, Iterator, NamedTuple, NoReturn,
@@ -4379,7 +4379,8 @@ class SemanticContext:
 
     def warning_from_loc(self, message: str, loc: 'SourceLocation | None') -> Diagnostic:
         """Record a warning diagnostic from a SourceLocation."""
-        diag = Diagnostic(DiagnosticLevel.WARNING, message, loc)
+        # A copy: a macro may edit the location it passed.
+        diag = Diagnostic(DiagnosticLevel.WARNING, message, copy(loc))
         self.diagnostics.append(diag)
         return diag
 

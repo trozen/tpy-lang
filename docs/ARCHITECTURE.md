@@ -1551,19 +1551,67 @@ copied, so each provider decides the copy. `copy_referring`, the copy of an
 expression a macro duplicates (`ast.clone`, a quote fill), refers to the
 same records and types but keeps the facts it copies and copies a linked
 def outside the expression too (BUGS.md#macro-expr-copy-follows-def-link).
-Macro output is handed over through `check_handover` (`handover_copy` for
-methods): it reads the output once and refuses a def in it -- nested defs
-and generator-expression frames included -- that carries a link, before
-anything follows one; the links between defs come only from declarations,
-derived when the compiler expands a record's final method set (`@overload`
-sets, `@auto_readonly` twins). Every installation then copies what the
-macro handed over before the compiler edits it (`add_method`, the one way a
-class macro adds a method; `emit_record`; `emit_function`; a call macro's
-helper and expansion, node by node); a function macro's body is checked,
-not copied. The `@auto_readonly` / `auto_own` / overload clones, `unshare`
+The `@auto_readonly` / `auto_own` / overload clones, `unshare`
 and the parser's per-type `except` handler copy through `fresh_copy` too.
 Every other `copy` / `deepcopy` call in tpyc/ is on a reviewed list
 (`tpyc/sema/ratchet_node_copies.txt`, checked by `test_close_component.py`).
+
+**Macro hand-in and hand-over.** A macro holds copies of the program's nodes,
+and the program copies of the macro's. `hand_over` (`tpyc/macro_api.py`) is the
+one way output enters the program: a class macro's methods and field defaults,
+a builder's records, functions and `replace_call` arguments, a call macro's
+helper and expansion, and a function macro's body, taken back as its callback
+returns. It wraps `take_over` (`tpyc/parse/nodes.py`), one `fresh_copy` and one
+walk, and locates the refusal of a def -- nested defs and generator-expression
+frames included -- that carries a link: links between defs come only from
+declarations, derived when the compiler expands a record's final method set
+(`@overload` sets, `@auto_readonly` twins). What a macro only looks at (field
+defaults, a call's arguments, a resolver's operands) is a `fresh_copy` too; a
+function body and a builder's arguments are the program's own nodes until the
+program takes its copy.
+
+Each node has two slots (`_Handed`) beside its fields. `_tpyc_given` is what
+the node was when it was handed out (`Given`: its written fields, child nodes
+by identity). `_tpyc_home`, on a name of a field default, is where it is written
+(`Home`: the module's context, the class and the location), set when a macro is
+first handed the default and shared by every copy. `default_scope_name` (`sema/registration.py`), the one resolver of
+a default's names, reads a name at its home, and a dotted one at its first
+name's, so a copy means the same as any field's or parameter's default; in a
+method body its module names are the new module's, a parent's class constant
+still the parent's. The callee of a call it makes -- a class, a function, a
+static method's class -- is bound there too (`DefaultReferent.ctor`), also for
+a default no macro moved: a dataclass child's `__init__` calls what the parent
+named. A refusal is at the field it is
+placed on, or at the class or function given the parameter.
+`left_as_given` is the one comparison with what was handed out: a name of a
+default left as given keeps its home and what resolving found for it (`_FOUND`:
+`default_referent`, `class_constant_owner`, ...); a changed name gets neither and
+is judged where it is placed, and a changed member (`Lim.RED` to `Lim.BLUE`) is
+looked up anew in the same `Lim`.
+
+A resolver reads its operands after expansion, before analysis:
+`ResolverSite.operands` saves them once the macros in them have expanded,
+without what the expander found at their calls (`TpyCallLike.site`), anew when
+another macro or a builder relays the call. Every run of the resolver gets its
+own copy.
+
+An inherited field's default is refused when it is set to anything but itself
+(`FieldInfo._check_unchanged`): `same_default` compares what is written and the
+homes of the names, so a copy kept before the parent's default changed is refused
+too. A call macro may edit its copy of a default, to place it: only setting or
+clearing one is refused there.
+
+A macro sets no attribute of its own on a node: `_Node.__setattr__` refuses, while
+`MACRO_NAME` names a running macro (or a macro module being imported), a name that
+is neither a field of the node's class nor in `_MARKS`, the names the compiler
+itself sets meanwhile; a new one of those belongs in `_MARKS`. The error is a
+`MacroMisuseError`, as is the use of a closed context: a resolver's second run
+reports those two, where any other failure counts as a changed choice.
+`handed` (`tpyc/macro_api.py`) wraps each callback: it sets `MACRO_NAME` and
+closes the context on exit. A new node field
+that the compiler sets before a macro is handed the node belongs in
+`_NOT_WRITTEN` (and `_FOUND`, if resolving a default's names sets it);
+`tpyc/sema/test_macro_boundary.py` fails on one that is missing.
 
 **Auditing.** `tpyc --explain-fact main.A.nocopy main.py` prints where a fact
 was published, by which provider, and its cause chain (the existing cause
@@ -1878,7 +1926,9 @@ obligation, hold its diagnostic, and add a route that discharges it.
 `reach_analysis` runs after body analysis as a small post-pass that
 scans the analyzed module for cross-module `NominalType._module_qname`
 references and stores the set of reached defining modules on
-`SemanticContext.reached`. The qname-to-module mapping goes through
+`SemanticContext.reached`. It does not enter what a node only refers to
+(`Shared`, `tpyc/identity_map.py`: a module's type resolver leads to the whole
+program). The qname-to-module mapping goes through
 `module_from_qname` in `tpyc/module_names.py`: registered records
 return `RecordInfo.module` directly (so a `@builtin_type` record whose
 qname diverges from its defining file's `cpp_namespace` -- e.g.
@@ -2299,8 +2349,9 @@ fresh type parameter) both go through it. Overload trials rank by closed hints
 only (`seeded_arg_hint`).
 
 A holed declaration keeps its written annotation (`WrittenAnnotation`: the
-parse-form ref, its holes by site, the type parameters in scope and
-whether a class body admits a bare `ClassVar`) -- `TpyVarDecl.written_annotation`, a field's by name on
+parse-form ref, its holes by site, the type parameters in scope,
+whether a class body admits a bare `ClassVar`, and the resolver of the module
+that wrote it, which resolves it wherever a macro places it) -- `TpyVarDecl.written_annotation`, a field's by name on
 `TpyRecord.written_annotations`. The first resolve admits each `_` as a
 `TypeHole` and defers construction checks on the parts holding one. Once
 the binder fills the holes (`TypeOps.fill_type_holes`), the annotation is

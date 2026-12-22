@@ -1,0 +1,86 @@
+function 2 3
+class late edit 17
+class placed 7 7 50 100 7
+resolver property from_property 5
+resolver operand as_literal 6 2 as_literal 6 2
+class edit above init 17 89
+class edit deferred 17 89
+class own init 17 89
+class parts v8 [0, 10, 20] 10
+class inherited set back 89 89 89
+class factories True True True 1 5 6 7 1 1 1
+class flags True True False False 6 4
+class shared 9 5
+class match args 2
+class views first second 31 31
+call kept result 1 2
+call field default 89 17 89
+call f-string v8
+call lambda 60
+call callee replaced 18
+resolver relayed as_literal 6 2 as_literal 6 2
+resolver same as_literal 6 2 as_literal 6 2
+resolver conditional as_literal 6 2
+resolver nested operand as_call 12 2
+resolver call argument argument_6 6 argument_7 7
+resolver untyped literal add_all 1 add_all 1 add_one 6
+resolver run twice tag_a 1
+resolver positions as_literal 6 2 as_literal 6 3 as_literal 6 4
+resolver metadata tag_seven 7
+resolver comprehension ['as_literal 6 0', 'as_literal 6 1']
+builder forward as_literal 6 2
+builder edit as_literal 6 9
+builder edit operand argument_7 7
+builder extend shape_lit_lit_lit 6 2 3
+builder reorder shape_lit_call 2 12
+builder clone shape_call_lit 12 9
+builder wrapped as_literal 6 2
+builder same as_literal 6 2
+builder conditional as_literal 6 2
+builder call argument argument_7 7
+builder extract as_literal 6 4
+builder sibling edit shape_lit_lit 6 9
+builder replace resolver as_literal 6 2
+builder replace macro as_literal 6 2
+builder emits handles 10
+builder edit in expansion as_literal 9 2
+builder keywords 20 24
+builder generated name 42
+builder one argument twice 3
+builder cached loop 14
+function free 11 2
+function method 13 14
+function setter 129
+function generator [16, 17]
+function async 17
+function nested 19 19
+function unchanged one many
+function emptied 17
+function nested def twice True False
+function statement twice str a bool True
+nodes rebuilt 8
+nodes field list 1 17
+nodes node twice 6
+nodes def twice 3 15 4
+nodes assignments 58
+nodes call of attribute TpyMethodCall
+moved defaults 7 7
+moved placed 7 7 7 3
+moved kept elsewhere 7 7 7 7 7 7
+moved at home 7 50 7 7 7 7 100
+moved enum method 2 2
+moved edited in a body 9
+moved cached defs 7 100 2 14
+moved setter [9]
+moved annotation 4 1 2 [1, 9] 3 4
+placed member 6 6 True 7 1 2
+placed from a grandparent 7
+placed as a parameter 60 60 7 7 6 True
+placed factory 3 4 5 100 100
+placed in a child 3 3 4 4 5 5
+placed nested method 6 6 100
+placed type arguments 8 4 4 100
+placed factory as a parameter 3 7 5 9
+placed submodule function 3 3
+placed enum True True
+placed callee edited 101 6 101 100 100

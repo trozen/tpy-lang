@@ -17,11 +17,11 @@ from typing import TYPE_CHECKING, Any
 
 from ..macro_state import macro_running
 
-from ..macro_api import FunctionMacroContext, MacroError, _handover_refusal
+from ..macro_api import FunctionMacroContext, MacroError, hand_over, handed
 from ..diagnostics import SemanticError
 from ..facts import FactError
 from .name_alloc import install_handles
-from ..parse.nodes import LinkedDefHandedOver, check_handover, unshare
+from ..parse.nodes import unshare
 
 if TYPE_CHECKING:
     from ..parse.nodes import TpyFunction, TpyRecord
@@ -63,14 +63,10 @@ def run_function_macros(
         fmctx = FunctionMacroContext(ctx, func, module_qname, loc=at,
                                      module_data=module_data, record=record)
         try:
-            with macro_running():
-                macro_fn(fmctx, **kwargs)
-            # The body a macro left is handed over: no def in it may carry
-            # a link only declarations make.
-            try:
-                check_handover(func.body or [])
-            except LinkedDefHandedOver as e:
-                raise _handover_refusal(fn_name, at, e) from None
+            with handed(fmctx, fn_name, "function", func.name):
+                with macro_running():
+                    macro_fn(fmctx, **kwargs)
+                func.body = hand_over(at, func.body)
             install_handles(ctx.name_allocator, func, at)
         except MacroError as e:
             raise SemanticError(str(e), e.loc or at) from e

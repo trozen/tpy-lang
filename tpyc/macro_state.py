@@ -22,6 +22,28 @@ BUILDER_TMP: ContextVar[bool] = ContextVar("tpyc_builder_tmp", default=False)
 # Set while a macro's Python code runs: a generated name may not become text.
 MACRO_RUNNING: ContextVar[bool] = ContextVar("tpyc_macro_running",
                                              default=False)
+# The macro whose callback runs (a field helper by its own name), or the macro
+# module being imported, as an error about it names it.
+MACRO_NAME: ContextVar[str] = ContextVar("tpyc_macro_name", default="")
+
+
+class MacroError(Exception):
+    """Raised by macro code to report a compile error.
+
+    The macro infrastructure catches this and converts it to a SemanticError
+    with the appropriate source location. If ``loc`` is provided, it overrides
+    the default location (the class a class macro decorates, the def a
+    function macro decorates -- or its class when the def has no line --, the
+    call a builder step or call macro runs at).
+    """
+    def __init__(self, msg: str, loc: Any = None) -> None:
+        super().__init__(msg)
+        self.loc = loc
+
+
+class MacroMisuseError(MacroError):
+    """A macro used what it holds in a way no macro may: the error is about
+    the macro, never an outcome of what it decides."""
 
 
 class builder_running:

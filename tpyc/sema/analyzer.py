@@ -2110,11 +2110,10 @@ class SemanticAnalyzer:
                         and isinstance(fld.type, NominalType) else None)
                 if path is not None:
                     head = default_scope_name(self.ctx, path[0], record.name,
-                                              expr.loc)
-                    made = default_callee_class(self.ctx, path, head)
+                                              expr.func, expr.loc)
+                    made = default_callee_class(path, head)
                     if (head.holder or head.module
-                            or module_function_callee(
-                                self.ctx, path, record.name, expr.loc)) and (
+                            or module_function_callee(path, head)) and (
                             made is None or made.qualified_name()
                             != fld.type.qualified_name()):
                         raise SemanticError(

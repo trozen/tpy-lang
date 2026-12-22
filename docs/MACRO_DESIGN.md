@@ -87,7 +87,9 @@ below.
    handler. After all eager macros have run, `_apply_deferred_class_macros()`
    invokes those callbacks with a fresh `ClassInfo`, lets them mutate
    the record, and writes the results back -- so decorator order
-   doesn't matter for composition with peer macros like `@dataclass`
+   doesn't matter for composition with peer macros like `@dataclass`.
+   The callback uses the `ClassInfo` it is passed: the eager handler's is
+   closed by then (see "Copies")
 10. Registration and codegen proceed normally
 
 ### Phase order
@@ -236,13 +238,13 @@ the call's body is analyzed (`tpyc/sema/call_expander.py`, a step of
    (and its `not` / `and` / `or`) and decides them dead are not walked.
    Module `Final`s and class constants expand where the constant step types
    them, inside the constant context.
-2. A macro call is handed its written argument syntax only: `MacroArg.expr`
-   (and, for an f-string or a module `Final[str]`, its parts through
+2. A macro call is handed a copy of its written argument syntax only:
+   `MacroArg.expr` (and, for an f-string or a module `Final[str]`, its parts through
    `as_fstring()`, each with its format spec and whether it is static
    string storage). A call macro sees no argument types: reading
    `MacroArg.type` is a located error ("call macros see syntax only; choose
    by type in a @resolver_macro"); a choice by type belongs in a
-   `@resolver_macro`, whose operands are analyzed. `ctx.first_param` still
+   `@resolver_macro`, whose operands have types. `ctx.first_param` still
    gives the enclosing definition's first parameter with its declared type.
    Simple-typed keyword parameters (`str`, `int`, `bool`) are extracted from
    literals. `*args` / `**kw` at the call site are refused.
@@ -338,14 +340,26 @@ only its slot types: a lambda, an empty literal, a call inferring its type
 arguments) and calls the resolver once; it answers `ctx.function(name)` (the
 calling module's binding, an import followed) or `ctx.method(name,
 receiver=i)` (`i` counted after the metadata), with `ctx.module_data` and
-`ctx.error` available. The site becomes that plain call over the written
-operands, analyzed as written. A resolver's operands are never taken by
+`ctx.error` available. The site becomes that plain call over the operands,
+analyzed as written.
+
+`ResolverArg.expr` is a copy of the operand after expansion, before analysis:
+with `unit()` expanding to `6`, `select(unit())` shows the literal `6`, as
+`select(6)` does, and `select(b.p)` a `TpyFieldAccess` even when `p` is a
+property. That holds where another macro or a builder relays the resolver call:
+the operand is shown as that macro left it. Editing an operand changes nothing.
+A macro that needs the call as the caller wrote it is a call macro. In a module
+`Final` or a class constant a macro call in an operand is still shown unexpanded
+(BUGS.md#resolver-constant-operand-unexpanded).
+
+ A resolver's operands are never taken by
 address, so answering a function that takes an argument by address is a
 located error. A local whose type is still being inferred (`k = 0`, `ys =
 [1, 2]`) is shown at the type it has so far and left open; once it settles
 the selection runs again, and a different answer is a located error asking
 for the annotation. So a selection must be deterministic and free of side
-effects over the written operands and metadata: it may be re-run. Under CPython the decorated name re-runs the selection over
+effects over the operands and metadata: it may be re-run, each run over
+fresh copies. Under CPython the decorated name re-runs the selection over
 stand-in types (the value's class name) and makes the call: a documented
 restriction, the stand-ins are not TPy's types.
 
@@ -364,7 +378,9 @@ restriction, the stand-ins are not TPy's types.
    stamp, or not at all (BUGS.md#builder-trace-stale-callee-stamp)
 4. Each match instantiates the macro state class and binds the LHS name as a
    tracked symbol. `__init__(self, ctx: BuilderContext, args: list[MacroArg])`
-   stores macro-evaluated kwargs in plain Python attributes
+   stores macro-evaluated kwargs in plain Python attributes. Each method gets a
+   `ctx` of its own; one stored in `self.ctx` is closed when its method returns
+   (see "Copies")
 5. Subsequent statements are walked linearly. Method calls on tracked symbols
    dispatch to the corresponding handler:
    - `@builder_method` -- void; mutates state
@@ -412,6 +428,10 @@ class FieldInfo:
     is_factory_default: bool
     loc: SourceLocation | None
 
+    # is_factory left out: a factory when `expr` is one already
+    def set_default(self, expr, is_factory: bool | None = None) -> None: ...
+    def clear_default(self) -> None: ...
+
 class ClassConstantView:           # a class-body Final / ClassVar (read-only)
     name: str
     type: TpyType | None           # None when taken from the value (bare `Final`, `_`):
@@ -431,8 +451,8 @@ class ClassInfo:
 
     def add_method(self, func: TpyFunction) -> None: ...
     def has_method(self, name: str) -> bool: ...
-    def get_parent_fields(self) -> list[FieldInfo]: ...
-    def set_match_args(self, names: list[str]) -> None: ...
+    def get_parent_fields(self) -> list[FieldInfo]: ...   # their defaults cannot be changed
+    def set_match_args(self, names: list[str]) -> None: ...  # kept until a later macro sets others
     def warning(self, msg: str, loc=None) -> None: ...
     def error(self, msg: str, loc=None) -> NoReturn: ...
 
@@ -457,7 +477,7 @@ class CallMacroContext:
     def get_method_return_type(type_info, name) -> TypeInfo | None: ...  # method return type (incl. inherited)
     def get_iterable_element_type(type_info) -> TypeInfo | None: ...
     def qualified_name(type_info) -> str: ...            # "module.TypeName"
-    def get_record_fields(name: str) -> list[FieldInfo] | None: ...    # for match_args records
+    def get_record_fields(name: str) -> list[FieldInfo] | None: ...    # for match_args records; read-only
     def lookup_imported_name(name: str) -> TypeInfo | None: ...        # module-visible record/enum by name
     def lookup_function_signatures(name: str) -> list[Signature] | None: ...  # visible free function's overloads (Signature: params + return_type); None if unknown
 
@@ -488,20 +508,215 @@ method of the class whatever the macro built it as (a quoted nested def, an
 `emit_record` takes. It is the one way a class macro adds a method: the list
 of added methods is not part of the API.
 
-Each installation gets its own copy. A macro may keep one def (a module-level
-`ast.quote_fun`, an `ast.function` built once) and hand it to several classes
-or records. The compiler copies it where the macro hands it over --
-`add_method`, `emit_record`, `emit_function`, a call macro's installed helper
--- before it edits anything (the `__init__` / origin stamps, the generated
-names, the locations), so the macro's own def is never changed and `self.v` is
-each class's own field. The copy carries none of the original's analysis
-facts (`fresh_def`, `tpyc/parse/nodes.py`) and refers to the functions and
-records an analyzed original's calls resolved to rather than copying them.
+#### Copies: what a macro may edit
+
+A macro changes the program only through what it returns, adds, sets or emits
+while its callback runs. What it looks at is a copy, and what it hands over is
+copied into the program. So a node a macro keeps is the macro's own: editing
+it later does nothing.
+
+```python
+KEPT = []
+
+@function_macro
+def keep(ctx): KEPT.append(ctx.body)
+
+@function_macro
+def poke(ctx): KEPT[0].reverse()          # another def: the first one's body is unchanged
+
+@call_macro
+def arg(ctx, x):
+    x.expr.value = 8                      # the macro's copy; counts only where it is returned
+    return x.expr
+```
+
+| What | The macro gets | What counts |
+|---|---|---|
+| `ctx.body` (function macro) | the body itself, its types resolved | the body as the callback leaves it |
+| `FieldInfo.default_expr` of the class's own field | a copy | edits in place and `set_default` / `clear_default`, as the callback leaves them |
+| a default from `get_parent_fields()` or `ctx.get_record_fields()` | a copy | nothing; the copy may be edited (a call macro) or cloned, then placed elsewhere |
+| `MacroArg.expr` (call macro) | a copy | the returned expression |
+| `MacroArg.expr` (builder) | the argument itself | what the builder emits or passes to `replace_call` |
+| `ResolverArg.expr`, `ctx.metadata` | a copy per run | the answer |
+
+`add_method`, `emit_record`, `emit_function` and `replace_call` copy at the
+call, so an edit of the def or the expression after it is not seen.
+`set_default` is taken when the callback returns, so `e.value = 5` after
+`f.set_default(e)` sets 5. Assigning `f.default_expr = e` does not change the
+field. One def
+(a module-level `ast.quote_fun`, an `ast.function` built once) may be handed
+to several classes, records or functions: each gets its own copy, so `self.v`
+is each class's own field, a parameter default reads each module's own
+constant, and the macro's def is never changed.
+
+**Names keep their module where a default is left alone.** With `VAL` 7 in
+`dep` and 100 in `main`, and `d` the default `int32(VAL)` of a field in `dep`,
+a class macro on a class in `main` gets:
+
+```python
+f.set_default(d)                          # 7: untouched, still dep's VAL
+
+e = ast.clone(d)
+e.args[0] = ast.name("VAL")               # 100: a new node, judged where it is placed
+f.set_default(e)
+```
+
+A name is read in the module, the class body and at the line it was written,
+whatever later macros did to the field it came from, and also within one
+module:
+
+```python
+@keep                                     # keeps the default
+class A:
+    x: int32 = VAL                        # the module's VAL, 7
+
+@place                                    # sets it on `y`
+class B:
+    VAL: Final[int32] = 60
+    y: int32 = 0                          # 7, not 60
+```
+
+A name the macro edited means what it names where the default is placed; the
+others of the same default keep their module. With another member, `Lim.RED`
+made `Lim.BLUE`, `Lim` is still the one written. A name that cannot be read
+where it was written is an error at the field it is placed on, or at the class
+whose new method has it as a parameter's default.
+
+A function or static method the default calls is likewise the one named where
+it is written. That holds without a `place` too, for a factory a child takes
+over from its parent:
+
+```python
+# dep.py, where make() returns 3          # main.py, where make() returns 100
+@dataclass                                @dataclass
+@make_from(source="Item(make())")         class Child(Parent):
+class Parent:                                 pass
+    made: Item                            # Child().made.v is 3
+```
+
+A factory calling a method of the class it is written in by its bare name
+(`Item(size())` with `size` a static method of that class) is refused, there
+and wherever it is placed; write `Item(Template.size())`.
+
+A name a macro changes in a default and places as a parameter's default must
+be bound before the new `def` runs, as a written one must.
+
+The module a default is placed in must import the one it was written in, else
+the C++ build fails (BUGS.md#moved-default-home-not-imported).
+
+This holds for a default placed as a field's default (or a parameter's). In a
+method body its module names are read in the new module
+(BUGS.md#macro-moved-name-reads-new-module); a parent's class constant is still
+the parent's. Likewise a pasted annotation
+holding a `_`, such as `d: dict[Num, _] = {...}`, means the types of the
+module that wrote it, as any annotation that resolved there does.
+
+**A context is closed when its callback returns.** Using a class, call,
+builder, function or resolver context afterwards, or a method kept from one,
+is an error in the macro that uses it:
+
+```python
+@class_macro
+def names(cls):
+    cls.defer_until_macros_complete(lambda c: c.add_method(make(cls.name)))   # refused: use `c`
+
+@builder_macro
+class Make:
+    def __init__(self, ctx, args): self.ctx = ctx
+    @builder_terminal
+    def build(self, ctx, args): self.ctx.replace_call(...)                    # refused: use `ctx`
+```
+
+*macro 'names' uses the class context of 'C' after its callback returned; use
+the context passed to this callback.* Field views are not contexts: a class
+macro may keep `cls.fields` and read them later (`set_default` on a kept view
+then does nothing).
+
+**Inherited defaults are read-only.** Other subclasses read the parent's
+default too, so setting, clearing or editing it from a child's macro is
+refused: *macro 'adjust' cannot set the default of inherited field 'x' of 'C';
+redeclare 'x' on 'C' with that default* (*clear ... without a default*).
+Setting it back unchanged is fine; a copy kept before a later macro of the
+parent changed the default is no longer that default, and is refused.
+(Redeclaring a field in a `@dataclass` subclass does not build yet,
+BUGS.md#dataclass-subclass-redeclared-field-cpp-error.) A call macro cannot
+change any field's default: *a call macro reads fields and cannot change the
+class*.
+
+**Factory defaults.** `set_default(e)` with `is_factory` left out keeps what
+`e` is: another field's factory default, or a clone of it, stays a factory. An
+explicit flag is taken as given, and belongs to the field: one expression set
+as a factory on `a` and with `is_factory=False` on `b` makes `b` the written
+`b: Item = Item()`, which is refused.
+
+**An edit does not reach an `__init__` already built.** `edit` sets the first
+field's default to 89 in place; decorators run from the bottom up:
+
+```python
+@edit                                     # runs second: P() has its 17 already
+@dataclass
+class P:
+    x: int32 = 17                         # P().x is 17; a @dataclass subclass reads 89
+
+@dataclass                                # builds __init__ from the edited default
+@edit
+class P:
+    x: int32 = 17                         # P().x is 89
+```
+
+`set_default` behaves the same, and so do an edit in a
+`defer_until_macros_complete` callback of a macro below `@dataclass` (17) and
+one after the macro built its own `__init__` from `f.default_expr`.
+
+**A macro's own data stays in its module.** A macro may set the fields a node
+has (`node.value = 8`). Any other attribute is refused where the macro is
+applied, a misspelled field (`node.vlaue = 8`) included: *macro 'mark' sets
+'note', which is no field of IntLiteral; keep a macro's own data in its
+module.* A node the macro built, or got from `ast.clone`, is no exception, nor
+is one built while the macro module is imported.
+
+What one macro tells another goes through the state of their module (see
+"Macro-module state" for the order they run in):
+
+```python
+UNITS = {}                                # (class, field) -> unit
+
+@class_macro
+def unit(cls, *, field, name):
+    UNITS[cls.name, field] = name
+
+@class_macro
+def show_units(cls):
+    for f in cls.fields:
+        if (cls.name, f.name) in UNITS:
+            f.set_default(ast.str_lit(UNITS[cls.name, f.name]))
+```
+
+```python
+@show_units                               # runs second: Timer().delay is "ms"
+@unit(field="delay", name="ms")
+class Timer:
+    delay: str = ""
+```
+
+Keys that work: the class and field name in a class macro; in a function macro
+`fn.module_qname` with `fn.function_name`, and with `fn.self_type.name` for a
+method, as methods of two classes may share a name; within one module a written
+node's `loc.line`, `loc.column`, `loc.end_line` and `loc.end_column` (`1 + 2`
+and its `1` start at the same column). The class name is the bare one, so
+same-named classes of two modules share a key
+(BUGS.md#macro-registry-bare-class-name).
+
+Not checked: a write through `vars(node)`, an attribute on a list or a
+context, and the names the compiler itself sets on nodes.
+
+`TypeInfo.raw_type` is not covered: it is the compiler's own object
+(BUGS.md#typeinfo-raw-type-reaches-internals).
 
 A diagnostic that reads the installing macro (the warning for a synthesized
 `__init__` that does not call its base's) names the macro that first
-installed the def: a def an earlier macro installed, taken from an analyzed
-class and installed again, keeps the earlier macro's name
+installed the def: a def an earlier macro installed, taken from the class's
+record through `raw_type` and installed again, keeps the earlier macro's name
 (BUGS.md#macro-reinstalled-def-names-first-macro). An error in an installed
 body names no macro. In a quoted statement a class or function macro installs,
 its line is the statement's line within the quote, read against the host file
@@ -517,7 +732,7 @@ it expands the record's final method set after the macros ran -- from the
 declarations: quote `@overload` stubs and their implementation, or an
 `@auto_readonly` method, and hand each over (`add_method`, `emit_record`). A
 def handed over that already carries such a link -- one a macro set by hand,
-or a method taken from an analyzed class -- is refused where it is handed
+or a method taken from the compiler's record -- is refused where it is handed
 over (*macro 'add' sets an overload link on 'get'; write @overload on the
 def in the quoted source instead*, or *... sets a readonly link on 'get';
 write @auto_readonly ...*; a def the compiler named is "a generated
@@ -535,25 +750,13 @@ call macro's `emit_function`), it is a `MacroError` the macro may catch. It
 covers a method a class macro adds, a record or function body a builder
 emits, a call macro's helper or expansion, and the body a function macro
 leaves -- every def in it, nested defs and generator-expression frames
-included. Not yet reached: a
-field default (`set_default`), `replace_call` arguments, and a link the macro
-adds to a call macro's result after handing it over (a result already linked
-at the return is refused; BUGS.md#macro-hands-over-held-nodes).
+included -- a field's default and the arguments of `replace_call`.
 Migration: a macro
 that set `overload_stub` / `clone_of` itself writes the decorators in its
 quoted source instead.
 
-Not yet: a nested def a macro keeps and places in several functions answers
-its `isinstance` as the first placement did
-(BUGS.md#macro-nested-def-placed-twice-analyzed-once); a cached quote holding
-an unpacking loop stops when a builder emits it
-(BUGS.md#builder-cached-unpack-loop-internal-error) or a function macro
-places it in a second module
-(BUGS.md#function-macro-cached-nested-def-two-modules); an overload set a
-builder's `emit_record` installs renders unlike its class-macro twin
-(BUGS.md#builder-record-overload-render); a parameter default
-reads the first installing module's constant
-(BUGS.md#macro-def-default-shared-across-modules). For common patterns,
+Not yet: an overload set a builder's `emit_record` installs renders unlike its
+class-macro twin (BUGS.md#builder-record-overload-render). For common patterns,
 use the shared builder functions from `_macro_helpers` (`build_init`, `build_eq`,
 `build_repr`, `build_hash`, `build_order`) to generate complete method bodies.
 
@@ -1068,7 +1271,7 @@ deduction.
 A function macro runs before the body is analyzed, so `ctx` has no inferred
 expression types. A choice that needs an operand's analyzed type (dispatch on
 an argument's inferred type) belongs in a `@resolver_macro` (see "Resolver
-macros"): its operands are analyzed before it chooses, and the site becomes
+macros"): its operands are typed before it chooses, and the site becomes
 the plain call it answers, analyzed as written -- a mutating method it picks
 makes the parameter mutable as the written call does.
 

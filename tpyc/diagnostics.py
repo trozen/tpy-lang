@@ -372,7 +372,7 @@ class TypedExpr:
 
 def linked_def_refusal(macro: str, def_name: str | None, link: str) -> str:
     """The message for macro output carrying a def with a link the compiler
-    derives only from declarations (`check_handover`): `macro` is the macro
+    derives only from declarations (`take_over`): `macro` is the macro
     as its other errors name it, `def_name` the def's written name (None for
     a name the compiler made), `link` `"overload"` or `"readonly"`."""
     what = f"'{def_name}'" if def_name is not None else "a generated function"

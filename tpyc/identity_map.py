@@ -182,6 +182,13 @@ class IdentitySet(Generic[T]):
         return f"IdentitySet({list(self._d.values())!r})"
 
 
+class Shared:
+    """An object the copies of a tree refer to: no deep copy copies it."""
+
+    def __deepcopy__(self, memo: dict) -> "Shared":
+        return self
+
+
 # How `seed_identity` treats one object: SHARE maps it to itself (a deep copy
 # through the memo hands the original back), SKIP leaves it to the copy
 # without walking into it, None walks into it.

@@ -25,8 +25,7 @@ from ..parse.nodes import (
     TpyName, TpyStmt, TpyExpr, TpyFunction, TpyRecord, TpyLambda,
     TpyNestedDef, TpyTupleUnpack,
     TpyStrLiteral, TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
-    TpyNoneLiteral, TpyUnaryOp, LinkedDefHandedOver,
-    check_handover, fresh_def, handover_copy, unshare,
+    TpyNoneLiteral, TpyUnaryOp, unshare,
 )
 from ..typesys import (
     FieldInfo, NominalType, OwnType, TpyType, VOID, STR, STRVIEW, BOOL, BIGINT,
@@ -37,10 +36,11 @@ from ..typesys import (
 from ..diagnostics import SemanticError
 from ..run_bindings import defined_by, redefinition_message
 from .macros import admit_macro_methods
+from .name_alloc import install_handles
 from ..symbol_binding import SymbolKind, is_kind, walk_attribute_chain
 from ..macro_api import (
     Binder, MacroArg, MacroArgs, BuilderContext, TypeInfo, MacroError, types,
-    _handover_refusal,
+    hand_over, handed,
 )
 
 if TYPE_CHECKING:
@@ -80,12 +80,6 @@ class _TrackedSymbol:
     # descendant sub-builder is closed too. Sub-builders don't have
     # their own terminal -- they contribute to the root's terminal.
     parent_var: str | None = None
-
-
-@dataclass
-class _PendingReplacement:
-    fn_name: str
-    args: MacroArgs
 
 
 def _scan_handlers(macro_cls: type) -> dict[str, _HandlerSpec]:
@@ -196,16 +190,12 @@ class BuilderTraceExpander:
         self.module = module
         self.function_being_traced = function_being_traced
         self._tracked: dict[str, _TrackedSymbol] = {}
-        self._pending_replacement: _PendingReplacement | None = None
+        self._pending_replacement: TpyCall | None = None
         # Trace-rule bookkeeping (Phase B).
         self._all_tracked_names: set[str] = set()
         self._open_traces: dict[str, Any] = {}  # name -> ctor loc
         # The open run's group (`expand`), which emitted functions join.
         self._group: Any = None
-        # The handler running (its name and call), whichever context it
-        # emits through: a context kept from an earlier step still
-        # reports the step that uses it.
-        self._step: tuple[str, Any] | None = None
 
     # ------------------------------------------------------------------
     # Body walk
@@ -419,8 +409,9 @@ class BuilderTraceExpander:
             expander=self, ctx=self.ctx,
             call_loc=call.loc, function_being_traced=self.function_being_traced,
         )
-        self._step = (qname, call.loc)
-        state = validate_builder_macro(macro_cls, ctx_obj, args, qname, call.loc)
+        with handed(ctx_obj, qname, "builder", qname):
+            state = validate_builder_macro(macro_cls, ctx_obj, args, qname,
+                                           call.loc)
         handlers = _scan_handlers(macro_cls)
         self._tracked[var_name] = _TrackedSymbol(
             var_name=var_name, state=state, macro_qname=qname,
@@ -460,7 +451,6 @@ class BuilderTraceExpander:
             expander=self, ctx=self.ctx,
             call_loc=mcall.loc, function_being_traced=self.function_being_traced,
         )
-        self._step = (qname, mcall.loc)
         bound = spec.fn.__get__(sym.state, type(sym.state))
 
         if (element is not None and spec.kind != _KIND_TERMINAL
@@ -471,8 +461,13 @@ class BuilderTraceExpander:
             # leak check's.
             return _NOT_HANDLED
 
+        def run() -> Any:
+            with handed(ctx_obj, qname, "builder", qname):
+                return expand_builder_method(bound, qname, ctx_obj, args,
+                                             mcall.loc)
+
         if spec.kind == _KIND_METHOD:
-            expand_builder_method(bound, qname, ctx_obj, args, mcall.loc)
+            run()
             return _DROP
 
         if spec.kind == _KIND_RETURNS:
@@ -486,7 +481,7 @@ class BuilderTraceExpander:
             # crash -- and so the parent's trace state isn't silently
             # overwritten before the user-visible error.
             self._reject_active_reassignment(lhs, mcall.loc)
-            child_state = expand_builder_method(bound, qname, ctx_obj, args, mcall.loc)
+            child_state = run()
             child_cls = spec.child_class
             if child_cls is None or not isinstance(child_state, child_cls):
                 raise SemanticError(
@@ -507,7 +502,7 @@ class BuilderTraceExpander:
 
         # _KIND_TERMINAL: handler should call ctx.replace_call.
         self._pending_replacement = None
-        result = expand_builder_method(bound, qname, ctx_obj, args, mcall.loc)
+        run()
         replacement = self._pending_replacement
         self._pending_replacement = None
         if replacement is None:
@@ -541,29 +536,15 @@ class BuilderTraceExpander:
         for name in closing:
             self._tracked.pop(name, None)
             self._open_traces.pop(name, None)
-        rewritten = self._build_replacement_call(replacement, mcall.loc)
         if element is not None:
-            return rewritten
+            return replacement
         if isinstance(stmt, TpyVarDecl):
-            stmt.init = rewritten
+            stmt.init = replacement
             return stmt
         # bare call statement
-        new_stmt = TpyExprStmt(expr=rewritten)
+        new_stmt = TpyExprStmt(expr=replacement)
         new_stmt.loc = stmt.loc
         return new_stmt
-
-    def _build_replacement_call(
-        self, rep: _PendingReplacement, loc: Any,
-    ) -> TpyCall:
-        positional_exprs = [ma.expr for ma in rep.args.positional]
-        kwarg_exprs = {k: ma.expr for k, ma in rep.args.kwargs.items()}
-        call = TpyCall(
-            func=TpyName(rep.fn_name),
-            args=positional_exprs,
-            kwargs=kwarg_exprs,
-        )
-        call.loc = loc
-        return call
 
     # ------------------------------------------------------------------
     # BuilderContext-facing hooks
@@ -580,17 +561,6 @@ class BuilderTraceExpander:
         stem = f"{_SYNTH_PREFIX}{hint}_"
         return self.ctx.name_allocator.take(
             hint, (f"{stem}{n}" for n in itertools.count(1)))
-
-    def _handed_over(self, loc: Any,
-                     take: 'Callable[[], list[Any]]') -> list[Any]:
-        """`take` the macro output a builder hands over (`check_handover`),
-        refusing a def that carries a derived link at the running handler's
-        call."""
-        try:
-            return take()
-        except LinkedDefHandedOver as e:
-            macro, at = self._step if self._step is not None else ("", loc)
-            raise _handover_refusal(macro, at, e) from None
 
     def emit_record(
         self, name: str, fields: list[tuple[str, TpyType]],
@@ -609,15 +579,15 @@ class BuilderTraceExpander:
         property forwarders / helper methods alongside the default init
         without having to re-implement the init shape themselves.
         """
-        # Each installation is a copy of its own before anything edits it:
-        # the macro's defs stay its own.
-        methods = self._handed_over(loc, lambda: handover_copy(methods))
+        # One def given twice is two methods, each a copy of its own.
+        methods = [hand_over(loc, m) for m in methods]
         name = self._declared_name(name)
         self._check_defined(name, loc)
         if not any(m.name == "__init__" for m in methods):
             methods.insert(0, _build_default_init(fields, loc))
         unshare(methods)
         record = _build_record(name, fields, methods, loc)
+        install_handles(self.ctx.name_allocator, record, loc)
         admit_macro_methods(record, record.methods)
         # Append to module so codegen sees it; register with the registrar
         # so subsequent sema lookups find it.
@@ -644,16 +614,14 @@ class BuilderTraceExpander:
         sides; any future check that distinguishes ``ListType`` from
         ``RefType(ListType)`` on registered params would expose this.
         """
-        body = self._handed_over(loc, lambda: check_handover(body))
         name = self._declared_name(name)
         self._check_defined(name, loc)
-        # The macro's statements stay its own: each emitted function is a
-        # copy, analyzed on its own, before anything below edits it.
-        func = fresh_def(TpyFunction(
+        func = TpyFunction(
             name=name, params=list(params), return_type=return_type,
-            body=list(body),
-        ))
+            body=hand_over(loc, list(body)),
+        )
         unshare(func.body)
+        install_handles(self.ctx.name_allocator, func, loc)
         # Stmts coming from ast.quote() carry locs anchored to the
         # fragment source, not the user module. Clear them so codegen
         # doesn't try to look up the fragment's line numbers in main.py.
@@ -702,8 +670,14 @@ class BuilderTraceExpander:
                 "@builder_terminal expansion",
                 loc,
             )
-        self._pending_replacement = _PendingReplacement(
-            fn_name=self._declared_name(fn_name), args=args)
+        given, named = args.positional, args.kwargs.items()
+        call = TpyCall(func=TpyName(self._declared_name(fn_name)),
+                       args=hand_over(loc, [ma.expr for ma in given]),
+                       kwargs=hand_over(loc, {k: ma.expr for k, ma in named}),
+                       loc=loc)
+        unshare(call)
+        install_handles(self.ctx.name_allocator, call, loc)
+        self._pending_replacement = call
 
 
 

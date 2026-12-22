@@ -5,6 +5,7 @@ identity_map.py:_object_members: .__dict__ x1
 macro_loader.py:_make_restricted_builtins: .__dict__ x1
 mir/definitions.py:MIRDefinitions.__init__: object.__setattr__ x3
 mir/storage_adapter.py:MIRStorageRequest.__post_init__: object.__setattr__ x3
+parse/nodes.py:_Handed.__getstate__: vars( x2
 parse/nodes.py:become: .__dict__ x3
 parse/nodes.py:rewrite_tree: vars( x1
 sema/arg_binding.py:relaid_copy: vars( x1

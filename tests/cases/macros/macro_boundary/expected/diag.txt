@@ -1,0 +1,1 @@
+part_function.py:1: warning: Escaping closure 'size' copies local 'xs' (used after closure definition, preventing move). Reorder code so the closure is the last use, or use copy() to make the copy explicit; changes the closure makes to it are not seen outside it; declare the parameter `Fn[...]` to share the object

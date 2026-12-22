@@ -133,10 +133,16 @@ def call_macro_field_function(
             kwargs[k] = None
         else:
             kwargs[k] = v  # non-literal (e.g. TpyName for default_factory)
+    # An error the helper raises names it, not the class macro it runs for.
+    named = _macro_api._MACRO_NAME.set(func_name)
     try:
         return func(**kwargs)
     except TypeError as e:
         raise SemanticError(f"{func_name}(): {e}", loc) from e
+    except _macro_api.MacroError as e:
+        raise SemanticError(str(e), e.loc or loc) from e
+    finally:
+        _macro_api._MACRO_NAME.reset(named)
 
 
 def validate_and_call_macro(
@@ -518,6 +524,8 @@ class MacroRegistry:
         self._loading.add(module_name)
         outer = _macro_api._loading_for_compiler
         _macro_api._loading_for_compiler = True
+        # A node the module builds takes no attribute of its own either.
+        named = _macro_api._MACRO_NAME.set(module_name)
         try:
             spec.loader.exec_module(mod)
         except MacroImportSettingsError:
@@ -529,6 +537,7 @@ class MacroRegistry:
                 f"Error executing macro module '{module_name}' ({file_path}): {e}"
             ) from e
         finally:
+            _macro_api._MACRO_NAME.reset(named)
             _macro_api._loading_for_compiler = outer
             self._loading.discard(module_name)
 

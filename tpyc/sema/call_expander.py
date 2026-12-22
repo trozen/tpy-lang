@@ -21,9 +21,9 @@ from ..diagnostics import SemanticError
 from ..facts import FactError
 from ..identity_map import IdentityMap
 from ..macro_api import (
-    Binder, CallMacroContext, Helper, MacroArg, MacroError, MacroFStringPart,
+    Binder, CallMacroContext, FieldInfo, Helper, MacroArg, MacroError, MacroFStringPart,
     Origin, SyntaxMacroArg, _HANDLES, _is_static_str, _is_str_like,
-    _handover_refusal,
+    hand_over, handed,
 )
 from ..macro_loader import expand_call_macro
 from ..namespace import BindingKind, ConstantKind
@@ -33,7 +33,9 @@ from ..parse.nodes import (
     TpyNamedExpr, TpyMethodCall, TpyName, TpyNestedDef, TpyRecord,
     TpySetComprehension, TpyStarUnpack, TpyStmt, TpyTupleLiteral,
     TpySubscript, TpyVarDecl, TpyWhile,
-    comp_scope, LinkedDefHandedOver, check_handover, fresh_def, is_bound_callee, is_parse_node, lexical_fields, name_path,
+    callee_fields, comp_scope, fresh_copy, is_bound_callee,
+    is_editable_node, is_parse_node, left_as_given, lexical_fields,
+    mark_node, name_path,
     rewrite_elements, unshare, visible_type_params,
     walk_body_stmts,
 )
@@ -157,7 +159,7 @@ def _callee_target(ctx: Any, call: TpyExpr, scopes: list[MacroScope]
         if path is None:
             return None
         root = path[0]
-        o = getattr(call.obj, "_origin", None)
+        o = getattr(call.obj, "_tpyc_origin", None)
         if o is not None and o.form == "module":
             # The form says which module (a macro module, or a dependency
             # re-exporting a macro); its alias spelling does not.
@@ -272,17 +274,13 @@ class CallExpander:
     def expand_top_level(self, stmts: list[TpyStmt]) -> None:
         self._stmts(stmts, [module_scope()], top=True)
 
-    def expand_site(self, call: TpyCall | TpyMethodCall) -> TpyExpr | None:
-        """A module-level constant initializer's macro call, met by sema in
-        the constant context (`Final` globals, class constants, block
-        `Final`s): expanded now from its syntax, the result walked again.
-        None when `call` names no call macro."""
+    def expand_site(self, call: TpyCall | TpyMethodCall,
+                    found: tuple[Callable, str, str]) -> TpyExpr:
+        """A module-level constant initializer's call of the macro `found`,
+        met by sema in the constant context (`Final` globals, class
+        constants, block `Final`s): expanded now from its syntax, the result
+        walked again."""
         scopes = [module_scope()]
-        found = self.lookup(call, scopes)
-        if isinstance(found, _ChainRefusal):
-            raise SemanticError(found.msg, call.loc)
-        if found is None or isinstance(found, ResolverSite):
-            return None
         self._constant += 1
         try:
             expansion = self._expand(call, found, scopes, constant=True)
@@ -419,8 +417,7 @@ class CallExpander:
             return v
         if isinstance(v, (list, tuple, dict)):
             return rewrite_elements(v, lambda x: self._value(x, scopes, top))
-        if (is_parse_node(v) and not isinstance(v, TpyFunction)
-                and not _frozen(v)):
+        if is_editable_node(v) and not isinstance(v, TpyFunction):
             self._generic(v, scopes, top)
         return v
 
@@ -434,8 +431,11 @@ class CallExpander:
                            len(self.ctx.diagnostics))
                 return e
             if isinstance(found, ResolverSite):
-                e.site = found
-                return self._call_children(e, scopes)
+                # Expanded first: the resolver sees what the program holds.
+                self._call_children(e, scopes)
+                if not isinstance(e.site, ResolverSite):
+                    e.site = found.saving(e)
+                return e
             if found is not None:
                 if self._depth >= _DEPTH:
                     self._fail(e, SemanticError(
@@ -551,30 +551,31 @@ class CallExpander:
             self.ctx, loc=call.loc,
             func=inner.func if inner else None,
             record=inner.record if inner else None,
-            caller_scopes=scopes, macro_name=name)
+            caller_scopes=scopes)
         inv = object()
         mctx._inv = inv
-        mctx._constant = constant or self._constant > 0
+        constant = mctx._constant = constant or self._constant > 0
         mctx._composed = composed
         mctx._forms = _Forms(self, mod, name, inv)
         self._cur = (inv, scopes, name)
         mctx._emitter = self.emit_function
         self._emit_mod = mod
-        args = [self._macro_arg(a, scopes, name) for a in call.args]
+        args, kwargs = fresh_copy([call.args, call.kwargs])
+        args = [self._macro_arg(a, scopes, name) for a in args]
         kwargs = {k: self._macro_arg(v, scopes, name)
-                  for k, v in call.kwargs.items()}
+                  for k, v in kwargs.items()}
         for i, m in enumerate([*args, *kwargs.values()]):
             m.position = i
-        for a in [*call.args, *call.kwargs.values()]:
-            _stamp(a, inv)
-        with self.an.allocating():
+            _stamp(m.expr, inv)
+        with self.an.allocating(), handed(mctx, name, "call", name):
             result = expand_call_macro(macro_fn, mctx, args, kwargs, qname,
                                        call.loc)
-        try:
-            result = _handed_over(name, call.loc, [result])[0]
-        except MacroError as e:
-            # The macro has returned: its refusal is the compile error.
-            raise SemanticError(str(e), e.loc) from None
+            try:
+                FieldInfo.commit_all(mctx._views)
+                result = hand_over(call.loc, result)
+            except MacroError as e:
+                # The macro has returned: its refusal is the compile error.
+                raise SemanticError(str(e), e.loc or call.loc) from None
         inst = _Install(self, inv, name, call.loc, scopes)
         result = inst.run(result)
         unshare(result)
@@ -584,7 +585,7 @@ class CallExpander:
         # waits for the strict walk at close, which a constant initializer
         # (analyzed before it) does not.
         _walk_expr_calls(result, _type_param_scope(scopes),
-                         self.ctx.parser_resolver, strict=mctx._constant)
+                         self.ctx.parser_resolver, strict=constant)
         self._nodes += _count(result)
         if self._nodes > _NODE_CAP:
             raise SemanticError(
@@ -720,7 +721,7 @@ class CallExpander:
                     f"call macro '{macro}' emits '{name}' with parameter "
                     f"{_show(p)}; a helper parameter is a generated name "
                     f"from ast.fresh_tmp()", loc)
-        body = _handed_over(macro, loc, body)
+        body = hand_over(loc, list(body))
         key = _struct_key((params, return_type, body))
         # A helper is a module-level function: no scope of the call is in
         # force inside its body.
@@ -840,7 +841,7 @@ class _Forms:
                 f"ctx.module({name!r}): '{name}' is not a macro_deps "
                 f"module of macro module '{self.mod}'")
         ref = TpyName(_module_alias(target), loc=loc)
-        ref._origin = Origin(self.inv, (), None, "module", target, self.mod)
+        ref._tpyc_origin = Origin(self.inv, None, "module", target, self.mod)
         return ref
 
     def builtin_form(self, name: str, loc: Any) -> TpyExpr:
@@ -858,7 +859,7 @@ class _Forms:
                 f"'{name}' itself, so its CPython fallback may not call the "
                 f"builtin; rename the module's '{name}'")
         ref = TpyName(name, loc=loc)
-        ref._origin = Origin(self.inv, (), None, "builtin", name, self.mod)
+        ref._tpyc_origin = Origin(self.inv, None, "builtin", name, self.mod)
         return ref
 
 
@@ -904,7 +905,7 @@ def _comp_targets(e: Any) -> frozenset[str]:
 
 def _stamp(root: Any, inv: object) -> None:
     """Mark every node of a call's argument syntax as pasted by invocation
-    `inv`: its lexical fields as written, and the binder occurrence binding
+    `inv`: its fields as written, and the binder occurrence binding
     each read (and enclosing each walrus target) inside the argument."""
     def walk(v: Any, binders: list[tuple[frozenset[str], Any]],
              lam: Any) -> None:
@@ -916,33 +917,31 @@ def _stamp(root: Any, inv: object) -> None:
             for x in v.values():
                 walk(x, binders, lam)
             return
-        if not is_parse_node(v) or _frozen(v):
+        if not is_editable_node(v):
             return
-        snap = tuple(_snap(getattr(v, f)) for f in lexical_fields(v))
+        mark_node(v)
         bound = None
         if isinstance(v, TpyName):
             bound = next((n for names, n in reversed(binders)
                           if v.name in names), None)
         elif isinstance(v, TpyNamedExpr):
             bound = lam
-        prior = getattr(v, "_origin", None)
+        prior = getattr(v, "_tpyc_origin", None)
         if prior is not None and prior.form in ("module", "builtin"):
             # A form an outer expansion built stays that form when an inner
             # macro is handed it.
-            v._origin = Origin(inv, snap, None, prior.form, prior.target,
-                               prior.owner)
+            v._tpyc_origin = Origin(inv, None, prior.form, prior.target,
+                                    prior.owner)
         else:
-            v._origin = Origin(inv, snap, bound)
-        if isinstance(v, (TpyCall, TpyMethodCall)):
-            v._callee = _callee_of(v)
+            v._tpyc_origin = Origin(inv, bound)
         if isinstance(v, TpyLambda):
             walk(v.body, [*binders, (frozenset(v.param_names), v)], v)
             return
         if comp_scope(v) is not None:
             inner = [*binders, (_comp_targets(v), v)]
             for i, g in enumerate(v.generators):
-                g._origin = Origin(inv, tuple(
-                    _snap(getattr(g, f)) for f in lexical_fields(g)))
+                g._tpyc_origin = Origin(inv)
+                mark_node(g)
                 walk(g.iterable, binders if i == 0 else inner, lam)
                 walk(g.conditions, inner, lam)
             for a, x in _slots(v):
@@ -953,37 +952,6 @@ def _stamp(root: Any, inv: object) -> None:
             if a not in _NO_WALK:
                 walk(x, binders, lam)
     walk(root, [], None)
-
-
-def _callee_of(v: Any) -> tuple:
-    """What a call calls: its callee node, or its receiver node and method
-    name. Kept as node references, so a deep copy of the call (`ast.clone`,
-    a quote's fill) keeps them paired with its own copied callee."""
-    if isinstance(v, TpyMethodCall):
-        return (v.obj, v.method)
-    return (v.func,)
-
-
-def _same_callee(a: tuple, b: tuple) -> bool:
-    return len(a) == len(b) and all(
-        x == y if isinstance(x, str) else x is y for x, y in zip(a, b))
-
-
-def _snap(v: Any) -> Any:
-    if isinstance(v, list):
-        return tuple(v)
-    if isinstance(v, dict):
-        return tuple(v)
-    return v
-
-
-def _handed_over(macro: str, loc: Any, output: Any) -> list[Any]:
-    """Call-macro output read once (`check_handover`): a def in it carrying
-    a derived link is refused at the call."""
-    try:
-        return check_handover(output)
-    except LinkedDefHandedOver as e:
-        raise _handover_refusal(macro, loc, e) from None
 
 
 def _struct_key(v: Any) -> Any:
@@ -1010,7 +978,7 @@ def _struct_key(v: Any) -> Any:
         if isinstance(x, dict):
             return ("d", tuple((key(k), key(e)) for k, e in x.items()))
         if is_parse_node(x):
-            o = getattr(x, "_origin", None)
+            o = getattr(x, "_tpyc_origin", None)
             tag = (o.form, o.target, o.owner) if o is not None and o.form \
                 else (("pasted", id(x)) if o is not None else ())
             callee = getattr(x, "func", None) if isinstance(x, TpyCall) \
@@ -1110,17 +1078,17 @@ class _Install:
             raise self.err(f"puts {_show(v)} where an expression belongs; "
                            f"read it with ast.name() or call it with "
                            f"ast.call()")
-        if not is_parse_node(v) or _frozen(v) or is_bound_callee(v):
+        if not is_editable_node(v) or is_bound_callee(v):
             return v
         # Only the node directly at a member access's root is in root
         # position, not what that node holds.
         root_pos, self._root_pos = self._root_pos, False
-        o: Origin | None = getattr(v, "_origin", None)
+        o: Origin | None = getattr(v, "_tpyc_origin", None)
         if o is not None:
             self.check_inv(o)
         pasted = o is not None and o.form == ""
         if pasted and isinstance(v, (TpyCall, TpyMethodCall)) and \
-                not _same_callee(getattr(v, "_callee", ()), _callee_of(v)):
+                not left_as_given(v, *callee_fields(v)):
             # The macro replaced a pasted call's callee: the call it now
             # makes is the macro's, not the caller's.
             v._built = True
@@ -1142,7 +1110,7 @@ class _Install:
         if pasted:
             new = v
         else:
-            new = fresh_def(v) if isinstance(v, TpyFunction) else copy.copy(v)
+            new = copy.copy(v)
             new._built = True
             if self.loc is not None and isinstance(new, (TpyExpr, TpyStmt)):
                 new.loc = self.loc
@@ -1155,7 +1123,6 @@ class _Install:
                 "cannot build ':='; bind with ast.fresh_tmp and an "
                 "assignment, or emit a helper")
         lex = lexical_fields(new)
-        snap = dict(zip(lex, o.fields)) if o is not None and o.fields else {}
         for f, kind in lex.items():
             val = getattr(new, f)
             if kind == "labels":
@@ -1167,7 +1134,7 @@ class _Install:
                 setattr(new, f, val)
                 continue
             if o is not None and o.form in ("", "caller", "param") \
-                    and _snap(val) == snap.get(f):
+                    and left_as_given(v, f):
                 continue
             if o is not None and o.form in ("caller", "param"):
                 raise self.err(
@@ -1263,7 +1230,7 @@ class _Install:
                  else [index])
         return all(
             isinstance(n, TpyName) and isinstance(n.name, str)
-            and getattr(n, "_origin", None) is None
+            and getattr(n, "_tpyc_origin", None) is None
             and not any(n.name in names for names, _ in binders)
             and not _is_local(n.name, self.scopes)
             and self.ex.ctx.type_ref(n) is not None
@@ -1286,7 +1253,8 @@ class _Install:
         """A member read off a module form: of a macro module, only one of
         its call macros / resolvers (re-expanded); of a dependency, any."""
         obj = e.obj
-        o = getattr(obj, "_origin", None) if isinstance(obj, TpyName) else None
+        o = (getattr(obj, "_tpyc_origin", None) if isinstance(obj, TpyName)
+             else None)
         if o is None or o.form != "module":
             return
         reg = self.ex.registry
@@ -1301,16 +1269,15 @@ class _Install:
                     f"only compiled code")
 
     def gen(self, g: Any) -> Any:
-        o = getattr(g, "_origin", None)
+        o = getattr(g, "_tpyc_origin", None)
         if o is not None:
             self.check_inv(o)
         pasted = o is not None and o.form == ""
         new = g if pasted else copy.copy(g)
         lex = lexical_fields(new)
-        snap = dict(zip(lex, o.fields)) if pasted else {}
         for f, kind in lex.items():
             val = getattr(new, f)
-            if pasted and _snap(val) == snap.get(f):
+            if pasted and left_as_given(new, f):
                 continue
             setattr(new, f, self.lexical(new, f, kind, val, []))
         return new
@@ -1358,7 +1325,7 @@ class _Install:
             while isinstance(root, TpyFieldAccess):
                 path.append(root.field)
                 root = root.obj
-            o = getattr(root, "_origin", None)
+            o = getattr(root, "_tpyc_origin", None)
             if isinstance(root, TpyName) and o is not None \
                     and o.form == "module":
                 self.check_inv(o)
@@ -1369,7 +1336,7 @@ class _Install:
         if isinstance(x, TpyName) and kind == "read" \
                 and not isinstance(node, TpyName):
             # A form in a name-valued read field (`except E`, `raise E`).
-            o = getattr(x, "_origin", None)
+            o = getattr(x, "_tpyc_origin", None)
             if o is not None and o.form == "builtin":
                 self.check_inv(o)
                 if self.ex.shadowed(o.target, self.scopes, binders):
@@ -1378,7 +1345,7 @@ class _Install:
                         f"binds '{o.target}'")
                 return (o.target,) if f == "exception_path" else o.target
         if isinstance(node, TpyName):
-            o = getattr(node, "_origin", None)
+            o = getattr(node, "_tpyc_origin", None)
             if o is not None and o.form in ("module", "builtin"):
                 return x
         what = "builds" if kind == "read" else "binds"
@@ -1459,11 +1426,6 @@ class _Install:
 def _slots(node: Any) -> list[tuple[str, Any]]:
     """The (field, value) pairs of parse node `node`."""
     return [(f.name, getattr(node, f.name)) for f in fields(node)]
-
-
-def _frozen(v: Any) -> bool:
-    params = getattr(type(v), "__dataclass_params__", None)
-    return bool(params is not None and params.frozen)
 
 
 def _count(v: Any) -> int:

@@ -9,7 +9,10 @@ defining file diverges from its qname (e.g. `Poll` -- qname
 
 from __future__ import annotations
 
-from tpyc import qnames, typesys as ts
+from pathlib import Path
+
+from tpyc import get_lib_dir, qnames, typesys as ts
+from tpyc.compiler import Compiler
 from tpyc.module_names import module_from_qname
 
 
@@ -70,3 +73,24 @@ def test_single_component_qname_returns_none():
     registry = _registry_with_modules([])
 
     assert module_from_qname("BareName", registry) is None
+
+
+def test_annotation_hole_reaches_no_module_its_module_does_not(tmp_path: Path):
+    """A `_` annotation refers to its module's resolver, which leads to the
+    whole program: `bb` uses nothing of `aa`."""
+    (tmp_path / "aa.py").write_text(
+        "from tpy import int32\n"
+        "class Holder:\n    n: int32\n"
+        "    def __init__(self) -> None:\n        self.n = 1\n"
+        "class A:\n    pass\n"
+        "class B:\n    pass\n"
+        "def is_b(x: A) -> bool:\n    return isinstance(x, B)\n"
+        "def run() -> None:\n    print(Holder().n, is_b(A()))\n")
+    (tmp_path / "bb.py").write_text(
+        "def run() -> None:\n    d: list[_] = [1]\n    print(len(d))\n")
+    (tmp_path / "main.py").write_text(
+        "import aa\nimport bb\naa.run()\nbb.run()\n")
+    compiler = Compiler(tmp_path / "main.py", lib_dirs=[get_lib_dir() / "tpy"])
+    compiler.compile()
+    reached = compiler.modules["bb"].analyzer.ctx.reached
+    assert not reached & {"aa", "main"}

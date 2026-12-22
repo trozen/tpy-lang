@@ -31,8 +31,8 @@ part_generic::main@32:0: uncovered (unsupported metadata: template_args_cpp), su
 part_generic::Stepper.step@16:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
 part_generic::Box.__init__@28:4: uncovered (generic constructor)
 part_holes::__tpy_init: uncovered (module initialization)
-part_holes::main@37:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-part_holes::H.__init__@33:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_holes::main@40:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_holes::H.__init__@36:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
 part_landing::__tpy_init: uncovered (module initialization)
 part_landing::rounded@12:0: covered (storage: no_proof_required), summary: known
 part_landing::of_big@17:0: covered (storage: no_proof_required), summary: known
@@ -70,3 +70,5 @@ part_union::exact@31:0: uncovered (unsupported owned-leaf expression), summary: 
 part_union::main@46:0: uncovered (missing or invalid full-expression storage), summary: opaque (missing or invalid full-expression storage)
 part_union::F.__init__@21:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
 part_union::G.__init__@42:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+shades::__tpy_init: uncovered (module initialization)
+shades.sub::__tpy_init: uncovered (module initialization)

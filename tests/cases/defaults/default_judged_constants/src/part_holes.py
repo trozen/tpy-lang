@@ -2,6 +2,7 @@
 # constructor its name resolves to; each hole beside its spelled twin.
 from __future__ import annotations
 from typing import Final
+import shades.sub
 import tpy
 from tpy import int32, int64
 from tpy import int64 as i64
@@ -25,6 +26,8 @@ class H:
     hn: _ = -K  # tpyc: ok
     # A module-qualified constructor.
     hq: _ = tpy.int64(5)  # tpyc: ok
+    # An enum member read through a bare `import pkg.sub`, which binds `pkg`.
+    he: _ = shades.sub.Color.BLUE  # tpyc: ok
     # A bare field takes the class its constructor resolves to, whatever
     # name it is imported as: `float` is int64 here, so no double rounds it.
     hf = float(9007199254740993)  # tpyc: ok
@@ -37,4 +40,4 @@ class H:
 def main() -> None:
     h = H()
     print("holes", h.h, h.h2, h.hw, h.hw2, h.hb, h.hb2, h.v, h.hk, h.hn,
-          h.hq, h.hf, h.hf2)
+          h.hq, h.hf, h.hf2, h.he == shades.sub.Color.BLUE)

@@ -4,6 +4,8 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "shades.hpp"
+#include "shades/sub.hpp"
 
 namespace tpyapp::part_holes {
 
@@ -36,6 +38,8 @@ struct H {
     int32_t hn{-3};
     // hq: _ = tpy.int64(5)  # tpyc: ok
     int64_t hq{5};
+    // he: _ = shades.sub.Color.BLUE  # tpyc: ok
+    ::tpyapp::shades::sub::Color he{::tpyapp::shades::sub::Color::BLUE};
     // hf = float(9007199254740993)  # tpyc: ok
     int64_t hf{static_cast<int64_t>(9007199254740993)};
     // hf2: _ = float(9007199254740993)

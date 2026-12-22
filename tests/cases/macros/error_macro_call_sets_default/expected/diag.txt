@@ -1,0 +1,1 @@
+main.py:15: error: macro 'bump' cannot set the default of field 'x' of 'P': a call macro reads fields and cannot change the class

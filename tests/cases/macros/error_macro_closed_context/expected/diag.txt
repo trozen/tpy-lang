@@ -1,0 +1,1 @@
+main.py:8: error: macro 'second' uses the call context of 'first' after its callback returned; use the context passed to this callback

@@ -1,0 +1,1 @@
+main.py:15: error: macro 'adjust' cannot set the default of inherited field 'x' of 'C'; redeclare 'x' on 'C' with that default

@@ -36,6 +36,7 @@ from .. import qnames
 from ..compilation_context import get_current_compiler
 from ..facts import is_published
 from ..facts import FactError
+from ..identity_map import Shared
 from ..type_def_registry import (
     TypeDef, get_type_def, find_factory_by_simple_name, find_factory_in_module,
 )
@@ -106,7 +107,7 @@ def _is_ptr_shaped(t: TpyType) -> bool:
     return False
 
 
-class TypeResolver:
+class TypeResolver(Shared):
     """Resolves TypeRefNode -> TpyType using live parser state.
 
     Holds a back-reference to its owning `Parser` and reads ten
@@ -1324,7 +1325,7 @@ class TypeResolver:
                 self._warn(message, loc)
         if sites:
             return typ, WrittenAnnotation(ref, dict(type_param_scope or {}),
-                                          class_body, tuple(sites))
+                                          class_body, tuple(sites), self)
         return typ, None
 
     def resolve_written(

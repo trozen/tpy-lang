@@ -21,7 +21,7 @@ from . import qnames
 from .cpp_names import escape_cpp_name, type_param_cpp_name
 from .module_names import public_module_name
 from .compilation_context import compiled_module, get_current_compiler, require_current_compiler
-from .identity_map import IdentityMap, IdentitySet
+from .identity_map import IdentityMap, IdentitySet, Shared
 from .symbol_binding import SymbolKind, is_kind, walk_attribute_chain
 from .facts import (FACT_CHECKS, Kind, Seal, check_trait_query, fact, is_published,
                     note_fallback_read, records_unsolved)
@@ -10530,7 +10530,7 @@ class JudgedDefault:
         return self.value is not NO_VALUE
 
 
-class DefaultDecl:
+class DefaultDecl(Shared):
     """The owner of one written default's judgment, created where the
     default is declared and carried by its root node. Every copy of the
     node -- an overload copy, an `@auto_readonly` clone, a macro's unshared
@@ -10541,9 +10541,6 @@ class DefaultDecl:
         self.loc = loc
         # A dataclass field's `default_factory` call, run per construction.
         self.factory = factory
-
-    def __deepcopy__(self, memo: dict[int, Any]) -> 'DefaultDecl':
-        return self
 
     def __copy__(self) -> 'DefaultDecl':
         return self

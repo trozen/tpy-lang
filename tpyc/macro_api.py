@@ -27,7 +27,7 @@ from .typesys import (
     param_as_declared,
     FieldInfo as InternalFieldInfo,
     INT8, INT16, INT32, INT64, UINT8, UINT16, UINT32, UINT64,
-    own_default,
+    DefaultDecl,
     is_float_type,
     unwrap_final,
     ReadonlyType, SELF,
@@ -57,9 +57,12 @@ from .parse import (
     TpyPattern, TpyNamedExpr, TpyLambda,
 )
 from .diagnostics import linked_def_refusal as _linked_def_refusal
+from .compilation_context import compiled_module as _compiled_module
 from .macro_state import (BUILDER_TMP as _BUILDER_TMP,
-                          CURRENT as _ALLOC_CURRENT, NOW as _ALLOC_NOW)
-from .parse.nodes import lexical_fields as _lexical_fields, SynthName as _SynthName, fresh_def as _fresh_def, handover_copy as _handover_copy, LinkedDefHandedOver as _LinkedDefHandedOver, copy_referring as _copy_referring
+                          CURRENT as _ALLOC_CURRENT, MACRO_NAME as _MACRO_NAME,
+                          MacroError, MacroMisuseError as _MacroMisuseError,
+                          NOW as _ALLOC_NOW)
+from .parse.nodes import lexical_fields as _lexical_fields, SynthName as _SynthName, LinkedDefHandedOver as _LinkedDefHandedOver, copy_referring as _copy_referring, fresh_copy as _fresh_copy, mark_given as _mark_given, locate_default as _locate_default, same_default as _same_default, set_homes as _set_homes, take_over as _take_over
 
 # Public type aliases for macro module type annotations
 Expr = TpyExpr
@@ -162,16 +165,15 @@ class Helper:
 class Origin:
     """Where a node of macro output came from, one record per node: the
     invocation `inv` (an object, unique across modules) whose argument
-    syntax it was or which handed it out, its lexical fields as written
-    (`fields`), and the binder occurrence that binds it (`bound`: for a
-    read, the argument-internal lambda / comprehension node binding its
-    name; for a walrus target, the lambda enclosing it; None: outside).
+    syntax it was or which handed it out, and the binder occurrence that
+    binds it (`bound`: for a read, the argument-internal lambda /
+    comprehension node binding its name; for a walrus target, the lambda
+    enclosing it; None: outside).
     `form` is "" (pasted), "caller" / "param" (a reference to the caller's
     module name / enclosing parameter, `target` its name, `captured` a
     rebinding found at the call), or "module" / "builtin" (`target` the
     module or builtin, `owner` the macro module that made it)."""
     inv: object
-    fields: tuple = ()
     bound: object = None
     form: str = ""
     target: str = ""
@@ -184,8 +186,8 @@ class Origin:
         bound = memo.get(id(self.bound), self.bound)
         if bound is self.bound:
             return self
-        return Origin(self.inv, self.fields, bound, self.form, self.target,
-                      self.owner, self.captured)
+        return Origin(self.inv, bound, self.form, self.target, self.owner,
+                      self.captured)
 
 
 _HANDLES = (Binder, Helper)
@@ -198,30 +200,50 @@ def _member(name: "str | Binder") -> "str | Binder":
         return name.final
     return name
 
-# ---------------------------------------------------------------------------
-# MacroError -- raised by macros to report compile errors
-# ---------------------------------------------------------------------------
 
-class MacroError(Exception):
-    """Raised by macro code to report a compile error.
-
-    The macro infrastructure catches this and converts it to a SemanticError
-    with the appropriate source location. If ``loc`` is provided, it overrides
-    the default location (the class a class macro decorates, the def a
-    function macro decorates -- or its class when the def has no line --, the
-    call a builder step or call macro runs at).
-    """
-    def __init__(self, msg: str, loc: Any = None) -> None:
-        super().__init__(msg)
-        self.loc = loc
+def hand_over(loc: Any, output: Any,
+              fields: Sequence[DefaultDecl | None] = ()) -> Any:
+    """The program's own copy of `output`, handed over by the running macro
+    (`take_over`). A def in it with a link only declarations make is refused
+    at `loc`: a macro error, which a macro still running may catch and
+    recover from."""
+    try:
+        return _take_over(output, loc, fields)
+    except _LinkedDefHandedOver as e:
+        raise MacroError(_linked_def_refusal(
+            _MACRO_NAME.get(), e.written_name, e.link), loc) from None
 
 
-def _handover_refusal(macro: str, loc: Any,
-                      e: '_LinkedDefHandedOver') -> MacroError:
-    """The error refusing macro output that carries a def with a derived
-    link (`check_handover`), at `loc`: a macro error, which a macro still
-    running may catch and recover from."""
-    return MacroError(_linked_def_refusal(macro, e.written_name, e.link), loc)
+class _Closed:
+    """What a context becomes when its callback has returned: any use, a
+    method kept from before included, is an error."""
+
+    def _refuse(self, *_args: Any) -> NoReturn:
+        kind, subject = object.__getattribute__(self, "__dict__")["_was"]
+        raise _MacroMisuseError(
+            f"macro '{_MACRO_NAME.get()}' uses the {kind} context of "
+            f"'{subject}' after its callback returned; use the context "
+            f"passed to this callback")
+
+    def __getattribute__(self, name: str) -> Any:
+        if name.startswith("__"):
+            return object.__getattribute__(self, name)
+        object.__getattribute__(self, "_refuse")()
+
+    __setattr__ = __delattr__ = _refuse
+
+
+@contextmanager
+def handed(ctx: Any, macro: str, kind: str, subject: str) -> Iterator[None]:
+    """`macro`'s callback is handed `ctx` meanwhile; after it, `ctx` is
+    closed."""
+    token = _MACRO_NAME.set(macro)
+    try:
+        yield
+    finally:
+        _MACRO_NAME.reset(token)
+        ctx._was = (kind, subject)
+        ctx.__class__ = _Closed
 
 
 # ---------------------------------------------------------------------------
@@ -290,9 +312,10 @@ def resolver_macro(fn: Callable | None = None, *,
 
 @dataclass(frozen=True)
 class ResolverArg:
-    """One operand of a resolver call: the written node and its
-    target-independent type (None for a contextual operand -- a lambda,
-    an empty literal, a call that infers its type from its slot)."""
+    """One operand of a resolver call: its node, after expansion and before
+    analysis, and its target-independent type (None for a contextual operand
+    -- a lambda, an empty literal, a call that infers its type from its
+    slot)."""
     expr: Any
     type: Any
 
@@ -316,10 +339,13 @@ class _RuntimeType:
 
 
 class _ResolverAnswers:
+    # Each reads its context, so a method kept from a closed one is refused.
     def function(self, name: str) -> FunctionTarget:
+        self.metadata
         return FunctionTarget(name)
 
     def method(self, name: str, *, receiver: int) -> MethodTarget:
+        self.metadata
         return MethodTarget(name, receiver)
 
 
@@ -776,13 +802,12 @@ class CallMacroContext(_MacroContextBase):
     def __init__(self, ctx: SemanticContext, loc: Any = None,
                  func: TpyFunction | None = None,
                  record: TpyRecord | None = None,
-                 caller_scopes: Any = None,
-                 macro_name: str = "") -> None:
+                 caller_scopes: Any = None) -> None:
         super().__init__(ctx, loc)
         self._func = func
         self._record = record
         self._caller_scopes = caller_scopes or []
-        self._macro_name = macro_name
+        self._views: list[FieldInfo] = []
         # Set by the expander: the invocation this context serves (the
         # anchor of every caller / parameter reference it hands out), its
         # module / builtin forms, its helper emitter, and whether it
@@ -827,7 +852,7 @@ class CallMacroContext(_MacroContextBase):
             # calls this one from its own module, where the frame fallback
             # reads the macro module's globals, not the caller's.
             raise MacroError(
-                f"macro '{self._macro_name}': ctx.caller_ref({name!r}) in a "
+                f"macro '{_MACRO_NAME.get()}': ctx.caller_ref({name!r}) in a "
                 f"macro another macro's expansion calls is not supported; "
                 f"the outer macro passes the value as an argument")
         if self._constant:
@@ -835,11 +860,12 @@ class CallMacroContext(_MacroContextBase):
             # resolved where neither the call's scopes nor CPython's frame
             # fallback say the same thing (a class attribute shadows there).
             raise MacroError(
-                f"macro '{self._macro_name}': ctx.caller_ref({name!r}) in a "
+                f"macro '{_MACRO_NAME.get()}': ctx.caller_ref({name!r}) in a "
                 f"constant initializer or class body is not supported; pass "
                 f"the value as an argument")
         ref = TpyName(name, loc=self._loc)
-        ref._origin = Origin(self._inv, (name,), None, "caller", name)
+        ref._tpyc_origin = Origin(self._inv, None, "caller", name)
+        _mark_given(ref)
         return ref
 
     def _caller_ref_param(self, name: str) -> TpyExpr:
@@ -852,18 +878,19 @@ class CallMacroContext(_MacroContextBase):
                     default=-1)
         captured = ""
         if self._composed:
-            captured = (f"macro '{self._macro_name}' refers to parameter "
+            captured = (f"macro '{_MACRO_NAME.get()}' refers to parameter "
                         f"'{name}' from a macro another macro's expansion "
                         f"calls; the outer macro passes it as an argument")
         elif any(s.kind in ("lambda", "comp") for s in scopes[inner + 1:]):
             # CPython's frame there is the lambda's / comprehension's, so no
             # fallback reads the def's parameter the way the expansion does
             # (and only those scopes lie between a def and its call).
-            captured = (f"macro '{self._macro_name}' refers to parameter "
+            captured = (f"macro '{_MACRO_NAME.get()}' refers to parameter "
                         f"'{name}' of the enclosing definition from inside "
                         f"a lambda, comprehension or generator expression")
-        ref._origin = Origin(self._inv, (name,), None, "param", name,
-                             captured=captured)
+        ref._tpyc_origin = Origin(self._inv, None, "param", name,
+                                  captured=captured)
+        _mark_given(ref)
         return ref
 
     @property
@@ -888,7 +915,7 @@ class CallMacroContext(_MacroContextBase):
 
     def _no_expected(self, what: str) -> NoReturn:
         self.error(
-            f"macro '{self._macro_name}' reads ctx.{what}: call macros "
+            f"macro '{_MACRO_NAME.get()}' reads ctx.{what}: call macros "
             f"expand before analysis and cannot see types; choose by type "
             f"in a @resolver_macro")
 
@@ -900,8 +927,8 @@ class CallMacroContext(_MacroContextBase):
         record_info = self._ctx.registry.get_record(name)
         if record_info is None or record_info.match_args is None:
             return None
-        all_fields = self._ctx.registry.get_all_fields(record_info)
-        return [FieldInfo.from_internal(f) for f in all_fields]
+        return FieldInfo.all_of(record_info, self._views, (name, False),
+                                self._ctx)
 
     def get_iterable_element_type(self, type_info: TypeInfo) -> TypeInfo | None:
         """Get the element type of an iterable type, or None if not iterable.
@@ -1113,7 +1140,7 @@ class FunctionMacroContext(_MacroContextBase):
     @property
     def body(self) -> list[TpyStmt]:
         """The function body statements (walkable in source order)."""
-        return self._func.body or []
+        return self._func.body
 
     def resolve_type(self, name: str) -> TypeInfo | None:
         """Resolve a primitive/builtin type name (e.g. "bool", "int32",
@@ -1124,6 +1151,7 @@ class FunctionMacroContext(_MacroContextBase):
         lookup_imported_name instead.
         """
         from .modules.type_resolution import _resolve_concrete_type_name
+        self._func  # a method kept from a closed context is refused
         if name == "None":  # void is not a mintable local type
             return None
         # float64 is TPy `float`; the shared resolver doesn't list the alias.
@@ -1744,61 +1772,134 @@ class FieldInfo:
     loc: Any = None
     default_obj: Any = None
     _internal: InternalFieldInfo | None = None
+    # The default as handed out; and the one the callback leaves (the last
+    # one set), with whether it is a factory's.
+    _handed: TpyExpr | None = None
+    _left: tuple[TpyExpr | None, bool] = (None, False)
+    # On a view of a field the macro may not change: the class it names, and
+    # whether that class inherits the field (a class macro's view of a
+    # parent's) or not (a call macro's view).
+    _fixed_on: tuple[str, bool] | None = None
 
     @staticmethod
-    def from_internal(fld: InternalFieldInfo) -> FieldInfo:
-        return FieldInfo(
+    def from_internal(fld: InternalFieldInfo, views: list[FieldInfo],
+                      fixed_on: tuple[str, bool] | None = None, *,
+                      home: tuple[SemanticContext, str]) -> FieldInfo:
+        """A view of `fld`, kept in its context's `views`; its default and
+        its location are the macro's own copies. `home`: the context of the
+        module and the class that declare it."""
+        if fld.default_expr is not None:
+            _set_homes(fld.default_expr, *home)
+        default, loc = _fresh_copy([fld.default_expr, fld.loc])
+        if default is not None:
+            _mark_given(default)
+        views.append(FieldInfo(
             name=fld.name,
             type=TypeInfo.from_tpy_type(fld.type),
-            has_default=fld.default_expr is not None,
-            default_expr=fld.default_expr,
+            has_default=default is not None,
+            default_expr=default,
             is_factory_default=fld.is_factory_default,
-            loc=fld.loc,
+            loc=loc,
             _internal=fld,
-        )
+            _handed=default,
+            _left=(default, fld.is_factory_default),
+            _fixed_on=fixed_on,
+        ))
+        return views[-1]
+
+    @staticmethod
+    def all_of(record: RecordInfo, views: list[FieldInfo],
+               fixed_on: tuple[str, bool], ctx: SemanticContext
+               ) -> list[FieldInfo]:
+        """Views of `record`'s fields, inherited ones included."""
+        registry = ctx.registry
+        declared = {}
+        for r in (*registry.ancestors_before_mro(record), record):
+            # None until a module's declarations are done: `ctx`'s own.
+            analyzer = getattr(_compiled_module(r.defining_module),
+                               "analyzer", None)
+            at = analyzer.ctx if analyzer is not None else ctx
+            declared.update((id(f), (at, r.name)) for f in r.fields)
+        return [FieldInfo.from_internal(f, views, fixed_on,
+                                        home=declared[id(f)])
+                for f in registry.get_all_fields(record)]
+
+    def _commit(self) -> None:
+        """Write the default the callback left to the field, whose location
+        and factory flag it takes wherever the expression came from."""
+        fld = self._internal
+        expr, is_factory = self._left
+        old = fld.default_expr
+        fld.default_expr = taken = hand_over(None, expr)
+        if taken is not None and (
+                old is None or taken.default_decl is not old.default_decl
+                or is_factory != fld.is_factory_default):
+            _locate_default(taken, old, fld.loc)
+            taken.default_decl = DefaultDecl(fld.loc, is_factory)
+        fld.default_value = None
+        fld.is_factory_default = is_factory
+
+    @staticmethod
+    def commit_all(views: list[FieldInfo]) -> None:
+        """Check the views a context handed out of fields its macro may not
+        change, and write the others' defaults back."""
+        for view in views:
+            if view._fixed_on is not None:
+                view._check_unchanged(*view._fixed_on)
+            else:
+                view._commit()
+
+    def _check_unchanged(self, cls: str, inherited: bool) -> None:
+        """Refuse a default set or cleared on a field the macro may not
+        change (`_fixed_on`)."""
+        fld = self._internal
+        expr, is_factory = self._left
+        ours = expr is self._handed
+        # A call macro may edit its copy of a default to place it.
+        if is_factory == fld.is_factory_default and (
+                ours and not inherited
+                or _same_default(expr, fld.default_expr)):
+            return
+        verb, how = (("clear", "without a default") if expr is None
+                     else ("set", "with that default"))
+        what = (f"inherited field '{self.name}' of '{cls}'; redeclare "
+                f"'{self.name}' on '{cls}' {how}" if inherited else
+                f"field '{self.name}' of '{cls}': a call macro reads fields "
+                f"and cannot change the class")
+        raise MacroError(f"macro '{_MACRO_NAME.get()}' cannot {verb} the "
+                         f"default of {what}")
 
     def set_default(self, expr: TpyExpr | int | float | str | bool | None,
-                    is_factory: bool = False) -> None:
+                    is_factory: bool | None = None) -> None:
         """Replace this field's default expression (updates the underlying record).
+
+        `is_factory` left out: a factory when `expr` is one already, such as
+        another field's default.
 
         Accepts plain Python values (from unwrapped macro kwargs) and wraps
         them in TpyExpr nodes automatically.
         """
         expr = _wrap_literal(expr)
+        if is_factory is None:
+            decl = getattr(expr, "default_decl", None)
+            is_factory = decl is not None and decl.factory
         if expr is not None:
-            loc = self._internal.loc if self._internal is not None else None
             if expr.loc is None:
-                expr.loc = loc
-            own_default(expr, loc, factory=is_factory)
+                expr.loc = self.loc
+            if is_factory:
+                # A generated `__init__` it is placed in takes a factory too.
+                expr.default_decl = DefaultDecl(self.loc, True)
         self.default_expr = expr
         self.has_default = expr is not None
         self.is_factory_default = is_factory
-        if self._internal is not None:
-            self._internal.default_expr = expr
-            self._internal.default_value = None
-            self._internal.is_factory_default = is_factory
+        self._left = (expr, is_factory)
 
     def clear_default(self) -> None:
         """Remove the field's default (e.g. after unwrapping a descriptor)."""
         self.default_expr = None
         self.has_default = False
         self.is_factory_default = False
-        if self._internal is not None:
-            self._internal.default_expr = None
-            self._internal.default_value = None
-            self._internal.is_factory_default = False
-
-    def to_internal(self) -> InternalFieldInfo:
-        """Return the underlying compiler FieldInfo."""
-        if self._internal is not None:
-            return self._internal
-        assert self.type._tpy_type is not None
-        return InternalFieldInfo(
-            name=self.name,
-            type=self.type._tpy_type,
-            default_expr=self.default_expr,
-            is_factory_default=self.is_factory_default,
-        )
+        self._left = (None, False)
 
 
 # ---------------------------------------------------------------------------
@@ -1854,7 +1955,8 @@ class ClassInfo:
         self._record = record
         self._ctx = ctx
         self._added_methods: list[TpyFunction] = []
-        self._match_args: list[str] | None = None
+        self._views: list[FieldInfo] = []
+        self._parent_views: list[FieldInfo] | None = None
         # Name of the macro currently expanding through this ClassInfo
         # (e.g. "dataclass", "model"). Stamped on every TpyFunction passed
         # to `add_method` so diagnostics can attribute the synthesis to a
@@ -1865,7 +1967,8 @@ class ClassInfo:
         self.name: str = record.name
         self.type_params: list[str] = list(record.type_params)
         self.fields: list[FieldInfo] = [
-            FieldInfo.from_internal(f) for f in record.fields
+            FieldInfo.from_internal(f, self._views, home=(ctx, record.name))
+            for f in record.fields
         ]
         # The class body's `Final` / `ClassVar` declarations, which are
         # not in `fields`.
@@ -1966,10 +2069,13 @@ class ClassInfo:
         or empty list if no record parent. The caller decides whether
         to use these based on its own eligibility checks.
         """
-        for parent_info in self._iter_parent_records():
-            all_parent = self._ctx.registry.get_all_fields(parent_info)
-            return [FieldInfo.from_internal(f) for f in all_parent]
-        return []
+        if self._parent_views is None:
+            # One view a field, as of the class's own: a second, untouched
+            # one would undo the attributes set through the first.
+            parent = next(self._iter_parent_records(), None)
+            self._parent_views = [] if parent is None else FieldInfo.all_of(
+                parent, self._views, (self.name, True), self._ctx)
+        return list(self._parent_views)
 
     # -- Mutation methods --
 
@@ -1982,14 +2088,12 @@ class ClassInfo:
         dispatcher when invoking the macro function), so individual
         synthesis sites don't need to repeat the macro name.
 
-        The class gets a copy of its own (`fresh_def`), taken before
+        The class gets a copy of its own (`hand_over`), taken before
         anything edits it: a macro may hand one def to several classes.
         """
-        try:
-            func = _handover_copy([func])[0]
-        except _LinkedDefHandedOver as e:
-            raise _handover_refusal(self._macro_origin or "",
-                                    self._record.loc, e) from None
+        func = hand_over(self._record.loc, func, fields=[
+            getattr(v._internal.default_expr, "default_decl", None)
+            for v in self._views])
         func.is_macro_generated = True
         if self._macro_origin is not None and func.macro_origin is None:
             func.macro_origin = self._macro_origin
@@ -2038,7 +2142,11 @@ class ClassInfo:
 
     def set_match_args(self, names: list[str]) -> None:
         """Set positional match arg names (mirrors Python's __match_args__)."""
-        self._match_args = list(names)
+        self._record.macro_match_args = tuple(names)
+
+    def get_match_args(self) -> tuple[str, ...] | None:
+        """Return the match args set by the macro, or None."""
+        return self._record.macro_match_args
 
     def is_parent_frozen(self) -> tuple[bool, str] | None:
         """Check if the first parent record is frozen.
@@ -2071,6 +2179,7 @@ class ClassInfo:
 
     def apply_to_record(self) -> None:
         """Write macro mutations back to the TpyRecord."""
+        FieldInfo.commit_all(self._views)
         # One node per evaluation across the whole output; a field's default
         # and a method the record already has (a deferred macro reruns on
         # the composed record) come first, so a generated method spelling
@@ -2084,10 +2193,6 @@ class ClassInfo:
                 self._record.methods.insert(0, func)
             else:
                 self._record.methods.append(func)
-
-    def get_match_args(self) -> tuple[str, ...] | None:
-        """Return the match args set by the macro, or None."""
-        return tuple(self._match_args) if self._match_args is not None else None
 
 
 # ---------------------------------------------------------------------------
@@ -2263,7 +2368,7 @@ class AstBuilder:
                   else self.name(exception_type))
         if not args:
             if (isinstance(callee, TpyName)
-                    and getattr(callee, "_origin", None) is not None):
+                    and getattr(callee, "_tpyc_origin", None) is not None):
                 # A form (`ctx.builtin(..)`) stays a form until a call
                 # macro's installation spells it.
                 return TpyRaise(exception_type=callee)
@@ -2360,8 +2465,7 @@ class AstBuilder:
             declared_readonly=is_readonly, readonly_opt_out=readonly_opt_out,
             self_annotation=ReadonlyType(SELF) if readonly_receiver else None,
             error_return=error_return,
-            defaults=[own_default(d) if d is not None else None
-                      for d in defaults or []],
+            defaults=list(defaults or []),
             hides_parent=hides_parent,
         )
 

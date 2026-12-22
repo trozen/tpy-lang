@@ -1310,8 +1310,9 @@ _HANDOVER_SHAPES = {
         "    n = m.build()\n"
         "    return n\n",
         _refused("hmac_.Make.build", "a generated function", "overload"), 7),
-    # A context the builder kept from its constructor reports the handler
-    # that uses it (`build`, line 7), not the constructor (line 6).
+    # A context the builder kept from its constructor is closed: the error
+    # is at the handler that uses it (`build`), not at the constructor, and
+    # comes before the def's link is read.
     "builder_kept_context": (
         "__tpy__ = {'mod': 'macro'}\n"
         "from tpyc.macro_api import TypeInfo, ast, builder_macro, builder_terminal, types\n"
@@ -1336,7 +1337,9 @@ _HANDOVER_SHAPES = {
         "    m = Make()\n"
         "    n = m.build()\n"
         "    return n\n",
-        _refused("hmac_.Make.build", "'get'", "overload"), 7),
+        "macro 'hmac_.Make.build' uses the builder context of 'hmac_.Make' "
+        "after its callback returned; use the context passed to this callback",
+        7),
     # A call macro's own result -- not an emitted helper -- holding a
     # generator expression whose frame def carries a link.
     "call_macro_result_frame": (
@@ -1410,11 +1413,12 @@ def test_handover_shapes_are_refused_at_the_macro(tmp_path, shape):
     assert err.value.loc.line == line
 
 
-def test_generated_def_is_refused_without_its_name(tmp_path):
-    """A generator expression's frame def taken from an analyzed module is
-    named as a generated function, never by its compiler-made name."""
+def test_kept_generator_expression_has_no_frame_def(tmp_path, capsys):
+    """A generator expression a macro kept from a module analyzed since is
+    the macro's own: it holds no frame def the analysis made, so no def
+    with a compiler-made name is there to hand over."""
     mac = ("__tpy__ = {'mod': 'macro'}\n"
-           "from tpyc.macro_api import ast, class_macro, function_macro\n"
+           "from tpyc.macro_api import class_macro, function_macro\n"
            "saved = []\n"
            "\n"
            "\n"
@@ -1424,27 +1428,22 @@ def test_generated_def_is_refused_without_its_name(tmp_path):
            "\n"
            "\n"
            "@class_macro\n"
-           "def add(cls):\n"
-           "    f = saved[0].frame_func\n"
-           "    f.clone_of = ast.quote_fun('def other() -> int32: return 1')\n"
-           "    cls.add_method(f)\n")
+           "def look(cls):\n"
+           "    print('kept:', type(saved[0]).__name__, saved[0].frame_func)\n")
     main = ("from dep import make\n"
-            "from hmac_ import add\n"
+            "from hmac_ import look\n"
             "\n"
             "\n"
-            "@add\n"
+            "@look\n"
             "class R:\n"
             "    pass\n")
-    for name, text in {"hmac_.py": mac, "dep.py": _GENERATED_DEP,
-                       "main.py": main}.items():
-        (tmp_path / name).write_text(text)
-    compiler = Compiler(tmp_path / "main.py", lib_dirs=list(_LIB_DIRS))
-    with pytest.raises(SemanticError) as err:
-        compiler.compile()
-    assert str(err.value) == _refused("add", "a generated function",
-                                      "readonly"), str(err.value)
-    assert "__" not in str(err.value)
-    assert err.value.loc.line == 6
+    compiler = _compile(tmp_path, {"hmac_.py": mac, "dep.py": _GENERATED_DEP,
+                                   "main.py": main})
+    assert "kept: TpyGeneratorExpression None" in capsys.readouterr().out
+    # The program's own node was analyzed.
+    make = next(f for f in compiler.modules["dep"].ast.functions
+                if f.name == "make")
+    assert make.body[0].value.args[0].frame_func is not None
 
 
 _EXPANDED_MAC = (
@@ -1459,13 +1458,9 @@ _EXPANDED_MAC = (
     "\n"
     "\n"
     "@class_macro\n"
-    "def install_read(cls):\n"
-    "    cls.add_method(saved[0].resolved_function_info.body)\n"
-    "\n"
-    "\n"
-    "@class_macro\n"
-    "def install_inspect(cls):\n"
-    "    cls.add_method(saved[1].resolved_function_info.body)\n")
+    "def look(cls):\n"
+    "    for call in saved:\n"
+    "        print('kept:', call.method, call.resolved_function_info)\n")
 
 _EXPANDED_DEP = (
     "from typing import overload\n"
@@ -1494,28 +1489,25 @@ _EXPANDED_DEP = (
     "    return obj.inspect()\n")
 
 
-@pytest.mark.parametrize("which,method,link", [
-    ("install_read", "read", "overload"),
-    ("install_inspect", "inspect", "readonly")])
-def test_expanded_method_handed_over_is_refused(tmp_path, which, method, link):
-    """A method taken from an analyzed class -- an overload copy, an
-    `@auto_readonly` twin -- carries the link its expansion derived, and is
-    refused where a class macro hands it over."""
+@pytest.mark.parametrize("index,method", [(0, "read"), (1, "inspect")])
+def test_kept_call_names_no_expanded_method(tmp_path, capsys, index, method):
+    """A call a macro kept from a module analyzed since names no callee: a
+    method its class's expansion linked -- an overload copy, an
+    `@auto_readonly` twin -- is out of a later macro's reach."""
     main = ("from dep import Donor, call_read, call_inspect\n"
-            f"from expmac import {which}\n"
+            "from expmac import look\n"
             "\n"
             "\n"
-            f"@{which}\n"
+            "@look\n"
             "class Destination:\n"
             "    pass\n")
-    for name, text in {"expmac.py": _EXPANDED_MAC, "dep.py": _EXPANDED_DEP,
-                       "main.py": main}.items():
-        (tmp_path / name).write_text(text)
-    compiler = Compiler(tmp_path / "main.py", lib_dirs=list(_LIB_DIRS))
-    with pytest.raises(SemanticError) as err:
-        compiler.compile()
-    assert str(err.value) == _refused(which, f"'{method}'", link), str(err.value)
-    assert err.value.loc.line == 6
+    compiler = _compile(tmp_path, {"expmac.py": _EXPANDED_MAC,
+                                   "dep.py": _EXPANDED_DEP, "main.py": main})
+    assert f"kept: {method} None\n" in capsys.readouterr().out
+    # The program's own call names the linked method.
+    caller = compiler.modules["dep"].ast.functions[index]
+    body = caller.body[0].value.resolved_function_info.body
+    assert body.overload_stub is not None or body.clone_of is not None
 
 
 _TWICE_MAC = (
@@ -2413,11 +2405,10 @@ _OVERLOAD_DEFAULT_MAIN = (
     "print(Box().read(), base().n)\n")
 
 
-def test_overload_default_refers_to_an_analyzed_constructor(tmp_path,
-                                                            monkeypatch):
-    """An overload implementation's default holding a constructor call
-    analyzed in another module (its callee 200 calls deep): each overload
-    copy's default refers to the analyzed callee, it does not copy it."""
+def test_overload_default_holds_no_analyzed_constructor(tmp_path, monkeypatch):
+    """An overload implementation's default holding a constructor call a
+    macro kept from a module analyzed since (its callee 200 calls deep):
+    neither the default nor an overload copy's holds the analyzed callee."""
     entering: list[object] = []
     copy_sets = TypeRegistrar.copy_overload_sets
 
@@ -2439,13 +2430,15 @@ def test_overload_default_refers_to_an_analyzed_constructor(tmp_path,
     analyzed = base.body[0].func.body[0].value
     copies = [m for m in record.methods if m.overload_stub is not None]
     assert copies
+    assert analyzed.resolved_function_info is not None
+    assert entering[0].elements[0].resolved_function_info is None
     for copy_ in copies:
         # The copy's own default, not the implementation's entering it.
         assert copy_.defaults[0] is not entering[0]
         ctor = copy_.defaults[0].elements[0]
         assert ctor is not entering[0].elements[0]
         assert ctor is not analyzed
-        assert ctor.resolved_function_info is analyzed.resolved_function_info
+        assert ctor.resolved_function_info is None
     # The call omitting the argument passes the default: `V()`, whose
     # field is the chain's 17 (run: macros/macro_generator_kind
     # `overload_default 17 17 17`).
@@ -2479,9 +2472,7 @@ _RECORD_MAC = (
     "        original = saved[0].func.body[0].value\n"
     "        copied = placed.body[0].func.body[0].value\n"
     "        print('copied:', copied is not original,\n"
-    "              type(original.static_call_owner).__name__,\n"
-    "              copied.static_call_owner is original.static_call_owner,\n"
-    "              copied.resolved_function_info is original.resolved_function_info)\n"
+    "              original.static_call_owner, copied.static_call_owner)\n"
     "        ctx.replace_call(name, args)\n"
     "        return TypeInfo.from_tpy_type(types.int32)\n")
 
@@ -2519,11 +2510,23 @@ _RECORD_MAIN = (
 
 def test_placed_copy_refers_to_the_callee_record(tmp_path, capsys):
     """A kept nested def calling a record's method, placed by a builder: as
-    installed (before its own analysis), the copy's call names the same
-    `RecordInfo` and `FunctionInfo` objects."""
-    _compile(tmp_path, {"recmac.py": _RECORD_MAC, "recdep.py": _RECORD_DEP,
-                        "main.py": _RECORD_MAIN})
-    assert "copied: True RecordInfo True True" in capsys.readouterr().out
+    installed it is a copy nothing has analyzed, and its own analysis names
+    the `RecordInfo` and `FunctionInfo` the original's names."""
+    compiler = _compile(tmp_path, {
+        "recmac.py": _RECORD_MAC, "recdep.py": _RECORD_DEP,
+        "main.py": _RECORD_MAIN})
+    assert "copied: True None None" in capsys.readouterr().out
+
+    def call_in(module: str, name: str) -> TpyMethodCall:
+        func = next(f for f in compiler.modules[module].ast.functions
+                    if name in f.name)
+        return func.body[0].func.body[0].value
+
+    original, placed = call_in("recdep", "base"), call_in("main", "wrapped")
+    assert placed is not original
+    assert type(original.static_call_owner) is RecordInfo
+    assert placed.static_call_owner is original.static_call_owner
+    assert placed.resolved_function_info is original.resolved_function_info
 
 
 def test_macro_expression_copies_refer_to_registry_records():

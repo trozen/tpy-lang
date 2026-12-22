@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ..compilation_context import get_current_compiler
+from ..identity_map import Shared
 from ..module_names import module_from_qname
 from ..parse.nodes import (
     TpyFunction,
@@ -206,6 +207,10 @@ def _iter_typed_children(node) -> list[TpyType]:
         seen.add(cid)
         if isinstance(cur, TpyType):
             out.append(cur)
+            continue
+        # What the program refers to and does not hold: a module's resolver
+        # leads to the whole program.
+        if isinstance(cur, Shared):
             continue
         d = getattr(cur, "__dict__", None)
         if not d:

@@ -35,7 +35,7 @@ import dataclasses
 from typing import Iterator
 
 from ..parse import TpyExpr, TpyFunction, TpyRecord
-from ..parse.nodes import OverloadForm, copy_referring, fresh_def
+from ..parse.nodes import OverloadForm, fresh_copy, fresh_def
 from ..typesys import (
     LiteralType,
     UnionType,
@@ -557,7 +557,7 @@ def copy_overload_implementation(impl: TpyFunction,
                 f"implementation is", loc=stub.loc)
         n = len(stub.params)
         params = [(impl.params[i][0], types[i]) for i in range(n)]
-        defaults = [copy_referring(impl_default(i)) if i in omittable
+        defaults = [fresh_copy(impl_default(i)) if i in omittable
                     else None for i in range(n)]
         omitted = tuple((impl.params[i][0], impl.params[i][1],
                          impl_default(i))

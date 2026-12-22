@@ -3072,14 +3072,12 @@ class TypeOperations:
         Its Send / Sync assertions are asked once the records they can
         reach are solved, as the spelled field's would be, its type
         meanwhile the one it has once they hold."""
-        resolver = self.ctx.parser_resolver
-        assert resolver is not None
         loc = at if isinstance(at, SourceLocation) else at.loc
         unsolved = records_unsolved()
 
         def resolve(assume: bool) -> TpyType:
             try:
-                typ, warnings = resolver.resolve_written(
+                typ, warnings = written.home.resolve_written(
                     written, fills, assume_markers=assume)
             except ParseError as e:
                 raise SemanticError(e.message, e.loc or loc)

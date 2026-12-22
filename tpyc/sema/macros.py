@@ -29,7 +29,7 @@ from dataclasses import replace as dc_replace
 
 from ..parse.resolve_refs import (_walk_body, promote_bare_nominals,
                                   resolve_method_body_refs)
-from ..macro_api import ClassConstantView, ClassInfo
+from ..macro_api import ClassConstantView, ClassInfo, MacroError, handed
 from ..macro_loader import validate_and_call_macro, call_macro_field_function
 from ..diagnostics import SemanticError
 from ..symbol_binding import is_macro_kind, walk_attribute_chain
@@ -57,7 +57,7 @@ def _resolve_macro_through_attributes(
     return (ult_mod, ult_name)
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Callable, Iterable, Sequence
 
     from ..parse.nodes import SourceLocation, TpyFunction, TpyRecord
     from ..typesys import FunctionInfo, TypeRegistry
@@ -86,7 +86,7 @@ def check_regular_class_method(record: 'TpyRecord',
 def admit_macro_methods(record: 'TpyRecord',
                         methods: 'Iterable[TpyFunction]') -> None:
     """Admit the defs a macro added to `record` (`methods`, already in
-    `record.methods`). Each is the installation's own copy (`fresh_def`,
+    `record.methods`). Each is the installation's own copy (`hand_over`,
     taken where the macro handed it over: `ClassInfo.add_method`,
     `emit_record`). Each is a method, whatever the macro built it as (a
     quoted nested def, `ast.function` without `is_method`), and on a
@@ -98,11 +98,18 @@ def admit_macro_methods(record: 'TpyRecord',
             check_regular_class_method(record, method)
 
 
-def _admit_added_methods(record: 'TpyRecord', cls_info: ClassInfo) -> None:
-    """Write a class macro's output back and admit the methods it added."""
-    cls_info.apply_to_record()
-    install_handles(cls_info._ctx.name_allocator, record, record.loc)
-    admit_macro_methods(record, cls_info._added_methods)
+def _run_class_macro(record: 'TpyRecord', cls_info: ClassInfo, macro: str,
+                     run: 'Callable[[], None]') -> None:
+    """Run one callback over `cls_info`, write its output back and admit the
+    methods it added."""
+    try:
+        with handed(cls_info, macro, "class", record.name):
+            run()
+            cls_info.apply_to_record()
+            install_handles(cls_info._ctx.name_allocator, record, record.loc)
+            admit_macro_methods(record, cls_info._added_methods)
+    except MacroError as e:
+        raise SemanticError(str(e), e.loc or record.loc) from e
 
 
 def _inherited_member_names(record: 'TpyRecord',
@@ -168,20 +175,24 @@ def _apply_class_macros(record: 'TpyRecord', ctx: 'SemanticContext',
             raise SemanticError(f"Unknown macro '{qname}'", record.loc)
         cls_info = ClassInfo(record, ctx, macro_origin=func_name,
                              class_constants=class_constants)
-        # Call macro-module functions in field defaults (e.g. `field()` -> Field).
-        for fld in cls_info.fields:
-            if fld.default_expr is not None and isinstance(fld.default_expr, (TpyCall, TpyMethodCall)):
-                result = call_macro_field_function(
-                    registry, fld.default_expr, fld.loc)
-                if result is not None:
-                    fld.default_obj = result
         # A generated member name hides no inherited member, whichever
         # module declares the parent.
         ctx.name_allocator.avoid(_inherited_member_names(record, ctx))
-        validate_and_call_macro(macro_fn, cls_info, kwargs, qname, record.loc)
-        _admit_added_methods(record, cls_info)
+
+        def run() -> None:
+            # Call macro-module functions in field defaults (e.g. `field()`
+            # -> Field).
+            for fld in cls_info.fields:
+                if isinstance(fld.default_expr, (TpyCall, TpyMethodCall)):
+                    result = call_macro_field_function(
+                        registry, fld.default_expr, fld.loc)
+                    if result is not None:
+                        fld.default_obj = result
+            validate_and_call_macro(macro_fn, cls_info, kwargs, qname,
+                                    record.loc)
+
+        _run_class_macro(record, cls_info, func_name, run)
         record.applied_macros.append(qname)
-        record._macro_cls_info = cls_info  # type: ignore[attr-defined]
 
 
 def _apply_deferred_class_macros(
@@ -197,17 +208,13 @@ def _apply_deferred_class_macros(
     """
     if not record.pending_deferred_macros:
         return
-    from ..macro_api import MacroError
     callbacks = list(record.pending_deferred_macros)
     record.pending_deferred_macros.clear()
     for origin, callback in callbacks:
         cls_info = ClassInfo(record, ctx, macro_origin=origin,
                              class_constants=class_constants)
-        try:
-            callback(cls_info)
-        except MacroError as e:
-            raise SemanticError(str(e), e.loc or record.loc) from e
-        _admit_added_methods(record, cls_info)
+        _run_class_macro(record, cls_info, origin or "",
+                         lambda: callback(cls_info))
         if record.pending_deferred_macros:
             raise SemanticError(
                 "deferred class macro registered another deferred callback "

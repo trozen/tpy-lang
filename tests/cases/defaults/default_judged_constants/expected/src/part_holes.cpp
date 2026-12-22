@@ -7,12 +7,13 @@ namespace tpyapp::part_holes {
 // def main() -> None:
 //     h = H()
 //     print("holes", h.h, h.h2, h.hw, h.hw2, h.hb, h.hb2, h.v, h.hk, h.hn,
-//           h.hq, h.hf, h.hf2)
+//           h.hq, h.hf, h.hf2, h.he == shades.sub.Color.BLUE)
 void main() {
     H h = H();
-    std::cout << "holes" << " " << h.h << " " << h.h2 << " " << h.hw << " " << h.hw2 << " " << ::tpy::BytesPrinter(h.hb) << " " << ::tpy::BytesPrinter(h.hb2) << " " << h.v << " " << h.hk << " " << h.hn << " " << h.hq << " " << h.hf << " " << h.hf2 << "\n" << ::tpy::check_signals;
+    std::cout << "holes" << " " << h.h << " " << h.h2 << " " << h.hw << " " << h.hw2 << " " << ::tpy::BytesPrinter(h.hb) << " " << ::tpy::BytesPrinter(h.hb2) << " " << h.v << " " << h.hk << " " << h.hn << " " << h.hq << " " << h.hf << " " << h.hf2 << " " << ::tpy::print_bool((h.he == ::tpyapp::shades::sub::Color::BLUE)) << "\n" << ::tpy::check_signals;
 }
 
+// import shades.sub
 void __tpy_init() {
 }
 

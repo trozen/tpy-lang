@@ -88,12 +88,12 @@ from .call_lends import NO_CALLS, lends_by_signature, stub_result_lenders
 from .storage_walk import holder_root
 from ..parse.nodes import (COPY_HOOK, INIT_METHOD, DefaultCallee,
                           DefaultReferent, binds_in_class_body,
-                          is_bound_callee, walk_expr_tree,
+                          home_of, is_bound_callee, walk_expr_tree,
                           OverloadForm, SourceLocation,
                           is_base_init_call, walk_body_stmts, written_names)
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse.parser import auto_declare_fields_from_init, order_fields_by_init
-from ..run_bindings import pair_overload_stubs
+from ..run_bindings import RunBindingKind, pair_overload_stubs
 from ..namespace import (BindingKind, BodyBinding, ConstantDecl, NameBinding,
                          Namespace, body_binding_note)
 from .send_chain import why_not_send, why_not_sync, render_chain
@@ -122,7 +122,7 @@ from .literal_utils import (NO_VALUE, const_expr_type, constant_value,
                             literal_member, enriched_literal,
                             ranks_literals)
 from .default_judge import (generic_slot, non_constant_default_message,
-                            prefilter)
+                            per_call_refusal, prefilter)
 from ..typesys import (DefaultDecl, JudgedDefault, default_read,
                       delegating_default_ctor, judged_of, own_default)
 from ..typesys import make_ref, RefType, body_function_info, body_method_info
@@ -438,21 +438,20 @@ def check_type_member_default(
     path = name_path(expr.obj)
     if path is None:
         return False
-    head = default_scope_name(ctx, path[0], scope_record,
-                              _leaf_at(expr, loc))
-    return _check_member_default(ctx, expr, path, head, target_type, loc,
+    head = default_scope_name(ctx, path[0], scope_record, expr, loc)
+    return _check_member_default(expr, path, head, target_type, loc,
                                  target_noun=target_noun, compat=compat)
 
 
 def _check_member_default(
-        ctx: 'SemanticContext', expr: TpyFieldAccess, path: list[str],
+        expr: TpyFieldAccess, path: list[str],
         head: 'DefaultScopeName', target_type: 'TpyType | None',
         loc: object, *, target_noun: str,
         compat: 'TypeCompatibility | None') -> bool:
     """`check_type_member_default` with the receiver's head resolved."""
+    ctx = head.ctx
     if head.holder is None:
-        ctx.warn_import_time_read(head.module, [*path, expr.field],
-                                  _leaf_at(expr, loc))
+        ctx.warn_import_time_read(head.module, [*path, expr.field], head.at)
     if head.holder is not None:
         if head.nested is None:
             raise SemanticError(
@@ -460,11 +459,7 @@ def _check_member_default(
                 f"'{'.'.join((*path, expr.field))}' must name an enum "
                 f"member, a class constant or a module-level Final "
                 f"constant" + _body_binding_note(path[0], head), loc)
-        owner = (resolve_type_path(ctx, head.nested.defining_module,
-                                   head.nested.canonical_name, path[1:])
-                 if len(path) > 1 else head.nested)
-    else:
-        owner = ctx.type_ref_bound_path(head.module, path)
+    owner = _type_named(path, head)
     if owner is None:
         return False
     spelled = ".".join(path)
@@ -649,9 +644,9 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
                                noun=noun, record=record, scope=scope)
 
     if isinstance(expr, TpyName):
-        head = default_scope_name(ctx, expr.name, scope_record,
-                                  _leaf_at(expr, loc), scope=scope)
-        referent = _name_referent(ctx, expr.name, head, noun)
+        head = default_scope_name(ctx, expr.name, scope_record, expr, loc,
+                                  scope=scope)
+        referent = _name_referent(expr.name, head, noun)
         if referent is None:
             raise ctx.error(
                 f"Default {noun} value '{expr.name}' must be a module-level "
@@ -662,18 +657,19 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
         return _referent_modules(expr) or set()
     if isinstance(expr, TpyFieldAccess):
         path = name_path(expr.obj)
-        head = (default_scope_name(ctx, path[0], scope_record,
-                                   _leaf_at(expr, loc), scope=scope)
+        head = (default_scope_name(ctx, path[0], scope_record, expr, loc,
+                                   scope=scope)
                 if path is not None else None)
         if head is None or _reads_value(head):
             # An attribute of a value (`Loc(4).v`, `limit.real`).
             return again(expr.obj)
-        if _check_member_default(ctx, expr, path, head, target_type, loc,
+        if _check_member_default(expr, path, head, target_type, loc,
                                  target_noun=noun, compat=compat):
             return _referent_modules(expr) or set()
         spelled = ".".join(name_path(expr) or (expr.field,))
         # A class-body head here is a nested type, never a module.
-        module = (ctx.module_of_bound_path(head.module, path[0], path[1:])
+        module = (head.ctx.module_of_bound_path(head.module, path[0],
+                                                path[1:])
                   if head.holder is None else None)
         var = (ctx.registry.module_variable(module, expr.field)
                if module is not None else None)
@@ -712,15 +708,25 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
         if (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
                 and expr.func.default_referent is None):
             head = default_scope_name(ctx, expr.func.name, scope_record,
-                                      _leaf_at(expr.func, loc), scope=scope,
+                                      expr.func, loc, scope=scope,
                                       called=expr)
             expr.func.default_referent = _callee_referent(
-                ctx, expr.func, head, noun)
+                expr.func, head, noun)
         if isinstance(expr, TpyCall) and isinstance(expr.func, TpyName):
             out |= _callee_modules(ctx, expr.func.default_referent)
         if isinstance(expr, TpyMethodCall):
             out |= _resolve_method_callee(ctx, expr, scope_record, loc, noun,
                                           again, scope)
+        callee = expr.func if isinstance(expr, TpyCall) else expr
+        ref = getattr(callee, "default_referent", None)
+        home = home_of(callee)
+        if (home is not None and home.ctx is not ctx and ref is not None
+                and ref.callee is DefaultCallee.UNBOUND):
+            # The call's own analysis would ask this module.
+            raise ctx.error(
+                f"Unknown function or type: '{expr.func_name}'"
+                if isinstance(expr, TpyCall)
+                else f"Undefined variable: '{name_path(expr.obj)[0]}'", expr)
         for arg in (*expr.args, *expr.kwargs.values()):
             out |= again(arg)
         return out
@@ -749,9 +755,10 @@ def _resolve_method_callee(ctx: 'SemanticContext', expr: TpyMethodCall,
                            again: 'Callable[[TpyExpr], set[str]]',
                            scope: Namespace | None) -> set[str]:
     """Resolve the callee of a method call in a default where it is
-    written (`TpyMethodCall.default_referent`): a class it constructs
-    (`m.Point(...)`, `DefaultCallee.CLASS`); else a module's function (`m.make()`), a class's
-    static method (`Loc.zero()`) or a method of the value its receiver is
+    written (`TpyMethodCall.default_referent`): a class or enum it
+    constructs (`m.Point(...)`, `DefaultCallee.CLASS`); else a module's
+    function (`m.make()`), a static method of a class or enum
+    (`Loc.zero()`) or a method of the value its receiver is
     (`Loc(4).scaled(2)`, the receiver resolved as a default), each a
     `DefaultCallee.FUNCTION` the judgment refuses calling; or a head bound
     to nothing (`DefaultCallee.UNBOUND`). Returns the modules defining
@@ -761,30 +768,32 @@ def _resolve_method_callee(ctx: 'SemanticContext', expr: TpyMethodCall,
         expr.default_referent = DefaultReferent(
             callee=DefaultCallee.FUNCTION)
         return again(expr.obj)
-    at = _leaf_at(expr, loc)
-    head = default_scope_name(ctx, path[0], scope_record, at, scope=scope)
+    head = default_scope_name(ctx, path[0], scope_record, expr, loc,
+                              scope=scope)
     if (expr.default_referent is None
             or expr.default_referent.callee is not DefaultCallee.CLASS):
-        record = default_callee_class(ctx, [*path, expr.method], head)
-        if record is not None:
+        built = _type_named([*path, expr.method], head)
+        if built is not None:
             expr.default_referent = DefaultReferent(
-                ctor=NameBinding(kind=BindingKind.RECORD, name=record.name,
-                                 record_info=record),
-                callee=DefaultCallee.CLASS)
+                ctor=_type_binding(built), callee=DefaultCallee.CLASS)
     if (expr.default_referent is not None
             and expr.default_referent.callee is DefaultCallee.CLASS):
         if head.holder is None:
-            ctx.warn_import_time_read(head.module, [*path, expr.method], at)
+            head.ctx.warn_import_time_read(head.module, [*path, expr.method],
+                                           head.at)
         return _callee_modules(ctx, expr.default_referent)
     if head.holder is None and head.module is None:
         expr.default_referent = DefaultReferent(callee=DefaultCallee.UNBOUND)
         return set()
-    if ((head.holder is None
-         and ctx.module_of_bound_path(head.module, path[0], path[1:])
-         is not None)
-            or default_callee_class(ctx, path, head) is not None):
+    module = (head.ctx.module_of_bound_path(head.module, path[0], path[1:])
+              if head.holder is None else None)
+    owner = _type_named(path, head) if module is None else None
+    if module is not None or owner is not None:
         expr.default_referent = DefaultReferent(
-            callee=DefaultCallee.FUNCTION)
+            callee=DefaultCallee.FUNCTION, ctor=(
+                _type_binding(owner) if owner is not None else
+                NameBinding(BindingKind.IMPORTED_NAME, expr.method,
+                            import_source=(module, expr.method))))
         return set()
     if _reads_value(head) or isinstance(expr.obj, TpyFieldAccess):
         # A method of a value (`limit.bit_length()`, `vals.v.get()`): the
@@ -797,7 +806,7 @@ def _resolve_method_callee(ctx: 'SemanticContext', expr: TpyMethodCall,
         # is no class constructor.
         raise SemanticError(
             non_constant_default_message(noun)
-            + _body_binding_note(path[0], head), at)
+            + _body_binding_note(path[0], head), _leaf_at(expr, loc))
     expr.default_referent = DefaultReferent(callee=DefaultCallee.FUNCTION)
     return set()
 
@@ -849,22 +858,26 @@ class DefaultScopeName:
     written (`default_scope_name`): a binding the class body holding the
     def makes before the default (`holder`, `body`), else the module's
     binding of it (`module`: its own, an import or a builtin; None when
-    nothing binds it). A nested type's binding is `nested`."""
+    nothing binds it). A nested type's binding is `nested`. It is written
+    in the module of `ctx`, at `at`."""
+    ctx: 'SemanticContext'
     holder: RecordInfo | None = None
     body: BodyBinding | None = None
     module: NameBinding | None = None
     nested: SymbolBinding | None = None
+    at: 'SourceLocation | None' = None
 
 
 def default_scope_name(ctx: 'SemanticContext', name: str,
-                       scope_record: str | None,
-                       at: 'SourceLocation | None', *,
+                       scope_record: str | None, leaf: TpyExpr,
+                       loc: object, *,
                        scope: Namespace | None = None,
                        called: 'TpyCall | None' = None) -> DefaultScopeName:
-    """Resolve `name` as a default written at `at` in this module (in the
-    body of class `scope_record`, when given) reads it, as CPython
+    """Resolve `name`, the head of `leaf` in a default at `loc`, where it is
+    written -- in this module (in the body of class `scope_record`, when
+    given), or at its `Home` when a macro placed it here -- as CPython
     evaluates the default once at the `def`: what that class body binds
-    before `at` -- not a base's binding, which a class body does not see,
+    before it -- not a base's binding, which a class body does not see,
     nor one made later -- else the module's binding. A class-body binding
     is final: whatever it binds, the default never reaches the module's
     binding of the same name. The one resolver every default leaf -- a
@@ -877,7 +890,11 @@ def default_scope_name(ctx: 'SemanticContext', name: str,
     of). A name spelled like one of the def's own type parameters
     (`scope`'s innermost level, when it binds a function's) is refused
     whatever binds it: CPython reads it in the scope that runs the `def`,
-    whose bindings at that moment TPy does not model."""
+    whose bindings at that moment TPy does not model. A refusal is at `leaf`
+    here, wherever it is written."""
+    here = at = _leaf_at(leaf, loc)
+    if (home := home_of(leaf)) is not None:
+        ctx, scope_record, at, scope = home.ctx, home.cls, home.at, None
     own = (scope if scope is not None
            and isinstance(scope.type_params_of, TpyFunction) else None)
     if own is not None and own.has_local(name):
@@ -886,13 +903,13 @@ def default_scope_name(ctx: 'SemanticContext', name: str,
             raise SemanticError(
                 f"A default may not use the name `{name}` of this "
                 f"function's type parameter (TPy cannot tell it from the "
-                f"outer `{name}`); rename one of them.", at)
+                f"outer `{name}`); rename one of them.", here)
         raise SemanticError(_type_param_default(
-            name, own.type_params_of.name, called), at)
+            name, own.type_params_of.name, called), here)
     holder = (ctx.registry.get_record(scope_record)
               if scope_record is not None else None)
     if holder is not None and binds_in_class_body(holder, name, at):
-        return body_binding(ctx, holder, name)
+        return dc_replace(body_binding(ctx, holder, name), at=at)
     ns = (scope if scope is not None
           else ctx.type_param_levels(ctx.global_ns, holder))
     where = ns.parent if own is not None and ns.parent is not None else ns
@@ -900,8 +917,15 @@ def default_scope_name(ctx: 'SemanticContext', name: str,
     if type_param_kind(found) is not None and level is not None:
         call = called if scope is not None else None
         raise SemanticError(_type_param_default(
-            name, level.type_params_of.name, call, of_call=level is where), at)
-    return DefaultScopeName(module=ctx.global_ns.lookup(name))
+            name, level.type_params_of.name, call, of_call=level is where),
+            here)
+    bound = ctx.global_ns.lookup(name)
+    if bound is None and ctx.module_bindings is not None and any(
+            b.kind is RunBindingKind.IMPORT
+            for b in ctx.module_bindings.of(name)):
+        # `import pkg.sub`, bound under its whole name, binds `pkg`.
+        bound = NameBinding(BindingKind.MODULE, name)
+    return DefaultScopeName(ctx, module=bound, at=at)
 
 
 def _type_param_default(name: str, owner: str, call: 'TpyCall | None', *,
@@ -926,18 +950,18 @@ def body_binding(ctx: 'SemanticContext', holder: RecordInfo,
     """What the body of class `holder` binds `name` to (it binds it)."""
     if name in holder.class_constants:
         return DefaultScopeName(
-            holder=holder,
+            ctx, holder=holder,
             body=(BodyBinding.FINAL_CONSTANT
                   if holder.is_final_class_constant(name)
                   else BodyBinding.CONSTANT))
     if holder.get_method_overloads(name):
-        return DefaultScopeName(holder=holder, body=BodyBinding.METHOD)
+        return DefaultScopeName(ctx, holder=holder, body=BodyBinding.METHOD)
     nested = resolve_type_path(ctx, ctx.module_name, f"{holder.name}.{name}",
                                [])
     if nested is not None:
-        return DefaultScopeName(holder=holder, body=BodyBinding.TYPE,
+        return DefaultScopeName(ctx, holder=holder, body=BodyBinding.TYPE,
                                 nested=nested)
-    return DefaultScopeName(holder=holder, body=BodyBinding.FIELD)
+    return DefaultScopeName(ctx, holder=holder, body=BodyBinding.FIELD)
 
 
 def _leaf_at(leaf: TpyExpr, enclosing: object) -> 'SourceLocation | None':
@@ -956,9 +980,8 @@ def _body_binding_note(name: str, head: DefaultScopeName, *,
                              suggest_final=suggest_final)
 
 
-def _name_referent(ctx: 'SemanticContext', name: str,
-                   head: DefaultScopeName, noun: str = "parameter"
-                   ) -> DefaultReferent | None:
+def _name_referent(name: str, head: DefaultScopeName,
+                   noun: str = "parameter") -> DefaultReferent | None:
     """What a bare name in a default names (`head`, from
     `default_scope_name`), and whether it is `Final`: a class constant of
     the class body (a `Final` one or a `ClassVar`), else a global of this
@@ -968,6 +991,7 @@ def _name_referent(ctx: 'SemanticContext', name: str,
     (`DefaultJudge._not_per_call_shape`); a field's is not. None for
     anything else: a class-body method or field, a name that is no
     variable."""
+    ctx = head.ctx
     per_use = noun != "field"
     if head.holder is not None:
         final = head.body is BodyBinding.FINAL_CONSTANT
@@ -990,38 +1014,37 @@ def _name_referent(ctx: 'SemanticContext', name: str,
     return DefaultReferent(module_var=(ctx.cpp_module_name, name))
 
 
-def _callee_referent(ctx: 'SemanticContext', func: TpyName,
-                     head: DefaultScopeName,
+def _callee_referent(func: TpyName, head: DefaultScopeName,
                      noun: str = "parameter") -> DefaultReferent:
     """What the callee of a call in a default calls (`head`, from
-    `default_scope_name`): the class it constructs, as the binding the
-    call is dispatched on wherever it is filled; a module-level, imported
-    or builtin function, or for a parameter's a static method or method
-    the class body binds (`DefaultCallee.FUNCTION`, whose call the
-    judgment refuses: `DefaultJudge._not_per_call_shape`, a field's
-    `default_factory` in `DefaultJudge.analyze`); a name bound to nothing
-    is `UNBOUND`, which the call's own analysis reports. Raises the
-    non-constant-default rejection when the class body binds the name to
-    a field or a constant there (or a method, for a field's), or when the
-    module binds it to anything else that is called (a variable)."""
-    ctor = _class_callee(ctx, func.name, head)
+    `default_scope_name`): the class it constructs or the module-level,
+    imported or builtin function it calls (`DefaultCallee.FUNCTION`, whose
+    call the judgment refuses: `DefaultJudge._not_per_call_shape`, a
+    field's `default_factory` in `DefaultJudge.analyze`), as the binding
+    the call is dispatched on wherever it is filled; a name bound to
+    nothing is `UNBOUND`, which the call's own analysis reports. Raises
+    the non-constant-default rejection when the class body binds the name
+    there to anything but a class, or when the module binds it to anything
+    else that is called (a variable)."""
+    ctor = _class_callee(func.name, head)
     if ctor is not None:
         return DefaultReferent(ctor=ctor, callee=DefaultCallee.CLASS)
     if head.holder is not None:
-        if head.body is BodyBinding.METHOD and noun != "field":
-            return DefaultReferent(callee=DefaultCallee.FUNCTION)
+        if (head.body is BodyBinding.METHOD and noun != "field"
+                and home_of(func) is None):
+            raise SemanticError(per_call_refusal(f"calls '{func.name}'"),
+                                func.loc)
         raise SemanticError(
             non_constant_default_message(noun)
             + _body_binding_note(func.name, head), func.loc)
     if head.module is None:
         return DefaultReferent(callee=DefaultCallee.UNBOUND)
-    if ctx.functions_of_binding(head.module) is None:
+    if head.ctx.functions_of_binding(head.module) is None:
         raise SemanticError(non_constant_default_message(noun), func.loc)
-    return DefaultReferent(callee=DefaultCallee.FUNCTION)
+    return DefaultReferent(callee=DefaultCallee.FUNCTION, ctor=head.module)
 
 
-def _class_callee(ctx: 'SemanticContext', name: str,
-                  head: DefaultScopeName) -> NameBinding | None:
+def _class_callee(name: str, head: DefaultScopeName) -> NameBinding | None:
     """The binding of the class callee `name` of a default constructs
     (`head`, from `default_scope_name`); None when it binds no class
     there (nothing, a method, a function)."""
@@ -1033,7 +1056,7 @@ def _class_callee(ctx: 'SemanticContext', name: str,
                            record_info=nested.info)
     if head.module is None:
         return None
-    ref = ctx.type_ref_bound_path(head.module, [name])
+    ref = head.ctx.type_ref_bound_path(head.module, [name])
     if ref is None or ref.kind != SymbolKind.RECORD:
         return None
     return head.module
@@ -1101,8 +1124,7 @@ def field_hole_type(ctx: 'SemanticContext', default: TpyExpr,
                                      member=e.field)
             return None
         if isinstance(e, TpyName):
-            head = default_scope_name(ctx, e.name, scope_record,
-                                      _leaf_at(e, at))
+            head = default_scope_name(ctx, e.name, scope_record, e, at)
             if (head.holder is not None
                     and head.body is BodyBinding.FINAL_CONSTANT):
                 return referent_type(ctx, class_owner=head.holder,
@@ -1117,10 +1139,11 @@ def field_hole_type(ctx: 'SemanticContext', default: TpyExpr,
                 or getattr(e, "subscript_callee", None) is not None
                 or e.type_args):
             return None
-        if module_function_callee(ctx, path, scope_record, _leaf_at(e, at)):
+        head = default_scope_name(ctx, path[0], scope_record,
+                                  e.func if isinstance(e, TpyCall) else e, at)
+        if module_function_callee(path, head):
             return None
-        record = default_callee_class(ctx, path, default_scope_name(
-            ctx, path[0], scope_record, _leaf_at(e, at)))
+        record = default_callee_class(path, head)
         if record is None or not record.builtin_type_key:
             return None
         built = builtin_modules.get_builtin_type_obj(record.builtin_type_key)
@@ -1148,15 +1171,13 @@ def _resolved_ctor_type(ctx: 'SemanticContext',
     return built if built is not None and is_numeric_type(built) else None
 
 
-def module_function_callee(ctx: 'SemanticContext', path: list[str],
-                            scope_record: str | None,
-                            at: 'SourceLocation | None') -> bool:
-    """Whether default callee `path` names a function of the module, whose
+def module_function_callee(path: list[str], head: DefaultScopeName) -> bool:
+    """Whether default callee `path` (`head`, from `default_scope_name`)
+    names a function of the module it is written in, whose
     signature is registered only after the classes, so a class body's
     default knows it only by name (`SemanticContext.module_def_names`)."""
-    return (len(path) == 1 and path[0] in ctx.module_def_names
-            and default_scope_name(ctx, path[0], scope_record,
-                                   at).holder is None)
+    return (len(path) == 1 and head.holder is None
+            and path[0] in head.ctx.module_def_names)
 
 
 def non_constant_field_default_error(record: TpyRecord,
@@ -1187,13 +1208,13 @@ def _calls_code(ctx: 'SemanticContext', default: TpyExpr,
         nonlocal found
         ref: DefaultReferent | None = None
         if isinstance(e, TpyCall) and isinstance(e.func, TpyName):
-            at = _leaf_at(e.func, default.loc)
-            if module_function_callee(ctx, [e.func.name], scope_record, at):
+            head = default_scope_name(ctx, e.func.name, scope_record, e.func,
+                                      default.loc)
+            if module_function_callee([e.func.name], head):
                 found = True
                 return False
-            e.func.default_referent = ref = _callee_referent(
-                ctx, e.func, default_scope_name(ctx, e.func.name,
-                                                scope_record, at), "field")
+            e.func.default_referent = ref = _callee_referent(e.func, head,
+                                                             "field")
         elif isinstance(e, TpyMethodCall):
             _resolve_method_callee(ctx, e, scope_record, default.loc,
                                    "field", lambda _e: set(), None)
@@ -1211,24 +1232,36 @@ def _calls_code(ctx: 'SemanticContext', default: TpyExpr,
     return found
 
 
-def default_callee_class(ctx: 'SemanticContext', path: list[str],
+def default_callee_class(path: list[str],
                          head: DefaultScopeName) -> RecordInfo | None:
     """The class the default callee spelled `path` (`Point`, `m.Point`,
     a nested `A.B` the class body binds `A` of) names where the class body
     runs, its head bound to `head` (from `default_scope_name`;
     `_class_callee` for a bare name); None when it names no class."""
-    if len(path) == 1:
-        ctor = _class_callee(ctx, path[0], head)
-        return ctx.class_of_binding(ctor) if ctor is not None else None
-    if head.holder is not None:
-        ref = (resolve_type_path(ctx, head.nested.defining_module,
-                                 head.nested.canonical_name, path[1:])
-               if head.nested is not None else None)
-    elif head.module is None:
-        return None
-    else:
-        ref = ctx.type_ref_bound_path(head.module, path)
+    ref = _type_named(path, head)
     return ref.info if ref is not None and ref.kind == SymbolKind.RECORD else None
+
+
+def _type_named(path: list[str],
+                head: DefaultScopeName) -> SymbolBinding | None:
+    """The class or enum `path` names where the default is written, its
+    head bound to `head` (from `default_scope_name`)."""
+    if head.holder is None:
+        return (head.ctx.type_ref_bound_path(head.module, path)
+                if head.module is not None else None)
+    if head.nested is None or len(path) == 1:
+        return head.nested
+    return resolve_type_path(head.ctx, head.nested.defining_module,
+                             head.nested.canonical_name, path[1:])
+
+
+def _type_binding(ref: SymbolBinding) -> NameBinding:
+    """The binding a call reaching class or enum `ref` is dispatched on."""
+    if ref.kind == SymbolKind.ENUM:
+        return NameBinding(BindingKind.ENUM, ref.info.name,
+                           enum_type=ref.info)
+    return NameBinding(BindingKind.RECORD, ref.info.name,
+                       record_info=ref.info)
 
 
 def enum_default_matches_field(field_type: TpyType,
@@ -2230,7 +2263,7 @@ class TypeRegistrar:
                 value_type = cc.written_type
         if (isinstance(default, TpyName) and value_type is not None):
             head = default_scope_name(self.ctx, default.name, record.name,
-                                      _leaf_at(default, fld.loc))
+                                      default, fld.loc)
             assert head.holder is not None
             cc = head.holder.class_constants[default.name]
             if (not contains_hole(cc.type)
@@ -3424,12 +3457,7 @@ class TypeRegistrar:
             send_override_when=record.send_override_when,
             sync_override_when=record.sync_override_when,
             move_override=record.move_override,
-            match_args=(
-                record._macro_cls_info.get_match_args()
-                if hasattr(record, '_macro_cls_info') and record._macro_cls_info is not None
-                   and record._macro_cls_info.get_match_args() is not None
-                else None
-            ),
+            match_args=record.macro_match_args,
             is_frozen=record.is_frozen,
             is_typed_dict=record.is_typed_dict,
             is_total_false=record.is_total_false,
@@ -6217,6 +6245,10 @@ class TypeRegistrar:
                                      name=name, members_typed=members_typed,
                                      owner=owner, source_order=source_order,
                                      record=record, scope=scope)
+        except SemanticError as e:
+            # A part a macro built has no line.
+            e.loc = e.loc or decl.loc
+            raise
         finally:
             in_progress.pop()
 
@@ -6230,7 +6262,6 @@ class TypeRegistrar:
         the def), or rebound in between. CPython raises NameError at the
         def, or reads another binding; one read only in a branch the
         default does not take is refused alike."""
-        ctx = self.ctx
         prefix = (f"Default value of {noun} '{name}'"
                   + (f" of '{owner}'" if owner else ""))
         reads = ConstantReads(frozenset(), default.loc, None, scope_record,
@@ -6239,15 +6270,23 @@ class TypeRegistrar:
         def visit(e: TpyExpr) -> bool:
             if not isinstance(e, TpyName) or is_bound_callee(e):
                 return True
-            head = default_scope_name(ctx, e.name, scope_record,
-                                      _leaf_at(e, default.loc))
+            head = default_scope_name(self.ctx, e.name, scope_record, e,
+                                      default.loc)
             found = head.module
             if head.holder is not None or found is None:
                 return True
-            ctx.check_head_binding(
-                reads, e.name, found,
-                ctx.global_ns.lookup_local(e.name) is not None,
-                prefix=f"{prefix} reads '{e.name}'", runs="the def",
+            at = head.at
+            if home_of(e) is None:
+                # It runs at the def, whatever line a name a macro placed
+                # here carries.
+                at = default.default_decl.loc or at
+            head.ctx.check_head_binding(
+                dc_replace(reads, at=at), e.name, found,
+                head.ctx.global_ns.lookup_local(e.name) is not None,
+                prefix=f"{prefix} reads '{e.name}'",
+                # Its lines are the home module's.
+                runs=("the def" if head.ctx is self.ctx else
+                      f"the default in module '{head.ctx.module_name}'"),
                 late_note="; CPython raises NameError there")
             return True
 

@@ -287,7 +287,7 @@ class DefaultJudge:
             return _per_use_refusal("parameter", t, self)
 
         def shape(why: str) -> str:
-            return f"Default parameter value {why}; {_PER_CALL_TAIL}"
+            return per_call_refusal(why)
 
         def class_variable(spelled: str, name: str) -> str:
             return (f"Default parameter value reads '{spelled}', a class "
@@ -788,9 +788,12 @@ class DefaultJudge:
 
 _UNASKED = object()
 
-_PER_CALL_TAIL = ("a default may only use constants, Final names and "
-                  "value-type constructors of them; pass the value at each "
-                  "call")
+
+def per_call_refusal(why: str) -> str:
+    """The refusal of a parameter default that `why`."""
+    return (f"Default parameter value {why}; a default may only use "
+            f"constants, Final names and value-type constructors of them; "
+            f"pass the value at each call")
 
 
 def _operator_why(expr: TpyExpr) -> str:

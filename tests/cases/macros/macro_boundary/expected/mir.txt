@@ -1,0 +1,306 @@
+dep::__tpy_init: uncovered (module initialization)
+dep::typed@44:0: covered (storage: no_proof_required), summary: known
+dep::make@146:0: covered (storage: no_proof_required), summary: known
+dep::other@150:0: covered (storage: no_proof_required), summary: known
+dep::width@170:0: uncovered (no body to lower)
+dep::grown@173:0: uncovered (generic body)
+dep::summed@253:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+dep::Stacked.__eq__: covered (storage: no_proof_required)
+dep::Stacked.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::InMethod.first: covered (storage: no_proof_required)
+dep::Wrapped.__eq__: covered (storage: no_proof_required)
+dep::Wrapped.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::Cleared.__eq__: covered (storage: no_proof_required)
+dep::Cleared.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::Pair.__eq__: covered (storage: no_proof_required)
+dep::Pair.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::Names.__eq__: uncovered (uncertified binary operation)
+dep::Names.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::Item.__eq__: covered (storage: no_proof_required)
+dep::Item.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::Maker.__eq__: uncovered (uncertified binary operation)
+dep::Maker.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::Tone.count@126:4: covered (storage: no_proof_required)
+dep::Shade.__eq__: uncovered (uncertified binary operation)
+dep::Shade.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::Cfg.size@156:4: covered (storage: no_proof_required)
+dep::Cfg.big@160:4: covered (storage: no_proof_required)
+dep::Cfg.same@164:4: covered (storage: no_proof_required)
+dep::ByFunction.__eq__: uncovered (uncertified binary operation)
+dep::ByFunction.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::ByStatic.__eq__: uncovered (uncertified binary operation)
+dep::ByStatic.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::ByModule.__eq__: uncovered (uncertified binary operation)
+dep::ByModule.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::BySubmodule.__eq__: uncovered (uncertified binary operation)
+dep::BySubmodule.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::ByEnumMethod.__eq__: uncovered (uncertified binary operation)
+dep::ByEnumMethod.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::ParentFunction.__eq__: uncovered (uncertified binary operation)
+dep::ParentFunction.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::ParentStatic.__eq__: uncovered (uncertified binary operation)
+dep::ParentStatic.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::ParentModule.__eq__: uncovered (uncertified binary operation)
+dep::ParentModule.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::ByArgument.__eq__: uncovered (uncertified binary operation)
+dep::ByArgument.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::ByWidth.__eq__: uncovered (uncertified binary operation)
+dep::ByWidth.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+dep::Getter.get@1:0: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+dep::Stacked.__init__: covered (storage: no_proof_required), summary: known
+dep::Wrapped.__init__: covered (storage: no_proof_required), summary: known
+dep::Cleared.__init__: covered (storage: no_proof_required), summary: known
+dep::Pair.__init__: covered (storage: no_proof_required), summary: known
+dep::Names.__init__: covered (storage: no_proof_required), summary: known
+dep::Item.__init__: covered (storage: no_proof_required), summary: known
+dep::Maker.__init__: covered (storage: no_proof_required), summary: known
+dep::Shade.__init__: covered (storage: no_proof_required), summary: known
+dep::ByFunction.__init__: covered (storage: no_proof_required), summary: known
+dep::ByStatic.__init__: covered (storage: no_proof_required), summary: known
+dep::ByModule.__init__: covered (storage: no_proof_required), summary: known
+dep::BySubmodule.__init__: covered (storage: no_proof_required), summary: known
+dep::ByEnumMethod.__init__: covered (storage: no_proof_required), summary: known
+dep::ParentFunction.__init__: covered (storage: no_proof_required), summary: known
+dep::ParentStatic.__init__: covered (storage: no_proof_required), summary: known
+dep::ParentModule.__init__: covered (storage: no_proof_required), summary: known
+dep::ByArgument.__init__: covered (storage: no_proof_required), summary: known
+dep::ByWidth.__init__: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::first@20:0: covered (storage: no_proof_required), summary: known
+main::second@28:0: covered (storage: no_proof_required), summary: known
+main::as_literal@57:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::as_call@61:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::from_property@65:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+main::main@75:0: uncovered (missing or invalid full-expression storage), summary: opaque (missing or invalid full-expression storage)
+main::Box.p@71:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_call::__tpy_init: uncovered (module initialization)
+part_call::doubled@18:0: covered (storage: no_proof_required), summary: known
+part_call::tripled@22:0: covered (storage: no_proof_required), summary: known
+part_call::as_literal@26:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::as_call@30:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::argument_6@34:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::argument_7@38:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::add_one@42:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::add_all@46:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::big@50:0: covered (storage: no_proof_required), summary: known
+part_call::tag_a@54:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::tag_seven@58:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::tag_other@62:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::called@66:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_call::shape_call_lit@81:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::shape_lit_call@85:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::shape_lit_lit@89:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::shape_lit_lit_lit@93:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::calls@97:0: uncovered (incomplete constructor arguments), summary: opaque (incomplete constructor arguments)
+part_call::resolved@106:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_call::relayed@130:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_call::marked@152:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_call::replaced@175:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_call::donor@186:0: covered (storage: no_proof_required), summary: known
+part_call::emitted@190:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_call::as_text@197:0: covered (storage: no_proof_required), summary: known
+part_call::scaled@201:0: covered (storage: no_proof_required), summary: known
+part_call::applied@205:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_call::both@209:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_call::sent@213:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_call::main@234:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_call::__tpy_builder_plan_1@132:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_plan_2@135:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_plan_3@139:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_plan_4@142:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_plan_5@145:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_plan_6@148:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_plan_7@154:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_plan_8@157:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_plan_9@160:9: uncovered (unsupported owned-leaf expression)
+part_call::__tpy_builder_plan_10@163:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_plan_11@168:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_plan_12@171:9: uncovered (call needs finalized known summary)
+part_call::__tpy_builder_emit_1@193:8: covered (storage: no_proof_required)
+part_call::__tpy_builder_total_1@193:8: uncovered (call needs resolved ordinary callee)
+part_call::__tpy_builder_total_2@230:9: uncovered (wrapper loop variable needs local payload)
+part_call::Row.__eq__: covered (storage: no_proof_required)
+part_call::Row.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_call::__tpy_builder_rec_1.read: covered (storage: no_proof_required), summary: known
+part_call::Row.__init__: covered (storage: no_proof_required), summary: known
+part_call::Resolved.__init__@77:4: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_call::__tpy_builder_rec_1.__init__@193:8: covered (storage: no_proof_required), summary: known
+part_class::__tpy_init: uncovered (module initialization)
+part_class::main@141:0: uncovered (incomplete constructor arguments), summary: opaque (incomplete constructor arguments)
+part_class::Above.__eq__: covered (storage: no_proof_required)
+part_class::Above.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::AboveSub.__eq__: covered (storage: no_proof_required)
+part_class::AboveSub.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Below.__eq__: covered (storage: no_proof_required)
+part_class::Below.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::BelowSub.__eq__: covered (storage: no_proof_required)
+part_class::BelowSub.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::OwnInit.__eq__: covered (storage: no_proof_required)
+part_class::OwnInit.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::OwnInitSub.__eq__: covered (storage: no_proof_required)
+part_class::OwnInitSub.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Parts.make_text: uncovered (unsupported owned-leaf expression)
+part_class::Parts.make_rows: covered (storage: no_proof_required)
+part_class::Direct.__eq__: covered (storage: no_proof_required)
+part_class::Direct.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Refetched.__eq__: covered (storage: no_proof_required)
+part_class::Refetched.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Cloned.__eq__: covered (storage: no_proof_required)
+part_class::Cloned.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Item.__eq__: covered (storage: no_proof_required)
+part_class::Item.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Maker.__eq__: uncovered (uncertified binary operation)
+part_class::Maker.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Copied.flags: covered (storage: no_proof_required)
+part_class::Copied.__eq__: uncovered (uncertified binary operation)
+part_class::Copied.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Base.__eq__: covered (storage: no_proof_required)
+part_class::Base.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Flagged.flags: covered (storage: no_proof_required)
+part_class::Flagged.__eq__: covered (storage: no_proof_required)
+part_class::Flagged.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Shared.__eq__: covered (storage: no_proof_required)
+part_class::Shared.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_class::Viewer.views: covered (storage: no_proof_required)
+part_class::Above.__init__: covered (storage: no_proof_required), summary: known
+part_class::AboveSub.__init__: covered (storage: no_proof_required), summary: known
+part_class::Below.__init__: covered (storage: no_proof_required), summary: known
+part_class::BelowSub.__init__: covered (storage: no_proof_required), summary: known
+part_class::OwnInit.__init__@1:0: covered (storage: no_proof_required), summary: known
+part_class::OwnInitSub.__init__: covered (storage: no_proof_required), summary: known
+part_class::Parts.__init__@53:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_class::Direct.__init__: covered (storage: no_proof_required), summary: known
+part_class::Refetched.__init__: covered (storage: no_proof_required), summary: known
+part_class::Cloned.__init__: covered (storage: no_proof_required), summary: known
+part_class::Item.__init__: covered (storage: no_proof_required), summary: known
+part_class::Maker.__init__: covered (storage: no_proof_required), summary: known
+part_class::Copied.__init__: covered (storage: no_proof_required), summary: known
+part_class::Base.__init__: covered (storage: no_proof_required), summary: known
+part_class::Flagged.__init__: covered (storage: no_proof_required), summary: known
+part_class::Shared.__init__: covered (storage: no_proof_required), summary: known
+part_class::Matched.__init__@125:4: covered (storage: no_proof_required), summary: known
+part_function::__tpy_init: uncovered (module initialization)
+part_function::free@15:0: covered (storage: no_proof_required), summary: known
+part_function::wide@21:0: covered (storage: no_proof_required), summary: known
+part_function::generator@52:0: covered (storage: no_facts: storage facts have not been published)
+part_function::coroutine@59:0: uncovered (async body)
+part_function::nested@66:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_function::arms@76:0: covered (storage: no_proof_required), summary: known
+part_function::refilled@90:0: covered (storage: no_proof_required), summary: known
+part_function::check_int@96:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_function::check_str@101:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_function::spell_str@105:0: covered (storage: no_proof_required), summary: known
+part_function::spell_bool@109:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_function::spelled_str@115:0: covered (storage: no_proof_required), summary: known
+part_function::spelled_bool@120:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_function::last@126:0: covered (storage: no_proof_required), summary: known
+part_function::guarded@137:0: covered (storage: no_proof_required), summary: known
+part_function::filler@145:0: covered (storage: no_proof_required), summary: known
+part_function::doubled@150:0: covered (storage: no_proof_required), summary: known
+part_function::moved_into@155:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_function::assigned@162:0: covered (storage: no_proof_required), summary: known
+part_function::copied_into@176:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_function::main@186:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_function::Holder.method@34:4: covered (storage: no_proof_required), summary: known
+part_function::Holder.prop@40:4: covered (storage: no_proof_required), summary: known
+part_function::Holder.prop@46:4: covered (storage: no_proof_required), summary: known
+part_function::Sized.size@168:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_function::Holder.__init__@30:4: covered (storage: no_proof_required), summary: known
+part_moved::__tpy_init: uncovered (module initialization)
+part_moved::edited@97:0: covered (storage: no_proof_required), summary: known
+part_moved::summed@114:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_moved::moved@120:0: covered (storage: no_proof_required), summary: known
+part_moved::generated@141:0: uncovered (unsupported hoisted value)
+part_moved::coroutine@147:0: uncovered (async body)
+part_moved::nested@153:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_moved::main@159:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_moved::FromEnumMethod.__eq__: uncovered (uncertified binary operation)
+part_moved::FromEnumMethod.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_moved::FromStacked.__eq__: covered (storage: no_proof_required)
+part_moved::FromStacked.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_moved::FromDeferred.__eq__: covered (storage: no_proof_required)
+part_moved::FromDeferred.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_moved::FromNames.__eq__: uncovered (uncertified binary operation)
+part_moved::FromNames.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_moved::Item.__eq__: covered (storage: no_proof_required)
+part_moved::Item.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_moved::FromMaker.__eq__: uncovered (uncertified binary operation)
+part_moved::FromMaker.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_moved::Getter.get@1:0: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_moved::Holder.method@126:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_moved::Holder.prop@131:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_moved::Holder.prop@136:4: uncovered (unsupported metadata: is_arrow), summary: opaque (unsupported metadata: is_arrow)
+part_moved::FromEnumMethod.__init__: covered (storage: no_proof_required), summary: known
+part_moved::FromStacked.__init__: covered (storage: no_proof_required), summary: known
+part_moved::FromDeferred.__init__: covered (storage: no_proof_required), summary: known
+part_moved::FromNames.__init__: covered (storage: no_proof_required), summary: known
+part_moved::Item.__init__: covered (storage: no_proof_required), summary: known
+part_moved::FromMaker.__init__: covered (storage: no_proof_required), summary: known
+part_placed::__tpy_init: uncovered (module initialization)
+part_placed::make@108:0: covered (storage: no_proof_required), summary: known
+part_placed::other@112:0: covered (storage: no_proof_required), summary: known
+part_placed::width@116:0: uncovered (generic body)
+part_placed::main@272:0: uncovered (missing or invalid full-expression storage), summary: opaque (missing or invalid full-expression storage)
+part_placed::Renamed.get@1:0: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_placed::Written.get@83:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_placed::AsGiven.get@1:0: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_placed::Generic.get@1:0: uncovered (generic body)
+part_placed::ParamConstant.get: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_placed::ParamMember.get: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_placed::Cfg.size@122:4: covered (storage: no_proof_required)
+part_placed::Cfg.big@126:4: covered (storage: no_proof_required)
+part_placed::Cfg.same@130:4: covered (storage: no_proof_required)
+part_placed::ByFunction.__eq__: uncovered (uncertified binary operation)
+part_placed::ByFunction.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::ByStatic.__eq__: uncovered (uncertified binary operation)
+part_placed::ByStatic.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::ByModule.__eq__: uncovered (uncertified binary operation)
+part_placed::ByModule.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::ChildFunction.__eq__: uncovered (uncertified binary operation)
+part_placed::ChildFunction.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::ChildStatic.__eq__: uncovered (uncertified binary operation)
+part_placed::ChildStatic.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::ChildModule.__eq__: uncovered (uncertified binary operation)
+part_placed::ChildModule.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::BySubmodule.__eq__: uncovered (uncertified binary operation)
+part_placed::BySubmodule.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::ParamSubmodule.get: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_placed::ByEnum.__eq__: uncovered (uncertified binary operation)
+part_placed::ByEnum.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::FromEnum.__eq__: uncovered (uncertified binary operation)
+part_placed::FromEnum.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::Inner.size@200:4: covered (storage: no_proof_required)
+part_placed::ByInner.__eq__: uncovered (uncertified binary operation)
+part_placed::ByInner.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::ByInner.Inner.size@211:8: covered (storage: no_proof_required)
+part_placed::FromInner.__eq__: uncovered (uncertified binary operation)
+part_placed::FromInner.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::FromWidth.__eq__: uncovered (uncertified binary operation)
+part_placed::FromWidth.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::ByGrown.__eq__: uncovered (uncertified binary operation)
+part_placed::ByGrown.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::FromGrown.__eq__: uncovered (uncertified binary operation)
+part_placed::FromGrown.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::ParamFunction.get: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_placed::ParamStatic.get: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_placed::ParamModule.get: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_placed::OtherFunction.__eq__: uncovered (uncertified binary operation)
+part_placed::OtherFunction.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::OtherStatic.__eq__: uncovered (uncertified binary operation)
+part_placed::OtherStatic.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placed::ByFunction.__init__: covered (storage: no_proof_required), summary: known
+part_placed::ByStatic.__init__: covered (storage: no_proof_required), summary: known
+part_placed::ByModule.__init__: covered (storage: no_proof_required), summary: known
+part_placed::ChildFunction.__init__: covered (storage: no_proof_required), summary: known
+part_placed::ChildStatic.__init__: covered (storage: no_proof_required), summary: known
+part_placed::ChildModule.__init__: covered (storage: no_proof_required), summary: known
+part_placed::BySubmodule.__init__: covered (storage: no_proof_required), summary: known
+part_placed::ByEnum.__init__: covered (storage: no_proof_required), summary: known
+part_placed::FromEnum.__init__: covered (storage: no_proof_required), summary: known
+part_placed::ByInner.__init__: covered (storage: no_proof_required), summary: known
+part_placed::FromInner.__init__: covered (storage: no_proof_required), summary: known
+part_placed::FromWidth.__init__: covered (storage: no_proof_required), summary: known
+part_placed::ByGrown.__init__: covered (storage: no_proof_required), summary: known
+part_placed::FromGrown.__init__: covered (storage: no_proof_required), summary: known
+part_placed::OtherFunction.__init__: covered (storage: no_proof_required), summary: known
+part_placed::OtherStatic.__init__: covered (storage: no_proof_required), summary: known

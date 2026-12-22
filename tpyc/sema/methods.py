@@ -29,7 +29,7 @@ from ..parse import (
     TpyExpr, TpySubscript,
     is_super_del_call,
 )
-from ..parse.nodes import NoneUse, NoneUseKind, name_path
+from ..parse.nodes import NoneUse, NoneUseKind, callee_display, name_path
 from ..namespace import BindingKind
 from ..coercions import CoercionContext
 from ..prescan import expr_to_narrowing_key
@@ -1304,13 +1304,17 @@ class MethodAnalyzer:
         if result is None:
             if owner.kind == SymbolKind.ENUM:
                 raise self.ctx.error(
-                    f"Enum type '{owner.local_name}' has no method '{expr.method}'",
+                    f"Enum type '{callee_display(owner.local_name)}' has no "
+                    f"method '{expr.method}'",
                     expr,
                 )
             path = name_path(expr.obj)
             if path is not None and not self.ctx.class_has_member(owner, expr.method):
                 raise self.ctx.error(
-                    self.ctx.type_path_miss([*path, expr.method], "a class"), expr)
+                    self.ctx.type_path_miss([*path, expr.method], "a class")
+                    # A filled default's class, which no path spells.
+                    or f"class '{callee_display(path[0])}' has no attribute "
+                       f"'{expr.method}'", expr)
             return None
         # The module-qualified static arm (`m.Foo.method()`) spells the
         # class through the module the receiver names.

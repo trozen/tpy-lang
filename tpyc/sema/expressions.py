@@ -5,7 +5,6 @@ Core expression analysis including literals, names, operators, field access, and
 """
 
 from __future__ import annotations
-import copy
 import os
 from contextlib import AbstractContextManager, ExitStack, contextmanager, nullcontext
 from dataclasses import dataclass, fields as dc_fields, replace as dc_replace
@@ -46,7 +45,7 @@ from ..typesys import (ParamPassing, frame_module_qual,
 from ..parse.nodes import (
     TpyTruthRaise, TpyTruthResult, TpyUnionTruth,
     GENEXPR_FUNC_PREFIX, NoneUse, NoneUseKind, SelectUse, TpyVarDecl,
-    comp_scope,
+    comp_scope, fresh_copy,
     op_spelling, visible_type_params,
     name_path, walk_expr_tree, walrus_binding_read, walrus_binding_statement,
 )
@@ -9020,7 +9019,7 @@ class ExpressionAnalyzer:
         args: list[TpyExpr] = [TpyName(p, loc=expr.loc) for p in pnames]
         call: TpyExpr
         if isinstance(expr, TpyFieldAccess):
-            call = TpyMethodCall(obj=copy.deepcopy(expr.obj), method=expr.field,
+            call = TpyMethodCall(obj=fresh_copy(expr.obj), method=expr.field,
                                  args=args, loc=expr.loc)
         else:
             call = TpyCall(func=TpyName(expr.name, loc=expr.loc),

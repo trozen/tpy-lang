@@ -83,7 +83,8 @@ from .context import (GenericCallRoute, GenericCtorRoute, OpenCallArgs,
                       PENDING_CONTAINER_TYPES, ProbeSlot,
                       SinkCopy, type_param_here, type_param_kind)
 from ..parse.nodes import (DefaultCallee, DefaultReferent, QuotedLocation,
-                          become, bound_callee, callee_display, name_path)
+                          become, bound_callee, callee_display, fresh_copy,
+                          name_path)
 from .literal_utils import (enriched_literal, is_char_literal_init, is_number,
                             ranks_literals)
 from ..diagnostics import NOCOPY_REMEDIATION_HINT, READONLY_NEVER_MOVED, SemanticError
@@ -147,8 +148,9 @@ from .pending_num import (bare_slot, literal_entries, pending_leaves, receives_p
 from .type_join import user_type_name
 from .send_chain import why_not_send, why_not_sync, render_chain
 from .bound_check import type_param_bound_error, validate_type_param_bounds
+from ..macro_state import MacroMisuseError
 from ..macro_api import (TypeInfo, ResolverArg, ResolverContext, MethodTarget,
-                         FunctionTarget)
+                         FunctionTarget, handed)
 from .call_expander import module_scope
 from .call_sites import FailedSite, HelperUse, ResolverSite
 
@@ -299,19 +301,28 @@ def _filled_qualified_call(default: TpyMethodCall,
     """A filled method-call default: its spelling where this scope's head
     binding names the same class there, as `_filled_callee` keeps a bare
     callee's; else a construction of the class it names where it is
-    written (`TpyMethodCall.default_referent`, `class_callee`). A method
-    of a value is a method call on its filled receiver."""
+    written (`TpyMethodCall.default_referent`, `class_callee`). A static
+    method or module function written in another module is called on the
+    class, or as the function, it names there. A method of a value is a
+    method call on its filled receiver."""
     ref = default.default_referent
     path = name_path(default.obj)
-    if ref is None or ref.callee is not DefaultCallee.CLASS or path is None:
+    if ref is None or ref.ctor is None or path is None:
         return relaid_copy(default, again, obj=again(default.obj), loc=loc)
+    owner = ref.ctor.record_info
+    named = owner or ref.ctor.enum_type
+    if ref.callee is DefaultCallee.FUNCTION and named is not None:
+        return relaid_copy(default, again, obj=bound_callee(
+            ref.ctor, named.qualified_name(), loc), loc=loc)
     if keep_spelling and _scope_names_class(ctx, default, ref, path):
         return relaid_copy(default, again,
                            obj=_clone_path(default.obj, loc), loc=loc)
-    assert ref.ctor is not None and ref.ctor.record_info is not None
-    return TpyCall(class_callee(ref.ctor.record_info, loc),
+    return TpyCall(class_callee(owner, loc) if owner is not None else
+                   bound_callee(ref.ctor, default.method, loc),
                    [again(a) for a in default.args],
                    kwargs={k: again(v) for k, v in default.kwargs.items()},
+                   type_args=default.type_args,
+                   type_args_parse_error=default.type_args_parse_error,
                    loc=loc)
 
 
@@ -323,7 +334,7 @@ def _scope_names_class(ctx: 'SemanticContext', default: TpyMethodCall,
     here = ctx.read_binding(path[0])
     if here is None:
         return False
-    assert ref.ctor is not None and ref.ctor.record_info is not None
+    assert ref.ctor is not None
     bound = ctx.type_ref_bound_path(here, [*path, default.method])
     return bound is not None and bound.info is ref.ctor.record_info
 
@@ -2142,7 +2153,12 @@ class CallAnalyzer:
                 if overloads := self._get_module_function_overloads(module_name, func_name):
                     if overloads[0].special_handling:
                         return self._analyze_special_builtin(expr, overloads)
-                    if overloads[0].value_ptr_coercion:
+                    # A bound callee's module may be one this module does not
+                    # import: called as its `from m import f` would be.
+                    if (overloads[0].value_ptr_coercion
+                            or (module_name not in
+                                builtin_modules.get_builtin_module_names()
+                                and not overloads[0].is_builtin_function)):
                         return self._analyze_user_function_call(expr, overloads)
                     return self._analyze_builtin_function_overloads(expr, overloads)
                 # Check for type constructor (e.g., int32 from tpy, int from builtins)
@@ -9055,10 +9071,11 @@ class CallAnalyzer:
         if not isinstance(found, (tuple, ResolverSite)):
             raise self.ctx.error(found.msg, expr)
         if isinstance(found, ResolverSite):
-            return self.commit_resolver_macro(expr, found, in_place=False)
+            return self.commit_resolver_macro(expr, found.saving(expr),
+                                              in_place=False)
         if (self.ctx.func.constant_reads is not None
                 or self.ctx.func.current_function is CLASS_CONSTANT_CONTEXT):
-            expansion = ex.expand_site(expr)
+            expansion = ex.expand_site(expr, found)
             expr.macro_expansion = expansion
             return self.expr.analyze_expr(expansion)
         raise self.ctx.error(
@@ -9112,8 +9129,33 @@ class CallAnalyzer:
                                    for p in t.parts()))
         return self.expr.pend.known_type(strip_int(t))
 
-    def _verify_selection(self, expr: TpyExpr, resolver: Callable,
-                          rctx: ResolverContext, operands: list[TpyExpr],
+    def _run_resolver(self, expr: TpyExpr, site: ResolverSite,
+                      meta: dict[str, object],
+                      types: list[TpyType | None]) -> object:
+        """One run of the selection over copies of its own: the operands
+        after expansion, the metadata, the operands' `types`. What it
+        raises is an error at `expr`."""
+        args, kwargs = fresh_copy(site.operands)
+        args = args[len(site.fn._resolver_metadata):]
+        infos = [TypeInfo.from_tpy_type(t) if t is not None else None
+                 for t in types]
+        shown = [ResolverArg(o, t)
+                 for o, t in zip([*args, *kwargs.values()], infos)]
+        rctx = ResolverContext(self.ctx, expr.loc, dict(meta))
+        try:
+            with handed(rctx, site.name, "resolver", site.name):
+                return site.fn._resolver_fn(
+                    rctx, *shown[:len(args)],
+                    **dict(zip(kwargs, shown[len(args):])))
+        except (SemanticError, FactError):
+            raise
+        except Exception as e:
+            raise self.ctx.error(
+                f"resolver macro '{site.module}.{site.name}' failed: {e}",
+                expr) from e
+
+    def _verify_selection(self, expr: TpyExpr, site: ResolverSite,
+                          meta: dict[str, object], operands: list[TpyExpr],
                           kwargs: dict[str, TpyExpr],
                           raw: list[TpyType | None], shown: list,
                           target: object, func_name: str) -> None:
@@ -9132,15 +9174,12 @@ class CallAnalyzer:
                 return
             final = [self._evidence_display(t) for t in raw]
             final[i] = settled
-            args = [ResolverArg(o, TypeInfo.from_tpy_type(t)
-                                if t is not None else None)
-                    for o, t in zip(operand_nodes, final)]
             mark = len(self.ctx.diagnostics)
             try:
-                again = resolver._resolver_fn(
-                    rctx, *args[:len(operands)],
-                    **dict(zip(kwargs, args[len(operands):])))
-            except Exception:
+                again = self._run_resolver(expr, site, meta, final)
+            except Exception as e:
+                if isinstance(e.__cause__, MacroMisuseError):
+                    raise
                 again = None
             del self.ctx.diagnostics[mark:]
             if again == target:
@@ -9173,13 +9212,13 @@ class CallAnalyzer:
         run the resolver, and commit a fresh plain call it answers over the
         written operands, placed in the site's slot by the
         decided-expression placement."""
-        resolver, module_name, func_name = site.fn, site.module, site.name
+        func_name = site.name
         if expr.double_star_unpack is not None or any(
                 isinstance(a, TpyStarUnpack) for a in expr.args):
             raise self.ctx.error(
                 f"'{func_name}()': *args / **kwargs are not supported at a "
                 f"resolver macro call", expr)
-        meta_names = resolver._resolver_metadata
+        meta_names = site.fn._resolver_metadata
         args = list(expr.args)
         if len(args) < len(meta_names):
             raise self.ctx.error(
@@ -9201,18 +9240,7 @@ class CallAnalyzer:
         raw = [self._resolver_evidence(o)
                for o in [*operands, *kwargs.values()]]
         types = [self._evidence_display(t) for t in raw]
-        rctx = ResolverContext(self.ctx, expr.loc, meta)
-        pos = [ResolverArg(o, TypeInfo.from_tpy_type(t) if t is not None else None)
-               for o, t in zip(operands, types)]
-        kws = {k: ResolverArg(v, TypeInfo.from_tpy_type(t) if t is not None else None)
-               for (k, v), t in zip(kwargs.items(), types[len(operands):])}
-        try:
-            target = resolver._resolver_fn(rctx, *pos, **kws)
-        except (SemanticError, FactError):
-            raise
-        except Exception as e:
-            raise self.ctx.error(
-                f"resolver macro '{module_name}.{func_name}' failed: {e}", expr) from e
+        target = self._run_resolver(expr, site, meta, types)
         live = self.expr.live_part
         ops = [live(o) for o in operands]
         kw = {k: live(v) for k, v in kwargs.items()}
@@ -9241,7 +9269,7 @@ class CallAnalyzer:
             return self._analyze_answer(call, func_name,
                                         lambda: self.expr.analyze_expr(call))
         if self.ctx.slot_step_commits():
-            self._verify_selection(expr, resolver, rctx, operands, kwargs,
+            self._verify_selection(expr, site, meta, operands, kwargs,
                                    raw, types, target, func_name)
         # The site BECOMES the committed call before any consumer reads it,
         # as a call macro's expansion takes its call's slot: what holds the

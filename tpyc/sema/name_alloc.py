@@ -15,6 +15,7 @@ from dataclasses import fields
 from typing import Any, Callable, Iterable, Iterator, NoReturn
 
 from ..diagnostics import SemanticError
+from ..identity_map import Shared
 from ..macro_api import Binder, Helper, MacroError
 from ..macro_state import MACRO_RUNNING
 from ..parse.nodes import lexical_fields
@@ -29,7 +30,7 @@ def _refuse(*_a: Any) -> Any:
         "position (ast.name, a binder, names= of a quote)")
 
 
-class Tok(str):
+class Tok(Shared, str):
     """A compiler-made name: a `str` reading as its spelling, told from
     program text by its type only."""
     __slots__ = ("kind", "hint", "owner")
@@ -66,9 +67,6 @@ class Tok(str):
         if MACRO_RUNNING.get():
             _refuse()
         return str.__mod__(self, other)
-
-    def __deepcopy__(self, memo: dict) -> "Tok":
-        return self
 
     def __copy__(self) -> "Tok":
         return self

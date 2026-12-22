@@ -28,7 +28,7 @@ TOP = {
     "value_category": "sema", "prescan": "sema", "liveness": "sema",
     "run_bindings": "sema", "placement": "sema",
     "storage_trace": "sema", "macro_loader": "sema",
-    "macro_state": "sema",
+    "macro_state": "shared",
     "mir_diagnostics": "mir", "mir_workspace": "mir",
     "frontend_plugin": "frontend",
     "compiler": "driver", "cli": "driver", "repl": "driver",
