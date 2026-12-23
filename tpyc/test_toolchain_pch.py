@@ -29,6 +29,14 @@ DAY = 86400
 
 
 @pytest.fixture(autouse=True)
+def _no_include_path_env(monkeypatch):
+    # A developer's shell may set these; an empty element names the cwd, so
+    # the key would follow the directory a test changes to.
+    for var in toolchain._INCLUDE_PATH_ENV:
+        monkeypatch.delenv(var, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _no_target_probe(monkeypatch):
     # A config probes its target at construction; the faked subprocess.run
     # here stands for the PCH build only.
