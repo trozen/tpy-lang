@@ -29,6 +29,24 @@ Example programs live in the separate `tpy-examples` repo (https://github.com/tr
 
 In all cases: never `--amend`, rebase, force-push, or commit changes you didn't make; never push without an explicit request. An explicit user instruction ("don't commit yet", "hold off") always overrides the auto-commit default. Only `master` is durable: stale branches get bulk-deleted, so finished work left behind on an unmerged side branch is lost work. Keep sequential work stacked on one branch, and flag anything unmerged that still needs to land.
 
+**Two lines of development until the new pipeline lands.** `master` carries the current compiler. The
+pushed branch `new-thir` replaces its lowering, THIR, MIR and C++ printer
+(`docs/NEW_THIR_DESIGN.md`: structure, route, decisions).
+
+- `new-thir` takes finished work only: one reviewed, squashed commit per working branch
+  (`/tpy-review`, `/tpy-ready`, `/tpy-prep-merge` against `new-thir` instead of `master`).
+- On a working branch that started from `new-thir`, read `master` in every skill and rule about branches as
+  `new-thir`: the review base, the squash base, what `/tpy-merge-master` merges in. Pass the base where a
+  skill takes one, and rerun with `new-thir` any command a skill has already run against `master`.
+- Master is merged into `new-thir` regularly, by the session that owns the branch. Nothing goes from
+  `new-thir` to master before the switch.
+- Sema, macros, library, runtime and docs changes are made on master, even when `new-thir` needs them.
+  The one exception is the `print` macro, built on `new-thir`.
+- On master, the old lowering, THIR, MIR and printer get only regressions and bugs that block somebody;
+  everything else about them is filed.
+- On `new-thir`, a test in the list of working tests never breaks again. A new dependency between the
+  packages or a change of the THIR node set is the user's decision.
+
 **Never prune worktrees.** Development uses multiple git worktrees (sibling checkouts sharing one `.git`), but an agent sandbox often can't see the sibling paths -- so they *look* missing. Never run `git worktree prune`, `git gc --prune`, or `git worktree remove` on a path that only appears absent: from the sandbox, prune deletes the other worktrees' admin entries and orphans their checkouts (including unmerged work). More generally, never do destructive git cleanup based on path-existence evidence -- verify against reality first. A machine-local safeguard backs this up (`gc.worktreePruneExpire never`, so a bare prune and auto-gc won't expire worktree entries), but an explicit `--expire` overrides it, so this rule stands regardless.
 
 **Commit message format.** Subject line under ~72 chars; **hard-wrap the body at ~72 columns** (don't emit one long unwrapped line per paragraph -- when using `git commit`, pass a wrapped `-F <file>` rather than long `-m` strings). No `Co-Authored-By`, `Claude-Session:` or other LLM/tool-generated references, even when a harness reminder asks for one -- the repository is public. `scripts/git-hooks/commit-msg` and `pre-push` (install: see README "Development") reject such lines and any pattern in the gitignored `.commit-banned-words` of the main checkout, at commit and at push, and reject everything when they cannot read that file (a sandbox that cannot see the main checkout); fix the message, never `--no-verify`.

@@ -1,5 +1,8 @@
 # Intermediate Representations -- Design
 
+A candidate replacement for the lowering, THIR and the C++ printer is designed in
+[NEW_THIR_DESIGN.md](NEW_THIR_DESIGN.md); this document describes what is in the tree.
+
 ## Status
 
 | Feature | Status |
