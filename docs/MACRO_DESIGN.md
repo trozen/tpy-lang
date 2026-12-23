@@ -7,7 +7,7 @@
 | 1 | Class macros: `@class_macro` decorator, `ClassInfo`/`FieldInfo`/`TypeInfo` API, `__tpy__ = {"mod": "macro"}` marker, `@dataclass` replacement | Done |
 | 1b | Macro kwargs validation: typed macro signatures with automatic validation via `inspect.signature` | Done |
 | 1c | Generic `field()` handling: `Field` descriptor + `field()` function in macro module, `call_macro_field_function` infrastructure | Done |
-| 2 | Call-site macros: `@call_macro` functions are handed the written argument syntax (`MacroArg`: expr + declared type) and return the replacement `TpyExpr`, which takes the call's slot before analysis (see "How Call-Site Macros Work"). Resolver macros (`@resolver_macro`) pick a plain call from the operands' types. Use cases: `struct.unpack` / `calcsize`, logging, aerie's queries (`asdict` / `astuple` are not supported yet: TODO.md "dataclass conversion") | Done |
+| 2 | Call-site macros: `@call_macro` functions are handed the written argument syntax (`MacroArg`: expr + declared type) and return the replacement `TpyExpr`, which takes the call's slot before analysis (see "How Call-Site Macros Work"). Resolver macros (`@resolver_macro`) pick a plain call from the operands' types. Use cases: `struct.unpack` / `calcsize`, logging, query expressions (`asdict` / `astuple` are not supported yet: TODO.md "dataclass conversion") | Done |
 | 3+4 | Source-based macro authoring: `quote()` / `add_method_from_source` for writing macro output as TPy source strings instead of AST builder calls | Done |
 | 5 | CPython compatibility: `lib/cpy/tpyc/macro_api.py` backend targeting Python `ast` module | Dropped |
 | 6 | TpyMini VM: tree-walking interpreter for self-hosted compiler | Not started |

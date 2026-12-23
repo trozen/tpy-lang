@@ -26,74 +26,48 @@ changes the `harness/stdlib_render` snapshot (`tpy.version` folds
 release commit (annotated; the build hook bakes `git describe`), then
 `uv build --wheel` + `uv publish`.
 
-## 0.8.0 (aim: before Christmas 2026; gate starts about 2026-12-14)
+## 0.9.0 (aim: 4-6 weeks after 0.8.0)
 
-Ships what has merged by then; a target not merged by about 2026-12-10
-moves to 0.9 without holding the release. The themes run in parallel:
-THIR and MIR push as far as they get, the rest are bounded units.
-
-THIR: coverage and unification
-
-- The lowering consolidation, finished in 0.8: owning iteration, then
-  deleting the per-sink call-argument rows, then the last protocol-slot
-  stage (tuples at protocol slots) -- TODO: "One conversion boundary for
-  every value sink", "Owning iteration", "Protocol slots into convert"
-- Fewer hardcoded builtin facts in the lowering -- TODO: "[thir] RULE"
-
-MIR: coverage and cleanup
-
-- Storage placement decided by MIR -- TODO: "[MIR] Storage placement
-  driven by MIR"
-- More bodies lowered and more lifetime faces warned (the 0.7.0 known
-  issue "views and element references outliving their buffer"); a sema
-  diagnostic family MIR covers moves there and sema's checker for it is
-  deleted
-- `str` / `bytes` views: MIR's relaxation of the view rule's copies --
-  TODO: "`str` / `bytes` views: MIR precision over the one view rule"
+Ships what has merged by then. The first draft carries over the 0.8.0
+targets that did not land; to be revised when 0.9 is planned.
 
 sema: one implementation per concept
 
-- One binder for every binding: tuples first -- TODO: "Local binding
-  (incl. reassignment) through convert", then
-  `docs/TUPLE_COMPLETION_PLAN.md` U2 / U5 / U3 as far as they get;
-  calls -- TODO: "One binder: what remains"
-- A `Callable` type means what a `def` means: the concrete contract
-  (`Callable[[P], P]` may lend, `Callable[[P], Own[P]]` hands over),
-  then its spelled-generic twin -- TODO: "Callable contract unit 2"
+- Facts sema decides once and publishes, instead of the lowering working
+  them out again: how a value enters a slot, which function an operator
+  or a loop calls, whether an object is copied
+- One binder for every binding, the rest -- TODO: "General binder: the
+  remaining slices", "One binder: what remains"
+- One readonly form
+- A `Callable` type means what a `def` means, the spelled-generic twin --
+  TODO: "Callable contract unit 2"
 - `@overload` stubs as `@dispatch` variants, the rest -- TODO:
   "`@overload` copies: the residue"
-- Fully qualified local type names in the C++ -- TODO: "Always
-  fully-qualify local type references"
-- Two or three `[sema hygiene]` units, picked from a survey of sema's
-  duplicated paths when the line gets to them
+- Tuples: `docs/TUPLE_COMPLETION_PLAN.md` U2 / U5 / U3 as far as they get
+
+Lowering, MIR and the C++ printer: no 0.8.0 target carries over by
+itself (lowering consolidation, storage placement decided by MIR, view
+precision, fully qualified local type names); their plan follows the
+release.
 
 Features
 
-- `Final` infers its type from the value, bare (`X: Final = 5`, PEP 591)
-  and through the wildcard (`X: Final[_] = 5`), and `_` in any annotation
-  that has a value (`xs: list[_] = [1, 2]`) -- landed
+- `dataclasses.asdict` / `astuple` back, refused since 0.8.0 -- TODO:
+  "Dataclass conversion"
 - SIMD foundations: the `Simd[T, N]` library type over vector extensions
-  (spelling decided at design) -- TODO: "A `Simd[T, N]` library type";
-  with it, as far as it gets, TODO: "numeric-primitives layer below"
+  (spelling decided at design) -- TODO: "A `Simd[T, N]` library type"
 - Unchecked access proved in numeric inner loops -- TODO: "Checks that
   cannot fail in numeric inner loops"
 - Float results do not depend on the C++ compiler --
   `BUGS.md#float-contraction-depends-on-compiler`
-- pyproject v0, extensions first (tpy-infer is the first user) -- TODO:
-  "pyproject v0: build TPy", "Per-project compilation options in
-  pyproject"
+- pyproject v0, extensions first -- TODO: "pyproject v0: build TPy",
+  "Per-project compilation options in pyproject"
 
 If a line has time: `collections.defaultdict` v1 -- TODO: "collections:
-the rest of the module" (its THIR prerequisites do not wait on the
-consolidation, except a dict view passed as an argument); decide what
-`chr()` returns -- TODO: "What `chr()` returns".
+the rest of the module"; decide what `chr()` returns -- TODO: "What
+`chr()` returns".
 
-Stretch, design only: `@noalloc` enforcement v1 (FEATURE_ROADMAP C3,
-parsed-only today; after MIR placement); Unicode `str` / build-time
-string width (`docs/STRING_WIDTH_DESIGN.md`).
-
-Also: the 0.7.0 known issues (`RELEASE_NOTES.md`), silent classes first,
-as each line meets them.
+Also: the 0.8.0 known issues (`RELEASE_NOTES.md`), silent classes first.
 
 Queue (not commitments; triage at 0.9 planning):
 

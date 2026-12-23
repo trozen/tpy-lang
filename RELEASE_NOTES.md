@@ -1,79 +1,77 @@
 # Release Notes
 
-## Unreleased
+## 0.8.0 (2026-12-23)
 
-### Migration
+148 commits since 0.7.0, mostly about correctness: fewer silent wrong
+results, one rule where there were several. Some programs that compiled
+with 0.7.0 need changes.
 
-- **Newly refused, each with a located error** (field and parameter
-  defaults are judged once, as the same value written at the slot):
-  - a non-`Final` `ClassVar` read as a default;
-  - a user function named like a numeric constructor (`def int32(...)`)
-    called as a field default;
-  - a `Final` default out of the parameter's or field's range
-    (`K: Final[int64] = 300; def f(x: int8 = K)`), and an int beyond the
-    double range at a `float` default (`x: float = 10**400`);
-  - a `Final` tuple default at an `Optional`, union, `Own`, nested or
-    view-element tuple parameter, and a scalar or `None` default at a
-    parameter or field whose union has a tuple member, as their explicit
-    arguments are;
-  - a generator's or coroutine's owned parameter defaulting to a
-    `Final` (the C++ build failed before).
-- **Macros get copies of the program's nodes** (`docs/MACRO_DESIGN.md`
-  "Copies"). A macro changes the program only through what it returns,
-  adds, sets or emits while its callback runs; a node it keeps and edits
-  later changes nothing (it could rewrite another function or class).
-  For macro authors:
-  - A context is closed when its callback returns, and using it later is
-    an error. Two shapes that worked: a builder storing `self.ctx = ctx`
-    for a later method (use that method's `ctx`), and the outer `cls` in
-    `cls.defer_until_macros_complete(lambda c: ...)` (use `c`).
-  - `FieldInfo.to_internal` is removed; read the view's own attributes.
-  - An in-place edit of a field's default no longer changes an
-    `__init__` already built from it: with `edit` setting
-    `cls.fields[0].default_expr.value = 89`, `@edit` above `@dataclass`
-    leaves `P().x` at 17 (was 89), as `set_default` always did. Put
-    `@edit` below `@dataclass` for 89.
-  - Refused: a child's macro setting, clearing or editing an inherited
-    field's default (`clear_default` worked before), and a default set
-    with `is_factory=False` from another field's factory, or one
-    expression set as a factory on one field and not on another.
-  - Refused: setting an attribute that is no field of the node, a
-    macro's own (`node.note = 1`, which the next macro could read) or a
-    misspelled field. Keep such data in the macro module, keyed by names
-    or by line and column: `NOTES[cls.name, f.name] = 1`
-    (`docs/MACRO_DESIGN.md` "A macro's own data stays in its module").
-  - A resolver macro sees its operands before analysis: a property read
-    is a `TpyFieldAccess` (was the getter's call), and editing an operand
-    changes nothing. A macro call in one is still shown expanded.
-  - A default of another module that a macro keeps or clones keeps that
-    module's names as a field's or parameter's default (in a method body
-    they are the new module's, BUGS.md#macro-moved-name-reads-new-module),
-    and a name the macro edited in it counts (the edit was ignored). The
-    new module must import the module that wrote it, else the C++ build
-    fails. Refused: a name its own module does not bind, or not as
-    `Final` (the new module's value was taken silently).
-  - A function or static method called in a factory a macro builds
-    (`Item(make())`, `Item(Cfg.size())`) is the one its own module names,
-    also in a dataclass child's `__init__` and on another class of the
-    same module: a child in a module with its own `make` got 100 from
-    that one, and now gets the parent's 3.
-    Refused: one calling a method of its own class body by its bare name
-    (the module's function of that name was called silently); write
-    `Item(C.size())`.
-  - A pasted annotation with a `_` (`d: dict[Num, _] = ...`) means the
-    types of the module that wrote it.
+### Upgrading
 
-### Fixed
+**Fix every lifetime warning.** An object built in a call's arguments
+now lives until the end of the statement, not of the function:
 
-- Macros: one def, statement or quote a macro keeps and places in
-  several classes, functions or modules gets each one's own meaning (an
-  `isinstance`, a parameter default, a resolver choice and a `for a, b
-  in xs:` loop went wrong or failed); a default kept from another module
-  still reads that module's constants on the class it is placed on;
-  `set_default(other.default_expr)` with a factory reports
-  `is_factory_default` True; `set_match_args` survives a later macro on
-  the class; a class or call macro setting a field's default it may not
-  change gets a located error instead of an internal one.
+```python
+saved = observe(Cell(22))   # observe returns its argument
+print(saved.n)              # now reads a destroyed Cell; the compiler warns
+```
+
+Name it first: `c = Cell(22); saved = observe(c)`. One case has no
+warning: a callee that stores the argument in a `Ptr` field.
+
+**New compile errors** point at the line. Those that stay:
+
+- a callback that builds its result says so:
+  `Callable[[int32], Own[P]]`, not `Callable[[int32], P]`;
+- a method called on a readonly object is marked `@readonly`, and a
+  readonly argument needs a readonly parameter;
+- a generic function returning its `Own[T]` parameter declares
+  `-> Own[T]`;
+- a module-level name has one definition: no `def` over an import of the
+  same name.
+
+**Not supported for now.** Some valid Python that compiled before is
+refused in this release, most often:
+
+- `dataclasses.asdict()` and `astuple()`;
+- `nonlocal p; p = P(2)`, and `for p in ps:` where `p` already holds an
+  object: use a new name;
+- a name assigned only inside `try` and read in its `finally`: assign it
+  before the `try`.
+
+**Results that changed**, now as in CPython: the truth of an `Optional`
+object with `__bool__`, `float32(0.1) == 0.1` (False), `del` of a loop
+variable (no longer empties the object), `isinstance(1.5, float)`
+(True).
+
+**Bindings and macros**: `@native` options such as `borrows=` and
+`mutates=` became `result=` and `args=` (`docs/NATIVE_INTEROP.md`).
+Call macros run before type analysis; use `@resolver_macro` to choose by
+type (`docs/MACRO_DESIGN.md`).
+
+### New
+
+- Lifetime warnings cover far more: loops, tuples, `Optional`,
+  comprehensions, generators.
+- Values of any type work in `if`, `and`, `or`, `all` and `any`, in
+  generic code too.
+- Defaults can be constant expressions or value objects
+  (`d: Dur = Dur(20)`).
+- Generic classes can own their elements (`C[Own[X]]`).
+- `functools.reduce` and `random.choice` work with class objects;
+  `json.dumps` takes readonly values.
+- `tpyc --explain-fact` shows what the compiler decided and why.
+- Many silent bugs are fixed, including corrupted strings in generic
+  functions and `@error_return` calls that ran behind a false `and`.
+
+### Known issues
+
+- Operands and call arguments may be evaluated right to left.
+- A list made shorter inside `for i in range(len(xs))` is read past its
+  end.
+- `isinstance(x, int)` is False for fixed-width integers and `bool`.
+
+`BUGS.md` has the full list.
 
 ## 0.7.0 (2026-11-05)
 

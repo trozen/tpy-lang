@@ -1234,7 +1234,7 @@ def test_discovery_and_dependency_checks_are_linear(form, tmp_path):
 
 
 class _DottedPlugin(FrontendPlugin):
-    """Claims `.fk` and names `util.fk` `aerie.Sandbox.util`: a dotted
+    """Claims `.fk` and names `util.fk` `acme.Sandbox.util`: a dotted
     plugin-owned name whose first part is no package."""
 
     name = "fk"
@@ -1249,11 +1249,11 @@ class _DottedPlugin(FrontendPlugin):
 
     def module_name(self, search_dirs: tuple[Path, ...],
                     path: Path) -> str | None:
-        return "aerie.Sandbox.util"
+        return "acme.Sandbox.util"
 
     def resolve_module(self, search_dirs: tuple[Path, ...],
                        dotted_name: str) -> Path | None:
-        if dotted_name != "aerie.Sandbox.util":
+        if dotted_name != "acme.Sandbox.util":
             return None
         return next((d / "util.fk" for d in search_dirs
                      if (d / "util.fk").is_file()), None)
@@ -1266,11 +1266,11 @@ def _dotted_compiler(entry: Path) -> Compiler:
 
 
 def test_plugin_name_sharing_the_entry_stem_is_no_cycle(tmp_path):
-    # The entry `aerie.py` is no parent package of the plugin module
-    # `aerie.Sandbox.util` that `bridge` imports.
+    # The entry `acme.py` is no parent package of the plugin module
+    # `acme.Sandbox.util` that `bridge` imports.
     (tmp_path / "util.fk").write_text("")
     (tmp_path / "bridge.py").write_text(
-        "from aerie.Sandbox.util import answer\n"
+        "from acme.Sandbox.util import answer\n"
         "\n"
         "\n"
         "def main() -> None:\n"
@@ -1278,38 +1278,38 @@ def test_plugin_name_sharing_the_entry_stem_is_no_cycle(tmp_path):
         "\n"
         "\n"
         "main()\n")
-    entry = tmp_path / "aerie.py"
+    entry = tmp_path / "acme.py"
     entry.write_text("import bridge\n")
     single = _dotted_compiler(entry)
     expected = _outputs(single, single.compile())
 
     layered = _dotted_compiler(entry)
     layered.prepare([["bridge"]])
-    assert "bridge" in layered.compile_order and "aerie" not in layered.compile_order
+    assert "bridge" in layered.compile_order and "acme" not in layered.compile_order
     actual = _outputs(layered, layered.finish())
-    assert not layered._is_import_cycle(["aerie"])
+    assert not layered._is_import_cycle(["acme"])
     assert actual == expected
 
 
 def test_plugin_name_loads_no_package_of_its_prefix(tmp_path):
-    # A real `aerie` package beside the plugin module `aerie.Sandbox.util`:
-    # importing the plugin module does not run `aerie/__init__.py`, so its
+    # A real `acme` package beside the plugin module `acme.Sandbox.util`:
+    # importing the plugin module does not run `acme/__init__.py`, so its
     # class macro runs after `bridge`, which the program imports first.
     (tmp_path / "util.fk").write_text("")
     entry = _write(tmp_path, {
         "state_mac.py": _ORDER_MAC,
-        "aerie/__init__.py": _writer("publish"),
-        "bridge.py": "from aerie.Sandbox.util import answer\n" + _READER,
-        "main.py": "import bridge\nimport aerie\n\nprint(bridge.observed())\n",
+        "acme/__init__.py": _writer("publish"),
+        "bridge.py": "from acme.Sandbox.util import answer\n" + _READER,
+        "main.py": "import bridge\nimport acme\n\nprint(bridge.observed())\n",
     })
     single = _dotted_compiler(entry)
     expected = _outputs(single, single.compile())
-    assert single._discovery_finish["aerie"] > single._discovery_finish["bridge"]
+    assert single._discovery_finish["acme"] > single._discovery_finish["bridge"]
     assert _observed(single, "bridge") == 0
 
     layered = _dotted_compiler(entry)
     layered.prepare([["bridge"]])
-    assert "aerie" not in layered.compile_order
+    assert "acme" not in layered.compile_order
     actual = _outputs(layered, layered.finish())
     assert _observed(layered, "bridge") == 0
     assert actual == expected
@@ -1363,23 +1363,23 @@ _PLUGIN_CASES = {
         "main.py": "from p import sub\nimport aaa\nimport other\n" + _READER
                    + "\n\nprint(sub(), observed())\n",
     }, {"p.sub": ("psub.fk", ("zzz",))}, 21, "aaa"),
-    # A plugin-owned `aerie.Sandbox` beside a package binding `Sandbox`.
+    # A plugin-owned `acme.Sandbox` beside a package binding `Sandbox`.
     "plugin_name_bound_by_its_prefix": ({
-        "aerie/__init__.py": "def Sandbox() -> int:\n    return 1\n",
+        "acme/__init__.py": "def Sandbox() -> int:\n    return 1\n",
         "zzz.py": _writer("first", "Z"),
         "aaa.py": _writer("second", "A"),
-        "other.py": "from aerie.Sandbox import answer\n",
-        "main.py": "from aerie import Sandbox\nimport aaa\nimport other\n" + _READER
+        "other.py": "from acme.Sandbox import answer\n",
+        "main.py": "from acme import Sandbox\nimport aaa\nimport other\n" + _READER
                    + "\n\nprint(Sandbox(), observed())\n",
-    }, {"aerie.Sandbox": ("sandbox.fk", ("zzz",))}, 21, "aaa"),
+    }, {"acme.Sandbox": ("sandbox.fk", ("zzz",))}, 21, "aaa"),
     # A frontend module loads its imports in the order it emitted them, a
     # macro import with its `macro_deps`.
     "plugin_imports_in_emitted_order": ({
         "mac.py": _MACRO_DEPS + "macro_deps('writer')\n",
         "writer.py": _writer("first"),
         "middle.py": _writer("second"),
-        "main.py": "import aerie.Sandbox.util\n" + _READER + "\n\nprint(observed())\n",
-    }, {"aerie.Sandbox.util": ("util.fk", ("mac", "middle"))}, 12, "writer"),
+        "main.py": "import acme.Sandbox.util\n" + _READER + "\n\nprint(observed())\n",
+    }, {"acme.Sandbox.util": ("util.fk", ("mac", "middle"))}, 12, "writer"),
     # A frontend from-list loads its submodule at its statement.
     "plugin_from_list_in_emitted_order": ({
         "pkg/__init__.py": "",
