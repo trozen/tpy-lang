@@ -1,0 +1,74 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::Box.items@16:4: uncovered (generic body)
+fixtures::Box.first@19:4: uncovered (generic body)
+fixtures::Box.opt@22:4: uncovered (generic body)
+fixtures::Box.own@25:4: uncovered (generic body)
+fixtures::Box.many@28:4: uncovered (generic body)
+fixtures::Box.keyed@31:4: uncovered (generic body)
+fixtures::Box.size@36:4: uncovered (generic body)
+fixtures::Box.pair@39:4: uncovered (generic body)
+fixtures::Box.__iter__@42:4: uncovered (generic body)
+fixtures::Box.__init__@12:4: uncovered (generic constructor)
+main::__tpy_init: uncovered (module initialization)
+main::subclass@54:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+main::instance@60:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::twin@66:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::open_instance@72:0: uncovered (generic body)
+main::own_param@78:0: uncovered (generic body)
+main::declared@84:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::aliased@91:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::asked_by_call@98:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+main::main@102:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::ItemBox.items@29:4: covered (storage: no_proof_required), summary: known
+main::ItemBox.first@32:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::ItemBox.opt@35:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::ItemBox.own@38:4: covered (storage: no_proof_required), summary: known
+main::ItemBox.many@41:4: covered (storage: no_proof_required), summary: known
+main::ItemBox.pair@44:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::ItemBox.__iter__@47:4: uncovered (reference yield)
+main::Item.__init__@16:4: covered (storage: no_proof_required), summary: known
+main::ItemBox.__init__@25:4: uncovered (unsupported container element), summary: opaque (unsupported container element)
+other::__tpy_init: uncovered (module initialization)
+other::Item.tag@11:4: covered (storage: no_proof_required), summary: known
+other::Shelf.peek@21:4: uncovered (generic body)
+other::Item.__init__@8:4: covered (storage: no_proof_required), summary: known
+other::Shelf.__init__@18:4: uncovered (generic constructor)
+other::Holder.__init__@29:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_classes::__tpy_init: uncovered (module initialization)
+part_classes::renamed@36:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_classes::sized@75:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_classes::sized_subclass@80:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_classes::sized_forwarded@86:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_classes::same_name@91:0: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_classes::shadowed@115:0: covered (storage: no_proof_required), summary: known
+part_classes::main@119:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_classes::Item.tag@18:4: covered (storage: no_proof_required), summary: known
+part_classes::Two.inside@31:4: uncovered (generic body)
+part_classes::Cell.__iter__@46:4: uncovered (generic body)
+part_classes::Cell.peek@51:4: uncovered (generic body)
+part_classes::Ring.arr@61:4: uncovered (generic body)
+part_classes::Item.__init__@15:4: covered (storage: no_proof_required), summary: known
+part_classes::Two.__init__@25:4: uncovered (generic constructor)
+part_classes::Cell.__init__@43:4: uncovered (generic constructor)
+part_classes::Ring.__init__@58:4: uncovered (generic constructor)
+part_classes::Fwd.__init__@70:4: uncovered (generic constructor)
+part_classes::Base.__init__@99:4: covered (storage: no_proof_required), summary: known
+part_classes::Near.__init__@108:4: covered (storage: no_proof_required), summary: known
+part_receivers::__tpy_init: uncovered (module initialization)
+part_receivers::builtins@11:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_receivers::bare_builtin@17:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
+part_receivers::unanswered@23:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_receivers::versions@81:0: uncovered (unsupported metadata: held), summary: opaque (unsupported metadata: held)
+part_receivers::main@87:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_receivers::Versions.same@41:4: uncovered (no body to lower)
+part_receivers::Versions.same@45:4: uncovered (no body to lower)
+part_receivers::Versions.differ@49:4: uncovered (no body to lower)
+part_receivers::Versions.differ@53:4: uncovered (no body to lower)
+part_receivers::Versions.access@57:4: uncovered (no body to lower)
+part_receivers::Versions.access@61:4: uncovered (no body to lower)
+part_receivers::Versions.pair@67:4: uncovered (no body to lower)
+part_receivers::Versions.pair@71:4: uncovered (no body to lower)
+part_receivers::Versions.accessor@75:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_receivers::Versions.accessor@75:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_receivers::Item.__init__@30:4: covered (storage: no_proof_required), summary: known
+part_receivers::Versions.__init__@37:4: covered (storage: no_proof_required), summary: known

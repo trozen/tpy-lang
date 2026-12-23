@@ -162,13 +162,26 @@ def without_mutable_twins(fns: list[FunctionInfo]) -> list[FunctionInfo]:
     """`fns` with each `@auto_readonly` mutable clone dropped whose const
     twin -- the same parameters, readonly aside -- is among them: the pair
     is one signature to every question but the receiver's kind."""
-    def shape(fn: FunctionInfo) -> tuple[TpyType, ...]:
-        return tuple(without_readonly(strip_auto_readonly(p.type))
-                     for p in fn.params)
+    twins = {_twin_shape(fn) for fn in fns
+             if not fn.is_auto_readonly_mutable_clone}
+    return [fn for fn in fns if not (fn.is_auto_readonly_mutable_clone
+                                     and _twin_shape(fn) in twins)]
 
-    twins = {shape(fn) for fn in fns if not fn.is_auto_readonly_mutable_clone}
+
+def without_readonly_twins(fns: list[FunctionInfo]) -> list[FunctionInfo]:
+    """`fns` with each readonly variant dropped whose mutable twin is among
+    them, generated or written by hand: a mutable receiver never runs it
+    (`rank_overload_candidates` ranks the mutable variants first)."""
+    twins = {_twin_shape(fn) for fn in fns if not fn.declared_readonly}
     return [fn for fn in fns
-            if not (fn.is_auto_readonly_mutable_clone and shape(fn) in twins)]
+            if not (fn.declared_readonly and _twin_shape(fn) in twins)]
+
+
+def _twin_shape(fn: FunctionInfo) -> tuple[TpyType, ...]:
+    """What the two halves of a readonly pair share: the parameters,
+    readonly aside."""
+    return tuple(without_readonly(strip_auto_readonly(p.type))
+                 for p in fn.params)
 
 
 def container_call(ctx: 'SemanticContext',

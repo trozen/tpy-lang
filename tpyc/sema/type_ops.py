@@ -32,7 +32,7 @@ from ..typesys import (
     is_polymorphic_class_type, is_dynamic_dispatch_inner,
     is_callable_type, is_integer_type, is_float_type,
     is_void_like_type,
-    is_open_type_param_return, contains_type_param, coro_struct_owner,
+    is_open_type_param_return, contains_type_param, coro_struct_owner, _Receiver,
     type_param_names,
     resolve_int_literals, INT_TYPE_ARG_MAX, unowned, replace_holes, hole_param,
     contains_unknown_element, view_owned_leaf, peel_slot,
@@ -3913,8 +3913,8 @@ class TypeOperations:
         return bind_view(view, method.root, owner, class_args, fn_args, refined)
 
     def bind_inherited_method(
-        self, method: FunctionInfo, receiver: NominalType,
-    ) -> 'tuple[NominalType, FunctionInfo]':
+        self, method: FunctionInfo, receiver: '_Receiver',
+    ) -> 'tuple[_Receiver | NominalType, FunctionInfo]':
         """Resolve a method fetched via the parent-walk
         (`get_method_overloads_with_parents`, which does not substitute type
         args) to its MRO-bound owner and signature at `receiver`.

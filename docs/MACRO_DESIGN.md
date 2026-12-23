@@ -473,9 +473,11 @@ class CallMacroContext:
     module_data: Any                                     # plugin's opaque per-module payload (FrontendModule.macro_data), or None
 
     # Type introspection
-    def get_field_type(type_info, name) -> TypeInfo | None: ...        # field type (incl. inherited)
-    def get_method_return_type(type_info, name) -> TypeInfo | None: ...  # method return type (incl. inherited)
-    def get_iterable_element_type(type_info) -> TypeInfo | None: ...
+    # (a member's type is the one the compiler gives it at that receiver: `Box[int32]`, a
+    #  subclass of it and a built-in generic answer with their type arguments filled in)
+    def get_field_type(type_info, name) -> TypeInfo | None: ...        # field type (incl. inherited; the nearest declaration)
+    def get_method_return_type(type_info, name) -> TypeInfo | None: ...  # method return type (incl. inherited; None when its versions return different types)
+    def get_iterable_element_type(type_info) -> TypeInfo | None: ...   # what iterating the type yields
     def qualified_name(type_info) -> str: ...            # "module.TypeName"
     def get_record_fields(name: str) -> list[FieldInfo] | None: ...    # for match_args records; read-only
     def lookup_imported_name(name: str) -> TypeInfo | None: ...        # module-visible record/enum by name
@@ -1184,9 +1186,22 @@ Context surface:
   one off a param/return. For imported user types (records/enums), use
   `lookup_imported_name` instead.
 - *Type introspection* (shared with `CallMacroContext` via `_MacroContextBase`):
-  `get_field_type(type, name)` resolves a record field's type (walking base
-  classes for inherited fields) or `None`; `get_method_return_type(type, name)`
-  resolves a method's return type or `None`; `qualified_name(type)` renders a
+  `get_field_type(type, name)` resolves a field's type (an inherited field
+  included, the nearest declaration first) or `None`;
+  `get_method_return_type(type, name)` resolves a method's return type or
+  `None`, also when the method has several versions (`@dispatch`, `@overload`)
+  that return different types: `dict.pop` answers, `dict.get` does not, since
+  only the call's arguments say which version runs (a readonly version with a
+  mutable twin does not count);
+  `get_iterable_element_type(type)` resolves what iterating the type yields or
+  `None`. The answer is the type the compiler itself gives the member at that
+  receiver, type arguments filled in: `T` reads `int32` on `Box[int32]` and on
+  a subclass of it, and `ctx.self_type` of a generic class answers in that
+  class's own parameters. A method's own type parameters stay open in the
+  answer, possibly renamed (`U_1`). Built-in receivers (`list[int32]`) answer too;
+  `readonly[...]`, `Optional`, union, protocol and enum receivers have no
+  field or method answer (`None`), nor do members reached
+  through a `Ptr` or a `__deref__`, or the fields of a `slice`. `qualified_name(type)` renders a
   type's module-qualified name; `lookup_imported_name(name)` resolves a
   module-visible record or enum (module-local or imported under that local
   name/alias) to a `TypeInfo`, or `None`; `lookup_function_signatures(name)`

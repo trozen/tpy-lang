@@ -2948,10 +2948,13 @@ def type_contains_own(typ: 'TpyType', _under_optional: bool = False,
     return False
 
 
+_Receiver = TypeVar("_Receiver", bound='TpyType')
+
+
 def coro_struct_owner(owning_type_qname: 'str | None',
-                      receiver: 'NominalType',
-                      registry: 'TypeRegistry') -> 'NominalType':
-    """Owner NominalType for naming a method's coro / resumable-frame struct.
+                      receiver: '_Receiver',
+                      registry: 'TypeRegistry') -> '_Receiver | NominalType':
+    """Owner type for naming a method's coro / resumable-frame struct.
 
     The struct is emitted once, for the method's DEFINING record. When the
     method is inherited (its `owning_type_qname` differs from the receiver's
