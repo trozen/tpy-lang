@@ -1,11 +1,15 @@
 """The C++ spelling of a Python identifier: a name that is a C++ keyword
 or built-in type name takes a trailing underscore. Template parameters
 are compiler-owned names (`type_param_cpp_name` and the generated
-`T_<p>` / `F_<p>` deduced-argument names)."""
+`T_<p>` / `F_<p>` deduced-argument names). A module's name takes its C++
+namespace (`module_to_cpp_namespace`), which a reference from another
+module spells in full (`qualified_cpp_name`)."""
 
 from __future__ import annotations
 
 from typing import Iterable
+
+from .compilation_context import get_current_compiler
 
 # C++ reserved keywords and common type names that conflict with Python identifiers.
 # When a Python name matches one of these, codegen appends '_' to avoid C++ errors.
@@ -91,3 +95,41 @@ def incoming_param_name(name: str) -> str:
     `name` where the body rebinds it: the body's owned copy takes the
     parameter's own name."""
     return f"__param_{escape_cpp_name(name)}"
+
+
+def module_to_cpp_namespace(module_name: str) -> str:
+    """Convert a dotted module name to a C++ namespace.
+
+    Checks the namespace map first (for `__tpy__` "cpp_namespace" overrides),
+    falls back to "tpyapp::{module_name}".
+    """
+    compiler = get_current_compiler()
+    if compiler is not None and module_name in compiler.namespace_map:
+        return compiler.namespace_map[module_name]
+    return default_module_namespace(module_name)
+
+
+def cpp_module_path(module_name: str) -> str:
+    """A dotted module name (or a relative part of one) as a C++
+    namespace path. A part that is a C++ keyword or already ends in `_`
+    gains a `_`, which keeps the encoding one-to-one: `new` -> `new_`,
+    `new_` -> `new__`."""
+    return "::".join(
+        part + "_" if part in CPP_RESERVED_WORDS or part.endswith("_")
+        else part
+        for part in module_name.split("."))
+
+
+def default_module_namespace(module_name: str) -> str:
+    """The C++ namespace of a module without a `cpp_namespace` setting."""
+    return f"tpyapp::{cpp_module_path(module_name)}"
+
+
+def qualified_cpp_name(module_name: str, name: str) -> str:
+    """Build an absolute-qualified C++ name for cross-module references.
+
+    Example: ("shapes", "Circle") -> "::tpyapp::shapes::Circle"
+    Example: ("shapes", "Container.Inner") -> "::tpyapp::shapes::Container::Inner"
+    """
+    cpp_name = "::".join(escape_cpp_name(part) for part in name.split("."))
+    return f"::{module_to_cpp_namespace(module_name)}::{cpp_name}"

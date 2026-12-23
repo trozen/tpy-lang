@@ -12,9 +12,12 @@ from dataclasses import dataclass, field
 from enum import Enum, auto
 from typing import Callable, Iterator, Mapping, TextIO, TYPE_CHECKING
 
-from ..cpp_template import scan_template_placeholders
-from ..cpp_names import CPP_RESERVED_WORDS as _CPP_RESERVED_WORDS
-from ..cpp_names import escape_cpp_name
+from ..codegen_error import CodeGenError
+from ..cpp_template import expand_cpp_template
+from ..cpp_names import (
+    cpp_module_path, default_module_namespace, escape_cpp_name,
+    module_to_cpp_namespace, qualified_cpp_name,
+)
 from ..typesys import pointer_repr_optional, element_access, borrow_like_cpp
 from ..typesys import (
     TpyType, PtrType, OwnType, ReadonlyType, OptionalType, SelfType,
@@ -106,95 +109,6 @@ def resumable_struct_name(name: str, owner_record: str | None = None,
     if owner_record:
         return f"{prefix}{escape_cpp_name(owner_record)}_{escape_cpp_name(name)}"
     return f"{prefix}{escape_cpp_name(name)}"
-
-
-def expand_cpp_template(template: str, self_val: 'str | None' = None, *args: str,
-                        self_type: 'TpyType | None' = None,
-                        unevaluated: bool = False) -> str:
-    """Substitute {self}, {cpp}, and positional {0}, {1}, ... into a
-    @cpp_template body.
-
-    Brace grammar follows Python str.format: `{{`/`}}` emit a literal
-    `{`/`}` (so a template can spell C++ brace-init / lambda / scope
-    braces), and a lone unescaped brace / unknown field / out-of-range
-    index raises CodeGenError. Substituted values are inserted verbatim
-    and never re-scanned, so C++ braces inside an argument (e.g.
-    `std::vector<int>{30}`) can't be mistaken for placeholders. self_val
-    is None for free functions (no receiver); a {self} is then an error.
-    Every passed positional operand must be substituted: an operand the
-    template never spells would never be evaluated, so that is an internal
-    error. The receiver is exempt: a static / class method template called
-    through an instance spells no {self} (BUGS.md#static-template-call-drops-receiver).
-    `unevaluated` marks an unevaluated context (a concept requirement over
-    `std::declval` operands), where an unspelled operand runs nothing.
-    """
-    if self_type is not None and "{cpp}" in template:
-        template = template.replace("{cpp}", self_type.to_cpp())
-    out: list[str] = []
-    i = 0
-    n = len(template)
-    while i < n:
-        c = template[i]
-        if c == '{':
-            if i + 1 < n and template[i + 1] == '{':
-                out.append('{')
-                i += 2
-                continue
-            close = template.find('}', i + 1)
-            if close == -1:
-                raise CodeGenError(
-                    f"Unmatched '{{' in C++ template (use '{{{{' for a literal "
-                    f"brace): {template}"
-                )
-            field = template[i + 1:close]
-            if field == 'self':
-                if self_val is None:
-                    raise CodeGenError(
-                        f"'{{self}}' placeholder is only valid in method templates: "
-                        f"{template}"
-                    )
-                out.append(self_val)
-            elif field == 'cpp':
-                # Resolved up front from self_type; if it survives to here the
-                # caller had no type context -- preserve it literally rather
-                # than erroring, leaving the malformed C++ for the C++ compiler.
-                out.append('{cpp}')
-            elif field.isascii() and field.isdigit():
-                idx = int(field)
-                if idx >= len(args):
-                    raise CodeGenError(
-                        f"Unreplaced placeholder {{{field}}} in C++ template: {template}"
-                    )
-                out.append(args[idx])
-            else:
-                raise CodeGenError(
-                    f"Invalid placeholder '{{{field}}}' in C++ template (use "
-                    f"'{{{{' and '}}}}' for literal braces): {template}"
-                )
-            i = close + 1
-        elif c == '}':
-            if i + 1 < n and template[i + 1] == '}':
-                out.append('}')
-                i += 2
-                continue
-            raise CodeGenError(
-                f"Unmatched '}}' in C++ template (use '}}}}' for a literal "
-                f"brace): {template}"
-            )
-        else:
-            out.append(c)
-            i += 1
-    used = scan_template_placeholders(template).positional
-    dropped = [f"{{{k}}}" for k in range(len(args)) if k not in used]
-    if dropped and not unevaluated:
-        # Local: `thir` imports this module.
-        from ..thir.reject import internal_error
-        raise internal_error(
-            "template.operand_dropped",
-            f"C++ template never substitutes operand(s) "
-            f"{', '.join(dropped)}, so they would not be evaluated: "
-            f"{template}", None)
-    return ''.join(out)
 
 
 def _escape_cpp_byte_seq(data: bytes) -> str:
@@ -316,49 +230,11 @@ def module_to_include_path(module_name: str) -> str:
 # Both __truediv__ and __floordiv__ map to / in C++: for integer types, C++ /
 # is truncating division (like Python //); user types should implement the
 # appropriate semantics in their __truediv__/__floordiv__ methods.
-def module_to_cpp_namespace(module_name: str) -> str:
-    """Convert a dotted module name to a C++ namespace.
-
-    Checks the namespace map first (for `__tpy__` "cpp_namespace" overrides),
-    falls back to "tpyapp::{module_name}".
-    """
-    compiler = get_current_compiler()
-    if compiler is not None and module_name in compiler.namespace_map:
-        return compiler.namespace_map[module_name]
-    return default_module_namespace(module_name)
-
-
-def cpp_module_path(module_name: str) -> str:
-    """A dotted module name (or a relative part of one) as a C++
-    namespace path. A part that is a C++ keyword or already ends in `_`
-    gains a `_`, which keeps the encoding one-to-one: `new` -> `new_`,
-    `new_` -> `new__`."""
-    return "::".join(
-        part + "_" if part in _CPP_RESERVED_WORDS or part.endswith("_")
-        else part
-        for part in module_name.split("."))
-
-
-def default_module_namespace(module_name: str) -> str:
-    """The C++ namespace of a module without a `cpp_namespace` setting."""
-    return f"tpyapp::{cpp_module_path(module_name)}"
-
-
 def module_has_cpp_namespace_override(module_name: str) -> bool:
     """True if `module_name` has an explicit `__tpy__` "cpp_namespace"
     (i.e. its C++ namespace differs from the default `tpyapp::<module>`)."""
     compiler = get_current_compiler()
     return compiler is not None and module_name in compiler.namespace_map
-
-
-def qualified_cpp_name(module_name: str, name: str) -> str:
-    """Build an absolute-qualified C++ name for cross-module references.
-
-    Example: ("shapes", "Circle") -> "::tpyapp::shapes::Circle"
-    Example: ("shapes", "Container.Inner") -> "::tpyapp::shapes::Container::Inner"
-    """
-    cpp_name = "::".join(escape_cpp_name(part) for part in name.split("."))
-    return f"::{module_to_cpp_namespace(module_name)}::{cpp_name}"
 
 
 def imported_free_callee_cpp(module_attributes, func_name: str,
@@ -1236,23 +1112,6 @@ def contains_named_expr(expr: TpyExpr | None) -> bool:
     if isinstance(expr, TpyNamedExpr):
         return True
     return any(contains_named_expr(c) for c in expr.children())
-
-
-class CodeGenError(Exception):
-    """Error during C++ code generation."""
-    def __init__(self, message: str, loc: SourceLocation | None = None,
-                 filename: str | None = None):
-        self.message = message
-        self.loc = loc
-        self.filename = filename
-        super().__init__(message)
-
-    def format(self, filename: str = "<unknown>") -> str:
-        """Format error with file:line prefix."""
-        name = self.filename or filename
-        if self.loc:
-            return f"{name}:{self.loc.line}: error: {self.message}"
-        return f"{name}: error: {self.message}"
 
 
 class FrameSourceUnnameable(CodeGenError):

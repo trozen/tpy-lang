@@ -43,6 +43,7 @@ from ..typesys import (
     global_binds_by_reference, own_tuple_target,
     param_has_mutable_borrow_surface)
 from .. import qnames
+from ..cpp_template import expand_cpp_template
 from ..identity_map import IdentityMap
 from ..value_category import (
     peeled_read, deref_step,
@@ -3484,8 +3485,6 @@ class TypeCompatibility:
             value_range)
         if ctor is None:
             return coercion
-        # Local import: codegen_cpp imports sema.
-        from ..codegen_cpp.context import expand_cpp_template
         template = ctor.cpp_template
         return dc_replace(
             coercion, context_free_wrap=True,
