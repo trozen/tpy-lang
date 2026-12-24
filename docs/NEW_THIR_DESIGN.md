@@ -64,6 +64,43 @@ Five packages of one uv workspace, each with its declared dependencies and one p
 - **Runtime and library** [65]: today's, unchanged until the switch, except `print`, which becomes a macro on the branch [59].
   A new kind of binding declaration is the user's decision. Later: bindings for Wasm / LLVM and code chosen by target.
 
+## How a shape is designed
+
+THIR serves C++, native code and Wasm alike, so a shape is never designed backwards from the C++ it should print. In this
+order: (1) what it means in Python, order of evaluation included; (2) which general rule covers it; a shape no rule covers is
+a gap in the model, discussed as one, never closed by stretching a node or by a choice in a printer; (3) what THIR says;
+(4) what MIR and each of the three outputs need from it; (5) the C++, last, with its cost measured against today's on several
+bodies and element types, `str` included.
+
+## The library in THIR [71]
+
+1. THIR names a library function by its declaration, never how it is done: `call list.append(&xs, a)`. Each output finds its
+   own implementation from the declaration. For C++ that is today's `@native` / `@cpp_template`; for native code and Wasm,
+   later, today's runtime behind C functions or a body written in TPy. No C++ text on a THIR node.
+2. What a native function does is in its declaration (`transient=`, `args=`, `result=`; not `@pure`, which goes away), by one
+   rule for ours and the user's; no part of the compiler knows a library function or a container by name. Not declared: it may
+   change anything. `transient=True`: its own C++ touches only its arguments and keeps nothing, and it runs no Python code
+   except what it is passed. MIR reads that code (the methods of the classes in the argument types, destruction and fields
+   included, and functions passed in) and counts all of it, each with exactly what it changes; nobody lists which native
+   function runs which method. "May raise" cannot be declared yet. [75]
+3. Arithmetic and comparison of numbers belong to the language: `Op`, with its checks named. In today's library the check is
+   hidden in C++ text (`::tpy::add_check<int32_t>`), where only the C++ output could use it.
+4. A type may declare a faster way to do the same thing, and an output uses it when it can. Two exist: `NativeIterable` (walk
+   the elements without `__next__`) and `element_access=` (index without a check, once sema proved the index in range).
+
+Loops [72]: `for x in xs` never costs more than today's loop, in any output. THIR has the one `ForEach`; the C++ output prints
+`begin` / `end` for every type declared `NativeIterable` and steps with `__next__` only for the others. Always stepping with
+`__next__` was measured 14-16 times slower on `list[str]` (each step copies the text) and about 4 times slower at `-O0`. A
+container changed during its loop is a warning, never a run-time check, and only where the compiler can name the change: which
+line adds to or removes from it. An unknown call gives none. A function that is wrong only when it gets one object twice
+(`extend(a, a)`) is warned at that call. The loops this leaves silent are a tracked gap in "safe by default". [76]
+
+`for i in range(..)` is the one named exception to "no library name in the compiler" [74]. One place in the lowering asks
+whether the function sema resolved is the builtin `range` and writes the counting form of `ForEach`, "count from a to b by s"
+(a step of 0 raises `ValueError`). MIR and the outputs know only the counting loop; comprehensions and generators are ordinary
+loops before that check; any other use of `range` is an ordinary value. A test keeps it to that one place. Walking `Range`
+like a container was measured 2-11 times slower than today's counting loop.
+
 ## The model
 
 Numbers in brackets refer to the decisions below; "MIR's answers" are what `MirResult` holds. `[detail]` marks a rule filled in while writing the model down.
@@ -99,7 +136,7 @@ Callable; a @dynamic protocol. Ref composes inside Optional / Union / Tuple. [11
 | `Op(op, args, checks)` | built-in arithmetic and comparison, with its checks |
 | `Logic(and / or)` | true / false only; `a or b` giving an object is `Block` + `Choose` |
 | `Call(target, type_args, args)` | see the targets below [30] |
-| `Construct` | a class from ready fields, or a tuple |
+| `Construct` | a class from ready fields, a tuple, or a fixed `Array` |
 | `Convert` | wrap, inject alt, widen, as a @dynamic protocol, as a base, as Callable, downcast after `Is` |
 | `Is(value, alt / class)` | which member or class a value has |
 | `Choose(c, a, b)` | one of two values |
@@ -154,7 +191,12 @@ Rules
   field holds exactly the base part, as sema allows today. [52]
 - A generic `-> T` that returns a new object is refused where `T` is a class (`-> Own[T]`), as its concrete twin. [detail]
 - Overloads are picked by sema; a generic body may not call an overlapping overload set with a T argument. [10]
-- List literal = empty + appends. A partly moved tuple is taken apart first. Half-built object: finished fields destroyed,
+- A list literal makes a fixed `Array` of its elements; if its settled type is a list, the array is given to that class's
+  constructor: `call list.__init__(construct Array[A, 2](a, b))`. `[]` is the constructor without arguments. Sema picks and
+  checks the constructor from the settled type, never through the name `list`, and records it. `Construct` itself never runs
+  library code or allocates. Building the elements directly in the container's memory is a faster way the class may declare
+  later (rule 4). `set` and `dict` are open: CPython starts hashing a large display before all elements are evaluated. [73]
+- A partly moved tuple is taken apart first. Half-built object: finished fields destroyed,
   its `__del__` not run. `print` is expanded by a macro. [30, 46]
 - The compiler knows no swap: `a[i], a[j] = a[j], a[i]` on classes copies, warned. [38]
 
@@ -231,8 +273,7 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   parameter. Overlap is read from the declarations. Its own sema unit.
 - **11c, 37** A generic prints as ONE shared C++ template with helpers that choose by type; where types differ, all get the
   careful answer. Versions for one type may come later, never in a header.
-- **11d** One `for` loop, always through `__iter__` / `__next__`; no list special case. A number loop for `range` is a later
-  optimization.
+- **11d** One `for` loop in THIR, always `__iter__` / `__next__`; no list special case. What C++ prints: 72.
 - **12, 34** An object is destroyed exactly once, never while in use. The moment is not a language promise, but all outputs
   use the same one: where C++ destroys.
 - **13, 21** Operands run left to right, as in CPython. The lowering saves nothing; MIR says what must be saved.
@@ -259,6 +300,15 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   is new. `show(c)` with `c: Box[Circle]` and a borrowing `Box[Shape]` parameter is an error: pass `c.get()`, or declare `c`
   as `Box[Shape]`. Today it moves `c` out at its last use.
 - **55** (follows from 24, 35, 42) A function with a returned error is refused as a `Callable`, `Fn` or @dynamic method.
+- **71** (2026-12-23) How THIR talks about the library: the four rules in "The library in THIR".
+- **72** (2026-12-23) No added cost on `for x in xs`, ever; a container changed during its loop is warned about, not checked.
+- **73** (2026-12-23, replaces the list literal of 46) A list literal is a constructor call on a fixed array; `Construct` also
+  builds an `Array`, as it does a tuple. The lowering reads the constructor sema recorded and names no container.
+- **74** (2026-12-23) `for i in range(..)` is special-cased, in one place of the lowering; the only such exception.
+- **75** (2026-12-23) What a call may change: one rule for all native functions (rule 2 of "The library in THIR"). Of the values
+  read before such a call only str / bytes / big int are saved, as in 40; never an object, a list or a dict.
+- **76** (2026-12-23) A changed container is warned about only where the change can be named. Warning wherever one is possible
+  gave 81 of 207 measured loops a warning (11 with the library fully declared), 2 of them real.
 - **47** The target of `d[k].n += f(d)` is looked up once, before `f` runs. If `f` moves or replaces it: a warning.
 
 **Nodes**
