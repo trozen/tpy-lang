@@ -61,7 +61,7 @@ from .alias_rebind import (
     pointer_tuple_names, top_level, tuple_elem_owned, tuple_source_elem_owned,
 )
 from .elem_paths import (
-    ElemPath, bare_tuple, declared_lent_paths, is_reference_leaf, leaf_paths,
+    ElemPath, bare_tuple, is_reference_leaf, leaf_paths,
     owned_slot_paths, reference_paths,
 )
 from .binding_ownership import (CompMove, bound_name,
@@ -71,6 +71,7 @@ from .binding_ownership import (CompMove, bound_name,
                                 site_ownership)
 from .read_binding import ReadKind, resolve_read
 from .landings import (Boundary, UnionLanding, binding_boundary,
+                       boundary_of,
                        builds_member_wrapper, holds_slot_wrapper,
                        landing_exempt,
                        publish as publish_landings,
@@ -78,6 +79,8 @@ from .landings import (Boundary, UnionLanding, binding_boundary,
 from .source_records import (Leaf as TupleLeaf, LeafPermission,
                              SinkRead, SourceRecord, read_record, verdict,
                              publish_source_record)
+from .takings import (container_elements, copies_at, note_asked,
+                      settle_takings, take, under_walruses)
 from .type_join import peel_value, python_type_name, user_type_name, value_alternatives
 from .frame_traits import frame_traits_of_function, frame_type_of_function
 from .send_chain import why_not_send, why_not_sync, why_not_frame, render_chain
@@ -94,9 +97,11 @@ from ..parse import (
     TpyStmt, TpyVarDecl, TpyIf, TpyWhile, TpyMatch, SourceLocation, TpySlice
 )
 from .literal_utils import is_char_literal_init, literal_admits
-from ..parse.nodes import (as_name_read, name_path, program_names, walk_body_stmts,
-                           walk_expr_tree)
+from ..parse.nodes import (TpyExceptHandler, as_name_read, name_path,
+                           program_names, walk_body_stmts, walk_expr_tree,
+                           walrus_binding_read)
 from .dyn_erasure import dyn_erasure_coercion
+from ..holders import Holder
 from ..coercions import resolve_coercion, borrow_only_veto, Coercion, CoercionContext, DEREF_COERCION, UPCAST_TO_PTR, UPCAST_TO_CONST_PTR, SPAN_METHOD_TO_SPAN_ARG, SPAN_METHOD_TO_SPAN, INTO_ANY, FROM_ANY, literal_range_error, coercion_refuses_value, int_payload, callable_fit, callable_value_fit, CallableFit, CallableUpcast
 from ..modules import get_span_return_type
 from .call_lends import (
@@ -106,7 +111,7 @@ from .call_lends import (
 )
 from .context import (
     CompTarget, ConsumingLoop, FinallyCapture, OpenResultCopy, ProbeSlot,
-    OwnIterMove, OwningRead, PendingCopy, SinkCopy,
+    OwnIterMove, OwningRead, CopyWords, SinkCopy,
     UnneededCopy, UnpackClaim, OwnSlot, ParkedFunctionState, ParkedRebind,
     BorrowKind,
     BorrowTracker, SitedKey, holds_generator_object,
@@ -424,6 +429,25 @@ def _union_member_order(actual: TpyType,
     return natural + widening
 
 
+def _whole_boundary(landing: 'UnionLanding | None') -> 'Boundary | None':
+    """The place a check's value lands in whole; None for a tuple's element,
+    a part of the place receiving the tuple."""
+    return (landing.boundary if landing is not None and not landing.path
+            else None)
+
+
+def _stored_into(landing: 'UnionLanding | None') -> str:
+    """Where the place `landing` stands for keeps a value, as a copy
+    diagnostic names it."""
+    whole = _whole_boundary(landing)
+    match whole and getattr(whole.holder, "target", None):
+        case TpyFieldAccess():
+            return "field"
+        case TpySubscript():
+            return "container"
+    return "owned storage"
+
+
 def _rendered_into(coercion: Coercion, member: TpyType) -> Coercion:
     """`coercion` rendering its target as union member `member`."""
     render = coercion.codegen
@@ -483,6 +507,8 @@ class TupleSink(Enum):
     # An unpack of a tuple NAME: its targets take the elements it hands
     # over and refer to the others. A registration's sink kind only.
     UNPACK = auto()
+    # The exception a `raise` throws. A registration's sink kind only.
+    RAISE = auto()
 
 
 def _param_is_borrowed(t: TpyType) -> bool:
@@ -991,11 +1017,11 @@ class TypeCompatibility:
 
     def check_element_copies(self, elem_types: Sequence[TpyType],
                              source_expr: TpyExpr, prov_src: TpyExpr,
-                             copied_src: TpyExpr | None, is_lvalue_src: bool,
+                             is_lvalue_src: bool,
                              iter_hint: str, lent_container: bool) -> bool:
         """The copy verdict of each element type in `elem_types` that a slot
-        copies out of `source_expr` (lending them from `prov_src`; the copy
-        speaks for `copied_src`'s record): warned, deferred to a pending
+        copies out of `source_expr` (lending them from `prov_src`): warned,
+        deferred to a pending
         callee or a generic instantiation, refused when non-copyable, or
         silent when the provenance proves nothing CPython would share is
         copied. Whether the source lends its elements."""
@@ -1038,7 +1064,7 @@ class TypeCompatibility:
                             PendingIterCopyCheck(
                                 prov_src, elem_type, display_type,
                                 hint, self.ctx._resolve_loc(source_expr),
-                                copied_src))
+                                source_expr))
                         continue
                 else:
                     copied = iteration_copied_leaves(
@@ -1050,15 +1076,59 @@ class TypeCompatibility:
                     display_type, display_type,
                     "owned storage", source_expr,
                     kind=own_copy.KIND_ELEMENTS, hint=hint,
-                    source=copied_src):
+                    source=source_expr):
                 continue
             self._element_copy(
                 copied, display_type, hint,
                 self.ctx._resolve_loc(source_expr),
-                copied_src)
+                source_expr)
         if is_lvalue_src:
             elements_lent = True
         return elements_lent
+
+    def _gives_elements(self, source: TpyExpr, t: TpyType) -> bool:
+        """`source`, of type `t`, owns the elements it hands out: an explicit
+        `Own` handle or a `copy()` of it, unless user code lends its step,
+        or a source whose steps are owned (`_steps_owned`)."""
+        return (((isinstance(t, OwnType) and not isinstance(source, TpyName))
+                 or self.is_copy_call(source))
+                and handle_owns_elements(self.ctx, source, t)
+                or self._steps_owned(source))
+
+    def _lends_container(self, source: TpyExpr) -> bool:
+        """Whether argument `source` of an owning element slot is a container
+        the caller keeps (its hand-over verdict, `owning_arg`, says lent: a
+        borrow, or a fresh one whose type has no consuming `__iter__`): it is
+        iterated in place, and each element it lends is copied, whatever its
+        provenance. Never a name, whose verdict settles with the body."""
+        return (not isinstance(peel_coerce(source), TpyName)
+                and owning_arg(self.ctx, source) is OwningArg.LENT
+                and not self._steps_owned(source))
+
+    def check_bound_elements(self, source: TpyExpr, t: TpyType,
+                             slot: TpyType,
+                             boundary: 'Boundary | None') -> None:
+        """Argument `source`, of type `t`, at a type parameter bounded by the
+        owning element slot `slot`: the callee takes each element over, but
+        the argument is passed as the reference it is, so the lowering has
+        no record to read here. A type without a copy gets no error: whether
+        an element is copied is the callee's body's to say."""
+        elem = unwrap_own(get_iterable_element_type(slot, self.ctx.registry))
+        if (not self.ctx.slot_step_commits()
+                or not contains_reference_type(elem)
+                or self.ctx.is_type_non_copyable(elem)):
+            note_asked(self.ctx, boundary, source)
+            return
+        lent = False
+        if not self._gives_elements(source, t):
+            handle = (self._dead_handle_value(source)
+                      if isinstance(source, TpyName)
+                      and self.is_last_use_move_candidate(source) else None)
+            lent = self.check_element_copies(
+                [elem], source, source if handle is None else handle,
+                handle is None and self.is_lvalue(source),
+                CONTAINER_COPY_HINT, self._lends_container(source))
+        take(self, boundary, source, OwnType(slot), elements_lent=lent)
 
     def _element_copy(self, copied: Sequence[TpyType], display_type: TpyType,
                       hint: str, loc: SourceLocation | None,
@@ -2004,7 +2074,9 @@ class TypeCompatibility:
         # mismatch. Tuples are the only equal-shape carrier: an `Own` under a
         # local's Optional/container is rejected as redundant at declaration.
         if actual == expected:
-            owning_name_source = isinstance(source_expr, TpyName) and (
+            # A walrus is as much a holder of what it binds.
+            owning_name_source = isinstance(
+                source_expr, (TpyName, TpyNamedExpr)) and (
                 isinstance(actual, OwnType)
                 or (isinstance(actual, TupleType) and actual.has_nested_own_element()))
             if (source_expr is not None and is_protocol_type(expected)
@@ -2017,13 +2089,15 @@ class TypeCompatibility:
                 # parameter is passed on as it arrived and needs none. Not
                 # hoisted from the conformance path's registration below:
                 # that one carries the copy check's `elements_lent`.
-                self.register_sink(source_expr, OwnType(expected), None)
+                self.register_sink(source_expr, OwnType(expected), None,
+                                   boundary=_whole_boundary(landing))
             if not owning_name_source:
                 # An equal-type tuple source (a select of names, a call)
                 # still lends what its slot's `Own` elements own.
                 if isinstance(actual, TupleType):
-                    self._check_own_element_slots(actual, expected,
-                                                  source_expr)
+                    self._check_own_element_slots(
+                        actual, expected, source_expr,
+                        _whole_boundary(landing))
                 return None
         ret_exc_error = self._return_exception_as_throwable(
             actual, expected, context, loc)
@@ -2197,7 +2271,7 @@ class TypeCompatibility:
             if overloads:
                 return self._call_overload_compat(
                     actual.wrapped, overloads, expected, context, loc,
-                    source_expr, readonly_receiver=True)
+                    source_expr, readonly_receiver=True, landing=landing)
         if isinstance(actual, ReadonlyType) and not isinstance(expected, ReadonlyType):
             if slot_readonly and readonly_protects(expected):
                 # Inside a readonly slot every part is read readonly: a
@@ -2297,16 +2371,21 @@ class TypeCompatibility:
                                   boxing=True)
             # `Any` owns its contents, so it is an owning slot of the
             # concrete payload it erases.
-            self.register_sink(source_expr, inner, TupleSink.ANY)
-            if (source_expr is not None
-                    and self.is_lvalue(source_expr)
-                    and not self.is_copy_call(source_expr)
-                    and self._warns_copy_into_any(inner)
-                    and not self.claim_name_move(
-                        source_expr, OwnType(inner),
-                        sink=SinkCopy(inner, inner, "Any"))):
-                self.register_sink_copy(SinkCopy(inner, inner, "Any"),
-                                        source_expr)
+            self.register_sink(source_expr, inner, TupleSink.ANY,
+                               boundary=_whole_boundary(landing))
+            if source_expr is not None and self.is_lvalue(source_expr):
+                if self._warns_copy_into_any(inner):
+                    self.claim_name_move(source_expr, OwnType(inner),
+                                         registers=False)
+                    self.register_sink_copy(SinkCopy(inner, inner, "Any"),
+                                            source_expr)
+                elif (isinstance(inner, TypeParamRef)
+                      or is_protocol_type(inner)):
+                    # No move is claimed: the box of an open value reads it
+                    # in place, and the claim would retract the mark an
+                    # `Own[X]` instantiation moves by.
+                    self.register_sink_copy(SinkCopy(inner, inner, "Any"),
+                                            source_expr)
             return INTO_ANY
 
         # Any -> T: runtime-checked auto-coerce. Target T must be a concrete
@@ -2587,24 +2666,13 @@ class TypeCompatibility:
                 # code lends its step: then the elements are still checked.
                 # So does a source iterating which hands out elements it
                 # owns (`_steps_owned`): its steps move.
-                elements_owned = source_expr is not None and (
-                    ((isinstance(actual, OwnType)
-                      and not isinstance(source_expr, TpyName))
-                     or self.is_copy_call(source_expr))
-                    and handle_owns_elements(self.ctx, source_expr, actual)
-                    or self._steps_owned(source_expr))
+                elements_owned = (source_expr is not None
+                                  and self._gives_elements(source_expr,
+                                                           actual))
                 owning_slot = is_protocol_type(expected)
-                # A container written as the argument that the caller keeps
-                # (its hand-over verdict, `owning_arg`, says lent: a borrow,
-                # or a fresh one whose type has no consuming `__iter__`) is
-                # iterated in place: each element it lends is copied,
-                # whatever its provenance. A name's verdict settles with
-                # the body; its record says.
                 lent_container = (
                     owning_slot and source_expr is not None
-                    and not isinstance(peel_coerce(source_expr), TpyName)
-                    and owning_arg(self.ctx, source_expr) is OwningArg.LENT
-                    and not self._steps_owned(source_expr))
+                    and self._lends_container(source_expr))
                 if lent_container:
                     elements_owned = False
                 # Whether an iterator object lends its elements: its
@@ -2636,34 +2704,31 @@ class TypeCompatibility:
                                  own_copy.KIND_ELEMENTS, iter_hint)
                         for t in owned_elems
                         if contains_reference_type(t.wrapped))
+                    if isinstance(source_expr, TpyName) and not owning_slot:
+                        # A container name's element copies are its own:
+                        # they stand iff its record copies it. Registered at
+                        # the slot as declared, before the claim: `Own` around
+                        # it would say it takes the container.
+                        self.register_sink(
+                            source_expr, expected, None,
+                            boundary=_whole_boundary(landing))
                     is_auto_moved = self.claim_name_move(
                         source_expr, OwnType(expected), sink=skipped)
                     lent_value = handle_lends if is_auto_moved else None
                     prov_src = source_expr
-                    # The copies a container makes of its elements are the
-                    # name's (they move with it); a handle's -- a dead
-                    # adapter, a generator object -- are of the elements it
-                    # lends, whatever its own verdict.
-                    # A generator object written as the argument (no name)
-                    # has its own record, whose leaf is the elements'.
-                    copied_src: TpyExpr | None = (
-                        None if (holds_generator_object(
-                            self.ctx.get_expr_type(source_expr))
-                                 and isinstance(source_expr, TpyName))
-                        else source_expr)
                     if lent_value is not None:
                         prov_src, is_lvalue_src = lent_value, False
-                        copied_src = None
-                    if isinstance(copied_src, TpyName) and not owning_slot:
-                        # A container name's element copies are its own:
-                        # they stand iff its record copies it.
-                        self.register_sink(copied_src, OwnType(expected),
-                                           None)
                     if not is_auto_moved or lent_value is not None:
                         elements_lent = self.check_element_copies(
                             [t.wrapped for t in owned_elems], source_expr,
-                            prov_src, copied_src, is_lvalue_src, iter_hint,
+                            prov_src, is_lvalue_src, iter_hint,
                             lent_container)
+                    if lent_value is not None and elements_lent:
+                        # The copies are of the elements the dead handle
+                        # lends, whatever becomes of the handle itself.
+                        take(self, _whole_boundary(landing), source_expr,
+                             OwnType(expected), registered=True,
+                             elements_lent=True)
                 if (owning_slot and source_expr is not None
                         and self.ctx.slot_step_commits()):
                     # Every argument shape gets its record: the lowering
@@ -2671,6 +2736,7 @@ class TypeCompatibility:
                     # follows that verdict (`_element_slot_leaf`).
                     self.register_sink(
                         source_expr, OwnType(expected), None,
+                        boundary=_whole_boundary(landing),
                         elements_lent=not elements_owned and (
                             elements_lent
                             or self.member_lends(source_expr)))
@@ -2709,7 +2775,7 @@ class TypeCompatibility:
             if overloads:
                 return self._call_overload_compat(
                     actual, overloads, expected, context, loc, source_expr,
-                    readonly_receiver=False)
+                    readonly_receiver=False, landing=landing)
 
         # Inheritance: Child -> Parent (implicit value upcast, C++ handles slicing/ref binding)
         if isinstance(actual, NominalType) and isinstance(expected, NominalType):
@@ -2862,7 +2928,8 @@ class TypeCompatibility:
                 # A value-tuple with pointer-repr (reference) members copies each
                 # member its source lends into owned storage where CPython
                 # aliases, even though the tuple itself is a value type.
-                self.register_sink(source_expr, expected, None)
+                self.register_sink(source_expr, expected, None,
+                                   boundary=_whole_boundary(landing))
                 # A tuple source is checked per reference leaf
                 # (`check_owned_tuple_sink`), a union or an open `T` leaf
                 # included, a name's as any other's.
@@ -2876,7 +2943,8 @@ class TypeCompatibility:
                 # spellable there now that it takes a readonly source.
                 # An owned element's pass was decided (moved, or its copy
                 # warned) by the argument check, which runs first.
-                element_decided = (isinstance(source_expr, TpySubscript)
+                element_decided = (coercion_ctx is CoercionContext.ARG
+                                   and isinstance(source_expr, TpySubscript)
                                    and self.element_read(source_expr)
                                    is not None)
                 # A returned NAME's elements are its own return check's, and
@@ -2889,12 +2957,12 @@ class TypeCompatibility:
                 if (ptr_repr_tuple and not element_decided and not returned_name
                         and source_expr is not None and not is_auto_moved):
                     self.check_owned_tuple_sink(
-                        source_expr, expected, "owned storage", source_expr)
+                        source_expr, expected, "owned storage", source_expr,
+                        boundary=_whole_boundary(landing))
                     warned_ptr_repr_tuple = True
                 elif (not element_decided and not is_return
                         and not returned_name and ref_scalar
-                        and self.source_copies_into_storage(source_expr,
-                                                            is_auto_moved)):
+                        and source_expr is not None and not is_auto_moved):
                     value_type = self.diag_type(
                         self.ctx.get_expr_type(source_expr))
                     deferred = self.ctx.defer_own_copy_verdict(
@@ -2969,8 +3037,8 @@ class TypeCompatibility:
                     f"Type mismatch in {context}: expected {e}, got {a} "
                     f"(different tuple lengths)", loc
                 )
-            decided = self._check_own_element_slots(actual, expected,
-                                                    source_expr)
+            decided = self._check_own_element_slots(
+                actual, expected, source_expr, _whole_boundary(landing))
             # Each element is checked against its own source: a literal's
             # member, else the tuple value itself.
             members = (source_expr.elements
@@ -3016,7 +3084,9 @@ class TypeCompatibility:
                     is_return=is_return,
                     coercion_ctx=coercion_ctx, target_is_storage_form=True,
                     sink_owns=True, slot_readonly=slot_readonly,
-                    landing=landing.at(i) if landing is not None else None,
+                    landing=landing and landing.at(
+                        i, members and boundary_of(source_expr, "elements",
+                                                   i)),
                     param=param)
                 if isinstance(result, CompatError):
                     return result
@@ -3101,6 +3171,8 @@ class TypeCompatibility:
         if isinstance(actual, PendingListType):
             # Compatible with list[T] if element types are compatible
             if is_list(expected):
+                if self.ctx.slot_step_commits():
+                    self._note_repeat_at_list(actual, source_expr)
                 e_elem = expected.type_args[0]
                 # The variable's binding may have been reverted to Unknown by
                 # loop_scope even though an in-loop .append() recorded the
@@ -3542,6 +3614,7 @@ class TypeCompatibility:
         # The slot receives the callable a class-name factory stands for, so
         # the node the caller stores back is that lambda -- where it commits.
         expr = lambda_of(expr)
+        take(self, boundary, expr, expected)
         commits = self.ctx.slot_step_commits()
         pending = self._pending_num_ends(actual, expected, expr, context)
         if pending is not None:
@@ -4064,6 +4137,17 @@ class TypeCompatibility:
                         and info.variable_name is None):
                     info.element_type = full.element_type
 
+    def _note_repeat_at_list(self, actual: PendingListType,
+                             source: TpyExpr | None) -> None:
+        """Note a repeat written directly at a `list` slot
+        (`ListLiteralInfo.built_at_list_slot`). One a name holds is built
+        where the name is bound, not here."""
+        info = self.ctx.list_literal(actual.literal_id)
+        if (info is not None and isinstance(info.expr, TpyListRepeat)
+                and source is not None and info.expr is peel_coerce(source)):
+            self.ctx.assert_slot_effect("a list repeat at a list slot")
+            info.built_at_list_slot = True
+
     def _resolve_pending_for_any_storage(self, actual: TpyType) -> TpyType:
         """Convert Pending{List,Dict,Set}Type to its concrete container
         form using the literal-info's inferred element types, defaulting
@@ -4320,13 +4404,13 @@ class TypeCompatibility:
     def is_last_use_move_candidate(self, expr: 'TpyExpr | None') -> bool:
         """Whether this name read is a last use an owning sink would move:
         a last-use mark on an owned local/param whose storage has no
-        borrower liveness cannot see (`_has_hidden_borrower`). A question
+        borrower liveness cannot see (`has_hidden_borrower`). A question
         only -- it never authorizes a move or suppresses a copy
         diagnostic, and retracts no mark: a sink that acts on the answer
         asks `claim_name_move`, which records the read and applies the
         demotion."""
         return (self._owned_last_use(expr)
-                and not self._has_hidden_borrower(expr))
+                and not self.has_hidden_borrower(expr))
 
     def lent_iteration(self, t: 'TpyType | None', source: TpyExpr) -> None:
         """THE consuming-only rule, asked where a use is decided to iterate
@@ -4427,15 +4511,18 @@ class TypeCompatibility:
         callee makes after every argument is bound, only an alias that
         still refers into the object then (a reference or a view, not a
         value copied out of it) demotes."""
-        aliases = self.ctx.same_stmt_alias_reads.get(read)
-        if aliases is None:
-            return
-        if borrowers_only and not any(self._alias_borrows(a)
-                                      for a in aliases):
+        if read not in self.ctx.same_stmt_alias_reads or (
+                borrowers_only and not self.borrowed_in_statement(read)):
             return
         self.ctx.assert_slot_effect("a last-use retraction")
         self.ctx.all_last_uses.discard(read)
         self.ctx.distinct_field_reads.pop(read, None)
+
+    def borrowed_in_statement(self, read: TpyName) -> bool:
+        """Whether an alias that refers into the object of name `read` is
+        read in the same statement."""
+        return any(self._alias_borrows(a) for a in
+                   self.ctx.same_stmt_alias_reads.get(read, ()))
 
     def _alias_borrows(self, name: str) -> bool:
         """Whether alias local `name` refers into its source's storage:
@@ -4590,7 +4677,8 @@ class TypeCompatibility:
                         sink: 'SinkCopy | tuple[SinkCopy, ...] | None' = None,
                         read: 'OwningRead | None' = None,
                         registers: bool = True,
-                        binds: 'TpyStmt | TpyExpr | None' = None) -> bool:
+                        binds: 'TpyStmt | TpyExpr | None' = None,
+                        boundary: 'Boundary | None' = None) -> bool:
         """Whether this owning-sink read of a name moves as far as the body
         has been read -- the stamp the walk's own bookkeeping takes (a
         consumption, a move-through binding, a capture mode); never a copy
@@ -4638,7 +4726,8 @@ class TypeCompatibility:
             # has a record whatever check took it (a binding's move-through
             # registers as the binding): its copy stands iff the record
             # copies.
-            self.register_sink(expr, slot, None, binds=binds)
+            self.register_sink(expr, slot, None, binds=binds,
+                               boundary=boundary)
             self.register_own_source_copy(slot, expr, context, action,
                                           whole_slot=whole_slot, sink=sink)
         return True
@@ -4687,7 +4776,8 @@ class TypeCompatibility:
 
     def name_moves(self, read: TpyName, path: ElemPath, *,
                    returned: bool = False,
-                   deferred_return: bool = True) -> bool:
+                   deferred_return: bool = True,
+                   raised: bool = False) -> bool:
         """Whether an owning sink's read of name `read` MOVES its leaf at
         `path`: the binding the read resolved to owns the leaf
         (`read_ownership`, fact 1), and the read consumes it -- its final
@@ -4699,9 +4789,12 @@ class TypeCompatibility:
         name) is no last use, and a captured name is read in place: neither
         consumes. `deferred_return` False: a parameter's return under a
         `finally` consumes only where it is a real last use (a VALUE leaf,
-        whose copy costs nothing observable, `copy_permission`)."""
+        whose copy costs nothing observable, `copy_permission`). `raised`:
+        an `except` clause's name gives up its exception to a `raise`, and
+        to no other place: the handler's end drops it either way."""
         # A leaf the read holds readonly is never given away.
-        if not (self.read_owns_leaf(read, path)
+        if not ((self.read_owns_leaf(read, path)
+                 or (raised and self._reads_caught(read)))
                 and self.read_gives(read, (path,))):
             return False
         binding = self.ctx.read_bindings[read]
@@ -4968,6 +5061,13 @@ class TypeCompatibility:
         return read_ownership(self.ctx, binding).owns(
             self.ctx.get_expr_type(read), (path,))
 
+    def _reads_caught(self, read: TpyName) -> bool:
+        """Whether name `read` is the exception its `except` clause
+        caught."""
+        binding = self.ctx.read_bindings.get(read)
+        return (binding is not None and binding.kind is ReadKind.SITE
+                and isinstance(binding.node, TpyExceptHandler))
+
     def _return_consumes_param(self, read: TpyName) -> bool:
         """A whole `return` of an ownership-transfer parameter the last-use
         mark withholds consumes it where its capture is deferred past a
@@ -5013,9 +5113,9 @@ class TypeCompatibility:
         everything that reads the verdict: the reads that move out of a
         local on the walk's fact (a tuple's elements, a consuming receiver,
         `own_iter`, a finally-deferred return), the sources' records
-        (`build_source_records`), and the body's copy diagnostics, each
-        emitted iff the record leaf it speaks for copies
-        (`project_copies`)."""
+        (`build_source_records`), what each place does with what it took
+        (`settle_takings`), and the body's copy diagnostics, each printed
+        where the place that took its source copies (`project_copies`)."""
         fs = self.ctx.func
         reads, fs.owning_reads = fs.owning_reads, []
         for r in reads:
@@ -5040,7 +5140,7 @@ class TypeCompatibility:
         added = self.ctx.diagnostics[before:]
         del self.ctx.diagnostics[before:]
         copies = [r for r in reads + fs.owning_reads
-                  if isinstance(r, PendingCopy)]
+                  if isinstance(r, CopyWords)]
         fs.owning_reads = []
         fs.copies_from = None
         fs.settled = True
@@ -5062,7 +5162,9 @@ class TypeCompatibility:
             # proof included).
             if isinstance(r, OwnIterMove) and not isinstance(r.node, TpyName):
                 self._settle_own_iter(r)
+        regs = fs.tuple_sinks
         self.build_source_records()
+        settle_takings(self, regs)
         publish_landings(fs.union_landings, self.ctx.union_landings)
         fs.union_landings = IdentityMap()
         self._publish_body_copy_arguments(body)
@@ -5082,19 +5184,32 @@ class TypeCompatibility:
         assert read_record(self.ctx, r.node) is not None, (
             "unpack source without a record", r.name, r.node.loc)
 
-    def project_copies(self, copies: list[PendingCopy],
+    def project_copies(self, copies: list[CopyWords],
                        added: list[Diagnostic], start: int) -> None:
-        """Emit each copy diagnostic the body registered (`PendingCopy`) iff
-        a leaf it speaks for copies (`_copy_stands`), and the advice its settlement `added`, each in
-        source order among the body's own diagnostics (from index `start`,
-        `insert_in_source_order`), a line's after those already there. The
-        first error raises, after the warnings before it."""
+        """Print the words the body registered (`CopyWords`) where the place
+        that took their source copies (`copies_at`), and the advice its
+        settlement `added`, each in source order among the body's own
+        diagnostics (from index `start`, `insert_in_source_order`), a line's
+        after those already there. The first error raises, after the
+        warnings before it."""
         # Each with its line and its registration order: on one line the
         # walk's order stands.
         keyed = [(_diag_line(d), -1, d) for d in added]
         error: tuple[float, int, Diagnostic] | None = None
         for k, entry in enumerate(copies):
-            if not self._copy_stands(entry):
+            # No place's entry holds a `str`, copied for what it costs, nor a
+            # call's result hoisted for a parameter that borrows it
+            # (`defer_argument_copies`).
+            copied = copies_at(self.ctx, entry.source, entry.path)
+            assert (copied is not None or entry.source is None
+                    or self.ctx.asked_takings is None
+                    or getattr(peel_coerce(entry.source), "result_form", None)
+                    is ResultForm.COPY
+                    or not self.holds_reference_leaf(
+                        self.ctx.get_expr_type(entry.source))), (
+                f"no place took the source of a copy's words at "
+                f"{entry.loc}: {entry.text('')}")
+            if copied is False:
                 continue
             note = entry.note() if entry.note is not None else ""
             diag = self.ctx.copy_diagnostic(entry, note)
@@ -5112,29 +5227,6 @@ class TypeCompatibility:
                 insert_in_source_order(diags, diag, start)
         if error is not None:
             raise self.ctx.error_from_loc(error[2].message, error[2].loc)
-
-    def _copy_stands(self, entry: PendingCopy) -> bool:
-        """Whether copy `entry` is made: a leaf of its source's record it
-        speaks for copies (`project_copies`), whatever the source -- a name,
-        an element, a call, a field, a select. A copy whose source no sink
-        records is no copy of a source's leaf (the elements an iterator
-        hands out, a local bound from a lending call): the check that
-        registered it made it."""
-        read = (peel_coerce(entry.source) if entry.source is not None
-                else None)
-        rec = read_record(self.ctx, read) if read is not None else None
-        if rec is not None:
-            copies = rec.copies_at(entry.path)
-            assert copies is not None, (
-                "copy registered at a path its record holds no leaf at",
-                entry.path, read.loc)
-            return copies
-        # No record: a copy no conversion leaf takes, which its check made
-        # -- an iterator's element copy (`_element_copy`, the @nocopy error
-        # at `consume_all(gen(ns))` included), a pending argument copy
-        # (`resolve_pending_argument_copies`), a frame argument's
-        # (`warn_value_call_binding`).
-        return True
 
     def _settle_finally_capture(self, r: FinallyCapture) -> None:
         """A finally-deferred return of a local whose binding does not own
@@ -5355,7 +5447,7 @@ class TypeCompatibility:
         holds by reference; True otherwise."""
         inner = call.args[0]
         if (isinstance(inner, TpyName) and inner in self.ctx.all_last_uses
-                and not self._has_hidden_borrower(inner)):
+                and not self.has_hidden_borrower(inner)):
             read = UnneededCopy(inner.name, inner, call)
             if not self.record_owning_read(read) and self._unneeded_copy(
                     inner):
@@ -5409,20 +5501,22 @@ class TypeCompatibility:
         consistent) -- and return True. Callers check the mark themselves
         -- this only decides and applies the demotion.
         """
-        if self._has_hidden_borrower(expr):
+        if self.has_hidden_borrower(expr):
             self.ctx.assert_slot_effect("a last-use retraction")
             self.ctx.all_last_uses.discard(expr)
             self.ctx.distinct_field_reads.pop(expr, None)
             return True
         return False
 
-    def _has_hidden_borrower(self, expr: TpyName) -> bool:
-        """Whether `expr`'s storage has a borrower the liveness alias maps
-        cannot see: bind-based aliases (b = a, a = o.inner, n = xs[0]) are
-        modeled by the liveness walk itself; call-result and iterator
-        borrows are not, so any such borrower bars a move."""
+    def has_hidden_borrower(self, expr: TpyName, *,
+                            but: frozenset[Holder] = frozenset()) -> bool:
+        """Whether `expr`'s storage has a borrower, but for the holders
+        `but`, the liveness alias maps cannot see: bind-based aliases (b = a,
+        a = o.inner, n = xs[0]) are modeled by the liveness walk itself;
+        call-result and iterator borrows are not, so any such borrower bars
+        a move."""
         known = (self.ctx.func.current_alias_sources.keys()
-                 | self.ctx.func.current_chain_alias_sources.keys())
+                 | self.ctx.func.current_chain_alias_sources.keys() | but)
         return self.ctx.func.borrow_tracker.has_borrowers_outside(
             expr.name, known)
 
@@ -5438,19 +5532,27 @@ class TypeCompatibility:
         return is_list(inner) or is_dict(inner) or is_set(inner)
 
     def is_copy_call(self, expr: TpyExpr) -> bool:
-        """Check if expression is a copy() call from the tpy module."""
-        if isinstance(expr, TpyCoerce):
-            return self.is_copy_call(expr.expr)
-        if not isinstance(expr, TpyCall):
-            return False
-        # Check if this function name maps to tpy.copy
-        # (handles aliases like "from tpy import copy as c")
-        if not isinstance(expr.func, TpyName):
-            return False
-        if expr.func_name in self.ctx.imported_names:
-            module_name, func_name = self.ctx.imported_names[expr.func_name]
-            return module_name == "tpy" and func_name == "copy"
-        return False
+        """Whether `expr` is a call of `tpy.copy`, by any spelling of it
+        (`copy(x)`, `tpy.copy(x)`)."""
+        expr = peel_coerce(expr)
+        resolved = self._resolves_to_copy(expr)
+        if resolved is not None:
+            return resolved
+        # Not resolved yet: by what the program calls it.
+        if isinstance(expr, TpyMethodCall):
+            return (expr.method == "copy"
+                    and self.ctx.module_named_by(expr.obj) == "tpy")
+        return (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
+                and self.ctx.imported_names.get(expr.func_name)
+                == ("tpy", "copy"))
+
+    @staticmethod
+    def _resolves_to_copy(expr: TpyExpr) -> bool | None:
+        """Whether the callee `expr` resolved to is `tpy.copy`; None for no
+        call, or one not resolved."""
+        fi = (expr.resolved_function_info
+              if isinstance(expr, (TpyCall, TpyMethodCall)) else None)
+        return None if fi is None else fi.qualified_name == qnames.COPY
 
     def _copy_iter_return(self, source: TpyType) -> TpyType | None:
         """What `copy_iter(source)` returns, by the stub's own call check
@@ -5479,14 +5581,24 @@ class TypeCompatibility:
         Handles two patterns:
         - Auto-move: bare name at last use of a movable variable
         - copy(): explicit copy transfers ownership of the param's value
+
+        A walrus hands over what the name under it holds, as a member of a
+        tuple literal too, whose plain names its sink asks about itself.
         """
+        expr, _path, walruses = under_walruses(expr)
+        if isinstance(expr, TpyTupleLiteral):
+            for member in expr.elements:
+                if isinstance(peel_coerce(member), TpyNamedExpr):
+                    self.check_own_consumption(member)
+            return None
         if isinstance(expr, TpyName):
             # A consumption mark for the unconsumed-`Own`-parameter warning
             # only: the move itself is the calling sink's record.
-            if self.is_last_use_move_candidate(expr):
+            if (self._owned_last_use(expr) and not self.has_hidden_borrower(
+                    expr, but=frozenset(w.target for w in walruses))):
                 return self.ctx.mark_own_param_consumed(expr.name)
             return None
-        if self.is_copy_call(expr) and isinstance(expr, TpyCall) and expr.args:
+        if self.is_copy_call(expr) and expr.args:
             inner = expr.args[0]
             if isinstance(inner, TpyName):
                 return self.ctx.mark_own_param_consumed(inner.name)
@@ -5495,14 +5607,10 @@ class TypeCompatibility:
     def check_own_lvalue_into_own(
         self, own_type: OwnType, expr: TpyExpr, context: str,
         *, action: str = "return", whole_slot: bool = True,
-    ) -> bool:
-        """Check that a borrowed source feeding an Own[T] slot is movable, an
-        explicit copy(), or otherwise safe to consume. True when the slot
-        copies the source implicitly (the copy the warning declares).
-
-        Borrowed means aliasing storage that outlives the expression -- an
-        lvalue, or a borrow-returning call; the slot's question is not
-        whether the source has an address.
+    ) -> None:
+        """Check that a source feeding an Own[T] slot is movable where it
+        moves, and register the words of the copy the slot makes where its
+        record says it copies.
 
         Used by the return-statement Own[T] / per-element Own[tuple[T,...]]
         checks (action="return") and the call-arg per-element check
@@ -5521,22 +5629,15 @@ class TypeCompatibility:
         """
         if self.is_copy_call(expr):
             self.check_own_consumption(expr)
-            return False
+            return
         if action == "return" and whole_slot:
             # `name[i]` returned at the tuple's last use MOVES the element
             # the binding owns out (nothing reads the moved-from element;
             # the others stay where they are).
-            moves = self._element_move(own_type, expr, context, action,
-                                       returned=True)
-            if moves is not None:
-                return not moves
-        # A holder of a readonly object copies as a borrowed source does,
-        # into storage declared readonly too (`read_gives`).
-        if not (self.arrives_borrowed(expr)
-                or (isinstance(peel_coerce(expr), TpyName)
-                    and not self.read_gives(expr))):
-            return False
-        return self._check_own_borrowed_source(
+            if self._element_move(own_type, expr, context, action,
+                                  returned=True) is not None:
+                return
+        self._check_own_borrowed_source(
             own_type, expr, context, action, whole_slot=whole_slot)
 
     def passed_owned_element(self, own_type: OwnType, expr: TpyExpr) -> bool:
@@ -5732,8 +5833,9 @@ class TypeCompatibility:
         the read -- a temporary, or a name whose binding owns the path's
         root element (`read_ownership`) and whose read carries the last-use
         mark (a live borrower at the read retracted it,
-        `demoted_by_hidden_borrow`). A consuming method's receiver, an `Own`
-        parameter, admits a move only where its teardown proof holds
+        `demoted_by_hidden_borrow`), or is a comprehension's last sink (a
+        dict's value, read beside its key). A consuming method's receiver,
+        an `Own` parameter, admits a move only where its teardown proof holds
         (`_receiver_may_die`, `method_teardown_cannot_read_field`), and
         also dies at a read its return takes (`receiver_dies`) that is one
         of several reads of distinct fields of it none of which may point
@@ -5755,7 +5857,8 @@ class TypeCompatibility:
             return False
         if place.receiver and not self._teardown_proof():
             return False
-        if root not in self.ctx.all_last_uses:
+        if (root not in self.ctx.all_last_uses
+                and self.ctx.comp_moves.get(root) is not CompMove.LAST_SINK):
             fields = (self.ctx.distinct_field_reads.get(root)
                       if place.receiver_dies else None)
             if (fields is None or not self._fields_point_nowhere(
@@ -5835,27 +5938,26 @@ class TypeCompatibility:
         self, own_type: OwnType, expr: TpyExpr, context: str, action: str,
         *, whole_slot: bool = True,
         sink: 'SinkCopy | tuple[SinkCopy, ...] | None' = None,
-    ) -> bool:
-        """`check_own_lvalue_into_own`'s tail, once the source is known to be
-        borrowed: it warns and copies -- unless the source is a value type, a
-        movable Own local, or a consuming method's own field. A `@nocopy`
-        payload errors, because there is no copy for the warning to
-        describe. True when the slot copies. `sink` is the copy's text at a
+    ) -> None:
+        """`check_own_lvalue_into_own`'s tail: the copy's words registered
+        (`register_own_source_copy`), unless the source is a value type or a
+        consuming method's own field, and the consumption of a name the
+        walk sees move. `sink` is the copy's text at a
         sink other than an `Own` slot (a field, a container, `Any`, an
         element copy), settled here for a move a later binding revoked.
         A comprehension variable's read (`comp_var_reads`) arrives with its
         clause's copy decided."""
         if self._own_source_copies_nothing(own_type, expr, context, action,
                                            whole_slot=whole_slot):
-            return False
+            return
         inner = peel_coerce(expr)
         if (inner not in self.ctx.comp_var_reads and self.claim_name_move(
                 expr, own_type, context, action,
                 whole_slot=whole_slot, sink=sink)):
             self.moved_into_own(expr, context)
-            return False
-        return self._own_source_copy(own_type, expr, context, action,
-                                     whole_slot=whole_slot, sink=sink)
+            return
+        self.register_own_source_copy(own_type, expr, context, action,
+                                      whole_slot=whole_slot, sink=sink)
 
     def _returned_own_name(self, own_type: OwnType, read: TpyName,
                            context: str, action: str) -> None:
@@ -5946,18 +6048,6 @@ class TypeCompatibility:
                 return True
         return False
 
-    def _own_source_copy(
-        self, own_type: OwnType, expr: TpyExpr, context: str, action: str,
-        *, whole_slot: bool = True,
-        sink: 'SinkCopy | tuple[SinkCopy, ...] | None' = None,
-    ) -> bool:
-        """The copy an `Own` slot (`context`) makes of borrowed `expr` that
-        did not move, registered in `sink`'s words where given, else the
-        slot's (`register_own_source_copy`). True: the slot copies."""
-        self.register_own_source_copy(own_type, expr, context, action,
-                                      whole_slot=whole_slot, sink=sink)
-        return True
-
     def register_own_source_copy(
         self, own_type: OwnType, expr: TpyExpr, context: str, action: str,
         *, whole_slot: bool = True,
@@ -6039,6 +6129,38 @@ class TypeCompatibility:
         """The note on the binding of read `expr` (`ownership_note`), taken
         when its copy diagnostic is emitted."""
         return lambda: self.ownership_note(expr, index, path=path)
+
+    def check_stored_whole(self, source: TpyExpr | None, t: TpyType,
+                           boundary: 'Boundary | None',
+                           dest: str = "owned storage") -> None:
+        """THE check of a place that keeps an object of type `t` of its own
+        and declares no `Own` slot a conversion would say so at (a raised
+        exception, a `Callable`, a TypedDict's field, a `cast` out of
+        `Any`): its taking, the marks an owning sink's read leaves, and the
+        words of its copy into `dest`. The lowering has no record to read
+        there."""
+        slot = OwnType(peel_slot(t))
+        if (source is None or not self.ctx.slot_step_commits()
+                or not self.slot_owns_part(slot)):
+            note_asked(self.ctx, boundary, source)
+            return
+        self.note_place_read(source)
+        self.check_own_consumption(source)
+        take(self, boundary, source, slot)
+        self.register_sink_copy(
+            SinkCopy(slot.wrapped, slot.wrapped, dest), source)
+
+    def sink_at(self, boundary: 'Boundary') -> 'TupleSink | None':
+        """The kind of the sink at `boundary`, where that alone says it."""
+        return (TupleSink.RAISE if boundary.role[0] == "raise_expr" else None)
+
+    def walrus_dies(self, walrus: TpyNamedExpr) -> bool:
+        """Whether the name `walrus` binds is not read after the place that
+        receives it, once the body is settled: only a local of the body is
+        known not to be."""
+        return (self.ctx.in_function_body()
+                and walrus.target in self.ctx.func.local_names
+                and walrus_binding_read(walrus) in self.ctx.all_last_uses)
 
     def register_sink_copy(self, sink: SinkCopy, expr: TpyExpr, *,
                            nocopy_hint: 'str | None' = None) -> None:
@@ -6404,6 +6526,7 @@ class TypeCompatibility:
         self, obj: NominalType, overloads: list[FunctionInfo],
         expected: CallableType, context: str, loc: SourceLocation | None,
         source_expr: TpyExpr | None, *, readonly_receiver: bool,
+        landing: 'UnionLanding | None',
     ) -> CompatError | None:
         """Whether a callable object of type `obj`, readonly at the
         argument when `readonly_receiver`, fits the slot `expected`: its
@@ -6472,6 +6595,19 @@ class TypeCompatibility:
                     f"'{obj}' cannot be passed as {shown_expected} in "
                     f"{context}: "
                     f"{readonly_receiver_reason(self.ctx, called, None)}", loc)
+            if not expected.is_template:
+                # A `Callable` holds its object; an `Fn` parameter refers to
+                # the caller's.
+                if self.ctx.is_type_non_copyable(obj):
+                    # A new or moved object too: the slot itself is copied
+                    # with what it holds.
+                    return CompatError(
+                        f"'{obj}' cannot be passed as {shown_expected} in "
+                        f"{context}: a Callable can only hold an object that "
+                        f"can be copied, and '{obj}' cannot be copied", loc)
+                self.check_stored_whole(source_expr, obj,
+                                        landing and landing.place,
+                                        _stored_into(landing))
             return None
         return CompatError(
             f"no '__call__' overload of '{obj}' matches {expected} "
@@ -7645,7 +7781,9 @@ class TypeCompatibility:
                    or ())
 
     def _check_own_element_slots(self, actual: TupleType, expected: TupleType,
-                                 source_expr: TpyExpr | None) -> frozenset[int]:
+                                 source_expr: TpyExpr | None,
+                                 boundary: 'Boundary | None'
+                                 ) -> frozenset[int]:
         """The `Own` element paths of a tuple slot (`tuple[Own[A], int32]`,
         a nested `tuple[tuple[Own[A], int32], int32]` included) fed by a
         whole tuple source: the one owned-tuple sink check
@@ -7672,7 +7810,8 @@ class TypeCompatibility:
             return none
         if self.ctx.slot_step_commits():
             self.check_owned_tuple_sink(source_expr, expected,
-                                        "owned storage", source_expr)
+                                        "owned storage", source_expr,
+                                        boundary=boundary)
         if self.per_leaf_source(source_expr):
             return top_level(owned)
         # A name read behind a wrapper keeps its HEDGED leaves for the
@@ -7706,56 +7845,53 @@ class TypeCompatibility:
 
     def check_owned_tuple_sink(self, source_expr: TpyExpr, slot: TpyType,
                                dest: str, loc_node: TpyExpr | TpyStmt, *,
-                               moved: frozenset[ElemPath] = frozenset(),
                                elem_path: str = "",
                                sink: 'TupleSink | None' = None,
                                pname: str = "",
-                               nocopy_hint: str = NOCOPY_REMEDIATION_HINT
-                               ) -> frozenset[int]:
+                               nocopy_hint: str = NOCOPY_REMEDIATION_HINT,
+                               boundary: 'Boundary | None' = None) -> None:
         """The one check every owned tuple sink runs, and its one
-        registration for the per-leaf record (`register_sink`): each
-        element path the slot owns (`owned_slot_paths`) that the source
-        lends (`tuple_lent_paths`) and does not move in (`moved`) is
-        deep-copied where CPython aliases, warned per path into `dest` (an
-        error for a non-copyable one, the hedge for an open `T`). A LITERAL
+        registration for the per-leaf record (`register_sink`), which says
+        which element paths the slot copies: the copy of each one it owns
+        (`owned_slot_paths`) has its words, into `dest` (an error for a
+        non-copyable one, the hedge for an open `T`). A LITERAL
         is checked per member at the `sink` its caller names
         (`check_tuple_literal_members`, `pname` naming an ARG sink's
-        parameter); without one its members were the caller's. An explicit
-        `copy()` copies nothing unasked, and a NAME goes to
-        `warn_name_tuple_copy`, a non-copyable leaf's error naming
+        parameter); without one its members were the caller's. A NAME goes
+        to `warn_name_tuple_copy`, a non-copyable leaf's error naming
         `nocopy_hint` as its remedy. `sink` None is an `Own` slot (a return
         or an argument). `elem_path` prefixes the member path of a tuple
         reached inside another one, which the outer source's registration
-        covers. Returns the top-level indices it copies."""
+        covers."""
         peeled = peel_value_wrappers(source_expr)
         literal = (isinstance(peeled, TpyTupleLiteral)
                    and not self.tuple_name_source(source_expr))
         if not elem_path and (sink is not None or not literal):
-            self.register_sink(source_expr, slot, sink, per_leaf=True)
-        none: frozenset[int] = frozenset()
+            self.register_sink(source_expr, slot, sink, per_leaf=True,
+                               boundary=boundary)
         tt = bare_tuple(slot)
         if tt is None:
-            return none
+            return
         if self.tuple_name_source(source_expr):
-            return self.warn_name_tuple_copy(slot, dest, loc_node, elem_path,
-                                             moved=moved, source=source_expr,
-                                             nocopy_hint=nocopy_hint)
-        if isinstance(peeled, TpyTupleLiteral):
+            self.warn_name_tuple_copy(slot, dest, loc_node, elem_path,
+                                      source=source_expr,
+                                      nocopy_hint=nocopy_hint)
+        elif isinstance(peeled, TpyTupleLiteral):
             if sink is None:
-                return none
+                return
             members = own_tuple_target(unwrap_readonly(unwrap_ref_type(slot)))
-            return self.check_tuple_literal_members(
+            self.check_tuple_literal_members(
                 peeled, members if members is not None else tt, sink, dest,
                 elem_path, pname=pname,
                 whole=isinstance(unwrap_ref_type(slot), OwnType))
-        if self.is_copy_call(source_expr):
-            return none
-        per_leaf = self.per_leaf_source(source_expr)
-        lent = self.tuple_lent_paths(source_expr, tt) or none
-        copied = top_level(self._warn_tuple_path_copies(
-            tt, (lent & owned_slot_paths(slot)) - moved, dest, loc_node,
-            elem_path, source=source_expr, hedge_open=per_leaf))
-        return copied
+        elif not self.is_copy_call(source_expr):
+            # What the source lends is asked here for the members of a
+            # walrus's literal, as a scalar one's is (`check_member_read`).
+            lent = self.tuple_lent_paths(source_expr, tt) or frozenset()
+            self._warn_tuple_path_copies(
+                tt, lent & owned_slot_paths(slot), dest, loc_node, elem_path,
+                source=source_expr,
+                hedge_open=self.per_leaf_source(source_expr))
 
     def tuple_lent_paths(self, expr: TpyExpr | None, slot: TpyType | None,
                          prefix: ElemPath = ()) -> frozenset[ElemPath] | None:
@@ -7805,19 +7941,17 @@ class TypeCompatibility:
                                 hedge_open: bool = False,
                                 nocopy_hint: str = NOCOPY_REMEDIATION_HINT,
                                 note_read: 'TpyExpr | None' = None,
-                                note_errors: bool = False,
-                                ) -> frozenset[ElemPath]:
-        """Warn the deep copy of each reference leaf of `tt` at a path in
-        `paths` into `dest`, by the record's rule (`copy_permission`): an
+                                note_errors: bool = False) -> None:
+        """The words of the deep copy of each reference leaf of `tt` at a
+        path in `paths` into `dest`, by the record's rule
+        (`copy_permission`): an
         error for a non-copyable one, the owning slot's hedge
         (`defer_own_copy_verdict`) for a HEDGED one where `hedge_open` --
         otherwise the caller's whole-tuple hedge -- and the copy warning for
         a WARNED one. Each one declares the copy of that path of `source`,
         the tuple `tt` types; the note on the binding of name read
         `note_read` at the path follows each warning's remedy, and each
-        error's `nocopy_hint` where `note_errors`. Returns the paths it
-        warned or hedged."""
-        out: set[ElemPath] = set()
+        error's `nocopy_hint` where `note_errors`."""
         remedy = self.copy_remedy(source)
         for path in sorted(paths):
             et = _element_at(tt, path)
@@ -7848,7 +7982,6 @@ class TypeCompatibility:
                     f"type '{et}' into {where}{hint}"
                     f"{n if note_errors else ''}", loc_node, source, path,
                     note=note)
-                out.add(path)
                 continue
             if self.copy_permission(et) is LeafPermission.HEDGED:
                 if hedge_open:
@@ -7859,40 +7992,33 @@ class TypeCompatibility:
                     self.ctx.defer_own_copy_verdict(
                         shown_t, shown_t, where, loc_node, source=source,
                         path=path)
-                    out.add(path)
                 continue
             shown = self.diag_type(copied_value_type(et))
             self.ctx.copy_warning(
                 lambda n, shown=shown, where=where: f"copies {shown} into "
                 f"{where}; {remedy()}{n}", loc_node,
                 source, path, note=note)
-            out.add(path)
-        return frozenset(out)
 
     def check_tuple_literal_members(self, literal: TpyTupleLiteral,
                                     tuple_type: TpyType, sink: TupleSink,
                                     dest: str, elem_path: str = "", *,
                                     pname: str = "",
-                                    whole: bool = False) -> frozenset[int]:
+                                    whole: bool = False) -> None:
         """Per-member copy check for a tuple LITERAL at `sink`: member i takes
         the rule a scalar of its type takes at that slot (`tuple-equals-
         scalar`, `_check_literal_member`). `pname` names the parameter at an
         ARG sink; `whole` says the slot is an `Own[tuple[...]]`, which owns
-        every leaf of a nested member too. Returns the elements whose
-        member copies (warned, or an error for a non-copyable one)."""
+        every leaf of a nested member too."""
         if not isinstance(tuple_type, TupleType):
-            return frozenset()
-        fired: set[int] = set()
-        for i, et in enumerate(tuple_type.element_types):
-            if i < len(literal.elements) and self._check_literal_member(
-                    literal.elements[i], et, sink, dest, f"{elem_path}{i}",
-                    pname, whole=whole):
-                fired.add(i)
-        return frozenset(fired)
+            return
+        for i, (m, et) in enumerate(zip(literal.elements,
+                                        tuple_type.element_types)):
+            self._check_literal_member(m, et, sink, dest, f"{elem_path}{i}",
+                                       pname, whole=whole)
 
     def _check_literal_member(self, m: TpyExpr, et: TpyType, sink: TupleSink,
                               dest: str, path: str, pname: str, *,
-                              whole: bool) -> bool:
+                              whole: bool) -> None:
         """The one dispatch of literal member `m` at element type `et` of a
         literal at `sink`. A NAME read -- a scalar's or a tuple's -- takes
         the rule the same read takes alone at the member's owning slot
@@ -7901,8 +8027,8 @@ class TypeCompatibility:
         `Own`-marked one, an unmarked reference at a field or a container)
         the storage rule. A nested literal's members are checked at
         `nested_member_sink`; an `Own`-marked tuple member's other sources
-        lend per leaf. Returns whether the member copies. A rebinding
-        walrus member is the read of its name, as a scalar's is."""
+        lend per leaf. A rebinding walrus member is the read of its name,
+        as a scalar's is."""
         m = as_name_read(m)
         owned = unwrap_optional_own(et) is not None
         own: 'tuple[str, str] | None' = None
@@ -7917,9 +8043,8 @@ class TypeCompatibility:
             # use (BUGS.md#tuple-literal-name-member-silent-copy).
             slot = (OwnType(nested)
                     if member_owns_every_leaf(sink, owned, whole) else et)
-            return self.check_member_read(m, slot, dest, path,
-                                          last_use_moves=False)
-        if nested is None:
+            self.check_member_read(m, slot, dest, path, last_use_moves=False)
+        elif nested is None:
             if sink in _OPEN_SAME_T_SINKS:
                 # A member at this body's own open `T` element copies only
                 # at an `Own[X]` instantiation, as the read alone does.
@@ -7928,33 +8053,33 @@ class TypeCompatibility:
             if own is not None:
                 own_et = unwrap_optional_own(et)
                 assert own_et is not None
-                return self.check_own_lvalue_into_own(
+                self.check_own_lvalue_into_own(
                     own_et, m, own[0], action=own[1], whole_slot=False)
-            return (literal_member_storage_copy(sink, owned, et, m)
-                    and self.check_member_read(
-                        m, unwrap_own(et), dest, path,
-                        last_use_moves=sink in _LAST_USE_MOVES_SINKS))
-        if own is None:
-            return self._check_nested_tuple_member(
+            elif literal_member_storage_copy(sink, owned, et, m):
+                self.check_member_read(
+                    m, unwrap_own(et), dest, path,
+                    last_use_moves=sink in _LAST_USE_MOVES_SINKS)
+        elif own is None:
+            self._check_nested_tuple_member(
                 m, nested, nested_member_sink(sink, owned, whole), dest,
                 f"{path}.", pname,
                 whole=member_owns_every_leaf(sink, owned, whole))
-        nested_own = self._own_tuple_member(m, et)
-        if isinstance(nested_own, TpyTupleLiteral):
+        elif isinstance(nested_own := self._own_tuple_member(m, et),
+                        TpyTupleLiteral):
             # An `Own[tuple[...]]` member owns each leaf of its literal's
             # members.
-            return bool(self.check_tuple_literal_members(
+            self.check_tuple_literal_members(
                 nested_own, own_tuple_target(et), sink, dest, f"{path}.",
-                pname=pname, whole=True))
-        if nested_own is not None:
+                pname=pname, whole=True)
+        elif nested_own is not None:
             # Any other source of one lends per leaf, as a whole source at
             # that slot does.
-            return bool(self.check_owned_tuple_sink(
-                m, et, dest, m, elem_path=f"{path}."))
-        # A name read behind a wrapper (`per_leaf_source`): the slot's
-        # rule whole.
-        return self.check_own_lvalue_into_own(et, m, own[0], action=own[1],
-                                              whole_slot=False)
+            self.check_owned_tuple_sink(m, et, dest, m, elem_path=f"{path}.")
+        else:
+            # A name read behind a wrapper (`per_leaf_source`): the slot's
+            # rule whole.
+            self.check_own_lvalue_into_own(et, m, own[0], action=own[1],
+                                           whole_slot=False)
 
     def _own_tuple_member(self, m: TpyExpr,
                           et: TpyType) -> 'TpyExpr | None':
@@ -7974,7 +8099,7 @@ class TypeCompatibility:
     def _check_nested_tuple_member(self, m: TpyExpr, nested: TupleType,
                                    sink: 'TupleSink | None', dest: str,
                                    path: str, pname: str, *,
-                                   whole: bool = False) -> bool:
+                                   whole: bool = False) -> None:
         """A nested value-tuple member `m` other than a name, its members
         checked at `sink` (the outer literal's `nested_member_sink`). At a
         CONTAINER the nested tuple is owned storage
@@ -7983,79 +8108,60 @@ class TypeCompatibility:
         leaf under an `Own[tuple[...]]` slot (`whole`) -- and another
         source the owned tuple sink's decision."""
         if sink is TupleSink.CONTAINER:
-            return self.warn_storage_tuple_copy(m, nested, dest, path)
+            self.warn_storage_tuple_copy(m, nested, dest, path)
+            return
         peeled = peel_value_wrappers(m)
         if isinstance(peeled, TpyTupleLiteral):
             members = own_tuple_target(OwnType(nested)) if whole else None
-            return bool(self.check_tuple_literal_members(
+            self.check_tuple_literal_members(
                 peeled, members if members is not None else nested, sink,
-                dest, path, pname=pname, whole=whole))
-        if not self.per_leaf_source(m):
-            return False
-        slot: TpyType = OwnType(nested) if whole else nested
-        return bool(self.check_owned_tuple_sink(
-            m, slot, dest, m, elem_path=path))
+                dest, path, pname=pname, whole=whole)
+        elif self.per_leaf_source(m):
+            slot: TpyType = OwnType(nested) if whole else nested
+            self.check_owned_tuple_sink(m, slot, dest, m, elem_path=path)
 
     def check_member_read(self, m: TpyExpr, slot: TpyType, dest: str,
                           path: str, *, last_use_moves: bool,
-                          sink: 'TupleSink | None' = None) -> bool:
+                          sink: 'TupleSink | None' = None) -> None:
         """A read `m` landing in the owning `slot` of the tuple literal
         member at `path` ("" for a tuple name filling a whole container
         element, registered at `sink`): the rule the same read takes
         standing alone at that slot, one move decision for both shapes. A
         name's last use moves in what it owns, unless the sink's render
         copies it all the same (not `last_use_moves`) and a leaf that copy
-        takes has no copy to make; a tuple read still copies the leaves it
-        does not own (`name_copied_paths`). The copy is then the shape's:
-        a sink's in its words (`register_sink_copy`), a tuple name's per
-        leaf the slot owns (`check_owned_tuple_sink`). An `Own` slot's
-        member is `check_own_lvalue_into_own`'s. Returns whether anything
-        is copied."""
+        takes has no copy to make. The copy's words are the shape's: a
+        sink's (`register_sink_copy`), a tuple name's per leaf the slot owns
+        (`check_owned_tuple_sink`). An `Own` slot's member is
+        `check_own_lvalue_into_own`'s."""
         tt = bare_tuple(slot)
-        name = m if isinstance(m, TpyName) else None
-        copy: 'SinkCopy | None' = None
-        elem_path = f"{path}." if path else ""
-        if tt is not None:
-            owned = owned_slot_paths(slot)
-            if not owned:
-                return False
-            granted = name is not None and self.claim_name_move(name)
-        else:
+        if tt is None:
             where = f"{dest} (tuple element {path})"
             if self.is_copy_call(m):
-                return False
+                return
+            # Not the place's answer: a walrus's literal has the members of
+            # the binding, and the sink around it answers for the read.
             if not (self.arrives_borrowed(m)
                     or self._ternary_member_copies(m)):
                 self.check_unobserved_call_copy(m, slot, where)
-                return False
+                return
             copy = SinkCopy(slot, slot, where)
             self.note_place_read(m)
-            granted = self.claim_name_move(
-                m, OwnType(slot), f"tuple element {path}", "pass",
-                whole_slot=False, sink=copy)
-        render_copy_fails = (not last_use_moves
-                             and self._render_copy_fails(slot, tt))
-        moves = granted and not render_copy_fails
+            if not self.claim_name_move(
+                    m, OwnType(slot), f"tuple element {path}", "pass",
+                    whole_slot=False, sink=copy):
+                self.register_sink_copy(copy, m)
+            return
+        if not owned_slot_paths(slot):
+            return
+        granted = isinstance(m, TpyName) and self.claim_name_move(m)
         # A last use whose render copies all the same: no auto-move to offer.
-        hint = NOCOPY_NO_AUTO_MOVE_HINT if granted and not moves else None
-        if copy is not None:
-            if moves:
-                return False
-            if granted:
-                # The read registered its copy; the render copies it all
-                # the same.
-                return True
-            self.register_sink_copy(copy, m, nocopy_hint=hint)
-            return True
-        assert tt is not None
-        moved: frozenset[ElemPath] = frozenset()
-        if moves:
-            assert name is not None
-            moved = reference_paths(tt) - self.name_copied_paths(
-                name.name, tt, slot)
-        return bool(self.check_owned_tuple_sink(
-            m, slot, dest, m, moved=moved, elem_path=elem_path, sink=sink,
-            nocopy_hint=NOCOPY_REMEDIATION_HINT if hint is None else hint))
+        hint = (NOCOPY_NO_AUTO_MOVE_HINT
+                if granted and not last_use_moves
+                and self._render_copy_fails(slot, tt)
+                else NOCOPY_REMEDIATION_HINT)
+        self.check_owned_tuple_sink(
+            m, slot, dest, m, elem_path=f"{path}." if path else "",
+            sink=sink, nocopy_hint=hint)
 
     def _render_copy_fails(self, slot: TpyType,
                            tt: 'TupleType | None') -> bool:
@@ -8067,25 +8173,6 @@ class TypeCompatibility:
             return self.ctx.is_type_non_copyable(unwrap_own(slot))
         return any(self.ctx.is_type_non_copyable(_element_at(tt, p))
                    for p in owned_slot_paths(slot))
-
-    def name_copied_paths(self, name: str, tt: TupleType,
-                          slot: TpyType) -> frozenset[ElemPath]:
-        """The leaf paths of tuple `tt` the owning `slot` holds
-        (`owned_slot_paths`) that a read of tuple name `name` handing over
-        what it owns still copies: those a binding of it borrows
-        (`nonowning_leaves`), those under an element its current binding
-        holds by reference, and those a parameter's, loop variable's or
-        global's declared type lends (`declared_lent_paths`). The one
-        answer for a tuple name standing alone at a return or an argument
-        (`check_name_borrow_into_own`) and for one inside a tuple literal
-        (`check_member_read`)."""
-        fs = self.ctx.func
-        refs = reference_paths(tt)
-        held = fs.bp_copy_into_own_idxs(name)
-        return owned_slot_paths(slot) & (
-            fs.nonowning_leaves(name, refs)
-            | frozenset(p for p in refs if p[0] in held)
-            | self.declared_lent_paths(name, len(tt.element_types)))
 
     def check_unobserved_call_copy(self, expr: TpyExpr, slot_t: TpyType,
                                    dest: str) -> None:
@@ -8228,19 +8315,6 @@ class TypeCompatibility:
             return site or None
         return self.ctx.func.nonowning_line(read.name)
 
-    def source_copies_into_storage(self, expr: 'TpyExpr | None',
-                                   auto_moved: bool) -> bool:
-        """Whether an owning slot (a field, a container element, an `Own`
-        parameter) fed from `expr` holds a COPY of an object that outlives
-        the store, where CPython would alias it: the source arrives borrowed
-        (`arrives_borrowed`), is not an explicit `copy()` and is not an
-        auto-moved last use (`auto_moved`, asked once by the caller since the
-        question may retract a last-use mark). The one source rule every
-        owning sink asks; the sink decides which slot types a copy is
-        observable in."""
-        return (expr is not None and self.arrives_borrowed(expr)
-                and not self.is_copy_call(expr) and not auto_moved)
-
     def arrives_borrowed(self, expr: 'TpyExpr | None') -> bool:
         """The source names storage that outlives the expression, so an
         owning slot copies it: a tuple lending an element
@@ -8314,58 +8388,77 @@ class TypeCompatibility:
         return False
 
     def warn_storage_tuple_copy(self, elem: TpyExpr, tuple_type: TpyType,
-                                dest: str, elem_path: str = "") -> bool:
+                                dest: str, elem_path: str = "") -> None:
         """Value-tuple-with-reference-member copy diagnostic for an
-        owned-storage element. A literal's members are gated per member
-        expression, every other source by the one owned-tuple sink check.
-        Returns whether anything fired."""
+        owned-storage element. A literal's members have their words per
+        member expression, every other source by the one owned-tuple sink
+        check."""
         peeled = peel_coerce(elem)
         if isinstance(peeled, TpyTupleLiteral):
             if elem_path:
-                return bool(self.check_tuple_literal_members(
-                    peeled, tuple_type, TupleSink.CONTAINER, dest, elem_path))
-            return bool(self.check_owned_tuple_sink(
-                elem, tuple_type, dest, elem, sink=TupleSink.CONTAINER))
-        if self.tuple_name_source(elem):
+                self.check_tuple_literal_members(
+                    peeled, tuple_type, TupleSink.CONTAINER, dest, elem_path)
+            else:
+                self.check_owned_tuple_sink(
+                    elem, tuple_type, dest, elem, sink=TupleSink.CONTAINER)
+        elif self.tuple_name_source(elem):
             # A container element owns every leaf. A whole element's last
             # use moves in; a literal member's renders a copy.
-            return self.check_member_read(
+            self.check_member_read(
                 elem, OwnType(tuple_type), dest, elem_path[:-1],
                 last_use_moves=not elem_path, sink=TupleSink.CONTAINER)
-        return bool(self.check_owned_tuple_sink(
-            elem, OwnType(tuple_type), dest, elem,
-            elem_path=elem_path, sink=TupleSink.CONTAINER))
+        else:
+            self.check_owned_tuple_sink(
+                elem, OwnType(tuple_type), dest, elem,
+                elem_path=elem_path, sink=TupleSink.CONTAINER)
+
+    def register_repeated_copy(self, elem: TpyExpr, t: TpyType) -> None:
+        """The words of the copies a list repeat makes of its element `elem`,
+        of type `t`, whatever it is: a new value is an object too. A tuple
+        literal's members have theirs each at the member."""
+        tt = bare_tuple(t)
+        read = peel_coerce(elem)
+        if tt is None:
+            if not t.is_value_type():
+                self.register_sink_copy(
+                    SinkCopy(unwrap_readonly(t), unwrap_readonly(t),
+                             "owned storage"), elem)
+        elif isinstance(read, TpyTupleLiteral):
+            for member, et in zip(read.elements, tt.element_types):
+                self.register_repeated_copy(
+                    member, unwrap_ref_type(unwrap_own(et)))
+        else:
+            self._warn_tuple_path_copies(
+                tt, reference_paths(tt), "owned storage", elem, source=elem,
+                hedge_open=True)
 
     def warn_name_tuple_copy(self, slot: TpyType, dest: str,
                              loc_node: TpyExpr | TpyStmt,
                              elem_path: str = "", *,
-                             moved: frozenset[ElemPath] = frozenset(),
                              source: TpyExpr,
                              nocopy_hint: str = NOCOPY_REMEDIATION_HINT
-                             ) -> frozenset[int]:
-        """The copy of tuple NAME read `source` into an owning `slot`: a
-        name lends every reference path, so each one the slot owns
-        (`owned_slot_paths`) -- but those the read moves in (`moved`) -- is
-        warned or hedged per path (an error for a non-copyable one, naming
-        `nocopy_hint`). Returns the top-level indices copied."""
+                             ) -> None:
+        """The words of the copy of tuple NAME read `source` into an owning
+        `slot`, per path the slot owns (`owned_slot_paths`): a warning, a
+        hedge, or an error for a non-copyable one, naming `nocopy_hint`.
+        The record says which the read moves."""
         tt = bare_tuple(slot)
-        if tt is None:
-            return frozenset()
-        # Every leaf the slot copies registers its copy; the record says
-        # which the read moves.
-        return top_level(self._warn_tuple_path_copies(
-            tt, owned_slot_paths(slot), dest, loc_node, elem_path,
-            source=source, hedge_open=True, nocopy_hint=nocopy_hint,
-            note_read=source) - moved)
+        if tt is not None:
+            self._warn_tuple_path_copies(
+                tt, owned_slot_paths(slot), dest, loc_node, elem_path,
+                source=source, hedge_open=True, nocopy_hint=nocopy_hint,
+                note_read=source)
 
     def register_sink(self, source: TpyExpr | None,
                       slot: TpyType | None, sink: 'TupleSink | None',
                       *, per_leaf: bool = False,
                       binds: 'TpyStmt | TpyExpr | None' = None,
                       declares_copies: bool = True,
-                      elements_lent: bool = False) -> None:
+                      elements_lent: bool = False,
+                      boundary: 'Boundary | None' = None) -> None:
         """An owning sink's one registration of the source it takes and its
-        slot (`sink` None: an `Own` slot), for the per-leaf record built
+        slot (`sink` None: an `Own` slot), and of its `boundary`'s taking
+        (`takings`), for the per-leaf record built
         once the body's ownership fact is settled (`build_source_records`),
         where the slot holds a reference leaf (`holds_reference_leaf`). The
         source is kept as written: a walrus is its target name's read. A
@@ -8383,6 +8476,9 @@ class TypeCompatibility:
         source, before or after it; otherwise the first registration -- the
         outermost slot, before the element slots it recurses into --
         stands."""
+        if boundary is None:
+            boundary = binding_boundary(binds)
+        note_asked(self.ctx, boundary, source)
         # A rebinding walrus is registered as the read of its name.
         source = as_name_read(source) if source is not None else None
         if (slot is not None
@@ -8408,28 +8504,35 @@ class TypeCompatibility:
         prev = sinks.get(key)
         # A walrus's value is the binding's source and, through the walrus,
         # its enclosing sink's: the enclosing sink's registration stands.
-        if prev is not None and binds is not None:
-            return
-        if (prev is not None and prev.binds is None
-                and (prev.sink is not None or sink is None)):
+        if (prev is not None
+                and (binds is not None
+                     or (prev.binds is None
+                         and (prev.sink is not None or sink is None)))):
+            take(self, boundary, source, slot, registered=True, stands=False)
             return
         self.ctx.assert_slot_effect("an owning sink's registration")
         if prev is not None and prev.binds is not None and binds is None:
-            # The binding's copy diagnostics speak for its read, whose
-            # record this sink's replaces: the binding's own C++ is the
-            # binder's verdict, not this record's.
-            fs = self.ctx.func
-            fs.owning_reads = [r for r in fs.owning_reads
-                               if not (isinstance(r, PendingCopy)
-                                       and r.source is prev.source)]
+            self.drop_binding_words(prev)
         sinks[key] = SinkRead(source, slot, sink, binds,
                               declares_copies, elements_lent)
         if self.ctx.func.settled:
             # A sink checked once the body settled reads its verdicts now.
             self.build_source_records()
+        take(self, boundary, source, slot, registered=True,
+             elements_lent=elements_lent)
+
+    def drop_binding_words(self, bound: SinkRead) -> None:
+        """Another place takes what `bound` binds, and says its own copy:
+        the words the binding registered go. What the binding itself copies
+        in C++ is the binder's verdict, not a record's."""
+        fs = self.ctx.func
+        fs.owning_reads = [r for r in fs.owning_reads
+                           if not (isinstance(r, CopyWords)
+                                   and r.source is bound.source)]
 
     def register_owned_result(self, source: TpyExpr | None, slot: TpyType,
-                              sink: 'TupleSink') -> None:
+                              sink: 'TupleSink',
+                              boundary: 'Boundary | None') -> None:
         """The registration of an owning slot's source that may already
         have the slot's type -- a `copy()`, an `Own` result -- and so passes
         no coercion that would register it: at a slot owning a leaf
@@ -8456,17 +8559,19 @@ class TypeCompatibility:
             # no check declares yet
             # (BUGS.md#yield-record-into-union-slot-refused).
             self.register_sink(source, OwnType(unwrap_readonly(slot)), sink,
-                               declares_copies=False)
+                               declares_copies=False, boundary=boundary)
             return
         if source is None or not self._slot_owned_paths(
                 SinkRead(source, bare, sink)):
             return
         per_leaf = (bare_tuple(bare) is not None and not isinstance(
             peel_coerce(source), (TpyTupleLiteral, TpyName, TpyNamedExpr)))
-        self.register_sink(source, bare, sink, per_leaf=per_leaf)
+        self.register_sink(source, bare, sink, per_leaf=per_leaf,
+                           boundary=boundary)
 
     def check_tuple_result(self, value: TpyExpr, slot: TpyType,
-                           sink: 'TupleSink', *, pname: str = "") -> None:
+                           sink: 'TupleSink', boundary: 'Boundary | None',
+                           *, pname: str = "") -> None:
         """The copy check of a tuple `value` at the declared tuple `slot`
         of an owning sink -- `Own[tuple[...]]` included, which owns every
         leaf, and `X | None`, whose non-None value it is -- one dispatch
@@ -8485,12 +8590,14 @@ class TypeCompatibility:
         read = peeled_read(value)
         if isinstance(read, TpyTupleLiteral):
             self.check_owned_tuple_sink(read, slot, "owned storage", read,
-                                        sink=sink, pname=pname)
+                                        sink=sink, pname=pname,
+                                        boundary=boundary)
         elif isinstance(read, TpyNamedExpr):
-            self.register_sink(read, slot, sink, per_leaf=True)
+            self.register_sink(read, slot, sink, per_leaf=True,
+                               boundary=boundary)
         elif isinstance(read, TpyName):
             self.check_name_borrow_into_own(read.name, target, read, slot,
-                                            sink)
+                                            sink, boundary)
 
     def reads_capture(self, name: str) -> bool:
         """Whether `name` read in this body is a nested def's capture of
@@ -8592,39 +8699,59 @@ class TypeCompatibility:
                     "a literal member published a record of its own", mk)
                 self.ctx.member_sources[mk] = (key, at)
         for reg in own:
-            tt = bare_tuple(reg.slot)
-            if tt is not None and self.tuple_name_source(reg.source):
-                leaves: dict[ElemPath, TupleLeaf] = {}
-                self._name_leaves(
-                    reg.source, tt, self._record_paths(tt),
-                    self._slot_owned_paths(reg), (), leaves,
-                    returned=reg.sink is TupleSink.RETURN,
-                    lends=reg.sink is TupleSink.UNPACK)
-                if (reg.sink is TupleSink.ANY
-                        and not self.read_gives(reg.source)):
-                    # A box takes its value whole: a read keeping a leaf
-                    # copies every leaf it owns.
-                    leaves = {p: (TupleLeaf(True, True, self.copy_permission(
-                                  _element_at(tt, p)))
-                                  if leaf.permission is LeafPermission.MOVE
-                                  else leaf)
-                              for p, leaf in leaves.items()}
-                publish_source_record(self.ctx, reg.source,
-                                      SourceRecord(_declared(reg, leaves)))
-                continue
-            handover = (owning_arg(self.ctx, reg.source)
-                        if self._owning_element_sink(reg) else None)
+            handover = self.handover_of(reg)
             if handover is OwningArg.LENT:
                 # The settled verdict lends the argument's elements.
                 self.lent_iteration(self.ctx.get_expr_type(
                     peel_coerce(reg.source)), reg.source)
-            arm_facts = (self._scalar_arm_facts(reg, handover) if tt is None
-                         else self._tuple_arm_facts(reg, tt))
-            leaves, _lent = arm_facts(reg.source)
-            leaves = _declared(reg, leaves)
-            publish_source_record(self.ctx, reg.source,
-                                  SourceRecord(leaves, handover=handover))
+            publish_source_record(self.ctx, reg.source, SourceRecord(
+                self.sink_leaves(reg, handover), handover=handover))
         return keys
+
+    def handover_of(self, reg: SinkRead) -> 'OwningArg | None':
+        """The hand-over verdict of an argument at an owning element slot;
+        None for any other sink's source."""
+        return (owning_arg(self.ctx, reg.source)
+                if self._owning_element_sink(reg) else None)
+
+    def sink_leaves(self, reg: SinkRead, handover: 'OwningArg | None'
+                    ) -> dict[ElemPath, TupleLeaf]:
+        """The leaves of `reg`'s source, of hand-over verdict `handover`
+        (`handover_of`), at its slot (`build_source_records` says how each
+        is decided), from the settled facts."""
+        tt = bare_tuple(reg.slot)
+        if tt is not None and self.tuple_name_source(reg.source):
+            leaves: dict[ElemPath, TupleLeaf] = {}
+            self._name_leaves(
+                reg.source, tt, self._record_paths(tt),
+                self._slot_owned_paths(reg), (), leaves,
+                returned=reg.sink is TupleSink.RETURN,
+                lends=reg.sink is TupleSink.UNPACK)
+            if (reg.sink is TupleSink.ANY
+                    and not self.read_gives(reg.source)):
+                # A box takes its value whole: a read keeping a leaf
+                # copies every leaf it owns.
+                leaves = {p: (TupleLeaf(True, True, self.copy_permission(
+                              _element_at(tt, p)))
+                              if leaf.permission is LeafPermission.MOVE
+                              else leaf)
+                          for p, leaf in leaves.items()}
+            return _declared(reg, leaves)
+        arm_facts = (self._scalar_arm_facts(reg, handover)
+                     if tt is None else self._tuple_arm_facts(reg, tt))
+        leaves, _lent = arm_facts(reg.source)
+        return _declared(reg, leaves)
+
+    def slot_owns_part(self, slot: TpyType) -> bool:
+        """Whether `slot`, as a sink declares it, owns a reference leaf of
+        what it receives."""
+        return bool(self.slot_owned_parts(slot))
+
+    def slot_owned_parts(self, slot: TpyType) -> frozenset[ElemPath]:
+        """The reference leaves of what it receives `slot`, as a sink
+        declares it, owns."""
+        return (self._slot_owned_paths(SinkRead(None, slot))
+                if self.holds_reference_leaf(slot) else frozenset())
 
     def _owning_element_sink(self, reg: SinkRead) -> bool:
         """`reg` is an argument at an owning element slot
@@ -8664,12 +8791,8 @@ class TypeCompatibility:
 
     @staticmethod
     def _copy_argument(expr: TpyExpr) -> 'TpyExpr | None':
-        """The one argument of a `copy(x)` call, by its resolved callee, so
-        the module-qualified spelling (`tpy.copy(x)`) is the same call."""
-        if not isinstance(expr, (TpyCall, TpyMethodCall)):
-            return None
-        fi = expr.resolved_function_info
-        if (fi is None or fi.qualified_name != qnames.COPY
+        """The one argument of a resolved `copy(x)` call."""
+        if (not TypeCompatibility._resolves_to_copy(expr)
                 or len(expr.args) != 1 or expr.kwargs):
             return None
         return expr.args[0]
@@ -8719,11 +8842,15 @@ class TypeCompatibility:
         where it would copy (`copy_permission`). An argument at an owning
         element slot takes the leaf of its hand-over verdict (`handover`,
         `_element_slot_leaf`), so the copy warning and the C++ read one
-        answer."""
+        answer. A container whose elements the slot takes over
+        (`container_elements`) copies as its elements do."""
         none: frozenset[ElemPath] = frozenset()
-        owns = () in self._slot_owned_paths(reg)
+        elements = (container_elements(reg.slot) if reg.binds is None
+                    else [])
+        owns = bool(elements) or () in self._slot_owned_paths(reg)
         whole = peel_value_wrappers(reg.source)
         returned = reg.sink is TupleSink.RETURN
+        raised = reg.sink is TupleSink.RAISE
         payload = peel_slot(reg.slot)
 
         def facts(src: TpyExpr) -> tuple[dict[ElemPath, TupleLeaf],
@@ -8735,15 +8862,31 @@ class TypeCompatibility:
                     src, (), owns, payload, handover, reg.elements_lent)},
                         lent)
             leaf = self._member_leaf(src, owns, payload,
-                                     returned=returned and alone)
+                                     returned=returned and alone,
+                                     raised=raised)
             if (reg.binds is not None and leaf.permission.copies
                     and leaf.in_place):
                 # A local takes a temporary's member as the temporary hands
                 # it over, finalizer or not: no check declares a copy there
                 # (BUGS.md#temporary-finalized-owner-member-moved).
                 leaf = TupleLeaf(True, True, LeafPermission.MOVE)
+            if elements:
+                permission = self._elements_permission(elements)
+                if (leaf.permission.copies
+                        or permission is LeafPermission.VALUE):
+                    leaf = dc_replace(leaf, permission=permission)
             return ({(): leaf}, lent)
         return facts
+
+    def _elements_permission(self, elements: Sequence[TpyType]
+                             ) -> LeafPermission:
+        """What a leaf standing for `elements` is called where they are
+        copied: VALUE where none holds an object, so no one can tell, HEDGED
+        where only an instantiation decides."""
+        permissions = {self.copy_permission(t) for t in elements
+                       if contains_reference_type(t)}
+        return next((p for p in (LeafPermission.WARNED, LeafPermission.HEDGED)
+                     if p in permissions), LeafPermission.VALUE)
 
     def _element_slot_leaf(self, src: TpyExpr, path: ElemPath,
                            slot_owns: bool,
@@ -8755,13 +8898,13 @@ class TypeCompatibility:
         elements arriving as it lends them (`elements_lent`); a lent
         container has each element copied, WARNED or HEDGED by its type
         (a `@nocopy` element: the copy check's error), unless iterating it
-        hands each element over (`_steps_owned`)."""
+        hands each element over (`_steps_owned`). The lowering moves a
+        container of values alone by the same leaf."""
         if not slot_owns:
             return TupleLeaf(self.member_lends(src), False,
                              LeafPermission.PASS)
         step = get_iterable_element_type(slot, self.ctx.registry,
                                          keep_own=True)
-        elem = unwrap_own(step) if step is not None else slot
         read = peel_coerce(as_name_read(src))
         if (handover is OwningArg.HANDED_OVER
                 or (handover is OwningArg.ITERATOR and not elements_lent)
@@ -8774,9 +8917,8 @@ class TypeCompatibility:
                 return TupleLeaf(True, True, LeafPermission.PASS)
             return TupleLeaf(not self.new_value(read), True,
                              LeafPermission.MOVE)
-        return TupleLeaf(True, True, self.copy_permission(elem)
-                         if contains_reference_type(elem)
-                         else LeafPermission.VALUE)
+        return TupleLeaf(True, True, self._elements_permission(
+            [unwrap_own(step) if step is not None else slot]))
 
     def _steps_owned(self, source: TpyExpr) -> bool:
         """THE fact that iterating `source` in place hands out elements it
@@ -8798,7 +8940,13 @@ class TypeCompatibility:
         type it traverses (`owning_traversal`, the rule the binding plan's
         `BindingRepr.owning_traversal` asks): the one traversal of the
         argument its caller handed over or lent, which owns its steps
-        either way."""
+        either way. A type parameter bounded by such a slot declares the
+        same, but its steps cannot say so (`steps_handed_over`): they are the
+        type's, the same at every read, and nothing refuses it a second
+        traversal, which copies. Only its last read is the one. An element
+        without a copy is left out: the C++ passes the value on as an lvalue,
+        and copies out of a container handed over
+        (BUGS.md#bounded-param-passed-on-lent)."""
         src = peel_coerce(source)
         binding = (self.ctx.read_bindings.get(src)
                    if isinstance(src, TpyName) else None)
@@ -8806,9 +8954,19 @@ class TypeCompatibility:
             return False
         ptype = next((t for p, t in binding.node.params
                       if p == binding.name), None)
-        return isinstance(ptype, TpyType) and traverses_owning(
-            owning_traversal(ptype, self.ctx.registry),
-            self.ctx.get_expr_type(src))
+        if not isinstance(ptype, TpyType):
+            return False
+        read = self.ctx.get_expr_type(src)
+        declared = unwrap_qualifiers(ptype)
+        if isinstance(declared, TypeParamRef):
+            bound = self.type_ops.get_type_param_bound(declared)
+            return (bound is not None and src in self.ctx.all_last_uses
+                    and unwrap_qualifiers(read) == declared
+                    and owning_element_slot(bound, self.ctx.registry)
+                    and not self.ctx.is_type_non_copyable(unwrap_own(
+                        get_iterable_element_type(bound, self.ctx.registry))))
+        return traverses_owning(
+            owning_traversal(ptype, self.ctx.registry), read)
 
     def _name_leaves(self, src: TpyExpr, tt: TupleType,
                      paths: frozenset[ElemPath],
@@ -8965,9 +9123,11 @@ class TypeCompatibility:
                 and () in self._explicit_arms(inner, arm_explicit))
 
     def _member_leaf(self, m: TpyExpr, slot_owns: bool, payload: TpyType,
-                     *, returned: bool = False) -> TupleLeaf:
+                     *, returned: bool = False,
+                     raised: bool = False) -> TupleLeaf:
         """One scalar leaf -- a member of a tuple literal, or a whole
-        scalar source (`returned`: the whole return of it) -- from its
+        scalar source (`returned`: the whole return of it; `raised`: a
+        `raise` of it) -- from its
         source facts: a borrow the slot does not own passes; an explicit
         `copy()` (a select of them included) copies explicitly; a source
         that does not lend moves, borrowed unless it is a new value
@@ -8990,7 +9150,7 @@ class TypeCompatibility:
         # source's move a copy a check declared stands.
         if (isinstance(inner, TpyName)
                 and self.name_moves(
-                    inner, (), returned=returned,
+                    inner, (), returned=returned, raised=raised,
                     deferred_return=copies.permission
                     is not LeafPermission.VALUE)):
             return TupleLeaf(True, True, LeafPermission.MOVE)
@@ -9092,7 +9252,8 @@ class TypeCompatibility:
 
     def check_name_borrow_into_own(self, name: str, tuple_type: TupleType,
                                    expr: TpyExpr, slot: TpyType,
-                                   sink: TupleSink) -> None:
+                                   sink: TupleSink,
+                                   boundary: 'Boundary | None') -> None:
         """Warn when a tuple NAME referenced by `name` feeds a borrowed
         element into an `Own[T]` slot of the contextual `tuple_type` -- the
         implicit copy the scalar `Own[T]` and the literal-tuple forms declare
@@ -9106,9 +9267,11 @@ class TypeCompatibility:
         # An `Own` argument copies a capture whole, as any name its read
         # outlives (the argument's own check declares that copy).
         if sink is not TupleSink.ARG and self.reads_capture(name):
-            self.check_captured_tuple_read(name, tuple_type, expr, slot, sink)
+            self.check_captured_tuple_read(name, tuple_type, expr, slot,
+                                           sink, boundary)
             return
-        self.register_sink(expr, slot, sink, per_leaf=True)
+        self.register_sink(expr, slot, sink, per_leaf=True,
+                           boundary=boundary)
         # A name the read outlives is copied whole -- the ownership-transfer
         # parameter binds only an rvalue, a yield's frame keeps the name --
         # and the coercion's warning names each element it copies; a return
@@ -9164,62 +9327,25 @@ class TypeCompatibility:
                 tt, (path,), "owned storage", expr, source=expr,
                 hedge_open=True, note_read=expr)
 
-    def declared_lent_paths(self, name: str,
-                            arity: int) -> frozenset[ElemPath]:
-        """The element paths a tuple PARAM, LOOP VARIABLE or module GLOBAL
-        `name` of `arity` elements lends by its declared type: it carries no
-        construction-time facts, so its declared elements say what arrives
-        borrowed, at every owned sink. Empty for any other name."""
-        func = self.ctx.func
-        is_global = self._is_reference_tuple_global(name)
-        if not (is_global
-                or (name in func.current_param_names
-                    and name not in func.current_rebound_params)
-                or (name in func.loop_vars
-                    and name not in func.current_reassigned_vars)):
-            return frozenset()
-        declared = (self.ctx.global_scope.lookup(name) if is_global
-                    else func.current_scope.bound_type(name))
-        dt = (unwrap_readonly(unwrap_ref_type(declared))
-              if declared is not None else None)
-        if not isinstance(dt, TupleType) or len(dt.element_types) != arity:
-            return frozenset()
-        return declared_lent_paths(dt)
-
     def check_captured_tuple_read(self, name: str, tuple_type: TupleType,
                                   expr: TpyExpr, slot: TpyType,
-                                  sink: TupleSink) -> None:
+                                  sink: TupleSink,
+                                  boundary: 'Boundary | None') -> None:
         """A closure reading a tuple name it captured into an owning slot at
         `sink` reads the capture in place: every reference leaf arrives
         borrowed -- one its declaration marks `Own` too, which the closure
         never owns -- so the slot copies each leaf it owns, as the scalar
         capture's return does. No read of a capture moves."""
-        self.register_sink(expr, slot, sink, per_leaf=True)
+        self.register_sink(expr, slot, sink, per_leaf=True,
+                           boundary=boundary)
         scope = self.ctx.func.current_scope
         dt = bare_tuple(scope.bound_type(name) if scope is not None else None)
         if dt is None or len(dt.element_types) != len(tuple_type.element_types):
             return
-        owned = owned_slot_paths(slot)
-        refs = reference_paths(dt)
         self._warn_tuple_path_copies(
-            tuple_type, owned & refs & reference_paths(tuple_type),
+            tuple_type, owned_slot_paths(slot) & reference_paths(tuple_type),
             "owned storage", expr, source=expr, hedge_open=True,
             nocopy_hint=NOCOPY_CAPTURE_HINT)
-
-    def _is_reference_tuple_global(self, name: str) -> bool:
-        """A module global that is a tuple of pointer slots, read where no
-        local shadows it: it owns none of its elements, so an owning slot
-        copies every reference element, as the scalar global's does."""
-        if name not in self.ctx.top_level_decls:
-            return False
-        scope = self.ctx.func.current_scope
-        while scope is not None and scope is not self.ctx.global_scope:
-            if name in scope.bindings:
-                return False
-            scope = scope.parent
-        gt = self.ctx.global_scope.lookup(name)
-        return (isinstance(unwrap_readonly(gt), TupleType)
-                and global_binds_by_reference(gt))
 
     def _derive_tuple_member_hazards(
             self, tt: TupleType, expr: TpyExpr) -> frozenset[int]:

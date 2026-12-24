@@ -19,7 +19,7 @@ from .compilation_context import activate_compiler
 from .facts import (Fact, FactError, FactNotFinal, Publish, is_published,
                     recording_fallback_reads)
 from .identity_map import IdentityMap
-from .parse.nodes import TpyFunction
+from .parse.nodes import TpyFunction, TpyModule
 from .sema.send_chain import (why_not_send, why_not_sync, render_chain,
                               send_chain_funcs)
 from .sema.trait_chain import (ChainNode, Part, build_chain,
@@ -107,6 +107,10 @@ class DefNames:
                     own += f"#{next(i for i, v in enumerate(same_line, 1) if v is func)}"
             self.names[func] = (module, path, own)
         self.nested_def_of = compiler.nested_def_of
+        # A parsed module (a fact subject of its own) names itself nowhere.
+        self.modules: IdentityMap[TpyModule, str] = IdentityMap(
+            (m.ast, name) for name, m in compiler.modules.items()
+            if m.ast is not None)
 
     def module_of(self, func: TpyFunction) -> str | None:
         entry = self.names.get(func)
@@ -160,6 +164,9 @@ def fact_subject(obj: object, entry: str,
         return _display_qname(f"{module}.{obj.name}", entry)
     if isinstance(obj, ModuleInfo):
         return _display_qname(obj.name, entry)
+    if isinstance(obj, TpyModule):
+        name = defs.modules.get(obj) if defs is not None else None
+        return _display_qname(name, entry) if name is not None else "?"
     return repr(obj)
 
 
@@ -168,6 +175,8 @@ def _subject_module(obj: object, defs: DefNames) -> str | None:
     func = _def_of(obj, defs)
     if func is not None:
         return defs.module_of(func)
+    if isinstance(obj, TpyModule):
+        return defs.modules.get(obj)
     return (getattr(obj, "defining_module", None)
             or getattr(obj, "originating_module", None) or getattr(obj, "name", None))
 
@@ -188,6 +197,8 @@ def _publish_line(p: Publish, entry: str, defs: DefNames) -> str:
         value = "true" if value else "false"
     elif isinstance(value, str):
         value = f"'{value}'"
+    elif isinstance(p.subject, TpyModule):
+        value = f"{sum(map(len, value.values()))} entries"
     provider = p.fact.provider.removeprefix("tpyc.")
     return (f"{p.fact.name} {fact_subject(p.subject, entry, defs)} = {value}   "
             f"(published at {p.where} by {provider})")
@@ -381,7 +392,7 @@ def explain_facts(compiler: 'Compiler', explain: str | None,
              if _short_fact(p.fact.name) == short
              and (defs.matches(_def_of(p.subject, defs), subject)
                   if _def_of(p.subject, defs) is not None
-                  else fact_subject(p.subject, entry) == subject)]
+                  else fact_subject(p.subject, entry, defs) == subject)]
     if not found:
         print(f"--explain-fact: no fact '{short}' was published for "
               f"'{subject}'", file=sys.stderr)

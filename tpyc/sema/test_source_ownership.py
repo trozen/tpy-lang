@@ -37,6 +37,7 @@ from ..sema.context import NonOwningBind, SemanticContext
 from ..sema.source_records import (Disposition, Leaf, LeafPermission,
                                    SourceRecord, read_record, verdict)
 from ..compilation_context import activate_compiler
+from ..sema.takings import under_walruses, copies_at
 from ..thir.lower import checks as _lower_checks
 from ..thir.lower import expressions as _lower_expressions
 from ..thir.lower import bindings as _bindings
@@ -58,9 +59,11 @@ _LEAF_IN_WARNING = re.compile(r"(?:copies|may copy) .*\(.*tuple element "
 # A name read's copy of the whole tuple: it speaks for every leaf the
 # record copies.
 _WHOLE_IN_WARNING = re.compile(r"^(?:copies|may copy) tuple\[")
-# A scalar source's copy into an owning slot: it speaks for its one leaf.
-_SCALAR_IN_WARNING = re.compile(r"^(?:copies|may copy) (?!tuple\[)"
-                                r"(?!.*tuple element).* into ")
+# A scalar source's copy into an owning slot, or into each of several: it
+# speaks for its one leaf.
+_SCALAR_IN_WARNING = re.compile(
+    r"^(?:(?:copies|may copy) (?!tuple\[)(?!.*tuple element).* into "
+    r"|each place gets its own copy of (?!tuple\[))")
 # An owning element slot's per-element copy (`copy_iter()` or, at a slot
 # with members beyond iteration, `copy()` names its remedy): it speaks for
 # the one leaf of the source's record, the elements'.
@@ -195,8 +198,12 @@ def _leaves_under(ctx: SemanticContext,
 
 def _silent_leaf(ctx: SemanticContext, src: TpyExpr,
                  path: tuple[int, ...]) -> bool:
-    """Whether the leaf at `path` of `src` is a `Send[T]` one, which some
-    sinks copy untold (BUGS.md#send-own-tuple-leaf-copy-unwarned)."""
+    """Whether the leaf at `path` of `src` is copied untold: a `Send[T]` one
+    at some sinks (BUGS.md#send-own-tuple-leaf-copy-unwarned), or one a
+    walrus binds to a name nothing reads again, where the record holds the
+    copy the C++ makes and the program sees none."""
+    if under_walruses(src, path)[2] and copies_at(ctx, src, path) is False:
+        return True
     t: TpyType | None = ctx.get_expr_type(peel_value_wrappers(src))
     for i in path:
         tt = bare_tuple(t)
@@ -308,7 +315,7 @@ def _assert_records_agree_with_warnings(
             if whole[id(e)]:
                 hedges = hedges | copied
         assert mine <= copied, (where, copied, mine)
-        # A copied leaf no warning names is a `Send[T]` leaf.
+        # A copied leaf no warning names is one of `_silent_leaf`.
         assert all(_silent_leaf(ctx, e, p)
                    for p in copied - mine), (where, perms, mine)
         assert all((perms[p] is LeafPermission.HEDGED) == (p in hedges)
@@ -4454,7 +4461,8 @@ def test_blocker_rows_are_recorded() -> None:
         "copies P into field",
         "lambda at line 53 copies the object 'r' refers to when it is created",
         "copies P into owned storage",
-        "copies P into field",
+        "each place gets its own copy of P",
+        "each place gets its own copy of P",
         "copies P into Any",
         "copies P into owned storage", "copies P into owned storage",
         "copies P into owned storage",
@@ -5403,9 +5411,9 @@ def f(a: A) -> int32:
 
 
 def test_tuple_walrus_member_at_return_and_field() -> None:
-    # A walrus member names the binding it just made, which outlives the
-    # store: it copies at a return and at a field, a tuple one per owned
-    # leaf and its scalar twin alike.
+    # A walrus member names the binding it just made: read after the store,
+    # it is copied into the field, a tuple one per owned leaf and its scalar
+    # twin alike; dead, as at a return, nothing says a copy.
     assert _member_copy_warnings("""\
 def ret() -> tuple[tuple[Own[A], int32], int32]:
     return ((t := (A(1), 2)), 3)
@@ -5419,9 +5427,7 @@ class H:
         self.q = ((a := A(1)), 3)
         print(t[1], a.v)
 """) == [(9, "copies A into field (tuple element 0.0)"),
-         (10, "copies A into field (tuple element 0)"),
-         (2, "copies A into owned storage (tuple element 0.0)"),
-         (4, "copies A into owned storage (tuple element 0)")]
+         (10, "copies A into field (tuple element 0)")]
 
 
 def test_nocopy_member_at_yield_and_own_arg() -> None:
@@ -5770,4 +5776,4 @@ def test_a_value_leaf_does_not_demote_a_move() -> None:
                         (1,): Leaf(True, True, P.VALUE)})
     assert rec.disposition is Disposition.MOVE
     assert rec.moves_whole and rec.element_moves(1)
-    assert not rec.copied and rec.copies_at((1,)) is False
+    assert not rec.copied

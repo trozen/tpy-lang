@@ -133,6 +133,41 @@ warnings to its `diag.txt`. The text is rendered where the compile runs
 returns it over the pipe. A case that does not reach codegen has no
 `mir.txt`; one left beside it fails the case (update mode wipes it).
 
+## Copy check
+
+`copy_verdict.py` runs after the comp phase of every case that compiles, over
+its own modules and the library modules it snapshots. It holds what sema
+recorded for each place that takes ownership (`TpyModule.takings`: a part is
+new, moved, copied or shared) against the copies the C++ makes. A part recorded
+as copied is copied once and printed its diagnostic, a written `copy()` is one
+copy, and any other part is not copied. A closure's captures are held against
+its C++ capture list the same way; one whose warning says the closure "may
+keep its own copy" is right with either form.
+
+Any other outcome fails the case. A disagreement with a BUGS.md entry is named
+at its line in a new case (`# tpyc: copy_gap(slug, direction, place)`), and by
+identity in `copy_verdict_known.txt` where an annotation would change an
+existing case's generated source comments. The failure prints the direction and
+the place. Each annotation or line covers one finding, and one that nothing
+answers fails. The file also lists, with `-` for the slug, the arguments whose
+callee's copies the types do not tell; `test_copy_verdict.py` bounds their
+number.
+
+The check tells copied from not copied. It does not tell new, moved and shared
+from each other, and does not see a diagnostic printed for a part that is not
+copied. Diagnostics are matched by line and text. An entry missing at a place
+where no copy shows is found by the presence check alone
+(`tpyc/sema/taking_presence.py`). Copies no place takes are not looked at:
+`xs + ys`, `xs.copy()`, a key stored by `d[k] = v`, `d.setdefault`,
+`d.update` or `|=` (the key of a dict literal or comprehension has its place),
+`Any` to `Any`, `Callable` to `Callable`.
+
+Copies made inside the C++ a value is handed to are not in the lowered code;
+the check knows them per parameter (`callee_copies`), and
+`cases/ownership/callee_copies` counts them at run time. The full list
+of what the check does not see is at the top of `copy_verdict.py`; interop
+cases and update mode are on it.
+
 ## Forked compiles
 
 A program's compile spends most of its front-end time analyzing the stdlib

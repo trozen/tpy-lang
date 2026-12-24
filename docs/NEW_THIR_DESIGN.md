@@ -58,7 +58,9 @@ Five packages of one uv workspace, each with its declared dependencies and one p
   differ. Exception: 67.
 - **Checkpoint** [62]: 500 tests drawn at random and frozen before any code. Of 400 that run, at least 360 right with memory
   checks on and none silently wrong; of 100 refused, at least 90 with the same error. Otherwise the branch is dropped. The
-  switch itself needs the whole suite.
+  switch itself needs the whole suite, and these closed (user, 2026-12-24):
+  BUGS.md#moved-into-local-moved-under-alias, BUGS.md#yielded-local-moved-under-consumer,
+  BUGS.md#bool-select-local-moved-under-name, BUGS.md#with-target-manager-moved-after-block.
 - **Tests** [66]: each package alone (seconds); language tests on a small test library (about a minute); the tests that
   already work, before each merge; the full suite at checkpoints. Today's tests are consolidated after the switch.
 - **Runtime and library** [65]: today's, unchanged until the switch, except `print`, which becomes a macro on the branch [59].

@@ -79,6 +79,7 @@ from tpyc.mir.collect import (
 )
 from tpyc.codegen_cpp.analyzed import AnalyzedModule
 from tpyc.mir.nodes import MIRBodyId
+import copy_verdict
 import fork_compile
 from lowered_operations import check_lowered_operations
 from operation_records import check_operation_records
@@ -1371,10 +1372,11 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
         # analyzes them, then every one prints.
         generated = local_names | {mod.name for mod in generated_libs}
         try:
-            emission = compiler.emit_program(
-                [mod for mod in compiled_modules if mod.name in generated],
-                req.codegen_options, mir=run_mir,
-                keep=lambda m: m.name in local_names or bool(hits_of.get(m.name)))
+            with copy_verdict.recording():
+                emission = compiler.emit_program(
+                    [mod for mod in compiled_modules if mod.name in generated],
+                    req.codegen_options, mir=run_mir,
+                    keep=lambda m: m.name in local_names or bool(hits_of.get(m.name)))
         finally:
             done = compiler.program_emission
             thir_bodies = sum(m.lowered.stats.routed_bodies
@@ -1445,6 +1447,12 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
                         mod.path.resolve(), src_dir,
                         mod.analyzer.ctx if mod.analyzer else None,
                         verdicts, line_facts_))
+                case = src_dir.parent
+                annotation_errors.extend(copy_verdict.check_emission(
+                    [m for name, m in emitted.items()
+                     if name in local_names or hits_of[name]],
+                    case.relative_to(CASES_DIR).as_posix()
+                    if case.is_relative_to(CASES_DIR) else case.name))
         link_flags = compiler.collect_link_flags(CPP_CONFIG.target_platform)
         # Resolve third-party deps for this case's own imports; modes come
         # from --dep-mode (default: bundled).
@@ -2756,10 +2764,11 @@ def error_case_annotation_problems(src_dir: Path) -> list[str]:
     refused -- and at least one `error` leg must name the rejection. `mir(...)`
     / `mir_summary(...)` and the line-level facts (`mir_owned(...)`, ...) are
     refused for the same reason: nothing reaches MIR in a case that does not
-    compile."""
+    compile. So is `copy_gap(...)`: nothing is lowered to compare."""
     has_error_annotation = False
     vacuous_ok: list[str] = []
     vacuous_mir: list[str] = []
+    vacuous_gaps: list[str] = []
     for src_file in sorted(src_dir.rglob("*.py")):
         source = src_file.read_text()
         for ann in parse_annotations(source):
@@ -2770,6 +2779,8 @@ def error_case_annotation_problems(src_dir: Path) -> list[str]:
         mir_lines = {ann.line for ann in parse_mir_annotations(source)}
         mir_lines.update(ann.line for ann in parse_mir_fact_annotations(source))
         vacuous_mir.extend(f"{src_file.name}:{line}" for line in sorted(mir_lines))
+        vacuous_gaps.extend(f"{src_file.name}:{line}"
+                            for line, *_gap in copy_verdict.parse_gaps(source))
     problems: list[str] = []
     if not has_error_annotation:
         problems.append(
@@ -2788,6 +2799,12 @@ def error_case_annotation_problems(src_dir: Path) -> list[str]:
             "nothing -- compilation stops at the first error, so no body "
             "reaches MIR: "
             + ", ".join(vacuous_mir)
+            + ". Move the claim to a normal case (or a section of one).")
+    if vacuous_gaps:
+        problems.append(
+            "'# tpyc: copy_gap(...)' in an error case asserts nothing -- "
+            "no C++ is built to hold the record against: "
+            + ", ".join(vacuous_gaps)
             + ". Move the claim to a normal case (or a section of one).")
     return problems
 

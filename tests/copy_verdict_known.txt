@@ -1,0 +1,173 @@
+# What tests/copy_verdict.py finds in existing cases and lets pass, one finding
+# per line:
+#   slug || direction || place or operation || case || module || source text
+# The slug names the BUGS.md entry of the disagreement. `-` stands only beside
+# `unknown`: the types do not say whether the callee copies, and nothing is
+# claimed to be wrong. The list may only shrink: a line nothing answers fails
+# its case. A new case names its disagreement at the line instead
+# (`# tpyc: copy_gap(slug, direction, place)`).
+- || unknown || TpyCall.param 0 || auto_move/nocopy_list_map_collect || main || d = dict(map(make_pair, vals))
+- || unknown || TpyCall.param 0 || auto_move/own_elements_from_lent_source || main || by_row = dict(zip(names, rows))
+- || unknown || TpyCall.param 0 || auto_move/ownership_record_renders || main || moved = comp_clause(own_iter(pairs))
+- || unknown || TpyCall.param 0 || builtins/combinator_elem_off_source || main || pairs = list(enumerate(bags))
+- || unknown || TpyCall.param 0 || builtins/combinator_elem_off_source || main || zs = list(zip(bags, [7, 8]))
+- || unknown || TpyCall.param 0 || calls/adopts_fresh_arg || main || pairs = list(enumerate(mk()))
+- || unknown || TpyCall.param 0 || calls/adopts_fresh_arg || main || zs = list(zip(mk(), mk()))
+- || unknown || TpyCall.param 0 || calls/ref_generic_tuple_return || main || d = dict(map(lambda p: label(str(p.x), p), pts))
+- || unknown || TpyCall.param 0 || calls/ref_generic_tuple_return || main || d3 = dict(copy_iter(map(lambda p: label(str(p.x), p), pts)))
+- || unknown || TpyCall.param 0 || calls/ref_strip_ctor_type_arg || main || d = dict(map(to_pair, pts))
+- || unknown || TpyCall.param 0 || calls/ref_strip_ctor_type_arg || main || d2 = dict(copy_iter(map(to_pair, pts)))
+- || unknown || TpyCall.param 0 || harness/stdlib_render || collections || out = sorted(own_iter(pairs), key=lambda kv: kv[1], reverse=True)
+- || unknown || TpyCall.param 0 || iterators/copy_iter_signature || part_shapes || tp = list(copy_iter(pairs))
+- || unknown || TpyCall.param 0 || iterators/own_slot_lent_iter_divergence || main || bump_pairs(enumerate(View()))
+- || unknown || TpyCall.param 0 || iterators/own_slot_lent_iter_divergence || main || z = list(zip(ns, View()))
+- || unknown || TpyCall.param 0 || iterators/own_slot_lent_iter_divergence || main || zm = list(zip(PtView(), [Tag(8)]))
+- || unknown || TpyCall.param 0 || iterators/own_slot_lent_iter_divergence || main || zt = list(zip([Tag(7)], PtView()))
+- || unknown || TpyCall.param 0 || iterators/owning_param_traversed_once || main || print("tuple", tuple_steps(pairs()))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || a = list(copy_iter(zip(ns, cs)))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || a = list(z)
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || a = list(zip(ns, [C(5), C(6)]))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || a = list(zip(ns, cs))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || de = dict(enumerate(cs))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || dz = dict(copy_iter(zip(ns, cs)))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || dz = dict(zip(ns, cs))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || e = list(copy_iter(enumerate(cs)))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || e = list(enumerate(cs))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || it = list(copy_iter(d.items()))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || q = list(copy_iter(zip(ns, zip(ns, cs))))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || q = list(t)
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || q = list(zip(ns, zip(ns, [C(5), C(6)])))
+- || unknown || TpyCall.param 0 || list/warn_ctor_iter_ref_provenance || main || q = list(zip(ns, zip(ns, cs)))
+- || unknown || TpyCall.param 1 || iterators/owning_slot_arguments || part_nocopy || print("nocopy map iter", [n.v for n in map(keep, iter(mk()))])
+- || unknown || TpyCall.param 1 || iterators/owning_slot_arguments || part_nocopy || print("nocopy map reversed", [n.v for n in map(keep, reversed(mk()))])
+- || unknown || TpyCall.param 1 || iterators/owning_slot_arguments || part_slots || mr = list(map(keep_s, reversed(rs)))
+- || unknown || TpyCall.param 1 || iterators/owning_slot_arguments || part_slots || ms = list(map(keep_s, iter(ns)))
+- || unknown || TpyCall.param 1 || iterators/owning_slot_arguments || part_slots || print("map iter fresh", [x.s for x in map(keep_s, iter(mk_s()))])
+- || unknown || TpyCall.param 1 || iterators/owning_slot_arguments || part_slots || print("map reversed fresh", [x.s for x in map(keep_s, reversed(mk_s()))])
+- || unknown || TpyCall.param 2 || auto_move/own_elements_from_lent_source || main || for zs in map(take, [0, 1], repeat(xs)):
+- || unknown || TpyCall.param 2 || iterators/copy_iter_map_lending || main || for zs in map(take, [0], copy_iter(rows)):
+any-boxed-borrowed-optional-escapes || missing || TpyReturn.value || bool/truth_one_rule || part_ptr || return o
+any-boxed-borrowed-optional-escapes || missing || TpyVarDecl.init || bool/truth_composition || part_unions || a: Any = u
+any-boxed-borrowed-optional-escapes || missing || TpyVarDecl.init || bool/truth_composition || part_unions || a: Any = u
+any-boxed-borrowed-optional-escapes || missing || TpyVarDecl.init || bool/truth_one_rule || part_optionals_unions || a: Any = f
+any-boxed-borrowed-optional-escapes || silent || TpyVarDecl.init || bool/truth_composition || part_unions || a: Any = u
+any-boxed-borrowed-optional-escapes || silent || TpyVarDecl.init || nested_def/closure_signature_forms || part_lambdas || a: Any = e
+any-cast-extracts-copy-silently || extra || TpyCall.param 1 || any/panic_cast_no_inheritance_walk || main || parent = cast(Animal, a)
+any-cast-extracts-copy-silently || extra || TpyCall.param 1 || ownership/copy_fresh_literal_hook || part_temporary || c = cast(C, to_any())
+any-cast-extracts-copy-silently || extra || TpyCall.param 1 || ownership/new_object_fact || main || match cast(Item, anyv):
+any-cast-extracts-copy-silently || extra || TpyCall.param 1 || readonly/readonly_holder_copies || part_positions || r = cast(A, box_return())
+copy-warning-ptr-element-held || missing || TpyCall.param 0 || iterators/ptr_element_steps || main || qs = list(ByLocal(ps))
+filter-fresh-source-collect-copies-unwarned || extra || TpyCall.param 0 || calls/fresh_arg_frame_seat || part_frame_seat_lifted || a = await atake(iter(mk(2)))
+filter-fresh-source-collect-copies-unwarned || extra || TpyCall.param 0 || calls/fresh_arg_frame_seat || part_frame_seat_lifted || b = await atake(iter(mk(2) if f else other))
+filter-fresh-source-collect-copies-unwarned || extra || TpyCall.param 0 || calls/fresh_arg_frame_seat || part_frame_seat_lifted || c = await atake(iter([R(i) for i in range(2, 4)]))
+filter-fresh-source-collect-copies-unwarned || extra || TpyCall.param 0 || calls/fresh_arg_frame_seat || part_frame_seat_lifted || print("lifted arg comp", await atake(iter([R(i) for i in range(2, 4)])))
+filter-fresh-source-collect-copies-unwarned || extra || TpyCall.param 0 || calls/fresh_arg_frame_seat || part_frame_seat_lifted || print("lifted arg cond", await atake(iter(mk(2) if f else other)))
+filter-fresh-source-collect-copies-unwarned || extra || TpyCall.param 0 || calls/fresh_arg_frame_seat || part_frame_seat_lifted || print("lifted arg", await atake(iter(mk(2))))
+filter-fresh-source-collect-copies-unwarned || extra || TpyCall.param 0 || calls/fresh_arg_frame_seat || part_frame_seat_lifted || task = asyncio.create_task(atake(iter(mk(2))))
+filter-fresh-source-collect-copies-unwarned || extra || TpyCall.param 0 || iterators/owning_slot_arguments || part_slots || print("rows iter fresh", take_rows(iter(mk())))
+generic-tuple-bind-copy-unwarned || extra || TpyVarDecl.init at 0 || builtins/key_lambda_generic_element || main || t = a
+generic-tuple-bind-copy-unwarned || extra || TpyVarDecl.init at 0 || generators/payload_slot_declared_copies || main || t = (p, q)
+handler-name-frame-local-copies || extra || TpyVarDecl.init || async/try_except_as_binding || main || _ = e
+head-nested-own-leaf-copies || unplaced || tuple[A, int32] for TpyTupleUnpack.unpack at 0 || tuple/unpack_hands_over || main || for i, s in enumerate(gen_elem()):
+head-nested-own-leaf-copies || unplaced || tuple[A, int32] for TpyTupleUnpack.unpack at 0 || tuple/unpack_hands_over || main || for y, k in zip(gen_elem(), [5, 6]):
+head-nested-own-leaf-copies || unplaced || tuple[int32, A] for TpyTupleUnpack.unpack at 1 || tuple/unpack_hands_over || main || for i, pair in gen_nested(3):
+iterator-alias-copies-position || extra || TpyVarDecl.init || iterators/copy_iter_signature || part_named || sj = st
+iterator-alias-copies-position || extra || TpyVarDecl.init || iterators/copy_iter_signature || part_sources || it = jt
+iterator-alias-copies-position || extra || TpyVarDecl.init || list/warn_ctor_iter_ref_provenance || main || v, n = reversed(cs), 1
+iterator-alias-copies-position || extra || TpyVarDecl.init || list/warn_ctor_iter_ref_provenance || main || w = y
+iterator-alias-copies-position || extra || TpyVarDecl.init || protocols/protocol_twin_caller_const || main || a = it
+iterator-alias-copies-position || extra || TpyVarDecl.init || protocols/protocol_twin_caller_const || main || a = it
+last-use-lent-to-callee-copies || extra || TpyAugAssign.value || dict/warn_dict_copy || main || a |= b
+last-use-lent-to-callee-copies || extra || TpyCall.param 0 || calls/callable_class_callable || main || print(apply(a, 5))
+last-use-lent-to-callee-copies || extra || TpyCall.param 0 || calls/callable_class_callable || main || print(apply(d, 5))
+last-use-lent-to-callee-copies || extra || TpyCall.param 0 || calls/fn_callable_borrow_result || part_guards || print("storage:", as_callable(lambda n: n * 3, 4), run(h, 9))
+last-use-lent-to-callee-copies || extra || TpyCall.param 0 || calls/fn_ref_signature_fit || main || print("object-callable", callc32(w, 5))
+last-use-lent-to-callee-copies || extra || TpyCall.param 0 || iterators/cross_module_span || pool || self._items = ArrayList[T, 8](items)
+last-use-lent-to-callee-copies || extra || TpyCall.param 0 || list/warn_arraylist_extend_copy || main || a = ArrayList[Node, 16](b)
+last-use-lent-to-callee-copies || extra || TpyCall.param 0 || readonly/readonly_param_twins_overloads || part_overload_values || print("value pack after", pack(0, p=q))
+last-use-lent-to-callee-copies || extra || TpyMethodCall.param 0 || calls/argument_sink || main || print("method_callable_object", s.apply(inc))
+last-use-lent-to-callee-copies || extra || TpyMethodCall.param 0 || dict/warn_dict_copy || main || a.update(b)
+last-use-lent-to-callee-copies || extra || TpyMethodCall.param 0 || union/union_convert_core || part_sinks || xs.append(u)
+last-use-lent-to-callee-copies || extra || TpyMethodCall.param 0 || union/union_convert_native || main || xs.append(a)
+last-use-lent-to-callee-copies || extra || TpyMethodCall.param 0 || union/union_convert_native || main || xs.append(a)
+last-use-lent-to-callee-copies || extra || TpyMethodCall.param 0 || union/union_convert_native || main || xs.append(a)
+last-use-lent-to-callee-copies || extra || TpyMethodCall.param 0 || union/union_convert_native || main || xs.append(u)
+last-use-lent-to-callee-copies || extra || TpyMethodCall.param 0 || union/union_convert_native || part_last_use || xs.append(u)
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/os_error_attrs || main || raise d
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/os_error_attrs || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/os_error_ctor || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/os_error_ctor || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/panic_raise_native_exc || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_construction_copy || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_construction_copy || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_from_cause_evaluated || part_order || raise e from Loud(note("value cause"))
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || fixtures || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || part_raise_forms || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || part_raise_forms || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || part_raise_forms || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/raise_name_is_a_read || part_raise_forms || raise e from c
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/system_exit || main || raise ex
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/throw_raise_expr || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/throw_raise_expr || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || exceptions/throw_raise_expr || main || raise e
+last-use-lent-to-callee-copies || extra || TpyRaise.raise_expr || none_safety/closure_and_capture_kills || main || raise e
+last-use-lent-to-callee-copies || extra || TpyVarDecl.init || any/record_in_any || main || a: Any = p
+last-use-lent-to-callee-copies || extra || TpyVarDecl.init || any/warn_copy_into_any || main || a: Any = n
+member-into-wrapper-param-false-copy-warning || missing || TpyCall.param 0 || imports/alias_binding_cross_module || part_cycle_a || bump(n)
+member-into-wrapper-param-false-copy-warning || missing || TpyCall.param 0 || imports/alias_binding_cross_module || part_cycle_a || bump(n)
+min-max-key-winner-copied || extra || TpyArrayLiteral.elements || builtins/borrow_result || main || f = [max(P(5), P(6), key=key_of)]
+min-max-key-winner-copied || extra || TpyVarDecl.init || builtins/borrow_result || main || u = min(P(5), P(6), key=key_of)
+min-max-key-winner-copied || extra || TpyVarDecl.init || builtins/borrow_result_iterable || main || f = max([P(1), P(2)], key=key_of)
+narrowed-owned-union-member-return-copies || extra || TpyArrayLiteral.elements || list/list_own_unwrap || main || more: list[Cat | Dog] = [a, b]
+nested-def-captured-own-return-copies || missing || TpyReturn.value || returns/return_slot_one_read || main || return x
+nested-def-captured-own-return-copies || silent || TpyReturn.value || returns/return_slot_one_read || main || return x
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || u = p
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || u = y
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = q
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = w
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = w
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = w
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = w
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = x
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = x
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = x
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = x
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = x
+open-t-tuple-reseat-storage-residue || extra || TpyVarDecl.init at 0 || generics/generic_tuple_local_forms || main || y = x
+own-element-list-param-false-copy-warning || missing || TpyCall.param 0 || records/valuetype_element_call_arg || main || a = own_elem(owned)
+protocol-param-local-alias-copies || extra || TpyVarDecl.init || iterators/copy_iter_signature || part_sources || it = p
+protocol-param-local-alias-copies || extra || TpyVarDecl.init || protocols/protocol_twin_caller_const || main || q = o
+protocol-param-local-alias-copies || extra || TpyVarDecl.init || protocols/protocol_twin_caller_const || main || q = p
+protocol-param-local-alias-copies || extra || TpyVarDecl.init || protocols/protocol_twin_caller_const || main || q = p
+protocol-param-local-alias-copies || extra || TpyVarDecl.init || protocols/protocol_twin_caller_const || main || q = p
+protocol-param-local-alias-copies || extra || TpyVarDecl.init || protocols/protocol_twin_caller_const || main || q = p
+raise-boxed-exception-copies || extra || TpyRaise.raise_expr || exceptions/box_throwable_mapped_os_error || main || raise boxed
+raise-boxed-exception-copies || extra || TpyRaise.raise_expr || exceptions/box_throwable_mapped_os_error || main || raise stored
+raise-boxed-exception-copies || extra || TpyRaise.raise_expr || exceptions/box_throwable_preserves_dynamic_type || main || raise stored
+raise-boxed-exception-copies || extra || TpyRaise.raise_expr || exceptions/box_throwable_user_subclass || main || raise stored
+raise-boxed-exception-copies || silent || TpyRaise.raise_expr || async/asyncio_gather_settled_all_fail || main || raise r.exception
+raise-boxed-exception-copies || silent || TpyRaise.raise_expr || async/asyncio_gather_settled_exc_positions || main || raise r.exception
+raise-boxed-exception-copies || silent || TpyRaise.raise_expr || async/asyncio_gather_settled_mixed || main || raise r.exception
+raise-boxed-exception-copies || silent || TpyRaise.raise_expr || async/asyncio_gather_settled_subtask_cancel || main || raise r.exception
+raise-boxed-exception-copies || silent || TpyRaise.raise_expr || harness/stdlib_render || asyncio || raise self._exc
+raise-boxed-exception-copies || silent || TpyRaise.raise_expr || harness/stdlib_render || asyncio || raise self._exception
+raise-boxed-exception-copies || silent || TpyRaise.raise_expr || harness/stdlib_render || asyncio._executor || raise exc
+record-at-recursive-alias-param-copied || extra || TpyMethodCall.param 0 || stdlib/json_isinstance_narrow || main || print(json.dumps(d, sort_keys=True))
+record-needle-union-element-copies || unplaced || EqMid for no place || union/union_landing_member || part_records || print("records-needle", leaf in xs, m in xs, EqBase(4) in xs)
+resumable-union-local-copies-reference || extra || TpyVarDecl.init || native/binding_spellings_protocols || part_loop_frame || arg: PeekRows | GrowRows = xs
+resumable-union-local-copies-reference || extra || TpyVarDecl.init || records/value_type_value_form || main || u = u
+tuple-needle-copies-member || unplaced || Box for no place || tuple/tuple_ref_member_compare || main || print((1, b) in ts)
+tuple-needle-copies-member || unplaced || Box for no place || tuple/tuple_ref_member_compare || main || print((2, b) in ts)
+tuple-needle-copies-member || unplaced || Box for no place || tuple/tuple_ref_member_compare || main || print((2, c) not in ts)
+union-nonmovable-member-silent-copy || extra || TpyArrayLiteral.elements || union/union_convert_native || main || return [a]

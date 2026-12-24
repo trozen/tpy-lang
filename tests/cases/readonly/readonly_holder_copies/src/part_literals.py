@@ -29,7 +29,7 @@ def literals() -> None:
     show("literal dict", d[1])
     s = {mkk(3)}  # tpyc: ok
     print("literal set", len(s))
-    r = [mk(4)] * 2  # tpyc: ok
+    r = [mk(4)] * 2  # tpyc: warning(/each place gets its own copy of A; create a separate value for each/)
     show("literal repeat", r[1])
 
 

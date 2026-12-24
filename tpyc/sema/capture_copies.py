@@ -32,6 +32,7 @@ by-value slot copies the slot -- a pointer, or the trait's `T | None`
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from enum import Enum
 from typing import TYPE_CHECKING
 
@@ -39,22 +40,28 @@ from ..identity_map import IdentityMap, IdentitySet
 from ..parse.nodes import (TpyCall, TpyComprehensionGenerator, TpyExpr,
                            TpyForEach, TpyLambda, TpyMethodCall, TpyName,
                            TpyNestedDef, TpyStmt, TpyTupleUnpack, TpyWhile,
-                           value_capture_lambdas, walk_body_stmts,
+                           lambdas_of, value_capture_lambdas, walk_body_stmts,
                            walk_expr_tree)
 from ..prescan import loop_bindings_of
 from ..type_def_registry import has_view_param_form
-from ..typesys import (FrameType, OptionalType, TpyType, peel_slot,
+from ..typesys import (CallableType, FrameType, OptionalType, TpyType,
+                       peel_slot,
                        contains_reference_type, inner_type_param_names,
                        TupleType, UnionType, is_dyn_protocol,
                        param_takes_ownership, union_borrow_form,
                        pointer_repr_optional, unwrap_qualifiers,
                        unwrap_ref_type, unwrap_send_sync)
+from ..value_category import bare_tuple, reference_paths
+from .elem_paths import owned_slot_paths
 from .mutation_propagation import (edges_written_slots, receiver_written,
                                    slot_written)
+from .pending_num import at_path
 from .read_binding import ReadBinding, ReadKind, root_binding
+from .takings import Answer, Answers, PartAnswer, capture_taking, take_capture
 
 if TYPE_CHECKING:
     from ..typesys import FunctionInfo
+    from .elem_paths import ElemPath
     from .context import (FunctionTrackingState, NestedMutationMark,
                           SemanticContext)
 
@@ -70,8 +77,9 @@ class CaptureCopy(Enum):
 
 
 class CopyReason(Enum):
-    """Why an escaping nested def copies a capture rather than moving it,
-    as its move analysis found; the text completes the def's warning."""
+    """What an escaping nested def's move analysis found of a capture: why it
+    copies rather than moves it -- the text completes the def's warning -- or
+    that the capture it moves is still reached."""
     USED_AFTER = (" (used after closure definition, preventing move)."
                   " Reorder code so the closure is the last use, or use"
                   " copy() to make the copy explicit")
@@ -86,6 +94,9 @@ class CopyReason(Enum):
                 " make the copy explicit)")
     # The capture is refused (no copy is made): it warns nothing.
     REFUSED = ""
+    # Moved, though a name read after the closure points into the object
+    # (BUGS.md#escaping-closure-moves-shared-local): no copy to word.
+    STILL_REACHED = "still reached"
 
 
 class ClosureReads:
@@ -202,6 +213,117 @@ def classify_capture(ctx: 'SemanticContext', name: str,
             and _holds_by_value(ctx, name, binding, bare)):
         return CaptureCopy.DEFINITE
     return CaptureCopy.HEDGED
+
+
+def _parts(ctx: 'SemanticContext', slot: TpyType) -> 'frozenset[ElemPath]':
+    """The parts of a captured value of type `slot` whose copy the program
+    could tell or pays for: each object in it, a value whose copy allocates
+    as a whole, nothing of a number."""
+    bare = unwrap_qualifiers(unwrap_send_sync(unwrap_ref_type(slot)))
+    whole = bare_tuple(bare)
+    objects = frozenset(
+        p for p in (reference_paths(whole) if whole is not None else ((),))
+        if contains_reference_type(at_path(bare, p), held_only=True))
+    if objects:
+        return objects
+    bare = ctx.view_storage_verdict(bare) or bare
+    return frozenset({()}) if _copies_expensive(bare) else frozenset()
+
+
+def _capture_answers(ctx: 'SemanticContext', closure: Closure, name: str,
+                     slot: TpyType, copied: bool, verdict: CaptureCopy,
+                     reason: 'CopyReason | None', *, sibling: bool) -> Answers:
+    """What `closure` does with each part of the variable it captures as
+    `name`: moves it in, copies it by `verdict`, or shares it. Of a tuple
+    whose type says which elements it owns, the others are pointers, shared
+    in either form. A nested def (`sibling`) is one object, whatever its
+    signature names."""
+    parts = _parts(ctx, slot)
+    # An open `T`'s storage form is a reference where `T` is an object: the
+    # last use of the name hands nothing on for certain.
+    if (isinstance(closure, TpyNestedDef) and name in closure.move_captures
+            and name not in closure.storage_captures):
+        parts = parts if not sibling else frozenset({()})
+        taken = (PartAnswer(Answer.COPIED, declared=False)
+                 if reason is CopyReason.STILL_REACHED
+                 else PartAnswer(Answer.MOVED))
+    elif copied and verdict is not CaptureCopy.NONE:
+        # A value narrowed where the closure is written is copied as the
+        # member it is there.
+        parts = parts or frozenset({()})
+        refused = (reason is CopyReason.REFUSED if reason is not None
+                   else _lambda_refuses(ctx, closure, slot))
+        # The warning of a readonly object says the copy is certain.
+        taken = PartAnswer(Answer.COPIED, declared=not refused,
+                           hedged=verdict is CaptureCopy.HEDGED
+                           and reason is not CopyReason.READONLY)
+    else:
+        taken = PartAnswer(Answer.SHARED)
+    owned = owned_slot_paths(slot) or parts
+    return tuple((path, taken if path in owned
+                  else PartAnswer(Answer.SHARED)) for path in sorted(parts))
+
+
+def _lambda_refuses(ctx: 'SemanticContext', closure: Closure,
+                    slot: TpyType) -> bool:
+    """Whether lambda `closure` cannot copy a captured `slot`: its lowering
+    refuses the program (a def's move analysis does, `CopyReason.REFUSED`);
+    a `@dynamic` protocol's capture is a pointer."""
+    held = peel_slot(slot)
+    return (isinstance(closure, TpyLambda) and not is_dyn_protocol(held)
+            and ctx.is_type_non_copyable(held))
+
+
+def _record_captures(ctx: 'SemanticContext', closure: Closure,
+                     reads: ClosureReads,
+                     reasons: 'dict[str, CopyReason]',
+                     settled: Callable[[TpyType], TpyType]) -> None:
+    """Write the entry (`takings.Taking`) of every variable `closure`
+    captures, and which of them it owns, for the lowering
+    (`TpyLambda.owned_captures`)."""
+    siblings = ctx.func.closure_captured_defs.get(closure) or {}
+    by_value = by_value_captures(closure, reads.bindings)
+    owned: list[str] = []
+    for name in closure.captured_names:
+        sibling = siblings.get(name)
+        if sibling is not None:
+            held = closure_holding(ctx, sibling, IdentitySet())
+            verdict = held[1] if held is not None else CaptureCopy.NONE
+            copied = copies_sibling(closure, name)
+            slot: TpyType | None = CallableType(
+                tuple(t for _, t in sibling.func.params),
+                sibling.func.return_type)
+        else:
+            binding = reads.bindings.get(name)
+            slot = capture_type(closure, name, binding)
+            copied = name in by_value
+            verdict = (classify_capture(ctx, name, binding, slot,
+                                        reads.read_types.get(name), closure)
+                       if copied else CaptureCopy.NONE)
+            if verdict in (CaptureCopy.DEFINITE, CaptureCopy.COST):
+                owned.append(name)
+        assert isinstance(slot, TpyType), (name, closure.loc)
+        slot = settled(slot)
+        take_capture(ctx, closure, name, slot, _capture_answers(
+            ctx, closure, name, slot, copied, verdict, reasons.get(name),
+            sibling=sibling is not None))
+    if isinstance(closure, TpyLambda):
+        closure.owned_captures = frozenset(owned)
+
+
+def _copied_as(ctx: 'SemanticContext', closure: Closure,
+               name: str) -> 'CaptureCopy | None':
+    """How the warning of capture `name` words its copy, by its entry; None
+    where the entry says the closure makes none, or none that is warned."""
+    entry = capture_taking(ctx, closure, name)
+    copies = [part for _path, part in entry.answers or ()
+              if part.answer is Answer.COPIED and part.declared]
+    if not copies:
+        return None
+    if any(part.hedged for part in copies):
+        return CaptureCopy.HEDGED
+    return (CaptureCopy.DEFINITE if contains_reference_type(
+        unwrap_qualifiers(entry.slot), held_only=True) else CaptureCopy.COST)
 
 
 def _held_as_pointer(typ: TpyType) -> bool:
@@ -522,13 +644,15 @@ def warn_once(ctx: 'SemanticContext', message: str, node: Closure) -> None:
 
 
 def warn_closure_captures(ctx: 'SemanticContext', body: list[TpyStmt],
+                          settled: Callable[[TpyType], TpyType],
                           def_reasons: IdentityMap | None = None) -> None:
-    """Every closure-capture warning of the by-value closures `body`
-    creates (nested lambdas included; a nested def's own body is its own):
-    what each capture copies, a capture the body binds again at a later
-    top-level statement, and one a loop around the closure binds again
-    each iteration. `def_reasons`: per escaping nested def, the
-    `CopyReason` of each capture its move analysis copies."""
+    """The entry of every variable a closure `body` creates captures, at the
+    type `settled` gives it, then every warning of the by-value ones (nested
+    lambdas included; a nested def's own body is its own): what each capture
+    copies, as its entry says, a capture the body binds again at a later
+    top-level statement, and one a loop around the closure binds again each
+    iteration. `def_reasons`: per escaping nested def, the `CopyReason` of
+    each capture its move analysis copies."""
     defs: list[TpyNestedDef] = []
     loops: list[TpyStmt] = []
 
@@ -539,10 +663,16 @@ def warn_closure_captures(ctx: 'SemanticContext', body: list[TpyStmt],
             loops.append(s)
 
     walk_body_stmts(body, lambda e: None, on_stmt)
-    lambdas = value_capture_lambdas(body, nested=True)
+    every = lambdas_of(body, nested=True)
+    lambdas = [(lam, chain) for lam, chain in every if lam.captures_by_value]
     closures: list[Closure] = [*defs, *(lam for lam, _ in lambdas)]
     reads_of: IdentityMap = IdentityMap(
-        (closure, closure_bindings(ctx, closure)) for closure in closures)
+        (closure, closure_bindings(ctx, closure))
+        for closure in (*defs, *(lam for lam, _ in every)))
+    reasons_of = def_reasons if def_reasons is not None else IdentityMap()
+    for closure, reads in reads_of.items():
+        _record_captures(ctx, closure, reads, reasons_of.get(closure) or {},
+                         settled)
     # A lambda inside one that copies the same binding copies that copy,
     # which nothing else reaches: the enclosing lambda's warning speaks
     # for it.
@@ -554,11 +684,9 @@ def warn_closure_captures(ctx: 'SemanticContext', body: list[TpyStmt],
         for lam, chain in lambdas)
     captures: IdentityMap = IdentityMap()
     for closure in closures:
-        reads = reads_of[closure]
-        bindings = reads.bindings
+        bindings = reads_of[closure].bindings
         copied = by_value_captures(closure, bindings)
-        reasons = (def_reasons.get(closure) if def_reasons is not None
-                   else None) or {}
+        reasons = reasons_of.get(closure) or {}
         skip = set(inherited.get(closure) or ()) | {
             n for n, r in reasons.items() if r is CopyReason.REFUSED}
         names = [n for n in copied if n not in skip]
@@ -570,35 +698,17 @@ def warn_closure_captures(ctx: 'SemanticContext', body: list[TpyStmt],
         captures[closure] = (held, bindings)
         sibling_defs = ctx.func.closure_captured_defs.get(closure) or {}
         for name, sibling in sibling_defs.items():
-            if not copies_sibling(closure, name):
-                continue
-            held = closure_holding(ctx, sibling, IdentitySet())
-            if held is not None:
+            if _copied_as(ctx, closure, name) is not None:
+                # What the copy duplicates, which its words name.
+                inner = closure_holding(ctx, sibling, IdentitySet())
+                assert inner is not None, (name, closure.loc)
                 warn_once(ctx, sibling_copy_message(
-                    closure, name, held, reasons.get(name)), closure)
-        owned: list[str] = []
-        for name in copied:
-            if name in sibling_defs:
-                continue
-            binding = bindings.get(name)
-            cap_t = capture_type(closure, name, binding)
-            verdict = classify_capture(ctx, name, binding, cap_t,
-                                       reads.read_types.get(name), closure)
-            if verdict in (CaptureCopy.DEFINITE, CaptureCopy.COST):
-                owned.append(name)
-            # A lambda's by-value capture no copy can be made of is refused
-            # by its lowering, never copied (a def's by its move analysis,
-            # `CopyReason.REFUSED`); a `@dynamic` protocol's is a pointer.
-            held = peel_slot(cap_t) if isinstance(cap_t, TpyType) else None
-            uncopyable = (isinstance(closure, TpyLambda) and held is not None
-                          and not is_dyn_protocol(held)
-                          and ctx.is_type_non_copyable(held))
-            if (verdict is not CaptureCopy.NONE and name in names
-                    and not uncopyable):
+                    closure, name, inner, reasons.get(name)), closure)
+        for name in names:
+            verdict = _copied_as(ctx, closure, name)
+            if name not in sibling_defs and verdict is not None:
                 warn_once(ctx, copy_message(closure, name, verdict,
                                             reasons.get(name)), closure)
-        if isinstance(closure, TpyLambda):
-            closure.owned_captures = frozenset(owned)
     for closure in closures:
         names, bindings = captures[closure]
         for name in names:

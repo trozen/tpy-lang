@@ -7,6 +7,7 @@ part_bindings.py:67: warning: copies A into owned storage; use copy() to make th
 part_bindings.py:80: warning: Escaping closure 'g' copies 't' when it is created; later changes to the original are not seen by 'g' (a readonly object is never given away; use copy() to make the copy explicit)
 part_frames.py:14: warning: copies A into owned storage; use copy() to make this explicit
 part_frames.py:23: warning: copies A into owned storage; use copy() to make this explicit
+part_literals.py:32: warning: each place gets its own copy of A; create a separate value for each
 part_literals.py:49: warning: copies A into owned storage; use copy() to make this explicit
 part_mixed.py:16: warning: copies A into owned storage (tuple element 0); use copy() to make this explicit
 part_mixed.py:25: warning: copies A into owned storage (tuple element 0); use copy() to make this explicit

@@ -1329,8 +1329,8 @@ slots), are TODO.md "Storage placement driven by MIR" step (2)'s next items.
 ### Fact model
 
 A **managed fact** is an attribute of an info object (or of a def,
-`TpyFunction.body_yields`) that one provider
-computes and publishes once, at a named seal (`tpyc/facts/`; the list is
+`TpyFunction.body_yields`, or a parsed module, `TpyModule.takings`) that one
+provider computes and publishes once, at a named seal (`tpyc/facts/`; the list is
 docs/FACTS.md, generated from the registry by `python -m tpyc.facts.doc`; the
 invariants and standing decisions are in docs/FACTS_DESIGN.md). It
 is declared on its owner class with `@fact` over a bodyless method -- the
@@ -1841,12 +1841,37 @@ record copies (`_assert_move_leaves_render_moves` checks both; the one
 exception is a storage local whose rebind copied, which moves its own copy
 on: BUGS.md#owned-local-rebound-from-lvalue-copies-silently). A read no
 owning sink took moves by the lowering's last-use rule. The copy
-diagnostics are its projection: each one the walk registered for a source
-(and a path under it), whatever its kind, is emitted iff a leaf it speaks
-for copies, merged in source order into the body's diagnostics; a name
-read a move-through claim or a container's element copy takes registers
-its record too. No record means the source was never checked; no leaf for
+diagnostics ask the place that took the source, whose answers come from this
+record (`takings`, below); a name read a move-through claim or a container's
+element copy takes registers its record too. No record means the source was never checked; no leaf for
 a `T: ValueType` element means its copy is proven harmless.
+
+`takings` holds the answer per PLACE rather than per source: `take` writes
+one `Taking` for each boundary (`landings.Boundary`) whose slot owns a part
+of the value it receives, and `answer_parts` turns the settled leaves into
+what the place does with each part -- NEW, MOVED, COPIED or SHARED; a part
+holding no object has no answer. The writers are `coerce_expr`, every
+`register_sink`, the element of a container literal or comprehension
+(`_warn_storage_element_copy`), the unpack of anything but a name, and
+`take_capture`: each variable a lambda or nested def captures is a place of
+the closure, whose entry has no source (`Taking.source` is None) and is
+answered by `capture_copies`, which decides all of a body's closures at once
+and words the capture warnings from the entries. A
+walrus binding and the sink around it are two places of one source; any
+other source has one. A body's entries roll back with a trial
+(`FunctionTrackingState.body_takings`); the body's deductions settle their
+slots (`_finalize_taking_slots`), its settlement answers them into
+`SemanticContext.module_takings`, and the table is published as the managed
+fact `TpyModule.takings`. `SemanticContext.taken_at` is the index from a
+source to its place; a source with no place of its own (an arm of a select,
+an open list) is answered from its record. Under the test harness
+`taking_presence` classifies every expression field of the parse nodes and
+checks that each place that takes was asked for its entry, but for the
+operator positions listed in `EXEMPT`; that each captured variable has an
+entry; that every entry's holder is reachable from
+the module's tree; and that each entry has a settled slot, the one its place
+declares (a parameter's or a container element's), and a source no other
+entry has.
 
 A name read's MOVE side is two facts. Fact 1, `binding_ownership`
 (`BindingOwnership`), is which leaf paths of a binding's storage the binding
@@ -1907,15 +1932,17 @@ a const pointer (`CONST_SLOT`: over an owning slot it owns a readonly
 result it does not move) and module storage (`MODULE_STORAGE`: a name the
 planner reads as a module global that sema did not declare global) are
 rows only where fact 1 says the binding owns. The copy DIAGNOSTICS are
-projected from the same record: the walk only registers each owning sink's
-copy diagnostic (`context.PendingCopy`, `SemanticContext.register_copy`),
-with its text and the note naming the read's binding, and settlement emits
-it iff a leaf it speaks for copies (`TypeCompatibility.project_copies`,
-reading the leaf's permission the builder decided); the first held error (a `@nocopy`
-payload's copy) raises after the warnings registered before it. A body whose
-walk fails emits none of its held diagnostics. The record's tests name the
-rows where a record still disagrees with the final diagnostics or with the
-render (`_DIAGNOSTIC_DISAGREEMENTS`, `_RENDER_DISAGREEMENTS`).
+answered from the same record: the walk only registers the words of each
+owning sink's copy (`context.CopyWords`, `SemanticContext.register_copy`),
+with their text and the note naming the read's binding, and settlement
+(`TypeCompatibility.project_copies`) emits them iff the entry of the place
+that took the source says a part they speak for is copied
+(`takings.copies_at`); a source no place took emits them. The first held
+error (a `@nocopy` payload's copy) raises after the warnings registered
+before it. A body whose walk fails emits none of its held diagnostics. The
+record's tests name the rows where a record still disagrees with the final
+diagnostics or with the render (`_DIAGNOSTIC_DISAGREEMENTS`,
+`_RENDER_DISAGREEMENTS`).
 
 `own_copy` holds the owning-slot copy contract of a body whose payload is
 still a type parameter. The sinks warn at the body line, hedged, at

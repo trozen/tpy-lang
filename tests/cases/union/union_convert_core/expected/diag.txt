@@ -1,7 +1,12 @@
 fixtures.py:13: warning: copies Node | int32 into field; use copy() to make this explicit
 fixtures.py:17: warning: copies Node | int32 into field; use copy() to make this explicit
 part_sinks.py:52: warning: copies Bag | int32 into owned storage; use copy() to make this explicit
-part_sinks.py:60: warning: copies Leaf | Node into owned storage; use copy() to make this explicit
+part_sinks.py:60: warning: each place gets its own copy of Leaf | Node; create a separate value for each
+part_sinks.py:68: warning: each place gets its own copy of Leaf | Node; create a separate value for each
+part_sinks.py:83: warning: each place gets its own copy of Dup | Leaf; create a separate value for each
+part_sinks.py:84: warning: each place gets its own copy of Dup; create a separate value for each
+part_sinks.py:91: warning: each place gets its own copy of Dup | Leaf; create a separate value for each
+part_sinks.py:92: warning: each place gets its own copy of Dup; create a separate value for each
 part_elements.py:15: warning: Own[Node | int32] param 'u' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
 part_elements.py:22: warning: copies Leaf | Node into owned storage; use copy() to make this explicit
 part_elements.py:25: warning: copies Leaf | Node into container; use copy() to make this explicit

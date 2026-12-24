@@ -29,8 +29,8 @@ The module's final diagnostics are composed from its hedges and the table
 (`apply_own_copy_verdicts` in `context.py`), and the obligation holds the
 `Diagnostic` the sink emitted, not its index. A body's walk only registers
 its hedges; settlement emits one -- and records its obligation -- only where
-the source's record leaf copies (`TypeCompatibility.project_copies`), so a
-hedge whose leaf moves has no obligation for a verdict to answer.
+the place that took the source copies it (`takings.copies_at`), so a hedge
+whose part moves has no obligation for a verdict to answer.
 
 It is a channel of its own rather than one of the two nearby ones because
 what it defers is different: `representational_type_params` stamps a codegen
@@ -503,30 +503,53 @@ def slot_message(display: TpyType, target: TpyType, dest: str, kind: str,
             f"copies {unwrap_readonly(display)} into {dest}; {remedy}")
 
 
+def several_owners_message(display: TpyType) -> str:
+    """The copy of a value more than one place keeps (`Taking.several`): no
+    `copy()` at the one source written gives each its own."""
+    clause = (f" {HEDGE_CLAUSE}" if copy_is_hedged(display, display) else "")
+    return (f"each place gets its own copy of {display}{clause}; "
+            f"create a separate value for each")
+
+
 def warn_value_call_binding(ctx: 'SemanticContext', expr: TpyExpr,
-                            dest: str) -> None:
+                            dest: str) -> bool:
     """A holder -- a local binding, a frame argument -- as the owning sink
     of a borrow-declared call sema stamped a fresh value
     (a fresh `TpyCallLike.result_form`): it holds a COPY (`P t =
-    ::tpy::min_key(a, __tmp_1, f);`), so where a lent argument is still
-    reached the copy is observable and is warned in the owning slots' words
-    with `dest` named; `copy(...)` is the explicit spelling. A non-copyable
-    type has no copy to make. A transient consumer is not a sink and says
-    nothing."""
+    ::tpy::min_key(a, __tmp_1, f);`), whose words, the owning slots' with
+    `dest` named, are printed where the holder's taking answers that a lent
+    argument is still reached; `copy(...)` is the explicit spelling. A
+    non-copyable type has no copy to make. A transient consumer is not a sink
+    and says nothing. True where the holder has such a value."""
     found = value_call_copy_message(ctx, expr, dest)
-    if found is not None:
-        call, held, message = found
+    if found is None:
+        return False
+    call, held, message = found
+    if message is None:
+        defer_open_call_copy(ctx, call, held, dest)
+    else:
         ctx.copy_warning(message, call, held)
+    return True
+
+
+def defer_open_call_copy(ctx: 'SemanticContext', call: TpyCallLike,
+                         held: TpyExpr, dest: str) -> None:
+    """The words of the copy a holder makes of `held`, read off `call`, whose
+    type is open: a generic body decides before instantiation, which answers
+    a non-copyable payload; `list[T]` in place of `Iterable[T]` lends."""
+    payload = unwrap_readonly(unwrap_ref_type(ctx.get_expr_type(held)))
+    ctx.defer_own_copy_verdict(payload, payload, dest, call, source=held)
 
 
 def value_call_copy_message(
         ctx: 'SemanticContext', expr: TpyExpr,
-        dest: str) -> 'tuple[TpyCallLike, TpyExpr, str] | None':
+        dest: str) -> 'tuple[TpyCallLike, TpyExpr, str | None] | None':
     """The call, the value held and the owning-slot warning for a
-    borrow-declared call stamped a fresh value whose copy into `dest` is
-    observable, or None -- the value is the call itself, or a field /
-    element read off it (`k = next(it, d).q` holds a copy of `q` as much as
-    of the whole result). A non-copyable payload is an error here: there is
+    borrow-declared call stamped a fresh value, held in `dest`, or None --
+    the value is the call itself, or a field / element read off it
+    (`k = next(it, d).q` holds a copy of `q` as much as of the whole
+    result). No warning for an open payload, whose words are hedged
+    (`defer_open_call_copy`). A non-copyable payload is an error here: there is
     no copy to make."""
     while isinstance(expr, TpyCoerce):
         expr = expr.expr
@@ -543,18 +566,10 @@ def value_call_copy_message(
         return None
     payload = unwrap_readonly(unwrap_ref_type(ctx.get_expr_type(held)))
     if type_has_type_param(payload):
-        # A generic body decides the verdict before instantiation, so the
-        # copy is the hedged generic contract (the instantiation answers a
-        # non-copyable payload); `list[T]` in place of `Iterable[T]` lends.
-        if expr.copy_observable:
-            ctx.defer_own_copy_verdict(payload, payload, dest, expr,
-                                       source=held)
-        return None
+        return expr, held, None
     if held is not expr and payload.is_value_type():
         return None
     non_copyable = ctx.is_type_non_copyable(payload)
-    if not (expr.copy_observable or non_copyable):
-        return None
     remedy = "use copy() to make this explicit"
     cursor = undeclared_view_iter(ctx, expr)
     if cursor is not None:

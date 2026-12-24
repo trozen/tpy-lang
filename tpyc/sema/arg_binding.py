@@ -101,6 +101,19 @@ def committed(call) -> bool:
     return isinstance(binding, ArgBinding) and binding.at is not None
 
 
+def written_operands(call: 'TpyCallLike', params: Sequence[ParamInfo]
+                     ) -> 'list[tuple[int, TpyExpr]]':
+    """The written operands of `call`, each with the index of the parameter
+    of `params` it goes to (-1: none by that name)."""
+    if committed(call):
+        return call.binding.committed_evidence(call)
+    # A call that commits no binding (`print`, a `Callable` value) keeps its
+    # written layout.
+    by_name = {p.name: i for i, p in enumerate(params)}
+    return list(enumerate(call.args)) + [
+        (by_name.get(k, -1), a) for k, a in (call.kwargs or {}).items()]
+
+
 def source_view(call, *, peel: bool = True) -> CallSource:
     """What `call` was written with. A committed call's is read back
     through its binding (`ArgBinding.source_view`); any other's argument

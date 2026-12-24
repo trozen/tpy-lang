@@ -12,6 +12,7 @@ from enum import Enum, auto
 from typing import TYPE_CHECKING, Callable
 
 from ..coercions import CoercionContext
+from .takings import element_slot
 from ..parse import TpyExpr, TpyStmt, TpyName, TpyCall, TpyMethodCall, TpyCoerce, TpyFunction, TpyListRepeat, TpyAugAssign, SourceLocation
 from ..parse.nodes import (name_path, TpyStrLiteral, TpySubscript, TpyArrayLiteral,
                            TpyVarDecl, TpyNoneLiteral, TpyTupleLiteral, TpySlice)
@@ -2464,8 +2465,42 @@ class LocalTypeDeduction:
         self._finalize_arm_decl_types()
         self._settle_operation_types()
         self._check_unresolved_pending_generics()
+        self._finalize_taking_slots()
         self.pend.assert_settled(getattr(func, "body", None))
         self.pend.drop_cells()
+
+    def _finalize_taking_slots(self) -> None:
+        """The slot of each place that takes ownership (`takings`), as the
+        body's deductions settled it: views and containers resolved,
+        literals at their default width, a container literal's elements at
+        the element type it was given."""
+        opened, self.ctx.open_taking_slots = self.ctx.open_taking_slots, []
+        for boundary in opened:
+            roles = self.ctx.module_takings.get(boundary.holder)
+            if roles is None or boundary.role not in roles:
+                continue
+            slot = self.settled_slot(roles[boundary.role].slot)
+            roles[boundary.role] = roles[boundary.role]._replace(slot=slot)
+            if contains_pending_leaf(slot):
+                self.ctx.open_taking_slots.append(boundary)
+        for holder, roles in self.ctx.func.body_takings.items():
+            for role, entry in roles.items():
+                built = (self.ctx.get_expr_type(holder)
+                         if isinstance(holder, TpyExpr) else None)
+                slot = (element_slot(self.settled_slot(built), role)
+                        if built is not None else None)
+                roles[role] = entry._replace(
+                    slot=slot if slot is not None
+                    else self.settled_slot(entry.slot))
+
+    def settled_slot(self, t: TpyType) -> TpyType:
+        """Type `t` as the deductions made so far settle it
+        (`_finalize_taking_slots`)."""
+        # A container resolved while the comprehension it holds was open
+        # keeps it in its resolved type.
+        while (s := self._deep_resolve_pending(t, settle_views=True)) != t:
+            t = s
+        return resolve_int_literals(t, self.ctx.default_int_for_literal)
 
     def _settle_operation_types(self) -> None:
         """Settle the operand types of the body's comparisons, membership

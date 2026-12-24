@@ -19,13 +19,15 @@ from ..macro_loader import MacroRegistry
 from .call_sites import ResolverSite
 from ..parse.nodes import (DefaultReferent, SourceLocation, TpyIfExpr, TryTier,
                           binds_before, bound_callee, is_bound_callee,
-                          name_path, visible_type_params)
+                          name_path, visible_type_params, walk_expr_tree)
 from ..parse.imports import EvalKind
 from .. import qnames
 from . import own_copy
 from .value_range import ValueRange
 from .elem_paths import ElemPath
 from .landings import PublishedLandings, publish as publish_landings
+from .pending_num import at_path
+from .takings import copies_at, kept_by_several, merge as merge_takings
 from .def_reach import Reach, def_reach, reach_at
 from .call_writes import structural_protocol_slot
 from ..facts import (FACT_CHECKS, Fact, Seal, check_trait_query, close_trait_window,
@@ -70,6 +72,7 @@ from ..typesys import (
     is_dyn_protocol, contains_pending_leaf, TypeParamRef,
     is_indirection_type, record_owner, is_protocol_type, contains_type_param,
     inner_type_param_names, opt_payload_collapses, slot_optional,
+    copied_value_type,
 )
 from .literal_utils import NO_VALUE
 from ..modules.type_resolution import traversed_once
@@ -86,7 +89,7 @@ from ..type_def_registry import (TypeDef, enum_info_of, get_type_def,
                                  int_traits_of, is_borrowing_view_type)
 from ..parse import (
     TpyExpr, TpyStmt, TpyRecord, TpyFunction, TpyVarDecl, TpyMethodCall,
-    TpyCall, TpyCoerce, TpyName, TpyFieldAccess, TpyTupleLiteral,
+    TpyCall, TpyCoerce, TpyLambda, TpyName, TpyFieldAccess, TpyTupleLiteral,
     TpyStarUnpack, TpyNamedExpr,
     TpyNestedDef,
     TpyGeneratorExpression, TpyForEach, TpyWhile,
@@ -813,23 +816,23 @@ class BorrowTracker:
         aliases' own borrowers are asked too. A loan held through a
         pointer element (`LoanInfo.through_pointer`) is not on the storage.
         """
-        seen: set[str] = set()
-        todo = [name]
+        return not self.borrowers_of(name) <= known_aliases
+
+    def borrowers_of(self, name: str) -> set[Holder]:
+        """Every holder that points into ``name``'s storage (its member paths
+        included), directly or through another borrower."""
+        found: set[Holder] = set()
+        todo: list[Holder] = [name]
         while todo:
             current = todo.pop()
-            if current in seen:
-                continue
-            seen.add(current)
             for key, holders in self.loans.items():
                 if key.root != current:
                     continue
                 for b, loan in holders.items():
-                    if loan.through_pointer:
-                        continue
-                    if b not in known_aliases:
-                        return True
-                    todo.append(b)
-        return False
+                    if not loan.through_pointer and b not in found:
+                        found.add(b)
+                        todo.append(b)
+        return found
 
     def effective_storage(self, name: str) -> StorageKey:
         """Resolve alias chains to find the underlying storage.
@@ -1634,16 +1637,16 @@ class UnneededCopy(OwningRead):
 
 
 @dataclass(eq=False)
-class PendingCopy(OwningRead):
-    """One owning sink's copy diagnostic, registered by the walk and
-    emitted at settlement iff a leaf of its source's record it speaks for
-    copies (`TypeCompatibility.project_copies`): the leaves of `source` (a
-    registered source, or a literal member of one) at and under `path`.
-    The walk decides no ownership: the record does. `text` builds the
+class CopyWords(OwningRead):
+    """The words of one owning sink's copy diagnostic, registered by the
+    walk and printed at settlement where the place that took `source` (or
+    the literal `source` is a member of) copies a part at or under `path`
+    (`takings.copies_at`). The walk decides no copy. `text` builds the
     message from the note on the read's binding (`note`, called at
     settlement; None: no note); an ERROR is the copy a non-copyable payload
     cannot make. `hedge` holds an open payload's obligation fields
-    (`own_copy.OwnCopyObligation`)."""
+    (`own_copy.OwnCopyObligation`), `part` the type of the part at `path`,
+    which the words of several places keeping it name."""
     source: Any
     path: tuple[int, ...]
     level: DiagnosticLevel
@@ -1651,6 +1654,14 @@ class PendingCopy(OwningRead):
     loc: SourceLocation | None
     note: Callable[[], str] | None = None
     hedge: tuple | None = None
+    part: TpyType | None = None
+
+
+class HeldDefault(NamedTuple):
+    """What a default's commit at one slot publishes: its landings and its
+    takings."""
+    landings: IdentityMap
+    takings: IdentityMap
 
 
 class _ClassConstantSentinel:
@@ -2350,6 +2361,10 @@ class FunctionTrackingState:
     # boundary that receives it (`landings`); published into
     # `SemanticContext.union_landings` when the body settles.
     union_landings: IdentityMap = field(default_factory=IdentityMap)
+    # Each place of the body that takes ownership, by the boundary that
+    # receives its value (`takings`); answered and moved into
+    # `SemanticContext.module_takings` when the body settles.
+    body_takings: IdentityMap = field(default_factory=IdentityMap)
     move_through_vars: set[str] = field(default_factory=set)
 
     # --- Prescan / last-use ---
@@ -2852,15 +2867,6 @@ class FunctionTrackingState:
         (every one when a binding borrows the whole tuple)."""
         rec = self.nonowning_bind(name)
         return rec.direct_elems(arity) if rec is not None else frozenset()
-
-    def nonowning_leaves(self, name: str,
-                         paths: Iterable[ElemPath]) -> frozenset[ElemPath]:
-        """The element `paths` of tuple local `name` a binding of it
-        borrows (`NonOwningBind.borrowed_paths`): the whole-function fact
-        once the body is read, at settlement; the bindings walked so far
-        before that."""
-        rec = self.nonowning_bind(name)
-        return rec.borrowed_paths(paths) if rec is not None else frozenset()
 
     def nonowning_line(self, name: str,
                        path: ElemPath | None = None) -> int | None:
@@ -3689,6 +3695,21 @@ class SemanticContext:
     # (`landings`: holder -> {role: {path: member}}), published by each
     # settled body and by the defaults' commit; the lowering reads it.
     union_landings: PublishedLandings = field(default_factory=PublishedLandings)
+    # What each place that takes ownership does with the parts it is given
+    # (`takings`: holder -> {role: Taking}), from every settled body, the
+    # defaults' commit and the checks run after a body settled; published as
+    # `TpyModule.takings`.
+    module_takings: IdentityMap = field(default_factory=IdentityMap)
+    # Of them, the places in a nested def whose slot is a container of the
+    # enclosing body, which settles after it (`_finalize_taking_slots`).
+    open_taking_slots: list[Any] = field(default_factory=list)
+    # Under the test harness, every boundary `takings.take` was asked about,
+    # with the source it was asked for (`taking_presence`).
+    asked_takings: 'IdentityMap | None' = field(
+        default_factory=lambda: IdentityMap() if _ASSERT_SLOT_EFFECTS else None)
+    # The place that took each settled source, by its peeled node
+    # (`takings.copies_at`).
+    taken_at: IdentityMap = field(default_factory=IdentityMap)
     # Every argument a committed call fills from its callee's default
     # (`CallAnalyzer.commit_args`), and the initializer an `@overload`
     # copy binds an omitted parameter to, with each coercion its slot
@@ -3696,9 +3717,9 @@ class SemanticContext:
     # names where it is written, so the lowering spells its names from the
     # root.
     filled_defaults: IdentitySet = field(default_factory=IdentitySet)
-    # Where a default's commit holds its landings instead of publishing
-    # them (`default_landings_held`).
-    held_default_landings: 'list[IdentityMap] | None' = None
+    # Where a default's commit holds its landings and takings instead of
+    # publishing them (`default_landings_held`).
+    held_default_landings: 'list[HeldDefault] | None' = None
     # Each member of a literal source with a record, by its peeled node:
     # the record's key and the member's path in it
     # (`source_records.read_record`).
@@ -3853,6 +3874,9 @@ class SemanticContext:
     # storage (`TypeCompatibility.read_owns_storage`), which the
     # value-category verdicts asked of this context read.
     read_owns_storage: 'Callable[[TpyName], bool] | None' = None
+    # Installed by the analyzer: a type as a diagnostic names it
+    # (`TypeCompatibility.diag_type`).
+    diag_type: 'Callable[[TpyType], TpyType] | None' = None
     # Installed by the analyzer: whether a read may hand its object on as
     # far as its access goes (`TypeCompatibility.read_gives`).
     read_gives: 'Callable[..., bool] | None' = None
@@ -4471,20 +4495,25 @@ class SemanticContext:
                       note: 'Callable[[], str] | None' = None,
                       hedge: 'tuple | None' = None) -> None:
         """An owning sink's copy diagnostic. A body's walk only registers
-        it (`PendingCopy`), for settlement to emit iff the record leaf it
-        speaks for copies (`TypeCompatibility.project_copies`); outside a
-        walk that holds its copies (a check run after settlement) it is
-        emitted here, an error raised."""
+        its words (`CopyWords`), for settlement to print where the source's
+        place copies (`TypeCompatibility.project_copies`); outside a walk
+        that holds its copies (a check run after settlement) the same
+        answer is asked here, an error raised."""
         text = (message if callable(message)
                 else (lambda _note, m=message: m))
         loc = (at if isinstance(at, SourceLocation) or at is None
                else self._resolve_loc(at))
         name = (source.name if isinstance(source, TpyName) else "")
-        entry = PendingCopy(name, at, source, path, level, text, loc, note,
-                            hedge)
+        part = (at_path(self.get_expr_type(source), path)
+                if source is not None else None)
+        entry = CopyWords(name, at, source, path, level, text, loc, note,
+                          hedge, self.diag_type(copied_value_type(part))
+                          if part is not None else None)
         if self.func.copies_from is not None:
             self.assert_slot_effect("a copy diagnostic")
             self.func.owning_reads.append(entry)
+            return
+        if copies_at(self, source, path) is False:
             return
         if level is not DiagnosticLevel.ERROR:
             self.assert_slot_effect("a copy warning")
@@ -4495,11 +4524,50 @@ class SemanticContext:
                                 else self._resolve_loc(None))
         self.diagnostics.append(diag)
 
-    def copy_diagnostic(self, entry: 'PendingCopy',
+    def forget_factory_lambda(self, replaced: TpyLambda) -> None:
+        """Drop what the places under `replaced`, a class factory's lambda a
+        later walk builds again, took, and what its sinks registered."""
+        gone = IdentitySet()
+
+        def visit(node: TpyExpr) -> bool:
+            # A default filled in is its declaration's node, not the lambda's.
+            if node in self.filled_defaults:
+                return False
+            gone.add(node)
+            if isinstance(node, TpyLambda):
+                walk_expr_tree(node.body, visit)
+            elif (isinstance(node, (TpyName, TpyFieldAccess))
+                  and node.factory_expansion is not None):
+                walk_expr_tree(node.factory_expansion, visit)
+            return True
+
+        walk_expr_tree(replaced, visit)
+        fs = self.func
+        tables = [fs.body_takings, fs.tuple_sinks, self.module_takings,
+                  self.taken_at]
+        if self.asked_takings is not None:
+            tables.append(self.asked_takings)
+        for node in gone:
+            for table in tables:
+                table.pop(node, None)
+        fs.owning_reads = [r for r in fs.owning_reads
+                           if not (isinstance(r, CopyWords)
+                                   and peel_value_wrappers(r.source) in gone)]
+
+    def copy_diagnostic(self, entry: 'CopyWords',
                         note: str) -> Diagnostic:
-        """The diagnostic of copy `entry` with `note`; a hedge's obligation
-        is recorded against it."""
-        diag = Diagnostic(entry.level, entry.text(note), entry.loc)
+        """The diagnostic of copy `entry` with `note`: in its own words, or,
+        where several places keep the value (`takings.kept_by_several`), in
+        the one text of such a copy, at the read each place is given: at
+        one location the texts of two places would read as one. A hedge's
+        obligation is recorded against it."""
+        if (entry.level is DiagnosticLevel.WARNING
+                and kept_by_several(self, entry.source, entry.path)):
+            diag = Diagnostic(entry.level,
+                              own_copy.several_owners_message(entry.part),
+                              self._resolve_loc(entry.source))
+        else:
+            diag = Diagnostic(entry.level, entry.text(note), entry.loc)
         if entry.hedge is not None:
             display, target, dest, kind, hint = entry.hedge
             self.add_own_copy_obligation(own_copy.OwnCopyObligation(
@@ -5365,6 +5433,20 @@ class SemanticContext:
         rec = self.container_literals.get(literal_id)
         return rec if isinstance(rec, ListLiteralInfo) else None
 
+    def own_literal_id(self, expr: TpyExpr,
+                       typ: TpyType | None = None) -> int | None:
+        """The literal id the type `expr`'s analysis returned (`typ`, by
+        default its record's) names, when that literal record is `expr`'s
+        own."""
+        if typ is None:
+            rec = self.analysis_records.get(expr)
+            if rec is None:
+                return None
+            typ = rec.typ
+        lid = getattr(unwrap_qualifiers(typ), "literal_id", None)
+        info = self.container_literals.get(lid) if lid is not None else None
+        return lid if info is not None and info.expr is expr else None
+
     def set_expr_type(self, expr: TpyExpr, typ: TpyType) -> None:
         """Cache the type of an expression."""
         if _ASSERT_BINDER_CARRIERS:
@@ -5637,15 +5719,19 @@ class SemanticContext:
     @contextmanager
     def default_check_scope(self, *, query: bool = False) -> Iterator[None]:
         """The analysis of a default at one slot (`DefaultJudge.land`): a
-        function state of its own, committed, whose landings are published
-        at exit and whose warnings are dropped -- a default commits nothing
-        else; no body settles it, so its analysis settles itself
+        function state of its own, committed, whose landings and takings are
+        published at exit and whose warnings are dropped -- a default
+        commits nothing else; no body settles it, so its analysis settles itself
         (`DefaultJudge._slot_analysis`). An error the
         analysis reports is raised at the default. Under `query` the
         analysis commits into its own function state alone and nothing is
         published (`DefaultJudge.check_at`): the verdict reads the
         conversion and the member the committed analysis decides."""
         saved_func, saved_probe = self.func, self.probe_slot
+        saved_takings = self.module_takings, self.taken_at, self.asked_takings
+        self.module_takings, self.taken_at = IdentityMap(), IdentityMap()
+        if query:
+            self.asked_takings = None
         before = len(self.diagnostics)
         self.func = FunctionTrackingState()
         self.probe_slot = ProbeSlot.COMMITTED
@@ -5654,15 +5740,17 @@ class SemanticContext:
             yield
             failed = False
         finally:
-            landings = self.func.union_landings
+            held = HeldDefault(self.func.union_landings, self.module_takings)
             self.func, self.probe_slot = saved_func, saved_probe
+            self.module_takings, self.taken_at, self.asked_takings = (
+                saved_takings)
             reported = self.diagnostics[before:]
             del self.diagnostics[before:]
             if not query and not failed:
                 if self.held_default_landings is not None:
-                    self.held_default_landings.append(landings)
+                    self.held_default_landings.append(held)
                 else:
-                    publish_landings(landings, self.union_landings)
+                    self.publish_held_landings([held])
         error = next((d for d in reported
                       if d.level is DiagnosticLevel.ERROR), None)
         if error is not None:
@@ -5677,21 +5765,22 @@ class SemanticContext:
             self.filled_defaults.add(value)
 
     @contextmanager
-    def default_landings_held(self) -> 'Iterator[list[IdentityMap]]':
-        """Defaults checked in this scope hold their landings in the list
+    def default_landings_held(self) -> 'Iterator[list[HeldDefault]]':
+        """Defaults checked in this scope hold what they commit in the list
         yielded, for `publish_held_landings` once it is known whether a C++
         declaration renders them."""
         saved = self.held_default_landings
-        held: list[IdentityMap] = []
+        held: list[HeldDefault] = []
         self.held_default_landings = held
         try:
             yield held
         finally:
             self.held_default_landings = saved
 
-    def publish_held_landings(self, held: 'list[IdentityMap]') -> None:
-        for landings in held:
-            publish_landings(landings, self.union_landings)
+    def publish_held_landings(self, held: 'list[HeldDefault]') -> None:
+        for default in held:
+            publish_landings(default.landings, self.union_landings)
+            merge_takings(self, default.takings)
 
     def assert_union_boundary(self) -> None:
         """Under the test harness, a committing check that lands a value

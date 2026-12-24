@@ -1,0 +1,2 @@
+fixtures.py:74: warning: Own[P] param 'p' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+part_walrus.py:79: warning: copies P into owned storage; use copy() to make this explicit

@@ -14,7 +14,8 @@ main.py:140: warning: copies A into owned storage (tuple element 1); use copy() 
 main.py:150: warning: copies tuple[A, int32] into owned storage; use copy() to make this explicit
 main.py:160: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
 main.py:166: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
-main.py:171: warning: copies A into field; use copy() to make this explicit ('a' is bound to existing storage at line 171)
+main.py:171: warning: each place gets its own copy of A; create a separate value for each
+main.py:171: warning: each place gets its own copy of A; create a separate value for each
 main.py:178: warning: copies A into owned storage; use copy() to make this explicit
 main.py:187: warning: copies A into owned storage; use copy() to make this explicit
 main.py:192: warning: copies A into owned storage; use copy() to make this explicit

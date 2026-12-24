@@ -1,1 +1,3 @@
 10
+captured 7
+readonly 20

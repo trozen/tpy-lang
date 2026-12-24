@@ -133,6 +133,8 @@ from .calls import CallAnalyzer, filled_default, materialized_default
 from .default_judge import DefaultJudge
 from .methods import MethodAnalyzer
 from .statements import StatementAnalyzer
+from .taking_presence import check_presence
+from .takings import publish_takings
 from .nonlocal_binding import (EnclosingScopeFacts, bind_nonlocals,
                                enter_enclosing_scope)
 
@@ -558,6 +560,7 @@ class SemanticAnalyzer:
         self.compat = TypeCompatibility(self.ctx)
         self.ctx.read_owns_storage = self.compat.read_owns_storage
         self.ctx.read_gives = self.compat.read_gives
+        self.ctx.diag_type = self.compat.diag_type
         self.iterable = IterableHelper(self.ctx)
         self.deduction = LocalTypeDeduction(self.ctx, self.compat)
 
@@ -1702,9 +1705,9 @@ class SemanticAnalyzer:
                     own_copy.discharge_edge(self.ctx, self.type_ops, edge,
                                             seen, verdicts)
 
-    def finalize_borrow_checks(self) -> None:
+    def finalize_borrow_checks(self, module: TpyModule) -> None:
         """Emit / suppress deferred borrow warnings using fully-propagated
-        cross-module facts. Compiler runs this once per analyzer in a
+        cross-module facts, and publish what `module`'s places take. Compiler runs this once per analyzer in a
         third workspace-wide pass after every import component has
         published its Phase 2 facts, guaranteeing that
         `resolve_pending_borrow_checks` reads finalized
@@ -1726,6 +1729,9 @@ class SemanticAnalyzer:
         # Last diagnostic-emitting step for this analyzer, so it is where a
         # body analyzed once per clone collapses back to one report.
         self.ctx.collapse_duplicate_diagnostics()
+        if self.ctx.asked_takings is not None:
+            check_presence(self.ctx, module)
+        publish_takings(self.ctx, module)
 
     def _normalize_function_info_refs(self) -> None:
         """Apply make_ref to all registered FunctionInfo param/return types.
@@ -2964,7 +2970,8 @@ class SemanticAnalyzer:
                     self._move_or_copy(node, cap_name, names_used_after,
                                        copy_reasons, raw_type, gives=gives)
         self._lambda_sibling_reasons(body, def_reasons)
-        warn_closure_captures(self.ctx, body, def_reasons)
+        warn_closure_captures(self.ctx, body, self.deduction.settled_slot,
+                              def_reasons)
         func = self.ctx.func.current_function
         if func is not None:
             self._record_escaping_captured_locals(func, body,
@@ -3037,6 +3044,9 @@ class SemanticAnalyzer:
         if isinstance(closure, TpyLambda):
             return False
         closure.move_captures.add(name)
+        if (raw_type is not None and not used_after.isdisjoint(
+                self.ctx.func.borrow_tracker.borrowers_of(name))):
+            reasons[name] = CopyReason.STILL_REACHED
         return True
 
     def _lambda_sibling_reasons(self, body: list[TpyStmt],
@@ -4425,7 +4435,7 @@ class SemanticAnalyzer:
                         f"declaration-only", stmt)
         self.deduction.resolve_all()
         self.compat.drain_deferred_escape_checks()
-        warn_closure_captures(self.ctx, stmts)
+        warn_closure_captures(self.ctx, stmts, self.deduction.settled_slot)
         # The top level settles as every body does.
         self.compat.settle_owning_reads(stmts)
         self._store_analysis_results(carrier, scan)

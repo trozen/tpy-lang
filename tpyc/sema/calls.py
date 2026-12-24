@@ -74,6 +74,7 @@ from .arg_binding import (
     ArgBinding, BindReject, CallSource, Candidate, bind, candidate_of,
     committed, adopt_temp_call, positional_param_index, relaid_copy,
     relayout, source_view, temp_call_args, typed_dict_params,
+    written_operands,
 )
 from .call_lends import (
     LendSource, MayLend, borrow_declared_sources,
@@ -97,7 +98,7 @@ from ..value_category import (declared_result_is_value, frame_factory_callee, is
 from .own_copy import (KIND_SLOT, copy_result_under_write,
                        lost_write_message,
                        slot_message, undeclared_view_iter,
-                       value_call_copy_message)
+                       defer_open_call_copy, value_call_copy_message)
 from .iter_loans import IterElementSource, iter_element_source, temp_arg_spelling
 from .overloads import (
     type_matches_numeric,
@@ -146,6 +147,7 @@ from .capture_copies import nested_def_param_written
 from .slot_hint import ClassMember, SlotHint
 from .pending_num import (bare_slot, literal_entries, pending_leaves, receives_pending,
                           strip_int, value_family)
+from .takings import note_asked, take_spread
 from .type_join import user_type_name
 from .send_chain import why_not_send, why_not_sync, render_chain
 from .bound_check import type_param_bound_error, validate_type_param_bounds
@@ -1169,15 +1171,7 @@ class CallAnalyzer:
                 or fi.qualified_name == qnames.COPY):
             return
         params = fi.params
-        if committed(call):
-            slots = call.binding.committed_evidence(call)
-        else:
-            # A call that commits no binding (`print`, `isinstance`, ...)
-            # keeps its written layout.
-            by_name = {p.name: i for i, p in enumerate(params)}
-            slots = list(enumerate(call.args)) + [
-                (by_name.get(k, -1), a) for k, a in (call.kwargs or {}).items()]
-        for idx, arg in slots:
+        for idx, arg in written_operands(call, params):
             inner = peel_coerce(arg)
             if not (isinstance(inner, TpyCallLike)
                     and inner.result_form is ResultForm.COPY):
@@ -1201,7 +1195,12 @@ class CallAnalyzer:
             if not param_has_mutable_borrow_surface(ptype):
                 continue
             found = value_call_copy_message(self.ctx, inner, dest)
-            if found is not None:
+            # Nothing takes the argument: the callee only borrows the copy.
+            if found is None or not inner.copy_observable:
+                continue
+            if found[2] is None:
+                defer_open_call_copy(self.ctx, inner, inner, dest)
+            else:
                 self.pending_argument_copies.append(
                     (fi, idx, found[2], getattr(inner, 'loc', None),
                      found[1]))
@@ -1489,10 +1488,19 @@ class CallAnalyzer:
                 param=self.arg_param(ctor, fld.name),
                 boundary=param_boundary(td_call, i))
         self.publish_filled(td_call, layout.filled)
+        self._take_fields(td_call, ctor, layout)
         self.ctx.set_expr_type(td_call, td_type)
         # Built analyzed: the receive meets it through its record.
         self.expr.note_analysis(td_call, td_type, None)
         return td_call
+
+    def _take_fields(self, call: TpyCall, ctor: FunctionInfo,
+                     layout: 'ArgLayout') -> None:
+        """TypedDict construction `call`, laid out as `layout`, holds what
+        each parameter of `ctor` receives."""
+        for arg, i in zip(call.args, layout.binding.param_order()):
+            self.compat.check_stored_whole(arg, ctor.params[i].type,
+                                           param_boundary(call, i))
 
     def _resolve_inferred_type_arg(self, t: "TpyType | int") -> "TpyType | int":
         return resolve_inferred_type_arg(t, self.ctx.default_int_for_literal)
@@ -1611,10 +1619,12 @@ class CallAnalyzer:
         declared = cand.declared
         own = (self._own_ctor_view(record, declared)
                if record.is_generic() and declared is not None else None)
-        self.commit_winner(
+        layout = self.commit_winner(
             expr, cand, f"{record.name}()", scope=scope, kwargs_arg=kwargs_arg,
             declared_types=([p.type for p in own.params]
                             if own is not None else None))
+        if record.is_typed_dict and self.step_commits(expr):
+            self._take_fields(expr, cand.matched, layout)
 
     def _stamp_construction(
         self,
@@ -3998,6 +4008,15 @@ class CallAnalyzer:
 
         expr.cast_target_type = target_type
         expr.cast_source_is_any = isinstance(source_type, AnyType)
+        if expr.cast_source_is_any:
+            # The extracted object is the caller's own; any other cast hands
+            # its argument back. Under a written `copy()` it is only read.
+            holder, at = self.expr.holder(expr), param_boundary(expr, 1)
+            if isinstance(holder, TpyExpr) and self.compat.is_copy_call(
+                    holder):
+                note_asked(self.ctx, at, expr.args[1])
+            else:
+                self.compat.check_stored_whole(expr.args[1], target_type, at)
         expr.resolved_function_info = FunctionInfo(
             name="cast",
             params=[],
@@ -4078,9 +4097,8 @@ class CallAnalyzer:
 
     def _warn_unnecessary_copy(self, arg: TpyExpr) -> None:
         """Warn when copy(x) is passed to Own[T] param but x is at last use."""
-        if not (isinstance(arg, TpyCall) and len(arg.args) == 1
-                and arg.resolved_function_info
-                and arg.resolved_function_info.qualified_name == "tpy.copy"):
+        if not (isinstance(arg, (TpyCall, TpyMethodCall))
+                and len(arg.args) == 1 and self.compat.is_copy_call(arg)):
             return
         if self.compat.advise_unneeded_copy(arg) is not None:
             self.compat.check_own_consumption(arg)
@@ -4117,7 +4135,8 @@ class CallAnalyzer:
             f"to make the unconditional build explicit", arg)
 
     def check_own_param(self, arg: TpyExpr, arg_type: TpyType,
-                        pname: str, ptype: TpyType) -> None:
+                        pname: str, ptype: TpyType,
+                        boundary: 'Boundary | None') -> None:
         """Run Own[T] / Own[T]|None param checks: @nocopy error and unnecessary-copy warning.
 
         Handles both bare Own[T] and Own[T] | None parameter types.
@@ -4150,7 +4169,7 @@ class CallAnalyzer:
         # or a yield is: one check per source.
         if param_takes_ownership(ptype) or owned_slot_paths(ptype):
             self.compat.check_tuple_result(arg, ptype, TupleSink.ARG,
-                                           pname=pname)
+                                           boundary, pname=pname)
         bare = unwrap_readonly(ptype)
         # The walk's view only picks the copy's words -- the whole owned
         # tuple's; the record decides whether it copies.
@@ -4192,7 +4211,8 @@ class CallAnalyzer:
                     f"copy() to make this explicit", arg, arg)
         if own_ptype is None:
             return
-        self.compat.register_owned_result(arg, own_ptype, TupleSink.ARG)
+        self.compat.register_owned_result(arg, own_ptype, TupleSink.ARG,
+                                          boundary)
         if (isinstance(passed, TpyTupleLiteral)
                 and isinstance(own_ptype.wrapped, TupleType)):
             # The parameter OWNS the tuple like a field: every member is held
@@ -4257,12 +4277,11 @@ class CallAnalyzer:
                     and not holds_slot_wrapper(self.ctx, arg, slot))):
             return
         sink = SinkCopy(inner, inner, f"{self.compat.diag_type(wrapper)} {where}")
-        self.compat.register_sink(arg, OwnType(inner), None)
-        moved = (isinstance(arg, TpyName)
-                 and self.compat.claim_name_move(arg, OwnType(inner),
-                                                 sink=sink))
-        if self.compat.source_copies_into_storage(arg, moved):
-            self.compat.register_sink_copy(sink, arg)
+        self.compat.register_sink(arg, OwnType(inner), None,
+                                  boundary=boundary)
+        if isinstance(arg, TpyName):
+            self.compat.claim_name_move(arg, OwnType(inner), registers=False)
+        self.compat.register_sink_copy(sink, arg)
 
     def mark_pending_slot_context(self, arg: TpyExpr, arg_type: TpyType,
                                   ptype: TpyType) -> None:
@@ -7121,7 +7140,7 @@ class CallAnalyzer:
         if not own_checks and isinstance(arg_type, OwnType):
             arg_type = arg_type.wrapped
         if own_checks:
-            self.check_own_param(arg, arg_type, pname, check_ptype)
+            self.check_own_param(arg, arg_type, pname, check_ptype, boundary)
         self.consume_at_iterating_slot(arg, check_ptype,
                                        call if call is not None else arg)
         skip_coerce = (is_char_literal_init(check_ptype, arg_type, arg)
@@ -7138,6 +7157,13 @@ class CallAnalyzer:
             self.check_alias_member_arg(arg, arg_type, check_ptype,
                                         self.param_noun(declared, pname),
                                         boundary)
+            bound = self._owning_bound(
+                declared, pname, arg_type
+                if isinstance(unwrap_ref_type(check_ptype), TypeParamRef)
+                else check_ptype)
+            if bound is not None:
+                self.compat.check_bound_elements(arg, arg_type, bound,
+                                                 boundary)
         # After the coercion: a handle's deref reads the place it points at.
         self.compat.note_open_same_t_arg(args[i], check_ptype)
         if vpc:
@@ -7145,6 +7171,40 @@ class CallAnalyzer:
         if own_checks:
             self.mark_pending_slot_context(arg, arg_type, ptype)
         return arg_type
+
+    def _owning_bound(self, declared: FunctionInfo | None, pname: str,
+                      given: TpyType) -> 'TpyType | None':
+        """The owning element slot (`owning_element_slot`) that bounds the
+        type parameter, of callee `declared` or of its class, parameter
+        `pname` is declared as, where it stands for `given`; None for any
+        other parameter. The callee iterates the argument as the bound
+        says, whatever type the parameter stands for."""
+        if declared is None:
+            return None
+        # A method's call analyzes its parameters substituted.
+        callee = declared.root
+        param = next((p for p in callee.params if p.name == pname), None)
+        t = (unwrap_readonly(unwrap_ref_type(param.type))
+             if param is not None else None)
+        if not isinstance(t, TypeParamRef):
+            return None
+        owner = self._callee_owner(callee)
+        bound = {**(owner.type_param_bounds if owner is not None else {}),
+                 **(callee.type_param_bounds or {})}.get(t.name)
+        if not isinstance(bound, TpyType) or not owning_element_slot(
+                bound, self.ctx.registry):
+            return None
+        step = unwrap_own(builtin_modules.get_iterable_element_type(
+            bound, registry=self.ctx.registry))
+        elem = builtin_modules.get_iterable_element_type(
+            unwrap_own(unwrap_ref_type(given)), registry=self.ctx.registry)
+        # The bound's own parameters stand for parts of the elements given.
+        solved = InferenceBindings()
+        if elem is None or not self.type_ops.match_type_with_inference(
+                step, unwrap_own(unwrap_ref_type(elem)), solved):
+            return bound
+        settle_inferred(solved)
+        return substitute_type_params_structural(bound, solved)
 
     def warn_wide_literal_arg(self, arg: TpyExpr, ptype: TpyType, *,
                               conversion: FunctionInfo | None = None) -> None:
@@ -7972,6 +8032,7 @@ class CallAnalyzer:
                         f"'{unpacked_elem}' needs a conversion to '{elem_type}' "
                         f"that *unpacking cannot apply (call to '{func.name}')",
                         arg)
+                take_spread(self.compat, boundary_of(arg, "expr"), elem_type)
                 continue
             packed.append(i)
         elements = [vararg_exprs[i] for i in packed]

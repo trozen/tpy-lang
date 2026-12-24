@@ -254,6 +254,7 @@ verdict changes is snapshot churn (`tests/README.md` "MIR verdict snapshot").
    - `# tpyc: mir_copy(x)` -- a write of `x` on the line is a `MIRCopy`.
    - `# tpyc: mir_write(x)` -- a non-initializing write event (in place, own-site replacement, optional assign, a callee's published write, a move out of owned storage) on the line replaces `x`'s storage.
    - `# tpyc: mir_borrows(x, a|b)` -- after the line's last statement in each block, holder `x`'s possible referents are exactly the set: a parameter / local / global name (a borrowed parameter's outside referent by the parameter), a field path `r.name`, `static` for a literal; storage with no name is spelled by the named slot that bound it (`r` for `r = P(1)`), `r@<line>` when that name bound several.
+   - `# tpyc: copy_gap(slug, direction, place)` -- the harness holds what sema recorded about copies against the copies the generated C++ makes at every place that takes ownership (`tests/README.md` "Copy check"); this names one known disagreement at its line by its BUGS.md slug and the direction and place the failure prints, and fails once the two agree there. Comp-phase only; never in an `error_` case.
 4. Run `uv run python tests/update_snapshots.py {name}` to generate expected outputs.
 5. Run `uv run pytest -k {name}` to verify.
 

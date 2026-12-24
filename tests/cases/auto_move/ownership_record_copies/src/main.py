@@ -168,7 +168,7 @@ def keep_peek[T](out: list[T], c: Cell[T]) -> None:
 
 def chained(h: H, a: A) -> None:
     # a chained store copies into each field
-    h.p = h.q = a  # tpyc: warning(/copies A into field/)
+    h.p = h.q = a  # tpyc: warning(/each place gets its own copy of A; create a separate value for each/)
 
 
 def lam_value(a: A) -> Own[A]:

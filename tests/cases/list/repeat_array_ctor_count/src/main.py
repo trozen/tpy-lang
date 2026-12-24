@@ -13,7 +13,7 @@ class P:
 
 
 def main():
-    ps = [P()] * 3
+    ps = [P()] * 3  # tpyc: warning(/each place gets its own copy of P; create a separate value for each/)
     print(len(ps), len(log))
     pair = [10, 20] * 3
     print(len(pair), pair[0], pair[1], pair[3], pair[5])

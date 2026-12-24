@@ -8803,6 +8803,11 @@ class ListLiteralInfo(ContainerLiteralInfo):
     passed_to_span_param: bool = False
     coerced_element_type: Optional[TpyType] = None  # Element type from typed param (list[T] or Span[T])
     needs_list_type: bool = False  # Used in or/and/ternary with another list -- cannot become Array
+    # A repeat written directly at a `list` slot is built as that list there,
+    # also where the record resolves to the lazy repeat its unknown count
+    # gives it. Read by the copy record alone (`takings._answered`): the
+    # container the record resolves to does not follow from it.
+    built_at_list_slot: bool = False
 
     def pending_type(self) -> 'PendingListType':
         return PendingListType(self.element_type, self.size, self.literal_id)

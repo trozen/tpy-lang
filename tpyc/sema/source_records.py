@@ -15,9 +15,8 @@ so a coercion or a walrus wrapped around the source reads the same record.
 Whether a leaf COPIES comes from the source facts the builder reads, a
 name read's from the one ownership verdict (`TypeCompatibility.name_moves`);
 a copied leaf is WARNED, or HEDGED for an open payload, by its own type.
-The copy diagnostics are projected from it: the walk only registers each
-owning sink's copy diagnostic (`context.PendingCopy`), and settlement emits
-it iff a leaf it speaks for copies (`TypeCompatibility.project_copies`).
+The copy diagnostics ask the entry of the place that took the source, which
+is answered from the record's leaves (`takings.copies_at`).
 
 Every reader of an owning sink's copy-or-move verdict -- sema's settlement
 and the lowering alike -- asks the record one way: `read_record` /
@@ -256,13 +255,6 @@ class SourceRecord:
         leaf = self.leaves.get(())
         return (leaf is not None and leaf.permission.copies
                 and leaf.in_place)
-
-    def copies_at(self, path: ElemPath) -> bool | None:
-        """Whether the sink copies a leaf at or under `path`; None where
-        the record holds no leaf there."""
-        mine = [leaf for p, leaf in self.leaves.items()
-                if p[:len(path)] == path]
-        return any(leaf.permission.copies for leaf in mine) if mine else None
 
 
 NO_RECORD = SourceRecord({})

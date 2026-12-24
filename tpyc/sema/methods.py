@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Callable, NamedTuple, Sequence
 
 from .. import qnames
 from ..typesys import (
-    ElementEffect,
+    ElementEffect, peel_slot,
     TpyType, NominalType, OwnType, OptionalType, PendingListType, PendingSetType,
     SuperType, TypeParamRef, FunctionInfo, bind_like, bind_view, VOID, is_protocol_type,
     make_readonly,
@@ -34,7 +34,8 @@ from ..namespace import BindingKind
 from ..coercions import CoercionContext
 from ..prescan import expr_to_narrowing_key
 from .compatibility import InferredSlot, inferred_receiver
-from .landings import param_boundary
+from .landings import boundary_of, param_boundary
+from .takings import take
 from ..diagnostics import OPTIONAL_NONE_ACCESS_WARNING, SemanticError
 from ..type_def_registry import is_list, is_set, is_borrowing_view_type, protocol_info_of
 from .bound_check import builtin_owned, raise_if_class_param_bound_violated
@@ -1187,9 +1188,12 @@ class MethodAnalyzer:
             if binding is None:
                 self.ctx.consume_name(expr.obj,
                                       ConsumeCause.CONSUMING_METHOD, expr)
-            self._check_consuming_receiver(expr.obj, binding)
+            self._check_consuming_receiver(expr, expr.obj, binding)
+        else:
+            take(self.compat, boundary_of(expr, "obj"), expr.obj,
+                 OwnType(peel_slot(self.ctx.get_expr_type(expr.obj))))
 
-    def _check_consuming_receiver(self, recv: TpyName,
+    def _check_consuming_receiver(self, call: TpyMethodCall, recv: TpyName,
                                   binding: 'CompTarget | None') -> None:
         """A consuming call takes its receiver as an owning sink does: a
         name that owns its value moves in; one that does not (a borrowed
@@ -1197,15 +1201,17 @@ class MethodAnalyzer:
         sink's copy. A `for` variable's ownership is its iteration's; a
         comprehension variable's is its clause's (`binding`,
         `comp_elem_moves`)."""
-        if binding is None and recv.name in self.ctx.func.loop_vars:
-            return
         t = self.ctx.get_expr_type(recv)
         bare = unwrap_readonly(unwrap_ref_type(t)) if t is not None else None
         if isinstance(bare, OwnType):
             bare = unwrap_readonly(bare.wrapped)
         if bare is None or bare.is_value_type():
             return
-        self.compat.register_sink(recv, OwnType(bare), None)
+        if binding is None and recv.name in self.ctx.func.loop_vars:
+            take(self.compat, boundary_of(call, "obj"), recv, OwnType(bare))
+            return
+        self.compat.register_sink(recv, OwnType(bare), None,
+                                  boundary=boundary_of(call, "obj"))
         if binding is not None:
             # The copy is registered whatever the clause decides: its record
             # says whether the receiver moved (`comp_moves`, the clause's
@@ -2128,6 +2134,8 @@ class MethodAnalyzer:
                         f"default value for TypedDict.get()", loc=expr.args[1].loc,
                         source_expr=expr.args[1],
                         boundary=param_boundary(expr, 1))
+                    take(self.compat, param_boundary(expr, 1), expr.args[1],
+                         inner_type)
                     result_type = inner_type
                 # Don't double-wrap: total=True Optional[T] field is already Optional
                 elif isinstance(inner_type, OptionalType):

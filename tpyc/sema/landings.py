@@ -27,7 +27,7 @@ the lowering reads.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
 from ..identity_map import IdentityMap
@@ -207,19 +207,29 @@ def default_boundary(default_expr: object) -> Boundary:
 
 class UnionLanding:
     """The members one committing check lands its value in, per element
-    path, written by the check's union arm. `at(i)` is the landing of
-    element `i` of the same value (the tuple arm hands it down)."""
-    __slots__ = ('members', 'path', 'boundary')
+    path, written by the check's union arm. `at(i, member)` is the landing
+    of element `i` of the same value (the tuple arm hands it down), with the
+    boundary of the literal's `member` it is, where the program writes one."""
+    __slots__ = ('members', 'path', 'boundary', 'member')
 
     def __init__(self, boundary: 'Boundary | None' = None,
                  members: 'Members | None' = None,
-                 path: ElemPath = ()) -> None:
+                 path: ElemPath = (),
+                 member: 'Boundary | None' = None) -> None:
         self.boundary = boundary
+        self.member = member
         self.members: Members = {} if members is None else members
         self.path = path
 
-    def at(self, i: int) -> 'UnionLanding':
-        return UnionLanding(self.boundary, self.members, self.path + (i,))
+    def at(self, i: int, member: 'Boundary | None' = None) -> 'UnionLanding':
+        return UnionLanding(self.boundary, self.members, self.path + (i,),
+                            member)
+
+    @property
+    def place(self) -> 'Boundary | None':
+        """The boundary of what lands here alone: the whole value, or the
+        member of a literal."""
+        return self.member if self.path else self.boundary
 
     def record(self, member: TpyType) -> None:
         self.members[self.path] = member
@@ -371,18 +381,43 @@ def _tables(ctx: 'SemanticContext') -> list[LandingTable]:
     return [ctx.func.union_landings, ctx.union_landings]
 
 
+def _holder_tables(ctx: 'SemanticContext') -> list[LandingTable]:
+    """Every table keyed holder -> {role: ...} whose entries follow a value
+    to its new holder: the landings', and the takings'."""
+    tables = [*_tables(ctx), ctx.module_takings]
+    if ctx.func is not None:
+        tables.append(ctx.func.body_takings)
+    if ctx.asked_takings is not None:
+        tables.append(ctx.asked_takings)
+    return tables
+
+
 def move_holder(ctx: 'SemanticContext', old_holder: object, old_role: Role,
                 new_holder: object, new_role: Role) -> None:
-    """`move_landing` in whichever table holds the entry (`_tables`)."""
-    for table in _tables(ctx):
+    """`move_landing` in whichever tables hold an entry
+    (`_holder_tables`)."""
+    for table in _holder_tables(ctx):
         move_landing(table, old_holder, old_role, new_holder, new_role)
+    _repoint(ctx, new_holder, (new_role,))
+
+
+def _repoint(ctx: 'SemanticContext', holder: object,
+             roles: Iterable[Role]) -> None:
+    """The settled sources whose takings moved to `holder` at `roles` are
+    taken there from now on."""
+    entry = ctx.module_takings.get(holder, {})
+    for role in roles:
+        if role in entry:
+            source = peel_value_wrappers(entry[role].source)
+            if source in ctx.taken_at:
+                ctx.taken_at[source] = Boundary(holder, role)
 
 
 def move_all_landings(ctx: 'SemanticContext', old_holder: object,
                       new_holder: object) -> None:
     """Every entry of `old_holder` moved to `new_holder`, role for role: a
     call adopting the arguments another call node analyzed."""
-    for table in _tables(ctx):
+    for table in _holder_tables(ctx):
         entry = table.get(old_holder)
         if entry is None:
             continue
@@ -395,6 +430,7 @@ def move_all_landings(ctx: 'SemanticContext', old_holder: object,
         if isinstance(table, PublishedLandings):
             for role in entry:
                 table.move_marks(old_holder, role, new_holder, role)
+    _repoint(ctx, new_holder, ctx.module_takings.get(new_holder, ()))
 
 
 def union_members(t: TpyType) -> 'tuple[TpyType, ...] | None':

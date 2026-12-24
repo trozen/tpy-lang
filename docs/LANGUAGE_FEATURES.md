@@ -2770,7 +2770,7 @@ comp = [Point() for _ in range(3)]                  # OK: rvalue element, no exi
 dc: dict[str, Point] = {k: v for k, v in src.items()}  # WARNING: copies Point (value) into owned storage
 ```
 
-The rule is the source's, wherever it comes from: an element a call's tuple result lends by its declaration copies with the warning (`items.append(pair(it)[1])`, `pair(it)[-1]` alike, also at an `Own[T]` argument or return), where it used to be moved out of the live object; a `typing.cast(T, x)` is `x` itself, so it warns at an owning slot as `x` does and a binding of it aliases (`c = cast(Point, p)` binds `Point& c = p;`); a walrus is the name it binds (`h.x = (w := p)` into `Any` warns *copies Point into Any*); a member of a bodyless binding's by-value record result (`copy_of(r).item`, a tuple member too) warns. A new value moves: a slice (`c = line[i:i + 1]; parts.append(c)` moves `c` at its last use), a by-value `__getitem__` / `__getattr__` result, an owned `await` result.
+The rule is the source's, wherever it comes from: an element a call's tuple result lends by its declaration copies with the warning (`items.append(pair(it)[1])`, `pair(it)[-1]` alike, also at an `Own[T]` argument or return), where it used to be moved out of the live object; a `typing.cast(T, x)` is `x` itself, so it warns at an owning slot as `x` does and a binding of it aliases (`c = cast(Point, p)` binds `Point& c = p;`); a walrus is the name it binds (`h.x = (w := p)` into `Any` warns *copies Point into Any* where `w` or `p` is read later, or `p` is the caller's); a member of a bodyless binding's by-value record result (`copy_of(r).item`, a tuple member too) warns. A new value moves: a slice (`c = line[i:i + 1]; parts.append(c)` moves `c` at its last use), a by-value `__getitem__` / `__getattr__` result, an owned `await` result.
 
 The rule is one sentence: a copy into owned storage warns unless spelled
 `copy()`. Whether a NAME read copies is its binding's ownership at that read --
@@ -2787,6 +2787,42 @@ copy T into owned storage if not a value type*), as do a chained store
 (`self.p = self.q = a`, each target) and a lambda's `Own` or by-value result
 over an existing object. A `@nocopy` payload's copy is the located error; where
 the read moves there is nothing to copy and nothing is reported.
+
+The rule covers the places that keep an object without being spelled `Own[...]`
+too, and warns there when something else still reaches the object:
+
+```python
+d = D(p=p)                        # TypedDict; also fields(p=p) at a `**k: Unpack[D]`
+raise e                           # an exception read later, or still held by the caller
+twice(c)                          # a class object at a `Callable`: argument, local, field, element
+q = cast(P, a)                    # out of an `Any` read again
+grab(ps)                          # def grab[I: Iterable[Own[P]]](ps: I), or a class's `I`
+xs = [t[1] for t in ts]           # an object out of a tuple
+xs.append(q := p)                 # `p` or `q` read later; silent when both are dead
+def box[T](x: T) -> Any: return x # "may copy T into Any", once, in the generic's body
+```
+
+Each is silent for a new value, for a value (a number, a `str`), for a copy the
+program made, and at the last use of an object nothing else points into. `raise
+copy(e)` and `twice(copy(c))` do not build yet: copy into a local first. A
+borrower counts even if it is not read again (`r = e.log(); print(len(r)); raise
+e`), and `twice(c)` warns although a `__call__` that only reads would show no
+difference. The variable of a loop or comprehension warns at these places even at
+its last use, over a new list too (`for p in make(): d = D(p=p)`). A class that
+cannot be copied is the located error at these places, except at a type
+parameter's bound, where the callee's body decides. At a `Callable` it is the
+error for a new object and a last use too: a `Callable` copies what it holds.
+
+Some copies are not warned yet, each filed in BUGS.md: one `Any` stored into
+another (`any-to-any-store-copies-silently`), one `Callable` that holds state
+into another (`stateful-callable-store-copy-silent`), a key stored by `d[k] = v`
+or `d.setdefault(k, v)` (`dict-key-store-copy-unwarned`), the elements of
+`xs + ys` and `xs.copy()` (`list-copy-concat-elements-copy-unwarned`), the
+default of a TypedDict's `d.get(k, p)` (`typeddict-get-copies-reference-field`),
+the elements an owning place takes from a lazy `[p] * n`
+(`lazy-repeat-elements-copied-silently`), and the object `xs.append(q := p)`
+copies though both names are dead (`walrus-dead-names-copied`), which only a
+`__copy__` can observe.
 
 The same per-element check covers list/set/dict comprehensions: a reference-type
 (or value-tuple-with-reference-member) lvalue element stored into the owned
@@ -3095,10 +3131,11 @@ substituted into a lending signature hands nothing over"). A value step (`__next
 builtin combinators (`enumerate`, `zip`, `map`, `filter`, `iter`, `min`,
 `max`, `next`, `reversed`) take lending `Iterable[T]` parameters, so they
 refuse an owning source with *No matching overload* (TODO "Owning
-iteration"). Still open: an owning slot reached through a bound
-(`I: Iterable[Own[R]]`) does not warn for the copies it makes of a live
-container's elements
-(BUGS.md#owning-slot-via-parent-or-bound-copies-silently), and a `@dynamic`
+iteration"). A slot reached through a bound (`I: Iterable[Own[R]]`) warns
+for the copies it makes of a live container's elements where the container
+meets the bound; the parameter's last read may be passed on to another owning
+slot without a second warning (an earlier read warns, the loops over it do
+not: BUGS.md#bounded-param-second-loop-copies). Still open: a `@dynamic`
 override that hands over a step its base lends is not refused
 (BUGS.md#dynamic-next-override-hands-over). The `own_iter(xs)` / `copy_iter(xs)` adapters
 hand their steps over too, and so are refused at a lending slot.
@@ -3354,7 +3391,7 @@ A local variable is **owning** or **non-owning** for the whole function, and onl
 - A **parameter** is owning when it takes ownership (`Own[T]`, `Own[T] | None`, a tuple with an `Own` element, under `readonly` too) and non-owning otherwise. Rebinding an owning parameter copies the new value into the parameter's own storage (`o = w;`, warned), and the parameter stays owning: a later `return o` moves.
 - A **tuple** local is classified per element: `p = (w, Box(1))` is non-owning at element 0 and owning at element 1.
 
-At an **owning sink** -- an `Own[...]` or `Own[...] | None` return, an `Own[...]` argument to a function, method or constructor, a container insert or a list/set/dict literal element (a repeated `[b] * n` included), a consuming method call (`self: Own[Self]`), a consuming `for` loop, a whole tuple at a slot that owns some of its elements, a field or container store, an `Any` slot, an `Iterable[Own[T]]` argument or a builtin collector (`list(b)`, `out.extend(b)`) -- an owning local moves at its last use. A non-owning one is copied, with the warning in the sink's own words (*copies Box into owned storage*, *into field*, *into Any*, *copies list[int32] elements; use copy_iter() ...*) naming why:
+At an **owning sink** -- an `Own[...]` or `Own[...] | None` return, an `Own[...]` argument to a function, method or constructor, a container insert or a list/set/dict literal element (a repeated `[b] * n` included, which copies `b` into every slot even at its last use), a consuming method call (`self: Own[Self]`), a consuming `for` loop, a whole tuple at a slot that owns some of its elements, a field or container store, an `Any` slot, an `Iterable[Own[T]]` argument or a builtin collector (`list(b)`, `out.extend(b)`) -- an owning local moves at its last use. A non-owning one is copied, with the warning in the sink's own words (*copies Box into owned storage*, *into field*, *into Any*, *copies list[int32] elements; use copy_iter() ...*) naming why:
 
 ```python
 def mixed(w: Box, c: bool) -> Own[Box]:
@@ -6054,7 +6091,7 @@ For details, see [docs/NONE_SAFETY.md](NONE_SAFETY.md).
 - **Working**: `=`, `+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`
   - Augmented assignment works on variables, fields, and subscripts (`items[i] += 1`)
   - **Each observable part of the target runs once.** (A protocol method's call -- `d[n.label()] += 1` on a `@dynamic` `n` -- runs a conformer's body, so its by-value result is known to be new and is held once like a body's.) `t[k] op= v` is `t.__setitem__(k, t.__getitem__(k) op v)` (`::tpy::__setitem__(c, k, ::tpy::__getitem__(c, k) op v)` on a container) and `o.n op= v` is `o.n = o.n op v`, with every innermost part of the target whose evaluation is observable when repeated -- a call into a body (a function, a method, a constructor, a property getter, a user `__getitem__`), a builtin that writes (`xs.pop()`, `next(it, d)`) or advances an iterator it is passed (`sum(g)` over a generator), any operation that runs runtime code on a value whose type runs user code through its dunders -- an operator, an f-string, a builtin call's argument or receiver, a truth test (`xs[-a] += 1`, `d[f"{a!r}"] += 1`, `sorted([a, b])`), a builtin subscript hashing and comparing a user key (`xs[d[k]] += 1`), `==` / `in` over elements with a user `__eq__` (`xs[int(a in vs)] += 1`), `in` over a generator (held whole: `xs[int(1 in g)] += 1`) -- a walrus; anything the proof does not recognize counts as observable, while reading, choosing or passing a value runs nothing of its own (`xs[len(a if flag else b)] += 1` over lists of records holds only the `len(...)`), nor does reading a field or an element through a place (`ps[0].n`) or a method's receiver -- evaluated once (a call macro is its expansion), in written order, into a temp the statement declares in its own block and reads by name (an `await` in the target is bound to a local ahead of the statement already; a walrus target's name is declared inside that block too, BUGS.md#aug-target-walrus-scoped-in-hold-block): `s[s.key()] += f()` -> `{ auto __tmp_1 = s.key(); s.__setitem__(__tmp_1, ::tpy::add_check<int32_t>(s[__tmp_1], f())); }`, `b.rec.x += 1` -> `{ auto&& __tmp_1 = b.rec(); __tmp_1.x = ...(__tmp_1.x, 1); }`. A number of any width (`int` included), another free-copy scalar or a view is held by value, as a local holds it (decided on the settled type, so a literal-seeded number that settles to `int` is held by value too: `ys[hd[k]] += refill(hd)` -> `auto __tmp_1 = ::tpy::__getitem__(hd, k);`); a receiver binds `auto&&` and is read in place; any other value is held only when it is positively known to be new -- a literal, a builtin type's operator, a user record's constructor, an `Own[...]` return, a call into a body returning by value, a generic body's `-> T` at a value instantiation -- and binds `auto&&`, living to the end of the block, so nothing is copied. How a held part is passed is its reader's own decision, as for the same expression bound to a local: a borrowing parameter reads it in place (`xs[key_of(mk())] += 1` -> `auto&& __tmp_1 = mk(); auto __tmp_2 = key_of(__tmp_1);`), and a reader taking it by value -- an `Own` parameter or receiver, an operator's `Own` operand, a container literal's element -- is held too, so it reads the part once: a value the part creates moves in inline (`xs[consume(make())] += 1` -> `auto __tmp_1 = consume(make());`, `d[(label(),)] += 1` -> `auto&& __tmp_1 = std::tuple<std::string>(label());`, a user `__getitem__(k: Own[str])` -> `auto __tmp_1 = b[make()];`). Anything else is the temp the ordinary argument lowering would bind, with that lowering's conversions: `xs[key(make())] += 1` over `key(t: Token | None)` -> `auto&& __tmp_1 = make(); auto __tmp_2 = key(&(__tmp_1));`, and a held list literal is passed in place (`auto&& __tmp_1 = ::tpy::make_vector<Tok>(mk()); auto __tmp_2 = cnt(__tmp_1);`, `@nocopy` `Tok` included). A held key that a record setter takes by value (`Own[str]`) moves in when it is known to be new, after the update value is held too (`t.__setitem__(std::move(__tmp_1), std::move(__tmp_2))`). Everything else -- a name, a field chain, a builtin element read, a pure builtin call (`label().strip()` over a held `label()`) -- is spelled at the getter and the setter alike. A part that runs conditionally, repeatedly or later -- a ternary, `and` / `or`, a chained comparison, a comprehension, a generator expression, a lambda -- is held whole at the outermost one holding an observable part, so only the arm CPython runs runs: `xs[key("y") if flag else key("n")] += 1` -> `{ auto __tmp_1 = flag ? key("y") : key("n"); ... }`; a comprehension, generator expression or lambda is held with its reader (`xs[sum([key() for i in range(3)])] += 1` holds the `sum(...)`, `key()` running three times). Such a region's value is a number or a value known to be new on every arm. A value part that is not known to be new is held through the nearest enclosing part of the same key or receiver that yields a number or a new value, whose one evaluation reads it, its temporaries living through that full expression: `hist[int(input())] += 1` -> `auto __tmp_1 = ::tpy::BigInt::from_str(::tpy::input_line());`, `xs[len(b.get_items())] += 1` -> `auto __tmp_1 = ::tpy::__len__(b.get_items());`. A held view or reference is held after the temporaries it may point into (`d[sv(" " + s[2:])] += 5` -> `auto&& __tmp_1 = ::tpy::str_concat(...); auto __tmp_2 = sv(__tmp_1);`). **Restriction:** a target part these cannot hold without a copy or a dangling view is an error at the target -- a value that must run once but is not known to be new, with nothing enclosing it in the key or receiver that yields a number or a new value, such as a builtin's result that may be an operand or an element in place (`d[next(it, "a")] += 1` over strings, `t[min(a, b, key=f)] += 1`, `d[input()] += 1`, BUGS.md#aug-native-key-result-form-refused), or a body's result handed back in place (`rd[h.get()] += 1` with `get` returning a record field; *the subscript key here is evaluated once but is not known to be a new value, so it cannot be held without a copy; bind it to a name first*), a view or reference chosen inside a conditional (`d[view(label("y")) if flag else view(label("n"))] += 1`, *the subscript key here is a view chosen inside a conditional expression and cannot be evaluated once; bind the value it views to a name first*; a conditional over container views is one too once its test is observable, `d[names[0].strip() if a in vs else names[1].strip()] += 1` with a user `__eq__` on `vs`'s elements), a conditional between a new value and existing storage (`d[view(label() if flag else names[0])] += 1`), or a view into a comprehension's or a tuple literal's temporary. Binding the value or its owner to a name first holds it with no copy: `k = next(it, "a")`, then `d[k] += 1`; `s = label("y") if flag else label("n")`, then `d[view(s)] += 1`. An augmented subscript through a call receiver whose `__getitem__` or `__setitem__` takes it by ownership (`self: Own[Self]`) is refused too (BUGS.md#aug-consuming-subscript-dunder). (`tests/cases/records/error_aug_key_not_known_new`, `error_aug_key_nested_not_known_new`, `error_aug_key_borrowed_record`, `error_aug_key_conditional_view`, `error_aug_key_eq_conditional_view`, `error_aug_key_mixed_region`, `error_aug_key_comprehension_backing`, `error_aug_consuming_setitem_receiver`.) The getter and the value are sibling operands, so which runs first, and whether a re-read part sees a write the value makes, is the evaluation-order policy's (BUGS.md#subexpression-right-to-left-eval, BUGS.md#aug-subscript-field-key-rebind). A call receiver returning a builtin container is held like a record's (`recv(xs)[0] += 1` -> `{ auto&& __tmp_1 = recv(xs); ::tpy::__setitem__(__tmp_1, 0, ... ::tpy::__getitem__(__tmp_1, 0) ...); }`). Still rejected: a call receiver returning a TypedDict (`mk(u)["age"] += 1`, BUGS.md#aug-container-call-receiver-rejects).
-- **Working**: Multiple assignment (`a = b = c = expr`) -- value is evaluated once; all name targets alias (non-value types) or copy (value types). Supports mixed name/field/subscript targets and property setters. Tuple unpacking targets not supported in multiple assignment. Note: the rightmost Name target is assigned first (anchor strategy), so `b[a] = a = 3` uses the new value of `a` for the subscript index, unlike Python which assigns left-to-right.
+- **Working**: Multiple assignment (`a = b = c = expr`) -- value is evaluated once; all name targets alias (non-value types) or copy (value types). Supports mixed name/field/subscript targets and property setters. Each target that keeps an object of its own (a field, an element, a setter's `Own` parameter) gets a copy: where two or more do, a local that owns the new value included, each copy warns at its own target (`h.a = h.b = p`: *each place gets its own copy of P; create a separate value for each*, twice); where one does beside aliases or pointers, it warns as a single store. Tuple unpacking targets not supported in multiple assignment. Note: the rightmost Name target is assigned first (anchor strategy), so `b[a] = a = 3` uses the new value of `a` for the subscript index, unlike Python which assigns left-to-right.
 - **Working**: A borrow-returning CONTAINER call result read TRANSIENTLY -- a truthiness test (`if b.items_m():`), a `while` head, a membership haystack (`1 in b.items_m()`, `9 not in free_items(b)`) -- renders the bare `std::vector<T>&` call: the position holds nothing past the full expression, so nothing binds off the reference and the read goes through the receiver's own storage. The method and free-function spellings ride the same verdict, in a free function, a method or constructor body, a module-level statement, and a generator or `async def` frame; a TEMPORARY receiver (`if mk().items_m():`) is admitted for the same reason, its prvalue living to the end of the expression. The ARGUMENT position of the same shape (`sink_l(b.items_m())`) binds the returned reference in place too: the parameter holds it for the call. The dict VIEW sub-case (`if d.keys():`) and an `Own`-returning sibling are not part of this row.
 - **Working**: A single-assignment local bound to a FIELD read off a borrow-returning METHOD CALL (`j = h.peek().jar`, `xs = h.peek().items`) aliases that field, so a mutation through the local is visible through the receiver -- record and container fields alike, in a free function, a method or a constructor body. The receiver call must hand back a C++ lvalue: an `Own[T]`-returning receiver mints a temporary and the local is a copy of the field instead. A REASSIGNED target binds a pointer (`P* j = &(h.geth().p);`), and a field off a `@readonly` receiver method's `readonly[...]` result binds a const reference (`const Jar& j = h.peek_ro().jar;`). Inside a generator or `async def` frame the shape is not yet admitted at all.
 
@@ -8283,10 +8320,16 @@ class Car(Vehicle, Printable, Measurable):
   - Elements are evaluated once and copied into each slot (CPython aliases the
     same object instead); a non-copyable element (`@nocopy` or `__del__`-bearing
     record) is rejected with a sema error suggesting a per-slot comprehension.
-    An element read from existing storage (`[w] * 2` over a parameter, a
-    non-owning local) warns the copy as a list literal element does; the
-    copies between the slots themselves are not warned yet
-    (BUGS.md#list-repeat-reference-elem-copy)
+    Every slot then holds an object of its own, and the line warns, whatever
+    the element is -- a new value, a last use, a `copy()`: `[P(1)] * 2` says
+    *each place gets its own copy of P; create a separate value for each*
+    (`[P(1) for _ in range(2)]` does). Numbers, strings and `None` are silent,
+    and so is a count known to be 1 or less (a literal, a `Final`; the one
+    copy it still makes is BUGS.md#list-repeat-reference-elem-copy) and a
+    repeat kept lazy (below), which holds one object: a place that takes the
+    elements over (`b.extend([P(1)] * n)`) copies it `n` times, unwarned
+    (BUGS.md#lazy-repeat-elements-copied-silently). A repeat with an unknown
+    count written at a `list` slot is built there and warns
   - Deferred resolution for untyped locals via `PendingListType`:
     - Constant count, unmutated -> `Array[T, N]` (stack-allocated, supports
       subscript), built by aggregate construction via `tpy::array_from_index`
@@ -10256,7 +10299,7 @@ fixed, under `BUGS.md#subexpression-right-to-left-eval`.
   - See `docs/ERROR_RETURN_DESIGN.md` and `docs/EXCEPTION_DESIGN.md` for full design
 - **Working**: General C++ exceptions (`throw`/`catch`) for non-ReturnException exception types
   - `raise E`, `raise E(args)`, or `raise <expr>` in non-`@error_return` functions compiles to C++ `throw`
-  - `raise <expr>`: raise pre-constructed exception variables (`e = MyError(42); raise e`) or function/method results
+  - `raise <expr>`: raise pre-constructed exception variables (`e = MyError(42); raise e`) or function/method results. `raise e` reads `e`, so an owning use of `e` before it (`s.keep(e)`, `ys = [e]`) is not its last use: it copies with the copy warning, and the raised exception keeps its data.
   - `raise X(args)` raises the construction `X(args)`, analyzed as the expression is -- keywords, `**` and written or inferred type arguments, dotted and module-qualified callees (`raise Outer.Err(code=1)`, `raise m.EB[int32](1)`), a `@native` class's field constructor -- with the same diagnostics (`'MyError()' expects 2 argument(s), got 1`) and the same copy warnings; the statement adds only its tier, the `@error_return` match and the exception base. `raise E` raises `E()`; a class with no `__init__` raised with nothing written is default-built (`throw E{};`)
   - `try`/`except E`/`else`/`finally` with C++ `try`/`catch` for throw-tier exceptions
   - Multiple `except` handlers with type matching (first match wins)
@@ -11534,7 +11577,7 @@ Send/Sync rules for built-in types:
           accumulate(item)
       return total
   ```
-- **Working**: Callable classes (`__call__`) -- classes with `__call__` method compile to C++ structs with `operator()`. Instances can be called with `obj(args)` syntax and passed to `Fn`/`Callable` parameters (signature validated at compile time). Supports `@readonly`, mutable state, and recursive `self(args)`.
+- **Working**: Callable classes (`__call__`) -- classes with `__call__` method compile to C++ structs with `operator()`. Instances can be called with `obj(args)` syntax and passed to `Fn`/`Callable` parameters (signature validated at compile time). Supports `@readonly`, mutable state, and recursive `self(args)`. A `Callable` holds the object, so one that cannot be copied (`@nocopy`, a `__del__` without `__copy__`, a field of such a type) is refused there, new or not: *'Counter' cannot be passed as Callable[[], int32] in variable 'f': a Callable can only hold an object that can be copied, and 'Counter' cannot be copied*. An `Fn` parameter refers to the caller's object and takes it. A generic class counts as one that cannot be copied when a type argument is, also where it holds none (`Reader[N]` with only a `Ptr[T]` field): a known gap.
   ```python
   class Adder:
       offset: int32

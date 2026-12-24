@@ -1,0 +1,11 @@
+main.py:48: warning: Own[list[P]] param 'xs' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:60: warning: copies P elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+main.py:62: warning: copies P elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+main.py:67: warning: copies P into owned storage; use copy() to make this explicit
+main.py:75: warning: each place gets its own copy of P; create a separate value for each
+main.py:77: warning: each place gets its own copy of P; create a separate value for each
+main.py:79: warning: copies P into owned storage; use copy() to make this explicit
+main.py:82: warning: copies Adder into owned storage; use copy() to make this explicit
+main.py:85: warning: copies P into Any; use copy() to make this explicit
+main.py:87: warning: copies P into owned storage; use copy() to make this explicit
+main.py:92: warning: copies Oops into owned storage; use copy() to make this explicit

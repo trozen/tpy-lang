@@ -332,7 +332,7 @@ std::tuple<A, int32_t> captured(H& h) {
 
 // def chained(h: H, a: A) -> None:
 //     # a chained store copies into each field
-//     h.p = h.q = a  # tpyc: warning(/copies A into field/)
+//     h.p = h.q = a  # tpyc: warning(/each place gets its own copy of A; create a separate value for each/)
 void chained(H& h, A& a) {
     A& __ma_0 = a;
     h.p = __ma_0;

@@ -517,6 +517,7 @@ class Parser:
         self._walrus_nodes: IdentityMap[ast.NamedExpr, TpyNamedExpr] = IdentityMap()
         self._for_unpack_counter: int = 0
         self._multi_assign_counter: int = 0
+        self._chain_counter: int = 0
         self._tuple_unpack_counter: int = 0
         # Schemas derived from @builtin_decorator stubs (populated by compiler
         # from previously-parsed modules, or from same-file definitions)
@@ -4240,10 +4241,13 @@ class Parser:
         # name, else on a synthetic temp.
         anchor: ast.Name | None = (
             node.targets[0] if isinstance(node.targets[0], ast.Name) else None)
+        chain = self._chain_counter
+        self._chain_counter += 1
         stmts: list[TpyStmt] = []
         if anchor is not None:
             anchor_name = anchor.id
-            stmts.append(TpyVarDecl(anchor_name, None, value_expr, loc=loc))
+            stmts.append(TpyVarDecl(anchor_name, None, value_expr, loc=loc,
+                                    chain=chain))
         else:
             # First target is not a name -- introduce synthetic temp
             anchor_name = SynthName(f"__ma_{self._multi_assign_counter}")
@@ -4258,15 +4262,18 @@ class Parser:
             if t is anchor:
                 continue
             target = self._parse_expr(t)
-            ref = TpyName(anchor_name, loc=loc)
+            # What the store does with the value is said at its own target:
+            # at one location, equal warnings of two targets read as one.
+            ref = TpyName(anchor_name, loc=self._loc(t))
             if isinstance(target, TpyName):
-                stmts.append(TpyVarDecl(target.name, None, ref, loc=None))
+                stmts.append(TpyVarDecl(target.name, None, ref, loc=None,
+                                        chain=chain))
                 if anchor is None:
                     stamp_stands_for(stmts[:1], target.name, ref)
             else:
                 # Located: a field or element target is an owning sink of
                 # the value, checked as the single-target store is.
-                stmts.append(TpyAssign(target, ref, loc=loc))
+                stmts.append(TpyAssign(target, ref, loc=loc, chain=chain))
         if anchor is None:
             # With no variable among the targets, the first target as written.
             stamp_stands_for(stmts[:1], self._source_excerpt(node.targets[0]),

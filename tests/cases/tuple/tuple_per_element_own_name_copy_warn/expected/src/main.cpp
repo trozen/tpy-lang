@@ -20,10 +20,53 @@ int32_t f(Box&& ob) {
     return (::tpy::add_check<int32_t>(r, ob.val));
 }
 
+// # A captured tuple returned at a wider per-element slot: the number at a union
+// # that could hold a Box is no copy of an object, so only element 1 is warned.
+// def captured(box: Box) -> int32:
+//     pair: tuple[int32, Box] = (1, box)
+//
+//     def inner() -> tuple[Own[int32 | Box], Own[Box]]:
+//         return pair  # tpyc: warning(/copies Box into owned storage \(tuple element 1\)/)
+//
+//     _n, b = inner()
+//     return b.val
+int32_t captured(Box& box) {
+    auto pair = std::tuple<int32_t, Box*>{1, &(box)};
+    auto inner = [&pair]() -> std::tuple<::tpy::Union<Box, int32_t>, Box> {
+        return std::tuple<::tpy::Union<Box, int32_t>, Box>{std::get<0>(pair), (*std::get<1>(pair))};
+    };
+    auto __tup_1 = inner();
+    ::tpy::Union<Box*, int32_t*> _n = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box*, ::std::int32_t*>, ::tpy::uc::ref_all>(std::get<0>(__tup_1));
+    auto&& b = std::move(std::get<1>(__tup_1));
+    return b.val;
+}
+
+// def frozen() -> tuple[Own[readonly[Box]], int32]:
+//     return Box(9), 2
+std::tuple<Box, int32_t> frozen() {
+    return std::tuple<Box, int32_t>{Box(9), 2};
+}
+
+// # A tuple with a readonly element, read again after the call: the whole tuple is
+// # copied once and warned once, naming the element as declared.
+// def readonly_element() -> int32:
+//     pair = frozen()
+//     r = sink(pair)  # tpyc: warning(/copies tuple\[Own\[readonly\[Box\]\], int32\] into owned storage/)
+//     return r + pair[0].val
+int32_t readonly_element() {
+    std::tuple<Box, int32_t> pair = ::tpyapp::main::frozen();
+    int32_t r = ::tpyapp::main::sink(auto(pair));
+    return (::tpy::add_check<int32_t>(r, std::get<0>(pair).val));
+}
+
 // def main() -> None:
 //     print(f(Box(5)))
+//     print("captured", captured(Box(7)))
+//     print("readonly", readonly_element())
 void main() {
     std::cout << ::tpyapp::main::f(Box(5)) << "\n" << ::tpy::check_signals;
+    std::cout << "captured" << " " << ::tpyapp::main::captured(::tpy::as_mut_lvalue(Box(7))) << "\n" << ::tpy::check_signals;
+    std::cout << "readonly" << " " << ::tpyapp::main::readonly_element() << "\n" << ::tpy::check_signals;
 }
 
 // main()

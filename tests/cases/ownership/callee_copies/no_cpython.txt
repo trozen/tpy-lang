@@ -1,0 +1,2 @@
+Pins how often the hook of a copied object runs; CPython shares the objects
+and runs none.
