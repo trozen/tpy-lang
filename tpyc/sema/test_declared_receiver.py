@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from ..diagnostics import SemanticError
-from ..thir.testutil import _compile
+from ..testing import _compile
 from ..typesys import FunctionInfo, INT32
 from .receiver_calls import readonly_receiver_refusal
 

@@ -5,7 +5,7 @@ import pytest
 from tpyc.coercions import CallableUpcast, callable_fit, callable_fits
 from tpyc.diagnostics import SemanticError
 from tpyc.sema.slot_hint import SlotHint, element
-from tpyc.thir.testutil import _compile
+from tpyc.testing import _compile
 from tpyc.typesys import (INT32, INT64, CallableType, NominalType, PtrType,
                           ReadonlyType, TpyType, TupleType, make_fn_type)
 

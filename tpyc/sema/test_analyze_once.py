@@ -13,7 +13,7 @@ import pytest
 from ..diagnostics import SemanticError
 from ..parse import TpyCall, TpyName
 from ..parse.nodes import walk_body_stmts
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 from ..typesys import INT32, FunctionInfo
 from . import context as context_module
 from .calls import CallAnalyzer

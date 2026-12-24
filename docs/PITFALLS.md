@@ -490,8 +490,8 @@ struct precedes the inline bodies that need it complete. Earlier hits: a generat
 frame in the `.cpp` anonymous namespace with an in-class friend `operator<<` nothing called
 (clang `-Wunused-function`), and a numeric literal in a truth test rendered bare, `(a || 2.5)`.
 
-**Check.** When the change touches emit order or emitted text (`tpyc/codegen_cpp/`,
-`tpyc/thir/emit.py`, `runtime/cpp/`), build with clang 19 only what the change can break: each
+**Check.** When the change touches emit order or emitted text (the
+backend, `runtime/cpp/`), build with clang 19 only what the change can break: each
 case whose generated C++ it alters or adds, and the review's own probes of the changed shapes --
 `uv run tpy --cxx clang-19 --rebuild <case>/src/main.py`, one at a time, never the whole suite.
 A clang error or warning there is a finding, even where gcc builds it. A change that touches
@@ -528,11 +528,10 @@ the changed `diag.txt` files for `Tpy[A-Z]\w+`.
 **Rule.** TPy rejects a program CPython runs only as a documented divergence: either a filed
 gap (`BUGS.md#<slug>`) or a stricter-by-design rule recorded in `docs/LANGUAGE_FEATURES.md`.
 A rejection with neither is a defect, however the diagnostic is worded. This scopes to
-rejections TPy CHOOSES -- a rule of the language; a THIR "this construct is not yet supported
-by C++ code generation" reject is a different class (a shape not lowered yet), disclosed by
+rejections TPy CHOOSES -- a rule of the language; a backend "not supported yet"
+refusal is a different class (a shape not lowered yet), disclosed by
 its own diagnostic text, pinned by the `error_` case that carries it (the case is the
-tripwire: it fails the day the shape lowers), and queued for a lowering arm in
-`scripts/thir_migration/review/`; it needs no slug.
+tripwire: it fails the day the shape lowers); it needs no slug.
 
 **Example.** Three `match` rejections landed in one branch as if they were rules, and CPython runs
 all three: `case (Dog() | Cat()) as y:` over `Dog | Cat | Bird` binds `y` as the whole subject

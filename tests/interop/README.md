@@ -5,6 +5,10 @@ Runtime verification for CPython extension authoring
 `tests/cases/interop/`; this directory holds the **ext-exec** cases, driven by
 `tests/test_interop_exec.py` as part of the normal pytest suite.
 
+No case builds in this tree yet: the compiler has no backend, so
+`test_interop_exec` is a strict expected failure and `expected/` stays as
+`master` wrote it (`tests/README.md` "Working cases").
+
 ## Running
 
 ```
@@ -25,10 +29,9 @@ gitignored `__tpyc__/` build output stay at the case root:
   normalized to basenames, as in the main harness). `# tpyc:` inline
   annotations on `src/*.py` are validated against the diagnostics. This
   alone catches any glue/marshaller codegen or diagnostics drift in CI.
-  THIR is the only author of the module half, so the committed snapshot is
-  the whole check on it -- there is no second emitter to diff it against.
-  A body THIR cannot lower is a `ThirRejectError` and lands in `diag.txt`
-  like any other compile error.
+  A program the backend refuses stops here: its diagnostics and annotations
+  are still compared and cpy-parity still runs, then the case is an expected
+  failure (`tests/README.md` "Working cases").
 - **ext-exec** (cached, like the exec phase; **Linux and macOS**): `tpyc`'s
   first-class `.so` build mode (`-b` on an ext module -> `-fPIC`,
   no `main`, facade only -- never links libpython) produces an importable

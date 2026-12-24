@@ -9,7 +9,7 @@ import pathlib
 
 from ..parse import TpyCall, TpyExpr, TpyName
 from ..parse.nodes import TpyStarUnpack, walk_body_stmts
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 from . import expressions as expressions_module
 from .expressions import (HINTED_ONLY_KINDS, HINTED_SHAPE_KINDS,
                           SLOT_READER_KINDS)

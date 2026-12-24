@@ -6,7 +6,7 @@ another (`retarget_storage_borrows`) -- each in both operand orders."""
 
 import pytest
 
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 from ..typesys import TpyType
 from .call_lends import key_holds_root, member_holds_root
 from .context import (BorrowKind, BorrowTracker, LoanInfo, combine_loan_info,

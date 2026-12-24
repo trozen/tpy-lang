@@ -11,7 +11,7 @@ from ..parse.nodes import (TpyDictComprehension, TpyForEach, TpyFunction,
                            TpyVarDecl,
                            TpyNestedDef, TpyTupleUnpack, walk_body_stmts,
                            walk_expr_tree)
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 from .read_binding import ReadKind
 from .binding_ownership import (Acquired, CompMove,
                                 frame_field_ownership, open_result_local,

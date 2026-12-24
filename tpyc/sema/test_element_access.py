@@ -9,7 +9,7 @@ import pytest
 
 from ..diagnostics import SemanticError
 from ..parse.nodes import ParseError
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 from ..typesys import INT32
 
 HEADER = """\

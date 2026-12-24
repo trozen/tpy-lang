@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from conftest import exec_is_cross
+from tpyc.testing import needs_backend
 
 # The ALL_CAPS tuple-unpack with a negative literal defeats the automatic
 # Final inference and warns; the warning exercises warm-path diagnostic
@@ -48,6 +49,7 @@ def built_cold(r: subprocess.CompletedProcess) -> bool:
     return "analyzed" in r.stderr
 
 
+@needs_backend
 def test_build_cache_lifecycle(tmp_path: Path, request: pytest.FixtureRequest) -> None:
     # Every step runs the built binary (`-x` build+run, warm-path os.execv,
     # program output, arg forwarding), so there is no build-only variant: a
@@ -127,7 +129,7 @@ def test_build_cache_lifecycle(tmp_path: Path, request: pytest.FixtureRequest) -
         "rc = main_tpyc()\n"
         "assert rc == 0, rc\n"
         "heavy = [m for m in ('tpyc.compiler', 'tpyc.parse', 'tpyc.sema',\n"
-        "                     'tpyc.codegen_cpp', 'tpyc.typesys')\n"
+        "                     'tpyc.backend', 'tpyc.typesys')\n"
         "         if m in sys.modules]\n"
         "assert not heavy, f'warm path imported heavy modules: {heavy}'\n"
     )
@@ -204,6 +206,7 @@ def test_build_cache_lifecycle(tmp_path: Path, request: pytest.FixtureRequest) -
     assert "second" in r.stdout
 
 
+@needs_backend
 def test_inline_program_build_dir_is_removed(
     tmp_path: Path, request: pytest.FixtureRequest,
 ) -> None:

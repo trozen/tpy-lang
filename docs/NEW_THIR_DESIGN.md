@@ -1,7 +1,7 @@
 # New THIR, MIR and C++ printer -- Design
 
-**Status (2026-12-23): model, structure and route agreed; a throwaway prototype ran; nothing is built.** It is to replace
-today's lowering (`tpyc/thir/lower/`), THIR, MIR and C++ printer, on trial: the checkpoint in "The route" decides whether it
+**Status (2026-12-24): model, structure and route agreed; a throwaway prototype ran; the old pipeline is deleted on branch
+`new-thir` and nothing stands in its place yet: every program stops in `tpyc/backend.py`.** It is to replace today's lowering (`tpyc/thir/lower/`), THIR, MIR and C++ printer, on trial: the checkpoint in "The route" decides whether it
 goes on. Sema stays and gains the facts it lacks. Building starts on the user's go.
 Today's IRs are described in [IR_DESIGN.md](IR_DESIGN.md).
 
@@ -335,8 +335,47 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
 - **53** (amends 40) A function that keeps a plain borrowed parameter is warned about where it becomes a callback.
 - **54** (amends 34, 37) Objects of a block end in reverse order of creation, as in C++; no reordering, a warning instead.
 
+## Without a reader
+
+Deleting the old pipeline left these in shared files with no reader. They stay until the switch, so that merges from master
+stay easy.
+
+**Facts the lowering or MIR will read** (one still unread at the switch goes too):
+- Set on `parse/nodes.py` nodes: most of `TruthTest`, `TpyAwait`, `TpyWithItem`, `TpyMatch*`; on `TpyBinOp`, `TpyCall`,
+  `TpySubscript`, `TpyForEach`, `TpyFunction` (`genexpr_*`) those about proven checks, async protocols and typed dicts.
+- `sema/`: `landings.arg_boundary`; `source_records` (`moves_whole`, `element_moves`, `copies_every_leaf`,
+  `copy_permitted`); `binding_ownership` (`site_bind_kind`, `holds_open_result`, `frame_field_ownership`);
+  `call_lends.callee_retains_arg`; `aug_hold.holds_by_value`; `init_effects.init_has_effects`.
+- `value_category.py`: `call_result_*`, `for_source_is_rvalue`, `for_hands_source_over`; `frame_capture.py`: `capture_*`;
+  `typesys.py`: `storage_move*`, `certified_primitive_*`, `passing_representation`; `TypeDef.copy_may_raise`.
+
+**C++ spellings, to delete at the switch** (`tpy_cpp` has its own):
+- `typesys.py`: the unread `*_cpp` helpers, `RenderEnv` with `ModuleRenderEnvs`, `qualifying_shadowed_*`,
+  `expand_fi_template`, `container_to_str_template`, `placeholder_suffix`, `polymorphic_*`, `member_pointers`.
+- `type_def_registry.py`: `record_base_cpp`, `view_owned_copy_init`, `zero_value_of`, `cpp_member_name_map`;
+  `frame_capture.param_type_cpp`; `emitted_members.py`: `dynamic_protocol_param`, `frame_struct_is_template`, `receiver_suffix`; `value_category.py`:
+  `const_*`, `frame_temp_elem_plan`; `parse/nodes.py`: `TpyAwait.suspension_index`, `TpyReturn.finally_deferred_*`.
+
+## Merging master
+
+Master keeps the old pipeline and its tests, so a merge brings back parts of it:
+
+- Files master changed under `tpyc/{thir,mir,codegen_cpp}/`, `scripts/thir_migration/` and `scripts/mir_coverage/` are
+  conflicts of the kind "deleted here": delete them again (`git rm`). `git ls-files` of these directories is empty
+  afterwards.
+- A new test of master that imports a deleted module: keep what it tests of sema (`tpyc/testing.py` has the compile
+  helper), drop the rest.
+- A case that now fails on its diagnostics: first find out on master who gives the line. Sema: our front end lost it, a
+  defect of the merge. The old lowering or MIR: add it to `tests/lacking_diagnostics.txt`. A line that only moved: correct
+  its number there.
+- `tests/sweeps/*.expected.json`: a changed verdict is written down only when a commit of master changed it on purpose.
+  Never regenerate them to get a green run.
+- The reviewer definitions and skills still name the old directories; on this branch the five packages take their place.
+
 ## Open
 
+- The import-cycle check judges by where the old printer placed a record's members, in the header or in the `.cpp`
+  (`tpyc/header_members.py`). Who owns that rule must be settled before `tpy_cpp` places members.
 - `return` inside `async with`: the prototype stopped with a missing answer; slice 3 tests whether 36 holds.
 - Later sema changes: 52's refusal; a slice of numbers that aliases its list (`ys = xs[1:]; ys[0] = 5`), CPython copies; a
   class instance turned into a `Callable` is copied without a warning.

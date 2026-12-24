@@ -16,7 +16,7 @@ from ..parse import (
     TpyName, TpySlice, TpyStmt, TpySubscript, TpyUnaryOp,
 )
 from ..parse.nodes import is_parse_node
-from ..thir.testutil import _compile
+from ..testing import _compile
 from ..typesys import INT32
 from . import expressions
 from .dead_arms import replace_child, replace_direct_child

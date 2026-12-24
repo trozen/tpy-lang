@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from .cli import main_tpyc
+from .testing import needs_backend
 from .toolchain import CompilerNotFoundError, CppCompilerConfig, ToolchainUnsupportedError
 
 _PROG = """\
@@ -67,6 +68,7 @@ def _build(monkeypatch, capsys, prog: Path, out: Path) -> tuple[int, str]:
     return rc, capsys.readouterr().err
 
 
+@needs_backend
 @pytest.mark.skipif(not _toolchain(), reason="no C++ toolchain")
 def test_the_warning_is_printed_and_replayed_by_a_warm_build(tmp_path, monkeypatch, capsys, request) -> None:
     # The option is registered by tests/conftest.py, absent from a `pytest tpyc/` run.
@@ -82,6 +84,7 @@ def test_the_warning_is_printed_and_replayed_by_a_warm_build(tmp_path, monkeypat
     assert rc == 0 and warm.count(_WARNING) == 1 and warm.count(_HAZARD) == 1, warm
 
 
+@needs_backend
 def test_a_compile_without_a_build_prints_the_warning_once(tmp_path, monkeypatch, capsys) -> None:
     prog = tmp_path / "prog.py"
     prog.write_text(_PROG)

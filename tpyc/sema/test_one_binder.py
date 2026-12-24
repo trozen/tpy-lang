@@ -14,7 +14,7 @@ import pytest
 from ..diagnostics import SemanticError
 from ..parse.nodes import TpyBinOp
 from ..value_category import peel_coerce
-from ..thir.testutil import _compile
+from ..testing import _compile
 from . import statements
 from .context import BindingSource
 from .statements import BindingOwns

@@ -50,7 +50,10 @@ BUILD_TIMEOUT_S = 30 * 60
 # exercises comp+exec+cpy, a third-party dep (re -> pcre2), and an async
 # case. Every name is explicit -- future_basic was originally selected by
 # substring accident ("futu*re_basic*") and is kept deliberately.
-SMOKE_FILTER = "hello or re_basic or future_basic"
+# error_async_borrow_create_task is a case tests/working_cases.txt lists, and
+# test_backend enters the compiler through its command line.
+SMOKE_FILTER = ("hello or re_basic or future_basic"
+                " or error_async_borrow_create_task or test_backend")
 MAX_FAILING_TESTS_IN_EMAIL = 50
 
 

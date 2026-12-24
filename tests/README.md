@@ -99,28 +99,53 @@ from pytest's own output.
   `STALE FINGERPRINTS` banner naming the refresh command(s). The session stays
   green, but the stale fingerprint cannot be missed.
 
-## MIR verdict snapshot
+## Working cases
 
-Every case that reaches codegen has `expected/mir.txt`: one line per
-emitted body, `<module>::<declaration>: <verdict>`, for the case's own
-modules and the library modules its `snapshot_lib_modules` names
-(`harness/stdlib_render`: all of `lib/tpy`), modules by name and each
-module's bodies in `--dump-mir` order. The declaration is the body's
-identity in `--dump-mir` and the MIR call workspace
-(`collect.body_declaration`: `Owner.name@line:col`, `#2` for an
-`@auto_readonly` twin, `<genexpr>` for a generator expression, an enum
-method under its enum); the verdict is `MIRBodyVerdict.describe()`, the
-text `--dump-mir` prints for a refused body and the `# tpyc: mir(...)`
-messages quote: status, reason, storage state, conflict kinds and the
-callee summary state. A body whose verdict changes is snapshot churn,
-compared exactly like `diag.txt` and rewritten by `--update-snapshots`.
+Every case runs the front end, and its diagnostics and annotations are
+compared. After that a case is one of:
 
-The snapshotted library modules are analyzed in a MIR workspace of their
-own, so naming one neither changes the case's own verdicts nor adds
-warnings to its `diag.txt`. The text is rendered where the compile runs
-(`conftest._mir_verdicts`, `CompileResult.mir_text`): a forked compile
-returns it over the pipe. A case that does not reach codegen has no
-`mir.txt`; one left beside it fails the case (update mode wipes it).
+- **right**: listed in `tests/working_cases.txt`, one `cases/<group>/<case>` per
+  line. Everything is compared: diagnostics, and output and panic text once a
+  program compiles.
+- **not yet working**: the front end gave what it should and the backend
+  refused the program. It is an expected failure (`-rx` prints why).
+
+Anything else fails: a crash, a changed diagnostic, a wrong annotation, another
+error, a listed case that is not right, a right case that is not listed. The
+`tpy| cases:` line of the summary counts both kinds.
+
+`tests/lacking_diagnostics.txt` lists the cases whose `diag.txt` holds
+diagnostics nothing here gives, each with exactly those lines. The rest of
+such a case is compared as everywhere; once a listed line comes back, or
+another one goes missing, the case fails until its entry is right again. A case
+is in one of the two files only.
+
+The generated C++ and `mir.txt` under `expected/` come from the compiler on
+`master`: nothing here compares, rewrites or deletes them, and
+`# tpyc: mir...` notes are not checked.
+
+    uv run pytest tests/test_case.py --add-working-cases
+
+adds the unlisted cases that are right. It has to see a case's output to call
+it right, so together with `--no-exec`, `--build-only`, `--no-cpy` or a cross
+toolchain it is refused, except for a selection of `error_` cases with
+`--no-exec`. `--update-snapshots` fails on a case the backend refuses and leaves
+its files alone: the refusal is never an expected result.
+
+A test outside `tests/cases` that needs a compiled program carries
+`tpyc.testing.needs_backend`: an expected failure when the backend's refusal is
+what stopped it, a failure for any other reason and when it passes (remove the
+mark then).
+
+## Sweeps
+
+`tests/test_sweeps.py` compiles generated programs -- one per combination of a
+type and a position -- and compares sema's verdict and warnings with the tables
+`tests/sweeps/<name>.expected.json`. The generators are the modules beside them:
+argument families, reference sinks, property positions, tuple elements. After an
+intended change of a verdict:
+
+    uv run python tests/update_sweeps.py [<name>...]
 
 ## Forked compiles
 
@@ -132,50 +157,16 @@ a fresh interpreter that analyzes the template's layers once
 request. The child finishes the program (`Compiler.finish`) and runs the
 request's function, `fn(compiler, run, *args)`, the same function the
 in-process path runs, and returns its result as plain data over a pipe.
-Two clients use it:
-
-- `test_case`: `conftest.compile_case` -- diagnostics, codegen into the
-  case's `__tpyc__`, MIR and every comp-only annotation check (`type()`,
-  `non_null()`, `bounds_safe()`, `is_send()`, `frame_send()`, `mir()`,
-  `mir_summary()`, the MIR line facts, ...). They run once per local
-  module, each against that module's own sema facts and MIR verdicts
-  (`conftest.validate_module_annotations`), so an annotation in a sibling
-  module is checked like one in `main.py`; an error names its file.
-- The sweeps (`test_ref_sink_sweep.py`, `test_arg_family_sweep.py`,
-  `test_property_position_sweep.py`, `test_tuple_element_matrix.py`): their
-  scripts compile through `program_compile.compile_program` in
-  `scripts/thir_migration/review/`, and the session fixture
-  `sweep_compiles` sends it to the servers. The function is
-  `program_compile.program_facts` -- diagnostics, the THIR survey's dumps and
-  rejects per entry-module body, or the emitted C++ -- and each sweep reads
-  its verdicts off those facts in the worker. A standalone script run
-  installs no runner and compiles in-process.
+The function is `conftest.compile_case` -- diagnostics, every comp-only
+annotation check (`type()`, `non_null()`, `bounds_safe()`, `is_send()`,
+`frame_send()`, ...) and the C++ written into the case's `__tpyc__`. The
+checks run once per local module, each against that module's own sema facts
+(`conftest.validate_module_annotations`), so an annotation in a sibling
+module is checked like one in `main.py`; an error names its file.
 
 - Template keys: `base` prepares the implicit stdlib; `asyncio` adds a layer
   rooted at `asyncio`. A `base` child whose program reaches asyncio answers
   "reroute" before analyzing anything and the case goes to `asyncio`.
-- Library C++ is generated once per server: after `prepare`, a throwaway
-  child finishes an empty program and generates every template module
-  (`conftest.emit_library`, with `TEST_CODEGEN_OPTIONS`); the server keeps
-  each module's sources (`Compiler.generate_module_sources`) and the THIR
-  face witnesses its generation added. A case's `compile_case` writes those
-  sources through the compiler's own write step
-  (`Compiler.write_module_sources`, at the case's layout paths) and adds
-  those witnesses instead of generating the template modules, so
-  its result equals the in-process one. This rests on a module's C++ not
-  depending on the rest of the program (`docs/ARCHITECTURE.md`). It
-  generates every module as before when the case's codegen options differ,
-  when a program module renamed a template module's header path (a
-  workspace-wide include-path collision), or when the program registered a
-  return-exception name the template did not (that set is keyed by bare
-  name and library bodies read it); a module the case's
-  `snapshot_lib_modules` names is always generated, so its snapshot pins
-  the case's own generation. A server whose library generation reported a
-  diagnostic stores nothing (a case writing the stored files would not
-  report it), so its cases generate every module. The servers' ready reply
-  lists the modules, or why there are none -- a failed generation or that
-  diagnostic (`_Server.library`). Library modules outside the templates are
-  still generated per case.
 - What the function raised (`pytest.fail` included) is raised again in the
   worker, with the child's traceback as a note. A child killed by a signal
   fails its test with the signal and the child's stderr. A reroute or a

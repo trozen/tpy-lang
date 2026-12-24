@@ -352,7 +352,7 @@ def test_provider_layer_and_uniqueness() -> None:
     """A provider lives in sema or the driver, and a fact has one."""
     def stray() -> None: ...
 
-    stray.__module__ = "tpyc.thir.lower.stray"
+    stray.__module__ = "tpyc.interop.extension"
     with pytest.raises(FactInvariantError, match="lives in sema or the driver"):
         provides(REACH)(stray)
 

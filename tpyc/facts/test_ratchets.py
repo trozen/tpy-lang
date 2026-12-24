@@ -338,8 +338,8 @@ _MUTATORS = {"append", "extend", "insert", "add", "update", "pop", "clear",
 def _parse_node_fields() -> set[str]:
     """Field names of the parse-node classes (`Tpy*` in parse/nodes.py). A
     store to `x.<field>` from a post-sema stage counts whatever `x` is: the
-    receiver's type is not known here, and a same-named field of a THIR or
-    codegen class is listed rather than assumed."""
+    receiver's type is not known here, and a same-named field of another
+    class is listed rather than assumed."""
     out: set[str] = set()
     for c in ast.walk(ast.parse((TPYC / "parse" / "nodes.py").read_text())):
         if isinstance(c, ast.ClassDef) and c.name.startswith("Tpy"):
@@ -421,22 +421,23 @@ def scan_post_sema_writes(tree: ast.AST, rel: str, fields: set[str]) -> set[str]
 
 
 def post_sema_ast_writes() -> set[str]:
-    """Stores from thir/, mir/, codegen_cpp/ to an attribute named like a
-    parse-node field, by site: `file:Qualified.def: <op> <target> xN`, the
-    operation a store / del / aug / setattr / delattr / mutator call and the
-    target its source text, so one write cannot trade places with another in
-    the same file. A `setattr` with a computed name counts as `obj.?`."""
+    """Stores from the modules that run after sema (`backend.py`, the
+    extension glue) to an attribute named like a parse-node field, by site:
+    `file:Qualified.def: <op> <target> xN`, the operation a store / del /
+    aug / setattr / delattr / mutator call and the target its source text,
+    so one write cannot trade places with another in the same file. A
+    `setattr` with a computed name counts as `obj.?`."""
     fields = _parse_node_fields()
     out: set[str] = set()
-    for path in _source_files("thir", "mir", "codegen_cpp"):
+    for rel in ("backend.py", "interop/extension.py"):
+        path = TPYC / rel
         out |= scan_post_sema_writes(ast.parse(path.read_text(), str(path)),
-                                     str(path.relative_to(TPYC)), fields)
+                                     rel, fields)
     return out
 
 
 def test_post_sema_ast_writes() -> None:
-    """THIR lowering, MIR and codegen read the analyzed AST; they never
-    store into it (a fact they need belongs on a THIR node)."""
+    """What runs after sema reads the analyzed AST; it never stores into it."""
     _check("post_sema_ast_writes.txt", post_sema_ast_writes(), "parse-node stores after sema")
 
 
@@ -553,7 +554,7 @@ def write_ratchets() -> None:
             ("dict_access.txt", dict_access_sites(),
              "__dict__ / vars() / object.__setattr__ sites outside tpyc/facts/, per (file, def, token)"),
             ("post_sema_ast_writes.txt", post_sema_ast_writes(),
-             "Stores to a parse-node field name in thir/, mir/, codegen_cpp/, per (file, def, operation, target)"),
+             "Stores to a parse-node field name after sema, per (file, def, operation, target)"),
             ("short_name_binders.txt", short_name_binder_sites(),
              "Reads and writes of a short-name table in tpyc/, per (file, def, table)")):
         (RATCHET / name).write_text(header.format(what) + "".join(

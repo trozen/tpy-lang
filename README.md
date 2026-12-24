@@ -282,7 +282,9 @@ refreshes them.
 ## Development
 
 From a source checkout: `uv sync`, then `uv run tpy app.py` and
-`uv run pytest`. `docs/ARCHITECTURE.md` describes the compiler.
+`uv run pytest`. `docs/ARCHITECTURE.md` describes the compiler. On branch
+`new-thir` a program is only analyzed: the C++ backend is being replaced
+(`docs/NEW_THIR_DESIGN.md`).
 
 Before committing, install the commit-message checks once per clone, from
 its main checkout (`-f` replaces an older hook):

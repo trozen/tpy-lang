@@ -10,7 +10,7 @@ import pytest
 
 from ..compilation_context import activate_compiler
 from ..diagnostics import SemanticError
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 
 HEADER = """\
 from typing import Iterable, Iterator, Protocol, Self

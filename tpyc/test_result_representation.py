@@ -8,7 +8,7 @@ import pytest
 from .facts.testing import publish_for_test
 from .parse import TpyCall, TpyExpr, TpyFunction
 from .parse.nodes import walk_body_stmts, walk_expr_tree
-from .thir.testutil import _compile, _entry, _strict_reject
+from .testing import _compile, _entry
 from .typesys import (
     BYTES, BYTESVIEW, INT32, STR, STRVIEW, VOID, CallableType, FunctionInfo,
     NoneType,
@@ -267,38 +267,6 @@ def _own_element_instance() -> FunctionInfo:
 ])
 def test_sync_call_convention_rows(fi: FunctionInfo, expected: bool) -> None:
     assert call_returns_cpp_ref(cast(ValueCategoryAnalyzer, None), fi) is expected
-
-
-_OPEN_LOCAL_SRC = """\
-from tpy import int32, readonly
-from tplib import Box
-
-
-class Item:
-    n: int32
-
-    def __init__(self, n: int32) -> None:
-        self.n = n
-
-
-def peek[T](b: readonly[Box[T]]) -> int32:
-    # `val_or_cref_t<T>`: a reference at `T = Item`
-    x = b.get()
-    return 1
-
-
-def main() -> None:
-    print(peek(Box(Item(4))))
-"""
-
-
-def test_open_t_call_result_local_is_never_a_copy() -> None:
-    # `readonly[T]` reads as no reference in the generic body, yet the
-    # result is `val_or_cref_t<T>`: a `T x = b.get();` slot would copy the
-    # object at a reference instantiation, so the local stays refused.
-    err, _reasons = _strict_reject(_OPEN_LOCAL_SRC)
-    assert err.message.endswith("(stmt.var_decl:decl.slot_type)"), \
-        err.message
 
 
 _SITE_SRC = """\

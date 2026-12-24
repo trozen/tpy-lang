@@ -1732,20 +1732,13 @@ def test_resolve_type_for_codegen_does_not_promote_record_to_protocol():
         _module_qname=record_qname,
     )
 
-    # Build a minimal ProtocolGenerator with just enough context to call
-    # resolve_type_for_codegen; the method only reaches into
-    # `protocol_info_of`, not into `ctx.analyzer.*`.
-    from tpyc.codegen_cpp.protocols import ProtocolGenerator
+    from tpyc.emitted_members import resolve_protocol_type
 
-    class _StubCtx:
-        pass
-
-    pg = ProtocolGenerator(_StubCtx())
-    resolved = pg.resolve_type_for_codegen(record_nominal)
+    resolved = resolve_protocol_type(record_nominal)
 
     # Record must NOT be flipped to a protocol.
     assert resolved is record_nominal, (
-        "resolve_type_for_codegen must leave a record-qname NominalType "
+        "resolve_protocol_type must leave a record-qname NominalType "
         "unchanged even when a protocol of the same short name exists "
         f"elsewhere; got {resolved!r}"
     )
@@ -1757,7 +1750,7 @@ def test_resolve_type_for_codegen_does_not_promote_record_to_protocol():
     from tpyc.typesys import register_protocol_module
     register_protocol_module("Widget", "other_mod")
     placeholder = ts.NominalType(name="Widget", type_args=(), is_protocol=False)
-    promoted = pg.resolve_type_for_codegen(placeholder)
+    promoted = resolve_protocol_type(placeholder)
     assert promoted.is_protocol is True
     assert promoted.qualified_name() == protocol_qname
 

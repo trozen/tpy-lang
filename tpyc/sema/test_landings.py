@@ -5,17 +5,14 @@ subscript's getter and setter keys apart."""
 
 from types import SimpleNamespace
 
-import pytest
 
 from ..parse import TpyAugAssign, TpyBinOp, TpyCall, TpyReturn, TpyVarDecl
 from ..parse.nodes import walk_body_stmts, walk_expr_tree
 from ..identity_map import IdentityMap
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 from ..typesys import (TypeRegistry, BOOL, FLOAT, FLOAT32, INT16, INT32, INT64, STR, LiteralType,
                        make_union)
 from .pending_num import DeferredIntOp, PendingNums
-from ..codegen_cpp.context import ThirRejectError
-from ..codegen_cpp.generator import _check_landings_read
 from ..typesys import NONE
 from .landings import (Boundary, PublishedLandings, UnionLanding, boundary_of,
                        landing_exempt,
@@ -235,14 +232,3 @@ def test_published_absence_records_nothing() -> None:
     publish(body, published)
     assert member_at(body, boundary_of(holder, "init")) == NONE
     assert lookup(published, boundary_of(holder, "init")) is None
-
-
-def test_unread_landing_fails_the_module() -> None:
-    table = PublishedLandings()
-    holder = SimpleNamespace(loc=None)
-    register(table, boundary_of(holder, "value"), {(): INT64})
-    with pytest.raises(ThirRejectError) as err:
-        _check_landings_read(table)
-    assert err.value.reason == "union.unread_landing"
-    member_at(table, boundary_of(holder, "value"))
-    _check_landings_read(table)

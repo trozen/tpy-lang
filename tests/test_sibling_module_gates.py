@@ -10,6 +10,7 @@ import hashlib
 from pathlib import Path
 
 from conftest import DEFAULT_LIB_DIRS, CompileResult, case_request, compile_case, compute_cpy_fingerprints
+from tpyc.backend import COMPILING_NOT_SUPPORTED
 from tpyc.compiler import Compiler
 
 
@@ -21,6 +22,12 @@ def _compile(tmp_path: Path, files: dict[str, str]) -> CompileResult:
     req = case_request(src / "main.py", tmp_path / "case" / "__tpyc__")
     compiler = Compiler(req.src_file, default_int=req.default_int, lib_dirs=list(DEFAULT_LIB_DIRS))
     return compile_case(compiler, compiler.compile, req)
+
+
+def _assert_only_refused(result: CompileResult) -> None:
+    """The front end has nothing against the program."""
+    assert result.diagnostics == ""
+    assert result.refusal is not None and result.refusal.endswith(COMPILING_NOT_SUPPORTED)
 
 
 _MAIN = (
@@ -35,19 +42,17 @@ _MAIN = (
 
 def test_wrong_annotations_in_a_sibling_are_reported_against_its_own_facts(tmp_path):
     result = _compile(tmp_path, {"main.py": _MAIN, "part.py": (
-        "def main() -> None:  # tpyc: mir(conflict /nothing/)\n"
+        "def main() -> None:\n"
         "    xs = [1, 2]\n"
         # Same line as main.py's StrView local: the sibling's own fact must answer.
         "    n = len(xs)  # tpyc: type(float)\n"
         "    if n != 0:\n"
         "        print(xs[0], 6 // n)  # tpyc: div_checked(n)\n"
     )})
-    assert result.success, result.diagnostics
+    _assert_only_refused(result)
     assert result.annotation_errors == [
         "part.py: Line 3: expected type 'float' for 'n' but got 'int32'",
         "part.py: Line 5: expected 'n' divisor to be div_checked but zero check is skipped (proven non-zero)",
-        "part.py: Line 1: expected mir(conflict /nothing/) for 'main' but MIR says covered "
-        "(storage: no_proof_required), summary: known",
     ]
 
 
@@ -67,24 +72,20 @@ def test_every_wrong_kind_in_a_sibling_is_reported(tmp_path):
         "def show(p: Ptr[P]) -> None:\n"
         "    if p is not None:\n"
         "        print(p.x)  # tpyc: nullable(p)\n"
-        "def joined(a: str, b: str) -> int32:\n"
-        "    t = a + b  # tpyc: mir_borrowed(t)\n"
-        "    return len(t)\n"
         "def main() -> None:\n"
         "    k = 3  # tpyc: is_sync(no)\n"
-        "    print(k, at([1], 0), narrow(1), joined('a', 'b'))\n"
+        "    print(k, at([1], 0), narrow(1))\n"
         "    for v in gen(1):\n"
         "        print(v)\n"
     )})
-    assert result.success, result.diagnostics
+    _assert_only_refused(result)
     errors = result.annotation_errors
     assert "part.py: Line 6: expected frame_send(no) for 'gen' but compiler says frame_send(yes)" in errors
     assert "part.py: Line 9: expected 'xs' subscript to be bounds_safe but bounds check is used" in errors
     assert "part.py: Line 11: expected cast to 'int8' to be cast_safe but range check is used" in errors
     assert "part.py: Line 14: expected 'p' to be nullable but deref_check is skipped (proven non-null)" in errors
-    assert "part.py: Line 16: expected mir_borrowed(t) in 'joined' but MIR writes t as owned" in errors
-    assert "part.py: Line 19: expected is_sync(no) for 'k' but compiler says is_sync(yes)" in errors
-    assert len(errors) == 6, errors
+    assert "part.py: Line 16: expected is_sync(no) for 'k' but compiler says is_sync(yes)" in errors
+    assert len(errors) == 5, errors
 
 
 def test_correct_annotations_in_a_sibling_pass(tmp_path):
@@ -95,7 +96,7 @@ def test_correct_annotations_in_a_sibling_pass(tmp_path):
         "    if n != 0:\n"
         "        print(xs[0], 6 // n)  # tpyc: div_safe(n)\n"
     )})
-    assert result.success, result.diagnostics
+    _assert_only_refused(result)
     assert result.annotation_errors == []
 
 

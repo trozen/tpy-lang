@@ -8,7 +8,7 @@ drains does not lower), so the edges are read off the recorder."""
 import pytest
 
 from ..parse.nodes import TpyFunction
-from ..thir.testutil import _compile
+from ..testing import _compile
 from ..typesys import MutationCallEdge
 from .calls import CallAnalyzer
 

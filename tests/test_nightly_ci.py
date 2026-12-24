@@ -457,7 +457,7 @@ def _ids(out: str) -> set[str]:
 def test_shards_partition_the_tests() -> None:
     """The slices are disjoint and cover every test -- also for a run of
     tpyc/ alone, which never loads tests/conftest.py."""
-    target = "tpyc/mir/test_arguments.py"
+    target = "tpyc/test_namespace.py"
     every = _ids(_collect(target).stdout)
     parts = [_ids(_collect(target, f"--shard={i}/2").stdout) for i in (1, 2)]
     assert len(every) >= 2 and all(parts)

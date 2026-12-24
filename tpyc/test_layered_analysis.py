@@ -1,4 +1,4 @@
-"""A program's diagnostics and C++ do not depend on how `Compiler.prepare`
+"""A program's diagnostics and analysis do not depend on how `Compiler.prepare`
 splits its modules into import-ordered analysis layers; a prepared compiler
 refuses a program whose directory changes what the layers resolved."""
 
@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 
 from . import get_lib_dir
-from .codegen_cpp import CodeGenOptions
 from .compiler import CompiledModule, CompileError, Compiler, LayerReuseRefused
 from .diagnostics import format_diagnostics
 from .frontend_ir import (
@@ -17,6 +16,7 @@ from .frontend_ir import (
 from .frontend_plugin import (
     FrontendOutput, FrontendPlugin, FrontendRegistry, WorkspaceContext)
 from .modules.resolver import ModuleResolver, resolution_drift
+from .testing import analysis_lines
 
 _LIB_DIRS = [get_lib_dir() / "tpy"]
 
@@ -335,12 +335,16 @@ def _write(root: Path, files: dict[str, str]) -> Path:
     return root / "main.py"
 
 
+def _init_calls(compiler: Compiler, name: str) -> list[str]:
+    """The modules whose init module `name`'s init runs, in order."""
+    return list(compiler.module_info(name).init_callees())
+
+
 def _outputs(compiler: Compiler, modules: list[CompiledModule]
-             ) -> tuple[set[str], list[str], dict[str, tuple[str, str]]]:
-    options = CodeGenOptions(emit_source_comments=True, comment_line_numbers=False)
+             ) -> tuple[set[str], list[str], dict[str, list[str]]]:
     diags = [line for _, line in format_diagnostics(compiler, modules)]
-    code = {m.name: compiler.generate_code_to_strings(m, options) for m in modules}
-    return {m.name for m in modules}, diags, code
+    return ({m.name for m in modules}, diags,
+            {m.name: analysis_lines(compiler, m) for m in modules})
 
 
 @pytest.mark.parametrize("files,layer", [
@@ -370,7 +374,7 @@ def test_layer_split_does_not_change_output(files, layer, tmp_path):
     actual = _outputs(layered, layered.finish())
 
     # The compile ORDER may differ (each layer puts its own implicit-stdlib
-    # modules first); the modules, diagnostics and C++ may not.
+    # modules first); the modules, diagnostics and analysis may not.
     assert actual[0] == expected[0]
     assert actual[1] == expected[1]
     for name in expected[2]:
@@ -1437,15 +1441,6 @@ def test_plugin_child_of_a_module_loads_no_package(tmp_path):
     assert _outputs(layered, layered.finish()) == expected
 
 
-def _init_calls(compiler: Compiler, name: str) -> list[str]:
-    """The modules whose init module `name`'s generated init calls, in
-    order."""
-    _header, source = compiler.generate_code_to_strings(compiler.modules[name])
-    return [line.strip().removeprefix("::tpyapp::").removesuffix("::__tpy_init();")
-            .replace("::", ".") for line in source.splitlines()
-            if line.strip().endswith("::__tpy_init();")]
-
-
 def test_plugin_init_calls_follow_emitted_order(tmp_path):
     # The frontend emits its imports without a location; their init calls
     # run in the emitted order, as CPython runs `import aa; import middle;
@@ -1497,7 +1492,8 @@ def test_plugin_file_beside_a_package_name_is_no_submodule(claims, tmp_path):
     single = compiler()
     expected = _outputs(single, single.compile())
     assert "p.foo" not in single.modules
-    assert "::tpyapp::p::foo()" in expected[2]["p.use"][1]
+    foo = single.modules["p.use"].module_attributes["foo"].binding
+    assert (foo.defining_module, foo.canonical_name) == ("p", "foo")
     layered = compiler()
     layered.prepare([["p.use"]])
     assert _outputs(layered, layered.finish()) == expected
@@ -1548,15 +1544,15 @@ def test_relative_from_list_of_a_plugin_owned_package_promotes_nothing(tmp_path)
         "p/answer.py": "print(19)\n",
         "main.py": "import p.user\n",
     }
-    code = {}
+    analyses = {}
     for form in (".", "p"):
         entry = _write(tmp_path / form.replace(".", "relative"), {
             **files, "p/user.py": f"from {form} import answer\nprint(answer())\n"})
         compiler = _plugin_compiler(entry, {"p": ("side.fk", ())})
         compiler.compile()
         assert "p.answer" not in compiler.modules
-        code[form] = compiler.generate_code_to_strings(compiler.modules["p.user"])
-    assert code["."] == code["p"]
+        analyses[form] = analysis_lines(compiler, compiler.modules["p.user"])
+    assert analyses["."] == analyses["p"]
 
 
 def test_plugin_child_named_under_a_package_loads_no_initializer(tmp_path):
@@ -1572,7 +1568,7 @@ def test_plugin_child_named_under_a_package_loads_no_initializer(tmp_path):
     compiler = Compiler(entry, lib_dirs=list(_LIB_DIRS), frontend_registry=registry)
     compiler.compile()
     assert "p" not in compiler.modules
-    assert _init_calls(compiler, "main") == ["main"]
+    assert _init_calls(compiler, "main") == []
 
 
 def test_plugin_owned_dotted_import_inits_no_prefix_package(tmp_path):
@@ -1698,7 +1694,7 @@ def test_macro_only_implicit_root_name_loads_its_macro_deps(root, tmp_path):
     })
     compiler = Compiler(entry, lib_dirs=list(_LIB_DIRS))
     compiler.compile()
-    assert _init_calls(compiler, "main") == ["writer", "main"]
+    assert _init_calls(compiler, "main") == ["writer"]
 
 
 @pytest.mark.parametrize("main,calls", [

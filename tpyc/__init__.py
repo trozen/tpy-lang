@@ -80,7 +80,6 @@ _LAZY_EXPORTS = {
     "INT32": "typesys", "VOID": "typesys", "TypeRegistry": "typesys",
     "Parser": "parse", "ParseError": "parse", "TpyModule": "parse",
     "SemanticAnalyzer": "sema", "SemanticError": "sema",
-    "CodeGenerator": "codegen_cpp",
 }
 
 
@@ -116,7 +115,6 @@ def get_git_commit() -> str:
 __all__ = [
     "Parser", "ParseError",
     "SemanticAnalyzer", "SemanticError",
-    "CodeGenerator",
     "TpyType", "VoidType", "NominalType",
     "PtrType", "is_readonly_ptr",
     "INT32", "VOID", "TypeRegistry", "TpyModule"

@@ -20,6 +20,7 @@ from types import SimpleNamespace
 import pytest
 
 from tpyc import repl_backends, toolchain
+from tpyc.testing import needs_backend
 from tpyc.toolchain import (
     PCH_DEPS, PCH_GCH, PCH_HEADER, CppCompilerConfig, pch_entry, pch_is_path_sensitive,
     pch_ready, shared_pch,
@@ -873,18 +874,21 @@ class _CliBuild:
         return cli.main_tpyc()
 
 
+@needs_backend
 def test_cli_rebuild_forces_the_pch(monkeypatch, tmp_path):
     build = _CliBuild(monkeypatch, tmp_path, pch_builds=True)
     assert build.run("--rebuild") == 0
     assert build.pch_kwargs[0]["force"] is True
 
 
+@needs_backend
 def test_cli_plain_build_does_not_force_the_pch(monkeypatch, tmp_path):
     build = _CliBuild(monkeypatch, tmp_path, pch_builds=False)
     assert build.run() == 0
     assert build.pch_kwargs[0]["force"] is False
 
 
+@needs_backend
 def test_cli_reports_the_pch_only_when_it_was_built(monkeypatch, tmp_path):
     built = _CliBuild(monkeypatch, tmp_path / "built", pch_builds=True)
     assert built.run() == 0
@@ -894,6 +898,7 @@ def test_cli_reports_the_pch_only_when_it_was_built(monkeypatch, tmp_path):
     assert reused.pch_lines == []
 
 
+@needs_backend
 def test_cli_sweeps_after_the_build(monkeypatch, tmp_path):
     build = _CliBuild(monkeypatch, tmp_path, pch_builds=False)
     assert build.run() == 0
@@ -902,6 +907,7 @@ def test_cli_sweeps_after_the_build(monkeypatch, tmp_path):
     assert build.events.count("sweep") == 1
 
 
+@needs_backend
 def test_cli_reports_a_malformed_max_age(monkeypatch, tmp_path, capsys):
     build = _CliBuild(monkeypatch, tmp_path, pch_builds=False)
     from tpyc import cli
@@ -1016,6 +1022,7 @@ _USER_WORDS = ["-Iinc", "-include", "probe.h", "@opts"]
 @pytest.mark.parametrize("kind", ["cxx-word", "extra-flags", "relative-compiler",
                                   *BUILD_PATH_ENV])
 @pytest.mark.parametrize("jobs", ["1", "2"])
+@needs_backend
 def test_cli_with_user_settings_runs_from_the_callers_cwd(monkeypatch, tmp_path, kind, jobs):
     configs = {
         "cxx-word": lambda: CppCompilerConfig.for_compiler(["cxx", *_USER_WORDS]),
@@ -1047,6 +1054,7 @@ def _runtime_step(cmd: list[str]) -> bool:
 
 
 @pytest.mark.parametrize("extra", [(), ("--debug",), ("-j", "2")])
+@needs_backend
 def test_cli_build_steps_run_from_the_program_build_dir(monkeypatch, tmp_path, extra):
     from tpyc import cli
     build = _CliBuild(monkeypatch, tmp_path, pch_builds=False)
@@ -1075,6 +1083,7 @@ def test_cli_build_steps_run_from_the_program_build_dir(monkeypatch, tmp_path, e
                        for cmd, _ in build.runs for arg in cmd)
 
 
+@needs_backend
 def test_cli_runtime_tus_take_neither_the_program_headers_nor_the_pch(monkeypatch, tmp_path):
     build = _CliBuild(monkeypatch, tmp_path, pch_builds=False)
     assert build.run() == 0
@@ -1089,6 +1098,7 @@ def test_cli_runtime_tus_take_neither_the_program_headers_nor_the_pch(monkeypatc
     assert generated and all(pch in cmd for cmd in generated)
 
 
+@needs_backend
 def test_cli_build_steps_are_the_same_in_every_build_dir(monkeypatch, tmp_path):
     # zig's object cache keys on the literal command line: byte-identical
     # steps are what lets a second program hit every stdlib and runtime

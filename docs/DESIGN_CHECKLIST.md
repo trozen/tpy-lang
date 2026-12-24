@@ -52,9 +52,8 @@ is filed.
   reason and a BUGS.md entry for every sibling left unfixed.
 - **Where each piece lives** -- parser (`tpyc/parse/`), sema (which
   module, which new fact), type system (`typesys.py`, `coercions.py`,
-  `type_def_registry.py`), lowering / emit (`tpyc/thir/lower/`,
-  `tpyc/thir/emit.py`; a new sema->codegen fact goes on a THIR node or
-  the lowering context), the printer skeleton (`tpyc/codegen_cpp/`),
+  `type_def_registry.py`), the backend
+  (`tpyc/backend.py` and the packages behind it, `docs/NEW_THIR_DESIGN.md`),
   runtime (`runtime/cpp/include/tpy/` -- or TPy in `lib/tpy/`, principle
   #11), stdlib (`lib/tpy/`, with its `lib/cpy/tpy/` stub).
 

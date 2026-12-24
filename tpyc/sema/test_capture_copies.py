@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 from ..diagnostics import DiagnosticLevel, SemanticError
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 
 
 def _warnings(source: str) -> list[str]:

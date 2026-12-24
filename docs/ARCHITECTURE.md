@@ -15,371 +15,18 @@ resolve            -> TypeRefNodes -> TpyType            [parse/resolve_refs.py]
 finalize decls     -> records / sigs / globals (per mod) [sema/, sub-phases 1-3]
 close component    -> macro expansion, expanded facts   [sema/analyzer.py close_component]
 analyze bodies     -> per-function/method body sema      [sema/, sub-phases 4-5]
-lower              -> LoweredModule per module           [codegen_cpp/generator.py lower_module, thir/lower/]
-MIR                -> verdicts + warnings (build, tests) [mir/, Compiler.emit_program]
-print              -> C++ .hpp / .cpp per module         [codegen_cpp/generator.py print_module]
+backend            -> C++ .hpp / .cpp per module         [backend.py, not connected]
 ```
 
-`Compiler.emit_program` runs the last three for a whole program: every module
-is lowered -- every body kind, under that module's own `RenderEnv` (the
-tables its C++ names types by, a value per module: `decl`, and `body` with
-the module's own plain union aliases, which spell by name after the header
-declares them) -- into a sealed `LoweredModule` (`thir/module.py`); MIR runs
-where the caller asks (the build, the test harness) and its warnings wait
-for printing to succeed; then each module prints on a fresh generator from
-its `AnalyzedModule` (lowered module plus verdicts), reading only what
-lowering stored: a missing frame, leaf body, constant or default is an
-internal error, never a lowering at print time. The printer still REFUSES
-in a few places, each a located diagnostic: frame field ordering
-(`frame_fields.order_frame_fields`), a structural-protocol global's type
-(`FunctionGenerator._global_cpp_type`), a malformed `@cpp_template`
-expansion, and the extension glue's own checks (an ext module name that
-is no CPython identifier, needed for `PyInit_`; a reference-typed Optional
-with a non-None default). The single-module entry
-points (`generate_code*`, `generate_module_sources`) run the same phases on
-one module.
-
-A Typed High-level IR sits between sema and codegen: THIR (`tpyc/thir/`) lowers
-a body to immutable IR and emits from it with no analyzer reference. It is the
-SINGLE sema->codegen boundary for every body, in every module -- user code,
-`lib/tpy` and the stdlib alike -- and `codegen_cpp/` is the printer/skeleton
-layer around it (module driver, headers, signatures, record/protocol/enum
-drivers, the printer of the resumable frames THIR publishes, type rendering). There is no second body
-emitter: a body THIR cannot lower is a compile error (`ThirRejectError`), not a
-reroute. The landed half of the IR direction in `docs/IR_DESIGN.md`.
-
-Every definition-side spelling of a callable's parameters and result -- its
-own signature and template head, a constructor's, an operator shim's, an
-`extern "C"` declaration, a concept requirement's probe, a `@dynamic`
-virtual and its Adapter overrides, a resumable frame's factory, constructor
-and field and its template head and result slot -- comes from one speller,
-`tpyc/thir/emit_signature.py`, keyed by position (`PARAM_POSITIONS`,
-`RESULT_POSITIONS`) and reading only the declaration record (`ParamDecl`,
-`thir/signature.py`); the C++ names a declaration cannot know (the module's
-type renderer, concept and `@dynamic` base names) come in through one
-`SignatureRender`. Defaults, a rebound parameter's incoming name and the
-const a frame holds a capture at (`THIRResumableFrame.const_params`) are body
-facts the printer passes in or adds around it. A frame's head keeps its own
-dialect (`frame_template_parts`: `F_<p>` per `Fn`, no `requires`) over the
-same `ParamDecl.deduced`. A nested def, as a closure or as a frame member,
-and a lambda spell their parameters and result through the same speller
-(`nested_signature_cpp`, `lambda_signature_cpp`): a closure's signature under
-the naming its enclosing body was lowered in (`LoweredModule.body_namings`),
-a frame member's under the naming of the declaration or definition it is
-printed in.
-
-A generator or coroutine body is two THIR publications. The FRAME
-(`THIRResumableFrame`, `tpyc/thir/frame.py`) is decided by the frame builder
-(`tpyc/thir/lower/frame.py`, CFG in `frame_cfg.py`) when its module is
-lowered, with the shape the function is (generator or async), before any of
-its leaves is lowered:
-parameter capture kinds, the await-lift pre-pass, the frame
-locals' placement, the loop / with / pointer-slot / try-finally holders, the
-coarse CFG (blocks split only at suspensions and their joins, each with its
-region stack), the case entries, the abandonment cleanup and the frames it
-embeds by value. Every position where user source renders -- a block's leaf
-statement, a condition, a return, an await's operands, a loop or `with`
-header expression, a finally helper's statement, a nested def -- is a
-`THIRLeafSlot` of the frame, with a role that fixes its leaf's form and flush
-right; the machinery fields are `THIRFrameHolder`s that leaves reference. The
-builder answers name questions from its own environment (`FrameBuildEnv`),
-never from a body emitter's scope. The LEAVES (`THIRResumableLeaves`) are
-lowered at the frame's first leaf use: an `IdentityMap` from the frame's slots
-to the lowered THIR, with the params as `THIRParam`s. `gen_async` prints the
-state machine from both; its own state (case labels, redispatch, the
-constructor's loop seed, field order) is printer state keyed by the frame.
-
-`tpyc/mir/` provides an internal CFG builder, verifier and dump for scalar
-leaves, borrowed/owned plain records, flat tuples, selected Optional payloads
-and nonrecursive unions of scalar leaves or borrowed plain records. A scalar
-leaf is a value the loan classifier (`typesys.loan_class`) proves inert at
-its representation: every fixed-width int, `float`, `float32`, `bool`,
-`char`, and enum values (`thir/scalar_leaves.storage_leaf`; the rules are
-the B1 contract in `MIR_ANALYSIS_PLAN.md`). An owned leaf is a value type
-whose TypeDef declares `owned_leaf` (`int`, `str`, `String`, `bytes`): owned
-storage at rest and a readonly borrow at a `const T&` / view parameter,
-modeled as a record with an opaque interior (`thir/scalar_leaves.owned_leaf`;
-the B2 contract there).
-THIR carries immutable borrowed-parameter,
-alias-binding, owned-storage and direct-field facts from the existing lowering decisions.
-Ordinary monomorphic instance methods also carry a borrowed receiver fact with
-the finalized method readonly verdict. MIR maps THIRSelf to the first borrowed
-parameter slot and reuses local alias, tuple and field-place operations; reseating
-the receiver is forbidden. Bounded constructors have an explicit receiver
-initialization before the CFG: every scalar-leaf field comes from a scalar
-parameter or literal, then existing body operations run on that same storage.
-Initialization is separate from record replacement. Constructor-call summaries
-still require an empty tail; body coverage does not imply call-effect coverage.
-A record with plain struct bases is the same model: a field is keyed by its
-DECLARING record (`THIRFieldIdentity.owner`), a layout spans the inherited
-fields in C++ construction order and lists the struct-base ancestors, and a
-subclass constructor's definition composes its base's
-(`MIR_ANALYSIS_PLAN.md`, inherited records).
-Defaults, partial initialization, consuming/generated method variants,
-properties, the lifecycle hooks (`__del__`, `__copy__`, `__move__`) and
-resumables retain their separate coverage boundaries; other dunder bodies carry
-the receiver fact.
-MIR uses body-scoped reference holders and explicit alias transfers; scalar
-global slots instead carry a qualified module/binding identity and refer to
-caller-supplied shared storage. THIR carries the selected scalar global binding
-and write permission; MIR does not infer either from C++ names. Same-module
-scalar-leaf globals and direct module attributes are covered; from-import names,
-reexports, native globals and module initialization remain uncovered.
-MIR scalar field places contain dereference and qualified field projections. Distinct
-holders can reference the same object, and readonly access does not imply
-an immutable referent. THIR also carries selected ordinary free-function
-declaration identities and semantic signatures at calls and definitions;
-these do not supply call effects or admit general MIR calls. Registration
-retains a unique ordinary declaration for signature/identity checks; overloads,
-redefinitions and stale cycle signatures stay uncovered. A plain record's
-ordinary instance method publishes the same fact at its definition and at each
-call that statically resolves to it: the identity names the declaring record
-(`THIRFunctionIdentity.owner`; a subclass receiver binds at it) and the
-signature's parameter 0 is the receiver,
-so MIR schedules and summarizes methods beside free functions
-(`MIR_ANALYSIS_PLAN.md`, B3 contract, second half). The body a call runs
-comes from `Compiler.callable_body(owner, name, accessor)`, which selects by
-role (method, property getter `fget`, setter `fset`; `typesys.accessor_role`)
-and collapses an `@auto_readonly` clone pair -- linked where sema makes it,
-`TpyFunction.clone_of` on the mutable clone -- to its const clone;
-`single_method_body` keeps its one-body-or-None rule for sema's with-exit
-check. One builder, `thir/lower/callables.method_callee`, resolves every role
-from that body, its declared parameters passing as the body's own
-`THIRParam.passing` reads them (`ParamDecl`, `thir/signature.py`). A getter or
-`@auto_readonly` def is one callable whose receiver passes `const_ref` and
-whose borrowed result follows the receiver's access at the call
-(`THIRCallableSignature.result_follows_receiver`); the call records the
-access its receiver is emitted at (`THIRMethodCall.receiver_access`), its
-mutable clone publishes the same callee as an access twin, and MIR requires
-the two clones to summarize alike. The codegen pass checks a module's
-definitions together (`thir/validate.validate_definitions`). Structural module keys
-remain independent of rendered C++ namespaces. Selected lambdas and nested defs
-also carry complete capture inventories, distinguishing scalar binding references,
-scalar snapshots, borrowed record referents and receiver aliases. Closure occurrence
-and capture-slot identities are scoped to the enclosing body; source bindings retain
-their parameter/local/receiver category. Unsupported inventory is distinct from a
-proven empty one. Capture metadata grants no MIR execution or lifetime coverage.
-The verifier checks access and definite assignment,
-including initialized bases for field stores, but proves no lifetimes. Owned
-record slots have explicit construct/copy/move/borrow operations, and a
-resolved call handing over an `Own[R]` result (`MIRCall`) initializes or
-replaces one as a construct does; a body returning `Own[R]` moves its own
-record storage out (`MIR_ANALYSIS_PLAN.md`, owned record results). Supported
-pointer-form Optional locals use the same slots: construction borrows distinct
-record storage into a nullable holder, OWN replacement redirects that holder,
-IN_PLACE replaces its present referent and None clears only the holder. THIR
-records payload ownership at the constructor-backed declaration producer;
-MIR consumes the effective replacement verdict and retains presence checks.
-Their layouts contain only scalar-leaf fields and have no custom special members.
-`MIRDefinitions` indexes and checks the emitted `THIRConstructor` and
-`THIRInheritedConstructor` artifacts as record certificates -- layout, special
-members, copy/move facts, member and container-element certificates -- and the
-constructor a construction calls, without reaching back into sema; it holds no
-initializers. A constructor is an ordinary body building and returning its
-record, and `R(...)` an ordinary call of its summary (docs/MIR_ANALYSIS_PLAN.md
-"Constructors are ordinary bodies"). Each replacement site has distinct
-storage, an owned sum slot built empty at the body level; repeated execution
-refills that site's sum. IN_PLACE replacements preserve referent identity.
-Positive MIR record-write facts distinguish initial construction from in-place
-replacement. Verified scalar-field record construction, copy and move can
-fill owned sum slots and write IN_PLACE referents in CFG cycles. Fresh scoped
-backing uses region initialization; body initialization in a cycle remains
-uncovered. Source eligibility and retained aliases are checked independently.
-The debug dump exposes write events and possible retained-object conflicts,
-using incoming referents and post-write liveness. It exempts the deliberately
-rebound holder but retains other aliases, including aggregate payloads.
-External origins may alias. These results make no physical lifetime-end or
-general safety claim (`MIR_M3_REUSE_PLAN.md`).
-Inline scalar Optional/union writes carry initialization or assignment facts
-in the same typed `MIRAssign.storage_write` field. The existing selection
-solver supplies feasible-point tag sets for a possible payload-end inventory.
-Internal inspection combines it with incoming referents and post-write
-liveness, reporting retained payload aliases separately from strict freshness
-failures. Inspection rejects structural, definite-assignment and selection
-errors; all existing public validators/analyses still reject stale aliases.
-Same-tag scalar assignment preserves payload lifetime but does not relax that
-freshness policy. Record pointer-wrapper writes do not end the pointee.
-`--dump-mir` exposes these results only for already covered source bodies;
-general cleanup and lifetime safety remain future work
-(`MIR_M3_PAYLOAD_LIFETIME_PLAN.md`).
-Tuple construction/copy snapshots scalar leaves and borrowed record identities;
-reseating one tuple holder leaves copies independent. THIR carries finalized
-element capture/capability layouts and normalized constant indices. Tuple field
-places compose index, dereference and field selection, checked by a typed
-projection walk. Empty payloads and local tuple construction from readonly record
-sources are tested at the internal IR boundary because their source forms still
-fail existing frontend gates. Flat tuple parameters carry explicit payload layouts, including per-element
-access; wrapper constness does not imply readonly pointees. Selected standalone
-record-element captures borrow the dereferenced parameter element, independently
-of any later wrapper replacement. Parameter/element replacement, tuple returns,
-unpacking, nested/owned elements and wrappers remain uncovered. Existing frontend
-gates still exclude standalone local-tuple captures, reseated captures and
-record-tuple parameter copies into later-reseated locals. An auto copy of a
-declared-readonly tuple parameter carries its readonly payload and is covered.
-Optional scalar leaves and nullable borrowed plain records
-have explicit absent/present construction, whole-value copies, presence tests
-and typed payload projections. THIR records the selected payload layout and
-whole-wrapper versus extracted-name reads. Presence verification propagates
-finite holder facts and boolean-test implications through CFG joins and loops;
-holder writes invalidate their old implications. Presence permits payload
-selection only, never a lifetime proof. Nonrecursive unions use the same finite
-selection analysis for scalar-leaf alternatives or borrowed plain-record
-alternatives, optionally including None. Record extraction captures the referent;
-scalar extraction aliases the wrapper payload and any wrapper replacement
-invalidates that alias until re-extraction. Live projections require a current
-selection proof. Mixed scalar/reference unions, owned/nested/recursive wrappers,
-wrapper parameter replacement, calls/results and runtime-checked extraction
-remain uncovered. Borrowed nested record paths use consecutive inline field
-projections after the root dereference. THIR storage-borrow facts distinguish
-capturing a field subobject from copying a name holder; MIRBorrow takes a place
-and captures its current storage identity. Holder reseats cannot retarget a
-captured field, and readonly access propagates down the path. Scalar leaves
-may be written. An inline record member is a place of its record's storage:
-a whole-member write replaces that place in place, a record's verified
-definition composes its member records' definitions, and a summary's
-parameter path runs through one or more members, each hop checked against
-the layout of the record it reads (`MIR_ANALYSIS_PLAN.md` "Nested
-records"). These borrowed paths require no eligible owning constructor. Tests
-feed it the exact THIR returned by `Compiler.generate_code_and_thir()`, together
-with body identity and declaration kind. The `--dump-mir` debug option uses
-the same emitted THIR caches, collecting constructor definitions across user
-modules before lowering their bodies. It reports coverage failures explicitly
-and does not write generated files. MIR does not run during normal
-compilation or affect emission. Unsupported bodies return `MIRNotCovered`, which
-is distinct from malformed MIR and never constitutes a safety proof. Broader
-place/loan analysis remains planned in `docs/MIR_ANALYSIS_PLAN.md`.
-
-M4.1/M4.2 add a bounded call-summary consumer to this debug path
-(`MIR_CALL_SUMMARY_INTERFACE_PLAN.md`). Local evidence comes from validated
-acyclic MIR with explicitly audited operations. The post-THIR workspace adapter
-inventories all call dependencies and schedules leaves before callers; it does
-not reuse the parameter-flow-filtered mutation graph. Pending, opaque and
-known-empty remain distinct. Known reader-only, normal-returning scalar-result
-calls become `MIRCall` operations, with argument liveness and unknown result
-values. Each body retains its immutable summary entries for standalone
-validation and analysis. Recursion and general effects/exits remain outside
-this slice. No summary feeds back into production
-sema, and no new checker authority is introduced.
-
-M4.3/M4.4 add typed parameter-relative scalar-field may-writes and void setters
-(`MIR_CALL_EFFECTS_PLAN.md`). Existing dependency facts resolve writes through
-aliases at their program points; call-site inspection and forwarding summaries
-share that substitution. `MIRCallStmt` represents void calls without a result
-slot. Their arguments stay live, while scalar-field writes preserve holder
-dependencies and sum selections. Eager operand order and named-argument
-materialization retain conservative effect-aware gates. Layouts and mutable
-access are checked before these richer summaries can be consumed.
-
-M4.5 adds whole-parameter borrowed-record return evidence
-(`MIR_BORROWED_RETURN_PLAN.md`). The resolved THIR signature retains emitted
-result access (a follows-receiver signature publishes its definition's;
-MIR derives each call's from the receiver it binds); MIR carries that
-fact into standalone return validation.
-Leaf summaries collect origins from pre-return dependency states, preserving
-alias joins independently of read/write effects. M4.6 substitutes those origins
-through actual holders during dependency transfer, before overwriting any
-destination. Returned holders feed the existing storage and retention analyses;
-forwarding reuses those dependency states. Unsupported origins never certify
-an empty result dependency set.
-
-Covered MIR means a complete representable body, not a lifetime-safety
-certificate. Workspace analysis and `--dump-mir` can report coverage while
-separate storage evidence reports a conflict. Owned record storage is private
-to the body and publishes nothing in its summary when the body returns or
-hands it over with no borrow of it live at that transfer, or keeps it to its
-end and uses it only through its own holders, field accesses, copies and loans
-at borrowing passings (`mir/summaries._private_records`).
-
-Verified readonly constructor arguments of an existing borrowed-call
-declaration feed the returned-origin substitution through their named holders;
-borrowed-expression MIR lowering shares the scalar path's initialization
-anchors and evaluation-order proof, and the caller's local backing is its
-private storage (`MIR_BORROWED_ARGUMENT_STORAGE_PLAN.md`). `PTR_ADDR` pointer
-declarations and reseats share the declaration flush contract in the emitter,
-validator and temporary planner; lowering grants them no temporary arguments.
-The flush contract describes well-formed emission of THIR, independently of
-source admission and the separate lifetime proof.
-
-Every lowered function, constructor and module-init body publishes
-`THIRStorageFacts` (`thir/storage_facts.py`) beside its optional temporary plan
-(`MIR_STORAGE_ORIGIN_DESIGN.md`). Each backing names one materialized storage
-producer by THIR identity: a `THIRArgTemp` or `THIRSlotEmplace` linked to its
-plan placement, or an inline full-expression constructor with its enclosing
-full expression. The shared plan preserves separate anonymous argument and
-named select declaration channels: while-head select slots remain in the
-parent scope even when argument temporaries occupy a rewritten iteration.
-Select initialization stays at its conditional operand. Missing placement carries an explicit
-uncovered reason; full-expression backing needs no temporary-plan placement.
-`storage_facts is None` means unpublished.
-Supported plain-record local bindings and reseats record obligations even
-when their values are names or field paths. Eligible free-function borrowed
-returns use the selected callable's borrowed-result contract. Previously
-recorded unsupported sinks remain in the inventory. The facts carry no
-admission authority; consumers validate them by recomputation against the
-exact body, plan and selected return contract, like `validate_plan`.
-
-`mir/storage_adapter.py` binds these facts to internal lifetime evidence.
-`MIRStorageRequest` captures the exact THIR function or constructor, plan,
-definitions and summary snapshot. The ordinary MIR builder exposes the
-backing places as it allocates them and maps each borrowed sink to its final
-holder write or return terminator; no second lowering or name-based matching
-is involved. `certify_thir_storage` validates the inventory and composes
-`mir/storage_evidence.py` over those operations and actual roots, retaining
-both THIR and MIR identity. Operation evidence retains the exact demanded
-points and explicit backing roots, resolving dead destinations too. It adds
-reached local storage to the whole-body checks; parameter-only operations
-need neither new backing nor a temporary plan. Storage-only evidence retains
-its separate nonempty-root contract. Scope ends, replacement, payload ends and explicit returned origins
-must all be supported and free of conflicts. Unknown origins withhold
-certification. Covered inline
-constructor temporaries map to their actual MIR roots and use the existing
-full-expression lifetime; this correspondence needs no named-argument plan.
-Mixed plain-record ternaries hold the fresh arm in an owned sum slot (a
-by-value `std::optional<T>`), initialized empty at declaration and filled at
-the exact selected operand from a record its full expression built
-(`MIR_ANALYSIS_PLAN.md` "Owned sum slots").
-They share the existing borrowed-expression CFG and lifetime evidence, with
-hook-free movable scalar-leaf-field constructors and stable scalar operands.
-Readonly holders retain readonly access to mutable backing. This consumer
-allows one emplacement per declaration activation, including fresh loop-body
-activations; repeated while-head emplacement and record and/or remain
-uncovered. The known plain branch-local alias escape is an internal Conflict
-with no gaps. Internal tuple/Optional/union witnesses retain the actual select
-root; source wrapper sinks remain unplanned (`MIR_SELECT_STORAGE_PLAN.md`).
-Bodies with neither backing nor obligations are distinguished from missing
-facts and unknown-origin obligations; none receives an empty proof. Unmapped
-or pruned obligations stay uncovered. Production emission does not call
-this API. Its gate and compatibility policy remain a separate future decision.
-
-Named scalar-field record arguments additionally share a prepared THIR storage
-plan with C++ emission (`MIR_NAMED_ARGUMENT_STORAGE_PLAN.md`). The shared queue
-retains declaration scopes and ordered eager/lazy initialization anchors;
-emission verifies its actual events against those identities. MIR consumes
-that plan for pure constructors at known readonly reader calls, including
-synthetic elif scopes and fresh while-condition activations. An outer-region
-backedge bridge ends one activation before the next begins. Ordinary range
-and native loops also map planned body/else scopes to existing MIR regions;
-range counter scope remains the body's parent, while native iterator storage
-keeps its outer residence (`MIR_FOR_ARGUMENT_STORAGE_PLAN.md`). An argument
-temporary under a lazy operand is an owned sum slot, its fill read from
-presence's selection like any other sum's. Unknown producers leave the body
-unplanned; no C++ names, strings or emission logs supply MIR storage facts.
-
-`mir/liveness.py` computes backward may-liveness over validated MIR with a
-predecessor worklist. Its immutable result includes block entry/exit sets,
-statement boundaries (index equal to statement count denotes the terminator),
-and constructor initialization entry uses. A projected store reads its address
-root; a live scalar payload alias also keeps its wrapper live. The debug dump
-prints these sets. Production AST last-use and provenance decisions are
-unchanged.
-
-`mir/dependencies.py` propagates possible referents per reference-bearing
-holder leaf, then selects live dependencies using those liveness sets. Copies
-capture referents independently of later source reseats. Origins are local
-backing IDs or symbolic external inputs with inline field paths; external
-origins may alias. Explicit BODY/CALLER duration facts describe backing roots.
-Missing duration or recursive inline paths produce an uncovered result. The
-debug dump exposes this inventory, without storage-release or safety authority.
+The front end hands its analyzed modules to a backend in one place,
+`tpyc/backend.py`: `Compiler.emit_program` asks it for a program's C++ and
+`Compiler.dump_program` for the text of an IR. No backend is connected, so
+both stop with `NotSupportedError`, an ordinary error at the entry module's
+first statement or definition, before a file is written; `tpyc`, `tpy`, the
+REPL and an extension build all end there. `docs/NEW_THIR_DESIGN.md`
+describes the backend that will stand behind it. Sections below that name
+`thir/`, `mir/` or `codegen_cpp/` describe the readers of sema's facts in
+the compiler on `master`; those packages are not in this tree.
 
 Tuple local bindings register their borrowed payloads with the existing sema
 `BorrowTracker`, including its statement records consumed by alias-rebind
@@ -387,8 +34,7 @@ analysis. Declaration/reassignment capture modes distinguish borrowed elements
 from last-use owned captures; walrus literals retain their target borrow form.
 Tuple-returning calls use the existing return-borrow contracts. Consequently a
 record replacement preserves storage retained by a tuple, while copying scalar
-tuple members does not create loans. This is production sema behavior and does
-not depend on MIR coverage.
+tuple members does not create loans. This is production sema behavior.
 
 The sema half runs one import component (Tarjan SCC,
 `Compiler.compile_components`) at a time in dependency order -- each
@@ -486,24 +132,17 @@ still writes into earlier layers' state (the builtin reindex, the
 workspace-wide passes, importers re-registering their dependencies); a per-file
 analysis cache needs those writes gone first (TODO.md).
 
-A second invariant holds for codegen: a module's generated C++ is a function of
-the module, its own import closure and the codegen options, never of the other
-modules the program compiles. The closure is `Compiler.module_import_closure`:
-the module, the implicit roots (`typing`, `tpy`, `builtins`) and, transitively,
-each one's imports, reached modules, macro deps and parent packages.
-`_run_codegen` hands codegen that set as the modules it may consult
-(`ctx.all_user_modules`, `ctx.implicit_stdlib_modules`), so the implicit
-`tpy.*` includes, the cross-module short-name registrations and the imported
-recursive-union aliases come from it, and `_inl_modules_for` filters it.
-`tpyc/test_compiler.py` pins it (programs sharing library modules emit them
-byte-identically), and the forked test compiles rely on it to write a
-template's library C++ generated once (`tests/README.md` "Forked compiles").
+A second invariant holds for the backend: a module's generated C++ is a
+function of the module, its own import closure and the codegen options, never
+of the other modules the program compiles. The closure is
+`Compiler.module_import_closure`: the module, the implicit roots (`typing`,
+`tpy`, `builtins`) and, transitively, each one's imports, reached modules,
+macro deps and parent packages.
 One workspace-wide input remains: the include-path collision rename
 (`Compiler._build_include_path_map`) looks at every module the program
 compiles, so a module's include path, and with it the C++ that includes it,
 can depend on another module of the program (a module declaring
-`"cpp_namespace": "tpystd::typing::_typing"` moves `tpy._typing`'s header); the
-forked reuse guards it by comparing the template modules' include paths.
+`"cpp_namespace": "tpystd::typing::_typing"` moves `tpy._typing`'s header).
 What still leaks across modules by short name is filed: an imported
 module's recursive alias, or a native record of the closure, sharing its
 short name with the importer's own alias takes it over (BUGS.md), and the
@@ -935,7 +574,7 @@ same answer at the same node. A call's convention has ONE reader,
 `origin_new` (a copy of it copies nothing CPython would alias),
 `origin_shared`, `origin_lends`, `origin_open` -- and the policies built on
 top keep their own clauses: the aug-assignment hold (`result_is_fresh`), the
-match-subject admission (`_subject_admission`, `thir/lower/match.py`: one
+match-subject admission (on `master`, `thir/lower/match.py`: one
 BORROW / OWNED / SNAPSHOT / REFUSE verdict per subject for its tier, from
 origin and the root climb, which every tier reads) and the C++ category `is_rvalue_source`, which stays the render's
 fact. A `typing.cast(T, x)` out of a non-`Any` value is its argument: every

@@ -10,7 +10,7 @@ import re
 import pytest
 
 from tpyc.parse.nodes import NON_CONSTANT_DEFAULT_MSG
-from tpyc.thir.testutil import _assert_byte_identical, _compile, _entry
+from tpyc.testing import _compile
 
 _HEAD = """\
 from typing import ClassVar, Final
@@ -131,21 +131,6 @@ def test_constructor_of_a_conversion_is_admitted() -> None:
                       "    def __init__(self, s: str) -> None:\n"
                       "        self.s = s\n\n\n"
                       "def f(w: W = W(str(4))) -> None:\n    pass\n"))
-
-
-def test_short_call_remedy_names_the_optional_once() -> None:
-    # the remedy spells an Optional parameter's own type, no second `| None`
-    src = _HEAD + ("class Q:\n    def __init__(self) -> None:\n        pass\n\n"
-                   "    def __str__(self, n: V | None = V(2, 0)) -> str:\n"
-                   "        return 'q'\n\n\n"
-                   "def main() -> None:\n    print(Q())\n")
-    with pytest.raises(Exception, match=(
-            r"Parameter 'n' of 'Q.__str__' has a default computed at each "
-            r"call .* or take 'n: V \| None = None' and compute it in the "
-            r"body")):
-        # checked where the short calls are emitted
-        compiler, modules = _compile(src)
-        compiler.generate_module_sources(_entry(modules))
 
 
 def test_own_type_refuses_the_default() -> None:
@@ -347,10 +332,3 @@ def test_function_factory_refusal() -> None:
            "    n: int32 | None = field(default_factory=make_n)\n")
     with pytest.raises(Exception, match=re.escape(_FIELD_NOT_CONSTANT)):
         _compile(src)
-
-
-def test_final_comparison_of_arithmetic_compiles() -> None:
-    # a Final emits its comparison, not the folded value (`true`)
-    hpp, cpp = _assert_byte_identical(
-        "from typing import Final\n\nB: Final[bool] = (1 + 1) == 2\n")
-    assert "inline constexpr bool B = (2 == 2);" in hpp + cpp

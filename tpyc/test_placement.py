@@ -1,15 +1,12 @@
 """The placement table's invariants (`tpyc.placement`)."""
 
 from copy import deepcopy
-from types import SimpleNamespace
 
 import pytest
 
-from tpyc.identity_map import IdentityMap
 from tpyc.parse import nodes as N
 from tpyc.placement import (EMPTY_PLACEMENT, PlacementSealedError,
                             PlacementTable)
-from tpyc.thir.lower.context import _Prescan
 from tpyc.typesys import INT32, STR
 
 
@@ -181,10 +178,3 @@ def test_snapshot_copies_entry_backing_deeply() -> None:
     assert snap.entry_backed is not table.entry_backed
     assert snap.entry_backed_names() == {"x"}
     assert snap.backs_at_entry("x") and not snap.backs_at_entry("v")
-
-
-def test_a_miss_on_an_analyzed_body_raises() -> None:
-    func = N.TpyFunction("f", [], None, [])
-    analyzer = SimpleNamespace(function_placements=IdentityMap())
-    with pytest.raises(KeyError):
-        _Prescan(func, analyzer)

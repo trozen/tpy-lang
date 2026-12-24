@@ -21,7 +21,6 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 
@@ -29,6 +28,7 @@ from conftest import CPP_CONFIG, PROJECT_ROOT, RUNTIME_DIR
 from tpyc import get_lib_dir
 from tpyc.compilation_context import activate_compiler
 from tpyc.compiler import Compiler
+from tpyc.testing import needs_backend
 from tpyc.typesys import (ArgPos, LentFamily, OwnType, ReadonlyType,
                           SWITCHED_FAMILIES, TupleType, TwinSlot, lent_family,
                           twin_form_cpp, type_arg_cpp, unwrap_ref_type)
@@ -172,16 +172,11 @@ def _tagged_arg(arg) -> str:
 
 
 @pytest.fixture(scope="module")
-def measured(tmp_path_factory) -> dict:
-    """The generated header and, per column, its argument, the tagged and
-    the emitted type argument spellings, family and twin forms."""
+def columns(tmp_path_factory) -> dict:
+    """Per column, its argument, the tagged and the emitted type argument
+    spellings, family and twin forms."""
     work = tmp_path_factory.mktemp("form_parity")
     (work / "m.py").write_text(_program())
-    gen = subprocess.run(["uv", "run", "--project", str(PROJECT_ROOT), "tpyc",
-                          "m.py", "-o", "out"], cwd=work,
-                         capture_output=True, text=True)
-    assert gen.returncode == 0, gen.stdout + gen.stderr
-    hpp = (work / "out" / "include" / "m.hpp").read_text()
     compiler = Compiler(work / "m.py", lib_dirs=[get_lib_dir() / "tpy"])
     modules = compiler.compile()
     entry = next(m for m in modules if m.is_entry_point)
@@ -197,9 +192,21 @@ def measured(tmp_path_factory) -> dict:
                 "emitted": type_arg_cpp(arg, ArgPos.FUNCTION, lambda t: t.to_cpp()),
                 "twin": {s: twin_form_cpp(arg, s) for s in TwinSlot},
             })
-    return {"work": work, "hpp": hpp, "cols": cols}
+    return {"work": work, "cols": cols}
 
 
+@pytest.fixture(scope="module")
+def measured(columns) -> dict:
+    """`columns` and the generated header."""
+    work = columns["work"]
+    gen = subprocess.run(["uv", "run", "--project", str(PROJECT_ROOT), "tpyc",
+                          "m.py", "-o", "out"], cwd=work,
+                         capture_output=True, text=True)
+    assert gen.returncode == 0, gen.stdout + gen.stderr
+    return {**columns, "hpp": (work / "out" / "include" / "m.hpp").read_text()}
+
+
+@needs_backend
 def test_twin_form_query_prints_the_signature(measured) -> None:
     """`twin_form_cpp` is what the concrete twin's declaration prints."""
     hpp = measured["hpp"]
@@ -223,12 +230,12 @@ def test_twin_form_query_prints_the_signature(measured) -> None:
     assert not bad, "\n".join(bad)
 
 
-def test_lent_family_classifier(measured) -> None:
+def test_lent_family_classifier(columns) -> None:
     bad = [f"{c['x']}: {c['measured_family'].value}, pinned {c['family'].value}"
-           for c in measured["cols"] if c["measured_family"] is not c["family"]]
+           for c in columns["cols"] if c["measured_family"] is not c["family"]]
     assert not bad, "\n".join(bad)
     assert LentFamily.OTHER not in SWITCHED_FAMILIES
-    covered = {c["family"] for c in measured["cols"]}
+    covered = {c["family"] for c in columns["cols"]}
     assert set(LentFamily) <= covered, "a family without a column"
 
 
@@ -246,6 +253,7 @@ def _cell(cond: str, what: str) -> str:
     return f'static_assert({cond}, "{what}");'
 
 
+@needs_backend
 def test_runtime_lent_equals_twin_form(measured) -> None:
     """`lent<S>` at every column x slot is the twin's form; the slot traits
     read it exactly for the switched families."""

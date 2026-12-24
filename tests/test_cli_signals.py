@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from conftest import CPP_CONFIG, exec_is_cross
+from tpyc.testing import needs_backend
 
 
 PROGRAM = """\
@@ -154,6 +155,7 @@ def _launch(tmp_path: Path, argv: list[str], mode: str) -> subprocess.CompletedP
 
 @pytest.mark.skipif(os.name != "posix", reason="requires POSIX process groups")
 @pytest.mark.parametrize("entrypoint", ["tpyc", "tpy"])
+@needs_backend
 def test_cli_signal_lifecycle(
     tmp_path: Path, request: pytest.FixtureRequest, entrypoint: str,
 ) -> None:
@@ -232,6 +234,7 @@ def test_cli_signal_lifecycle(
 
 
 @pytest.mark.skipif(os.name != "posix", reason="requires POSIX signals")
+@needs_backend
 def test_sigint_during_build(tmp_path: Path, request: pytest.FixtureRequest) -> None:
     """A Ctrl-C while the C++ compiles run ends the driver the way CPython
     ends on an uncaught KeyboardInterrupt (by SIGINT, no traceback) and
@@ -1019,6 +1022,7 @@ class _Child:
     # lets the KeyboardInterrupt out; the child is left running
     ("popen_with", ["ready"], "ready\nwith interrupted True True\nreaped: -9\n"),
 ])
+@needs_backend
 def test_sigint_raises_keyboard_interrupt(
     interrupt_binary: Path, mode: str, handshakes: list[str], stdout: str,
 ) -> None:
@@ -1056,6 +1060,7 @@ def test_interrupted_join_retry_under_cpython(
     # EOF right after the interrupted line: nothing of it comes back
     ("", ""),
 ])
+@needs_backend
 def test_sigint_during_input_discards_partial_line(
     interrupt_binary: Path, rest: str, lines: str,
 ) -> None:
@@ -1073,6 +1078,7 @@ def test_sigint_during_input_discards_partial_line(
         0, "ready\ninterrupted\n" + lines + "eof\n", "")
 
 
+@needs_backend
 def test_sigint_before_input_keeps_buffered_line(interrupt_binary: Path) -> None:
     child = _Child(interrupt_binary, "inbuf", stdin_pipe=True)
     assert child.proc.stdin is not None
@@ -1096,6 +1102,7 @@ def test_sigint_before_input_keeps_buffered_line(interrupt_binary: Path) -> None
     # instead of panicking
     ("unjoined", "ready\ncaught\n"),
 ])
+@needs_backend
 def test_uncaught_keyboard_interrupt_dies_by_sigint(
     interrupt_binary: Path, mode: str, stdout: str,
 ) -> None:
@@ -1107,6 +1114,7 @@ def test_uncaught_keyboard_interrupt_dies_by_sigint(
     assert (returncode, out, err) == (-signal.SIGINT, stdout, "KeyboardInterrupt\n")
 
 
+@needs_backend
 def test_uncaught_keyboard_interrupt_report(interrupt_binary: Path) -> None:
     # A message is printed after the type, as CPython does, and the process
     # still dies by SIGINT.
@@ -1125,6 +1133,7 @@ def test_uncaught_keyboard_interrupt_report(interrupt_binary: Path) -> None:
     assert err.endswith("SubInterrupt: sub\n"), err
 
 
+@needs_backend
 def test_sigint_raised_by_print(interrupt_binary: Path) -> None:
     # A loop whose only operation is print() stops on the FIRST Ctrl-C: the
     # chain's trailing check raises once the line being written is out.
@@ -1137,6 +1146,7 @@ def test_sigint_raised_by_print(interrupt_binary: Path) -> None:
     assert "WRONG" not in out
 
 
+@needs_backend
 def test_second_sigint_kills_a_cpu_loop(interrupt_binary: Path) -> None:
     child = _Child(interrupt_binary, "cpu")
     child.wait_line("ready")
@@ -1149,6 +1159,7 @@ def test_second_sigint_kills_a_cpu_loop(interrupt_binary: Path) -> None:
     assert (returncode, out, err) == (-signal.SIGINT, "ready\n", "")
 
 
+@needs_backend
 def test_inherited_sigint_ignore_is_kept(interrupt_binary: Path) -> None:
     # Neither the synchronous layer nor asyncio.run installs a handler over an
     # inherited SIG_IGN, like CPython.
@@ -1344,6 +1355,7 @@ def handler_binary(tmp_path_factory: pytest.TempPathFactory,
 
 @pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGHUP])
 @pytest.mark.parametrize("sigint_ignored", [False, True])
+@needs_backend
 def test_handler_exits_a_sleep_loop(
     handler_binary: Path, sig: int, sigint_ignored: bool,
 ) -> None:
@@ -1358,6 +1370,7 @@ def test_handler_exits_a_sleep_loop(
     assert (returncode, out, err) == (128 + sig, "ready\nfinally\n", "")
 
 
+@needs_backend
 def test_handler_that_returns_resumes_the_sleep(handler_binary: Path) -> None:
     # PEP 475: the sleep goes on to its deadline after the handler returns.
     child = _Child(handler_binary, "winch_sleep")
@@ -1368,6 +1381,7 @@ def test_handler_that_returns_resumes_the_sleep(handler_binary: Path) -> None:
     assert (returncode, out, err) == (0, "ready\nfull sleep True winches 1\n", "")
 
 
+@needs_backend
 def test_handler_that_returns_resumes_a_socket_recv(handler_binary: Path) -> None:
     # The data is sent only once the handler has run, so the recv is still
     # waiting when the handler returns.
@@ -1392,6 +1406,7 @@ def test_handler_that_returns_resumes_a_socket_recv(handler_binary: Path) -> Non
     # a read on a pipe Popen created
     ("winch_pipe", "ready\nwinch\nread: b'abcd'\nwait: 0\n"),
 ])
+@needs_backend
 def test_handler_that_returns_resumes_a_subprocess_wait(
     handler_binary: Path, mode: str, stdout: str,
 ) -> None:
@@ -1403,6 +1418,7 @@ def test_handler_that_returns_resumes_a_subprocess_wait(
     assert (returncode, out, err) == (0, stdout, "")
 
 
+@needs_backend
 def test_handler_that_returns_keeps_the_partial_input_line(
     handler_binary: Path,
 ) -> None:
@@ -1418,6 +1434,7 @@ def test_handler_that_returns_keeps_the_partial_input_line(
     assert (returncode, out, err) == (0, "ready\nwinch\nline:abc\n", "")
 
 
+@needs_backend
 def test_user_sigint_handler_replaces_keyboard_interrupt(
     handler_binary: Path,
 ) -> None:
@@ -1428,6 +1445,7 @@ def test_user_sigint_handler_replaces_keyboard_interrupt(
     assert (returncode, out, err) == (0, "ready\nsigint handler\nslept\n", "")
 
 
+@needs_backend
 def test_second_sigint_kills_under_a_user_handler(handler_binary: Path) -> None:
     # The handler waits for a check point the CPU loop never reaches; the
     # second Ctrl-C is still the way out.
@@ -1441,6 +1459,7 @@ def test_second_sigint_kills_under_a_user_handler(handler_binary: Path) -> None:
     assert (returncode, out, err) == (-signal.SIGINT, "ready\n", "")
 
 
+@needs_backend
 def test_handler_exits_asyncio_run(handler_binary: Path) -> None:
     # The loop runs the handler; its SystemExit leaves the run after the
     # root task's cleanup.
@@ -1453,6 +1472,7 @@ def test_handler_exits_asyncio_run(handler_binary: Path) -> None:
         128 + signal.SIGTERM, "ready\nasync cleanup\n", "")
 
 
+@needs_backend
 def test_handler_raises_into_a_coroutine_sync_sleep(handler_binary: Path) -> None:
     # A coroutine's synchronous sleep runs the handler inside the sleep, so
     # its exception comes out there and the coroutine catches it.
@@ -1626,6 +1646,7 @@ def no_signals_binary(tmp_path_factory: pytest.TempPathFactory,
                                  NO_SIGNALS_PROGRAM, request, ("--no-signals",))
 
 
+@needs_backend
 def test_no_signals_program_runs(no_signals_binary: Path) -> None:
     child = _Child(no_signals_binary, "run", stdin_pipe=True)
     returncode, out, err = child.finish(stdin=b"typed\n")
@@ -1634,12 +1655,14 @@ def test_no_signals_program_runs(no_signals_binary: Path) -> None:
         "cat b'piped' 0\ndone a\ndel a\n", "")
 
 
+@needs_backend
 def test_no_signals_reaches_sources_cmake(no_signals_binary: Path) -> None:
     # A host that builds the generated C++ itself reads the define from here.
     cmake = (no_signals_binary.parent.parent / "sources.cmake").read_text()
     assert "set(TPYC_COMPILE_DEFINITIONS\n    TPY_NO_SIGNALS\n)\n" in cmake
 
 
+@needs_backend
 def test_no_signals_sigint_terminates(no_signals_binary: Path) -> None:
     # No handler was installed: the SIGINT's default action ends the process
     # in the sleep, with no KeyboardInterrupt, `except` or `finally`.
@@ -1653,6 +1676,7 @@ def test_no_signals_sigint_terminates(no_signals_binary: Path) -> None:
     assert (returncode, out, err) == (-signal.SIGINT, "", "")
 
 
+@needs_backend
 def test_no_signals_keeps_explicit_keyboard_interrupt(
     no_signals_binary: Path,
 ) -> None:
@@ -1663,12 +1687,14 @@ def test_no_signals_keeps_explicit_keyboard_interrupt(
         -signal.SIGINT, "", "KeyboardInterrupt: why\n")
 
 
+@needs_backend
 def test_no_signals_refuses_signal_handlers(no_signals_binary: Path) -> None:
     returncode, out, err = _Child(no_signals_binary, "handler").finish()
     assert (returncode, out, err) == (
         0, "ValueError: signal.signal is not available in a --no-signals build\n", "")
 
 
+@needs_backend
 def test_no_signals_asyncio_reports_a_deadlock(no_signals_binary: Path) -> None:
     # With no SIGINT to wait for, a run whose tasks all wait on nothing can
     # never be woken: the reactor's no-progress guard raises instead of
@@ -1678,6 +1704,7 @@ def test_no_signals_asyncio_reports_a_deadlock(no_signals_binary: Path) -> None:
 
 
 @pytest.mark.skipif(os.name != "posix", reason="requires POSIX process groups")
+@needs_backend
 def test_no_signals_keys_the_build_cache(
     tmp_path: Path, request: pytest.FixtureRequest,
 ) -> None:
@@ -1867,6 +1894,7 @@ def host_binary(tmp_path_factory: pytest.TempPathFactory,
     return binary
 
 
+@needs_backend
 def test_no_main_host_gets_the_handler_exception(host_binary: Path) -> None:
     # The real dispatcher: signal.py's handler runs at the next check point
     # after the signal and its exception reaches the host as the C++ type.
@@ -1880,6 +1908,7 @@ def test_no_main_host_gets_the_handler_exception(host_binary: Path) -> None:
            "check point\nsigint: KeyboardInterrupt\n", "")
 
 
+@needs_backend
 def test_no_main_host_keeps_its_sigint_handler(host_binary: Path) -> None:
     # signal.signal(SIGINT, h) under a host that forwards Ctrl-C: the host's
     # handler stays SIGINT's disposition and its forwarded request runs h.

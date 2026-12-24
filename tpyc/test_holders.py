@@ -15,8 +15,7 @@ from .sema.alias_rebind import _Replay
 from .sema.context import (
     BorrowKind, BorrowTracker, IndexRelation, element_loan_mutation_warning)
 from .sema.storage_walk import StorageKey
-from .codegen_cpp.context import ThirRejectError
-from .thir.testutil import _compile
+from .testing import _compile
 
 
 def _filed(monkeypatch: pytest.MonkeyPatch, source: str) -> list[object]:
@@ -155,8 +154,7 @@ def test_element_hop_loan_picks_strongest(
 def _effective_loans(monkeypatch: pytest.MonkeyPatch, source: str
                      ) -> list[tuple[StorageKey, object, BorrowKind]]:
     """Each loan a compile of `source` files, as the tracker holds it right
-    after the filing (a merged loan shows the merge's kind). A later
-    lowering refusal does not matter here: the loans are sema's."""
+    after the filing (a merged loan shows the merge's kind)."""
     seen: list[tuple[StorageKey, object, BorrowKind]] = []
     add = BorrowTracker.add_borrow
 
@@ -166,10 +164,7 @@ def _effective_loans(monkeypatch: pytest.MonkeyPatch, source: str
         seen.append((storage, borrower, self.loans[storage][borrower].kind))
 
     monkeypatch.setattr(BorrowTracker, "add_borrow", record)
-    try:
-        _compile(source)
-    except ThirRejectError:
-        pass
+    _compile(source)
     return seen
 
 

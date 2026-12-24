@@ -488,19 +488,6 @@ def test_explain_fact_names_carriers_and_generator_expressions(
         assert out.split(" = ")[1].split()[0] == value, (subject, out)
 
 
-def test_lowering_carriers_are_named_by_what_they_carry(tmp_path: Path):
-    """The carriers lowering builds are named as sema's are: a `Final`'s
-    by the module (`__tpy_const`), a field default's by class and field."""
-    (tmp_path / "main.py").write_text(_CARRIERS)
-    compiler = Compiler(tmp_path / "main.py", lib_dirs=_STDLIB_DIRS)
-    modules = compiler.compile()
-    seen = len(compiler.def_names)
-    compiler.emit_program([m for m in modules if compiler.is_user_module(m)])
-    lowered = [name for module, name in list(compiler.def_names.values())[seen:]
-               if module == "__main__"]
-    assert sorted(set(lowered)) == ["C.x", "__tpy_const"], lowered
-
-
 def test_dump_facts_leaves_program_arguments(tmp_path: Path, monkeypatch, capsys):
     """`--dump-facts` after `--` (tpyc) or after the program file (tpy) is
     the program's argument, not a compiler option: in a compile that does not

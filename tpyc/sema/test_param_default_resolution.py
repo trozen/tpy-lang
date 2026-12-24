@@ -9,7 +9,7 @@ from tpyc.facts.testing import publish_for_test
 from tpyc.parse import TpyFieldAccess, TpyName
 from tpyc.parse.nodes import DefaultReferent
 from tpyc.sema.calls import filled_default
-from tpyc.thir.testutil import _compile, _entry
+from tpyc.testing import _compile, _entry
 from tpyc.typesys import own_default
 
 

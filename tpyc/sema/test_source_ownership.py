@@ -7,10 +7,8 @@ scalar source gets the same record with one leaf, at path `()`; a copied
 leaf is WARNED, or HEDGED for an open payload. Every program this file
 compiles also checks that the records of its sources -- names, walrus
 reads and scalars included -- agree with the copy warnings, per leaf path
-(`_assert_records_agree_with_warnings`), and that each MOVE leaf is a
-move the lowered bodies make (`_assert_move_leaves_render_moves`)."""
+(`_assert_records_agree_with_warnings`)."""
 
-import dataclasses
 import re
 from dataclasses import replace
 from pathlib import Path
@@ -18,12 +16,11 @@ import pytest
 
 from ..diagnostics import SemanticError
 from ..identity_map import IdentityMap
-from ..codegen_cpp.context import ThirRejectError
 from ..parse import (TpyAssign, TpyCall, TpyCoerce, TpyExpr, TpyFieldAccess,
                      TpyIfExpr, TpyMethodCall, TpyName, TpyNamedExpr,
                      TpyReturn, TpySubscript, TpyTupleLiteral,
                      TpyTupleUnpack, TpyVarDecl, TpyYield)
-from ..parse.nodes import (SourceLocation, TpyNestedDef, walk_body_stmts,
+from ..parse.nodes import (SourceLocation, walk_body_stmts,
                           walk_expr_tree)
 from ..sema import alias_rebind
 from ..sema.alias_rebind import (
@@ -31,25 +28,12 @@ from ..sema.alias_rebind import (
 )
 from ..sema.elem_paths import bare_tuple, owned_slot_paths
 from ..sema.binding_ownership import local_ownership
-from ..sema.read_binding import ReadKind
 from ..sema.compatibility import TupleSink, TypeCompatibility
 from ..sema.context import NonOwningBind, SemanticContext
 from ..sema.source_records import (Disposition, Leaf, LeafPermission,
                                    SourceRecord, read_record, verdict)
-from ..compilation_context import activate_compiler
-from ..thir.lower import checks as _lower_checks
-from ..thir.lower import expressions as _lower_expressions
-from ..thir.lower import bindings as _bindings
-from ..thir.lower import convert as _lower_convert
-from ..thir.lower import iter_module_callables
-from ..thir.validate import THIRValidationError
-from ..thir.nodes import (FORM_CONVERSIONS, THIRCoerce, THIRConsumingIter,
-                          THIRFieldAccess, THIRFunction, THIRMethodCall,
-                          THIRMove, THIRName, THIRNode, THIRResumableLeaves,
-                          THIRReturn, THIRSelf, THIRSubscript)
-from ..thir.testutil import _compile as _compile_program, _entry
-from ..thir.source import Held
-from ..typesys import (SendType, TpyType, TupleType, TypeParamRef,
+from ..testing import _compile as _compile_program, _entry
+from ..typesys import (SendType, TpyType, TypeParamRef,
                        peel_slot, unwrap_own, unwrap_readonly)
 from ..value_category import peel_value_wrappers
 
@@ -73,8 +57,7 @@ _TEMP_ARG_WARNING = re.compile(r" into argument (?:'[^']*'|[0-9]+) "
                                r"of '[^']*\(\.\.\.\)'")
 
 # Lines whose record is known to disagree with the program's final copy
-# diagnostics (`_DIAGNOSTIC_DISAGREEMENTS`) or with the copy the lowering
-# makes (`_RENDER_DISAGREEMENTS`), keyed by a snippet the program must
+# diagnostics (`_DIAGNOSTIC_DISAGREEMENTS`), keyed by a snippet the program must
 # contain (which program, and which parametrization of it) and the exact
 # stripped line, with the entry that tracks each. The rows keyed by `_B`
 # are the program of `test_blocker_rows_are_recorded` (`_BLOCKERS`).
@@ -100,19 +83,6 @@ _DIAGNOSTIC_DISAGREEMENTS: dict[tuple[str, str], str] = {
      "lambda p: p",
      "h: Callable[[tuple[A, int32]], Own[tuple[A, int32]]] = lambda q: q"):
         "BUGS.md#lambda-own-result-borrowed-param-copies-unwarned",
-}
-_RENDER_DISAGREEMENTS: dict[tuple[str, str], str] = {
-    # A `@dynamic` local moves in the record; its move has no well-formed
-    # render, so the C++ copies it (ill-formed).
-    (_B, "return keep(s)"): "BUGS.md#dyn-local-own-arg-ill-formed",
-    # A nested def's return of a captured `Own[P | None]` moves the
-    # enclosing binding's optional, which the record copies.
-    (_B, "return x"): "BUGS.md#nested-def-captured-own-return-copies",
-    # A storage tuple local rebound to a borrowed tuple copies at the
-    # rebind, which sema reads as a borrow: at the sink its record copies,
-    # the C++ moves the local's own copy on.
-    ("def deep(b: tuple[tuple[A, int32], int32]) -> None:", "xs = [t]"):
-        "BUGS.md#owned-local-rebound-from-lvalue-copies-silently",
 }
 
 
@@ -342,300 +312,8 @@ def _compile(source: str) -> tuple[object, list]:
     finally:
         TypeCompatibility.register_sink = register
     _assert_records_agree_with_warnings(_entry(modules), registered, source)
-    _assert_move_leaves_render_moves(compiler, _entry(modules), source)
     return compiler, modules
 
-
-# The reads an owning sink's record can move: a name, and the element or
-# the consuming method's field a sink moves out of storage the body owns.
-_READS = (THIRName, THIRSelf, THIRSubscript, THIRFieldAccess)
-# The render gate's two failures (`_assert_move_leaves_render_moves`).
-_MOVE_NOT_RENDERED = "RENDER: a moved leaf is not moved"
-_COPY_MOVED = "RENDER: a copied leaf is moved"
-_FRAMES_NOT_LOWERED = "RENDER: frames not lowered"
-
-
-def _peel_read(e: object) -> object:
-    """The read a conversion, coercion or move wraps."""
-    while not isinstance(e, _READS):
-        inner = getattr(e, "value", None) or getattr(e, "expr", None)
-        if inner is None or not isinstance(e, (THIRMove, THIRCoerce,
-                                               *FORM_CONVERSIONS,
-                                               THIRConsumingIter)):
-            return e
-        e = inner
-    return e
-
-
-def _peel_moved(e: object) -> object:
-    """The read a move of `e` moves out of; None where a conversion between
-    them copies the read first (the move then takes the copy)."""
-    while not isinstance(e, _READS):
-        if isinstance(e, FORM_CONVERSIONS):
-            if not e.move:
-                return None
-            e = e.value
-        elif isinstance(e, THIRCoerce):
-            e = e.expr
-        elif isinstance(e, (THIRMove, THIRConsumingIter)):
-            e = e.value
-        else:
-            return None
-    return e
-
-
-def _taken_paths(read: object) -> list[tuple[int, ...]]:
-    """What a whole move of `read` takes: a scalar's object (`()`), a
-    tuple's elements it holds by value (`(i,)`) -- a pointer element's
-    object stays where it is. A borrow-form tuple read with no element
-    layout holds its elements as its type spells them (an `Own` element
-    inline, a reference one as a pointer)."""
-    src = read.source
-    if src is not None and src.const:
-        # A const object's `std::move` copies it.
-        return []
-    if src is not None and src.elems is not None:
-        return [(i,) for i, el in enumerate(src.elems)
-                if not el.pointer_held]
-    t = bare_tuple(src.binding.type if src is not None
-                   and src.binding is not None else None)
-    if t is not None and src.held is Held.BORROWED:
-        return [(i,) for i, et in enumerate(t.element_types)
-                if not TupleType._element_is_pointer_repr(et)]
-    return [()]
-
-
-def _at(e: object) -> 'tuple[int, int] | None':
-    loc = getattr(e, "loc", None)
-    return (loc.line, loc.column) if loc is not None else None
-
-
-# Bodies of the sources under test that do not lower yet: their reject ends
-# emission before the resumable frames, which the render gate then cannot
-# read, so a reject is excused only in a program holding the entry's marker
-# snippet, at its (body, reject detail). Each names the test whose program
-# reaches it (`test_unlowered_bodies_still_reject` keeps every entry live)
-# and the entry tracking the reject. Any other frame left unlowered fails
-# the gate.
-_UNLOWERED_BODIES: dict[tuple[str, str, str], tuple[str, str]] = {
-    (", xs: list[tuple[T, int32]]) -> None:", "app",
-     "expr.call:call.ret_type.tuple"):
-        ("test_stamped_generic_lending_call_hedges_each_leaf",
-         "BUGS.md#open-t-tuple-generic-only-rejects"),
-    (", xs: list[tuple[T, int32]]) -> None:", "app",
-     "expr.method_call:method.ret_type"):
-        ("test_stamped_generic_lending_call_hedges_each_leaf",
-         "BUGS.md#open-t-tuple-generic-only-rejects"),
-    ("def comp(a: A) -> list[tuple[A, A]]:", "comp",
-     "expr.list_comprehension"):
-        ("test_every_position_publishes_the_record",
-         "scripts/thir_migration/review/bins_expr2.json"),
-    ("def elem_arg", "f", "stmt.var_decl:decl.tuple_literal_shape"):
-        ("test_wrapped_and_union_leaves_at_every_owning_sink",
-         "scripts/thir_migration/review/bins_stmt3.json"),
-    ("def elem_arg", "f",
-     "stmt.var_decl:decl.tuple_literal_shape:expr.tuple_literal"):
-        ("test_wrapped_and_union_leaves_at_every_owning_sink",
-         "BUGS.md#send-own-tuple-leaf-copy-unwarned"),
-    ("def gen(t: tuple[A | B, int32]) -> Iterator[Own[tuple[A | B, int32]]]:",
-     "gen", "res.param_type:tuple"):
-        ("test_yielded_tuple_name_union_leaf_warns",
-         "BUGS.md#res-param-tuple-element-shapes"),
-    ("def gen[T](t: tuple[A | T, int32]) -> "
-     "Iterator[Own[tuple[A | T, int32]]]:", "gen", "res.param_type:tuple"):
-        ("test_open_union_leaf_of_a_name_hedges_at_a_yield",
-         "BUGS.md#res-param-tuple-element-shapes"),
-    ("async def ar(t: tuple[A | B, int32]) -> Own[tuple[A | B, int32]]:",
-     "ar", "res.param_type:tuple"):
-        ("test_async_return_of_a_union_leaf_name_warns",
-         "BUGS.md#res-param-tuple-element-shapes"),
-    ("def nyield[T]", "nyield", "res.param_type:tuple"):
-        ("test_nested_yield_member_of_stamped_call_is_hedged",
-         "BUGS.md#open-t-tuple-generic-only-rejects"),
-    ("def to_walrus(a: A) -> Iterator[tuple[Own[A], int32]]:", "to_walrus",
-     "expr.walrus"):
-        ("test_own_tuple_yield_takes_the_return_rule",
-         "BUGS.md#walrus-tuple-owning-sink-rejects"),
-    ("def r1(p: A) -> Own[tuple[A, int32]] | None:", "r1",
-     "expr.tuple_literal"):
-        ("test_nullable_own_tuple_yield_takes_the_return_rule",
-         "scripts/thir_migration/review/bins_expr3.json"),
-    ("def ret() -> tuple[Own[A], int32]:", "ret", "expr.tuple_literal"):
-        ("test_walrus_and_lambda_parameter_reads_keep_their_context",
-         "scripts/thir_migration/review/bins_expr3.json"),
-    ("def walrus_arg(a: A, b: B) -> None:", "walrus_arg", "expr.walrus"):
-        ("test_nested_members_and_walrus_args_follow_their_sites_rule",
-         "BUGS.md#walrus-tuple-owning-sink-rejects"),
-}
-# The `_UNLOWERED_BODIES` entries the render gate excused in this process.
-_UNLOWERED_USED: set[tuple[str, str, str]] = set()
-
-
-def _reject_key(err: Exception) -> 'tuple[str, str] | None':
-    m = re.search(r"in function '(\w+)'.*\(([\w.:]+)\)", str(err))
-    return (m.group(1), m.group(2)) if m is not None else None
-
-
-def _emitted_reads(compiler: object, entry: object, source: str
-                   ) -> tuple[set, set, set]:
-    """The bodies codegen lowers for the entry module -- every function,
-    method and constructor, and each resumable frame emission reached
-    (as `collect_thir` runs it; a body that does not lower contributes
-    nothing): the
-    name reads they render, by location, and the moves their consuming
-    operations make of them -- `(line, column, path)`, path `()` for the
-    whole read (a `std::move`, a moving conversion, a consuming iteration,
-    the `return` of the bare name a plain body moves implicitly), `(i,)`
-    for an element a tuple conversion moves out. The third set holds the
-    moves that take the read itself, not a copy a conversion made of it
-    first (`_peel_moved`): a scalar's at `()`, a tuple's per element it
-    holds by value."""
-    rendered: set = set()
-    moved: set = set()
-    taken: set = set()
-    seen: set[int] = set()
-
-    def mark(e: object, path: tuple, *, implicit: bool = False) -> None:
-        read = _peel_read(e)
-        # A tuple converted element by element reads each element of its
-        # source (a located-less tuple subscript): moving one moves that
-        # element of the source read.
-        while (isinstance(read, THIRSubscript) and read.tuple_index is not None
-               and read.loc is None):
-            path = (read.tuple_index,)
-            read = _peel_read(read.receiver)
-        at = _at(read)
-        if at is not None and isinstance(read, _READS):
-            moved.add(at + (path,))
-            binding = read.source.binding if read.source else None
-            # A returned name C++ moves by itself only where it names an
-            # object of the body's own (a reference or pointer copies).
-            if implicit and not (binding is not None and binding.owned
-                                 and not binding.pointer):
-                return
-            if path:
-                taken.add(at + (path,))
-            elif _peel_moved(e) is read:
-                # A whole tuple move takes each element the read holds by
-                # value; a pointer element's object stays where it is.
-                taken.update({at + (p,) for p in _taken_paths(read)})
-
-    def walk(node: object, frame: bool) -> None:
-        if isinstance(node, (list, tuple)):
-            for x in node:
-                walk(x, frame)
-            return
-        if isinstance(node, (dict, IdentityMap)):
-            for x in node.values():
-                walk(x, frame)
-            return
-        if not dataclasses.is_dataclass(node) or isinstance(node, type):
-            return
-        if not isinstance(node, (THIRNode, THIRFunction,
-                                 THIRResumableLeaves)) or id(node) in seen:
-            return
-        seen.add(id(node))
-        if isinstance(node, _READS) and _at(node) is not None:
-            rendered.add(_at(node))
-        if isinstance(node, (THIRMove, THIRConsumingIter)):
-            mark(node.value, ())
-        elif isinstance(node, THIRMethodCall) and node.move_receiver:
-            mark(node.receiver, ())
-        elif isinstance(node, FORM_CONVERSIONS):
-            if node.move:
-                mark(node.value, ())
-        elif (isinstance(node, THIRReturn) and not frame
-              and node.value is not None):
-            read = node.value
-            while isinstance(read, THIRCoerce):
-                read = read.expr
-            if isinstance(read, THIRName) and read.reads_binding:
-                mark(read, (), implicit=True)
-        for f in dataclasses.fields(node):
-            if f.name != "source":
-                walk(getattr(node, f.name), frame)
-
-    rejected: Exception | None = None
-    with activate_compiler(compiler):
-        codegen = compiler._make_codegen(entry, None)
-        compiler._thir_survey = True
-        try:
-            compiler._run_codegen(codegen, entry, entry.name)
-        except (ThirRejectError, THIRValidationError) as ex:
-            rejected = ex
-        finally:
-            compiler._thir_survey = False
-            compiler._thir_deferred_rejects = []
-    ctx = codegen.ctx
-    # A reject ends emission before the resumable frames are lowered, so a
-    # gate that skipped it would pass over every frame vacuously: a body
-    # that does not lower is skipped only where no frame is left out.
-    frames = [f.name for f, _ in iter_module_callables(entry.ast,
-                                                       entry.analyzer)
-              if (f.is_generator or f.is_async)
-              and ctx.thir_resumables.get(f) is None]
-    if frames:
-        at = (_reject_key(rejected) if isinstance(rejected, ThirRejectError)
-              else None)
-        excused = [k for k in _UNLOWERED_BODIES
-                   if k[0] in source and k[1:] == at]
-        assert excused, (_FRAMES_NOT_LOWERED, frames, rejected)
-        _UNLOWERED_USED.update(excused)
-    walk([ctx.thir_functions,
-          ctx.thir_top_level, ctx.thir_constructors], False)
-    walk(ctx.thir_resumables, True)
-    return rendered, moved, taken
-
-
-def _assert_move_leaves_render_moves(compiler: object, entry: object,
-                                     source: str) -> None:
-    """Records agree with the render: a name read whose record moves a leaf
-    is a read the emitted C++ moves -- the read whole, or the element the
-    leaf is under -- or one the C++ moves by itself: a lambda's returned
-    parameter, and a comprehension clause's moving sink. And the inverse:
-    a read whose record copies a leaf is never moved out of whole, nor is
-    the element that leaf is under (a move of a copy a conversion made
-    first does not count). A read the C++ does not render (its body does
-    not lower) and a `_RENDER_DISAGREEMENTS` row are skipped."""
-    ctx = entry.analyzer.ctx
-    rendered, moved_at, taken_at = _emitted_reads(compiler, entry, source)
-    lines = source.splitlines()
-    skipped = {text for (marker, text) in _RENDER_DISAGREEMENTS
-               if marker in source}
-    # A walrus's record is keyed on its value: a name value is that name's
-    # read, a literal's members are member reads.
-    names = [e for e in (*ctx.source_records.keys(),
-                         *ctx.member_sources.keys())
-             if e.loc is not None and (
-                 isinstance(e, TpyName)
-                 or (isinstance(e, TpySubscript)
-                     and isinstance(e.obj, TpyName))
-                 # A member of a temporary moves as an xvalue.
-                 or (isinstance(e, TpyFieldAccess)
-                     and isinstance(getattr(ctx.place_reads.get(e),
-                                            "root", None), TpyName)))]
-    for e in names:
-        text = (lines[e.loc.line - 1].strip()
-                if 0 < e.loc.line <= len(lines) else "")
-        at = (e.loc.line, e.loc.column)
-        if text in skipped or at not in rendered:
-            continue
-        rec = verdict(ctx, e)
-        for p in rec.copied:
-            assert not (at + ((),) in taken_at
-                        or (p and at + (p[:1],) in taken_at)), (
-                _COPY_MOVED, e.loc.line, text, p)
-        moved = sorted(rec.moved)
-        if not moved:
-            continue
-        binding = ctx.read_bindings.get(e)
-        if ((binding is not None and binding.kind is ReadKind.LAMBDA)
-                or ctx.comp_moves.get(e) is not None):
-            continue
-        for p in moved:
-            assert (at + ((),) in moved_at
-                    or (p and at + (p[:1],) in moved_at)), (
-                _MOVE_NOT_RENDERED, e.loc.line, text, p)
 
 PRELUDE = """\
 from tpy import int32, Own
@@ -656,9 +334,7 @@ def mixed(a: A) -> tuple[Own[A], A]:
     return (A(a.x), a)
 def owning(a: A) -> Own[tuple[A, A]]:
     return (A(a.x), A(a.x))
-# Only their signatures are read: these literals do not lower at these
-# results yet, and a body that rejects ends emission before the resumable
-# frames the render gate reads.
+# Only their signatures are read.
 def mk2(a: A) -> tuple[A, A]:
     raise ValueError("signature only")
 def nested_mark(a: A) -> tuple[A, tuple[Own[A], int32]]:
@@ -4381,8 +4057,8 @@ def test_blocker_rows_are_recorded() -> None:
     # rows it fixed. A filed one's record says what the source facts say --
     # a silent copy WARNED by its type, a move the binding's ownership and
     # its read make MOVE -- or there is no record where no check takes the
-    # source; the rows that disagree with a check are its table's
-    # (`_DIAGNOSTIC_DISAGREEMENTS`, `_RENDER_DISAGREEMENTS`).
+    # source; the rows that disagree with the copy warnings are
+    # `_DIAGNOSTIC_DISAGREEMENTS`'s.
     records, warnings, _e = _copy_probe(_BLOCKERS)
     lines = _BLOCKERS.splitlines()
     filed = {
@@ -4395,13 +4071,13 @@ def test_blocker_rows_are_recorded() -> None:
         73: ("TpyName", P.WARNED),    # a tuple local into `Any`
         131: ("TpyName", P.MOVE),        # a `@dynamic` local
     }
-    tables = _DIAGNOSTIC_DISAGREEMENTS | _RENDER_DISAGREEMENTS
+    tables = _DIAGNOSTIC_DISAGREEMENTS
     for line, want in filed.items():
         got = [(k, *_perms(r).values()) for (ln, k), r in records.items()
                if ln == line and (want is None or k == want[0])]
         assert got == ([] if want is None else [want]), line
-    # The rows the C++ and the copy diagnostics now both follow the record
-    # in: a copy warned exactly where the record copies, a move silent.
+    # The rows the copy diagnostics now follow the record in: a copy
+    # warned exactly where the record copies, a move silent.
     fixed = {
         27: ("TpyName", P.WARNED),       # lambda returning its capture
         34: ("TpyName", P.WARNED),       # chained store (both targets)
@@ -4965,214 +4641,6 @@ def box1[T](x: T) -> Own[list[T]]:
     assert [w.split(";")[0] for w in warnings] == [
         "copies A into owned storage (tuple element 0)",
         "may copy T into owned storage if not a value type"]
-
-
-@pytest.mark.xfail(strict=True, reason=(
-    "BUGS.md#render-gate-misses-argtemp-copy: an insert's reference-type "
-    "argument is the caller's copy now, which the gate does not read"))
-def test_the_render_gate_fails_on_a_move_the_lowering_copies(
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    source = LEAF_PRELUDE + """def keep(xs: list[A]) -> None:
-    a = A(1)
-    xs.append(a)
-"""
-    compiler, modules = _compile(source)
-    # A name read whose record moves its leaf while the lowering copies it
-    # fails the render gate.
-    original = _lower_expressions.record_disposition
-
-    def copying(value: object, analyzer: object) -> object:
-        return (None if isinstance(value, TpyName) and value.name == "a"
-                else original(value, analyzer))
-    monkeypatch.setattr(_lower_expressions, "record_disposition", copying)
-    monkeypatch.setattr(_lower_checks, "record_disposition", copying)
-    monkeypatch.setattr(_bindings, "with_movable",
-                        lambda rec, own: replace(rec, movable=False))
-    # An insert's argument converts at its parameter: the conversion is
-    # where the lowering would copy.
-    monkeypatch.setattr(_lower_expressions, "_moves_here",
-                        lambda name, lc: False)
-    monkeypatch.setattr(_lower_convert, "read_moves",
-                        lambda s, movable=None: False)
-    monkeypatch.setattr(_lower_convert, "tuple_moves",
-                        lambda *args, **kwargs: False)
-    with pytest.raises(AssertionError, match=_MOVE_NOT_RENDERED):
-        _assert_move_leaves_render_moves(compiler, _entry(modules), source)
-
-
-def test_the_render_gate_fails_on_a_copy_the_lowering_moves(
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    source = LEAF_PRELUDE + """def keep(xs: list[A]) -> None:
-    b = A(1)
-    xs.append(b)
-    print(b.v)
-"""
-    compiler, modules = _compile(source)
-    # A name read whose record copies its leaf while the lowering moves it
-    # fails the render gate.
-    original = _lower_expressions.record_disposition
-
-    def moving(value: object, analyzer: object) -> object:
-        return (Disposition.MOVE
-                if isinstance(value, TpyName) and value.name == "b"
-                else original(value, analyzer))
-    original_verdict = _lower_checks.verdict
-
-    def moving_verdict(ctx: object, value: object) -> SourceRecord:
-        if isinstance(value, TpyName) and value.name == "b":
-            return SourceRecord({(): Leaf(False, True, LeafPermission.MOVE)})
-        return original_verdict(ctx, value)
-    monkeypatch.setattr(_lower_expressions, "record_disposition", moving)
-    monkeypatch.setattr(_lower_checks, "record_disposition", moving)
-    monkeypatch.setattr(_lower_checks, "verdict", moving_verdict)
-    monkeypatch.setattr(_lower_expressions, "_copies_owned_leaf",
-                        lambda e, lc: False)
-    with pytest.raises(AssertionError, match=_COPY_MOVED):
-        _assert_move_leaves_render_moves(compiler, _entry(modules), source)
-
-
-_ONE_ELEMENT_COPIES = LEAF_PRELUDE + """def keep(xs: list[tuple[A, A]], b: A, c: bool) -> None:
-    if c:
-        t = (A(1), b)
-    else:
-        t = (A(2), b)
-    xs.append(t)
-"""
-
-
-def test_the_render_gate_passes_a_tuple_moved_element_by_element() -> None:
-    compiler, modules = _compile(_ONE_ELEMENT_COPIES)
-    _assert_move_leaves_render_moves(compiler, _entry(modules),
-                                     _ONE_ELEMENT_COPIES)
-
-
-def test_the_render_gate_fails_on_a_copied_tuple_element_moved(
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    # Element 1 of `t` borrows `b`, so its record copies it while element 0
-    # moves; a lowering that moved every element out of the pointer tuple
-    # would move out of `b`, which the gate fails.
-    monkeypatch.setattr(
-        _lower_expressions, "_read_owned_elements",
-        lambda e, rec, lc, arity: (True,) * arity)
-    compiler, modules = _compile_program(_ONE_ELEMENT_COPIES)
-    with pytest.raises(AssertionError, match=_COPY_MOVED):
-        _assert_move_leaves_render_moves(compiler, _entry(modules),
-                                         _ONE_ELEMENT_COPIES)
-
-
-_MIXED_LITERAL = LEAF_PRELUDE + """def mixed(b: A) -> None:
-    a = A(1)
-    xs: list[tuple[A, A]] = [(a, b)]
-    print(len(xs))
-async def gen_mixed(b: A) -> int32:
-    a = A(1)
-    xs: list[tuple[A, A]] = [(a, b)]
-    return len(xs)
-"""
-
-
-def _copying_members(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Container elements lowered as a list-repeat's are: never moved."""
-    original = _lower_expressions._elem_maybe_move
-
-    def copying(el: object, e: object, lc: object, **kw: object) -> object:
-        return original(el, e, lc, **{**kw, "suppress_move": True})
-    monkeypatch.setattr(_lower_expressions, "_elem_maybe_move", copying)
-
-
-def test_the_render_gate_fails_on_a_mixed_literal_copied_whole(
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    # A literal whose member `a` moves and `b` copies converts member by
-    # member; a member lowering that copied the moving member too is what
-    # the gate fails -- in a plain body and in a resumable frame.
-    compiler, modules = _compile(_MIXED_LITERAL)
-    _copying_members(monkeypatch)
-    compiler, modules = _compile_program(_MIXED_LITERAL)
-    with pytest.raises(AssertionError, match=_MOVE_NOT_RENDERED):
-        _assert_move_leaves_render_moves(compiler, _entry(modules),
-                                         _MIXED_LITERAL)
-
-
-_FRAME_ONLY = LEAF_PRELUDE + """async def gen_mixed(b: A) -> int32:
-    a = A(1)
-    xs: list[tuple[A, A]] = [(a, b)]
-    return len(xs)
-"""
-
-
-def test_the_render_gate_reads_a_frame_that_is_the_only_failing_body(
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    # The copied-whole literal of a resumable frame alone fails the gate;
-    # the frame as it lowers passes it.
-    _compile(_FRAME_ONLY)
-    _copying_members(monkeypatch)
-    compiler, modules = _compile_program(_FRAME_ONLY)
-    with pytest.raises(AssertionError, match=_MOVE_NOT_RENDERED):
-        _assert_move_leaves_render_moves(compiler, _entry(modules),
-                                         _FRAME_ONLY)
-
-
-# `blocked` is refused (a record yielded into a union slot copies
-# undeclared, generators/error_yield_record_into_union).
-_FRAME_BLOCKED = LEAF_PRELUDE + """from typing import Iterator
-def blocked(a: A) -> Iterator[A | B]:
-    yield a
-def gen(a: A) -> Iterator[int32]:
-    yield a.v
-"""
-
-
-def test_the_render_gate_fails_where_a_reject_hides_a_frame() -> None:
-    # A body that does not lower ends emission before the frames: the gate
-    # fails rather than pass over them, unless the reject is a registered
-    # one (`_UNLOWERED_BODIES`).
-    compiler, modules = _compile_program(_FRAME_BLOCKED)
-    with pytest.raises(AssertionError, match=_FRAMES_NOT_LOWERED):
-        _assert_move_leaves_render_moves(compiler, _entry(modules),
-                                         _FRAME_BLOCKED)
-
-
-@pytest.mark.parametrize("entry", sorted(_UNLOWERED_BODIES))
-def test_unlowered_bodies_still_reject(entry: tuple[str, str, str]) -> None:
-    # Each excused reject is still reached by the test it names: a reject
-    # the lowering lost leaves no stale excuse behind.
-    test_name, _tracked = _UNLOWERED_BODIES[entry]
-    test = globals()[test_name]
-    _UNLOWERED_USED.discard(entry)
-    marks = [m for m in getattr(test, "pytestmark", [])
-             if m.name == "parametrize"]
-    if marks:
-        names = [n.strip() for n in marks[0].args[0].split(",")]
-        for values in marks[0].args[1]:
-            values = getattr(values, "values", values)
-            test(**dict(zip(names, values if len(names) > 1
-                            else (values,))))
-    else:
-        test()
-    assert entry in _UNLOWERED_USED, entry
-
-
-_ELEMENT_MOVE = LEAF_PRELUDE + """def keep(a: Own[A]) -> int32:
-    return a.v
-def give(t: tuple[Own[A], int32]) -> int32:
-    return keep(t[0])
-"""
-
-
-def test_the_render_gate_reads_an_element_move(
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    # An element read whose record moves it out of its tuple, rendered as a
-    # copy, fails the gate.
-    original = _lower_expressions.verdict
-
-    def no_element_move(ctx: object, e: object) -> object:
-        return (SourceRecord({}) if isinstance(e, TpySubscript)
-                else original(ctx, e))
-    compiler, modules = _compile(_ELEMENT_MOVE)
-    monkeypatch.setattr(_lower_expressions, "verdict", no_element_move)
-    with pytest.raises(AssertionError, match=_MOVE_NOT_RENDERED):
-        _assert_move_leaves_render_moves(compiler, _entry(modules),
-                                         _ELEMENT_MOVE)
 
 
 def _member_copy_warnings(source: str) -> list[tuple[int, str]]:

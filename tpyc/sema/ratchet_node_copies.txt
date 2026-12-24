@@ -20,5 +20,3 @@ sema/call_expander.py	_Install.node
 sema/calls.py	CallAnalyzer.commit_resolver_macro
 sema/context.py	FunctionTrackingState.__deepcopy__
 sema/context.py	SemanticContext.save_function_state
-thir/lower/context.py	prescan_without
-thir/lower/frame.py	FrameBuilder._map_compound_subbodies

@@ -9,7 +9,7 @@ import re
 import pytest
 
 from ..diagnostics import SemanticError
-from ..thir.testutil import _compile
+from ..testing import _compile
 
 
 SOURCE = '''from typing import Callable

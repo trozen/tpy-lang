@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 
 from ..diagnostics import SemanticError
-from ..thir.testutil import _compile
+from ..testing import _compile
 
 HEADER = """\
 import asyncio

@@ -11,11 +11,13 @@ from pathlib import Path
 import pytest
 
 from . import get_lib_dir
+from .backend import COMPILING_NOT_SUPPORTED
 from .compilation_context import activate_compiler
-from .codegen_cpp.context import module_to_include_path
+from .cpp_names import module_to_include_path
 from .compiler import Compiler
 from .repl import REPLSession, _load_history, _write_history
 from .repl_backends import BackendResult, ClangReplBackend, REPLBackend, ReplBuildDeps
+from .testing import needs_backend
 
 
 def _lib_dirs():
@@ -56,6 +58,7 @@ def _run_line(source: str):
     return session, backend, success, output
 
 
+@needs_backend
 def test_repl_headers_written_where_codegen_includes_them():
     # Importing json pulls in cpp_namespace stdlib modules (e.g. tpy._typing ->
     # tpystd/typing/_typing.hpp). Regression guard: the REPL must write each
@@ -96,6 +99,7 @@ def test_repl_should_accumulate_skips_bare_expressions():
         assert session._should_accumulate(src) is True, src
 
 
+@needs_backend
 def test_repl_bare_expression_does_not_poison_session():
     # End-to-end at the session level (no C++ build): an auto-printed bare
     # list literal must leave `accumulated_lines` untouched, while a real
@@ -108,6 +112,12 @@ def test_repl_bare_expression_does_not_poison_session():
         "bare list literal was accumulated and would poison later inputs")
     session._process_input("z = 7")
     assert "z = 7" in session.accumulated_lines
+
+
+def _assert_only_refused(success: bool, output: str) -> None:
+    assert not success
+    [error] = [line for line in output.splitlines() if "error:" in line]
+    assert error.endswith(COMPILING_NOT_SUPPORTED)
 
 
 def test_repl_reports_a_repeated_warning_once():
@@ -124,8 +134,8 @@ def test_repl_reports_a_repeated_warning_once():
         "        if self.n < 0:\n"
         "            raise ValueError('neg') from None\n"
         "        return self.n\n")
-    assert success, output
     assert output.count("from None") == 1, output
+    _assert_only_refused(success, output)
     _, _, success, output = _run_line(
         "class P:\n"
         "    def __init__(self, n: int) -> None:\n"
@@ -136,11 +146,13 @@ def test_repl_reports_a_repeated_warning_once():
         "        self.t = (P(0), P(0))\n"
         "def f(h: H, a: P, b: P) -> None:\n"
         "    h.t = (a, b)\n")
-    assert success, output
-    assert output.splitlines() == [
+    assert [line for line in output.splitlines() if "warning" in line] == [
         f"repl:9: warning: copies P into field (tuple element {i}); use "
         f"copy() to make this explicit" for i in (0, 1)], output
+    _assert_only_refused(success, output)
 
+
+@needs_backend
 def test_repl_deps_carry_runtime_and_managed_third_party():
     # Regression guard for the REPL link gap: `from datetime import datetime`
     # needs the vendored Hinnant date sources (tz.cpp + date_shim.cpp) and the
@@ -160,6 +172,7 @@ def test_repl_deps_carry_runtime_and_managed_third_party():
     assert not any(n.endswith("_shim.cpp") for n in runtime_names)
 
 
+@needs_backend
 def test_repl_deps_re_pulls_pcre2():
     session, backend, success, output = _run_line("import re\n")
     assert success, output
@@ -169,6 +182,7 @@ def test_repl_deps_re_pulls_pcre2():
     assert backend.deps.include_dirs, "pcre2 include dir missing from deps"
 
 
+@needs_backend
 def test_repl_plan_cache_resolves_once_per_dep_set():
     # Two evals with the same third-party dep set must reuse the cached
     # build plan (a per-eval re-resolve would be a silent perf regression).
@@ -298,6 +312,7 @@ def test_backend_build_steps_run_from_the_session_dir(monkeypatch, tmp_path, com
     assert str(tmp_path / "vendor" / "include") in runs[2][0]
 
 
+@needs_backend
 def test_repl_deps_plain_eval_has_no_third_party():
     # Inverse guard: an eval that imports no managed lib must not drag
     # vendored sources into the build (runtime impls are always linked,
@@ -310,6 +325,7 @@ def test_repl_deps_plain_eval_has_no_third_party():
     assert {p.name for p in deps.runtime_sources} >= {"os_impl.cpp"}
 
 
+@needs_backend
 def test_repl_written_paths_match_include_path_map():
     # Stronger invariant: for every compiled module, the written header path
     # equals module_to_include_path() resolved under the active compiler --
@@ -332,6 +348,7 @@ def test_repl_written_paths_match_include_path_map():
     )
 
 
+@needs_backend
 def test_repl_writes_inline_generator_bodies_beside_the_header():
     # A module's non-template generator bodies live in `<mod>_inl.hpp`, which
     # the generated .cpp includes by the header's own path. The REPL writes
@@ -349,6 +366,7 @@ def test_repl_writes_inline_generator_bodies_beside_the_header():
 
 
 
+@needs_backend
 def test_repl_writes_the_cycle_forward_headers(tmp_path):
     # Each member of an import cycle includes its peers' `<mod>_fwd.hpp`;
     # the REPL writes its own files, so it writes those too.

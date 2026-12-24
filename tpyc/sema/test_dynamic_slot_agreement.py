@@ -11,8 +11,9 @@ import pytest
 from ..compilation_context import activate_compiler
 from ..diagnostics import SemanticError
 from ..parse import ParseError
-from ..compiler import CompileError
-from ..thir.testutil import _compile, _entry
+from ..parse.nodes import TpyCoerce
+from ..compiler import CompiledModule, CompileError
+from ..testing import _compile, _entry
 from . import protocols as protocols_mod
 
 HEADER = """\
@@ -43,6 +44,15 @@ class ReadBoth(Protocol):
     @readonly
     def shine(self) -> float: ...
 """
+
+
+def _bound_args(entry: CompiledModule, name: str) -> list[int]:
+    """The literal arguments of the call function `name` returns, in the
+    order of the callee's parameters."""
+    [fn] = [f for f in entry.ast.functions if f.name == name]
+    args = [a.expr if isinstance(a, TpyCoerce) else a for a in fn.body[0].value.args]
+    return [a.value for a in args]
+
 
 _ONE_SLOT = (r" -- in the @dynamic protocols a class or protocol combines, a "
              r"method name is one slot$")
@@ -1343,7 +1353,7 @@ def main() -> None:
             entry.analyzer.registry.scan_by_short_name("AB"))
     assert [n for n, _ in f.params if n != "self"] == ["y", "x"]
     assert str(f.return_type) == "Own[int32]"
-    assert "return p.f(2, 1);" in compiler.generate_module_sources(entry).cpp
+    assert _bound_args(entry, "use") == [2, 1]
 
 
 def test_keywords_through_differently_named_own_str_parents() -> None:
@@ -1386,9 +1396,8 @@ def main() -> None:
                 registry.scan_by_short_name(name))
             assert [n for n, _ in f.params if n != "self"] == ["y", "x"]
             assert str(f.return_type) == "Own[str]"
-    sources = compiler.generate_module_sources(entry)
-    # The generic `use_plain` renders in the header.
-    assert (sources.cpp + sources.hpp).count("return p.f(2, 1);") == 2
+    assert _bound_args(entry, "use") == [2, 1]
+    assert _bound_args(entry, "use_plain") == [2, 1]
 
 
 def test_differing_defaults_keep_the_first_declaration() -> None:
@@ -1417,7 +1426,7 @@ def main() -> None:
         [f] = entry.analyzer.protocols.collect_protocol_methods(
             entry.analyzer.registry.scan_by_short_name("AB"))
     assert str(f.return_type) == "Own[int32]"
-    assert "return p.f(11, 1);" in compiler.generate_module_sources(entry).cpp
+    assert _bound_args(entry, "use") == [11, 1]
 
 
 def test_keyword_only_difference_keeps_the_positional_first() -> None:

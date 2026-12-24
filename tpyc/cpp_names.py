@@ -1,13 +1,10 @@
 """The C++ spelling of a Python identifier: a name that is a C++ keyword
 or built-in type name takes a trailing underscore. Template parameters
-are compiler-owned names (`type_param_cpp_name` and the generated
-`T_<p>` / `F_<p>` deduced-argument names). A module's name takes its C++
+are compiler-owned names (`type_param_cpp_name`). A module's name takes its C++
 namespace (`module_to_cpp_namespace`), which a reference from another
 module spells in full (`qualified_cpp_name`)."""
 
 from __future__ import annotations
-
-from typing import Iterable
 
 from .compilation_context import get_current_compiler
 
@@ -60,43 +57,6 @@ def type_param_cpp_name(name: str) -> str:
     return f"__tpy_tp_{name}"
 
 
-def type_param_cpp_args(names: Iterable[str]) -> list[str]:
-    """The C++ template arguments naming the source type parameters
-    `names` (`Box<__tpy_tp_T>`)."""
-    return [type_param_cpp_name(n) for n in names]
-
-
-def protocol_param_template_name(pname: str) -> str:
-    """Deduced template-argument name for a static-protocol param.
-
-    Shared `T_<pname>` spelling for every site that must agree on one name:
-    the template headers (`emit_signature.template_head`,
-    `frame_template_parts`), the parameter declaration, the captured-param
-    frame field (`emit_signature`'s FRAME_FIELD), and a for-loop over the param
-    (`_analyze_for_strategy`). The raw (unescaped) `pname` is used
-    deliberately so all three agree even when `pname` is a C++ keyword --
-    escaping here would diverge from the declaration.
-    """
-    return f"T_{pname}"
-
-
-def fn_param_template_name(pname: str) -> str:
-    """Deduced template-argument name for an `Fn` (callable) param in a
-    resumable coro/generator frame. Sibling of `protocol_param_template_name`:
-    same raw-`pname` discipline so the template-header declaration, the frame
-    field, and the struct instantiation all agree even for C++-keyword names.
-    Distinct `F_` prefix avoids colliding with a protocol param's `T_<pname>`.
-    """
-    return f"F_{pname}"
-
-
-def incoming_param_name(name: str) -> str:
-    """The C++ name a signature gives the incoming storage of parameter
-    `name` where the body rebinds it: the body's owned copy takes the
-    parameter's own name."""
-    return f"__param_{escape_cpp_name(name)}"
-
-
 def module_to_cpp_namespace(module_name: str) -> str:
     """Convert a dotted module name to a C++ namespace.
 
@@ -133,3 +93,49 @@ def qualified_cpp_name(module_name: str, name: str) -> str:
     """
     cpp_name = "::".join(escape_cpp_name(part) for part in name.split("."))
     return f"::{module_to_cpp_namespace(module_name)}::{cpp_name}"
+
+
+def qualify_native_name(name: str) -> str:
+    """Force @native call-site emission to absolute global scope.
+
+    Any non-empty name gets a leading `::` so C++ unqualified lookup can't
+    bind it to a member function, enclosing-namespace symbol, or ADL hit
+    before finding the intended native symbol. Idempotent: names that
+    already start with `::` are left alone.
+
+    Example: "socket" -> "::socket", "tpy::__len__" -> "::tpy::__len__",
+    "::already_global" -> "::already_global".
+    """
+    if not name or name.startswith("::"):
+        return name
+    return f"::{name}"
+
+
+def get_include_path(module_name: str) -> str | None:
+    """Get the include path override for a module, or None for default.
+
+    Returns None when no compilation is active (matches the previous
+    empty-default-dict behavior for callers like BuildLayout's pure
+    path-shape tests).
+    """
+    compiler = get_current_compiler()
+    if compiler is None:
+        return None
+    return compiler.include_path_map.get(module_name)
+
+
+def module_to_include_path(module_name: str) -> str:
+    """Resolve include path for a module: override if set, else default from name."""
+    override = get_include_path(module_name)
+    if override is not None:
+        return override
+    parts = module_name.split('.')
+    if len(parts) == 1:
+        return f"{parts[0]}.hpp"
+    return '/'.join(parts[:-1]) + f"/{parts[-1]}.hpp"
+
+
+# A native module's init lives in a namespace TPy owns rather than the
+# binding's `cpp_namespace`, which is the user's (and may be shared by
+# several native modules).
+NATIVE_INIT_NAMESPACE = "tpynative"

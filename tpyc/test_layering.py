@@ -1,16 +1,14 @@
 """The import-layer ratchet: no new import goes against the layer order.
 
-Every `tpyc` module belongs to a layer (shared < ast < frontend < sema <
-thir core < thir lowering < mir / thir emit < codegen < driver); an import
-may go to its own layer or a lower one, and a few same-rank pairs are
-forbidden (THIR consumers read THIR, never sema or the lowering). Today's
-violations are listed in `tpyc/facts/ratchet/layering.txt`, one per
+Every `tpyc` module belongs to a layer (shared < ast < frontend < sema /
+interop < interop emit < driver); an import may go to its own layer or a
+lower one. Today's violations are listed in `tpyc/facts/ratchet/layering.txt`, one per
 (importer, imported module, kind, names); the list only shrinks: a new
 violation fails, and so does an entry that no longer occurs. Kinds: `top`
 (module level), `func` (inside a def), `tc` (under `if TYPE_CHECKING:`),
 `pkg` (the package `__init__` an import of a submodule also runs).
-Crossings legal by rank but across the THIR boundary (`soft`) are listed
-in the same file, and ratchet the same way.
+Crossings legal by rank that go from emitted C++ back to sema (`soft`) are
+listed in the same file, and ratchet the same way.
 """
 
 from __future__ import annotations
@@ -20,14 +18,14 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-from .layers import FORBIDDEN, RANK, SOFT, layer_of
+from .layers import RANK, SOFT, layer_of
 
 ROOT = Path(__file__).resolve().parent
 RATCHET = ROOT / "facts" / "ratchet" / "layering.txt"
 
 
 def _is_test(name: str) -> bool:
-    return name.startswith("test_") or name in ("conftest.py", "testutil.py")
+    return name.startswith("test_") or name in ("conftest.py", "testing.py")
 
 
 def _modules() -> dict[str, Path]:
@@ -48,7 +46,7 @@ def _modules() -> dict[str, Path]:
 def _lazy_exports(mods: dict[str, Path]) -> dict[str, dict[str, str]]:
     """Each package's PEP 562 re-exports (`_LAZY_EXPORTS` in its
     `__init__`): package -> {name: the module that defines it}, so
-    `from tpyc import CodeGenerator` counts as an import of codegen_cpp."""
+    `from tpyc import SemanticAnalyzer` counts as an import of sema."""
     out: dict[str, dict[str, str]] = {}
     for rel, path in mods.items():
         if path.name != "__init__.py":
@@ -140,8 +138,8 @@ def _imports(tree: ast.AST):
 
 def qualified_lazy_uses(tree: ast.AST, lazy: dict[str, dict[str, str]]
                         ) -> list[tuple[str, str]]:
-    """`import tpyc` then `tpyc.CodeGenerator`: the package's lazy re-export
-    loads the defining module, as `from tpyc import CodeGenerator` does.
+    """`import tpyc` then `tpyc.SemanticAnalyzer`: the package's lazy re-export
+    loads the defining module, as `from tpyc import SemanticAnalyzer` does.
     (defining module, name) per such attribute read."""
     # `import tpyc.typesys` binds `tpyc` too; `import tpyc.typesys as ts`
     # binds only the submodule.
@@ -186,7 +184,7 @@ def crossings() -> tuple[set[str], set[str], set[str]]:
         if ls == ld:
             continue
         line = f"{src} -> {dst} [{kind}] {','.join(sorted(names))}"
-        if RANK.get(ld, 99) > RANK.get(ls, 99) or (ls, ld) in FORBIDDEN:
+        if RANK.get(ld, 99) > RANK.get(ls, 99):
             viol.add(line)
         elif (ls, ld) in SOFT:
             soft.add(line)
@@ -220,25 +218,25 @@ def test_layering_ratchet() -> None:
 
 
 def test_lazy_reexport_resolves_to_defining_module() -> None:
-    """`from tpyc import CodeGenerator` loads the backend through the
-    package's lazy re-export: it counts as an import of codegen_cpp."""
+    """`from tpyc import SemanticAnalyzer` loads sema through the
+    package's lazy re-export: it counts as an import of sema."""
     mods = _modules()
-    node = ast.parse("from tpyc import CodeGenerator, get_lib_dir").body[0]
+    node = ast.parse("from tpyc import SemanticAnalyzer, get_lib_dir").body[0]
     assert _resolve("typesys", False, node, mods, _lazy_exports(mods)) == [
-        ("codegen_cpp", "CodeGenerator"), ("__init__", "get_lib_dir")]
+        ("sema", "SemanticAnalyzer"), ("__init__", "get_lib_dir")]
 
 
 def test_qualified_lazy_reexport_counts() -> None:
     """`import tpyc` (or `import tpyc.typesys`, which binds `tpyc` too)
-    then `tpyc.CodeGenerator` loads the backend too; `import tpyc.typesys
+    then `tpyc.SemanticAnalyzer` loads sema too; `import tpyc.typesys
     as ts` binds no `tpyc`."""
     mods = _modules()
     lazy = _lazy_exports(mods)
     for imp in ("import tpyc", "import tpyc.typesys", "import tpyc as t2, os"):
         name = "t2" if " as t2" in imp else "tpyc"
-        tree = ast.parse(f"{imp}\n\ndef f():\n    return {name}.CodeGenerator\n")
-        assert qualified_lazy_uses(tree, lazy) == [("codegen_cpp", "CodeGenerator")], imp
-    tree = ast.parse("import tpyc.typesys as ts\n\ndef f():\n    return tpyc.CodeGenerator\n")
+        tree = ast.parse(f"{imp}\n\ndef f():\n    return {name}.SemanticAnalyzer\n")
+        assert qualified_lazy_uses(tree, lazy) == [("sema", "SemanticAnalyzer")], imp
+    tree = ast.parse("import tpyc.typesys as ts\n\ndef f():\n    return tpyc.SemanticAnalyzer\n")
     assert qualified_lazy_uses(tree, lazy) == []
 
 

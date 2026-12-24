@@ -31,7 +31,8 @@ from .build.third_party import ThirdPartyBuildPlan, resolve_build_plan
 from .compiler import Compiler, discover_runtime_cpp_sources
 from .compilation_context import activate_compiler
 from .diagnostics import distinct_diagnostics
-from .codegen_cpp.context import get_include_path
+from .codegen_error import CodeGenError
+from .cpp_names import get_include_path
 from .repl_backends import (
     REPLBackend, BackendResult, ReplBuildDeps, detect_backend, _fmt_ms,
 )
@@ -520,11 +521,12 @@ class REPLSession:
         # also used to emit each module's #include -- both must read the same
         # map or the written header lands where the #include can't find it.
         with activate_compiler(compiler):
-            # Every module lowers before any prints.
-            emission = compiler.emit_program(compiled_modules, glue=False)
+            try:
+                emission = compiler.emit_program(compiled_modules, glue=False)
+            except CodeGenError as e:
+                return False, source_output + diag_output + f"{e.format('repl')}\n"
             for emitted in emission.modules:
                 mod, sources = emitted.compiled, emitted.sources
-                assert sources is not None
                 hpp_code, cpp_code, inl_code = (
                     sources.hpp, sources.cpp, sources.inl)
 

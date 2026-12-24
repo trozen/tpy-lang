@@ -1,6 +1,6 @@
 """The loan classifier (`typesys.loan_class`), the parameter-passing fact
 (`TpyType.param_passing`) and the primitive-operation contract
-(`TypeDef.primitive_ops`): the per-type facts the MIR leaf vocabulary reads."""
+(`TypeDef.primitive_ops`): per-type facts."""
 
 from __future__ import annotations
 
@@ -18,12 +18,7 @@ from tpyc.typesys import (
     passing_representation, return_representation, unwrap_readonly, unwrap_ref_type,
     BYTES_FAMILY, STR_FAMILY, view_family_of, view_owned_leaf,
 )
-from tpyc.thir.scalar_leaves import (
-    RECURSIVE_ELEMENT, binds_cursor, container_view, declared_members, element_problem, members_problem,
-    modeled_members, native_container_type,
-    owned_constant, owned_leaf, plain_record_element, storage_leaf, view_compatible, view_leaf,
-)
-from tpyc.thir.testutil import _compile, _entry
+from tpyc.testing import _compile, _entry
 
 PRIMITIVES = (*ALL_FIXED_INTS, FLOAT, FLOAT32, BOOL, CHAR)
 OWNED = (BIGINT, STR, STRING, BYTES)
@@ -73,9 +68,9 @@ def test_aggregate_holds_what_a_member_holds():
 def test_owned_leaves_hold_nothing_and_lend_their_storage(typ):
     assert loan_class(typ) == LoanClass(Loan.NO, Loan.YES)
     assert loan_class(OwnType(typ)) == LoanClass(Loan.NO, Loan.YES)
-    assert is_owned_leaf(typ) and owned_leaf(typ)
+    assert is_owned_leaf(typ)
     # Owned leaves are not inert: a borrow can point into their buffer.
-    assert not is_inert_leaf(typ) and not storage_leaf(typ)
+    assert not is_inert_leaf(typ)
     for rep in (Representation.VIEW, Representation.REFERENCE):
         assert loan_class(typ, rep) == LoanClass(Loan.YES, Loan.UNKNOWN)
         assert not is_owned_leaf(typ, rep)
@@ -88,13 +83,13 @@ def test_views_buffers_and_records_are_not_owned_leaves():
     with activate_compiler(compiler):
         for view in (STRVIEW, BYTESVIEW):
             assert loan_class(view) == LoanClass(Loan.YES, Loan.UNKNOWN)
-            assert not is_owned_leaf(view) and not owned_leaf(view)
+            assert not is_owned_leaf(view)
         # A mutable buffer is a reference type: no loan model yet.
         assert loan_class(BYTEARRAY) == LoanClass(Loan.UNKNOWN, Loan.UNKNOWN)
         assert not is_owned_leaf(BYTEARRAY)
         assert not any(is_owned_leaf(t) for t in (*types.values(), *PRIMITIVES, NONE))
-    # The ownership wrapper is seen through; the leaf predicate names the bare type only.
-    assert is_owned_leaf(OwnType(STR)) and not owned_leaf(OwnType(STR))
+    # The ownership wrapper is seen through.
+    assert is_owned_leaf(OwnType(STR))
 
 
 def test_owned_leaf_facts_are_declared_on_exactly_the_four():
@@ -109,17 +104,6 @@ def test_owned_leaf_facts_are_declared_on_exactly_the_four():
     for typ in OWNED:
         td = get_type_def(typ.qualified_name())
         assert td.primitive_ops and not td.loan_inert
-
-
-@pytest.mark.parametrize("typ,value,other", [
-    (BIGINT, 0, "0"), (STR, "abc", b"abc"), (STRING, "", 0), (BYTES, b"ab", "ab"),
-], ids=str)
-def test_owned_constants_take_the_zero_value_type(typ, value, other):
-    assert type(zero_value_of(typ)) is type(value)
-    assert owned_constant(typ, value) and not owned_constant(typ, other)
-    assert not owned_constant(STRVIEW, "abc") and not owned_constant(INT32, 1)
-    # A bool is no BigInt constant, though Python calls it an int.
-    assert not owned_constant(BIGINT, True)
 
 
 def test_wrappers_see_through_to_storage():
@@ -422,11 +406,6 @@ def test_views_resolve_to_their_family_and_read_through_it():
         # Only the view of an owned-leaf family reads a leaf through its borrow.
         assert view_owned_leaf(STRVIEW) == STR and view_owned_leaf(BYTESVIEW) == BYTES
         assert all(view_owned_leaf(t) is None for t in (STR, STRING, BYTEARRAY, span))
-        assert view_leaf(STRVIEW) and view_leaf(BYTESVIEW) and not view_leaf(STR) and not view_leaf(span)
-        # A view holder takes its family's owned leaves and views; bytearray is a reference type.
-        assert all(view_compatible(STRVIEW, t) for t in (STR, STRING, STRVIEW))
-        assert view_compatible(BYTESVIEW, BYTES) and not view_compatible(BYTESVIEW, BYTEARRAY)
-        assert not view_compatible(STRVIEW, BYTES) and not view_compatible(STR, STR)
         # A view operand is read through the borrow it holds; a view result is still no leaf.
         assert certified_primitive_op(_method("builtins.str", STRING), (STRVIEW, STR), STRING)
         assert not certified_primitive_op(_method("builtins.str", STRVIEW), (STRVIEW, INT32), STRVIEW)
@@ -531,7 +510,6 @@ def test_owns_elements_is_declared_by_exactly_the_native_container_stubs(contain
 def test_no_type_owns_elements_before_its_stub_declares_it():
     # The fact is the stub's `@native(..., elements=True)`: the registry holds no list of containers.
     assert not any(td.owns_elements or td.native_members is not None for td in _type_defs.values())
-    assert not native_container_type(_nominal("builtins.list", INT32))
 
 
 @pytest.mark.parametrize("qname", ["builtins.list", "builtins.set", "tpy.Array"])
@@ -543,7 +521,7 @@ def test_a_native_container_lends_by_reference(qname, const, container_types):
     assert loan_class(typ) == LoanClass(Loan.NO, Loan.YES)
     assert typ.param_passing(const) is _rendered_passing(typ, const)
     assert typ.param_passing(const) is (ParamPassing.CONST_REF if const else ParamPassing.MUT_REF)
-    assert native_container_type(typ) and not is_inert_leaf(typ) and not is_owned_leaf(typ)
+    assert not is_inert_leaf(typ) and not is_owned_leaf(typ)
 
 
 def test_a_container_holds_what_its_elements_hold(container_types):
@@ -565,92 +543,6 @@ def test_a_container_holds_what_its_elements_hold(container_types):
         # Views keep the borrow class: they are no storage of their own.
         for view in (types["span"], types["rspan"]):
             assert loan_class(view) == LoanClass(Loan.YES, Loan.UNKNOWN)
-            assert container_view(view) and not native_container_type(view)
-
-
-def test_container_views_are_compatible_with_the_containers_they_view(container_types):
-    compiler, types = container_types
-    span, rspan = types["span"], types["rspan"]
-    lst, arr = _nominal("builtins.list", INT32), _nominal("tpy.Array", INT32, 3)
-    d = _nominal("builtins.dict", STR, INT32)
-    with activate_compiler(compiler):
-        keys = _nominal("builtins.dict_keys", STR, INT32)
-        values = _nominal("builtins.dict_values", STR, INT32)
-        assert container_view(keys) and container_view(values)
-        assert not container_view(STRVIEW) and not container_view(lst)
-        for holder in (span, rspan):
-            assert view_compatible(holder, lst) and view_compatible(holder, arr) and view_compatible(holder, span)
-            assert not view_compatible(holder, _nominal("builtins.list", INT64))
-            assert not view_compatible(holder, d) and not view_compatible(holder, STR)
-        # A mutable view never views readonly elements.
-        assert view_compatible(rspan, rspan) and not view_compatible(span, rspan)
-        assert view_compatible(keys, d) and view_compatible(values, d) and view_compatible(keys, keys)
-        assert not view_compatible(keys, values) and not view_compatible(keys, _nominal("builtins.dict", STR, INT64))
-        assert not view_compatible(keys, lst) and not view_compatible(STRVIEW, lst)
-        # The leaf views keep their family rule.
-        assert view_compatible(STRVIEW, STR) and not view_compatible(STRVIEW, span)
-
-
-def test_plain_record_elements_run_no_user_code(container_types):
-    compiler, types = container_types
-    with activate_compiler(compiler):
-        # Scalar and owned-leaf fields, no special member.
-        assert plain_record_element(types["point"]) and plain_record_element(types["named"])
-        # A comparison or hash dunder, custom copy or destructor, a container
-        # field, a value record and a leaf are no plain element.
-        for name in ("ordered", "same", "hashed", "copied", "dropped", "bag", "pair"):
-            assert not plain_record_element(types[name]), name
-        assert not plain_record_element(INT32) and not plain_record_element(STR)
-        point = types["point"]
-        assert modeled_members(_nominal("builtins.list", point))
-        assert modeled_members(_nominal("tpy.Array", STR, 2))
-        assert modeled_members(_nominal("builtins.dict", STR, INT32))
-        # A type with a value member stores no record directly; a set element is any
-        # admitted element (sema refuses one with no hash). The rule holds at any depth:
-        # a nested container, a record holding one, and a nested refusal.
-        assert modeled_members(_nominal("builtins.set", point))
-        assert not modeled_members(_nominal("builtins.set", types["hashed"]))
-        assert not modeled_members(_nominal("builtins.dict", STR, point))
-        assert modeled_members(_nominal("builtins.list", _nominal("builtins.list", INT32)))
-        assert modeled_members(_nominal("builtins.dict", STR, _nominal("builtins.list", point)))
-        assert modeled_members(_nominal("builtins.list", types["bag"])) and not plain_record_element(types["bag"])
-        assert not modeled_members(_nominal("builtins.list", _nominal("builtins.dict", STR, point)))
-        # A type reaching itself through its members is refused by name.
-        assert element_problem(types["node"]) == RECURSIVE_ELEMENT
-        assert members_problem(_nominal("builtins.list", types["node"])) == RECURSIVE_ELEMENT
-        assert not modeled_members(_nominal("builtins.list", types["ordered"]))
-        assert not modeled_members(INT32) and not modeled_members(STR)
-
-
-def test_declared_members_are_the_stub_type_parameters_at_the_type_arguments(container_types):
-    compiler, types = container_types
-    with activate_compiler(compiler):
-        point = types["point"]
-        assert declared_members(_nominal("builtins.list", point)) == (point, None, False)
-        assert declared_members(_nominal("builtins.set", INT32)) == (INT32, None, False)
-        assert declared_members(_nominal("tpy.Array", STR, 2)) == (STR, None, False)
-        assert declared_members(types["rspan"]) == (ReadonlyType(INT32), None, False)
-        assert declared_members(_nominal("tpy.varargs", INT32)) == (INT32, None, False)
-        # A dict subscript is keyed by its element (the key) and yields the value.
-        assert declared_members(_nominal("builtins.dict", STR, INT32)) == (STR, INT32, True)
-        # Members are positions, not types: a dict of two equal arguments has two.
-        assert declared_members(_nominal("builtins.dict", STR, STR)) == (STR, STR, True)
-        # A view declares its own members: keys its key, values its value.
-        assert declared_members(_nominal("builtins.dict_keys", STR, INT32)) == (STR, None, False)
-        assert declared_members(_nominal("builtins.dict_values", STR, ReadonlyType(INT32))) \
-            == (ReadonlyType(INT32), None, False)
-        # An items view iterates both members at once: no cursor binds one.
-        assert declared_members(_nominal("builtins.dict_items", STR, INT32)) == (STR, INT32, False)
-        assert not binds_cursor(_nominal("builtins.dict_items", STR, INT32))
-        for typ in (_nominal("builtins.dict", STR, INT32), _nominal("builtins.dict_values", STR, INT32),
-                    _nominal("tpy.varargs", INT32), types["span"]):
-            assert binds_cursor(typ), typ
-        # An Array whose length is unbound names no storage.
-        assert declared_members(_nominal("tpy.Array", INT32, TypeParamRef("N"))) is None
-        # No declared element: a leaf view, a Span iterator, a leaf.
-        for typ in (INT32, STRVIEW, _nominal("tpy.SpanIter", INT32)):
-            assert declared_members(typ) is None and not binds_cursor(typ), typ
-
 
 
 _UPCAST_RECORDS = """\

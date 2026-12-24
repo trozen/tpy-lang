@@ -7,8 +7,10 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+from .backend import COMPILING_NOT_SUPPORTED
 from .cli import main_tpyc
-from .diagnostics import Diagnostic, DiagnosticLevel, format_diagnostics
+from .diagnostics import (Diagnostic, DiagnosticLevel, format_diagnostics,
+                          insert_in_source_order)
 from .parse.nodes import SourceLocation
 
 
@@ -61,7 +63,20 @@ def test_with_c_only_the_entry_is_stdin(tmp_path, monkeypatch, capsys) -> None:
     (tmp_path / "helper.py").write_text(_HELPER)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(sys, "argv", ["tpyc", "-c", _ENTRY, "--dump-code"])
-    assert main_tpyc() == 0
+    assert main_tpyc() == 1
     err = capsys.readouterr().err
     assert f"helper.py:9: {_NONE_ACCESS}" in err, err
     assert f"<stdin>:5: {_NONE_ACCESS}" in err, err
+    assert [line for line in err.splitlines() if "error" in line] == [
+        f"<stdin>:4: error: {COMPILING_NOT_SUPPORTED}"]
+
+
+def test_a_later_phase_warning_lands_in_source_order() -> None:
+    def warning(line: int, text: str) -> Diagnostic:
+        return Diagnostic(DiagnosticLevel.WARNING, text, SourceLocation(line))
+
+    diagnostics = [warning(3, "a"), warning(9, "c")]
+    insert_in_source_order(diagnostics, warning(5, "b"))
+    insert_in_source_order(diagnostics, warning(12, "d"))
+    insert_in_source_order(diagnostics, Diagnostic(DiagnosticLevel.WARNING, "e"))
+    assert [d.message for d in diagnostics] == ["a", "b", "c", "d", "e"]

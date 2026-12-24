@@ -29,7 +29,7 @@ from ..placement import PlacementTable
 from ..diagnostics import Diagnostic, DiagnosticLevel, Scope
 from ..namespace import ConstantKind, Namespace
 from ..prescan import LiteralLocals
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 from ..typesys import (INT32, FunctionInfo, MutationCallEdge, TypeRegistry,
                        PendingGenericInstanceInfo, RecordInfo, TpyType)
 from .alias_rebind import BindKind

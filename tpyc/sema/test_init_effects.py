@@ -7,7 +7,7 @@ decided."""
 from __future__ import annotations
 
 from ..compilation_context import activate_compiler
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 from ..typesys import CycleWalk
 from .init_effects import InitEffects, init_has_effects
 

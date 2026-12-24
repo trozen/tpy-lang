@@ -6,7 +6,7 @@ import pytest
 
 from ..parse import RebindStorage, TpyStmt, TpyVarDecl
 from ..sema.alias_rebind import kept_elems
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 
 PRELUDE = """\
 from tpy import int32, Own

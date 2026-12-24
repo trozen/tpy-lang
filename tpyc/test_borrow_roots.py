@@ -33,7 +33,7 @@ from .sema.storage_walk import (
     reads_static_only, receiver_leaves, select_arm_keys, static_read_kind,
     storage_roots, view_leaves,
 )
-from .thir.testutil import _compile, _entry
+from .testing import _compile, _entry
 from .typesys import INT32, FieldInfo, RecordInfo
 from .value_category import peel_coerce
 

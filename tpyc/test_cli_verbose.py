@@ -5,6 +5,7 @@ the AST the first build's pre-pass rewrote, and reject the lifted awaits."""
 import sys
 
 from .cli import main_tpyc
+from .testing import needs_backend
 
 _PROG = """\
 import asyncio
@@ -22,6 +23,7 @@ print(asyncio.run(f()))
 """
 
 
+@needs_backend
 def test_vv_prints_the_written_sources_of_an_async_program(tmp_path, monkeypatch, capsys) -> None:
     prog = tmp_path / "prog.py"
     prog.write_text(_PROG)

@@ -521,9 +521,9 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                              "an AGENTS.md snippet to stdout")
     parser.add_argument("--dump-code", action="store_true", help="Print generated C++ to stdout")
     parser.add_argument("--dump-thir", action="store_true",
-                        help="Print the lowered THIR for every body, naming the rejected ones and why, and exit (debug)")
+                        help="Print the program's THIR and exit (debug)")
     parser.add_argument("--dump-mir", action="store_true",
-                        help="Print supported MIR control-flow graphs and reasons for uncovered bodies, and exit (debug)")
+                        help="Print the program's MIR and exit (debug)")
     parser.add_argument("--explain-send", metavar="TYPE",
                         help="Print the Send derivation tree for TYPE (e.g. 'list[Order]') and exit")
     parser.add_argument("--explain-sync", metavar="TYPE",
@@ -871,12 +871,11 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
     from .sema import SemanticError, DiagnosticLevel, format_diagnostics
     from .explain import explain_facts, explain_send_sync
     from .facts import FactError, FactLog
-    from .codegen_cpp import CodeGenOptions, CodeGenError
+    from .backend import CodeGenOptions, Dump
+    from .codegen_error import CodeGenError
     from .compiler import Compiler, CompileError, BuildLayout
 
     try:
-        options = CodeGenOptions(emit_source_comments=args.emit_source,
-                                 no_main=args.no_main)
         all_cpp_paths = []
 
         cpp_config: CppCompilerConfig | None = None
@@ -958,12 +957,13 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
         # An ext module builds a CPython extension `.so`, not an
         # executable: there is no main() to emit or run.
         ext_module_build = compiler.is_ext_module_build()
+        options = CodeGenOptions(emit_source_comments=args.emit_source,
+                                 no_main=args.no_main or ext_module_build)
         if ext_module_build:
             if args.exec:
                 print("error: cannot --exec an ext module (`\"mod\": \"ext\"`) -- it builds "
                       "an importable .so, not a runnable program", file=sys.stderr)
                 return 1
-            options.no_main = True
 
         if explain_type is not None:
             return explain_send_sync(
@@ -976,50 +976,16 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                 print(msg, file=sys.stderr)
 
         t_codegen_start = time.monotonic()
-        if args.dump_mir:
-            from .mir.collect import dump_codegen_mir
-
-            collected = []
-            for compiled in compiled_modules:
-                if not compiler.is_user_module(compiled):
-                    continue
-                lowered = compiler.collect_thir(compiled, options,
-                                                tolerate_reject=True).lowered
-                collected.append((compiled, lowered))
-            with compiler.mir_analysis(collected) as mir:
-                for compiled, lowered in collected:
-                    assert compiled.analyzer is not None
-                    print(f"// === mir/{compiled.name} ===")
-                    print(dump_codegen_mir(compiled.ast, compiled.analyzer, lowered,
-                                           compiled.name, mir.definitions,
-                                           compiler.thir_reject_by_node, mir.workspace), end="")
-            return 0
-
-        if args.dump_thir:
-            for compiled in compiled_modules:
-                # User modules only -- the implicit stdlib would bury the
-                # user's functions in noise.
-                if not compiler.is_user_module(compiled):
-                    continue
-                from .thir.dump import dump_codegen_thir
-                from .codegen_cpp.context import CodeGenOptions
-                assert compiled.analyzer is not None
-                print(f"// === thir/{compiled.name} ===")
-                # A survey of what lowering produces for the module: every
-                # body kind lowers before printing, so no C++ is printed.
-                ctx = compiler.collect_thir(compiled, CodeGenOptions(),
-                                            tolerate_reject=True)
-                print(dump_codegen_thir(compiled.ast, compiled.analyzer, ctx,
-                                        compiler.thir_reject_by_node), end="")
+        if args.dump_mir or args.dump_thir:
+            print(compiler.dump_program(
+                compiled_modules, Dump.MIR if args.dump_mir else Dump.THIR), end="")
             return 0
 
         if args.dump_code:
-            # Every module lowers before any prints; no MIR, no glue.
             emission = compiler.emit_program(compiled_modules, options,
                                              glue=False)
             for module in emission.modules:
                 sources = module.sources
-                assert sources is not None
                 if sources.hpp:
                     print(f"// === include/{module.compiled.name}.hpp ===")
                     print(sources.hpp)
@@ -1031,22 +997,12 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                     print(sources.cpp)
             return 0
 
-        def run_mir(compiler: 'Compiler', lowered: list) -> tuple[dict, list]:
-            return compiler.mir_verdicts(
-                [(c, low) for c, low in lowered if compiler.is_user_module(c)],
-                certify_storage=False,
-                on_failure=(lambda why: print(f"tpyc: {why}", file=sys.stderr))
-                if args.verbose >= 1 else None)
-
-        # Every module lowers, MIR analyzes the user modules, then every
-        # module prints.
-        emission = compiler.emit_program(compiled_modules, options, mir=run_mir)
+        emission = compiler.emit_program(compiled_modules, options)
         entry_name = next((m.name for m in compiled_modules if m.is_entry_point),
                           compiled_modules[-1].name if compiled_modules else module_name)
         layout = BuildLayout(output_dir, entry_name, flat=explicit_output)
         for module in emission.modules:
             compiled, sources = module.compiled, module.sources
-            assert sources is not None
             t_file_start = time.monotonic()
             hpp_path, cpp_path = compiler.write_module_sources(
                 sources, layout, compiled.name)
@@ -1065,11 +1021,10 @@ def _run_cli_in(is_runner: bool, temp_build_dir: _TempBuildDir) -> int:
                 all_cpp_paths.append(cpp_path)
                 progress.translated(compiled.name, t_file)
 
-        held_warnings = emission.held_warnings
-        if held_warnings:
+        if emission.warnings:
             if not building:
                 # Sema's warnings were printed before codegen.
-                for compiled, diag in held_warnings:
+                for compiled, diag in emission.warnings:
                     print(diag.format(source_name_of(compiled.path), source_name_of),
                           file=sys.stderr)
             # The summary and the build cache list every warning in source order.

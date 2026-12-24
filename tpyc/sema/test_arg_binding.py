@@ -21,7 +21,7 @@ from tpyc.sema.calls import CallAnalyzer
 from tpyc.sema.methods import MethodAnalyzer
 from tpyc.sema.arg_binding import (ArgBinding, CallSource, SlotKind, bind,
                                    relaid_copy, source_view)
-from tpyc.thir.testutil import _compile, _entry
+from tpyc.testing import _compile, _entry
 from tpyc.typesys import INT32, VOID, FunctionInfo, ParamInfo
 
 _TPYC = Path(__file__).resolve().parent.parent

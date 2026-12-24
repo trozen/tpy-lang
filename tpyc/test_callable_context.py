@@ -3,7 +3,7 @@
 import pytest
 
 from .parse.nodes import TpyLambda
-from .thir.testutil import _compile, _entry
+from .testing import _compile, _entry
 from .typesys import TypeParamRef
 
 

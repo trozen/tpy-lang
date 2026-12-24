@@ -94,7 +94,7 @@ def test_unshare_keeps_the_indexed_callee_alternative():
 def test_class_macro_output_shares_no_node():
     """`@total_ordering` and `@dataclass(order=True)` derive their methods
     from one set of nodes; each generated method gets its own."""
-    from ..thir.testutil import _compile, _entry
+    from ..testing import _compile, _entry
     source = (
         "from dataclasses import dataclass\n"
         "from functools import total_ordering\n"
@@ -188,7 +188,7 @@ main()
 
 
 def _compile_sharing(tmp_path):
-    from ..thir.testutil import _compile, _entry
+    from ..testing import _compile, _entry
     (tmp_path / "shmacros.py").write_text(_SHARING_MACROS)
     _, modules = _compile(_SHARING_MAIN, extra_lib_dirs=[tmp_path])
     return _entry(modules).ast

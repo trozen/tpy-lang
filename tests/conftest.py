@@ -5,22 +5,19 @@ import contextlib
 import dataclasses
 import difflib
 import fcntl
-import fnmatch
 import functools
 import hashlib
 import json
 import os
-import ast
 import atexit
 import re
-import contextlib
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable
 from pathlib import Path
 from dataclasses import dataclass, field
 
@@ -48,19 +45,15 @@ def _log(msg: str, *, err: bool = False) -> None:
 # Import the compiler
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from tpyc.cli import get_module_name
-from tpyc.codegen_cpp import CodeGenOptions, CodeGenError
-from tpyc.codegen_cpp.context import ThirRejectError
-# The committed cutover gate owns the body/skeleton boundary; a second copy of
-# the module list here would drift the moment the boundary moves.
+from tpyc.backend import CodeGenOptions, NotSupportedError
+from tpyc.codegen_error import CodeGenError
 from tpyc.compilation_context import activate_compiler
-from tpyc.identity_map import IdentityMap
-from tpyc.parse import Parser, ParseError
+from tpyc.parse import ParseError
 from tpyc.parse.parser import split_source_lines
 from tpyc.parse.module_settings import module_kind
-from tpyc.sema import (SemanticAnalyzer, SemanticError, Diagnostic,
-                       DiagnosticLevel, format_diagnostics)
+from tpyc.sema import SemanticError, DiagnosticLevel, format_diagnostics
 from tpyc.compiler import (
-    Compiler, CompiledModule, CompileError, BuildLayout, CppCompilerConfig, ModuleSources,
+    Compiler, CompiledModule, CompileError, BuildLayout, CppCompilerConfig,
     strict_warn_flags, list_compilers, CompilerNotFoundError,
 )
 from tpyc.toolchain import (
@@ -72,12 +65,6 @@ from tpyc.toolchain import (
 from tpyc.build.third_party import (
     resolve_build_plan, ThirdPartyMode, THIRD_PARTY_MODES, known_lib_names,
 )
-from tpyc.thir.faces import THIR_FACES
-from tpyc.mir.collect import (
-    MIRBodyVerdict, MIRLineFacts, MIRVerdictStatus, MIRWriteKind, enumerate_bodies, line_facts,
-)
-from tpyc.codegen_cpp.analyzed import AnalyzedModule
-from tpyc.mir.nodes import MIRBodyId
 import fork_compile
 
 # Default options for tests: emit source comments for easier debugging
@@ -250,26 +237,21 @@ def _setup_stdlib_cache(cache_dir: Path) -> _StdlibCache:
     imports = _discover_stdlib_imports()
     stub_src.write_text("\n".join(f"import {m}" for m in imports) + "\n")
 
-    from tpyc.compilation_context import activate_compiler
-
     compiler = Compiler(stub_src, default_int="int32", lib_dirs=DEFAULT_LIB_DIRS)
     compiled_modules = compiler.compile()
     entry = next(m for m in compiled_modules if m.is_entry_point)
 
     build_dir = cache_dir / "build"
     build_dir.mkdir()
-    # `generate_code` and `layout.cpp_path` both consult the active
+    # `write_module_sources` and `layout.cpp_path` both consult the active
     # compiler's `include_path_map` to honor `__tpy__` "includes" overrides
     # (e.g. lib/tpy/re.py -> `tpystd/re.hpp`). The path comparison below
     # needs the same override resolution as the writer used, so both
     # passes happen under the same `activate_compiler` block.
     with activate_compiler(compiler):
-        for mod in compiled_modules:
-            compiler.generate_code(mod, build_dir,
-                                   entry_module_name=entry.name,
-                                   options=TEST_CODEGEN_OPTIONS)
-
         layout = BuildLayout(build_dir, entry.name, build_variant="debug")
+        for mod in compiler.emit_program(compiled_modules, TEST_CODEGEN_OPTIONS).modules:
+            compiler.write_module_sources(mod.sources, layout, mod.compiled.name)
 
         # Collect non-local (stdlib) generated C++. The .cpp become .o; the
         # .hpp matter too -- both feed `output_hash`, the identity of the
@@ -694,6 +676,9 @@ def get_stdlib_cache() -> _StdlibCache | None:
         _stdlib_cache = _get_or_build_persistent_stdlib_cache(_shared_cache_root())
         if _stdlib_cache is not None:
             return _stdlib_cache
+    except NotSupportedError as exc:
+        _log(f"stdlib cache: not built: {exc.message}")
+        return None
     except OSError as exc:
         _log(
             f"WARNING: persistent stdlib cache unavailable ({exc}); "
@@ -805,6 +790,9 @@ class CompileResult:
     """Result of compiling a TurboPython file."""
     success: bool
     diagnostics: str  # Full diagnostic output
+    # The backend's refusal of a program the front end accepted, kept out of
+    # `diagnostics`: no expected file may hold it. None otherwise.
+    refusal: str | None = None
     hpp_path: Path | None = None
     cpp_path: Path | None = None
     # For multi-module compilation: list of (module_name, hpp_path, cpp_path, is_local) tuples
@@ -812,12 +800,8 @@ class CompileResult:
     # hpp_path is None for a native_module, cpp_path too unless its init does work
     # This is what exec builds.
     all_modules: list[tuple[str, Path | None, Path | None, bool]] = field(default_factory=list)
-    # Non-local modules the case ALSO snapshots (options.json
-    # `snapshot_lib_modules`), resolved against what actually compiled. Kept
-    # apart from is_local on purpose.
-    snapshot_lib_modules: frozenset[str] = frozenset()
     # Failures of the comp-only annotations (# tpyc: type(...), non_null,
-    # bounds_safe, is_send, frame_send, mir(...), the per-line MIR facts, ...)
+    # bounds_safe, is_send, frame_send, ...)
     # of every local module, checked against compiler objects where the
     # compile runs (a forked one returns plain data only).
     annotation_errors: list[str] = field(default_factory=list)
@@ -829,15 +813,6 @@ class CompileResult:
     third_party_include_dirs: list[Path] = field(default_factory=list)
     third_party_link_flags: list[str] = field(default_factory=list)
     third_party_c_sources: list[tuple[Path, list[str]]] = field(default_factory=list)
-    # Bodies lowered through THIR and the per-face witness counts, for the
-    # session's THIR tally (`record_thir_routed` / `record_thir_faces`). A
-    # compile that raises fails its case and is not tallied: the tally reads
-    # coverage off a green run.
-    thir_bodies: int = 0
-    thir_faces: dict[str, int] = field(default_factory=dict)
-    # `expected/mir.txt`: rendered where the compile ran, since the verdicts
-    # themselves do not cross a forked compile's pipe.
-    mir_text: str = ""
 
 def _validate_default_int_name(name: str) -> str:
     allowed = {"int32", "int64", "BigInt"}
@@ -937,32 +912,6 @@ def get_case_default_int(case_dir: Path) -> str:
     return _validate_default_int_name(options.get("default_int", "int32"))
 
 
-def get_case_snapshot_lib_modules(case_dir: Path) -> frozenset[str]:
-    """Glob patterns selecting library modules whose generated C++ this
-    case ALSO snapshots.
-
-    A bare `import` of a stdlib module never instantiates its generics
-    or resumable frames -- those lower at emission time -- so a case
-    that USES a module emits richer C++ for it, at that case's own
-    options. Naming the module here records that emission next to the
-    case. `"*"` takes everything the case compiles, which is how the
-    whole library's render is committed.
-
-    Always an explicit declaration, never inferred from the import
-    graph: adding an import must not silently start snapshotting a
-    module.
-    """
-    options = load_case_options(case_dir)
-    return frozenset(options.get("snapshot_lib_modules", ()))
-
-
-def snapshot_lib_pattern_hits(mod_name: str,
-                              patterns: frozenset[str]) -> set[str]:
-    """The patterns `mod_name` satisfies. A name with no metacharacter is
-    its own glob, so exact names and patterns take one code path."""
-    return {p for p in patterns if fnmatch.fnmatchcase(mod_name, p)}
-
-
 def plugin_extensions_for(src_file: Path) -> frozenset[str]:
     """Return the source extensions claimed by the frontend plugin
     declared for the test that owns `src_file`, or an empty
@@ -1007,8 +956,8 @@ def _accumulated_warnings(compiler) -> list[str]:
 
     A failure path that returned only the exception would hide them, and a
     case that STARTS failing then reads as a case that lost its warnings --
-    which is exactly how a THIR reject was once misread as a vanished copy
-    warning. `tpyc --dump-code` prints these ahead of a codegen reject, so a
+    which is exactly how a backend refusal was once misread as a vanished
+    copy warning. `tpyc --dump-code` prints these ahead of a codegen reject, so a
     reject case's diag.txt matches the CLI again; on the paths where the CLI
     itself drops them (BUGS.md, the fatal-error abort) the snapshot is the
     stricter record. Errors are left out: the raised exception is the case's
@@ -1034,69 +983,6 @@ def _failed(compiler, error_line: str) -> CompileResult:
     return CompileResult(success=False, diagnostics="\n".join(lines) + "\n")
 
 
-def _mir_verdicts(compiler, local_contexts, lib_contexts) -> tuple[
-        dict[str, tuple[dict[tuple[int, str], tuple[MIRBodyVerdict, ...]],
-                        dict[MIRBodyId, MIRLineFacts | None]]], str,
-        dict[str, AnalyzedModule], list]:
-    """MIR over the case's own modules, the program `--dump-mir` sees, with
-    each local module's keyed verdicts and per-line facts (by module name),
-    the `expected/mir.txt` text, each local module's `AnalyzedModule` (the
-    printer's input) and the MIR warnings, held for `emit_program` to add
-    to the modules' diagnostics once every module printed. The library
-    modules the case snapshots get verdicts in a workspace of their own, so
-    snapshotting one changes neither the case's verdicts nor its warnings.
-
-    Runs for every case, annotated or not, so a MIR exception surfaces on the
-    whole corpus; it propagates as the case's failure (with its traceback),
-    never as a compile diagnostic: a MIR defect is not a warning the compiler
-    reports. Refusal, incompleteness and conflicts are
-    verdicts, checked only where an annotation asks."""
-    local: dict[str, tuple[dict[tuple[int, str], tuple[MIRBodyVerdict, ...]],
-                           dict[MIRBodyId, MIRLineFacts | None]]] = {}
-    per_module: dict[str, tuple[MIRBodyVerdict, ...]] = {}
-    try:
-        # The phase the build runs, strict: a MIR exception fails the case
-        # instead of silently dropping a verdict or the warnings.
-        analyzed_modules, held = compiler.mir_verdicts(local_contexts, certify_storage=True,
-                                                         strict=True)
-        # Field kinds read this compilation's TypeDefs, so the facts are taken
-        # with it active.
-        with activate_compiler(compiler):
-            for mod, _lowered in local_contexts:
-                bodies = per_module[mod.name] = analyzed_modules[mod.name].verdicts
-                local[mod.name] = (key_mir_verdicts(bodies),
-                                   {verdict.body: line_facts(verdict) for verdict in bodies})
-        if lib_contexts:
-            with compiler.mir_analysis(lib_contexts) as mir:
-                for mod, lowered in lib_contexts:
-                    per_module[mod.name] = enumerate_bodies(
-                        mod.ast, mod.analyzer, lowered, mod.name, mir.definitions, compiler.thir_reject_by_node,
-                        mir.workspace)
-    except (CompileError, SemanticError, ParseError, CodeGenError) as e:
-        # The caller's handlers turn these four into a failed compile with a
-        # diagnostic; a MIR failure must stay a test failure.
-        raise AssertionError(f"MIR raised a compiler error: {e!r}") from e
-    return local, render_mir_text(per_module), analyzed_modules, held
-
-
-def render_mir_text(per_module: Mapping[str, Iterable[MIRBodyVerdict]]) -> str:
-    """`expected/mir.txt`: one line per emitted body, modules by name, each
-    module's bodies in `--dump-mir` order."""
-    return "".join(f"{v.body.module}::{v.body.declaration}: {v.describe()}\n"
-                   for name in sorted(per_module) for v in per_module[name])
-
-
-def key_mir_verdicts(bodies) -> dict[tuple[int, str], tuple[MIRBodyVerdict, ...]]:
-    """Verdicts by (def line, bare name). A def can emit several bodies (an
-    `@auto_readonly` clone pair shares its line and name), and an annotation
-    on that line must hold for every one of them, so none is dropped."""
-    keyed: dict[tuple[int, str], tuple[MIRBodyVerdict, ...]] = {}
-    for v in bodies:
-        if v.line is not None:
-            keyed[(v.line, v.name)] = keyed.get((v.line, v.name), ()) + (v,)
-    return keyed
-
-
 @dataclass(frozen=True)
 class CaseRequest:
     """One case's compile as plain data: everything `compile_case` reads
@@ -1105,39 +991,30 @@ class CaseRequest:
     src_file: Path
     output_dir: Path
     default_int: str = "int32"
-    snapshot_lib_modules: frozenset[str] = frozenset()
     update: bool = False
     dep_modes: dict[str, ThirdPartyMode] = field(default_factory=dict)
     codegen_options: CodeGenOptions = field(default_factory=lambda: TEST_CODEGEN_OPTIONS)
     cwd: str = ""
 
 
-def case_request(src_file: Path, output_dir: Path, default_int: str | None = None,
-                 snapshot_lib_modules: frozenset[str] = frozenset()) -> CaseRequest:
+def case_request(src_file: Path, output_dir: Path,
+                 default_int: str | None = None) -> CaseRequest:
     return CaseRequest(
         src_file=src_file, output_dir=output_dir,
         default_int=_validate_default_int_name(default_int or "int32"),
-        snapshot_lib_modules=frozenset(snapshot_lib_modules),
         update=UPDATE_EXPECTED, dep_modes=dict(DEP_MODES),
         codegen_options=TEST_CODEGEN_OPTIONS, cwd=os.getcwd())
 
 
 def compile_with_diagnostics(
-        src_file: Path, output_dir: Path, default_int: str | None = None,
-        snapshot_lib_modules: frozenset[str] = frozenset()) -> CompileResult:
+        src_file: Path, output_dir: Path, default_int: str | None = None) -> CompileResult:
     """Compile a TurboPython file in this process and capture diagnostics.
 
     Returns CompileResult with success status, diagnostics, and output paths.
     Warnings are collected but don't cause failure. Errors cause failure.
     Uses Compiler for multi-module support.
-
-    `snapshot_lib_modules` holds glob patterns over the non-local modules the
-    caller additionally snapshots; passed in rather than read here so this
-    stays usable from harness tests that have no case directory to resolve
-    options against.
     """
-    return _compile_in_process(
-        case_request(src_file, output_dir, default_int, snapshot_lib_modules))
+    return _compile_in_process(case_request(src_file, output_dir, default_int))
 
 
 def _compile_in_process(req: CaseRequest) -> CompileResult:
@@ -1151,13 +1028,7 @@ def _compile_in_process(req: CaseRequest) -> CompileResult:
     lib_dirs = list(extra_lib_dirs) + list(DEFAULT_LIB_DIRS)
     compiler = Compiler(req.src_file, default_int=req.default_int, lib_dirs=lib_dirs,
                         frontend_registry=frontend_registry)
-    return _tallied(compile_case(compiler, compiler.compile, req))
-
-
-def _tallied(result: CompileResult) -> CompileResult:
-    record_thir_routed(result.thir_bodies)
-    record_thir_faces(result.thir_faces)
-    return result
+    return compile_case(compiler, compiler.compile, req)
 
 
 def case_fork_request(req: CaseRequest) -> dict:
@@ -1167,273 +1038,74 @@ def case_fork_request(req: CaseRequest) -> dict:
 
 
 def compile_for_case(src_file: Path, output_dir: Path, config,
-                     default_int: str | None = None,
-                     snapshot_lib_modules: frozenset[str] = frozenset()) -> CompileResult:
+                     default_int: str | None = None) -> CompileResult:
     """`compile_with_diagnostics` for a test case, forked from a compile
     server holding the analyzed stdlib when that applies (see
     tests/fork_compile.py), in this process otherwise."""
     options = load_case_options(src_file.parent.parent)
-    req = case_request(src_file, output_dir, default_int, snapshot_lib_modules)
+    req = case_request(src_file, output_dir, default_int)
     if (fork_compile.enabled(config)
             and "plugin" not in options and "dsl_opts" not in options):
         reply = fork_compile.compile_forked(case_fork_request(req))
         if reply is not None:
-            return _tallied(fork_compile.result(reply))
+            return fork_compile.result(reply)
     return _compile_in_process(req)
-
-
-REVIEW_SCRIPTS_DIR = PROJECT_ROOT / "scripts" / "thir_migration" / "review"
-
-
-def import_program_compile():
-    """scripts/thir_migration/review/program_compile.py, the sweeps' compile
-    seam. The scripts import it by this name from their own directory, so
-    this is the module object they call."""
-    if str(REVIEW_SCRIPTS_DIR) not in sys.path:
-        sys.path.insert(0, str(REVIEW_SCRIPTS_DIR))
-    import program_compile
-    return program_compile
-
-
-@pytest.fixture(scope="session")
-def sweep_compiles(request):
-    """The sweeps' program compiles go through the compile servers, as
-    `test_case`'s do; a standalone script run installs no runner and stays
-    in-process. Once a sweep module requests it, the runner stays installed
-    for the rest of the worker's session."""
-    program_compile = import_program_compile()
-    program_compile.use(fork_compile.program_runner(request.config))
-    yield
-    program_compile.use(None)
-
-
-@dataclass(frozen=True)
-class ModuleEmission:
-    """One library module's generated sources and the THIR face witnesses
-    their generation added."""
-    sources: ModuleSources
-    faces: dict[str, int]
-
-
-@dataclass(frozen=True)
-class LibraryEmission:
-    """A compile server's template library modules, generated once (see
-    tests/fork_compile.py), with the program state their C++ depends on
-    beyond the modules themselves; `compile_case` writes them instead of
-    generating them again when the case's compile has that same state."""
-    options: CodeGenOptions
-    # Set when a diagnostic reported while generating left `modules` empty.
-    diagnostic: str | None
-    include_paths: dict[str, str | None]
-    return_exception_names: frozenset[str]
-    modules: dict[str, ModuleEmission]
-
-
-def emit_library(compiler: Compiler, run: Callable[[], list[CompiledModule]]) -> LibraryEmission:
-    """Generate every library module of the program `run()` analyzes (a
-    compile server's empty program: its template's modules) as
-    `compile_case` would, and keep the C++ in memory."""
-    modules = run()
-
-    def all_diagnostics() -> list[Diagnostic]:
-        return [*compiler.diagnostics, *(d for m in modules if m.analyzer is not None
-                                         for d in m.analyzer.diagnostics)]
-
-    emitted: dict[str, ModuleEmission] = {}
-    before_generating = {id(d) for d in all_diagnostics()}
-    for mod in modules:
-        if mod.is_entry_point:
-            continue
-        before = dict(compiler._thir_face_witnesses)
-        sources = compiler.generate_module_sources(mod, options=TEST_CODEGEN_OPTIONS)
-        faces = {face: n - before.get(face, 0)
-                 for face, n in compiler._thir_face_witnesses.items()
-                 if n != before.get(face, 0)}
-        emitted[mod.name] = ModuleEmission(sources=sources, faces=faces)
-    # A diagnostic reported while generating would be missing from a case that
-    # writes the stored files instead, so such a template reuses nothing.
-    new = [d for d in all_diagnostics() if id(d) not in before_generating]
-    if new:
-        emitted = {}
-    return LibraryEmission(
-        options=TEST_CODEGEN_OPTIONS,
-        diagnostic=new[0].message if new else None,
-        include_paths={name: compiler.include_path_map.get(name) for name in emitted},
-        return_exception_names=frozenset(compiler.return_exception_names),
-        modules=emitted)
-
-
-def _reusable_emission(compiler: Compiler, req: CaseRequest) -> dict[str, ModuleEmission]:
-    """The stored library modules this case's compile may write instead of
-    generating, when it runs in a compile server's child: none unless the
-    program left everything their C++ depends on as the server had it."""
-    emission = fork_compile.library_emission()
-    if emission is None or req.codegen_options != emission.options:
-        return {}
-    # A program module whose header path collided with a template module's
-    # renames it (`Compiler._build_include_path_map`).
-    if any(compiler.include_path_map.get(name) != path
-           for name, path in emission.include_paths.items()):
-        return {}
-    # Keyed by bare name and read by sema (BUGS.md#return-exception-bare-name),
-    # which analyzed the template's library modules before these names.
-    if not compiler.return_exception_names <= emission.return_exception_names:
-        return {}
-    return emission.modules
-
-
-def _write_emission(stored: ModuleEmission, layout: BuildLayout, mod_name: str,
-                    compiler: Compiler) -> tuple[Path | None, Path | None]:
-    """`generate_code`'s effect for a stored library module."""
-    paths = compiler.write_module_sources(stored.sources, layout, mod_name)
-    # Only the face witnesses are replayed: `compile_case` reads the routed
-    # body count before the library modules, so it never counted theirs.
-    for face, n in stored.faces.items():
-        compiler._thir_face_witnesses[face] = compiler._thir_face_witnesses.get(face, 0) + n
-    return paths
 
 
 def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
                  req: CaseRequest) -> CompileResult:
     """The body of one case's compile, in this process or in a forked child:
     `run()` analyzes the program and returns its modules; then diagnostics,
-    codegen into `req.output_dir`, MIR, and the annotation checks that read
-    live compiler objects (their errors are returned for the caller to raise
-    where it raises the others)."""
+    the annotation checks that read live compiler objects (their errors are
+    returned for the caller to raise where it raises the others), and the
+    C++ written into `req.output_dir`."""
     src_file, output_dir = req.src_file, req.output_dir
-    thir_bodies = 0
-    thir_faces: dict[str, int] = {}
+    annotation_errors: list[str] = []
     try:
         compiled_modules = run()
 
         # Collect diagnostics from compiler and all analyzers
         reported = format_diagnostics(compiler, compiled_modules)
-        all_diags = [line for _, line in reported]
         # The verdict comes off the SAME set that is reported, driver
         # diagnostics included: a frontend-plugin parse error is an ERROR on
         # `compiler.diagnostics` and does not raise (`compiler.compile()`
         # records it and returns), so counting only the module analyzers read
         # a plugin syntax error as a successful compile and walked on into
         # codegen.
-        has_errors = any(d.level == DiagnosticLevel.ERROR for d, _ in reported)
-        diagnostics = "\n".join(all_diags) + "\n" if all_diags else ""
+        if any(d.level == DiagnosticLevel.ERROR for d, _ in reported):
+            return CompileResult(success=False,
+                                 diagnostics="".join(f"{line}\n" for _, line in reported))
 
-        if has_errors:
-            return CompileResult(success=False, diagnostics=diagnostics)
-
-        # The emitted C++ feeds exec and is byte-compared to the COMMITTED
-        # snapshot -- that snapshot is the oracle.
-        entry_module = next(m for m in compiled_modules if m.is_entry_point)
         src_dir = src_file.parent.resolve()
-        local_mods = []
-        lib_mods = []
-        for mod in compiled_modules:
-            try:
-                mod.path.resolve().relative_to(src_dir)
-            except ValueError:
-                lib_mods.append(mod)
-            else:
-                local_mods.append(mod)
-
-        reusable = _reusable_emission(compiler, req)
-        layout = BuildLayout(output_dir, entry_module.name)
-        hits_of = {mod.name: snapshot_lib_pattern_hits(mod.name, req.snapshot_lib_modules)
-                   for mod in lib_mods}
-        # A snapshotted module is generated, so its snapshot pins this
-        # program's own generation.
-        generated_libs = [mod for mod in lib_mods
-                          if reusable.get(mod.name) is None or hits_of[mod.name]]
-        local_names = {mod.name for mod in local_mods}
-        mir_out: dict = {}
-
-        def run_mir(compiler, lowered):
-            # The case's own modules, and the snapshotted library modules
-            # in a workspace of their own.
-            local_contexts = [(m, low) for m, low in lowered if m.name in local_names]
-            lib_contexts = [(m, low) for m, low in lowered
-                            if m.name not in local_names and hits_of.get(m.name)]
-            (mir_out["by_module"], mir_out["text"], analyzed_modules,
-             held) = _mir_verdicts(compiler, local_contexts, lib_contexts)
-            return analyzed_modules, held
-
-        # Every module this case generates lowers, in dependency order, MIR
-        # analyzes them, then every one prints.
-        generated = local_names | {mod.name for mod in generated_libs}
-        try:
-            emission = compiler.emit_program(
-                [mod for mod in compiled_modules if mod.name in generated],
-                req.codegen_options, mir=run_mir,
-                keep=lambda m: m.name in local_names or bool(hits_of.get(m.name)))
-        finally:
-            done = compiler.program_emission
-            thir_bodies = sum(m.lowered.stats.routed_bodies
-                              for m in (done.modules if done is not None else ())
-                              if m.compiled.name in local_names and m.lowered is not None)
-        emitted = {m.compiled.name: m for m in emission.modules}
-        all_modules = []
-        for mod in local_mods:
-            # A native_module emits no header; a .cpp only when its init does work
-            hpp_path, cpp_path = compiler.write_module_sources(
-                emitted[mod.name].sources, layout, mod.name)
-            all_modules.append((mod.name, hpp_path, cpp_path, True))
-        snapshot_lib: set[str] = set()
-        matched_patterns: set[str] = set()
-        lib_paths: dict[str, tuple[Path | None, Path | None]] = {}
-        for mod in lib_mods:
-            hits = hits_of[mod.name]
-            if mod.name in emitted:
-                hpp_path, cpp_path = compiler.write_module_sources(
-                    emitted[mod.name].sources, layout, mod.name)
-            else:
-                hpp_path, cpp_path = _write_emission(reusable[mod.name], layout, mod.name, compiler)
-            all_modules.append((mod.name, hpp_path, cpp_path, False))
-            lib_paths[mod.name] = (hpp_path, cpp_path)
-            if hits:
-                snapshot_lib.add(mod.name)
-                matched_patterns |= hits
-
-        # A pattern that matched nothing would silently stop snapshotting the
-        # modules it meant -- a rename must break the case, not quietly narrow
-        # its coverage.
-        unresolved = sorted(set(req.snapshot_lib_modules) - matched_patterns)
-        if unresolved:
-            local_names = [n for n, _h, _c, loc in all_modules if loc]
-            hit_local = any(snapshot_lib_pattern_hits(n, frozenset(unresolved))
-                            for n in local_names)
-            hint = ("; it matches a module of this case, already snapshotted"
-                    if hit_local else
-                    "; this case compiles no library module by that name")
-            pytest.fail(
-                f"options.json snapshot_lib_modules has "
-                f"{', '.join(unresolved)}, which matched no library module "
-                f"compiled for {src_file}{hint}",
-                pytrace=False)
-
-        # Read after the library emit so a library module's faces count too.
-        thir_faces = dict(compiler._thir_face_witnesses)
-
-        mir_by_module, mir_text = mir_out["by_module"], mir_out["text"]
-        # MIR's warnings joined sema's: the diagnostics are read again.
-        diagnostics = "".join(f"{line}\n" for _, line in format_diagnostics(compiler, compiled_modules))
-
-        # Return paths for the entry point module
-        hpp_path = layout.hpp_path(entry_module.name)
-        cpp_path = layout.cpp_path(entry_module.name)
+        local_mods = [mod for mod in compiled_modules
+                      if mod.path.resolve().is_relative_to(src_dir)]
         # The checks over facts held by compiler objects run here, where the
         # objects are; they feed no snapshot, so update mode skips them. Every
         # local module is checked against its own facts, as the ok/error/
         # warning annotations are checked in every file.
-        annotation_errors: list[str] = []
         if not req.update:
             # is_send()/is_sync() consult the active compiler's dynamic
             # TypeDef view, so the walk must run inside the compiler context.
             with activate_compiler(compiler):
                 for mod in local_mods:
-                    verdicts, line_facts_ = mir_by_module.get(mod.name, ({}, {}))
                     annotation_errors.extend(validate_module_annotations(
                         mod.path.resolve(), src_dir,
-                        mod.analyzer.ctx if mod.analyzer else None,
-                        verdicts, line_facts_))
+                        mod.analyzer.ctx if mod.analyzer else None))
+
+        emission = compiler.emit_program(compiled_modules, req.codegen_options)
+        entry_module = next(m for m in compiled_modules if m.is_entry_point)
+        layout = BuildLayout(output_dir, entry_module.name)
+        local_names = {mod.name for mod in local_mods}
+        all_modules = []
+        for mod in emission.modules:
+            # A native_module emits no header; a .cpp only when its init does work
+            hpp_path, cpp_path = compiler.write_module_sources(
+                mod.sources, layout, mod.compiled.name)
+            all_modules.append((mod.compiled.name, hpp_path, cpp_path,
+                                mod.compiled.name in local_names))
+
+        # The backend's warnings joined sema's: the diagnostics are read again.
+        diagnostics = "".join(f"{line}\n" for _, line in format_diagnostics(compiler, compiled_modules))
         link_flags = compiler.collect_link_flags(CPP_CONFIG.target_platform)
         # Resolve third-party deps for this case's own imports; modes come
         # from --dep-mode (default: bundled).
@@ -1442,16 +1114,18 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
             runtime_cpp_dir=RUNTIME_DIR.parent,
             modes=req.dep_modes,
         )
-        return CompileResult(success=True, diagnostics=diagnostics, hpp_path=hpp_path, cpp_path=cpp_path,
-                             snapshot_lib_modules=frozenset(snapshot_lib),
+        return CompileResult(success=True, diagnostics=diagnostics,
                              all_modules=all_modules,
                              annotation_errors=annotation_errors,
                              link_flags=link_flags,
                              third_party_include_dirs=list(tp_plan.extra_include_dirs),
                              third_party_link_flags=list(tp_plan.extra_link_flags),
-                             third_party_c_sources=list(tp_plan.c_sources),
-                             thir_bodies=thir_bodies, thir_faces=thir_faces, mir_text=mir_text)
+                             third_party_c_sources=list(tp_plan.c_sources))
 
+    except NotSupportedError as e:
+        return CompileResult(success=False, refusal=e.format(src_file.name),
+                             diagnostics="".join(f"{line}\n" for _, line in reported),
+                             annotation_errors=annotation_errors)
     except (CompileError, SemanticError, ParseError, CodeGenError) as e:
         if isinstance(e, (SemanticError, CodeGenError)) and e.filename is not None:
             # The compiler stamps an imported module's error with a
@@ -1459,10 +1133,8 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
             # bare basename on every host.
             e.filename = Path(e.filename).name
         line = e.format() if isinstance(e, CompileError) else e.format(src_file.name)
-        # A codegen error in a library module may come after the case's
-        # own bodies were lowered, and those count.
         return dataclasses.replace(_failed(compiler, line),
-                                   thir_bodies=thir_bodies, thir_faces=thir_faces)
+                                   annotation_errors=annotation_errors)
 
 
 @dataclass
@@ -1475,8 +1147,99 @@ class RunResult:
     cpp_build_failed: bool = False
 
 
+# What `test_case` expects of a case. A case whose verdict is right is listed in
+# WORKING_CASES_FILE, one test id (`cases/<group>/<case>`) per line. Any other
+# case is NOT_YET_WORKING: the front end gave the case's diagnostics and the
+# backend refused the program. LACKING_DIAGNOSTICS_FILE holds the diagnostics
+# of a diag.txt that no front end gives: a case's id, then its lines, indented.
+WORKING_CASES_FILE = TESTS_DIR / "working_cases.txt"
+LACKING_DIAGNOSTICS_FILE = TESTS_DIR / "lacking_diagnostics.txt"
+RIGHT = "right"
+NOT_YET_WORKING = "not yet working"
+_LACKING_INDENT = "    "
+
+
+def read_working_cases() -> frozenset[str]:
+    return frozenset(WORKING_CASES_FILE.read_text().split())
+
+
+def read_lacking_diagnostics() -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    lines: list[str] = []
+    for line in LACKING_DIAGNOSTICS_FILE.read_text().splitlines():
+        if line.startswith(_LACKING_INDENT):
+            lines.append(line.removeprefix(_LACKING_INDENT))
+        else:
+            assert line not in out, f"{line} has two entries"
+            lines = out[line] = []
+    return out
+
+
+def check_refused_case(name: str, expected_diag: Path, diagnostics: str) -> None:
+    """A case the backend refused is not yet working only if the front end is
+    right: `diagnostics` is diag.txt without exactly the lines the case is
+    listed to lack. Compared in update mode too, which has nothing to write."""
+    expected = expected_diag.read_text() if expected_diag.exists() else ""
+    lacking = read_lacking_diagnostics().get(name, [])
+    want = expected.splitlines()
+    for line in lacking:
+        if line not in want:
+            pytest.fail(f"{LACKING_DIAGNOSTICS_FILE.name}: {name}: not a line of "
+                        f"{expected_diag}: {line}", pytrace=False)
+        want.remove(line)
+    got = diagnostics.splitlines()
+    if got != want:
+        less = f" less the lines {LACKING_DIAGNOSTICS_FILE.name} lists" if lacking else ""
+        pytest.fail(
+            f"The front end's diagnostics differ: {expected_diag}{less}\n"
+            + _format_unified_diff("".join(f"{line}\n" for line in want), diagnostics,
+                                   fromfile="expected", tofile="actual"), pytrace=False)
+
+
+def record_case_verdict(request, verdict: str) -> None:
+    """Ship a case's verdict on its report, for the summary's count and for
+    --add-working-cases."""
+    request.node.user_properties.append(("case_verdict", verdict))
+
+
+def cases_with_verdict(terminalreporter, verdict: str) -> set[str]:
+    return {m.group(1) for outcome in ("passed", "xfailed")
+            for r in terminalreporter.stats.get(outcome, ())
+            if ("case_verdict", verdict) in map(tuple, r.user_properties)
+            and (m := re.search(r"\[(.+)\]$", r.nodeid))}
+
+
+def unlisted_right_case_problem(config, name: str) -> str | None:
+    """Why an unlisted case whose verdict is right fails, None when
+    --add-working-cases may list it."""
+    if name in read_lacking_diagnostics():
+        return (f"{name} is right: remove its entry from {LACKING_DIAGNOSTICS_FILE.name} "
+                f"and add it to {WORKING_CASES_FILE.name}")
+    if not config.getoption("--add-working-cases"):
+        return (f"{name} is right and not in {WORKING_CASES_FILE.name}: add it "
+                f"(--add-working-cases does)")
+    unchecked = [flag for flag in ("--no-exec", "--build-only", "--no-cpy")
+                 if config.getoption(flag)] + ["a cross toolchain"] * exec_is_cross()
+    if unchecked and not name.rsplit("/", 1)[-1].startswith("error_"):
+        return (f"{name} compiles, but {', '.join(unchecked)} leaves its run "
+                f"unchecked: rerun without to add it")
+    return None
+
+
 def pytest_addoption(parser):
     """Register custom pytest options."""
+    parser.addoption(
+        "--add-working-cases",
+        action="store_true",
+        default=False,
+        help=(
+            "Add the cases whose verdict is right to tests/working_cases.txt "
+            "instead of failing the unlisted ones. A listed case that fails "
+            "stays listed. A case that compiles is added only when it also "
+            "ran: not under --no-exec, --build-only, --no-cpy or a cross "
+            "toolchain."
+        ),
+    )
     parser.addoption(
         "--force-exec",
         action="store_true",
@@ -1719,6 +1482,11 @@ def pytest_configure(config):
     )
     if exec_conflict:
         pytest.exit(exec_conflict, returncode=1)
+
+    # An unlisted case's expected files are not this compiler's to rewrite.
+    if config.getoption("--add-working-cases") and updating:
+        pytest.exit("--add-working-cases conflicts with --update-snapshots",
+                    returncode=1)
 
     # After --cxx resolution so the probe sees the final compiler.
     if exec_is_cross() and updating:
@@ -2375,49 +2143,30 @@ def stale_fingerprint_cases() -> list[str]:
     return sorted(set(_stale_fp) | set(_stale_fp_agg))
 
 
-# THIR routed-body tally -- how many bodies the run lowered.
-_thir_tally = {"bodies": 0, "cases": 0}
-_thir_tally_agg = {"bodies": 0, "cases": 0}
-
-
-def record_thir_routed(bodies: int) -> None:
-    """Tally one case's count of function bodies lowered through THIR."""
-    _thir_tally["bodies"] += bodies
-    if bodies:
-        _thir_tally["cases"] += 1
-
-
-# Zero-witness faces listed in full up to this many; see the summary block.
-_FACE_LIST_MAX = 40
-
-
-# THIR per-face witness tally (tpyc/thir/faces.py) -- byte-diff green only
-# proves the ROUTED code matched; a face no corpus case reaches is invisible
-# to it, so the summary names registered faces with zero witnesses across the
-# run. Aggregated worker -> controller like the tallies above.
-_thir_faces: dict[str, int] = {}
-_thir_faces_agg: dict[str, int] = {}
-
-
-def record_thir_faces(witnesses: dict[str, int]) -> None:
-    """Fold one case's per-face witness counts (empty when the flag is off)."""
-    for face, n in witnesses.items():
-        _thir_faces[face] = _thir_faces.get(face, 0) + n
-
-
 # Compile-server failures, one reason per worker that stopped forking.
 _fork_fallbacks_agg: list[str] = []
 # Cases whose forked child refused the prepared stdlib, with the reason.
 _fork_refusals_agg: list[str] = []
 
 
+def _add_working_cases(config) -> None:
+    listed = read_working_cases()
+    added = cases_with_verdict(
+        config.pluginmanager.get_plugin("terminalreporter"), RIGHT) - listed
+    if added:
+        WORKING_CASES_FILE.write_text(
+            "".join(f"{case}\n" for case in sorted(added | listed)))
+    _log(f"cases: {len(added)} added to {WORKING_CASES_FILE.relative_to(PROJECT_ROOT)}")
+
+
 def pytest_sessionfinish(session):
-    """xdist worker: ship this process's tallies to the controller."""
+    """xdist worker: ship this process's tallies to the controller. The
+    controller, which has every report by now, extends the working list."""
     workeroutput = getattr(session.config, "workeroutput", None)
+    if workeroutput is None and session.config.getoption("--add-working-cases"):
+        _add_working_cases(session.config)
     if workeroutput is not None:
         workeroutput["exec_tally"] = dict(_exec_tally)
-        workeroutput["thir_tally"] = dict(_thir_tally)
-        workeroutput["thir_faces"] = dict(_thir_faces)
         workeroutput["stale_fp"] = list(_stale_fp)
         workeroutput["fork_fallback"] = fork_compile.fallback_reason()
         workeroutput["fork_refusals"] = fork_compile.refusals()
@@ -2430,12 +2179,6 @@ def pytest_testnodedown(node, error):
     if tally:
         for k in _exec_tally_agg:
             _exec_tally_agg[k] += tally.get(k, 0)
-    thir = wo.get("thir_tally")
-    if thir:
-        for k in _thir_tally_agg:
-            _thir_tally_agg[k] += thir.get(k, 0)
-    for face, n in wo.get("thir_faces", {}).items():
-        _thir_faces_agg[face] = _thir_faces_agg.get(face, 0) + n
     _stale_fp_agg.extend(wo.get("stale_fp", []))
     if wo.get("fork_fallback"):
         _fork_fallbacks_agg.append(wo["fork_fallback"])
@@ -2451,7 +2194,7 @@ def _emit_stale_fingerprint_banner(terminalreporter):
 
     Kept standalone (not inline in pytest_terminal_summary) so it can be tested
     against a fake reporter in isolation: driving the whole summary would also
-    emit the exec/thir tally lines from shared session state, coupling any
+    emit the exec tally lines from shared session state, coupling any
     banner assertion to unrelated globals.
     """
     stale_cases = stale_fingerprint_cases()
@@ -2515,34 +2258,15 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
             f"{total['skipped']} skipped via cache ({considered} cases)"
         )
 
-    bodies = _thir_tally["bodies"] + _thir_tally_agg["bodies"]
-    cases = _thir_tally["cases"] + _thir_tally_agg["cases"]
-    if bodies:
+    right = cases_with_verdict(terminalreporter, RIGHT)
+    not_yet = cases_with_verdict(terminalreporter, NOT_YET_WORKING)
+    if right or not_yet:
+        lacking = not_yet & read_lacking_diagnostics().keys()
         terminalreporter.write_line(
-            f"{_LOG_PREFIX} thir: {bodies} bodies lowered across {cases} cases"
-        )
-    # Per-face coverage: byte-diffing the emitted code against its snapshot
-    # only proves the code a case REACHES matched, so a face no case reaches is
-    # invisible to it. Unconditional -- a coverage line behind a flag is a
-    # coverage line nobody reads.
-    hit = set(_thir_faces) | set(_thir_faces_agg)
-    zero = sorted(THIR_FACES - hit)
-    if not zero:
-        terminalreporter.write_line(
-            f"{_LOG_PREFIX} thir faces: all {len(THIR_FACES)} witnessed")
-    else:
-        # The names are the report; the count alone says nothing actionable.
-        # Elided past a threshold because a run that compiles little (a unit
-        # subset, the interop harness) reports nearly the whole registry, and
-        # a screen of face names there buries the rest of the summary.
-        names = (", ".join(zero) if len(zero) <= _FACE_LIST_MAX
-                 else ", ".join(zero[:_FACE_LIST_MAX])
-                 + f", ... and {len(zero) - _FACE_LIST_MAX} more")
-        terminalreporter.write_line(
-            f"{_LOG_PREFIX} thir faces: "
-            f"{len(THIR_FACES) - len(zero)}/{len(THIR_FACES)} witnessed; "
-            f"zero-witness: {names}"
-        )
+            f"{_LOG_PREFIX} cases: {len(right)} right, {len(not_yet)} NOT YET WORKING "
+            f"(the backend refuses them; {len(lacking)} of them lack diagnostics "
+            f"{LACKING_DIAGNOSTICS_FILE.relative_to(PROJECT_ROOT)} lists)",
+            yellow=bool(not_yet))
 
 
 def case_binary_path(build_dir: Path, module_name: str) -> Path:
@@ -2726,23 +2450,15 @@ def error_case_annotation_problems(src_dir: Path) -> list[str]:
     is satisfied by a line the phase never reached: a line after the reject is
     never lowered, a line before it renders into no snapshot. `warning` and
     `error` legs are not vacuous (they fail when unobserved), so only `ok` is
-    refused -- and at least one `error` leg must name the rejection. `mir(...)`
-    / `mir_summary(...)` and the line-level facts (`mir_owned(...)`, ...) are
-    refused for the same reason: nothing reaches MIR in a case that does not
-    compile."""
+    refused -- and at least one `error` leg must name the rejection."""
     has_error_annotation = False
     vacuous_ok: list[str] = []
-    vacuous_mir: list[str] = []
     for src_file in sorted(src_dir.rglob("*.py")):
-        source = src_file.read_text()
-        for ann in parse_annotations(source):
+        for ann in parse_annotations(src_file.read_text()):
             if ann.level == "error":
                 has_error_annotation = True
             elif ann.level == "ok":
                 vacuous_ok.append(f"{src_file.name}:{ann.line}")
-        mir_lines = {ann.line for ann in parse_mir_annotations(source)}
-        mir_lines.update(ann.line for ann in parse_mir_fact_annotations(source))
-        vacuous_mir.extend(f"{src_file.name}:{line}" for line in sorted(mir_lines))
     problems: list[str] = []
     if not has_error_annotation:
         problems.append(
@@ -2755,13 +2471,6 @@ def error_case_annotation_problems(src_dir: Path) -> list[str]:
             + ", ".join(vacuous_ok)
             + ". Move the claim to a normal case (or a section of one), or "
             "drop the leg with a pointer to where it is already pinned.")
-    if vacuous_mir:
-        problems.append(
-            "'# tpyc: mir(...)' / 'mir_summary(...)' / 'mir_<fact>(...)' in an error case asserts "
-            "nothing -- compilation stops at the first error, so no body "
-            "reaches MIR: "
-            + ", ".join(vacuous_mir)
-            + ". Move the claim to a normal case (or a section of one).")
     return problems
 
 
@@ -3298,280 +3007,13 @@ def validate_frame_annotations(
     return errors
 
 
-@dataclass
-class MirAnnotation:
-    """`# tpyc: mir(verdict [/regex/])` or `mir_summary(state [/regex/])` on a def line."""
-    line: int
-    family: str  # "mir" | "mir_summary"
-    verdict: str
-    pattern: str | None
-
-
-_MIR_ITEM_RE = re.compile(r'\b(mir|mir_summary)\(\s*(\w+)(?:\s+/(.+?)/)?\s*\)')
-_MIR_VERDICTS = {"uncovered", "incomplete", "covered", "certified", "conflict"}
-_MIR_SUMMARY_STATES = {"known", "opaque"}
-
-
-def parse_mir_annotations(source: str) -> list[MirAnnotation]:
-    """Parse # tpyc: mir(...) / mir_summary(...) annotations (on def lines)."""
-    annotations = []
-    comment_re = re.compile(r'#\s*tpyc:(.*)$')
-    for lineno, line in enumerate(split_source_lines(source), start=1):
-        if line.lstrip().startswith('#'):
-            continue
-        comment = comment_re.search(line)
-        if not comment:
-            continue
-        for match in _MIR_ITEM_RE.finditer(comment.group(1)):
-            annotations.append(MirAnnotation(line=lineno, family=match.group(1),
-                                             verdict=match.group(2), pattern=match.group(3)))
-    return annotations
-
-
-def _mir_verdict_problem(ann: MirAnnotation, verdict: MIRBodyVerdict) -> str | None:
-    """Why `verdict` does not satisfy `ann`, or None when it does."""
-    def matches(text: str | None) -> bool:
-        return ann.pattern is None or (text is not None and re.search(ann.pattern, text) is not None)
-
-    status = verdict.status
-    if ann.family == "mir_summary":
-        summary = verdict.summary
-        if summary is None:
-            return "no summary recorded"
-        state = summary.state.name.lower()
-        if state != ann.verdict or not matches(summary.reason):
-            return f"MIR summary is {state}" + (f" ({summary.reason})" if summary.reason else "")
-        return None
-    lowered = status is not MIRVerdictStatus.UNCOVERED
-    match ann.verdict:
-        case "uncovered":
-            ok = status is MIRVerdictStatus.UNCOVERED and matches(verdict.reason)
-        case "incomplete":
-            ok = status is MIRVerdictStatus.INCOMPLETE and matches(verdict.reason)
-        case "covered":
-            ok = status in (MIRVerdictStatus.COVERED, MIRVerdictStatus.CERTIFIED) and not verdict.conflicts
-        case "certified":
-            ok = status is MIRVerdictStatus.CERTIFIED and not verdict.conflicts
-        case _:  # conflict
-            ok = lowered and any(matches(kind) for kind in verdict.conflicts)
-    return None if ok else f"MIR says {verdict.describe()}"
-
-
-def validate_mir_annotations(
-    src_file: Path,
-    verdicts: dict[tuple[int, str], tuple[MIRBodyVerdict, ...]],
-) -> list[str]:
-    """Validate # tpyc: mir(...) / mir_summary(...) annotations against the
-    MIR verdicts of the bodies the def emits; the annotation must hold for
-    every one of them. The annotation sits on the `def` line; a method is
-    named by its bare name, a constructor by `__init__`. Returns list of
-    validation errors."""
-    source = src_file.read_text()
-    errors = []
-    for ann in parse_mir_annotations(source):
-        known = _MIR_SUMMARY_STATES if ann.family == "mir_summary" else _MIR_VERDICTS
-        spelled = f"{ann.family}({ann.verdict}{f' /{ann.pattern}/' if ann.pattern else ''})"
-        if ann.verdict not in known:
-            errors.append(f"Line {ann.line}: unknown {spelled}; expected one of "
-                          f"{', '.join(sorted(known))}")
-            continue
-        if ann.pattern is not None and ann.verdict in ("covered", "certified", "known"):
-            errors.append(f"Line {ann.line}: {spelled} takes no /regex/")
-            continue
-        line_text = split_source_lines(source)[ann.line - 1]
-        def_match = _DEF_NAME_RE.match(line_text)
-        if not def_match:
-            errors.append(f"Line {ann.line}: could not extract function name from line")
-            continue
-        fn_name = def_match.group(1)
-        bodies = verdicts.get((ann.line, fn_name), ())
-        if not bodies:
-            errors.append(f"Line {ann.line}: no MIR body recorded for '{fn_name}'")
-            continue
-        for verdict in bodies:
-            problem = _mir_verdict_problem(ann, verdict)
-            if problem is None:
-                continue
-            body = f" ({verdict.body.declaration})" if len(bodies) > 1 else ""
-            errors.append(f"Line {ann.line}: expected {spelled} for '{fn_name}'{body} but {problem}")
-    return errors
-
-
-@dataclass
-class MirFactAnnotation:
-    """`# tpyc: mir_owned(x)` and its siblings on a statement line: an exact
-    MIR fact about the statements on that line (`MIRLineFacts`)."""
-    line: int
-    family: str  # the item name, known or not
-    text: str  # the item as written, for messages
-    # The held or written name, and for mir_borrows the referent set; None
-    # when the item is malformed (`problem` says why).
-    name: str | None
-    referents: tuple[str, ...] = ()
-    problem: str | None = None
-
-
-_MIR_FACT_FAMILIES = ("mir_borrowed", "mir_borrows", "mir_copy", "mir_owned", "mir_write")
-_MIR_FACT_START_RE = re.compile(r'\b(mir_\w+)\(')
-# A source name, optionally under a selector, then the binding line that tells
-# apart storages one name bound (`r@13`), then field and member projections.
-_MIR_FACT_NAME_RE = re.compile(r'(?:(param|local)\(\s*(\w+)\s*\)|(\w+))(@\d+)?((?:\.\w+|\[\w+\])*)')
-
-
-def _mir_fact_item(line: int, family: str, args: str) -> MirFactAnnotation:
-    text = f"{family}({args.strip()})"
-    def malformed(why: str) -> MirFactAnnotation:
-        return MirFactAnnotation(line, family, text, None, problem=why)
-
-    if family not in _MIR_FACT_FAMILIES:
-        return malformed(f"unknown {family}(...); expected one of {', '.join(_MIR_FACT_FAMILIES)}")
-    if '/' in args:
-        return malformed(f"{family} takes no /regex/: MIR facts are exact")
-    parts = [part.strip() for part in args.split(',')]
-    arity = 2 if family == "mir_borrows" else 1
-    if len(parts) != arity or not all(parts):
-        shape = "(holder, referent|referent...)" if arity == 2 else "(name)"
-        return malformed(f"{family} takes {shape}")
-    if not _MIR_FACT_NAME_RE.fullmatch(parts[0]):
-        return malformed(f"'{parts[0]}' is no name, param(name), local(name) or a field path of one")
-    referents: list[str] = []
-    if arity == 2:
-        for token in (t.strip() for t in parts[1].split('|')):
-            if token != "static" and not _MIR_FACT_NAME_RE.fullmatch(token):
-                return malformed(f"'{token}' is no referent: a name, a field path or static")
-            referents.append(token)
-    return MirFactAnnotation(line, family, text, parts[0], tuple(referents))
-
-
-def parse_mir_fact_annotations(source: str) -> list[MirFactAnnotation]:
-    """Parse the line-level MIR fact items (every `mir_<x>(...)` but
-    mir_summary) from inline `# tpyc:` comments; an unknown or malformed item
-    is kept with its problem, so a misspelling fails instead of passing."""
-    annotations = []
-    comment_re = re.compile(r'#\s*tpyc:(.*)$')
-    for lineno, line in enumerate(split_source_lines(source), start=1):
-        if line.lstrip().startswith('#'):
-            continue
-        comment = comment_re.search(line)
-        if not comment:
-            continue
-        tail = comment.group(1)
-        for match in _MIR_FACT_START_RE.finditer(tail):
-            family = match.group(1)
-            if family == "mir_summary":
-                continue
-            # Selectors nest parentheses inside the item.
-            depth, end = 1, match.end()
-            while end < len(tail) and depth:
-                depth += {'(': 1, ')': -1}.get(tail[end], 0)
-                end += 1
-            if depth:
-                annotations.append(MirFactAnnotation(lineno, family, tail[match.start():].strip(), None,
-                                                     problem="unbalanced parentheses"))
-                continue
-            annotations.append(_mir_fact_item(lineno, family, tail[match.end():end - 1]))
-    return annotations
-
-
-def _enclosing_def(tree: ast.Module, line: int) -> ast.FunctionDef | ast.AsyncFunctionDef | None:
-    """The innermost def whose body spans `line`."""
-    found = None
-    for node in ast.walk(tree):
-        if (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-                and node.lineno <= line <= (node.end_lineno or node.lineno)
-                and (found is None or node.lineno > found.lineno)):
-            found = node
-    return found
-
-
-def _resolve_mir_name(token: str, facts: MIRLineFacts) -> tuple[str | None, str | None]:
-    """The canonical `MIRLineFacts` spelling of an annotation name, or why it
-    has none. A bare name with slots under two selectors is refused, never
-    guessed."""
-    if token == "static":
-        return token, None
-    match = _MIR_FACT_NAME_RE.fullmatch(token)
-    assert match is not None
-    selector, selected, bare, binding, path = match.groups()
-    path = (binding or "") + path
-    name = selected or bare
-    spellings = facts.names.get(name)
-    if not spellings:
-        return None, f"no slot named '{name}'"
-    if selector is not None:
-        if selector not in spellings:
-            return None, f"no {'parameter' if selector == 'param' else 'local'} named '{name}'"
-        resolved = spellings[selector] + path
-    elif len(spellings) > 1:
-        both = " and ".join(sorted(spellings.values()))
-        return None, f"'{name}' names {both} (ambiguous: use {' or '.join(sorted(spellings.values()))})"
-    else:
-        resolved = next(iter(spellings.values())) + path
-    # A field name two owners declare (a shadowed inherited field) is spelled with its owner.
-    owners = facts.ambiguous.get(resolved)
-    if owners:
-        return None, f"'{token}' names {' and '.join(owners)} (ambiguous: use {' or '.join(owners)})"
-    return resolved, None
-
-
-def _mir_fact_problem(ann: MirFactAnnotation, facts: MIRLineFacts) -> str | None:
-    """Why `facts` do not satisfy `ann`, or None when they do."""
-    assert ann.name is not None
-    name, problem = _resolve_mir_name(ann.name, facts)
-    if problem is not None:
-        return problem
-    referents: set[str] = set()
-    for token in ann.referents:
-        resolved, problem = _resolve_mir_name(token, facts)
-        if problem is not None:
-            return problem
-        referents.add(resolved)
-    if ann.line not in facts.lines:
-        return f"no MIR statement on line {ann.line}"
-    line = ann.line
-    match ann.family:
-        case "mir_owned" | "mir_borrowed" | "mir_copy":
-            writes = facts.writes.get((line, name), ())
-            if not writes:
-                return f"no MIR statement on line {line} writes {name}"
-            if ann.family == "mir_copy":
-                return None if any(w.copy for w in writes) else f"no write of {name} on line {line} is a copy"
-            want = MIRWriteKind.OWNED if ann.family == "mir_owned" else MIRWriteKind.BORROWED
-            kinds = sorted({w.kind.name.lower() if w.kind is not None else "no value kind" for w in writes})
-            return None if all(w.kind is want for w in writes) else f"MIR writes {name} as {', '.join(kinds)}"
-        case "mir_write":
-            if facts.events_gap is not None:
-                return f"storage not covered: {facts.events_gap}"
-            if facts.events.get((line, name)):
-                return None
-            others = sorted(spelled for (at, spelled) in facts.events if at == line)
-            return (f"no write event on line {line} replaces {name}"
-                    + (f" (events replace {', '.join(others)})" if others else ""))
-        case _:  # mir_borrows
-            if facts.borrows_gap is not None:
-                return f"dependencies not covered: {facts.borrows_gap}"
-            if name not in facts.holders:
-                return f"{name} holds no loan"
-            states = facts.borrows.get((line, name), ())
-            if not states:
-                return f"no reachable MIR statement on line {line}"
-            wrong = [s for s in states if s.referents != referents]
-            if not wrong:
-                return None
-            return "; ".join(f"{name} borrows {{{'|'.join(sorted(s.referents))}}} after line {line} in bb{s.block}"
-                             for s in wrong)
-
-
 def validate_module_annotations(
     src_file: Path,
     src_dir: Path,
     ctx,
-    verdicts: dict[tuple[int, str], tuple[MIRBodyVerdict, ...]],
-    facts: dict[MIRBodyId, MIRLineFacts | None],
 ) -> list[str]:
     """Every comp-only annotation kind of one local module, against that
-    module's own sema facts (`ctx`, None for a module with no analyzer) and
-    MIR verdicts. Each error names the file, since line numbers alone are
+    module's own sema facts (`ctx`, None for a module with no analyzer). Each error names the file, since line numbers alone are
     ambiguous across a case's modules. Runs inside `activate_compiler`."""
     from tpyc.sema.frame_traits import frame_traits_of_function
     errors: list[str] = []
@@ -3586,50 +3028,11 @@ def validate_module_annotations(
             src_file, {key: (t.is_send(), t.is_sync()) for key, t in declared.items()})
         errors += validate_frame_annotations(
             src_file, {key: frame_traits_of_function(fi) for key, fi in ctx.frame_fact_fns.items()})
-    errors += validate_mir_annotations(src_file, verdicts)
-    errors += validate_mir_fact_annotations(src_file, verdicts, facts)
     try:
         label = src_file.relative_to(src_dir).as_posix()
     except ValueError:
         label = src_file.name
     return [f"{label}: {e}" for e in errors]
-
-
-def validate_mir_fact_annotations(
-    src_file: Path,
-    verdicts: dict[tuple[int, str], tuple[MIRBodyVerdict, ...]],
-    facts: dict[MIRBodyId, MIRLineFacts | None],
-) -> list[str]:
-    """Validate the line-level MIR fact family against the facts of every body
-    the enclosing def emits; the fact must hold in each. Returns list of
-    validation errors."""
-    source = src_file.read_text()
-    annotations = parse_mir_fact_annotations(source)
-    if not annotations:
-        return []
-    tree = ast.parse(source)
-    errors = []
-    for ann in annotations:
-        if ann.problem is not None:
-            errors.append(f"Line {ann.line}: {ann.text}: {ann.problem}")
-            continue
-        node = _enclosing_def(tree, ann.line)
-        if node is None:
-            errors.append(f"Line {ann.line}: {ann.text} is not inside a def")
-            continue
-        bodies = verdicts.get((node.lineno, node.name), ())
-        if not bodies:
-            errors.append(f"Line {ann.line}: no MIR body recorded for '{node.name}'")
-            continue
-        for verdict in bodies:
-            body_facts = facts.get(verdict.body)
-            problem = (f"body not lowered: {verdict.reason}" if body_facts is None
-                       else _mir_fact_problem(ann, body_facts))
-            if problem is None:
-                continue
-            body = f" ({verdict.body.declaration})" if len(bodies) > 1 else ""
-            errors.append(f"Line {ann.line}: expected {ann.text} in '{node.name}'{body} but {problem}")
-    return errors
 
 
 def module_to_expected_path(expected_dir: Path, mod_name: str,

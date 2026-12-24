@@ -1,10 +1,9 @@
 """The build target as one fact: `CppCompilerConfig.target_platform`, the
-platform table, and the two outputs that keep a "platform" filter as a
-condition instead of deciding it -- include guards and sources.cmake."""
+platform table, and sources.cmake, which keeps a "platform" filter as a
+condition instead of deciding it."""
 
 from __future__ import annotations
 
-import io
 import shutil
 import subprocess
 from pathlib import Path
@@ -14,7 +13,6 @@ import pytest
 from tpyc import get_runtime_dir
 from tpyc import toolchain
 from tpyc.build.third_party import get_lib
-from tpyc.codegen_cpp.generator import _write_settings_include
 from tpyc.compiler import BuildLayout, admitted_names
 from tpyc.frontend_ir.lower import lower_module
 from tpyc.frontend_ir.nodes import FrontendDirectives, FrontendModule
@@ -84,32 +82,6 @@ def test_platform_matches_the_given_target() -> None:
     assert not platform_matches("darwin", "linux")
     assert platform_matches("win32", "win32")
     assert not platform_matches("linux", "freebsd")
-
-
-def _includes(entries: list[tuple[str, str | None]]) -> str:
-    out = io.StringIO()
-    emitted: set[tuple[str, str | None]] = set()
-    for header, platform in entries:
-        _write_settings_include(out, header, platform, emitted)
-    return out.getvalue()
-
-
-def test_include_guard() -> None:
-    assert _includes([("w.hpp", "win32"), ("<x.hpp>", None), ("<m.h>", "darwin")]) == (
-        '#if defined(TPY_PLATFORM_WIN32)\n#include "w.hpp"\n#endif\n'
-        '#include <x.hpp>\n'
-        '#if defined(TPY_PLATFORM_DARWIN)\n#include <m.h>\n#endif\n')
-
-
-def test_include_dedup() -> None:
-    """One header under two platforms keeps both guards; a repeat is
-    dropped; an unconditional include makes later guarded ones redundant."""
-    assert _includes([("a.hpp", "linux"), ("a.hpp", "darwin"), ("a.hpp", "linux")]) == (
-        '#if defined(TPY_PLATFORM_LINUX)\n#include "a.hpp"\n#endif\n'
-        '#if defined(TPY_PLATFORM_DARWIN)\n#include "a.hpp"\n#endif\n')
-    assert _includes([("a.hpp", None), ("a.hpp", "linux")]) == '#include "a.hpp"\n'
-    assert _includes([("a.hpp", "linux"), ("a.hpp", None), ("a.hpp", "darwin")]) == (
-        '#if defined(TPY_PLATFORM_LINUX)\n#include "a.hpp"\n#endif\n#include "a.hpp"\n')
 
 
 def _cmake(tmp_path: Path, link_libs: list[tuple[str, str | None]],

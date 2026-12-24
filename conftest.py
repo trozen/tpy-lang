@@ -14,6 +14,7 @@ inspection in ``activate_compiler(compiler)`` -- see the
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -32,13 +33,11 @@ os.environ.setdefault("TPY_FACT_CHECKS", "1")
 # Likewise a per-call callee view whose parameters its binding does not
 # give (tpyc/sema/call_binding.py).
 os.environ.setdefault("TPY_ASSERT_CALL_BINDINGS", "1")
-# Likewise a published parameter declaration other than its declaration's
-# (tpyc/thir/signature.py).
-os.environ.setdefault("TPY_ASSERT_PARAM_DECLS", "1")
 
 from tpyc.compilation_context import activate_compiler
 from tpyc.facts import FactState
 from tpyc.identity_map import IdentityMap
+from tpyc.testing import refusal_problem
 from tpyc.typesys import BUILTIN_RETURN_EXCEPTIONS, RenderEnv, clear_all_compilation_state
 
 
@@ -58,14 +57,6 @@ class _TestCompilerContext:
     union_wrapper_index: dict[Any, Any] = field(default_factory=dict)
     dynamic_type_defs: dict[str, Any] = field(default_factory=dict)
     dynamic_created_qnames: set[str] = field(default_factory=set)
-    _thir_face_witnesses: dict[str, int] = field(default_factory=dict)
-    _thir_face_journal: dict[str, int] | None = None
-    _thir_reject_reason: str | None = None
-    _thir_reject_detail: str | None = None
-    _thir_reject_loc: Any = None
-    _thir_reject_by_node: dict[int, str] = field(default_factory=dict)
-    _thir_arg_reached: dict[tuple[str, str], int] = field(
-        default_factory=dict)
     facts: FactState = field(default_factory=FactState)
     nested_def_of: IdentityMap = field(default_factory=IdentityMap)
 
@@ -91,6 +82,8 @@ def _parse_shard(spec: str) -> tuple[int, int]:
 
 
 def pytest_configure(config):
+    config.addinivalue_line(
+        "markers", "needs_backend: fails until a backend compiles the program")
     # Checked here, on the controller: an xdist worker that hits a usage
     # error only dies, without the message.
     if config.getoption("--shard") is not None:
@@ -113,6 +106,28 @@ def pytest_collection_modifyitems(config, items):
     if deselected:
         config.hook.pytest_deselected(items=deselected)
         items[:] = [it for it in items if it.nodeid in keep]
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    report = yield
+    if (item.get_closest_marker("needs_backend") is None or report.skipped
+            or call.when == "teardown" or (call.when == "setup" and report.passed)):
+        return report
+    if report.passed:
+        report.outcome = "failed"
+        report.longrepr = "a backend compiles the program now: remove the needs_backend mark"
+        return report
+    # Without pytest's repr of the operands, which quotes the output again, cut.
+    message = re.split(r"^assert ", str(call.excinfo.value), maxsplit=1, flags=re.MULTILINE)[0]
+    problem = refusal_problem("\n".join(
+        [message, *(text for _title, text in report.sections)]))
+    if problem is None:
+        report.outcome = "skipped"
+        report.wasxfail = "not yet working: no backend compiles a program"
+    else:
+        report.sections.append(("needs_backend", problem))
+    return report
 
 
 @pytest.fixture(autouse=True)

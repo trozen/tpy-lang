@@ -11,7 +11,6 @@ from pathlib import Path
 import pytest
 
 from tpyc.identity_map import IdentityMap, IdentitySet
-from tpyc.thir.nodes import THIRResumableLeaves
 
 
 class _Node:
@@ -285,25 +284,6 @@ class TestDataclassDefaults:
                         f"{path.relative_to(root)}:{node.lineno} "
                         f"{annotated} defaulted to {factory}")
         assert not offenders, "\n".join(offenders)
-
-    def test_resumable_leaves_are_keyed_by_identity(self):
-        # The leaves are keyed by the frame's slots: every node-keyed table
-        # (or set) on the published leaves must be an IdentityMap or an
-        # IdentitySet, not a dict or a set.
-        leaves = THIRResumableLeaves(frame=None, leaves=IdentityMap())
-        for f in dataclasses.fields(leaves):
-            if f.name in ("frame", "params", "signature", "yield_hosts_temps",
-                          "head_holders", "embedding_edges"):
-                continue  # Not a table.
-            # Forward-referenced annotations keep their quotes in `f.type`.
-            if f.type.strip("'\"") == "IdentityMap":
-                assert isinstance(getattr(leaves, f.name), IdentityMap), f.name
-            elif f.type.strip("'\"") == "IdentitySet":
-                assert isinstance(getattr(leaves, f.name), IdentitySet), f.name
-            else:
-                # A name-keyed table is the one shape that may be a dict;
-                # anything else keyed by a node must say IdentityMap.
-                assert f.type.strip("'\"").startswith("Mapping[str"), f.name
 
 
 class TestDeepCopy:

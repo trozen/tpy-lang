@@ -36,7 +36,7 @@ def _fmt_ms(seconds: float) -> str:
 
 
 from . import get_runtime_dir
-from .codegen_cpp.context import NATIVE_INIT_NAMESPACE
+from .cpp_names import NATIVE_INIT_NAMESPACE
 from .toolchain import (FileIdentity, absolute_path, build_step_cwd, compile_pool,
                         file_identity, host_os, pch_entry, pch_ready, run_build_step,
                         set_pch_ccache_sloppiness,

@@ -1,7 +1,11 @@
 """Unified test case runner: compile + optional exec + optional CPython verification.
 
-Each folder under tests/cases/ becomes one test item. The test always runs the
-COMP phase (compile, snapshot check, annotation validation).
+Each folder under tests/cases/ becomes one test item. The COMP phase compares
+the diagnostics and validates the annotations, of every case. A case then is
+right, and tests/working_cases.txt lists it, or the backend refused it, and it
+ends as an expected failure, "not yet working"; anything else fails. The
+generated C++ and MIR verdicts under expected/ are another backend's: nothing
+compares, rewrites or deletes them.
 
 The EXEC phase skips when this exact build already ran green on this machine's
 toolchain, tracked by a local content-addressed cache (see conftest's
@@ -16,6 +20,8 @@ Flags:
     --force-exec         Run exec/cpy phases unconditionally (bypass auto-skip).
     --clean              Wipe shared PCH + stdlib .o + exec-results caches;
                          implies --force-exec.
+    --add-working-cases  List the cases that are right instead of failing the
+                         unlisted ones.
     --update-snapshots   Regenerate expected files + fingerprints; implies
                          --force-exec. Equivalent to UPDATE_EXPECTED=1.
     UPDATE_EXPECTED=1    Env-var form of --update-snapshots (for CI / wrappers).
@@ -24,27 +30,31 @@ Flags:
                          and they accumulate ~2.3MB per case).
 """
 
-import shutil
 import warnings
 from pathlib import Path
 
 import pytest
 
 from conftest import (
+    NOT_YET_WORKING,
+    RIGHT,
+    TESTS_DIR,
     UPDATE_EXPECTED,
+    check_refused_case,
+    read_working_cases,
+    record_case_verdict,
+    unlisted_right_case_problem,
     KEEP_TEST_BINARIES,
     case_binary_path,
     get_module_name,
     plugin_extensions_for,
     compile_for_case,
     get_case_default_int,
-    get_case_snapshot_lib_modules,
     validate_annotations,
     error_case_annotation_problems,
     fail_annotations,
     check_or_update,
     discover_cases,
-    module_to_expected_path,
     find_extra_src_files,
     find_extra_include_dirs,
     find_force_includes,
@@ -84,6 +94,19 @@ def _sweep_case_binary(build_dir: Path, module_name: str) -> None:
     for name, case_dir, main_src in discover_cases()
 ])
 def test_case(case_dir, main_src, request):
+    name = case_dir.relative_to(TESTS_DIR).as_posix()
+    _check_case(name, case_dir, main_src, request)
+    # Every check of the case passed.
+    record_case_verdict(request, RIGHT)
+    if name not in read_working_cases():
+        problem = unlisted_right_case_problem(request.config, name)
+        if problem:
+            pytest.fail(problem, pytrace=False)
+
+
+def _check_case(name: str, case_dir: Path, main_src: Path, request) -> None:
+    """Returns when the case is right; fails, or ends as not yet working when
+    the front end is right and the backend refused the program."""
     expected_dir = case_dir / "expected"
     # Plugin-claimed extensions (e.g. `.pas`) strip alongside `.py` so
     # the module name matches what the compiler derives internally.
@@ -115,29 +138,36 @@ def test_case(case_dir, main_src, request):
         if problems:
             pytest.fail("\n".join(problems), pytrace=False)
 
-    # In update mode, clear stale artifacts so nothing lingers from a previous run
-    if UPDATE_EXPECTED:
-        for fname in ("diag.txt", "mir.txt"):
-            f = expected_dir / fname
-            if f.exists():
-                f.unlink()
-        for subdir in ["include", "src"]:
-            d = expected_dir / subdir
-            if d.is_dir():
-                shutil.rmtree(d)
-        for fname in ("output.txt", "panic.txt", ".fingerprints"):
-            f = expected_dir / fname
-            if f.exists():
-                f.unlink()
-
     # ----- COMP PHASE ---------------------------------------------------------
     result = compile_for_case(
-        main_src, build_dir, request.config, default_int=get_case_default_int(case_dir),
-        snapshot_lib_modules=get_case_snapshot_lib_modules(case_dir),
-    )
+        main_src, build_dir, request.config, default_int=get_case_default_int(case_dir))
+
+    expected_diag = expected_dir / "diag.txt"
+    if result.refusal is not None:
+        check_refused_case(name, expected_diag, result.diagnostics)
+        # Against diag.txt: a leg may stand on a line only it still has.
+        expected = expected_diag.read_text() if expected_diag.exists() else ""
+        errors = [e for f in sorted(src_dir.rglob("*.py"))
+                  for e in validate_annotations(f, expected)] + result.annotation_errors
+        if errors:
+            pytest.fail("\n".join(errors), pytrace=False)
+        if name in read_working_cases():
+            pytest.fail(f"The backend refuses a listed case: {result.refusal}",
+                        pytrace=False)
+        if UPDATE_EXPECTED:
+            pytest.fail(f"Nothing to regenerate, no program runs: {result.refusal}",
+                        pytrace=False)
+        record_case_verdict(request, NOT_YET_WORKING)
+        pytest.xfail(NOT_YET_WORKING)
+
+    # In update mode, clear stale artifacts so nothing lingers from a previous run
+    if UPDATE_EXPECTED:
+        for fname in ("diag.txt", "output.txt", "panic.txt", ".fingerprints"):
+            f = expected_dir / fname
+            if f.exists():
+                f.unlink()
 
     # Diagnostics snapshot
-    expected_diag = expected_dir / "diag.txt"
     check_or_update(result.diagnostics, expected_diag, "Diagnostics")
 
     # Inline # tpyc: annotations must match diagnostics. Validated in update
@@ -149,8 +179,6 @@ def test_case(case_dir, main_src, request):
         all_annotation_errors.extend(validate_annotations(src_file, result.diagnostics))
     fail_annotations(request, all_annotation_errors)
 
-    expected_mir = expected_dir / "mir.txt"
-
     # Handle compile failure
     if not result.success:
         if not UPDATE_EXPECTED and not is_error:
@@ -159,86 +187,17 @@ def test_case(case_dir, main_src, request):
                 f"--- diagnostics ---\n{result.diagnostics}",
                 pytrace=False,
             )
-        if not UPDATE_EXPECTED and expected_mir.exists():
-            pytest.fail(
-                f"{expected_mir} is left from a compile that reached codegen; "
-                f"this one does not, so nothing compares it. Delete it, or "
-                f"rerun `uv run python tests/update_snapshots.py -k <case>`.",
-                pytrace=False,
-            )
         # Error cases stop here: no code to verify, no runtime to run
         return
 
     # Error tests must NOT compile successfully -- in update mode too: the
     # only snapshot an error case owns is diag.txt, already written, and
-    # running on would regenerate a code tree and output for a case that
-    # asserts a rejection.
+    # running on would record output for a case that asserts a rejection.
     if is_error:
         pytest.fail(
             f"Error test compiled successfully (expected compilation failure): {main_src}",
             pytrace=False,
         )
-
-    # Written only once the case is known to be one that compiles: an error
-    # case that compiled must not leave a snapshot behind in update mode.
-    check_or_update(result.mir_text, expected_mir, "MIR verdicts")
-
-    def _snapshot_pairs(hpp_path, cpp_path) -> list[tuple[str, Path]]:
-        pairs: list[tuple[str, Path]] = []
-        if hpp_path is not None:  # None for native_module
-            pairs.append((".hpp", hpp_path))
-            # Cycle members get a sibling `<mod>_fwd.hpp`. It only exists for
-            # actual cycle peers, so probe the filesystem rather than threading
-            # a separate compiler-side flag.
-            fwd_path = hpp_path.with_name(hpp_path.stem + "_fwd.hpp")
-            if fwd_path.exists():
-                pairs.append(("_fwd.hpp", fwd_path))
-            # Modules with generators get `<mod>_inl.hpp` (inline __next__
-            # bodies), probed the same way.
-            inl_path = hpp_path.with_name(hpp_path.stem + "_inl.hpp")
-            if inl_path.exists():
-                pairs.append(("_inl.hpp", inl_path))
-        if cpp_path is not None:
-            pairs.append((".cpp", cpp_path))
-        return pairs
-
-    # The emitted artifact -- every local module, plus any library module the
-    # case's options.json names, whose emission at these options and these
-    # instantiations no import-only sweep reproduces -- byte-compared to the
-    # expected files. This is the C++ exec builds, so a divergence here is a
-    # divergence in what ships.
-    snapshotted: set[Path] = set()
-    for mod_name, hpp_path, cpp_path, is_local in result.all_modules:
-        if not is_local and mod_name not in result.snapshot_lib_modules:
-            continue
-        for ext, gen_path in _snapshot_pairs(hpp_path, cpp_path):
-            expected_file = module_to_expected_path(expected_dir, mod_name, ext)
-            snapshotted.add(expected_file)
-            if not gen_path.exists():
-                pytest.fail(f"{gen_path} not generated", pytrace=False)
-            check_or_update(gen_path.read_text(), expected_file,
-                            f"{mod_name}{ext}", name_function=True)
-
-    # The snapshotted set is derived from what compiled, so a module that was
-    # renamed, dropped, or dropped out of a snapshot_lib_modules pattern leaves
-    # its file behind with nothing comparing it -- coverage narrows in silence
-    # and only a set comparison sees it. (Update mode wipes both dirs first, so
-    # it cannot produce an orphan.)
-    if not UPDATE_EXPECTED:
-        on_disk = {p for sub in ("include", "src")
-                   if (expected_dir / sub).is_dir()
-                   for p in (expected_dir / sub).rglob("*") if p.is_file()}
-        orphans = sorted(str(p.relative_to(expected_dir))
-                         for p in on_disk - snapshotted)
-        if orphans:
-            pytest.fail(
-                f"{len(orphans)} file(s) under {expected_dir} that nothing "
-                f"this case compiles emits:\n"
-                + "\n".join(f"  {p}" for p in orphans[:20])
-                + "\nDelete them, or restore whatever used to emit them. "
-                  "`uv run python tests/update_snapshots.py -k <case>` "
-                  "rewrites the tree from scratch.",
-                pytrace=False)
 
     # Additional semantic annotations. These read compile facts and feed no
     # snapshot, so a wrong one cannot corrupt a regeneration; they keep the

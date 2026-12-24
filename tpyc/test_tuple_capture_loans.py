@@ -4,7 +4,7 @@ import pytest
 
 from .parse import RebindStorage, TpyVarDecl
 from .diagnostics import DiagnosticLevel
-from .thir.testutil import _compile, _entry
+from .testing import _compile, _entry
 
 
 PRELUDE = """\

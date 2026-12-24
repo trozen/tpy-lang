@@ -13,7 +13,7 @@ import pytest
 
 from ..typesys import (CallArgWrites, FunctionInfo, NominalType, SendType,
                        TpyType, TypeParamRef, unwrap_ref_type)
-from ..thir.testutil import _compile
+from ..testing import _compile
 from . import call_writes
 
 if TYPE_CHECKING:

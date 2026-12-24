@@ -52,6 +52,8 @@ from conftest import (
     validate_annotations,
     fail_annotations,
 )
+from tpyc.backend import COMPILING_NOT_SUPPORTED
+from tpyc.testing import needs_backend
 
 _FACADE_SELFCHECK = (
     PROJECT_ROOT / "runtime" / "cpp" / "tests" / "interop"
@@ -70,20 +72,36 @@ _LIMITED_API = "-DPy_LIMITED_API=0x030c0000"
 _EXT_BUILD_SUPPORTED = platform.system() in ("Linux", "Darwin")
 
 
-def _run_tpyc(args: list[str], what: str) -> str:
-    """Invoke the real `tpyc` CLI (exercises the first-class .so build mode)
-    and return stderr -- under `-q` on the emit path that is exactly the
-    front-end diagnostics, which the caller snapshots into diag.txt."""
+def _tpyc(args: list[str]) -> subprocess.CompletedProcess:
+    """The real `tpyc` CLI (exercises the first-class .so build mode)."""
     # `-P`: no module in the cwd may shadow a stdlib module tpyc itself imports.
     cmd = [sys.executable, "-P", "-m", "tpyc", *args]
-    result = subprocess.run(cmd, capture_output=True, text=True, cwd=PROJECT_ROOT)
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=PROJECT_ROOT)
+
+
+def _require_success(result: subprocess.CompletedProcess, args: list[str], what: str) -> None:
     if result.returncode != 0:
         pytest.fail(
             f"tpyc {what} failed ({' '.join(args)}):\n"
             f"--- stdout ---\n{result.stdout}\n--- stderr ---\n{result.stderr}",
             pytrace=False,
         )
-    return result.stderr
+
+
+def _split_refusal(stderr: str) -> tuple[str, bool]:
+    """The front end's diagnostics, and whether the backend's refusal
+    followed them."""
+    lines = stderr.splitlines(keepends=True)
+    if lines and lines[-1].rstrip().endswith(COMPILING_NOT_SUPPORTED):
+        return "".join(lines[:-1]), True
+    return stderr, False
+
+
+def _check_cpy_parity(driver: Path, output_txt: Path) -> None:
+    """The driver over the TPy source via the installed tpy stubs reproduces
+    the ext-exec snapshot. run_cpython puts the driver's src/ dir (holding the
+    source) on PYTHONPATH, so the module's import binds the .py here."""
+    check_or_update(run_cpython(driver), output_txt, "cpy-parity output", compare_only=True)
 
 
 def _assert_facade_only(so_path: Path) -> None:
@@ -177,6 +195,7 @@ def test_exec_on_ext_module_rejected(case_dir, mod_py, tmp_path):
 
 
 @pytest.mark.parametrize("case_dir, mod_py", _INTEROP_CASES)
+@needs_backend
 def test_interop_exec(case_dir, mod_py, request):
     mod_py = _require_ext_module(case_dir, mod_py)
     build_dir = case_dir / "__tpyc__"
@@ -203,10 +222,15 @@ def test_interop_exec(case_dir, mod_py, request):
     # `-q` suppresses progress lines, so stderr is exactly the front-end
     # diagnostics -- pinned in diag.txt (the exec marker cache never skips
     # this phase, so a lost or spurious warning can't hide behind it).
-    diag = _run_tpyc([str(mod_py), "-q", "-o", str(build_dir), "--cxx", cxx], "emit")
+    emit_args = [str(mod_py), "-q", "-o", str(build_dir), "--cxx", cxx]
+    emitted = _tpyc(emit_args)
+    diag, refused = _split_refusal(emitted.stderr)
+    if not refused:
+        _require_success(emitted, emit_args, "emit")
     src_prefix = str((case_dir / "src").relative_to(PROJECT_ROOT)) + "/"
     diag = diag.replace(src_prefix, "")
-    check_or_update(diag, expected_dir / "diag.txt", "Diagnostics")
+    # A refused program regenerates nothing: its diagnostics are compared.
+    check_or_update(diag, expected_dir / "diag.txt", "Diagnostics", compare_only=refused)
 
     # Validated in update mode too, against the diagnostics just snapshotted
     # (see the same gate in test_case.py): regenerating around a wrong
@@ -215,6 +239,12 @@ def test_interop_exec(case_dir, mod_py, request):
     for src_file in sorted((case_dir / "src").glob("*.py")):
         annotation_errors.extend(validate_annotations(src_file, diag))
     fail_annotations(request, annotation_errors)
+
+    output_txt = expected_dir / "output.txt"
+    if refused:
+        if output_txt.exists() and not build_only:
+            _check_cpy_parity(driver, output_txt)
+        _require_success(emitted, emit_args, "emit")
 
     gen_hpp = build_dir / "include" / f"{mod}.hpp"
     gen_cpp = build_dir / "src" / f"{mod}.cpp"
@@ -235,8 +265,6 @@ def test_interop_exec(case_dir, mod_py, request):
         check_or_update(gen_inl.read_text(), expected_dir / rel, str(rel))
         gen_files.append(gen_inl)
 
-    output_txt = expected_dir / "output.txt"
-
     # ----- EXT-EXEC build + run (cached marker, like the exec phase) ---------
     # Skipped under --no-exec (no C++ build), under build-only/cross (the .so
     # is imported+RUN under host CPython and records exec markers -- neither
@@ -249,7 +277,8 @@ def test_interop_exec(case_dir, mod_py, request):
         must_build = force or not output_txt.exists() or not exec_pass_is_cached(fingerprint)
 
         if must_build:
-            _run_tpyc([str(mod_py), "-b", "--debug", "-o", str(build_dir), "--cxx", cxx], "build")
+            build_args = [str(mod_py), "-b", "--debug", "-o", str(build_dir), "--cxx", cxx]
+            _require_success(_tpyc(build_args), build_args, "build")
             so_path = build_dir / "debug" / f"{mod}.so"
             if not so_path.exists():
                 pytest.fail(f"extension .so not built: {so_path}", pytrace=False)
@@ -272,13 +301,9 @@ def test_interop_exec(case_dir, mod_py, request):
             record_exec_pass(fingerprint, request.node.name)
 
     # ----- CPY-PARITY ---------------------------------------------------------
-    # The SAME driver over the TPy source via the installed tpy stubs must
-    # reproduce the ext-exec snapshot. run_cpython puts the driver's src/ dir
-    # (holding the source) on PYTHONPATH, so `import {mod}` binds the .py
-    # here. Compares to the committed output.txt (under --no-exec the build
+    # Compares to the committed output.txt (under --no-exec the build
     # didn't refresh it). Skipped under build-only/cross for symmetry with
     # the main harness's cpy phase (toolchain-independent, covered by
     # ordinary runs).
     if output_txt.exists() and not build_only:
-        cpy_out = run_cpython(driver)
-        check_or_update(cpy_out, output_txt, "cpy-parity output", compare_only=True)
+        _check_cpy_parity(driver, output_txt)

@@ -11,7 +11,6 @@ from .typesys import (
     RefType, NominalType, ReadonlyType, UnionType, INT32, INT64, BOOL, STR,
     CHAR, BIGINT, SendType, drop_own_marker,
 )
-from .thir.lower.predicates import _own_opt_storage_binding
 
 RECORD = NominalType("Point")  # unregistered nominal -> non-value
 
@@ -261,14 +260,3 @@ class TestOptionalOwnElement:
                 == OptionalType(ReadonlyType(RECORD)))
         assert drop_own_marker(OptionalType(RECORD)) == OptionalType(RECORD)
         assert drop_own_marker(INT32) == INT32
-
-    def test_storage_binding_agrees_with_the_owned_fact(self):
-        # The lowering's storage-optional predicate finds the `Own` exactly
-        # where `unwrap_optional_own` does, Send/Sync and readonly included.
-        t = TypeParamRef("T")
-        for opt in (OptionalType(OwnType(RECORD)),
-                    OptionalType(ReadonlyType(OwnType(RECORD))),
-                    OptionalType(SendType(OwnType(t)))):
-            assert _own_opt_storage_binding(opt)
-        assert not _own_opt_storage_binding(OptionalType(RECORD))
-        assert not _own_opt_storage_binding(OptionalType(OwnType(INT32)))

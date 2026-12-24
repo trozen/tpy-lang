@@ -13,7 +13,7 @@ from ..parse.nodes import (SubscriptDunder, TpyCall, TpyFunction,
                            TpyMethodCall, TpyRaise, TpySubscript,
                            walk_body_stmts)
 from .overloads import CallShape, _scalar_widening_cost
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 from ..typesys import (BIGINT, INT32, INT64, NONE, STR, VOID, FunctionInfo,
                        ParamInfo, UnionType, unwrap_ref_type)
 
@@ -507,13 +507,10 @@ def f(p: A) -> None:
     assert str(unwrap_ref_type(ctor.params[0].type)) == "A | B"
 
 
-def test_union_variant_argument_renders_at_the_union():
+def test_union_variant_argument_picks_the_union():
     """`v.b(1)` with `b(x: float)` declared before `b(x: int64 | str)`:
-    sema picks the union variant whatever the declaration order, and the
-    literal renders at the member sema chose wrapped in the union, so C++
-    binds that variant (named `b__int64_str`, the literal kept at the
-    union's member)."""
-    compiler, modules = _compile(HEADER + """
+    sema picks the union variant whatever the declaration order."""
+    _, modules = _compile(HEADER + """
 from tpy import dispatch, int64
 
 
@@ -537,9 +534,6 @@ def f(v: V) -> None:
               for c in _calls_in_f_of(modules) if getattr(c, "method", None)
               == "b"]
     assert picked == ["int64 | str"]
-    cpp = compiler.generate_module_sources(_entry(modules)).cpp
-    assert ("v.b__int64_str(::tpy::Union<int64_t, std::string>("
-            "static_cast<int64_t>(1)))") in cpp
 
 
 # A container literal as a list index is the key's mismatch, in the words

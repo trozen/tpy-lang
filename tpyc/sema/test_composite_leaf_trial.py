@@ -1,5 +1,5 @@
 """A composite-leaf refusal recorded inside a trial rolls back with it."""
-from ..thir.testutil import _compile, _entry
+from ..testing import _compile, _entry
 from ..typesys import TypeParamRef
 from .own_copy import OwnCompositeLeaf
 

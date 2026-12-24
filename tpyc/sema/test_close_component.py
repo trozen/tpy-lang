@@ -9,8 +9,6 @@ from pathlib import Path
 import pytest
 
 from .. import get_lib_dir
-from ..codegen_cpp import CodeGenError
-from ..codegen_cpp.context import ThirRejectError
 from ..compiler import CompileError, Compiler
 from ..diagnostics import Scope, SemanticError, format_diagnostics
 from ..facts import FactNotFinal, is_published
@@ -243,102 +241,6 @@ def test_super_proxy_parent_init_is_located(tmp_path):
                        match="must be the first statement") as err:
         _compile(tmp_path, {"main.py": main})
     assert err.value.loc is not None and err.value.loc.line == 11
-
-def test_codegen_time_error_names_its_module(tmp_path, monkeypatch):
-    # A semantic error raised while `defs` is emitted, with no location
-    # of its own, is reported against `defs`.
-    files = {
-        "defs.py": (
-            "from tpy import int32\n"
-            "\n"
-            "\n"
-            "class C:\n"
-            "    a: int32\n"
-            "\n"
-            "    def __init__(self) -> None:\n"
-            "        self.a = 1\n"),
-        "main.py": "from defs import C\nprint(C().a)\n",
-    }
-    compiler = _compile(tmp_path, files)
-
-    def refuse(ctor, **kwargs):
-        raise SemanticError("refused while emitting", None)
-
-    monkeypatch.setattr("tpyc.thir.lower.functions.validate_constructor", refuse)
-    with pytest.raises(SemanticError, match="refused while emitting") as err:
-        compiler.generate_code_to_strings(compiler.modules["defs"])
-    assert err.value.filename is not None
-    assert Path(err.value.filename).name == "defs.py"
-
-
-# Its frame would store itself by value, which codegen refuses.
-_SELF_AWAIT = (
-    "import asyncio\n"
-    "from tpy import int32\n"
-    "\n"
-    "\n"
-    "async def f(n: int32) -> int32:\n"
-    "    if n <= 0:\n"
-    "        return 0\n"
-    "    await asyncio.sleep(0)\n"
-    "    return await f(n - 1)\n")
-
-
-def test_codegen_error_names_its_module(tmp_path):
-    files = {"defs.py": _SELF_AWAIT, "main.py": "import defs\n"}
-    compiler = _compile(tmp_path, files)
-    with pytest.raises(CodeGenError, match="recursive coroutine") as err:
-        compiler.generate_code_to_strings(compiler.modules["defs"])
-    assert err.value.filename is not None
-    assert Path(err.value.filename).name == "defs.py"
-
-
-def test_codegen_error_in_the_entry_point_keeps_its_filename(tmp_path):
-    # The caller names the entry point in the spelling it chooses.
-    compiler = _compile(tmp_path, {"main.py": _SELF_AWAIT})
-    with pytest.raises(CodeGenError, match="recursive coroutine") as err:
-        compiler.generate_code_to_strings(compiler.modules["main"])
-    assert err.value.filename is None
-
-
-def test_extension_glue_error_names_its_module(tmp_path):
-    # The glue is emitted after the module's own sources; its refusal of a
-    # dotted ext module name must still name the imported module's file.
-    (tmp_path / "pkg").mkdir()
-    (tmp_path / "pkg" / "__init__.py").write_text("")
-    files = {
-        "pkg/bind.py": (
-            "__tpy__ = {'mod': 'ext'}\n"
-            "from tpy import int32\n"
-            "\n"
-            "\n"
-            "def sample() -> int32:\n"
-            "    return 7\n"),
-        "main.py": "import pkg.bind\n",
-    }
-    compiler = _compile(tmp_path, files)
-    with pytest.raises(CodeGenError, match="not a valid CPython module") as err:
-        compiler.generate_module_sources(compiler.modules["pkg.bind"])
-    assert err.value.filename is not None
-    assert Path(err.value.filename).name == "bind.py"
-
-
-def test_thir_reject_names_its_module(tmp_path):
-    files = {
-        "defs.py": (
-            "from tpy import int32\n"
-            "\n"
-            "\n"
-            "def count() -> int32:\n"
-            "    rs = [range(3), range(1, 5, 2)]\n"
-            "    return len(rs)\n"),
-        "main.py": "import defs\nprint(defs.count())\n",
-    }
-    compiler = _compile(tmp_path, files)
-    with pytest.raises(ThirRejectError) as err:
-        compiler.generate_module_sources(compiler.modules["defs"])
-    assert err.value.filename is not None
-    assert Path(err.value.filename).name == "defs.py"
 
 
 def test_failed_compile_reports_a_clone_diagnostic_once(tmp_path):
@@ -710,14 +612,14 @@ def test_one_helper_writes_the_first_built_field_sequence():
 
 # `<record>.fields` reads in the backend: the declared view. The C++ member
 # order is `RecordInfo.emitted_fields()`; a new read here is reviewed
-# against it (the THIR validator enforces the constructor's order).
+# against it.
 _FIELDS_READ_ALLOWLIST = Path(__file__).parent / "ratchet_record_fields_reads.txt"
 
 
 def _backend_fields_reads() -> set[str]:
     out = set()
     for rel, tree in _sources().items():
-        if not rel.startswith(("codegen_cpp/", "thir/", "interop/")):
+        if not rel.startswith("interop/"):
             continue
         owner = _enclosing(tree)
         for node in ast.walk(tree):
@@ -1619,11 +1521,10 @@ def test_methods_sharing_a_nested_def_each_install_their_own(tmp_path):
                   if "Rec" in r.name)
     methods = {m.name: m for m in record.methods}
     assert methods["left"].body[0].func is not methods["right"].body[0].func
-    header, _source = compiler.generate_code_to_strings(compiler.modules["main"])
-    left = header[header.index("::left(int32_t x)"):]
-    right = header[header.index("::right(std::string_view x)"):]
-    assert left[:left.index("return inner()")].count("return true;") == 1
-    assert right[:right.index("return inner()")].count("return false;") == 1
+    # The static answer of each copy's `isinstance(x, int32)`.
+    answers = {name: [s.value.value for s in methods[name].body[0].func.body]
+               for name in ("left", "right")}
+    assert answers == {"left": [True], "right": [False]}
 
 
 _CATCH_MAC = (
@@ -2141,8 +2042,10 @@ def test_frontend_top_level_builder_call_traces(tmp_path):
     compiler = Compiler(tmp_path / "main.py", lib_dirs=list(_LIB_DIRS),
                         frontend_registry=registry)
     compiler.compile()
-    _header, source = compiler.generate_code_to_strings(compiler.modules["unit"])
-    assert "return 41;" in source, source
+    [built] = [f for f in compiler.modules["unit"].ast.functions
+               if f.name != "fetch"]
+    [returned] = [s.value for s in built.body]
+    assert isinstance(returned, TpyCoerce) and returned.expr.value == 41
 
 
 def test_discarded_sub_builder_in_unpack_must_be_assigned(tmp_path):
@@ -2439,12 +2342,6 @@ def test_overload_default_holds_no_analyzed_constructor(tmp_path, monkeypatch):
         assert ctor is not entering[0].elements[0]
         assert ctor is not analyzed
         assert ctor.resolved_function_info is None
-    # The call omitting the argument passes the default: `V()`, whose
-    # field is the chain's 17 (run: macros/macro_generator_kind
-    # `overload_default 17 17 17`).
-    _header, source = compiler.generate_code_to_strings(compiler.modules["main"])
-    assert ("Box().read(::std::tuple<::tpyapp::ovdep::V, ::std::int32_t>"
-            "{::tpyapp::ovdep::V(), 1})") in source
 
 
 _RECORD_MAC = (
