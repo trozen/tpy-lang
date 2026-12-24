@@ -9,6 +9,10 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
+// def view(v: BytesView, sub: bytes, i: int32) -> None:
+void view(::tpy::BytesView v, ::tpy::BytesView sub, int32_t i);
+// def empty(v: BytesView, e: BytesView, b: bytes, n: bytes) -> None:
+void empty(::tpy::BytesView v, ::tpy::BytesView e, ::tpy::BytesView b, ::tpy::BytesView n);
 // def main() -> None:
 void main();
 

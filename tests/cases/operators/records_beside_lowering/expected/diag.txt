@@ -1,0 +1,8 @@
+main.py:23: warning: Method 'B.__gt__' hides 'A.__gt__' -- any 'A' reference will call 'A.__gt__', not 'B.__gt__' (differs from Python's dynamic dispatch); make 'A' a @dynamic protocol for runtime dispatch
+main.py:70: warning: Method 'Id.__eq__' hides 'int.__eq__' -- any 'int' reference will call 'int.__eq__', not 'Id.__eq__' (differs from Python's dynamic dispatch)
+main.py:76: warning: Method 'Rank.__lt__' hides 'int.__lt__' -- any 'int' reference will call 'int.__lt__', not 'Rank.__lt__' (differs from Python's dynamic dispatch)
+main.py:113: warning: Method 'Slow.__next__' hides 'Steps.__next__' -- any 'Steps' reference will call 'Steps.__next__', not 'Slow.__next__' (differs from Python's dynamic dispatch); make 'Steps' a @dynamic protocol for runtime dispatch
+main.py:113: warning: Method 'Slow.__iter__' hides 'Steps.__iter__' -- any 'Steps' reference will call 'Steps.__iter__', not 'Slow.__iter__' (differs from Python's dynamic dispatch); make 'Steps' a @dynamic protocol for runtime dispatch
+main.py:78: warning: 'Rank' passed as 'int': calls through parameter 'other' of int.__gt__ run 'int.__lt__', not 'Rank.__lt__' (static dispatch)
+main.py:30: warning: 'B' passed as 'A': calls through parameter 'o' of A.__lt__ run 'A.__gt__', not 'B.__gt__' (static dispatch)
+main.py:82: warning: 'Rank' passed as 'int': calls through parameter 'o' of Rank.__lt__ run 'int.__lt__', not 'Rank.__lt__' (static dispatch)

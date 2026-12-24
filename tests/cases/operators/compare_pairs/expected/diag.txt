@@ -1,0 +1,26 @@
+part_bodies.py:49: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_bodies.py:50: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_numbers.py:12: warning: comparison between signed and unsigned integer types ('int32' and 'uint8'); cast one operand to make the type intent explicit
+part_numbers.py:12: warning: comparison between signed and unsigned integer types ('int32' and 'uint8'); cast one operand to make the type intent explicit
+part_numbers.py:12: warning: comparison between signed and unsigned integer types ('int32' and 'uint8'); cast one operand to make the type intent explicit
+part_numbers.py:13: warning: comparison between signed and unsigned integer types ('int32' and 'uint8'); cast one operand to make the type intent explicit
+part_numbers.py:13: warning: comparison between signed and unsigned integer types ('int32' and 'uint8'); cast one operand to make the type intent explicit
+part_numbers.py:13: warning: comparison between signed and unsigned integer types ('int32' and 'uint8'); cast one operand to make the type intent explicit
+part_numbers.py:27: warning: comparison between signed and unsigned integer types ('int64' and 'uint32'); cast one operand to make the type intent explicit
+part_numbers.py:27: warning: comparison between signed and unsigned integer types ('int64' and 'uint32'); cast one operand to make the type intent explicit
+part_numbers.py:27: warning: comparison between signed and unsigned integer types ('int64' and 'uint32'); cast one operand to make the type intent explicit
+part_numbers.py:28: warning: comparison between signed and unsigned integer types ('int64' and 'uint32'); cast one operand to make the type intent explicit
+part_numbers.py:28: warning: comparison between signed and unsigned integer types ('int64' and 'uint32'); cast one operand to make the type intent explicit
+part_numbers.py:28: warning: comparison between signed and unsigned integer types ('int64' and 'uint32'); cast one operand to make the type intent explicit
+part_numbers.py:37: warning: comparison between signed and unsigned integer types ('uint8' and 'int32'); cast one operand to make the type intent explicit
+part_numbers.py:37: warning: comparison between signed and unsigned integer types ('uint8' and 'int32'); cast one operand to make the type intent explicit
+part_numbers.py:37: warning: comparison between signed and unsigned integer types ('uint8' and 'int32'); cast one operand to make the type intent explicit
+part_numbers.py:38: warning: comparison between signed and unsigned integer types ('uint8' and 'int32'); cast one operand to make the type intent explicit
+part_numbers.py:38: warning: comparison between signed and unsigned integer types ('uint8' and 'int32'); cast one operand to make the type intent explicit
+part_numbers.py:38: warning: comparison between signed and unsigned integer types ('uint8' and 'int32'); cast one operand to make the type intent explicit
+part_numbers.py:57: warning: comparison between signed and unsigned integer types ('uint32' and 'int64'); cast one operand to make the type intent explicit
+part_numbers.py:57: warning: comparison between signed and unsigned integer types ('uint32' and 'int64'); cast one operand to make the type intent explicit
+part_numbers.py:57: warning: comparison between signed and unsigned integer types ('uint32' and 'int64'); cast one operand to make the type intent explicit
+part_numbers.py:58: warning: comparison between signed and unsigned integer types ('uint32' and 'int64'); cast one operand to make the type intent explicit
+part_numbers.py:58: warning: comparison between signed and unsigned integer types ('uint32' and 'int64'); cast one operand to make the type intent explicit
+part_numbers.py:58: warning: comparison between signed and unsigned integer types ('uint32' and 'int64'); cast one operand to make the type intent explicit

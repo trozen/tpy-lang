@@ -1262,6 +1262,31 @@ outside a trial is an internal error (`TPY_ASSERT_ANALYZED_ONCE`), and so is a r
 the step does not commit (`TPY_ASSERT_SLOT_EFFECTS`), both set by `conftest.py`; structural tests in
 `tpyc/sema/test_analyze_once.py` and `tpyc/sema/test_slot_reads.py`.
 
+### Operation records
+
+Sema decides which function every comparison, membership test and loop runs, and records it on the
+node: `SemanticContext.operation(node)` is a `Comparison` (its `how`, a `CompareHow`: a method, two
+numbers by value, two texts, identity, a tuple's elements, an Optional's payload, a union's pairs of
+members, by the values' types; two methods where the right operand's declared class is a strict subclass of the left's, since
+which one Python asks first hangs on the objects, `left_first`), `SemanticContext.loop(node)` is a loop's or comprehension clause's `LoopSteps` (the
+`__iter__` and `__next__` that run, and whether the source is taken over). The walk registers an
+operation while its operands' scope is open (`register_operation`); `OperationRecorder`
+(`tpyc/sema/operations.py`) decides the records once the body has settled, over the settled operand
+types. It reads facts only: a diagnostic, a move or a copy decided there would come after everything
+that reads them. A loop's steps are a function of the source's type and its access
+(`loop_steps`, `tpyc/sema/iter_loans.py`). Whether a loop calls `__iter__` at all is one test,
+`get_iter_element_type` (`tpyc/modules/type_resolution.py`), which `loop_steps` and the loop's element
+type both ask; the element type is read there without a `SemanticContext`, so it does not name the
+overload. `is` between two objects has no
+record, and neither has a `match` value pattern (BUGS.md#match-value-pattern-unrecorded).
+
+The records are keyed by node, so a pass that copies a loop after sema carries its record to the copy
+(`_map_compound_subbodies`, `tpyc/thir/lower/frame.py`). The lowering reads one bit of them: whether
+a frame's loop steps the source by its own `__next__`. It still decides every other operation for
+itself; until it reads the records, the test harness checks that every operation has one
+(`tests/operation_records.py`) and compares them with what was lowered
+(`tests/lowered_operations.py`, whose `EXCEPTIONS` name the filed differences).
+
 ### Placement table
 
 Where sema places a body's locals is one fact per body, the placement table

@@ -585,18 +585,13 @@ def _iterable_element_type_inner(tpy_type: "TpyType", registry: "TypeRegistry",
     if is_any_str_type(tpy_type):
         return CHAR
 
-    # error_return __next__ (user-defined iterators)
-    er_elem = get_error_return_next_element_type(tpy_type, registry,
-                                                 keep_own=keep_own)
-    if er_elem is not None:
-        return er_elem
-
-    # __iter__() method (built-in containers + user records)
+    # A loop calls `__iter__` and steps what it returns; the type's own
+    # `__next__` is stepped where it has no `__iter__` a loop can call.
     iter_elem = get_iter_element_type(tpy_type, registry, keep_own=keep_own)
     if iter_elem is not None:
         return iter_elem
-
-    return None
+    return get_error_return_next_element_type(tpy_type, registry,
+                                              keep_own=keep_own)
 
 
 def _find_iter_method_element(

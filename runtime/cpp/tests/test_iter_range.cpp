@@ -248,6 +248,14 @@ void pass_through() {
     std::string got;
     for (char c : ::tpy::iter_range(sv)) got += c;
     check(got == "xy", "a runtime view iterates its characters");
+    got.clear();
+    for (char c : ::tpy::iter_range("xy")) got += c;
+    check(got == "xy", "a string literal iterates without its terminator");
+    for (char c : ::tpy::iter_range("")) got += c;
+    check(got == "xy", "an empty string literal has no characters");
+    got.clear();
+    for (char c : ::tpy::iter_range("a\0b")) got += c;
+    check(got == std::string("a\0b", 3), "an embedded NUL is a character");
     MixinCounter g(3);
     iter_calls = 0;
     check(drain(g) == Vec{1, 2, 3}, "a self-iterator with begin/end iterates");

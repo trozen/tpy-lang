@@ -36,6 +36,7 @@
 #include <variant>
 
 #include "bigint.hpp"
+#include "buffer_types.hpp"
 #include "core.hpp"
 #include "type_name.hpp"
 
@@ -816,6 +817,49 @@ TPY_ALWAYS_INLINE decltype(auto) value_cmp(A&& a, B&& b) {
     } else {
         return detail::vf_compare<detail::vf_union_of<Op>::op, S>(a, b);
     }
+}
+
+namespace detail {
+// An operand of a comparison method called by name, as the builtin it is: a
+// subclass's own operators are not what an inherited method runs, and a
+// literal is a C++ array, whose operators compare addresses.
+template<class A>
+TPY_ALWAYS_INLINE decltype(auto) as_builtin(const A& a) {
+    if constexpr (std::is_convertible_v<const A&, std::string_view>) {
+        return std::string_view(a);
+    } else if constexpr (std::is_convertible_v<const A&, BytesView>) {
+        return BytesView(a);
+    } else if constexpr (std::is_base_of_v<BigInt, A>) {
+        return static_cast<const BigInt&>(a);
+    } else {
+        return (a);
+    }
+}
+
+// The calls are qualified: a user function named like the helper is in the
+// operand's namespace and would be found.
+template<CmpOp Op, class A, class B>
+TPY_ALWAYS_INLINE bool method_cmp(const A& a, const B& b) {
+    return detail::py_cmp<Op>(detail::as_builtin(a), detail::as_builtin(b));
+}
+}  // namespace detail
+
+// The comparison methods a class can inherit from `int`, `str` or `bytes` and
+// their siblings, called by name (`a.__gt__(b)`), and `str.__contains__`.
+template<class A, class B>
+TPY_ALWAYS_INLINE bool le(const A& a, const B& b) { return detail::method_cmp<CmpOp::Le>(a, b); }
+template<class A, class B>
+TPY_ALWAYS_INLINE bool gt(const A& a, const B& b) { return detail::method_cmp<CmpOp::Gt>(a, b); }
+template<class A, class B>
+TPY_ALWAYS_INLINE bool ge(const A& a, const B& b) { return detail::method_cmp<CmpOp::Ge>(a, b); }
+template<class A, class B>
+TPY_ALWAYS_INLINE bool ne(const A& a, const B& b) {
+    return !detail::py_eq(detail::as_builtin(a), detail::as_builtin(b));
+}
+
+template<class Needle>
+bool str_contains(std::string_view s, const Needle& needle) {
+    return s.find(needle) != std::string_view::npos;
 }
 
 // The four orderings by name, so a render reads `value_lt<T, T>(a, b)`.

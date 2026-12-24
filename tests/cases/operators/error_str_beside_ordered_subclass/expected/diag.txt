@@ -1,0 +1,1 @@
+main.py:8: error: Comparison '<=' on 'Plain': no '__ge__' method defined

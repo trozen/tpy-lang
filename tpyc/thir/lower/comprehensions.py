@@ -220,8 +220,7 @@ def _user_iterable_source(gen, declared: dict[str, TpyType], analyzer,
     of its own (a native iterable, a record with synthesized begin()/end())."""
     it = gen.iterable
     # An unpack head over this family is rejected by the for statement too
-    # (BUGS.md#unpack-over-user-iterable); a whole owned element has no move
-    # sink on this loop (an `Own` element type is refused below).
+    # (BUGS.md#unpack-over-user-iterable).
     if gen.unpack_vars is not None:
         return None
     if isinstance(it, TpyName):
@@ -270,6 +269,9 @@ def _user_iterable_source(gen, declared: dict[str, TpyType], analyzer,
     et = get_iterable_element_type(u, registry=analyzer.registry)
     if et is None:
         return None
+    if not u.is_protocol:
+        # Sema's record of the clause (`CompMove`) says what a sink moves.
+        et = _unwrap_own(unwrap_ref_type(unwrap_send_sync(et)))
     et_b = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(et)))
     # Elements that need a storage-form loop-var registration, which only a
     # native-iterable source gets (the synthesized begin()/end() rule).

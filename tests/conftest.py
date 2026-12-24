@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from dataclasses import dataclass, field
@@ -79,6 +80,8 @@ from tpyc.mir.collect import (
 from tpyc.codegen_cpp.analyzed import AnalyzedModule
 from tpyc.mir.nodes import MIRBodyId
 import fork_compile
+from lowered_operations import check_lowered_operations
+from operation_records import check_operation_records
 
 # Default options for tests: emit source comments for easier debugging
 TEST_CODEGEN_OPTIONS = CodeGenOptions(emit_source_comments=True, comment_line_numbers=False)
@@ -838,6 +841,9 @@ class CompileResult:
     # `expected/mir.txt`: rendered where the compile ran, since the verdicts
     # themselves do not cross a forked compile's pipe.
     mir_text: str = ""
+    # How many operations the check against their records compared
+    # (`lowered_operations`), for the session's tally.
+    operations: dict[str, int] = field(default_factory=dict)
 
 def _validate_default_int_name(name: str) -> str:
     allowed = {"int32", "int64", "BigInt"}
@@ -1157,6 +1163,7 @@ def _compile_in_process(req: CaseRequest) -> CompileResult:
 def _tallied(result: CompileResult) -> CompileResult:
     record_thir_routed(result.thir_bodies)
     record_thir_faces(result.thir_faces)
+    _operations.update(result.operations)
     return result
 
 
@@ -1345,10 +1352,14 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
                           if reusable.get(mod.name) is None or hits_of[mod.name]]
         local_names = {mod.name for mod in local_mods}
         mir_out: dict = {}
+        operations: dict[str, int] = {}
 
         def run_mir(compiler, lowered):
             # The case's own modules, and the snapshotted library modules
             # in a workspace of their own.
+            check_operation_records([m for m, _low in lowered])
+            operations.update(check_lowered_operations(
+                lowered, "/".join(src_file.parts[-4:-2]), local_names))
             local_contexts = [(m, low) for m, low in lowered if m.name in local_names]
             lib_contexts = [(m, low) for m, low in lowered
                             if m.name not in local_names and hits_of.get(m.name)]
@@ -1450,7 +1461,8 @@ def compile_case(compiler: Compiler, run: Callable[[], list[CompiledModule]],
                              third_party_include_dirs=list(tp_plan.extra_include_dirs),
                              third_party_link_flags=list(tp_plan.extra_link_flags),
                              third_party_c_sources=list(tp_plan.c_sources),
-                             thir_bodies=thir_bodies, thir_faces=thir_faces, mir_text=mir_text)
+                             thir_bodies=thir_bodies, thir_faces=thir_faces, mir_text=mir_text,
+                             operations=operations)
 
     except (CompileError, SemanticError, ParseError, CodeGenError) as e:
         if isinstance(e, (SemanticError, CodeGenError)) and e.filename is not None:
@@ -2405,6 +2417,11 @@ def record_thir_faces(witnesses: dict[str, int]) -> None:
         _thir_faces[face] = _thir_faces.get(face, 0) + n
 
 
+# Operations compared with their records (`lowered_operations`).
+_operations: Counter[str] = Counter()
+_operations_agg: Counter[str] = Counter()
+
+
 # Compile-server failures, one reason per worker that stopped forking.
 _fork_fallbacks_agg: list[str] = []
 # Cases whose forked child refused the prepared stdlib, with the reason.
@@ -2418,6 +2435,7 @@ def pytest_sessionfinish(session):
         workeroutput["exec_tally"] = dict(_exec_tally)
         workeroutput["thir_tally"] = dict(_thir_tally)
         workeroutput["thir_faces"] = dict(_thir_faces)
+        workeroutput["operations"] = dict(_operations)
         workeroutput["stale_fp"] = list(_stale_fp)
         workeroutput["fork_fallback"] = fork_compile.fallback_reason()
         workeroutput["fork_refusals"] = fork_compile.refusals()
@@ -2436,6 +2454,7 @@ def pytest_testnodedown(node, error):
             _thir_tally_agg[k] += thir.get(k, 0)
     for face, n in wo.get("thir_faces", {}).items():
         _thir_faces_agg[face] = _thir_faces_agg.get(face, 0) + n
+    _operations_agg.update(wo.get("operations", {}))
     _stale_fp_agg.extend(wo.get("stale_fp", []))
     if wo.get("fork_fallback"):
         _fork_fallbacks_agg.append(wo["fork_fallback"])
@@ -2521,6 +2540,14 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         terminalreporter.write_line(
             f"{_LOG_PREFIX} thir: {bodies} bodies lowered across {cases} cases"
         )
+    operations = _operations + _operations_agg
+    if operations:
+        terminalreporter.write_line(
+            f"{_LOG_PREFIX} operation records: {operations['compared']} compared, "
+            f"{operations['operator only']} by operator and types only, "
+            f"{operations['not matched']} not matched; lowered without a "
+            f"record: {operations['unrecorded']}, "
+            f"{operations['no location']} more with no location")
     # Per-face coverage: byte-diffing the emitted code against its snapshot
     # only proves the code a case REACHES matched, so a face no case reaches is
     # invisible to it. Unconditional -- a coverage line behind a flag is a

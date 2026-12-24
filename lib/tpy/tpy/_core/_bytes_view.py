@@ -63,6 +63,11 @@ class BytesView(NativeIterable[uint8], Iterable[uint8], Comparable, Equatable):
     @readonly
     @pure
     def __contains__(self, value: int) -> bool: ...
+    @dispatch
+    @native("tpy::bytes_contains_sub", function=True)
+    @readonly
+    @pure
+    def __contains__(self, value: BytesView) -> bool: ...
 
     @cpp_template("{self} == {0}")
     @readonly
@@ -73,6 +78,26 @@ class BytesView(NativeIterable[uint8], Iterable[uint8], Comparable, Equatable):
     @readonly
     @pure
     def __lt__(self, other: BytesView) -> bool: ...
+
+    @native("tpy::ne", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: BytesView) -> bool: ...
+
+    @native("tpy::le", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: BytesView) -> bool: ...
+
+    @native("tpy::gt", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: BytesView) -> bool: ...
+
+    @native("tpy::ge", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: BytesView) -> bool: ...
 
     @cpp_template("::tpy::__hash__({self})")
     @readonly

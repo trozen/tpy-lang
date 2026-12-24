@@ -1,0 +1,8 @@
+array True False
+list False True
+list True True
+dict True False
+text True True False
+genexpr 2 1
+genexpr list 2
+method True

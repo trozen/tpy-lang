@@ -8141,7 +8141,7 @@ def _record_dunder_operand_slot(
         # through the registry's overload traversal.
         inherited = analyzer.registry.get_method_overloads_with_parents(ri, name)
         m = ri.get_method(name) or (inherited[0] if inherited else None)
-        if m is None or not m.params:
+        if m is None or m.hidden_from_operators or not m.params:
             continue
         pt = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
             m.params[0].type)))

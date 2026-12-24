@@ -1562,7 +1562,7 @@ class ProtocolChecker:
                 return None
             members += [m.root for m in overloads]
             if req.name == "__iter__" and any(
-                    self._returns_self(actual, m.return_type)
+                    self.returns_self(actual, m.return_type)
                     for m in overloads):
                 nexts = self._member_overloads(actual, "__next__")
                 if not nexts:
@@ -1605,7 +1605,7 @@ class ProtocolChecker:
         class spells it (a substituted `Own` type argument hands nothing
         over: `Bag[Own[Cell]]` over `__next__ -> T` lends) or at a protocol
         value's type arguments; where it hands back the object itself
-        (`_returns_self`), the effective `__next__` overloads, else the
+        (`returns_self`), the effective `__next__` overloads, else the
         returned iterator's steps at the type arguments that return writes,
         their `Own` peeled (`__iter__ -> SpanIter[Pt]` steps `Pt`,
         `SpanIter[Own[Cell]]` a lent `Cell`). A type with
@@ -1688,11 +1688,11 @@ class ProtocolChecker:
         `__next__` (an override included) where it hands back the object
         itself, else the returned iterator's, read at the type arguments
         `ret` writes."""
-        if self._returns_self(actual, ret):
+        if self.returns_self(actual, ret):
             return self._iteration_members(actual, "__next__", written) or None
         return self._declared_steps(ret, active, True)
 
-    def _returns_self(self, actual: TpyType, ret: TpyType) -> bool:
+    def returns_self(self, actual: TpyType, ret: TpyType) -> bool:
         """An `__iter__` of `actual` declared `-> ret` hands back the object
         itself: `Self`, `actual`'s class, or -- what an inherited
         `def __iter__(self) -> "Base": return self` spells -- one of its
@@ -1732,7 +1732,7 @@ class ProtocolChecker:
             return None
         if req.name == "__next__":
             return [req.return_type]
-        if self._returns_self(actual, req.return_type):
+        if self.returns_self(actual, req.return_type):
             return None
         return self.declared_steps(peel_slot(req.return_type))
 

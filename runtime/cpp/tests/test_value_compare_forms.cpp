@@ -173,7 +173,37 @@ static void borrow_forms() {
     CHECK((!value_eq<SOT, SOT>(ot, ln)));
 }
 
+// A subclass of `int` with its own `__eq__`.
+struct Same : tpy::BigInt {
+    using tpy::BigInt::BigInt;
+    bool operator==(const tpy::BigInt&) const { return true; }
+};
+
+// The builtins' comparison methods called by name.
+void by_name() {
+    // literals compare as text, whatever their lengths
+    CHECK((tpy::gt("b", "a")));
+    CHECK((!tpy::ne("a", "a")));
+    CHECK((tpy::ne("a", "ab")));
+    CHECK((tpy::le(std::string("a"), "a")));
+    CHECK((tpy::ge(std::string_view("b"), std::string("a"))));
+    CHECK((tpy::str_contains("cat", std::string_view("at"))));
+    CHECK((tpy::str_contains("cat", 'c')));
+    CHECK((tpy::str_contains("cat", std::string_view(""))));
+    CHECK((!tpy::str_contains("cat", std::string_view("tac"))));
+    CHECK((tpy::gt(tpy::BigInt(5), tpy::BigInt(4))));
+    // an inherited method compares by value, whatever the subclass's `==`
+    CHECK((tpy::ne(Same(3), Same(4))));
+    CHECK((tpy::ne(tpy::BigInt(3), Same(4))));
+    CHECK((!tpy::ne(Same(3), Same(3))));
+    const tpy::Bytes ba(tpy::bytes_literal("a", 1)), bb(tpy::bytes_literal("b", 1));
+    CHECK((tpy::gt(bb, ba)));
+    CHECK((tpy::ne(ba, tpy::BytesView(bb))));
+    CHECK((!tpy::ne(tpy::BytesView(ba), ba)));
+}
+
 int main() {
+    by_name();
     storage_forms();
     twin_answers();
     borrow_forms();

@@ -71,6 +71,7 @@ FunctionInfo.frame_receiver_type
 FunctionInfo.frame_subframes
 FunctionInfo.frame_type
 FunctionInfo.held_whole_params
+FunctionInfo.hidden_from_operators
 FunctionInfo.implicit_readonly_result
 FunctionInfo.is_async
 FunctionInfo.is_auto_readonly_mutable_clone

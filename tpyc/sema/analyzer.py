@@ -138,6 +138,7 @@ from .nonlocal_binding import (EnclosingScopeFacts, bind_nonlocals,
 
 from ..prescan import ScanResult, local_names_of
 from .alias_rebind import finalize_pointer_tuples, global_write_facts
+from .operations import OperationRecorder
 from ..run_bindings import written_bindings
 from .frame_close import decide_frame_close, stamp_close_materials
 from .record_traits import derive_record_traits
@@ -567,6 +568,8 @@ class SemanticAnalyzer:
         self.operators = OperatorResolver(self.ctx, self.type_ops, self.protocols,
                                           self.compat)
         self.ctx.unaryop_result = self.operators.unaryop_result
+        self.ctx.write_operation_records = OperationRecorder(
+            self.ctx, self.operators).write_records
 
         self.pend = PendingNums(self.ctx, self.compat)
         self.compat.pend = self.pend
@@ -2649,6 +2652,7 @@ class SemanticAnalyzer:
                                    genexpr_carriers=carriers)
         finally:
             self._genexpr_enclosing.pop()
+            live.pending_operations += self.ctx.func.enclosing_operations
             self.ctx.func = live
             self.ctx.in_comprehension = in_comprehension
             self.ctx.cond_operand_depth = cond_depth
@@ -3779,6 +3783,9 @@ class SemanticAnalyzer:
                                           finalize=self._body_ref_finalizer(module),
                                           stmts=[stmt])
                     self.stmts.analyze_module_constant(stmt)
+                # No body settles a constant's initializer, and it reads
+                # nothing a settle would decide.
+                self.ctx.write_operation_records()
             finally:
                 self._exit_constant_context()
         records = module.all_records()
@@ -3867,6 +3874,7 @@ class SemanticAnalyzer:
                 body_ns.bind(NameBinding(
                     kind=BindingKind.VARIABLE, name=name, type=cc_fld.type,
                     constant=decl, class_body=head.body))
+            self.ctx.write_operation_records()
         finally:
             self._exit_constant_context()
 

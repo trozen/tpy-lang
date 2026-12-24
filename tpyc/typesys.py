@@ -11666,6 +11666,10 @@ class FunctionInfo:
     # keep their own access. False: a declared readonly is the whole
     # callable's (every non-value parameter readonly too).
     auto_readonly_params_resolved: bool = False
+    # `_hidden_from_operators=True` on a builtin's stub: the operator does not resolve to
+    # this method, on the builtin or on a class deriving from it; an explicit
+    # call and the operation's record do (`OperatorResolver.binop_steps`).
+    hidden_from_operators: bool = False
     is_pure: bool = False
     # `transient=True` on the binding: the stub's C++ reads or writes only
     # its arguments, retains nothing and reaches no other TPy storage.
@@ -13051,6 +13055,106 @@ class ResolvedBinop:
         param = unwrap_ref_type(fi.params[0].type)
         return (isinstance(param, TypeParamRef) and param.name in fi.type_params
                 and not contains_type_param(fi.return_type, {param.name}))
+
+
+class CompareHow(Enum):
+    """How a comparison or a membership test finds its answer."""
+    # `call.method` runs on `call`'s receiver (`ResolvedBinop.receiver_of`).
+    METHOD = auto()
+    # Two numbers no one method compares exactly: by value, each at its own
+    # type.
+    NUMBERS = auto()
+    # Two of the str or the bytes family, a class derived from one
+    # included, that no declared method compares: by value.
+    TEXT = auto()
+    # Identity: a plain Enum's members, a type without `__eq__` inside a
+    # tuple or a union.
+    SAME_OBJECT = auto()
+    # A tuple, element by element (`parts`); `in` over a tuple literal.
+    ELEMENTS = auto()
+    # `==` or `!=` with an Optional: None first, then `parts[0]`.
+    OPTIONAL = auto()
+    # A union, by the members the two values hold: `parts` has every left
+    # member with each right one in turn, a side that is no union being its
+    # one member. Empty for a recursive alias inside itself, whose parts are
+    # the enclosing union's again.
+    UNION = auto()
+    # By the operands' concrete types: a type parameter, a static protocol,
+    # an Any.
+    BY_VALUE = auto()
+    # `in`: each value the haystack iterates, by `parts[0]`.
+    ITERATE = auto()
+    # A TypedDict's key.
+    FIELD = auto()
+    # An ordering of two sets, a subset test.
+    SUBSET = auto()
+    # Accepted by sema, rendered by no lowering.
+    NO_RULE = auto()
+
+
+class LoopHow(Enum):
+    """What a loop steps."""
+    # What `__iter__` returns.
+    CALL_ITER = auto()
+    # The source itself: its `__iter__` hands back the object, or it has
+    # only `__next__`.
+    STEP_SOURCE = auto()
+    # A range, a generator object, a lazy `[x] * n`, an enum class, a
+    # `SpanIter`: the runtime steps it and no method of a class runs.
+    INTRINSIC = auto()
+    # By the source's concrete type: a type parameter, a protocol.
+    BY_VALUE = auto()
+
+
+@dataclass(frozen=True)
+class LoopSteps:
+    """Which functions a loop runs (`SemanticContext.loop`)."""
+    how: LoopHow
+    # The `__iter__` (`__aiter__`) that runs, as declared.
+    iter_fi: 'FunctionInfo | None' = None
+    # The `__next__` (`__anext__`) of what is stepped, None where that is a
+    # protocol's.
+    next_fi: 'FunctionInfo | None' = None
+    # `iter_fi` takes the source over.
+    consumes: bool = False
+
+    @property
+    def steps_by_own_next(self) -> bool:
+        """The source is an iterator of its own whose `__next__` reports the
+        end by its StopIteration error return."""
+        nx = self.next_fi
+        return (self.how is LoopHow.STEP_SOURCE and nx is not None
+                and not nx.params
+                and nx.error_return_type == qnames.STOP_ITERATION)
+
+
+@dataclass(frozen=True)
+class Comparison:
+    """Which function a comparison or a membership test runs
+    (`SemanticContext.operation`)."""
+    how: CompareHow
+    # METHOD. A membership test's receiver is its right operand.
+    call: 'ResolvedBinop | None' = None
+    # The answer is the opposite of what runs: `!=` through `__eq__`,
+    # `not in`. A tuple's `!=` negates the whole, over `==` parts; an
+    # Optional's or a union's does not, its parts being `!=` themselves.
+    negated: bool = False
+    # The comparisons it is made of. A membership test's have the element
+    # on the left and the needle on the right.
+    parts: 'tuple[Comparison, ...]' = ()
+    # METHOD, where the declared class of the right operand is a strict
+    # subclass of the left's: `call` asks the right operand, this one the
+    # left. Python asks the right one first exactly where the right object's
+    # class is a strict subclass of the left object's, which only the running
+    # program knows. None for two operands declared of one class, and where
+    # the left's declared class has no such method.
+    left_first: 'Comparison | None' = None
+    # ELEMENTS under an ordering: how the first two elements that differ by
+    # `parts` are ordered. `parts` is empty where an element has no `__eq__`
+    # and the runtime orders both ways instead.
+    order_parts: 'tuple[Comparison, ...]' = ()
+    # ITERATE: how the haystack is stepped.
+    steps: 'LoopSteps | None' = None
 
 
 @dataclass

@@ -1,0 +1,1 @@
+main.py:8: error: Type 'set[int32]' does not satisfy 'Comparable' required by 'sorted'

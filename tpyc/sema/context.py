@@ -33,7 +33,8 @@ from ..facts import (FACT_CHECKS, Fact, Seal, check_trait_query, close_trait_win
 
 if TYPE_CHECKING:
     from .registration import LateGroup
-    from ..parse import TpyGeneratorExpression
+    from ..parse import (TpyBinOp, TpyComprehensionGenerator, TpyForEach,
+                         TpyGeneratorExpression)
     from .flow_facts import FlowFacts
     from .pending_num import DeferredIntOp, PendingNumCell
     from ..parse.type_resolver import TypeResolver
@@ -56,7 +57,7 @@ from ..typesys import (
     contains_hole, replace_holes, undeduced_hole_message,
     TpyType, TypeRegistry, ContainerLiteralInfo, ListLiteralInfo, ViewTypeFamily, ViewVarInfo, TypeParamKind, IntLiteralType,
     INT32, BIGINT, NominalType, ReadonlyType, OwnType, OptionalType, TupleType,
-    PtrType,
+    PtrType, Comparison, LoopSteps,
     RecursiveAliasInstanceType, recursive_union_alternatives, ConcreteFrameType,
     ConcreteGenType,
     PendingContainerType, PendingListType, PendingDictType, PendingSetType,
@@ -2110,6 +2111,45 @@ class LoopClauseEdges:
     break_consumed: list[frozenset[str]] = field(default_factory=list)
 
 
+class Operand(NamedTuple):
+    """One operand of a comparison or membership test."""
+    # As analyzed (narrowed, a number literal's its own), then as settled.
+    type: TpyType
+    # Whether it is a readonly receiver, which only the scope open at the
+    # node says.
+    readonly: bool = False
+    # A container literal's own type, only its elements settled: what it is
+    # as an argument, where the parameter gives it its type, as it does a
+    # number literal's. None for any other operand.
+    literal: TpyType | None = None
+
+    @property
+    def argument(self) -> TpyType:
+        """The type it is ranked with as an argument."""
+        return self.type if self.literal is None else self.literal
+
+
+class PendingOperation(NamedTuple):
+    """A comparison or membership test of a body still under analysis."""
+    node: TpyBinOp
+    left: Operand
+    right: Operand
+
+
+class PendingLoop(NamedTuple):
+    """A `for` or a comprehension clause of a body still under analysis,
+    over `source`."""
+    node: TpyForEach | TpyComprehensionGenerator
+    source: Operand
+
+
+def loop_key(node: TpyForEach | TpyComprehensionGenerator
+             ) -> TpyForEach | TpyComprehensionGenerator:
+    """What the record of loop `node` is kept under: a loop built for a
+    generator expression is its clause."""
+    return getattr(node, "comp_clause", None) or node
+
+
 @dataclass
 class FunctionTrackingState:
     """Per-function analysis state.
@@ -2487,6 +2527,14 @@ class FunctionTrackingState:
     # called again with the type once the rows' list types are resolved,
     # which is after the settle (`PendingNums.when_elem_known`).
     after_list_resolution: list[tuple['TpyType', Callable[['TpyType'], None]]] = field(default_factory=list)
+    # The body's comparisons, membership tests and loops, whose records are
+    # written once the body settled (`OperationRecorder.write_records`).
+    pending_operations: 'list[PendingOperation | PendingLoop]' = field(
+        default_factory=list)
+    # Those over a local of the enclosing function whose type that function
+    # decides: it takes them over when this body ends.
+    enclosing_operations: 'list[PendingOperation | PendingLoop]' = field(
+        default_factory=list)
     # The list literals handed out undecided to a slot declared as a typed
     # container in the statement under analysis, with the node: the slot's
     # coercion decides each, and the statement's end any it did not reach.
@@ -2908,7 +2956,8 @@ class FunctionTrackingState:
 
 
 def _snapshot_verdict(value: object) -> 'str | None':
-    if is_parse_node(value) or isinstance(value, FunctionInfo):
+    if is_parse_node(value) or isinstance(value, (
+            FunctionInfo, PendingOperation, PendingLoop)):
         return SHARE
     if isinstance(value, (TpyType, StorageKey)):
         return SKIP
@@ -2919,11 +2968,12 @@ def seed_identity_objects(value: object, memo: dict) -> None:
     """Map every object under `value` that must NOT be cloned to ITSELF, so a
     `deepcopy` through `memo` hands the original back.
 
-    Two kinds qualify. Parse nodes: the tree the analysis reads, which no
+    Three kinds qualify. Parse nodes: the tree the analysis reads, which no
     snapshot owns. Registry `FunctionInfo`s: the call-graph objects Phase-2
     mutation propagation reads facts off BY IDENTITY, reached from a state
-    through a call edge. `TpyType`s are skipped -- shared, possibly cyclic,
-    and nothing keys on their identity.
+    through a call edge. Pending operations: nothing writes to one, and a
+    body saves all it has so far at each nested def. `TpyType`s are skipped
+    -- shared, possibly cyclic, and nothing keys on their identity.
     """
     seed_identity(value, memo, _snapshot_verdict)
 
@@ -3278,6 +3328,11 @@ class SemanticContext:
     # analysis depends on the slot it meets, runs only that slot step
     # (`ExpressionAnalyzer.reenter`).
     analysis_records: IdentityMap = field(default_factory=IdentityMap)
+    # Per comparison and membership test, and per loop and comprehension
+    # clause, which function it runs; read through `operation` and `loop`.
+    operations: (
+        'IdentityMap[TpyBinOp | TpyForEach | TpyComprehensionGenerator,'
+        ' Comparison | LoopSteps]') = field(default_factory=IdentityMap)
     # The slot the expressions analyzed now meet: where it is not the
     # committed one, a slot step decides types only -- the ownership
     # records, coercions and pending settlements wait for the committed
@@ -3805,6 +3860,9 @@ class SemanticContext:
     # operand type (`OperatorResolver.unaryop_result`), for a constant
     # typed without the analyzer (`literal_utils.const_expr_type`).
     unaryop_result: 'Callable[[TpyType, str], TpyType | None] | None' = None
+    # Installed by the analyzer: the records of the settled body's
+    # operations (`OperationRecorder.write_records`).
+    write_operation_records: 'Callable[[], None] | None' = None
     # Installed by the analyzer: a type resolved from a written annotation
     # after the module's annotations were finalized, finalized as they were
     # (imported aliases expanded, generic recursive aliases minted).
@@ -5417,6 +5475,30 @@ class SemanticContext:
             return BIGINT
         return self.default_int_type
 
+    def register_operation(self, op: PendingOperation | PendingLoop) -> None:
+        """Have the body's settle write the record of `op`."""
+        if self.func.settled:
+            raise AssertionError(
+                "Internal error: operation analyzed after its body settled",
+                op.node)
+        self.func.pending_operations.append(op)
+
+    def operation(self, node: TpyBinOp) -> Comparison:
+        """Which function comparison or membership test `node` runs."""
+        record = self.operations.get(node)
+        if record is None:
+            raise AssertionError(
+                "Internal error: comparison without a record", node.loc)
+        return record
+
+    def loop(self, node: TpyForEach | TpyComprehensionGenerator) -> LoopSteps:
+        """Which functions loop or comprehension clause `node` runs."""
+        record = self.operations.get(loop_key(node))
+        if record is None:
+            raise AssertionError("Internal error: loop without a record",
+                                 node.iterable.loc)
+        return record
+
     def reset_function_tracking(self) -> None:
         """Reset all per-function tracking state."""
         self.func = FunctionTrackingState()
@@ -5734,7 +5816,8 @@ class SemanticContext:
           -- `save_function_state` hands them back as themselves; the trial
           binds only into the lambda's own child scope/namespace.
         - Module-level type cache (``expr_types``), the analysis records
-          (``analysis_records``) and the literal/view
+          (``analysis_records``), the operation records (``operations``)
+          and the literal/view
           counters and registries (``literal_counter``,
           ``container_literals``, ``pending_generic_counter``,
           ``str_var_counter``, ``str_vars``, ``bytes_var_counter``,
@@ -5755,6 +5838,9 @@ class SemanticContext:
         saved_func = self.save_function_state()
         saved_expr_types = self.expr_types.copy()
         saved_records = self.analysis_records.copy()
+        # The trial records into a map of its own, dropped with it.
+        saved_operations = self.operations
+        self.operations = IdentityMap()
         saved_literal_counter = self.literal_counter
         saved_container_literals = dict(self.container_literals)
         saved_pending_generic_counter = self.pending_generic_counter
@@ -5796,6 +5882,7 @@ class SemanticContext:
             self.expr_types.update(saved_expr_types)
             self.analysis_records.clear()
             self.analysis_records.update(saved_records)
+            self.operations = saved_operations
             self.literal_counter = saved_literal_counter
             self.container_literals.clear()
             self.container_literals.update(saved_container_literals)

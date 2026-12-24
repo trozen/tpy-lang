@@ -39,7 +39,8 @@ from .context import (BindingProvenance, BorrowKind, BorrowTracker,
                       ConsumeCause, ConstantReads,
                       CompTarget, FunctionTrackingState, LoanInfo,
                       NestedMutationMark, NonOwningNotes, OwnIterMove,
-                      PendingCopy, PendingLocal, SemanticContext, SitedKey,
+                      PendingCopy, PendingLocal, Operand, PendingOperation,
+                      SemanticContext, SitedKey,
                       LIVE_HANDLE_FIELDS)
 from .storage_walk import StorageKey
 
@@ -69,6 +70,12 @@ def _placement() -> PlacementTable:
     table.record(N.TpyIf(N.TpyName("c"), [], []), {'r': INT32}, per_arm=True)
     table.back_at_entry('e')
     return table
+
+
+def _pending_operation() -> PendingOperation:
+    return PendingOperation(
+        N.TpyBinOp(N.TpyName("a"), "==", N.TpyName("b")),
+        Operand(INT32), Operand(INT32))
 
 
 def _populated() -> FunctionTrackingState:
@@ -148,6 +155,8 @@ def _populated() -> FunctionTrackingState:
         pending_num_splices=[N.TpyName("q")],
         int_tparam_reads=[(N.TpyName("n"), N.TpyName("n"))],
         awaiting_container=[(1, N.TpyName("ys"))],
+        pending_operations=[_pending_operation()],
+        enclosing_operations=[_pending_operation()],
         after_list_resolution=[(INT32, _Recorder(N.TpyName("rows")))],
         arm_decl_sites=[(N.TpyIf(N.TpyName("c"), [], []), "r",
                          N.TpyVarDecl("r", None, N.TpyName("c")))],
@@ -211,7 +220,7 @@ _FIXTURE_FIELDS = {
     'pending_container_exprs', 'arm_decl_sites',
     'pending_num_deferred', 'pending_num_splices', 'int_tparam_reads',
     'awaiting_container',
-    'after_list_resolution',
+    'after_list_resolution', 'pending_operations', 'enclosing_operations',
     'borrow_tracker', 'owning_reads', 'kept_reads', 'tuple_sinks',
     'union_landings',
     'noted_places',

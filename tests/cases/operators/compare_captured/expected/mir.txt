@@ -1,0 +1,12 @@
+main::__tpy_init: uncovered (module initialization)
+main::unmutated@6:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::grown@15:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::by_dict@29:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::by_text@39:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::in_genexpr@52:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+main::main@77:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::<genexpr>@55:24: uncovered (unsupported capture of an enclosing local)
+main::<genexpr>@56:13: uncovered (unsupported parameter type)
+main::<genexpr>@58:29: uncovered (unsupported capture of an enclosing local)
+main::Holder.method@68:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::Holder.__init__@65:4: covered (storage: no_proof_required), summary: known

@@ -56,7 +56,6 @@ from ...value_category import (
     is_value_emit_rvalue, head_kept_argument,
 )
 from ... import modules as builtin_modules
-from ...modules import get_error_return_next_element_type
 from ...modules.type_resolution import (owning_traversal, traverses_owning)
 from ...compilation_context import get_current_compiler
 from ...symbol_binding import SymbolKind, lookup_imported
@@ -955,6 +954,11 @@ class FrameBuilder:
             setattr(new_stmt, fname, lifted)
         if new_handlers is not None:
             new_stmt.handlers = new_handlers
+        if isinstance(stmt, TpyForEach):
+            # Sema keys the loop's record by its node, and the copy is a
+            # new one.
+            sema = self.analyzer.ctx
+            sema.operations[new_stmt] = sema.loop(stmt)
         return new_stmt
 
     def _lift_awaits_in_stmt(self, func: TpyFunction, stmt: TpyStmt,
@@ -2736,13 +2740,12 @@ class FrameBuilder:
         iterable_type = self.narrowed_value_optional_iter_type(stmt.iterable, env.get_resolved_type(stmt.iterable))
 
         # The source IS the iterator: `typing.Iterator` (a generator frame, a
-        # combinator, a protocol param) or a user type whose `__next__` is
-        # `@error_return`.
+        # combinator, a protocol param) or a user type the loop steps by its
+        # own `@error_return` `__next__`.
         is_iterator = consuming or (
             is_protocol_type(iterable_type)
             and iterable_type.qualified_name() == "typing.Iterator")
-        if is_iterator or get_error_return_next_element_type(
-                iterable_type, registry=self.analyzer.registry) is not None:
+        if is_iterator or self.analyzer.ctx.loop(stmt).steps_by_own_next:
             fields: list[tuple[str, str]] = []
             if holds_source or self._source_held(stmt, pinned_roots):
                 # The source iterator lives in the frame -- owned when fresh,

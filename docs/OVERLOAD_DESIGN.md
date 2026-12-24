@@ -662,7 +662,10 @@ the operand, so `A(1) == B(1)` with `A.__eq__(self, o: A)` and
 is looked up as its explicit call looks it up, inherited ones included
 (`OperatorResolver.dunder_overloads` over
 `ProtocolChecker.lookup_record_method_overloads`), so `a < b` runs the
-`__lt__` a class inherits, and so does `x in d` with `__contains__`.
+`__lt__` a class inherits, and so does `x in d` with `__contains__`. A
+builtin's methods bound with `_hidden_from_operators=True` are the exception: the explicit call finds
+them, the operator does not, inherited or not
+(BUGS.md#builtin-subclass-ordering-refused).
 
 **An operator on a record answers like its explicit dunder call**
 (`answers_as_call`: the receiver is a user, library or `@native` record):
@@ -697,7 +700,7 @@ fallback to `right.__radd__`
 (`tests/cases/operators/error_operator_conversion_tie`,
 `tests/cases/operators/error_dispatch_operator_ambiguous`). Not covered:
 Python's `NotImplemented` and its subclass-first rule for reflected
-operators -- for arithmetic a forward annotation that refuses the operand
+operators (for comparisons BUGS.md#compare-subclass-reflected-priority) -- for arithmetic a forward annotation that refuses the operand
 acts as `NotImplemented` would, so `a + b` with `A.__add__(self, o: A)` and
 `B.__radd__(self, o: A)` runs `B.__radd__` where CPython runs `A.__add__`
 (BUGS.md#operator-annotation-refusal-acts-as-notimplemented) -- and an

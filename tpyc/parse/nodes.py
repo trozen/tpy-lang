@@ -2138,6 +2138,10 @@ class TpyForEach(TpyStmt):
     # Set by parser: the iterable as the program spells it, the loop's name
     # in a diagnostic about its iterator.
     iter_text: str | None = None
+    # Set by sema on a loop it builds for a generator expression: the clause
+    # it is.
+    comp_clause: 'TpyComprehensionGenerator | None' = field(
+        default=None, repr=False)
 
     def exprs(self) -> list[TpyExpr]:
         return [self.iterable]
@@ -3161,6 +3165,7 @@ class TpyFunction(_Node):
     emits_const: bool = False
     readonly_opt_out: bool = False
     is_pure: bool = False
+    hidden_from_operators: bool = False
     is_transient: bool = False
     # `checks_signals=True` on the binding -- see FunctionInfo.checks_signals.
     checks_signals: bool = False

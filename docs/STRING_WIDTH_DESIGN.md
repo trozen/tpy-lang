@@ -20,7 +20,7 @@ design change.
 |--------|-------|
 | `str` = Python code-point semantics within the width's representable range | Decided |
 | Single build knob "string width" in {1, 2, 4, PEP-393}, default 4 | Decided |
-| `char` = a representable code point, type derived from the width (not a separate knob) | Decided |
+| `char` = a representable code point, type derived from the width (not a separate knob) | Superseded 2026-12-24, see below |
 | Width is a whole-artifact ABI property | Decided |
 | Blessed default (4) + opt-out; precompiled libs require width match | Decided |
 | Width-agnostic library contract (sema-enforced core + lint/test obligations) | Decided |
@@ -29,6 +29,13 @@ design change.
 | Build widths 1 (ATS) and 4 (extensions) | Not started -- first impl |
 | Width 2 (UCS-2) and PEP-393 dynamic | Deferred -- documented future modes |
 | Current `str` (`std::string`, byte-indexed, `char`=`char`, ASCII-only methods) | Shipped; superseded by this design |
+
+**`char` (user, 2026-12-24).** A character of a `str` is to be a one-character
+`str`, as in Python: `s[i]`, iteration and `chr(n)` give a `str`, `ord` the
+integer, and `char` remains at most an opt-in type for C++ bindings (TODO.md,
+"`char` leaves everyday code"). The sections below still describe `char` as the
+code-point type; rework them when this design is picked up. Storage, width and
+O(1) indexing do not depend on it.
 
 ## Motivation
 

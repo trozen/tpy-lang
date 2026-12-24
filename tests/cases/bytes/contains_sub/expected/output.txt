@@ -4,3 +4,9 @@ True
 True
 True
 False
+view True False False True True
+view call True True
+view int True False True True
+empty view True False True True False
+empty bytes True True True False False
+empty bytearray True True False False

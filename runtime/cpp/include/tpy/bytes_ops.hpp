@@ -444,6 +444,8 @@ inline Bytes bytes_upper(BytesView b) {
 }
 
 inline bool bytes_contains_sub(BytesView haystack, BytesView needle) {
+    // An empty haystack's end is also where an empty needle is found.
+    if (needle.empty()) return true;
     return std::search(haystack.begin(), haystack.end(),
                        needle.begin(), needle.end()) != haystack.end();
 }

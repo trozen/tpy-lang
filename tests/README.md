@@ -98,6 +98,17 @@ from pytest's own output.
   buried in the warnings summary), the summary includes a bold-yellow
   `STALE FINGERPRINTS` banner naming the refresh command(s). The session stays
   green, but the stale fingerprint cannot be missed.
+- `tpy| operation records:` counts the comparisons, membership tests and loops
+  whose record from sema was compared with what the lowering decided
+  (`lowered_operations.py`; a disagreement fails its case): the ones whose
+  method was compared, the ones checked by operator, types and shape only (the
+  lowered node names no method: a plain C++ operator, a tuple or a union, a
+  loop), the records nothing lowered at their location answers to, and the
+  lowered operations no record answers to. Not compared:
+  which methods the elements of a tuple and the members of a union run, how a
+  plain `for` or a comprehension steps its source, and a method that is
+  `_hidden_from_operators` where the lowering, which knows none, picks another; the unit
+  tests of the records cover those (`tpyc/sema/test_operation_records.py`).
 
 ## MIR verdict snapshot
 

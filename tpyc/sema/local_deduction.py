@@ -67,7 +67,7 @@ from ..typesys import (bind_view,
 from .call_lends import TempLend, ViewLend
 from .context import (
     PENDING_CONTAINER_TYPES, ProbeSlot,
-    contains_pending_leaf,
+    contains_pending_leaf, Operand,
 )
 from ..namespace import BindingKind
 from .receiver_calls import method_writes_receiver
@@ -2462,9 +2462,47 @@ class LocalTypeDeduction:
         self._finalize_pending_elem_type_fields()
         self._finalize_pending_in_bindings()
         self._finalize_arm_decl_types()
+        self._settle_operation_types()
         self._check_unresolved_pending_generics()
         self.pend.assert_settled(getattr(func, "body", None))
         self.pend.drop_cells()
+
+    def _settle_operation_types(self) -> None:
+        """Settle the operand types of the body's comparisons, membership
+        tests and loops. One over a local of the enclosing function that this
+        body does not decide waits for that function's own resolution."""
+        fs = self.ctx.func
+        inner = fs.in_nested_def or (
+            isinstance(fs.current_function, TpyFunction)
+            and fs.current_function.is_genexpr)
+
+        def settle(t: TpyType) -> TpyType:
+            return self._deep_resolve_pending(t, settle_views=True,
+                                              keep_open=inner)
+
+        def settled(o: Operand) -> Operand:
+            return o._replace(type=settle(o.type), literal=(
+                None if o.literal is None
+                else o.literal.map_inner_types(settle)))
+
+        def is_open(o: Operand) -> bool:
+            types = [o.type]
+            if o.literal is not None:
+                types += o.literal.inner_types()
+            return any(
+                contains_pending_leaf(t) or isinstance(t, PendingViewType)
+                or nests_pending_view(t) for t in types)
+
+        own = []
+        for op in fs.pending_operations:
+            operands = {name: settled(o) for name, o in op._asdict().items()
+                        if isinstance(o, Operand)}
+            op = op._replace(**operands)
+            if inner and any(map(is_open, operands.values())):
+                fs.enclosing_operations.append(op)
+            else:
+                own.append(op)
+        fs.pending_operations = own
 
     def _finalize_arm_decl_types(self) -> None:
         """Give the binding that declares a name in each arm of a
@@ -2662,20 +2700,25 @@ class LocalTypeDeduction:
                     decls[name] = self._deep_resolve_pending(vtype)
 
     def _deep_resolve_pending(self, typ: TpyType, *,
-                              settle_views: bool = False) -> TpyType:
+                              settle_views: bool = False,
+                              keep_open: bool = False) -> TpyType:
         """Replace every Pending* container leaf in a (possibly composite) type
         with its registry-resolved type, recursing through wrapper/composite
         types via `map_inner_types`. A genuinely-unresolved Pending (no resolved
         type yet) is left as-is for the downstream unresolved-type diagnostic.
         `settle_views` also resolves a PendingViewType leaf, to its family's
         owned type when unresolved -- for callers running after view
-        resolution."""
+        resolution. `keep_open` leaves as they are the numbers and views an
+        enclosing function has still to decide."""
         if isinstance(typ, PendingNumType):
+            if keep_open and not self.pend.settled_all(typ):
+                return typ
             return self.pend.concrete(typ)
         if settle_views and isinstance(typ, PendingViewType):
             info = self.ctx.view_vars(typ.family).get(typ.var_id)
-            return (info.resolved_type if info is not None and info.resolved_type
-                    else typ.family.owned_type)
+            if info is not None and info.resolved_type:
+                return info.resolved_type
+            return typ if keep_open else typ.family.owned_type
         resolved = self._resolved_container_type(typ)
         if resolved is not None:
             return resolved
@@ -2685,10 +2728,12 @@ class LocalTypeDeduction:
                 # A dict or set inside another container literal is the
                 # container its parts spell; its cells are the outer one's.
                 return typ.spelled(tuple(
-                    self._deep_resolve_pending(p, settle_views=settle_views)
+                    self._deep_resolve_pending(p, settle_views=settle_views,
+                                               keep_open=keep_open)
                     for p in typ.parts()))
         return typ.map_inner_types(
-            lambda t: self._deep_resolve_pending(t, settle_views=settle_views))
+            lambda t: self._deep_resolve_pending(t, settle_views=settle_views,
+                                                 keep_open=keep_open))
 
     def _resolved_container_type(self, typ: TpyType) -> TpyType | None:
         """The registry-resolved type for a Pending* container, else None."""

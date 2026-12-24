@@ -519,6 +519,26 @@ class float32(Comparable, Equatable, Stringable, Representable):
     @pure
     def __lt__(self, other: float32) -> bool: ...
 
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: float32) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: float32) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: float32) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: float32) -> bool: ...
+
 
 @builtin_type("tpy.int8")
 @native("int8_t")
@@ -651,6 +671,26 @@ class int8(Comparable, Equatable, AnyFixedInt, AnyFixedSigned, Stringable, Repre
     @readonly
     @pure
     def __lt__(self, other: int8) -> bool: ...
+
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: int8) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: int8) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: int8) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: int8) -> bool: ...
 
 
 @builtin_type("tpy.int16")
@@ -785,6 +825,26 @@ class int16(Comparable, Equatable, AnyFixedInt, AnyFixedSigned, Stringable, Repr
     @pure
     def __lt__(self, other: int16) -> bool: ...
 
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: int16) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: int16) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: int16) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: int16) -> bool: ...
+
 
 @builtin_type("tpy.int32")
 @native("int32_t")
@@ -917,6 +977,26 @@ class int32(Comparable, Equatable, AnyFixedInt, AnyFixedSigned, Stringable, Repr
     @readonly
     @pure
     def __lt__(self, other: int32) -> bool: ...
+
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: int32) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: int32) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: int32) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: int32) -> bool: ...
 
 
 @builtin_type("tpy.int64")
@@ -1051,6 +1131,26 @@ class int64(Comparable, Equatable, AnyFixedInt, AnyFixedSigned, Stringable, Repr
     @pure
     def __lt__(self, other: int64) -> bool: ...
 
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: int64) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: int64) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: int64) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: int64) -> bool: ...
+
 
 @builtin_type("tpy.uint8")
 @native("uint8_t")
@@ -1183,6 +1283,26 @@ class uint8(Comparable, Equatable, AnyFixedInt, AnyFixedUnsigned, Stringable, Re
     @readonly
     @pure
     def __lt__(self, other: uint8) -> bool: ...
+
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: uint8) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: uint8) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: uint8) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: uint8) -> bool: ...
 
 
 @builtin_type("tpy.uint16")
@@ -1317,6 +1437,26 @@ class uint16(Comparable, Equatable, AnyFixedInt, AnyFixedUnsigned, Stringable, R
     @pure
     def __lt__(self, other: uint16) -> bool: ...
 
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: uint16) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: uint16) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: uint16) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: uint16) -> bool: ...
+
 
 @builtin_type("tpy.uint32")
 @native("uint32_t")
@@ -1447,6 +1587,26 @@ class uint32(Comparable, Equatable, AnyFixedInt, AnyFixedUnsigned, Stringable, R
     @readonly
     @pure
     def __lt__(self, other: uint32) -> bool: ...
+
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: uint32) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: uint32) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: uint32) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: uint32) -> bool: ...
 
 
 @builtin_type("tpy.uint64")
@@ -1579,6 +1739,26 @@ class uint64(Comparable, Equatable, AnyFixedInt, AnyFixedUnsigned, Stringable, R
     @pure
     def __lt__(self, other: uint64) -> bool: ...
 
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: uint64) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: uint64) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: uint64) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: uint64) -> bool: ...
+
 
 @builtin_type("tpy.char")
 @native("char")
@@ -1644,6 +1824,31 @@ class char(Sized, Equatable, Stringable, Representable):
     @readonly
     @pure
     def __eq__(self, other: char) -> bool: ...
+
+    @native(cpp_template="({self} != {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: char) -> bool: ...
+
+    @native(cpp_template="({self} < {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __lt__(self, other: char) -> bool: ...
+
+    @native(cpp_template="({self} <= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: char) -> bool: ...
+
+    @native(cpp_template="({self} > {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: char) -> bool: ...
+
+    @native(cpp_template="({self} >= {0})", _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: char) -> bool: ...
 
     @cpp_template("(static_cast<void>({self}), 1)")
     @readonly
@@ -1941,6 +2146,38 @@ class String(NativeIterable[char], Iterable[char], Comparable, Equatable, String
     @pure
     def __lt__(self, other: String) -> bool: ...
 
+    @dispatch
+    @native("tpy::str_contains", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __contains__(self, value: str) -> bool: ...
+
+    @dispatch
+    @native("tpy::str_contains", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __contains__(self, value: char) -> bool: ...
+
+    @native("tpy::ne", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: String) -> bool: ...
+
+    @native("tpy::le", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: String) -> bool: ...
+
+    @native("tpy::gt", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: String) -> bool: ...
+
+    @native("tpy::ge", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: String) -> bool: ...
+
 
 
 @builtin_type("tpy.StrView")
@@ -2179,3 +2416,35 @@ class StrView(NativeIterable[char], Iterable[char], Comparable, Equatable, Strin
     @readonly
     @pure
     def __lt__(self, other: StrView) -> bool: ...
+
+    @dispatch
+    @native("tpy::str_contains", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __contains__(self, value: str) -> bool: ...
+
+    @dispatch
+    @native("tpy::str_contains", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __contains__(self, value: char) -> bool: ...
+
+    @native("tpy::ne", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ne__(self, other: StrView) -> bool: ...
+
+    @native("tpy::le", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __le__(self, other: StrView) -> bool: ...
+
+    @native("tpy::gt", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __gt__(self, other: StrView) -> bool: ...
+
+    @native("tpy::ge", function=True, _hidden_from_operators=True)
+    @readonly
+    @pure
+    def __ge__(self, other: StrView) -> bool: ...

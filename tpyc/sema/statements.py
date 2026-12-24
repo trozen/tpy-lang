@@ -110,7 +110,7 @@ from .call_lends import (
 )
 from .context import (
     ConstantReads, ParkedFunctionState, nonconstant_message, type_param_kind,
-    BindingSource, CallOperands, ConsumeCause, OwnSlot, binding_source, literal_element_source, reads_readonly, PendingLocal,
+    BindingSource, CallOperands, ConsumeCause, Operand, OwnSlot, PendingLoop, binding_source, literal_element_source, reads_readonly, PendingLocal,
     LoopClauseEdges,
     record_borrow_binding, record_stmt_borrow_binding,
     holds_generator_object, holds_frame_object, note_owned_local,
@@ -3210,6 +3210,7 @@ class StatementAnalyzer:
             enum_type = self._resolve_enum_iterable(stmt)
             if enum_type is not None:
                 stmt.enum_iterable = enum_type
+                self._register_loop(stmt, enum_type)
                 elem_type = enum_type
                 self._check_loop_var_rebind(stmt, elem_type)
                 self._record_for_loop_var_type(stmt, elem_type)
@@ -3245,6 +3246,12 @@ class StatementAnalyzer:
                 finally:
                     self.ctx.for_head_bodies.pop()
                 self.ctx.consume_traversal(stmt.iterable, stmt)
+                cur_fn = self.ctx.func.current_function
+                if not (isinstance(cur_fn, TpyFunction)
+                        and stmt is cur_fn.genexpr_loop):
+                    # A generator expression's own source was registered
+                    # where it is written, at its type there.
+                    self._register_loop(stmt, iterable_type)
                 is_readonly_iterable = readonly_object(iterable_type)
                 inner_iterable_type = unwrap_readonly(unwrap_own(unwrap_ref_type(iterable_type)))
                 # Resolve TypeParamRef to its bound for element type extraction
@@ -4371,6 +4378,10 @@ class StatementAnalyzer:
             loan.elem_sources if stmt.is_tuple_unpack else None)
         return bool(loan.sources)
 
+    def _register_loop(self, stmt: TpyForEach, source: TpyType) -> None:
+        self.ctx.register_operation(PendingLoop(stmt, Operand(
+            source, receiver_is_readonly(self.ctx, stmt.iterable, source))))
+
     def _analyze_async_for(self, stmt: TpyForEach) -> None:
         """Analyze `async for x in ait: <body>` (v1.5 M6).
 
@@ -4386,6 +4397,7 @@ class StatementAnalyzer:
                 "function body", stmt)
 
         iterable_type = self.expr.analyze_expr(stmt.iterable)
+        self._register_loop(stmt, iterable_type)
         # A readonly iterable runs its `__aiter__` as declared
         # (`_resolve_statement_dunder` asks the receiver's readonly).
         iterable_inner = unwrap_readonly(unwrap_own(unwrap_ref_type(

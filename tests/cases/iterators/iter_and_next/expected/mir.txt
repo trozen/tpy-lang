@@ -1,0 +1,65 @@
+main::__tpy_init: uncovered (module initialization)
+main::bag_gen@94:0: uncovered (reference yield)
+main::words_gen@100:0: uncovered (unsupported hoisted value)
+main::count_gen@105:0: uncovered (container source needs a place)
+main::maybe_gen@110:0: uncovered (loop source release across a suspension)
+main::pair_gen@116:0: uncovered (unsupported parameter type)
+main::down_gen@121:0: uncovered (container source needs a place)
+main::total@127:0: uncovered (async body)
+main::twice@139:0: uncovered (async body)
+main::nested@146:0: uncovered (async body)
+main::crossed@164:0: uncovered (async body)
+main::main@173:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::Bag.__iter__@25:4: uncovered (reference yield)
+main::Bag.__next__@29:4: uncovered (error-return body)
+main::Words.__iter__@34:4: covered (storage: no_facts: storage facts have not been published)
+main::Words.__next__@39:4: uncovered (error-return body)
+main::Count.__iter__@52:4: covered (storage: no_proof_required), summary: known
+main::Count.__next__@55:4: uncovered (error-return body)
+main::Pair.__iter__@70:4: uncovered (generic body)
+main::Pair.__next__@74:4: uncovered (generic body)
+main::Down.__iter__@84:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+main::Down.__next__@87:4: uncovered (error-return body)
+main::P.__init__@15:4: covered (storage: no_proof_required), summary: known
+main::Bag.__init__@22:4: covered (storage: no_proof_required), summary: known
+main::Count.__init__@47:4: covered (storage: no_proof_required), summary: known
+main::Pair.__init__@66:4: uncovered (generic constructor)
+main::Down.__init__@81:4: covered (storage: no_proof_required), summary: known
+part_dispatch::__tpy_init: uncovered (module initialization)
+part_dispatch::total@33:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_dispatch::main@40:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_dispatch::Row.__span__@20:4: uncovered (unsupported metadata: wrap)
+part_dispatch::Row.__span__@20:4#2: uncovered (unsupported metadata: wrap)
+part_dispatch::Row.__iter__@24:4: uncovered (no body to lower)
+part_dispatch::Row.__iter__@29:4: uncovered (no body to lower)
+part_dispatch::Cell.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_dispatch::Row.__init__@16:4: covered (storage: no_proof_required), summary: known
+part_owned::__tpy_init: uncovered (module initialization)
+part_owned::main@21:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_owned::Source.__iter__@16:4: uncovered (reference yield)
+part_owned::Token.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::wrapped@74:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::bump_all@82:0: uncovered (async body)
+part_positions::main@91:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::Base.__iter__@21:4: uncovered (reference yield)
+part_positions::Base.__next__@26:4: uncovered (error-return body)
+part_positions::Base.bump@29:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::Once.__iter__@53:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_positions::Once.__next__@56:4: uncovered (error-return body)
+part_positions::Wrap.__iter__@70:4: uncovered (generic body)
+part_positions::Item.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_positions::Base.__init__@18:4: covered (storage: no_proof_required), summary: known
+part_positions::Sum.__init__@41:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::Once.__init__@50:4: covered (storage: no_proof_required), summary: known
+part_positions::Wrap.__init__@66:4: uncovered (generic constructor)
+part_views::__tpy_init: uncovered (module initialization)
+part_views::cells@38:0: uncovered (reference yield)
+part_views::values@43:0: uncovered (unsupported hoisted value)
+part_views::main@48:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_views::Shelf.__span__@23:4: uncovered (unsupported metadata: wrap)
+part_views::Shelf.__span__@23:4#2: uncovered (unsupported metadata: wrap)
+part_views::Shelf.__iter__@27:4: uncovered (view of container storage), summary: opaque (view of container storage)
+part_views::Shelf.__next__@31:4: uncovered (error-return body)
+part_views::Cell.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_views::Shelf.__init__@18:4: covered (storage: no_proof_required), summary: known

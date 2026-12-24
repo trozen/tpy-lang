@@ -1493,12 +1493,11 @@ class Parser:
     def _reject_free_function_method_kwargs(
         qname: str, kw: dict[str, object], dec: ast.expr,
     ) -> None:
-        for method_kw in ("element_access",):
+        for method_kw in ("element_access", "_hidden_from_operators"):
             if method_kw in kw:
                 raise ParseError(
                     f"@{bare_name(qname)}({method_kw}=...) is only valid "
-                    f"on a method stub: a free function has no receiver "
-                    f"whose elements it acts on", dec)
+                    f"on a method stub: a free function has no receiver", dec)
 
     @staticmethod
     def _check_element_access_twin_above(
@@ -1795,7 +1794,7 @@ class Parser:
                             f"@{bare_name(qname)}({call_kw}=...) is only valid on a "
                             f"function or method stub: it declares what a bound C++ "
                             f"call does", dec)
-                for method_kw in ("element_access",):
+                for method_kw in ("element_access", "_hidden_from_operators"):
                     if method_kw in kw:
                         raise ParseError(
                             f"@{bare_name(qname)}({method_kw}=...) is only valid "
@@ -2131,6 +2130,10 @@ class Parser:
             if qname == qnames.NATIVE:
                 if not isinstance(pos, str):
                     raise ParseError("@native on protocol requires a C++ concept name string argument", dec)
+                if "_hidden_from_operators" in kw:
+                    raise ParseError(
+                        f"@{bare_name(qname)}(_hidden_from_operators=...) is "
+                        f"only valid on a method stub", dec)
                 # Store the raw form; sema's `register_protocol` applies
                 # `ensure_qualified()` when copying into ProtocolInfo.
                 cpp_concept = pos
@@ -2664,6 +2667,7 @@ class Parser:
         is_readonly = False
         readonly_opt_out = False
         is_pure = False
+        hidden_from_operators = False
         transient_dec: ast.expr | None = None
         checks_signals_dec: ast.expr | None = None
         is_hotpath = False
@@ -2768,6 +2772,7 @@ class Parser:
                 if alias is not None:
                     cpp_template, native_name = alias, None
                 self._reject_type_fact_kwargs(qname, kw, dec)
+                hidden_from_operators = kw.get("_hidden_from_operators", False)
                 if kw.get("transient"):
                     transient_dec = dec
                 if kw.get("checks_signals"):
@@ -3054,6 +3059,7 @@ class Parser:
             declared_readonly=is_readonly,
             readonly_opt_out=readonly_opt_out,
             is_pure=is_pure,
+            hidden_from_operators=hidden_from_operators,
             is_transient=transient_dec is not None,
             checks_signals=checks_signals_dec is not None,
             has_auto_readonly_decorator=auto_readonly_dec is not None,

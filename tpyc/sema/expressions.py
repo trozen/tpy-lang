@@ -93,13 +93,14 @@ from ..prescan import (
     walrus_names_of)
 from ..diagnostics import Scope, SemanticError, OPTIONAL_NONE_ACCESS_WARNING, not_assigned_message
 from .. import qnames
-from .context import AnalysisRecord, ConsumeCause, ProbeSlot, GenericCallRoute, CompClauseRoute, CompTarget, CompCandidate, GenericCtorRoute, GenericMethodRoute, StepRoute, GenexprCreation, PENDING_CONTAINER_TYPES, is_body_like_scope, contains_pending_leaf, holds_frame_object, frame_binding_fact, record_frame_binding_roots, call_param_args, CallOperands, binding_source, LambdaResultCheck, LambdaWrites, ClosureWrites, type_param_kind
+from .context import AnalysisRecord, Operand, PendingLoop, PendingOperation, ConsumeCause, ProbeSlot, GenericCallRoute, CompClauseRoute, CompTarget, CompCandidate, GenericCtorRoute, GenericMethodRoute, StepRoute, GenexprCreation, PENDING_CONTAINER_TYPES, is_body_like_scope, contains_pending_leaf, holds_frame_object, frame_binding_fact, record_frame_binding_roots, call_param_args, CallOperands, binding_source, LambdaResultCheck, LambdaWrites, ClosureWrites, type_param_kind
 from .arg_binding import peel_coercions, source_view
 from ..value_category import (frame_factory_callee, peel_coerce, is_rvalue_source, binds_owned_value, async_result_aliases,
                              return_type_is_cpp_ref, peel_value_wrappers,
                              lent_operands, origin_shared, call_operands,
                              consuming_only, method_owner_type, origin_open)
 from .alias_rebind import stamp_bind_kind, unpack_target_records
+from .operations import RECORDED_OPS
 from .binding_ownership import CompMove, step_handover_paths
 from .elem_paths import leaf_paths
 from .compatibility import (TupleSink, callable_slot_spelling,
@@ -3517,6 +3518,13 @@ class ExpressionAnalyzer:
                 self._record_branches(expr, left.orelse(right))
         else:
             right_type = operand(expr.right)
+        if expr.op in RECORDED_OPS:
+            self.ctx.register_operation(PendingOperation(expr, *(
+                Operand(t, receiver_is_readonly(self.ctx, e, t),
+                        t if isinstance(e, (TpyArrayLiteral, TpyDictLiteral,
+                                            TpySetLiteral)) else None)
+                for e, t in ((expr.left, left_type),
+                             (expr.right, right_type)))))
         if expr.op in _PENDING_NUM_BINOPS and (
                 is_pending_num(left_type) or is_pending_num(right_type)):
             deferred = self._pending_binop(expr, left_type, right_type)
@@ -3809,7 +3817,7 @@ class ExpressionAnalyzer:
                     f"TypedDict '{right_type.name}' has no key '{key}'", expr.left)
             if right_record:
                 contains_overloads = self.operators.dunder_overloads(
-                    right_record, "__contains__")
+                    right_record, "__contains__", printed=True)
                 if contains_overloads:
                     # A literal needle is ranked as the literal, as the
                     # explicit call's argument is.
@@ -4243,8 +4251,8 @@ class ExpressionAnalyzer:
         # The operand is an argument of the dunder whichever way the
         # operator renders: a subclass instance there takes the upcast's
         # lost-override warning, as at a call. Sema resolves the left
-        # operand's dunder first, while Python asks a right operand whose
-        # class overrides the reflected dunder first (`plain == sub`).
+        # operand's dunder first, while Python asks a right operand of a
+        # subclass first (`plain == sub`).
         param = self.operators.received_params(result)[0]
         actual = unwrap_readonly(unwrap_own(unwrap_ref_type(operand_type)))
         expected = unwrap_readonly(unwrap_ref_type(param.type))
@@ -4639,7 +4647,8 @@ class ExpressionAnalyzer:
             return
         for check_type, name in sides:
             record = self.ctx.registry.get_record_for_type(check_type)
-            if record is None or self.operators.receiver_dunders(record, name):
+            if record is None or self.operators.receiver_dunders(
+                    record, name, printed=True):
                 return
         check_type, name = sides[0]
         if name == "__ne__":
@@ -6672,12 +6681,12 @@ class ExpressionAnalyzer:
         def clause_loop(g: TpyComprehensionGenerator, source: TpyExpr,
                         body: list[TpyStmt], at: 'SourceLocation | None') -> TpyForEach:
             if g.unpack_vars is None:
-                return TpyForEach(g.var, source, body, loc=at)
+                return TpyForEach(g.var, source, body, loc=at, comp_clause=g)
             synth = fresh("__for_tup_gx")
             unpack = TpyTupleUnpack(targets=list(g.unpack_vars),
                                     value=TpyName(synth, loc=at), loc=at)
             return TpyForEach(synth, source, [unpack] + body, loc=at,
-                              is_tuple_unpack=True)
+                              is_tuple_unpack=True, comp_clause=g)
 
         # One nested loop per clause, each clause's filters guarding what
         # runs inside it, the yield innermost. Only clause 0's source is the
@@ -7277,6 +7286,9 @@ class ExpressionAnalyzer:
                 self.ctx.probe_slot_scope(False):
             iterable_type = self.analyze_expr(gen.iterable)
         self.ctx.consume_traversal(gen.iterable, gen.iterable)
+        self.ctx.register_operation(PendingLoop(gen, Operand(
+            iterable_type,
+            receiver_is_readonly(self.ctx, gen.iterable, iterable_type))))
         inner = unwrap_readonly(iterable_type)
         # The implicit `__iter__()` call, as the for statement records it;
         # before the comp scope, where a target named like the source's root

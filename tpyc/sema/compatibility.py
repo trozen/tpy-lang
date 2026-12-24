@@ -5071,6 +5071,7 @@ class TypeCompatibility:
                 self._check_unpack_claim(r)
         self.project_copies(copies, added,
                             before if start is None else start)
+        self.ctx.write_operation_records()
 
     def _check_unpack_claim(self, r: UnpackClaim) -> None:
         """An unpack consuming its tuple NAME has its source's record: the
@@ -5279,7 +5280,8 @@ class TypeCompatibility:
             if not (binding.clause == len(gens) - 1
                     and self.ctx.func.current_scope is not None
                     and binding.depth == self.ctx.func.current_scope.depth
-                    and len(reads) == 1 and reads[0] is inner):
+                    and len(reads) == 1 and reads[0] is inner
+                    and inner not in self.ctx.repeated_reads):
                 return False
             return self._whole_var_moves(gen, inner, CompMove.RECEIVER)
         read = self.element_read(inner, values=True)

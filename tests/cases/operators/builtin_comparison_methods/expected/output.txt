@@ -1,0 +1,38 @@
+int32 True True True False
+int64 True True True False
+uint8 True True True False
+int True True True False
+float False True False True
+float32 False True False True
+nested True False False
+bool True True
+bool order False False True True
+nested False True True
+bool False True
+bool order True True False False
+nan True False False False
+bound True False True True
+inherited True False True False
+set True True False False True
+str True True False False
+in True False True
+char in True False
+literal True False False True
+literal in True False
+String True True True
+StrView False True False True False
+bytes True True False False
+bytearray True False True
+BytesView False True False True
+char True True False False True
+subclass True False True True
+subclass literal True False True
+bytes subclass True True False
+helper name  True
+variable ['e', 'h', 'l', 'l', 'o'] ['o', 'l', 'l', 'h', 'e']
+literal ['e', 'h', 'l', 'l', 'o'] 5
+literal reversed ['o', 'l', 'l', 'h', 'e']
+empty 0
+max o e
+pick 1
+bool [False, True, True] True

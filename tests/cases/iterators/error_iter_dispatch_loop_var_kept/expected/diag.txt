@@ -1,0 +1,1 @@
+main.py:50: error: reference to 'c' may outlive its storage; use copy(c) for an independent value

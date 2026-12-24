@@ -1,0 +1,1 @@
+CPython makes no copy, so the class's __copy__ does not run there.
