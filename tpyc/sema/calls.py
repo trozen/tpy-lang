@@ -66,6 +66,7 @@ from ..modules.type_resolution import iteration_shape, owning_element_slot
 from ..namespace import BindingKind, Blocked, NameBinding
 from ..coercions import (CoercionContext, VALUE_TO_PTR, callable_fits,
                          owning_param)
+from ..cpp_names import qualified_cpp_name
 from ..facts import FactError
 from ..symbol_binding import SymbolKind, lookup_imported
 from . import own_copy
@@ -564,7 +565,6 @@ def _cross_module_cpp_overlay(
     bare short name and fail the C++ build. Qualifies by the record's defining
     module, mirroring codegen's native_cpp_names population (incl. @native
     records' native_name); same-module / builtin records stay bare."""
-    from ..codegen_cpp.context import qualified_cpp_name  # local import: avoid sema->codegen_cpp cycle (cf. typesys.py)
     registry = ctx.registry
     current_module = ctx.module_name
     overlay: dict[str, str] = {}

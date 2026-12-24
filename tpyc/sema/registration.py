@@ -1347,7 +1347,8 @@ def publish_constant_value(ctx: 'SemanticContext', decl: ConstantDecl,
             FieldInfo.constant_value.publish(cc, value)
 
 
-def build_record_self_type(record: TpyRecord, qname: str | None = None) -> NominalType:
+def build_record_self_type(record: 'TpyRecord | RecordInfo',
+                           qname: str | None = None) -> NominalType:
     """Build a NominalType representing Self for a record, preserving type param kinds.
 
     `qname` is the record's module-qualified name (from RecordInfo.qualified_name);

@@ -19,7 +19,7 @@ TOP = {
     "diagnostics": "shared", "qnames": "shared", "module_names": "shared",
     "namespace": "shared", "scc": "shared", "cycle_detection": "shared",
     "toolchain": "shared", "cpp_template": "shared", "facts": "shared",
-    "cpp_names": "shared",
+    "cpp_names": "shared", "codegen_error": "shared",
     "compilation_context": "shared", "frontend_diagnostics": "shared",
     "resumable_shape": "shared", "holders": "shared", "symbol_binding": "shared",
     "frame_capture": "shared",

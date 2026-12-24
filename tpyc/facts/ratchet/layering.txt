@@ -45,10 +45,6 @@ parse/nodes -> sema/arg_binding [tc] ArgBinding
 parse/nodes -> sema/context [tc] LoanInfo
 parse/nodes -> sema/storage_walk [tc] StorageKey
 parse/type_resolver -> import_order [tc] ReaderView
-sema/calls -> codegen_cpp [pkg] <package>
-sema/calls -> codegen_cpp/context [func] qualified_cpp_name
-sema/compatibility -> codegen_cpp [pkg] <package>
-sema/compatibility -> codegen_cpp/context [func] expand_cpp_template
 sema/context -> import_order [tc] ReaderView
 thir/constants -> codegen_cpp [pkg] <package>
 thir/constants -> codegen_cpp/context [top] CondRegion
@@ -132,8 +128,6 @@ thir/temp_plan -> codegen_cpp [pkg] <package>
 thir/temp_plan -> codegen_cpp/forms [top] LocalBinding
 thir/validate -> codegen_cpp [pkg] <package>
 thir/validate -> codegen_cpp/forms [top] is_plain_nonvalue
-typesys -> codegen_cpp [pkg] <package>
-typesys -> codegen_cpp/context [func] CodeGenError,local_class_cpp,qualified_cpp_name
 typesys -> parse [pkg] <package>
 typesys -> parse/nodes [func] TpyArrayLiteral,TpyDictLiteral,TpyListRepeat,TpySetLiteral
 typesys -> parse/nodes [tc] TpyArrayLiteral,TpyCall,TpyDictLiteral,TpyExceptHandler,TpyExpr,TpyFunction,TpyImport,TpyListComprehension,TpyListRepeat,TpyMethodCall,TypeRefNode

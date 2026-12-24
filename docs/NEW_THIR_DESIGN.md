@@ -38,7 +38,7 @@ Five packages of one uv workspace, each with its declared dependencies and one p
 - A new dependency between packages, or a change of the node set, is the user's decision. File sizes are looked at after
   every slice.
 - Known limits: Python lets a private module be imported; `tpy_lower` can reach the driver, since it shares `tpyc/` with
-  sema. Before the old printer can go, `tpyc/typesys.py` and `tpyc/sema/` must stop using its helpers (six places).
+  sema.
 
 ## The route
 

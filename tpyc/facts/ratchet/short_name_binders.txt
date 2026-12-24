@@ -76,7 +76,6 @@ interop/sema_validators.py:warn_export_class_return_alias: .get_record x1
 macro_api.py:BuilderContext.get_static_method_return_type: .get_record x1
 macro_api.py:CallMacroContext.get_record_fields: .get_record x1
 macro_api.py:ClassInfo._iter_parent_records: .get_record x1
-macro_api.py:_MacroContextBase._get_record_info: .get_record x1
 macro_api.py:_MacroContextBase.lookup_function_signatures: .get_function x1
 macro_api.py:_MacroContextBase.lookup_imported_name: .get_enum x1
 macro_api.py:_resolve_record_name: .get_record x1

@@ -19,7 +19,8 @@ from types import MappingProxyType
 from typing import Any, Callable, ClassVar, Collection, Iterable, Iterator, Mapping, NamedTuple, NoReturn, Optional, Protocol, Sequence, TYPE_CHECKING, TypeVar
 
 from . import qnames
-from .cpp_names import escape_cpp_name, type_param_cpp_name
+from .codegen_error import CodeGenError
+from .cpp_names import escape_cpp_name, qualified_cpp_name, type_param_cpp_name
 from .module_names import public_module_name
 from .compilation_context import compiled_module, get_current_compiler, require_current_compiler
 from .identity_map import IdentityMap, IdentitySet, Shared
@@ -265,7 +266,6 @@ def error_return_to_cpp(name: str, current_module: str | None,
     Aliased imports (`from X import error as MyErr`) resolve to the
     underlying record's canonical name before cross-module qualification.
     """
-    from tpyc.codegen_cpp.context import qualified_cpp_name
     bare = bare_name(name)
     record = registry.find_record(bare)
     if record and record.native_name:
@@ -291,7 +291,6 @@ def exception_record_cpp(record: 'RecordInfo', current_module: str | None) -> st
     """The C++ type of the exception class `record` at a catch or raise in
     `current_module`: its `@native` name, else its module-qualified name,
     else (declared here) its own name, nested classes `::`-joined."""
-    from tpyc.codegen_cpp.context import local_class_cpp, qualified_cpp_name
     if record.native_name:
         return record.native_name
     if (record.module is None or current_module is None
@@ -443,8 +442,6 @@ def recursive_alias_cpp_name(qname: str) -> str | None:
     in the module being generated (`RenderEnv.recursive_alias_render_scope`):
     another user module's alias qualified from its qname, None for the
     module's own (rendered by its spelling) or outside a codegen pass."""
-    # codegen_cpp imports this module, so its spelling helper is imported here.
-    from tpyc.codegen_cpp.context import qualified_cpp_name
     scope = active_render_env().recursive_alias_render_scope
     if scope is None or "." not in qname:
         return None
@@ -1653,8 +1650,6 @@ def int_type_arg_cpp(arg: int, owner: str, param: str) -> str:
     reaches C++ here, so the range is enforced here too: sema's located
     check covers the positions it walks, this one every position."""
     if not 0 <= arg <= INT_TYPE_ARG_MAX:
-        # codegen_cpp imports this module.
-        from .codegen_cpp.context import CodeGenError
         raise CodeGenError(
             f"integer type argument {param} = {arg} of '{owner}' is out of "
             f"range (0 to {INT_TYPE_ARG_MAX})")
@@ -2948,10 +2943,13 @@ def type_contains_own(typ: 'TpyType', _under_optional: bool = False,
     return False
 
 
+_Receiver = TypeVar("_Receiver", bound='TpyType')
+
+
 def coro_struct_owner(owning_type_qname: 'str | None',
-                      receiver: 'NominalType',
-                      registry: 'TypeRegistry') -> 'NominalType':
-    """Owner NominalType for naming a method's coro / resumable-frame struct.
+                      receiver: '_Receiver',
+                      registry: 'TypeRegistry') -> '_Receiver | NominalType':
+    """Owner type for naming a method's coro / resumable-frame struct.
 
     The struct is emitted once, for the method's DEFINING record. When the
     method is inherited (its `owning_type_qname` differs from the receiver's

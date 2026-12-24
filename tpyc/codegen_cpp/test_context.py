@@ -78,7 +78,7 @@ class TestExpandCppTemplate:
 
     def test_unsubstituted_arg_raises(self):
         # The extra argument would never be evaluated.
-        with pytest.raises(CodeGenError, match=r"never substitutes .*\{1\}"):
+        with pytest.raises(CodeGenError, match=r"^internal error: .*never substitutes .*\{1\}"):
             expand_cpp_template("{self}.f({0})", "obj", "a", "unused")
 
     def test_cpp_braces_in_substituted_value(self):

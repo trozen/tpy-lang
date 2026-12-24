@@ -1,0 +1,20 @@
+subclass 2
+instance 3
+twin 6
+open_instance 2
+own_param 1
+declared 0
+aliased 12
+asked_by_call True
+inside 1
+renamed b
+value_bound 4
+sized 1
+sized_subclass 5
+sized_forwarded 9
+same_name a! 3
+shadowed near
+builtins 3
+bare_builtin 0
+versions 5
+unanswered 6

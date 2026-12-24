@@ -72,6 +72,7 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/sema/expressions.py", "_try_unbound_self_field_access"): ACCEPTANCE,
     ("tpyc/sema/iter_loans.py", "_declares_element_cursor"): ACCEPTANCE,
     ("tpyc/sema/iter_loans.py", "visit"): ACCEPTANCE,
+    ("tpyc/sema/list_elem.py", "without_readonly_twins"): SELECTION,
     ("tpyc/sema/loop_frames.py", "_exit_body_write"): EFFECT,
     ("tpyc/sema/loop_frames.py", "call_write"): EFFECT,
     ("tpyc/sema/method_expansion.py", "_apply_implicit_auto_readonly"): DECLARATION,

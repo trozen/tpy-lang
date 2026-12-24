@@ -1,10 +1,11 @@
 """Per-compilation state access via ``ContextVar``.
 
 ``Compiler.compile()`` wraps its body in ``with activate_compiler(self):``;
-leaf modules (``typesys``, ``type_def_registry``, ``codegen_cpp.context``)
-reach the active instance via ``get_current_compiler()`` (soft) or
-``require_current_compiler()`` (strict). See ``docs/IR_DESIGN.md`` and the
-``Compiler Front-end Performance`` section of ``CLAUDE.md`` for the
+leaf modules (``typesys``, ``type_def_registry``, ``cpp_names``,
+``codegen_cpp.context``) reach the active instance via
+``get_current_compiler()`` (soft) or ``require_current_compiler()``
+(strict). See ``docs/IR_DESIGN.md`` and the ``Compiler Front-end
+Performance`` section of ``CLAUDE.md`` for the
 broader migration. Parallel in-process compilation is not yet safe --
 ``_dynamic_attached_qnames`` (type_def_registry) and the
 ``_evaluating_send`` / ``_evaluating_sync`` / ``_evaluating_movable``

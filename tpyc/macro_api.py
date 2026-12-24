@@ -687,31 +687,74 @@ class _MacroContextBase:
         self._ctx = ctx
         self._loc = loc
 
-    def _get_record_info(self, type_info: TypeInfo) -> Any:
-        """Look up RecordInfo for a TypeInfo, or None."""
-        if type_info._tpy_type is None:
-            return None
-        return self._ctx.registry.get_record(type_info.name)
+    def _receiver(self, type_info: TypeInfo) -> 'tuple[TpyType | None, Any]':
+        """The type a query asks about and its RecordInfo, each or None. A
+        generic named bare (`self_type`) is asked at its own parameters, the
+        type `self` has inside it."""
+        receiver = type_info._tpy_type
+        if receiver is None:
+            return None, None
+        record_info = self._ctx.registry.get_record_for_type(receiver)
+        if (record_info is not None and record_info.type_params
+                and isinstance(receiver, NominalType)
+                and not receiver.type_args):
+            from .sema.registration import build_record_self_type
+            receiver = build_record_self_type(
+                record_info, record_info.qualified_name())
+        return receiver, record_info
 
     def get_field_type(self, type_info: TypeInfo, name: str) -> TypeInfo | None:
-        """Get the type of a named field on a record (including inherited), or None."""
-        record_info = self._get_record_info(type_info)
+        """The type of field `name` read on a class or built-in receiver, at
+        the receiver's type arguments, or None. An inherited field counts;
+        the nearest declaration answers."""
+        receiver, record_info = self._receiver(type_info)
         if record_info is None:
             return None
-        for f in self._ctx.registry.get_all_fields(record_info):
-            if f.name == name:
-                return TypeInfo.from_tpy_type(f.type)
-        return None
+        field = self._ctx.protocols.lookup_record_field(record_info, name)
+        if field is None:
+            return None
+        ops = self._ctx.protocols.type_ops
+        return TypeInfo.from_tpy_type(ops.field_type_at(
+            field.type, ops.build_type_substitution(receiver)))
 
     def get_method_return_type(self, type_info: TypeInfo, name: str) -> TypeInfo | None:
-        """Get the return type of a named method on a record (including inherited), or None."""
-        record_info = self._get_record_info(type_info)
+        """The return type of method `name` (an inherited one counts) called
+        on a class or built-in receiver, at the receiver's type arguments, or
+        None. A method with several versions answers when every one a mutable
+        receiver can run returns that type, else None: the name alone does
+        not say which is called. The method's own type parameters stay
+        parameters, possibly renamed (`U_1`)."""
+        receiver, record_info = self._receiver(type_info)
         if record_info is None:
             return None
         overloads = self._ctx.registry.get_method_overloads_with_parents(record_info, name)
         if not overloads:
             return None
-        return TypeInfo.from_tpy_type(overloads[0].return_type)
+        from .sema.list_elem import without_readonly_twins
+        from .sema.overloads import filter_receiver_overloads
+        bind = self._ctx.protocols.type_ops.bind_inherited_method
+        first, *others = [
+            TypeInfo.from_tpy_type(bind(version, receiver)[1].return_type)
+            for version in without_readonly_twins(
+                filter_receiver_overloads(overloads, False))]
+        if any(other.raw_type != first.raw_type for other in others):
+            return None
+        return first
+
+    def get_iterable_element_type(self, type_info: TypeInfo) -> TypeInfo | None:
+        """Get the element type of an iterable type, or None if not iterable.
+
+        Handles built-in containers, user types with __iter__, and protocols.
+        """
+        receiver, _ = self._receiver(type_info)
+        if receiver is None:
+            return None
+        from .sema.list_literals import IterableHelper
+        helper = IterableHelper(self._ctx)
+        elem = helper.get_iterable_element_type_or_none(receiver)
+        if elem is not None:
+            return TypeInfo.from_tpy_type(elem)
+        return None
 
     def lookup_imported_name(self, name: str) -> TypeInfo | None:
         """Resolve a name visible in the current module (record or enum,
@@ -929,20 +972,6 @@ class CallMacroContext(_MacroContextBase):
             return None
         return FieldInfo.all_of(record_info, self._views, (name, False),
                                 self._ctx)
-
-    def get_iterable_element_type(self, type_info: TypeInfo) -> TypeInfo | None:
-        """Get the element type of an iterable type, or None if not iterable.
-
-        Handles built-in containers, user types with __iter__, and protocols.
-        """
-        if type_info._tpy_type is None:
-            return None
-        from .sema.list_literals import IterableHelper
-        helper = IterableHelper(self._ctx)
-        elem = helper.get_iterable_element_type_or_none(type_info._tpy_type)
-        if elem is not None:
-            return TypeInfo.from_tpy_type(elem)
-        return None
 
     @property
     def in_method(self) -> bool:
