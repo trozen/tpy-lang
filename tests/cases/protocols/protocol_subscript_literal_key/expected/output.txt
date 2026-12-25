@@ -1,0 +1,32 @@
+int: int 3 int -1 int 5 int 4
+str: str ab str cd str cd!
+int64: int64 3
+generic key: int 3 int -1
+generic value: int 3 int -1
+union: int 3 str s
+walrus: int 3 3
+owned value: 60 6
+loop int: int 1 int 2 int -1
+  walrus: int 1 1
+loop int: int 200 int 201 int -200
+  walrus: int 200 200
+loop int8: int32 1 int32 2 int32 -1
+  walrus: int32 1 1
+loop int8: int32 200 int32 201 int32 -200
+  walrus: int32 200 200
+loop int64: int64 1 int64 2 int64 -1
+  walrus: int64 1 1
+loop int64: int64 200 int64 201 int64 -200
+  walrus: int64 200 200
+comprehension: ['int32 1', 'int32 200'] ['int64 1', 'int64 200']
+loop big: int 3000000000
+loop big: int 1
+select: int8 3 int8 3
+sign over walrus: int8 -3 3
+sign over select: int8 -3
+optional: int8 | None 3 int8 | None -3
+float32: 0.5 -0.5
+typed: int8 3
+constructor: int8 5
+method: int8 6
+generator: int8 7

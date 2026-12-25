@@ -70,6 +70,10 @@ from .binding_ownership import (CompMove, bound_name,
                                 read_ownership, record_body_ownership,
                                 site_ownership)
 from .read_binding import ReadKind, resolve_read
+from .settled import (move_settled, note_elements, note_into_any,
+                      note_literal, register_settled,
+                      restore as settled_restore,
+                      snapshot as settled_snapshot)
 from .landings import (Boundary, UnionLanding, binding_boundary,
                        boundary_of,
                        builds_member_wrapper, holds_slot_wrapper,
@@ -1599,6 +1603,11 @@ class TypeCompatibility:
         list literal decided -- so a candidate can ask it and lose without
         leaving a trace. The query runs the check the committed slot runs,
         its refusals included; only its writes wait.
+
+        The one write outside that rule: the settled types of the literals
+        the check reached (`register_settled`), written at every step but a
+        caller's query (`settled.write`). They only decide which settled
+        record is written, never a verdict.
         """
         if landing is None:
             landing = UnionLanding(boundary)
@@ -1613,13 +1622,16 @@ class TypeCompatibility:
                 fresh_decided=fresh_decided)
             if boundary is not None:
                 self.register_landing(boundary, landing.members)
+            register_settled(self.ctx, boundary, landing, source_expr, actual)
             return result
         with self.ctx.probe_slot_scope(ProbeSlot.QUERY):
-            return self._check_type_compatible(
+            result = self._check_type_compatible(
                 actual, expected, context, loc, source_expr, is_return,
                 coercion_ctx, target_is_storage_form, landing, param=param,
                 local=local, readonly_escape=readonly_escape,
                 fresh_decided=fresh_decided)
+        register_settled(self.ctx, boundary, landing, source_expr, actual)
+        return result
 
     def _local_access_remedy(self, local: TpyType, after: bool,
                              readonly_escape: bool,
@@ -1999,6 +2011,40 @@ class TypeCompatibility:
             f"e.g. RuntimeError(str(e))", loc)
 
     def _check_compat(
+        self, actual: TpyType, expected: TpyType, context: str,
+        loc: SourceLocation | None = None,
+        source_expr: TpyExpr | None = None,
+        is_return: bool = False,
+        coercion_ctx: CoercionContext | None = None,
+        target_is_storage_form: bool = False,
+        sink_owns: bool | None = None,
+        *,
+        slot_readonly: bool = False,
+        landing: 'UnionLanding | None' = None,
+        param: ArgParam | None = None,
+    ) -> CompatResult:
+        """`_check_compat_core`, with the settled-type notes of the value
+        it checks kept on `landing` (`settled.note_literal`) only where the
+        check accepts it."""
+        if landing is None:
+            return self._check_compat_core(
+                actual, expected, context, loc, source_expr, is_return,
+                coercion_ctx, target_is_storage_form, sink_owns,
+                slot_readonly=slot_readonly, landing=landing, param=param)
+        snap = settled_snapshot(landing)
+        slot = self._resolve_recursive_refs(expected)
+        note_literal(landing, source_expr, actual, slot)
+        result = self._check_compat_core(
+            actual, expected, context, loc, source_expr, is_return,
+            coercion_ctx, target_is_storage_form, sink_owns,
+            slot_readonly=slot_readonly, landing=landing, param=param)
+        if isinstance(result, CompatError):
+            settled_restore(landing, snap)
+        else:
+            note_elements(self.ctx, landing, source_expr, slot)
+        return result
+
+    def _check_compat_core(
         self, actual: TpyType, expected: TpyType, context: str,
         loc: SourceLocation | None = None,
         source_expr: TpyExpr | None = None,
@@ -2475,12 +2521,17 @@ class TypeCompatibility:
                         # goes to: what the check writes about the value is
                         # written against that member, not against one
                         # tried and refused.
+                        snap = settled_snapshot(landing)
                         result = self._check_compat(actual, member, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form, sink_owns, slot_readonly=slot_readonly, landing=landing, param=param)
                         if landing is not None and not landing_exempt(
                                 expected, actual_unwrapped, member):
                             if landing.boundary is None:
                                 self.ctx.assert_union_boundary()
                             landing.record(member)
+                        elif landing is not None:
+                            # The value enters the slot itself, not the
+                            # exempt member: the outer note stands.
+                            settled_restore(landing, snap)
                     return result
             # A concrete container variable whose elements would each fit a union
             # member is NOT implicitly converted: an element-wise rebuild into the
@@ -3723,6 +3774,7 @@ class TypeCompatibility:
         # constraint. Default-resolve here so the cell's typeid is stable.
         if coercion.name == "into_any":
             actual = self._resolve_pending_for_any_storage(actual)
+            note_into_any(self.ctx, expr, actual)
         bare_expected = unwrap_own(unwrap_readonly(unwrap_ref_type(
             unwrap_send_sync(expected))))
         actual = literal_conversion_source(actual, expected)
@@ -5144,6 +5196,7 @@ class TypeCompatibility:
         fs.owning_reads = []
         fs.copies_from = None
         fs.settled = True
+        move_settled(self.ctx)
         for read in fs.noted_places:
             place = self.ctx.place_reads[read]
             leaf = self.ctx.get_expr_type(read)

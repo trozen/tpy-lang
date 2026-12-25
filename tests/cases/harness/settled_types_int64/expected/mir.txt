@@ -1,0 +1,3 @@
+main::__tpy_init: uncovered (module initialization)
+main::walrus@5:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::main@15:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

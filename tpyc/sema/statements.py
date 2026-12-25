@@ -12,6 +12,8 @@ import itertools
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Callable, Iterator, NamedTuple
 
+from .settled import (Kind, landed as settled_landed, record_aug,
+                      record_natural, record_value, settle_record)
 from ..compilation_context import get_current_compiler
 from ..holders import Holder, IterHolder
 from ..typesys import peel_slot, readonly_object, pending_view_of, readonly_protects, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
@@ -2996,6 +2998,8 @@ class StatementAnalyzer:
             self._analyze_del_attr(stmt)
         elif isinstance(stmt, TpyExprStmt):
             self._analyze_discarded(stmt.expr, stmt)
+            record_natural(self.ctx, boundary_of(stmt, "expr"), stmt.expr,
+                           "P-stmt", Kind.NO_SLOT)
         elif isinstance(stmt, TpyReturn):
             prev_in_return = self.ctx.func.in_return_value
             self.ctx.func.in_return_value = True
@@ -7925,6 +7929,16 @@ class StatementAnalyzer:
                     stmt.name, existing_type, var_type,
                     self.ctx.func.current_scope,
                     stmt.loc.line if stmt.loc else 0)
+                # The reassignment check decides the value's type here; a
+                # literal it converts nothing for (a literal-seeded local
+                # taking it as it is) no check lands, and with no pending
+                # cell no binding record takes it either: it enters at the
+                # type the check gave the local.
+                boundary = binding_boundary(stmt)
+                if (self.pend.cell_for(stmt.name) is None
+                        and not settled_landed(self.ctx, boundary)):
+                    settle_record(self.ctx, boundary, stmt.init, var_type,
+                                  row="D", kind=Kind.GAP)
             else:
                 # New variable: resolve IntLiteralType/FloatLiteralType.
                 joins_stores = self.pend.joins_bindings(stmt.name, init_type)
@@ -7975,6 +7989,8 @@ class StatementAnalyzer:
                 # the storage to concrete types via downstream passes; this
                 # aligns sema's view so type queries return the same answer.
                 var_type = resolve_int_literals(var_type, self.ctx.default_int_for_literal)
+                record_value(self.ctx, binding_boundary(stmt), stmt.init,
+                             var_type, row="E", kind=Kind.GAP)
             # Strip OwnType from init_type: ownership of the source variable
             # doesn't transfer to the target. The target determines its own
             # ownership via the OwnType wrapping logic below (line ~2570).
@@ -9907,6 +9923,7 @@ class StatementAnalyzer:
                 f"Operator '{op_spelling(stmt.op)}=' is not supported between "
                 f"{target} and {value}", stmt)
         stmt.resolved_binop = result
+        record_aug(self.ctx, stmt)
         if seeded_target:
             self.pend.check_late_result(stmt, f"'{op_spelling(stmt.op)}='",
                                         result.method.return_type, target)
@@ -9924,6 +9941,7 @@ class StatementAnalyzer:
             # the one an owning slot may move (BUGS.md#subscript-key-arg-temp).
             self.ctx.reread_reads.add(peel_value_wrappers(stmt.target.index))
         self._analyze_aug_assign_body(stmt)
+        record_aug(self.ctx, stmt)
         if isinstance(stmt.target, TpySubscript):
             self._resolve_aug_store(stmt)
         stmt.hold_parts = aug_hold_parts(self.ctx, self.compat, stmt)

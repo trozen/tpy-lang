@@ -9,6 +9,8 @@ from dataclasses import replace as dc_replace
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from typing import Any, Callable, Iterator, Optional, Sequence
 
+from .settled import (drop_stranded, merge_settled, publish_settled_types,
+                      record_comparisons, record_reads)
 from .call_binding import ASSERT_CALL_BINDINGS, check_module_call_bindings
 from ..typesys import cell_alias_decl, reexported_alias, contains_hole, keep_anchor, make_iterator, readonly_reason, resolve_int_literals, holds_readonly, peel_slot, owned_leaf_parts, copied_value_type, type_component
 from ..typesys import (
@@ -571,8 +573,14 @@ class SemanticAnalyzer:
         self.operators = OperatorResolver(self.ctx, self.type_ops, self.protocols,
                                           self.compat)
         self.ctx.unaryop_result = self.operators.unaryop_result
-        self.ctx.write_operation_records = OperationRecorder(
-            self.ctx, self.operators).write_records
+        write_records = OperationRecorder(self.ctx, self.operators).write_records
+
+        def write_operation_records() -> None:
+            # The comparisons' settled types read the records written now.
+            nodes = [op.node for op in self.ctx.func.pending_operations]
+            write_records()
+            record_comparisons(self.ctx, nodes)
+        self.ctx.write_operation_records = write_operation_records
 
         self.pend = PendingNums(self.ctx, self.compat)
         self.compat.pend = self.pend
@@ -1660,6 +1668,7 @@ class SemanticAnalyzer:
             PHASE_ANALYZE_BODIES,
             PHASE_PHASE2_FIXPOINT,
         )
+        publish_settled_types(self.ctx, module)
         self._warn_export_class_return_alias(module)
         self._validate_export_class_dunders(module)
         self._warn_export_class_unexposed_dunders(module)
@@ -2659,6 +2668,9 @@ class SemanticAnalyzer:
         finally:
             self._genexpr_enclosing.pop()
             live.pending_operations += self.ctx.func.enclosing_operations
+            # Its settled records follow its pending facts to the
+            # enclosing state, which a trial rolls back.
+            merge_settled(live.body_settled, self.ctx.func.body_settled)
             self.ctx.func = live
             self.ctx.in_comprehension = in_comprehension
             self.ctx.cond_operand_depth = cond_depth
@@ -3793,6 +3805,7 @@ class SemanticAnalyzer:
                                           finalize=self._body_ref_finalizer(module),
                                           stmts=[stmt])
                     self.stmts.analyze_module_constant(stmt)
+                    record_reads(self.ctx, stmt, self.deduction.settled_slot)
                 # No body settles a constant's initializer, and it reads
                 # nothing a settle would decide.
                 self.ctx.write_operation_records()
@@ -3819,6 +3832,7 @@ class SemanticAnalyzer:
                                              class_body=class_body)
 
     def _exit_constant_context(self) -> None:
+        drop_stranded(self.ctx)
         self.ctx.func.current_function = None
         self.ctx.func.current_scope = None
         self.ctx.func.current_ns = None
@@ -3873,6 +3887,7 @@ class SemanticAnalyzer:
                     # registration settled its storage.
                     publish_written_type(self.ctx, cc_fld, typed.written)
                 cc_fld.default_expr = typed.init
+                record_reads(self.ctx, typed.init, self.deduction.settled_slot)
                 if typed.runtime:
                     record_info.runtime_class_constants.add(name)
                 decl = ConstantDecl(

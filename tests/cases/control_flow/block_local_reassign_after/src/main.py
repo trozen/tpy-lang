@@ -39,7 +39,7 @@ def in_try(d: int) -> int:
         print(n)
     except ZeroDivisionError:
         pass
-    n = 9
+    n = 9  # tpyc: settled(9: int)  # C++ int32: BUGS.md#block-redeclare-truncates
     return n
 
 

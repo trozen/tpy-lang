@@ -76,7 +76,7 @@ from ...parse.nodes import (
     TpyVarargPack,
 )
 from ...emitted_members import frame_struct_is_template
-from ...typesys import ANY, CallSpellingKind, call_spelling, is_binding, is_binding_record, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly, peel_slot
+from ...typesys import protocol_getitem_key, ANY, CallSpellingKind, call_spelling, is_binding, is_binding_record, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly, peel_slot
 from ...typesys import (
     qualify_shadowed_nominals,
     drop_own_marker, dyn_protocol_borrow_result, make_readonly,
@@ -8962,31 +8962,46 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
         key_view = view_key_target(unwrap_readonly(unwrap_ref_type(
             unwrap_send_sync(idx_obj_type))))
         read = _getitem_render(e, use, lc, declared)
-        return THIRSubscript(
-            result_type=rtype,
-            receiver=_sub_recv,
+        proto_key = (protocol_getitem_key(_protocol_binding(
+                         declared[e.obj.name]))
+                     if _protocol_subscript_recv(e.obj, declared, analyzer)
+                     else None)
+        # C++ picks among the receiver's variants by the key it is handed, so
+        # a literal goes as the type of the protocol's key parameter. (A
+        # store target never gets here: refused as setitem.family.)
+        index = (_literal_pin(
+                     e.index, proto_key[1], None, lc, declared,
+                     boundary=subscript_boundary(
+                         e, SubscriptDunder.GET.value, 0),
+                     cpp_repicks=True)
+                 if proto_key is not None else None)
+        if index is None:
             # The INDEX inherits the enclosing position's flushability: a
             # statement-flushed subscript (a setitem write target) lets an
             # index-call's arg temps hoist before the statement (the
             # `std::variant<..> __tmp_N = ..;` decl + bare call), like
             # any statement-position arg.
-            index=_lower_expr(e.index, lc, declared,
-                              # The KEY is read inside the lookup (and COPIED
-                              # into owned storage by a write), so it is an
-                              # OPERAND of the subscript, never a slot that
-                              # holds it past the statement.
-                              use=_ExprUse(
-                                  allow_temps=use.allow_temps,
-                                  pos=SinkPos.OPERAND, forms=_ONLY_TRANSIENT,
-                                  slot_target=(
-                                      key_view if key_view is not None
-                                      and is_bytes_view_type(key_view)
-                                      else None)),
-                              # A view-family FIELD key renders the bare
-                              # member read; the key slot binds a view of it
-                              # for the lookup, so no wrap is owed.
-                              field_owned_str_ok=isinstance(
-                                  e.index, TpyFieldAccess)),
+            index = _lower_expr(e.index, lc, declared,
+                                # The KEY is read inside the lookup (and COPIED
+                                # into owned storage by a write), so it is an
+                                # OPERAND of the subscript, never a slot that
+                                # holds it past the statement.
+                                use=_ExprUse(
+                                    allow_temps=use.allow_temps,
+                                    pos=SinkPos.OPERAND, forms=_ONLY_TRANSIENT,
+                                    slot_target=(
+                                        key_view if key_view is not None
+                                        and is_bytes_view_type(key_view)
+                                        else None)),
+                                # A view-family FIELD key renders the bare
+                                # member read; the key slot binds a view of it
+                                # for the lookup, so no wrap is owed.
+                                field_owned_str_ok=isinstance(
+                                    e.index, TpyFieldAccess))
+        return THIRSubscript(
+            result_type=rtype,
+            receiver=_sub_recv,
+            index=index,
             bounds_safe=e.bounds_safe,
             record_getitem=False,
             bound_getitem=read.binding if read is not None else None,
@@ -22553,6 +22568,7 @@ def _literal_pin(a: TpyExpr, ptype: 'TpyType | None', fi,
                  index: int = 0,
                  contract: 'ParamContract | None' = None,
                  signature: 'CallSignature | None' = None,
+                 cpp_repicks: bool = False,
                  ) -> 'THIRExpr | None':
     """ONE literal argument of an overload set (a TPy one or an `@native`
     binding set) rendered as a value of its parameter's own type
@@ -22583,7 +22599,8 @@ def _literal_pin(a: TpyExpr, ptype: 'TpyType | None', fi,
     `boundary` is applied only where the literal takes the pin."""
     table = lc.analyzer.ctx.union_landings
     pin = _literal_pin_slot(a, ptype, fi, lc.analyzer,
-                            peek_member(table, boundary))
+                            peek_member(table, boundary),
+                            cpp_repicks=cpp_repicks)
     if pin is None:
         return None
     member = member_at(table, boundary)

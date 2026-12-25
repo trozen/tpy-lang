@@ -1,0 +1,2 @@
+part_fixes.py:122: warning: Integer literal 2147483648 is outside default int32 range; inferring int (BigInt).
+main.py:44: warning: Integer literal 3000000000 is outside default int32 range; inferring int (BigInt).

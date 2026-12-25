@@ -37,6 +37,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Callable, Iterator, Mapping, Sequence
 
+from .landings import binding_boundary
+from .settled import Kind, settle_record
 from ..coercions import (Coercion, CoercionContext, int_literal_fits_fixed_int,
                          int_payload, resolve_coercion)
 from ..parse import (
@@ -2131,6 +2133,9 @@ class PendingNums:
             self.add_literal_store(cell, value, value_expr, site)
         else:
             self.add_store(cell, value, site)
+        if value_expr is not None:
+            settle_record(self.ctx, binding_boundary(site), value_expr,
+                          self.cell_type(cell), row="D", kind=Kind.GAP)
         return self.cell_type(cell)
 
     def rebind(self, name: str, value_type: TpyType,

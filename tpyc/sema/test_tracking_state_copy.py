@@ -17,6 +17,7 @@ snapshot uses: a route the seeding fails to walk has to show up as a clone,
 which it cannot do if both sides of the comparison are collected by it.
 """
 
+from tpyc.sema.settled import Kind, Settled
 import dataclasses
 import re
 from copy import deepcopy
@@ -170,6 +171,8 @@ def _populated() -> FunctionTrackingState:
                                      {("value", None): {(): INT32}})]),
         body_takings=IdentityMap([(N.TpyName("v"), {("value", None): Taking(
             N.TpyName("w"), INT32, frozenset())})]),
+        body_settled=IdentityMap([(N.TpyName("s"), {("value", None): {
+            (): Settled(N.TpyIntLiteral(1), INT32, "A", Kind.CHECK)}})]),
         noted_places=[N.TpyFieldAccess(N.TpyName("np"), "f")],
         nonowning_sites={'a': NonOwningNotes([(N.TpyName("b"), None)])},
         comp_targets=[CompTarget("b", N.TpyName("comp"), 0, 1)],
@@ -225,7 +228,7 @@ _FIXTURE_FIELDS = {
     'awaiting_container',
     'after_list_resolution', 'pending_operations', 'enclosing_operations',
     'borrow_tracker', 'owning_reads', 'kept_reads', 'tuple_sinks',
-    'union_landings', 'body_takings',
+    'union_landings', 'body_takings', 'body_settled',
     'noted_places',
     'nonowning_sites',
     'comp_targets',

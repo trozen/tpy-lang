@@ -25,9 +25,11 @@ from .. import qnames
 from . import own_copy
 from .value_range import ValueRange
 from .elem_paths import ElemPath
-from .landings import PublishedLandings, publish as publish_landings
+from .landings import (PublishedLandings, forget_holder,
+                       publish as publish_landings)
 from .pending_num import at_path
 from .takings import copies_at, kept_by_several, merge as merge_takings
+from .settled import merge_settled
 from .def_reach import Reach, def_reach, reach_at
 from .call_writes import structural_protocol_slot
 from ..facts import (FACT_CHECKS, Fact, Seal, check_trait_query, close_trait_window,
@@ -2365,6 +2367,9 @@ class FunctionTrackingState:
     # receives its value (`takings`); answered and moved into
     # `SemanticContext.module_takings` when the body settles.
     body_takings: IdentityMap = field(default_factory=IdentityMap)
+    # Each literal's settled type, by the boundary it enters (`settled`);
+    # moved into `SemanticContext.module_settled` when the body settles.
+    body_settled: IdentityMap = field(default_factory=IdentityMap)
     move_through_vars: set[str] = field(default_factory=set)
 
     # --- Prescan / last-use ---
@@ -3700,6 +3705,13 @@ class SemanticContext:
     # defaults' commit and the checks run after a body settled; published as
     # `TpyModule.takings`.
     module_takings: IdentityMap = field(default_factory=IdentityMap)
+    # Each literal's settled type by boundary (`settled`), and the settled
+    # type of each read typed by a literal or a pending type; published as
+    # `TpyModule.settled_types`.
+    module_settled: IdentityMap = field(default_factory=IdentityMap)
+    # Each copy a call filled for a default -> each written node with its
+    # copy; the ones `filled_defaults` holds are the committed calls'.
+    default_fills: IdentityMap = field(default_factory=IdentityMap)
     # Of them, the places in a nested def whose slot is a container of the
     # enclosing body, which settles after it (`_finalize_taking_slots`).
     open_taking_slots: list[Any] = field(default_factory=list)
@@ -4543,13 +4555,10 @@ class SemanticContext:
 
         walk_expr_tree(replaced, visit)
         fs = self.func
-        tables = [fs.body_takings, fs.tuple_sinks, self.module_takings,
-                  self.taken_at]
-        if self.asked_takings is not None:
-            tables.append(self.asked_takings)
         for node in gone:
-            for table in tables:
-                table.pop(node, None)
+            forget_holder(self, node)
+            fs.tuple_sinks.pop(node, None)
+            self.taken_at.pop(node, None)
         fs.owning_reads = [r for r in fs.owning_reads
                            if not (isinstance(r, CopyWords)
                                    and peel_value_wrappers(r.source) in gone)]
@@ -5654,6 +5663,12 @@ class SemanticContext:
             self.current_slot_hint = saved
 
     @property
+    def at_query(self) -> bool:
+        """Whether what is analyzed now is only asked (`ProbeSlot.QUERY`):
+        a type question, never an analysis of the program's nodes."""
+        return self.probe_slot is ProbeSlot.QUERY
+
+    @property
     def at_probe_slot(self) -> bool:
         """Whether the expressions analyzed now meet a slot that does not
         commit (`probe_slot`)."""
@@ -5730,6 +5745,7 @@ class SemanticContext:
         saved_func, saved_probe = self.func, self.probe_slot
         saved_takings = self.module_takings, self.taken_at, self.asked_takings
         self.module_takings, self.taken_at = IdentityMap(), IdentityMap()
+        saved_settled, self.module_settled = self.module_settled, IdentityMap()
         if query:
             self.asked_takings = None
         before = len(self.diagnostics)
@@ -5741,18 +5757,22 @@ class SemanticContext:
             failed = False
         finally:
             held = HeldDefault(self.func.union_landings, self.module_takings)
+            held_settled = (self.module_settled, self.func.body_settled)
             self.func, self.probe_slot = saved_func, saved_probe
             self.module_takings, self.taken_at, self.asked_takings = (
                 saved_takings)
+            self.module_settled = saved_settled
             reported = self.diagnostics[before:]
             del self.diagnostics[before:]
-            if not query and not failed:
+            error = next((d for d in reported
+                          if d.level is DiagnosticLevel.ERROR), None)
+            if not query and not failed and error is None:
+                for table in held_settled:
+                    merge_settled(self.module_settled, table)
                 if self.held_default_landings is not None:
                     self.held_default_landings.append(held)
                 else:
                     self.publish_held_landings([held])
-        error = next((d for d in reported
-                      if d.level is DiagnosticLevel.ERROR), None)
         if error is not None:
             raise SemanticError(error.message, error.loc)
 
@@ -5918,6 +5938,8 @@ class SemanticContext:
         - The recorded slot reads (``slot_reads``), Final reads
           (``final_reads``) and filled arguments (``filled_defaults``): the
           trial records into copies, dropped with it.
+        - The module's settled types (``module_settled``): a body the trial
+          settles moves its records into a table of the trial's own.
 
         Lambda AST mutations (``inferred_param_types``, ``inferred_return_type``,
         ``captured_names``, ``captures_by_value``) are the caller's
@@ -5953,6 +5975,9 @@ class SemanticContext:
         self.final_reads = IdentitySet(saved_final_reads)
         saved_filled = self.filled_defaults
         self.filled_defaults = IdentitySet(saved_filled)
+        # A settled body's records move to the module's table: a trial's
+        # land in one of its own, dropped with it.
+        saved_settled, self.module_settled = self.module_settled, IdentityMap()
         self.trial_depth += 1
         try:
             yield
@@ -5961,6 +5986,7 @@ class SemanticContext:
             self.slot_reads = saved_slot_reads
             self.final_reads = saved_final_reads
             self.filled_defaults = saved_filled
+            self.module_settled = saved_settled
             del self.pending_lambda_borrow_checks[saved_lambda_checks_len:]
             del self.pending_closure_sync_checks[saved_sync_checks_len:]
             del self.loop_binders[saved_binding_lens[0]:]

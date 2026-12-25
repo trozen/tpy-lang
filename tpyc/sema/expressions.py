@@ -10,9 +10,12 @@ from contextlib import AbstractContextManager, ExitStack, contextmanager, nullco
 from dataclasses import dataclass, fields as dc_fields, replace as dc_replace
 from typing import Callable, Iterable, Iterator, Literal, NamedTuple, Sequence, TYPE_CHECKING
 
+from .settled import (Kind, record_after_expr, record_elements,
+                      record_operator, record_test, record_value,
+                      settle_record)
 from ..holders import IterHolder
 from ..identity_map import IdentityMap, IdentitySet
-from ..typesys import readonly_object, canonical_readonly, inner_type_param_names, make_iterable, make_readonly, ElementEffect
+from ..typesys import protocol_getitem_key, readonly_object, canonical_readonly, inner_type_param_names, make_iterable, make_readonly, ElementEffect
 from ..typesys import none_identity_of, pointer_repr_optional, readonly_access, repr_shape, pointer_param_form
 from ..typesys import (own_tuple_target, pending_view_of, strip_own_type_args,
                        view_family_for_type, ViewTypeFamily, bare_protocol_param)
@@ -1057,6 +1060,7 @@ class ExpressionAnalyzer:
         to take `route`: met again, it goes through `reenter`."""
         self.ctx.analysis_records[expr] = AnalysisRecord(
             typ, slot, self.ctx.at_probe_slot, route)
+        record_after_expr(self.ctx, expr)
 
     def _top_step_commits(self) -> bool:
         """At an overload probe's slot, whether the step of the innermost
@@ -1089,7 +1093,16 @@ class ExpressionAnalyzer:
         decides nothing new. `hinted` says `slot` is the entry's own hint;
         an unhinted entry meets the hint in force. A decided node an
         earlier probe left in the tree is placed as a first analysis
-        places it, once a step meeting it commits."""
+        places it, once a step meeting it commits, and the settled types it
+        alone decides are recorded again over the probe's."""
+        typ = self._reenter(expr, slot, coercion_ctx, rec, hinted)
+        if rec.at_probe_slot and self.ctx.slot_step_commits():
+            record_after_expr(self.ctx, expr)
+        return typ
+
+    def _reenter(self, expr: TpyExpr, slot: SlotHint | None,
+                 coercion_ctx: CoercionContext | None,
+                 rec: AnalysisRecord, hinted: bool) -> TpyType:
         at_probe_slot = self.ctx.at_probe_slot
         if slot == rec.slot and (not rec.at_probe_slot or at_probe_slot):
             self._place_live_part(expr)
@@ -1992,6 +2005,8 @@ class ExpressionAnalyzer:
                                       *truthy_operands(expr))
         try:
             typ = self.analyze_expr(expr)
+            if not plain and commit:
+                record_test(self.ctx, expr)
         finally:
             self.ctx.truth_ok_node = saved
             self.ctx.truth_leaves = saved_leaves
@@ -2944,11 +2959,10 @@ class ExpressionAnalyzer:
         return (not verdict.nested and not verdict.through_optional
                 and not self._hint_converts_int(verdict.int_side, slot))
 
-    def _analyze_select_operand(self, select: TpyExpr, e: TpyExpr,
-                                declared: SlotHint,
+    def _analyze_select_operand(self, e: TpyExpr, declared: SlotHint,
                                 coercion_ctx: CoercionContext | None = None,
                                 ) -> TpyType:
-        """Analyze an operand of `select` against the declared type of the
+        """Analyze an operand of a select against the declared type of the
         select's slot, so a literal pins to it before the join sees the
         operands. A container literal takes the declared type while it is
         analysed; a tuple literal keeps its literal leaves, so they pin to
@@ -3132,6 +3146,10 @@ class ExpressionAnalyzer:
         # At a slot that does not commit the join is decided only: the
         # operands keep their nodes (`coerce_expr`).
         for attr, operand_type in operands:
+            if unwrap_readonly(operand_type) == unwrap_readonly(result):
+                record_value(self.ctx, boundary_of(expr, attr),
+                             getattr(expr, attr), result, row="L-equal",
+                             kind=Kind.GAP, containers=False)
             # A readonly qualifier on the result only restricts the use.
             if unwrap_readonly(operand_type) != unwrap_readonly(result):
                 setattr(expr, attr, self.compat.coerce_expr(
@@ -3182,6 +3200,8 @@ class ExpressionAnalyzer:
                     operand_type, result, "logical operand", operand.loc,
                     source_expr=operand, coercion_ctx=CoercionContext.INIT,
                     boundary=boundary_of(expr, attr))
+            settle_record(self.ctx, boundary_of(expr, attr), operand, result,
+                          row="L", kind=Kind.GAP)
         self._commit_select(expr, result, (), "logical operand")
         return result
 
@@ -3198,8 +3218,10 @@ class ExpressionAnalyzer:
                 # The haystack is the receiver of `__contains__`, which
                 # decides once resolved (`_analyze_binop_in`).
                 operand_scope.enter_context(self.ctx.consuming(expr.right))
-            return self._analyze_binop_in(expr, declared_slot, coercion_ctx,
-                                          operand_scope)
+            result = self._analyze_binop_in(expr, declared_slot, coercion_ctx,
+                                            operand_scope)
+        record_operator(self.ctx, expr)
+        return result
 
     def _dunder_operand_scope(
             self, expr: TpyBinOp, left_type: TpyType, stack: ExitStack,
@@ -3442,7 +3464,7 @@ class ExpressionAnalyzer:
                           operand_scope: ExitStack) -> TpyType:
         def operand(e: TpyExpr) -> TpyType:
             if declared_slot is not None and coercion_ctx is not None:
-                return self._analyze_select_operand(expr, e, declared_slot,
+                return self._analyze_select_operand(e, declared_slot,
                                                     coercion_ctx)
             if declared_slot is not None:
                 return self.analyze_expr_with_hint(e, declared_slot)
@@ -4430,6 +4452,7 @@ class ExpressionAnalyzer:
         expr.resolved_binop = result
         self.calls.commit_unpicked_writes(expr)
         self.ctx.expr_types[expr] = result.method.return_type
+        record_operator(self.ctx, expr, late=True)
 
     def _check_subscript_bounds_safe(self, expr: TpySubscript) -> None:
         """Set bounds_safe when the index is provably in [0, len(obj))."""
@@ -5182,7 +5205,7 @@ class ExpressionAnalyzer:
         The copy is the committed slot's record of the literal or
         comprehension holding `elem` (`SemanticContext.slot_step_commits`).
         The slot of the place at `boundary` is the container's element,
-        known once its type settles (`takings.element_slot`)."""
+        known once its type settles (`element_slots.element_slot`)."""
         # The element slot keeps the access the container stores at.
         slot = unwrap_own(unwrap_ref_type(elem_type))
         take(self.compat, boundary, elem, OwnType(slot))
@@ -5659,7 +5682,7 @@ class ExpressionAnalyzer:
         # Resolve pending/literal types for the variable binding
         resolved = value_type
         if isinstance(resolved, IntLiteralType):
-            resolved = self.ctx.default_int_type
+            resolved = self.ctx.default_int_for_literal(resolved)
         elif isinstance(resolved, FloatLiteralType):
             resolved = FLOAT
         elif isinstance(resolved, PendingViewType):
@@ -5776,6 +5799,8 @@ class ExpressionAnalyzer:
             # New binding
             resolved, declared = self.pend.derived_binding(
                 name, resolved, expr, loop_head=False)
+            record_value(self.ctx, boundary_of(expr, "value"), expr.value,
+                         resolved, row="D-walrus", kind=Kind.GAP)
             target_scope.define(name, resolved)
             if target_ns is not None:
                 target_ns.bind_variable(name, declared)
@@ -5925,7 +5950,7 @@ class ExpressionAnalyzer:
             arm = getattr(expr, live_field)
             self.init.restore(cond.on_true if taken else cond.on_false)
             if type_hint is not None:
-                typ = self._analyze_select_operand(expr, arm, type_hint,
+                typ = self._analyze_select_operand(arm, type_hint,
                                                    coercion_ctx)
             else:
                 with self._forward_fill(expr, arm):
@@ -5944,7 +5969,7 @@ class ExpressionAnalyzer:
             with self._runs_conditionally():
                 if type_hint is not None:
                     arm_types.append(self._analyze_select_operand(
-                        expr, arm, type_hint, coercion_ctx))
+                        arm, type_hint, coercion_ctx))
                 else:
                     with self._forward_fill(expr, arm):
                         arm_types.append(self.analyze_expr(arm))
@@ -6272,6 +6297,7 @@ class ExpressionAnalyzer:
             value_type = value_type.family.owned_type
 
         self.type_ops.validate_hashable_container_elem(key_type, "dict key", expr.loc)
+        record_elements(self.ctx, expr, make_dict(key_type, value_type), row="B")
         return make_dict(key_type, value_type)
 
     def _analyze_set_literal(
@@ -6365,6 +6391,7 @@ class ExpressionAnalyzer:
             elem_type = elem_type.family.owned_type
 
         self.type_ops.validate_hashable_container_elem(elem_type, "set element", expr.loc)
+        record_elements(self.ctx, expr, make_set(elem_type), row="B")
         return make_set(elem_type)
 
     def _analyze_list_repeat(self, expr: TpyListRepeat,
@@ -7812,7 +7839,7 @@ class ExpressionAnalyzer:
                     actual, SubscriptDunder.SET if expr.is_write_target
                     else SubscriptDunder.GET, expr)
             if isinstance(expr.index, TpySlice):
-                index = self._protocol_getitem_index(actual)
+                index = protocol_getitem_key(actual)
                 if index is not None and not (is_basic_slice_type(index[1])
                                               or is_slice_type(index[1])):
                     raise self.ctx.error(self.compat.mismatch_text(
@@ -7972,7 +7999,7 @@ class ExpressionAnalyzer:
         off the key as written."""
         with self.pend.sink(expr.index):
             key_type = self.analyze_call_arg(expr.index)
-        found = self._protocol_getitem_index(protocol)
+        found = protocol_getitem_key(protocol)
         if found is None:
             return
         name, index = found
@@ -7991,21 +8018,6 @@ class ExpressionAnalyzer:
             coercion_ctx=CoercionContext.ARG,
             param=self.calls.arg_param(getitem, name),
             boundary=subscript_boundary(expr, SubscriptDunder.GET.value, 0))
-
-    def _protocol_getitem_index(
-            self, protocol: NominalType) -> tuple[str, TpyType] | None:
-        """The name and type (at `protocol`'s type args) of the key
-        parameter of `protocol`'s one-key `__getitem__`; None when it
-        declares none."""
-        found = protocol_getitem(protocol)
-        if found is None or len(found[0].params) != 1:
-            return None
-        sig, info = found
-        name, index = sig.params[0][0], sig.params[0][1]
-        if info.type_params and protocol.type_args:
-            index = self.type_ops.substitute_types(
-                index, dict(zip(info.type_params, protocol.type_args)))
-        return name, index
 
     @staticmethod
     def _positional_receiver(record: 'RecordInfo | None') -> bool:

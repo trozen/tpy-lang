@@ -102,7 +102,7 @@ from ...typesys import (
     unwrap_send_sync,
     view_family_for_type,
 )
-from ...coercions import CoercionContext
+from ...coercions import CoercionContext, widens_without_check
 from ...modules.type_resolution import is_native_iterable, owning_element_slot
 from ...sema.call_lends import (
     Retention, call_result_lenders, separate_iterator_record_temp)
@@ -3743,8 +3743,43 @@ def _call_arity_ok(e: 'TpyCall | TpyMethodCall', fi) -> bool:
     return True
 
 
+def _writes_its_number(a: TpyExpr) -> bool:
+    """Whether the number `a` hands over is spelled in `a` itself, not read
+    from a name sema typed as a literal: a loop variable over `[1, 200]` is
+    typed as the literal `1` (BUGS.md#loop-literal-elem-read-unchecked)."""
+    a = _peel_coerce(a)
+    if isinstance(a, (TpyIntLiteral, TpyFloatLiteral)):
+        return True
+    if isinstance(a, TpyNamedExpr):
+        return _writes_its_number(a.value)
+    if isinstance(a, TpyUnaryOp):
+        return _writes_its_number(a.operand)
+    if isinstance(a, TpyBinOp):
+        return _writes_its_number(a.left) and _writes_its_number(a.right)
+    if isinstance(a, TpyIfExpr):
+        return (_writes_its_number(a.then_expr)
+                and _writes_its_number(a.else_expr))
+    return False
+
+
+def _repicked_literal_pins(a: TpyExpr,
+                           lit_t: 'IntLiteralType | FloatLiteralType',
+                           slot: TpyType, payload: TpyType, analyzer) -> bool:
+    """Whether `a`, which sema types as the literal `lit_t`, is pinned at a
+    `cpp_repicks` slot. A number `a` spells is that literal, which the slot
+    takes. Of any other only the C++ type is known: it is pinned where every
+    value of that type fits, and a slot of the very type needs no pin."""
+    if _writes_its_number(a):
+        return True
+    held = (analyzer.ctx.default_int_for_literal(lit_t)
+            if isinstance(lit_t, IntLiteralType) else FLOAT)
+    return held != slot and (held == payload
+                             or widens_without_check(held, payload))
+
+
 def _literal_pin_slot(a: TpyExpr, ptype: 'TpyType | None',
-                      fi, analyzer, member: 'TpyType | None' = None
+                      fi, analyzer, member: 'TpyType | None' = None,
+                      *, cpp_repicks: bool = False
                       ) -> 'tuple[TpyType, TpyType] | None':
     """The param slot ONE literal arg must be pinned to -- rendered as a
     value of the slot's own type, so C++ binds the variant sema picked --
@@ -3754,7 +3789,9 @@ def _literal_pin_slot(a: TpyExpr, ptype: 'TpyType | None',
     a variant C++ picks among its set again
     (`FunctionInfo.reresolved_by_cpp`: variants sharing one C++ name), at a
     named method or operator variant (whose literal would otherwise render
-    target-less), or where the slot is a
+    target-less), at a method of a protocol receiver, whose class C++ picks
+    the variant of (`cpp_repicks`; only as `_repicked_literal_pins`
+    allows), or where the slot is a
     value union and the argument may not render at the member sema chose:
     the bare literal may convert to no alternative (`3` at `uint8 | str`).
     A constant renders at its literal's own C++ type (`_literal_cpp_type`);
@@ -3777,7 +3814,8 @@ def _literal_pin_slot(a: TpyExpr, ptype: 'TpyType | None',
     # converts to the one view parameter the name reaches.
     method_variant = (lit_t is not None and fi is not None and fi.is_method
                       and fi.overloaded and fi.variant_cpp_name is not None)
-    if ((fi is None or not (fi.reresolved_by_cpp or method_variant))
+    if (not cpp_repicks
+            and (fi is None or not (fi.reresolved_by_cpp or method_variant))
             and (member is None or lit_t is None or (
                 _numeric_literal_value(a, analyzer) is not None
                 and member == _literal_cpp_type(
@@ -3800,8 +3838,11 @@ def _literal_pin_slot(a: TpyExpr, ptype: 'TpyType | None',
         return ((slot, payload)
                 if (is_str_type(payload) or is_str_view_type(payload))
                 else None)
-    if (is_fixed_int_type(payload) or is_big_int_type(payload)
-            or is_float_type(payload)):
+    if ((is_fixed_int_type(payload) or is_big_int_type(payload)
+            or is_float_type(payload))
+            and (not cpp_repicks
+                 or _repicked_literal_pins(a, lit_t, slot, payload,
+                                           analyzer))):
         return slot, payload
     return None
 

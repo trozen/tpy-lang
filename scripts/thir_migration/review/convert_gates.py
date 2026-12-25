@@ -299,6 +299,8 @@ AUDIT_ALLOW_TESTS = {
                      "one read without running code, is a place",
     ("_held_arg_temp", "*"): "temp placement (`_hoisted`): a temp naming "
                              "what its statement holds reads the held one",
+    ("_writes_its_number", "*"): "literal construction: whether the number "
+                                 "is spelled in the argument itself",
 }
 
 

@@ -19,14 +19,14 @@ from ..modules.type_resolution import (get_iterable_element_type,
 from ..parse import (TpyAssign, TpyExpr, TpyListRepeat, TpyModule, TpyName,
                      TpyNamedExpr, TpyTupleLiteral, TpyVarDecl)
 from ..parse.nodes import as_name_read
-from ..type_def_registry import is_array, is_dict, is_list, is_set
+from ..type_def_registry import is_list
 from ..typesys import (AnyType, ListRepeatType, NominalType, OwnType, TpyType,
                        contains_pending_leaf, contains_reference_type,
                        is_protocol_type, unwrap_optional_own, unwrap_own,
-                       unwrap_qualifiers, unwrap_readonly, unwrap_ref_type)
+                       unwrap_readonly, unwrap_ref_type)
 from ..value_category import (bare_tuple, peel_coerce, peel_value_wrappers,
                               select_arms)
-from .landings import Boundary, Role
+from .landings import Boundary
 from .literal_utils import constant_value
 from .pending_num import at_path
 from .source_records import Leaf, LeafPermission, SinkRead, read_record
@@ -232,26 +232,6 @@ def _borrowed_parts(compat: 'TypeCompatibility', source: TpyExpr,
     return (frozenset({path}) if isinstance(read, TpyName)
             and (compat.has_hidden_borrower(read, but=bound)
                  or compat.borrowed_in_statement(read)) else frozenset())
-
-
-# The type argument of the container a literal's or comprehension's
-# expression field fills.
-_ELEMENT_ARG = {"elements": 0, "element_expr": 0, "keys": 0, "key_expr": 0,
-                "values": 1, "value_expr": 1}
-
-
-def element_slot(built: TpyType | None, role: Role) -> TpyType | None:
-    """The element slot the place at `role` of a literal or comprehension
-    building `built` fills; None for any other place."""
-    k = _ELEMENT_ARG.get(role[0])
-    if k is None or built is None:
-        return None
-    built = unwrap_qualifiers(built)
-    if is_array(built):
-        return OwnType(built.type_args[0])
-    if not (is_list(built) or is_dict(built) or is_set(built)):
-        return None
-    return OwnType(built.type_args[k])
 
 
 def note_asked(ctx: 'SemanticContext', boundary: Boundary | None,

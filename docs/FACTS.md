@@ -35,6 +35,7 @@ attribute on the owner class; a read before publication raises
 | `module.init_calls` | `ModuleInfo.init_calls` | `tuple[tuple[TpyImport, tuple[str, ...]], ...]` | workspace | `workspace` | `compiler.Compiler._decide_init_work` |
 | `tpyfunction.body_yields` | `TpyFunction.body_yields` | `bool` | expanded | `expanded` | `sema.registration.TypeRegistrar.decide_generator` |
 | `tpymodule.takings` | `TpyModule.takings` | `IdentityMap[Any, dict[Any, Any]]` | body | `workspace` | `sema.takings.publish_takings` |
+| `tpymodule.settled_types` | `TpyModule.settled_types` | `Any` | body | `phase2` | `sema.settled.publish_settled_types` |
 | `constantdecl.folded_value` | `ConstantDecl.folded_value` | `object` | derived | `signatures` | `sema.registration.publish_constant_value` |
 
 - **`recursiveunion.anchor_key`**: The declaration identity of the anchor this wrapper is, (defining module as sema names it, alias name): `Compiler.wrapper_of_key`'s key. Published for an anchor's wrapper when its alias group settles; a wrapper indexed only by its member tuple has none.
@@ -58,4 +59,5 @@ attribute on the owner class; a read before publication raises
 - **`module.init_calls`**: Each top-level import with the module inits it runs, in order; decided with has_runtime_init.
 - **`tpyfunction.body_yields`**: The def's body holds a `yield`, decided by `body_contains_yield` on the body as the last macro left it: at the module's `expanded` seal, or where sema builds a def later (a generator expression's function, a synthetic carrier). A def copy (`fresh_def`) does not carry it: its provider decides the copy. A pre-seal reader asks `written_body_yields`.
 - **`tpymodule.takings`**: What each place of the module that takes ownership does with the parts it is given, by the node holding the place and the place's role in it: new, moved, copied or shared (`sema/takings.py`). A closure holds a place per variable it captures.
+- **`tpymodule.settled_types`**: The type each number literal of the module, and each tuple literal holding one, takes at each slot it enters, and the settled type of each expression typed by a literal or a pending type (`sema/settled.py`, read through `settled.final_type`).
 - **`constantdecl.folded_value`**: A compile-time `Final`'s folded value, landed in its declared type (int, float, bool, str, bytes or None), which a default narrowing it or constructing a number from it reads through the binding its read resolves to. Published by the constants step for a constant that folds to one, also one computed at program start.

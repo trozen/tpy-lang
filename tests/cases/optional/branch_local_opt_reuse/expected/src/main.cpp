@@ -44,7 +44,7 @@ std::optional<std::string> maybe_s(const ::tpy::BigInt& n) {
 //         if x is not None:
 //             print(x)
 //     if cond(n):
-//         x = 5
+//         x = 5  # tpyc: settled(5: int)  # C++ int32: BUGS.md#block-redeclare-truncates
 //         print(x)
 //     if cond(n):
 //         s: str | None = maybe_s(n)

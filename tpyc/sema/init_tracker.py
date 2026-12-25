@@ -546,7 +546,7 @@ NOT_NAME_KEYED_FIELDS = (
     "pending_bytes_resolutions", "base_init_calls", "super_del_call",
     "noted_places",
     "copies_from", "settled", "teardown_proof", "tuple_sinks",
-    "union_landings", "body_takings", "bind_kinds", "gate_sites",
+    "union_landings", "body_takings", "body_settled", "bind_kinds", "gate_sites",
     "frame_rebind_sites", "init_terminated", "decided_rewrites",
     "pending_elem_cids", "pending_unowned_cids",
     "pending_num_deferred", "after_list_resolution", "awaiting_container",

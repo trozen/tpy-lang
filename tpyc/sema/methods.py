@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import replace as dc_replace
 from typing import TYPE_CHECKING, Callable, NamedTuple, Sequence
 
+from .settled import Kind, record_store_parts, settle_record, store_boundary
 from .. import qnames
 from ..typesys import (
     ElementEffect, peel_slot,
@@ -54,7 +55,8 @@ from .context import (CallOperands, HandleConsumer, ConsumeCause, CompTarget, Ge
 from .overloads import CallShape, operand_param_type
 from .list_elem import (ContainerCall, Role, container_call,
                         container_calls, container_overloads)
-from .pending_num import (ContainerCells, Entry, root_of, with_container)
+from .pending_num import (ContainerCells, Entry, root_of,
+                          with_container)
 from .type_ops import InferenceBindings, settle_inferred
 from .iter_loans import iterated_storage
 from .receiver_calls import (call_mutates_receiver, check_receiver_call_loans,
@@ -248,6 +250,7 @@ class MethodAnalyzer:
             seedable = pend.seedable(obj_type) is not None
             pre: list[TpyType] = []
             parts: dict[str, tuple[TpyType, TpyExpr]] = {}
+            args_at: dict[str, int] = {}
             for i, (arg, role) in enumerate(zip(args, cc.roles)):
                 step = (role[1] if role is not None and role[0] is Role.PART
                         else None)
@@ -267,10 +270,14 @@ class MethodAnalyzer:
                 pre.append(t)
                 if step is not None:
                     parts[step] = (t, arg)
+                    args_at[step] = i
             if all(step in parts for step in obj_type.STEPS):
+                taken: dict = {}
                 self.deduction.observe_named_store(
                     recv, obj_type,
-                    Entry(tuple(parts[s] for s in obj_type.STEPS)))
+                    Entry(tuple(parts[s] for s in obj_type.STEPS)), taken)
+                record_store_parts(self.ctx, site, len(args), args_at, parts,
+                                   taken)
             if seedable:
                 # A list stored as the first row took the cells it seeded.
                 pre = [pend.lists_as_known(pend.unseeded(obj_type, arg, t))
@@ -485,6 +492,8 @@ class MethodAnalyzer:
                         and pre[i] is not None):
                     pre[i] = pend.lists_as_known(pre[i])
         for i, arg, t, leaf, pname in at_leaf:
+            settle_record(self.ctx, store_boundary(site, i, len(args)), arg,
+                          leaf, row="D'", kind=Kind.GAP)
             args[i] = pend.pass_at_leaf(arg, t, leaf,
                                         f"argument '{pname}'")
             pre[i] = leaf

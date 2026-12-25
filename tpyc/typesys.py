@@ -9325,7 +9325,7 @@ _ELEMENT_FROM_FIRST_ARG_CATEGORIES = frozenset({
 })
 
 # View-type family descriptors (must follow singleton definitions)
-from .type_def_registry import is_string_type as _is_string_type, is_bytearray_type as _is_bytearray_type, enum_info_of as _enum_info_of, protocol_info_of as _protocol_info_of
+from .type_def_registry import is_string_type as _is_string_type, is_bytearray_type as _is_bytearray_type, enum_info_of as _enum_info_of, protocol_info_of as _protocol_info_of, protocol_getitem as _protocol_getitem
 from .type_def_registry import is_borrowing_view_type as _is_borrowing_view_type
 from .type_def_registry import is_big_int_type as _is_big_int_type
 from .type_def_registry import type_def_of as _type_def_of
@@ -10865,6 +10865,13 @@ class DefaultLanding:
     # (`field(default_factory=K)`) when that construction fills a default
     # computed at each call: its zero-argument C++ constructor computes it.
     factory_class: 'TpyType | None' = None
+    # A copied default: each written node with its copy in `source`
+    # (`filled_default`'s pairs); for a folded value, the default with its
+    # literal.
+    pairs: 'IdentityMap | None' = None
+    # The default was folded to one literal (`materialized_default`): its
+    # written nodes are parts of that value.
+    folded: bool = False
 
 
 class DefaultLandings:
@@ -13049,6 +13056,23 @@ class ResolvedBinop:
         The other is its argument."""
         return right if self.is_reverse else left
 
+    def operand_slot(self, receiver: bool) -> 'TpyType | None':
+        """The type an operand takes in the method: the receiver's, or
+        the parameter's; None where the parameter is a type parameter of
+        the method's own (the operand keeps its own type)."""
+        if receiver:
+            return self.receiver_type
+        if not self.method.params:
+            return None
+        # As the pick substituted it; a type parameter of the method's own
+        # left open binds the operand's own type.
+        param = self.method.params[0].type
+        open_ = unwrap_ref_type(param)
+        if (isinstance(open_, TypeParamRef)
+                and open_.name in self.method.root.type_params):
+            return None
+        return param
+
     @property
     def result_ignores_operand(self) -> bool:
         """The result's type does not depend on the operand's ({0}): the
@@ -13166,6 +13190,8 @@ class Comparison:
 class ResolvedUnaryop:
     """Result of unary operator resolution in sema."""
     method: FunctionInfo
+    # The type the operand takes as the method's receiver.
+    receiver_type: 'TpyType | None' = None
 
 
 # Dunders implicitly declared readonly for the *single-overload* case.
@@ -14618,3 +14644,22 @@ def record_construction_fields(record: RecordInfo, resolve: Callable[[NominalTyp
             result.extend(record_construction_fields(base, resolve))
     result.extend((record, f) for f in record.emitted_fields())
     return result
+
+
+def protocol_getitem_key(protocol: 'NominalType') -> 'tuple[str, TpyType] | None':
+    """The name and type (at `protocol`'s type args) of the key parameter of
+    `protocol`'s one-key `__getitem__` (any further parameter defaulted);
+    None when it declares none."""
+    found = _protocol_getitem(protocol)
+    if found is None or not found[0].params:
+        return None
+    sig, info = found
+    defaults = sig.param_defaults
+    if len(sig.params) > 1 and (
+            not defaults or any(d is None for d in defaults[1:])):
+        return None
+    name, key = sig.params[0][0], sig.params[0][1]
+    if info.type_params and protocol.type_args:
+        key = settled_substitution(key, substitute_types_unsettled(
+            key, dict(zip(info.type_params, protocol.type_args))))
+    return name, key

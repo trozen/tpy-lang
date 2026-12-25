@@ -8,7 +8,7 @@ No parsing logic lives here.
 from __future__ import annotations
 import ast
 import copy
-from dataclasses import dataclass, field, is_dataclass, replace
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from enum import Enum, IntEnum
 from typing import (Any, Callable, ClassVar, Iterable, Iterator, Literal,
                     NamedTuple, Optional, Sequence, TYPE_CHECKING, TypeVar)
@@ -3849,6 +3849,13 @@ class TpyModule:
         role in it: new, moved, copied or shared (`sema/takings.py`). A
         closure holds a place per variable it captures."""
 
+    @fact(Seal.PHASE2, Kind.BODY)
+    def settled_types(self) -> 'Any':  # type: ignore[empty-body]
+        """The type each number literal of the module, and each tuple literal
+        holding one, takes at each slot it enters, and the settled type of
+        each expression typed by a literal or a pending type
+        (`sema/settled.py`, read through `settled.final_type`)."""
+
     def all_records(self) -> list[TpyRecord]:
         """All records including nested, in definition order (depth-first)."""
         result: list[TpyRecord] = []
@@ -4487,6 +4494,28 @@ def is_parse_node(obj: object) -> bool:
     kind = type(obj)
     return (kind.__module__ == __name__ and is_dataclass(kind)
             and kind.__name__ not in _NON_NODE_RECORDS)
+
+
+def field_nodes(node: object) -> Iterator[tuple[str, object]]:
+    """Each parse node `node` holds in a field -- directly, in a list or
+    tuple, or as a dict value -- with the field's name: every node sema
+    hangs off it too (a walrus's binding statement, a membership test's
+    synthesized call, a generator expression's function), which
+    `children()` leaves out."""
+    for f in fields(node):  # type: ignore[arg-type]
+        if f.name == "loc":
+            continue
+        v = getattr(node, f.name, None)
+        if isinstance(v, (list, tuple)):
+            for x in v:
+                if is_parse_node(x):
+                    yield f.name, x
+        elif isinstance(v, dict):
+            for x in v.values():
+                if is_parse_node(x):
+                    yield f.name, x
+        elif is_parse_node(v):
+            yield f.name, v
 
 
 def keeps_argument_layout(attr: str, old: object, new: object) -> bool:

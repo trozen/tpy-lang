@@ -912,6 +912,7 @@ class OperatorResolver:
                 class_subst = _type_entries(
                     self._build_type_subst(effective_type, effective_type))
                 self.check_class_bounds(method, effective_type, class_subst, loc_node)
-                return ResolvedUnaryop(method=method)
+                return ResolvedUnaryop(method=method,
+                                       receiver_type=effective_type)
 
         return None

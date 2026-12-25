@@ -1244,14 +1244,16 @@ method's resolution, a comprehension's clause element types -- is a field of the
 A slot step writes the records its committed slot owns -- ownership records (owning reads, sinks,
 copies registered for settlement (`register_copy`), consumed `Own` parameters), coercion nodes, pending settlements --
 only where it commits (`SemanticContext.slot_step_commits`): always at the committed slot (a winner's
-receive, whose ONE receive step `CallAnalyzer.receive_winner_args` every call path takes), never
-under a query (`ProbeSlot.QUERY`: a `@dispatch` fallback candidate validated, a
+receive: `CallAnalyzer.receive_winner_args` is its ONE step for a ranked call, and the paths that
+analyze their arguments themselves -- `isinstance`, a `list` / `filter` / `bool` / `str` construction --
+do it in the same `CallAnalyzer.receive_scope`), never under a query (`ProbeSlot.QUERY`: a `@dispatch` fallback candidate validated, a
 compatibility check asked as a query), and at an overload probe's slot (`ProbeSlot.PROBE`: ranking,
 generic inference, Regime C, a constructor or `raise` group) unless the innermost step running is
 that of a node open to its slot. Where it does not commit, a step decides types only:
 `check_type_compatible` runs the committed check -- its source expression, its pre-checks and its
 refusals -- with the ownership verdict and every write left for the committed slot, `coerce_expr`
-hands its expression back, and a pending number forced there is the type the settle would decide.
+hands its expression back, and a pending number forced there is the type the settle would decide. The one
+record written there all the same is a literal's settled type ("Settled types" below): it decides nothing.
 A node's body -- its children's analyses, a consuming call's receiver move, the pending gate a
 consumer runs on its operand, a lambda's capture settlement -- runs once, at the committed slot's
 effect context; under a query it stays a query, the trial around it rolling back what it
@@ -1369,6 +1371,33 @@ Kinds (`facts.Kind`):
 | workspace | `ModuleInfo.has_runtime_init` + `init_calls` (`Compiler._decide_init_work`) | `workspace`, the end of `_finalize_workspace` |
 
 Phase-2 facts (call-graph propagation, `phase2[C]`) are not managed yet.
+
+**Settled types** (`TpyModule.settled_types`, `sema/settled.py`, sealed at
+`phase2[M]`) record, for each number literal and each tuple literal holding
+one, the type it takes at each slot it enters, keyed by `landings.Boundary` and an element path, and the settled
+type of each expression typed by a literal or a pending type. The deciders
+write them where they decide -- the check's carrier on the
+`UnionLanding`, and, where no check runs, the operator, comparison, select,
+binding or store that decides -- through one `settled.write`, into
+`FunctionTrackingState.body_settled`. A record follows the lifecycle of the
+expression types: every analysis writes it but a query, an overload probe's
+included, the last one stands, and a trial drops its own. Where two deciders
+write one place, a check's record stands against any other decider's, except
+one a probe wrote once a committing step decides the place
+(`settled.check_stands`). The body's settle resolves their pending leaves and moves them into
+`SemanticContext.module_settled`, which a trial and a default's
+analysis keep apart in a table of their own. The publish step
+(`settled.publish_settled_types`) resolves every slot to the literal's final
+type and drops a literal's records held by nodes outside the module's tree
+where it has one inside: a lambda analyzed twice rebuilds nodes over its
+literals, and the first ones are no part of the program. The record is
+beside the written type: the old lowering reads `expr_types`, nothing frozen reads the
+record. The readers' interface is `expr_type` (any expression: by its record
+where it has one, else by its analyzed type), `final_type`, `settled_at` and
+`operand_types`; a literal whose slots disagree raises, as does one with no
+record. One known shape answers a wrong type without raising
+(BUGS.md#settled-reanalyzed-lambda-duplicate-boundaries); the first reader
+that decides C++ closes it first.
 
 **Seals** (`facts.Seal`) are the analyzer's phase points
 (`SemanticAnalyzer._advance_phase`; `sema.context.PHASE_*` are the seals'
