@@ -1,0 +1,38 @@
+"""THIR as data: what a lowered program says, how to check it, and its text form."""
+
+from .check import RULES, Problem, check
+from .model.decls import (
+    SELF, AnyPath, Argument, Binding, BindingKind, Change, ClassDecl, Effects, Element, Failure,
+    FieldDecl, FunctionDecl, FunctionKind, GlobalDecl, LocalDecl, LocalKind, Module, NativeClass,
+    NativeFunction, ParamDecl, ParamKind, Path, Program, ProtocolDecl, Result, TypeParam,
+)
+from .queries.index import Index
+from .text.names import fail_text, index_of, quote
+from .model.nodes import (
+    Block, Borrow, Break, Call, Check, Choose, Clear, Construct, Continue, Convert, Copy, Count,
+    Elements, ExprStmt, Field, Fixed, ForEach, FuncId, Global, If, Literal, Local, Logic, LogicOp,
+    Move, Node, Op, Operation, Place, Pointee, Read, Return, Stmt, Store, Use, Value, Walk, While,
+    walk,
+)
+from .queries.numbering import number
+from .model.types import (
+    BigInt, Bool, Borrowed, Bytes, Char, ClassId, ClassType, FixedInt, Float, Ref, Str, Type,
+    TypeVar, Unit, lent_by, substitute, takes,
+)
+from .queries.operations import checks_of
+from .queries.typing import Typing
+from .text.write import to_text
+
+__all__ = [
+    "RULES", "SELF", "AnyPath", "Argument", "BigInt", "Binding", "BindingKind", "Block", "Bool",
+    "Borrow", "Borrowed", "Break", "Bytes", "Call", "Change", "Char", "Check", "Choose",
+    "ClassDecl", "ClassId", "ClassType", "Clear", "Construct", "Continue", "Convert", "Copy",
+    "Count", "Effects", "Element", "Elements", "ExprStmt", "Failure", "Field", "FieldDecl", "Fixed",
+    "FixedInt", "Float", "ForEach", "FuncId", "FunctionDecl", "FunctionKind", "Global",
+    "GlobalDecl", "If", "Index", "Literal", "Local", "LocalDecl", "LocalKind", "Logic", "LogicOp",
+    "Module", "Move", "NativeClass", "NativeFunction", "Node", "Op", "Operation", "ParamDecl",
+    "ParamKind", "Path", "Place", "Pointee", "Problem", "Program", "ProtocolDecl", "Read", "Ref",
+    "Result", "Return", "Stmt", "Store", "Str", "Type", "TypeParam", "TypeVar",
+    "Typing", "Unit", "Use", "Value", "Walk", "While", "check", "checks_of", "fail_text",
+    "index_of", "lent_by", "number", "quote", "substitute", "takes", "to_text", "walk",
+]

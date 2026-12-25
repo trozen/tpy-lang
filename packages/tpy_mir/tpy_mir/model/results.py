@@ -1,0 +1,259 @@
+"""What the analysis finds out about each function, for every output: where a
+variable lives, what is saved, when an object is destroyed. The answers belong to
+the THIR function and are keyed by its numbers or by the names of its variables;
+the body as blocks, on which they are worked out, is in `blocks`."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import TypeVar
+
+from tpy_thir import AnyPath, Change, Effects, Failure, Path
+
+K = TypeVar("K")
+V = TypeVar("V")
+
+
+class MissingAnswer(LookupError):
+    """The error for a question that nobody has answered: an entry of a `Table` was
+    read that no pass has put there.
+
+      `table`: the name of the table.
+      `key`: what was asked for.
+    """
+    def __init__(self, table: str, key: object) -> None:
+        super().__init__(f"no answer in {table} for {key}")
+        self.table = table
+        self.key = key
+
+
+class Table(Mapping[K, V]):
+    """The answers to one question, by the thing asked about, as `slots["p"]`.
+
+    It is filled by one pass, each key once. "Nothing" is an entry, too: a key
+    without one was never answered, and reading it is a `MissingAnswer`.
+    """
+    def __init__(self, name: str, rows: Mapping[K, V] | None = None) -> None:
+        self.name = name
+        self._rows: dict[K, V] = dict(rows or {})
+
+    def put(self, key: K, value: V) -> None:
+        if key in self._rows:
+            raise ValueError(f"{self.name}: {key} is answered twice")
+        self._rows[key] = value
+
+    def __getitem__(self, key: K) -> V:
+        try:
+            return self._rows[key]
+        except KeyError:
+            raise MissingAnswer(self.name, key) from None
+
+    # `Mapping` asks by reading, which would raise MissingAnswer.
+    def __contains__(self, key: object) -> bool:
+        return key in self._rows
+
+    def __iter__(self) -> Iterator[K]:
+        return iter(self._rows)
+
+    def __len__(self) -> int:
+        return len(self._rows)
+
+    def __repr__(self) -> str:
+        return f"Table({self.name!r}, {self._rows!r})"
+
+
+class BodyPart(Enum):
+    """The part that a list of statements is of what holds it: an `If` has a `THEN` and
+    an `ELSE`, everything else only a `BODY`.
+    """
+    BODY = "body"
+    THEN = "then"
+    ELSE = "else"
+
+
+@dataclass(frozen=True)
+class BodyId:
+    """The name of a `Body`, a list of statements in a THIR function: `#5.body` is the
+    body of the loop that has the number 5, and `body` that of the function.
+
+      `number`: that of the statement or value it is a part of, None for the function.
+      `part`: which part of it.
+    """
+    number: int | None = None
+    part: BodyPart = BodyPart.BODY
+
+
+class Holds(Enum):
+    """The state of a variable just before something happens to it. In a loop, `p = P(i)`
+    finds it empty in the first round and full in the next, so `MAYBE`.
+
+      `EMPTY`: nothing.
+      `FULL`: something.
+      `MAYBE`: the one or the other, by the way the body went.
+    """
+    EMPTY = "empty"
+    FULL = "full"
+    MAYBE = "maybe"
+
+
+class Keep(Enum):
+    """The way an operand is kept that is worked out before its turn: `OWN` for the `r.name`
+    in `show(r.name, rename(r))`, since `rename` changes that text.
+
+      `VALUE`: a number, by value.
+      `VIEW`: a text, bytes or a big int, as a view of the one that is there.
+      `OWN`: a text, bytes or a big int, as a copy of its own.
+      `REF`: an object, by a reference to it.
+      `OBJECT`: a new object, itself.
+    """
+    VALUE = "value"
+    VIEW = "view"
+    OWN = "own"
+    REF = "ref"
+    OBJECT = "object"
+
+
+class Storage(Enum):
+    """The way a variable holds a text, bytes or a big int. The `n` of `for n in names` is a view
+    as long as nothing changes `names` meanwhile.
+
+      `VIEW`: it looks at one that somebody else holds.
+      `OWN`: it has a copy of its own.
+    """
+    VIEW = "view"
+    OWN = "own"
+
+
+class Counter(Enum):
+    """The place where a loop over numbers counts. `for i in range(n)` can count in `i`
+    itself, unless its body assigns `i`.
+
+      `SAME`: in the variable of the loop itself.
+      `SEPARATE`: in one of its own.
+    """
+    SAME = "same"
+    SEPARATE = "separate"
+
+
+@dataclass(frozen=True)
+class Slot:
+    """The place of a variable in the function: the statements it is declared among, and
+    its turn there. The `n` of `for n in names` is the first in the body of the loop.
+
+      `body`: the statements it is declared in, at whose end it ends,
+          unless it is `static`.
+      `position`: its number among what is declared there. Objects end in the reverse
+          order.
+      `optional`: it starts empty.
+      `static`: it lives as long as the program.
+    """
+    body: BodyId
+    position: int
+    optional: bool = False
+    static: bool = False
+
+
+@dataclass(frozen=True)
+class Saves:
+    """The operands of one statement or value that are worked out before the rest, each
+    into a variable of its own: `r.name` in `f(r.name, rename(r))`, since `rename`
+    changes it.
+
+      `operands`: pairs (number of the operand, how it is kept), in the order they
+          run.
+      `in_body`: the variables stand in the body around it, not inside it.
+    """
+    operands: tuple[tuple[int, Keep], ...] = ()
+    in_body: bool = False
+
+
+@dataclass(frozen=True)
+class Warn:
+    """A warning for the user.
+
+      `line`: the source line it is about.
+    """
+    line: int
+    text: str
+
+
+AnyPlace = Path | AnyPath
+
+
+@dataclass(frozen=True)
+class WhileWalking:
+    """A danger that a function has for its callers: it changes one thing while it walks
+    another. `extend(a, b)` adds to `a` while it goes over `b`, which is wrong when a
+    caller gives one object for both.
+
+      `walked`: what it goes over.
+      `changed`: what it changes meanwhile.
+      `line`: the source line where it changes it, if there is one.
+    """
+    walked: AnyPlace
+    changed: AnyPlace
+    line: int | None
+
+
+# Of a function that is known to do nothing a caller would notice.
+NO_EFFECTS = Effects(known=True, fails=frozenset())
+
+
+@dataclass(frozen=True)
+class Summary:
+    """What a call of one function with a body does, for the analysis of whoever calls
+    it. For `rename(r)` it says that `r.name` gets another value.
+
+      `effects`: the same that the library declares for a function without a body.
+      `lines`: triples (part, how, source line): where in the body a change of
+          `effects` happens. One that has no line is not here.
+      `runs`: pairs (parameter or type parameter, method): it calls the method on it.
+      `while_walking`: what it changes while it walks something.
+    """
+    effects: Effects = NO_EFFECTS
+    lines: frozenset[tuple[AnyPlace, Change, int]] = frozenset()
+    runs: frozenset[tuple[str, str]] = frozenset()
+    while_walking: frozenset[WhileWalking] = frozenset()
+
+    def __post_init__(self) -> None:
+        if not {(p, how) for p, how, _ in self.lines} <= self.effects.writes:
+            raise ValueError("a line is given for a change that is not among the effects")
+
+
+@dataclass(frozen=True)
+class MirResult:
+    """The answers for one function, all that an output needs beside its THIR. There is a
+    table for each question, below as "what is asked about -> the answer".
+
+      `summary`: what a call of it does.
+      `slots`: a local -> where it lives.
+      `fills`: a store -> the local whose slot the object goes into.
+      `means`: a read, move, borrow, store or clear -> the local whose slot it is about;
+          None: known only at run time.
+      `holds`: a store, loop or clear -> what the slot holds just before.
+      `drops`: a body, or a statement that leaves one or refills a slot -> the
+          locals that end there, in this order.
+      `saves`: a statement or value -> the operands that are worked out first.
+      `storage`: a local of a text, bytes or big int type -> a view, or a copy of its own.
+      `counter`: a loop over numbers -> what it counts in.
+      `moves`: a read of a text, bytes or big int -> whether it hands its own over.
+      `fails`: a value -> how it can fail.
+      `leading`: in a constructor, the stores that initialize its fields; None in
+          any other function.
+      `warnings`: what the user is to be told.
+    """
+    summary: Summary = Summary()
+    slots: Table[str, Slot] = field(default_factory=lambda: Table("slots"))
+    fills: Table[int, str] = field(default_factory=lambda: Table("fills"))
+    means: Table[int, str | None] = field(default_factory=lambda: Table("means"))
+    holds: Table[int, Holds] = field(default_factory=lambda: Table("holds"))
+    drops: Table[int | BodyId, tuple[str, ...]] = field(default_factory=lambda: Table("drops"))
+    saves: Table[int, Saves] = field(default_factory=lambda: Table("saves"))
+    storage: Table[str, Storage] = field(default_factory=lambda: Table("storage"))
+    counter: Table[int, Counter] = field(default_factory=lambda: Table("counter"))
+    moves: Table[int, bool] = field(default_factory=lambda: Table("moves"))
+    fails: Table[int, frozenset[str | Failure]] = field(default_factory=lambda: Table("fails"))
+    leading: tuple[int, ...] | None = None
+    warnings: tuple[Warn, ...] = ()

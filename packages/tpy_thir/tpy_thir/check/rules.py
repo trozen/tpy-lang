@@ -1,0 +1,69 @@
+"""The rules a program is checked by, and what a broken one is reported as."""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+
+from ..model.decls import ParamKind
+from ..model.nodes import FuncId
+
+RULES: Mapping[str, str] = {
+    "supported": "only forms that have rules here",
+    "declared": "every name is an identifier, and declared once",
+    "declaration": "the parts of a declaration agree with each other",
+    "type": "a number has a width there is, and no number is a type",
+    "type arguments": "as many as the declaration has type parameters, each of the kind that its "
+                      "parameter is",
+    "argument count": "a call passes every parameter, and nothing else",
+    "argument type": "an argument has its parameter's type",
+    "store": "a stored value has the type of the place",
+    "final": "only the code of its module stores to a final global, at one place that is in no "
+             "loop",
+    "result": "a returned value has the result type",
+    "condition": "a condition, and an operand of and / or, is a bool",
+    "reference": "a Ref never stands where a value is due, nor a value where a Ref is",
+    "pointee": "only a Ref is followed",
+    "read": "an object, or what may be one, is moved or borrowed, never read",
+    "readonly": "nothing is stored or moved through a readonly reference, nothing that exists is "
+                "initialized through one, and none is given for a parameter that is declared with "
+                "a protocol and may be changed",
+    "copy": "only what is or may be an object is copied, if its class says it can be, and by "
+            "its own __copy__ if it has one",
+    "elements": "a Construct has exactly the fields of its class, or the elements of its Array",
+    "literal": "the value of a literal is one of its type",
+    "conversion": "between two numbers, or within text or bytes; checked only for a whole number",
+    "operation": "a known operation on numbers, a comparison giving a bool, others a number, "
+                 "with checks it can have",
+    "choose": "both sides of a Choose have one type, but for one reference being readonly",
+    "call": "a call gives what its function declares, or a readonly reference to it, which it is "
+            "when anything on the way to it is readonly",
+    "handed over": "of every argument whose parameter wants elements handed over it is said what "
+                   "happens to them, and of no other",
+    "new": "only a constructor makes a new object",
+    "walk": "an __iter__ takes what is walked and a __next__ what that gives; the loop says what "
+            "a step gives, and does with it what its local can",
+    "jump": "break and continue stand in a loop, and nothing leaves a Block",
+    "hidden": "a hidden local is stored exactly once; a flag is a bool, and stored",
+    "numbers": "numbers are unique, none is negative, and all are there or none",
+}
+
+PARAM_KINDS = {ParamKind.ANY: "a type", ParamKind.VALUE: "a value type",
+               ParamKind.OBJECT: "a class of objects", ParamKind.NUMBER: "a number"}
+
+
+@dataclass(frozen=True)
+class Problem:
+    """`rule`: a key of `RULES`. `function` None: in no function, but a class
+    or the like. `number` is
+    that of the node, None in a function that has no numbers."""
+    rule: str
+    text: str
+    function: FuncId | None = None
+    number: int | None = None
+    line: int | None = None
+
+
+def repeated(names: Iterable[object]) -> list[object]:
+    return [n for n, k in Counter(names).items() if k > 1]

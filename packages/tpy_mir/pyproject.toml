@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tpy-mir"
+version = "0.0.0"
+description = "MIR as data: the control-flow form of a function, and what the analysis answers about it"
+requires-python = ">=3.12"
+dependencies = ["tpy-thir"]
+
+[tool.uv.sources]
+tpy-thir = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["tpy_mir"]
+
+# Makes this directory pytest's root when it runs alone, so the repository's
+# conftest.py, which needs tpyc, is not loaded.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests", "../tpy_thir/tests"]

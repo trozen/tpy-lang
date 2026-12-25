@@ -162,6 +162,7 @@ uv run pytest --cxx list                   # List available C++ toolchains and e
 uv run pytest --update-snapshots           # Regenerate expected files (implies --force-exec)
 uv run pytest --update-snapshots -k hello  # Regenerate for a specific case
 uv run pytest tpyc/                        # Unit tests only (no C++ toolchain)
+uv run pytest packages/                    # The packages of the new pipeline (no C++ toolchain)
 uv run pytest -k hello                     # Pattern-matched cases
 uv run pytest -k "bool_type or bool_conversion"
 
@@ -201,7 +202,7 @@ Harness status lines are prefixed `tpy|` (exec tally, cache-invalidation cause, 
 
 ### Test layout
 
-Two kinds: **unit tests** in `tpyc/` (no C++ toolchain needed) and **snippet tests** in `tests/cases/<group>/` with snapshot-based expected output. Cases are named `{name}/` (normal), `error_{name}/` (compilation error), or `panic_{name}/` (runtime panic). Use `ls tests/cases/` to discover groups.
+Two kinds: **unit tests** in `tpyc/` and, for the packages of the new pipeline, in `packages/<name>/tests/` (no C++ toolchain needed), and **snippet tests** in `tests/cases/<group>/` with snapshot-based expected output. Cases are named `{name}/` (normal), `error_{name}/` (compilation error), or `panic_{name}/` (runtime panic). Use `ls tests/cases/` to discover groups.
 
 Per-case structure:
 
@@ -337,6 +338,8 @@ TurboPython Source (.py) -> Parser -> Semantic Analyzer -> Code Generator -> C++
 **Whole-run build cache** (`build_cache.py`): after a successful binary-producing build the CLI writes a manifest next to the binary (every input file, module-resolution outcomes, toolchain identity, options key); an unchanged rerun skips the whole pipeline, replays recorded warnings, and `os.execv`s the binary (~100ms). To keep that warm path fast, `tpyc/__init__.py` and `tpyc/modules/__init__.py` re-export lazily (PEP 562) and the C++ toolchain block lives in light `toolchain.py` -- don't add heavy imports to those or to `cli.py`'s module level. `--rebuild` bypasses the cache.
 
 ### Source layout
+
+The packages of the new pipeline (`docs/NEW_THIR_DESIGN.md` "Structure") live in `packages/<name>/<name>/`, each with its own `pyproject.toml` and `tests/`; what each may import is `PACKAGES` in `tpyc/layers.py`.
 
 The compiler lives in `tpyc/`. Modules are grouped by phase -- browse `tpyc/` to see the full layout. Key top-level entries:
 

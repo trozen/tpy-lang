@@ -1,8 +1,11 @@
 # New THIR, MIR and C++ printer -- Design
 
-**Status (2026-12-24): model, structure and route agreed; a throwaway prototype ran; the old pipeline is deleted on branch
-`new-thir` and nothing stands in its place yet: every program stops in `tpyc/backend.py`.** It is to replace today's lowering (`tpyc/thir/lower/`), THIR, MIR and C++ printer, on trial: the checkpoint in "The route" decides whether it
-goes on. Sema stays and gains the facts it lacks. Building starts on the user's go.
+**Status (2026-12-24): model, structure and route agreed; a throwaway prototype ran. On branch `new-thir` the old pipeline is
+deleted, and every program stops in `tpyc/backend.py`. Built: the two data packages, `tpy_thir` and `tpy_mir`, and of
+`tpy_lower` the part that reads the declarations of functions and classes; nothing uses them yet.** The checker accepts what
+small programs need and refuses the forms that have no rules yet. The pipeline is to replace the old lowering
+(`tpyc/thir/lower/`), THIR, MIR and C++ printer, on trial: the checkpoint in "The route" decides whether it goes on. Sema
+stays and gains the facts it lacks.
 Today's IRs are described in [IR_DESIGN.md](IR_DESIGN.md).
 
 **Prototype.** Python through today's sema to C++ and LLVM, compared with CPython. No program needed a new node. Of 60 programs
@@ -18,7 +21,7 @@ binaries through LLVM.
 ## Structure
 
 Five packages of one uv workspace, each with its declared dependencies and one public interface (`__init__.py` with
-`__all__`; private modules start with `_`). Users still install one `tpy-lang`. [68]
+`__all__`; `tpyc/test_layering.py` refuses an import of what is inside another package). Users still install one `tpy-lang`. [68]
 
 | Package | Holds | May use |
 |---|---|---|
@@ -29,10 +32,14 @@ Five packages of one uv workspace, each with its declared dependencies and one p
 | `tpy_cpp` | THIR and `MirResult` -> C++ | `tpy_thir`, `tpy_mir` |
 
 - `tpyc/` keeps the parser, sema and the driver. `tpyc/backend.py` is its only file that knows the new packages;
-  `tpy_lower` reads `tpyc` in one file. LLVM and Wasm come later as packages on the two data ones.
+  `tpy_lower` reads `tpyc` in one folder (`sema/`). LLVM and Wasm come later as packages on the two data ones.
+- Inside a package: `model/` the definitions, `queries/` what follows from them, `text/` the text form, `check/` the checker;
+  each imports only those before it (`layers.FOLDERS`, tested). `tpy_lower` has no model of its own: `sema/` reads the
+  compiler, `declarations.py` builds.
 - A package's tests run in an environment that holds only its declared dependencies, so an undeclared import fails.
   `tpy_lower`: its THIR runs in an interpreter and is compared with CPython; `tpy_analyze`: THIR in, results out as text;
   `tpy_cpp`: THIR and results in, C++ out.
+- `analyze` returns the results, and beside them the MIR nodes, for `--dump-mir` only.
 - THIR is checked at the handover; a missing result is an error. A part never works around another part's gap: the part that
   owes the fact provides it. `tpy_cpp` reads no MIR nodes.
 - A new dependency between packages, or a change of the node set, is the user's decision. File sizes are looked at after
@@ -74,26 +81,30 @@ bodies and element types, `str` included.
 
 ## The library in THIR [71]
 
-1. THIR names a library function by its declaration, never how it is done: `call list.append(&xs, a)`. Each output finds its
-   own implementation from the declaration. For C++ that is today's `@native` / `@cpp_template`; for native code and Wasm,
+1. THIR names a library function by its declaration, never how it is done: `call list.append[P](borrow xs, move a)`. Each
+   output finds its own implementation from the declaration. For C++ that is today's `@native` / `@cpp_template`; for native code and Wasm,
    later, today's runtime behind C functions or a body written in TPy. No C++ text on a THIR node.
 2. What a native function does is in its declaration (`transient=`, `args=`, `result=`; not `@pure`, which goes away), by one
    rule for ours and the user's; no part of the compiler knows a library function or a container by name. Not declared: it may
    change anything. `transient=True`: its own C++ touches only its arguments and keeps nothing, and it runs no Python code
    except what it is passed. MIR reads that code (the methods of the classes in the argument types, destruction and fields
    included, and functions passed in) and counts all of it, each with exactly what it changes; nobody lists which native
-   function runs which method. "May raise" cannot be declared yet. [75]
+   function runs which method. "May raise" cannot be declared yet. Until the library says all this on `@native`, `@pure` is
+   read in one place, the `sema/` folder of `tpy_lower`. [75]
 3. Arithmetic and comparison of numbers belong to the language: `Op`, with its checks named. In today's library the check is
    hidden in C++ text (`::tpy::add_check<int32_t>`), where only the C++ output could use it.
 4. A type may declare a faster way to do the same thing, and an output uses it when it can. Two exist: `NativeIterable` (walk
    the elements without `__next__`) and `element_access=` (index without a check, once sema proved the index in range).
 
-Loops [72]: `for x in xs` never costs more than today's loop, in any output. THIR has the one `ForEach`; the C++ output prints
-`begin` / `end` for every type declared `NativeIterable` and steps with `__next__` only for the others. Always stepping with
-`__next__` was measured 14-16 times slower on `list[str]` (each step copies the text) and about 4 times slower at `-O0`. A
-container changed during its loop is a warning, never a run-time check, and only where the compiler can name the change: which
-line adds to or removes from it. An unknown call gives none. A function that is wrong only when it gets one object twice
-(`extend(a, a)`) is warned at that call. The loops this leaves silent are a tracked gap in "safe by default". [76]
+Loops [72]: `for x in xs` never costs more than today's loop, in any output. THIR has the one `ForEach`; the C++ output
+prints `begin` / `end` for every type declared `NativeIterable` and steps with `__next__` only for the others, and for a
+type that is its own iterator (`SpanIter`): a loop over that one uses it up. Always stepping with `__next__` was measured
+14-16 times slower on `list[str]` (each step copies the text) and about 4 times slower at `-O0`. Which loops can go over
+the elements themselves stands on the loop, `Walk.direct`, as sema decides it: by the class whose `__iter__` runs, or by the
+type of a parameter declared `NativeIterable`. [100] A container changed during
+its loop is a warning, never a run-time check, and only where the compiler can name the change: which line adds to or
+removes from it. An unknown call gives none. A function that is wrong only when it gets one object twice (`extend(a, a)`) is
+warned at that call. The loops this leaves silent are a tracked gap in "safe by default". [76]
 
 `for i in range(..)` is the one named exception to "no library name in the compiler" [74]. One place in the lowering asks
 whether the function sema resolved is the builtin `range` and writes the counting form of `ForEach`, "count from a to b by s"
@@ -109,35 +120,97 @@ Python source -> sema -> lowering -> THIR -> shared steps -> { C++ printer (THIR
 THIR says what the program does: no C++, no lifetime. [28]
 
 ### Types (THIR's own, translated once from sema's) [19]
-Fixed ints, floats, bool, str, bytes, int (big), unit; Optional, Union, Tuple; Class with type arguments (list, Box ... are
-classes); `Ref(t, readonly)`; `Param T`; `Borrowed(T)` (the value at a value type, else a reference); any exception (`Exc`);
-Callable; a @dynamic protocol. Ref composes inside Optional / Union / Tuple. [11a, 46]
+Fixed ints, floats, bool, char, str, bytes, int (big), unit; Union, Tuple; `ClassType` with type
+arguments (list, Box, `String`, the views `StrView` and `BytesView` ... are classes); `Ref(t, readonly)`; `TypeVar T`; `Borrowed(T, readonly)` (the value at a value
+type, else a reference, a readonly one if so declared); any exception (`Exc`); Callable; a @dynamic protocol. Ref
+composes inside Union / Tuple. [11a, 46]
+`A | None` is a Union with None as an ordinary member: there is no Optional beside it. A member is there once, also after a
+`T` is replaced, so `T | None` at `int32 | None` is `int32 | None`. The C++ forms are the printer's: `std::optional` or a
+pointer where one member stands beside None. Where this document says Optional, it means such a Union. [78]
+Built: the numbers (`FixedInt`, `Float`, `BigInt`), bool, char, str, bytes, big int, unit, `ClassType`, `Ref`, `TypeVar`, `Borrowed`.
+A protocol is written as a `ClassType` too: as the type of a value whose class is hidden behind it (`Iterator[T]`), and as a
+bound. The others (Union, Tuple, `Exc`, Callable, @dynamic protocols) have no type yet, and a declaration that needs one is
+left out as not supported. So is a declaration for whose meaning THIR has no exact words, so that what is written down is always what sema answers: `Own[..]` or `readonly[..]` inside the type arguments of a class
+(`dict[K, Own[V]]`), a readonly parameter that wants its elements handed over (`readonly[Iterable[Own[T]]]`), a parameter
+that is lent a value that is never copied (`SpanIter[T]`), a protocol with fields, and the constructor from nothing of a class that has one only
+for some type arguments. Not in the code yet are the nodes `FunctionValue`, `Lend`, `Elem`, `Payload`, `Is`, `Switch`, `Raise`, `Try` and `Yield`: each comes with
+the step that needs it, together with its rules and tests. The targets `Dynamic` and `Indirect` of a Call are not there yet either. Refused are a call of what a protocol asks for and a
+loop over a parameter declared with a protocol.
 - Value types (numbers, bool, str, bytes, big int, user ValueType classes, tuples per element) are READ: the value at that
   moment. For str / bytes / big int MIR picks the storage: a view when nothing can change the original while it is in use and
   it lives long enough, else (or unsure) an own copy. A user value type has no view, always a plain copy. A tuple element
   behaves exactly as its scalar. [35]
+- Nothing is stored, moved out or handed to a loop target that may change it through a readonly reference. One of two
+  references (`Choose`), one of them readonly, is readonly. So is a reference read out of a field of a readonly object, and an
+  element that a loop over a readonly container lends, whatever `__iter__` declares. An iterator that a program holds by hand
+  has the type its declaration gives, and there `Iterator[&P]` from a `readonly list[P]` is not caught.
+- A value type is read, a class with one owner is not: a value class that cannot be copied is moved or borrowed. A bare `T` is
+  read only where its `kind` says it is a value type; everywhere else it is copied, moved or borrowed.
+- A type parameter, of a class or a function, has a `kind`, sema's answer to what may be put in for it: any type, a value
+  type (`T: ValueType`), a class of objects (`T: ReferenceType`), or a number that is not negative (the length of an `Array`).
+  A type argument has to be of that kind; a type parameter used as an argument has to promise it. Beside it stands the
+  `bound` as declared, a type: a protocol, a class, a built-in type or another type parameter. The two are not one: a bound
+  that is a protocol below `ValueType` does not make it a value type, an object of a plain class may be given, and is lent.
+  [83]
+- A readonly object may be given for `x: T` and for `x: Own[T]`: `T` is then a readonly reference. For a parameter declared
+  with a protocol it is refused where the parameter is given the thing itself (`xs: Iterable[Own[T]]`). Where it is only
+  lent, `def f(x: Looks)` and `def f[I: Looks](x: I)` are one declaration in THIR; sema refuses a readonly object for the
+  first and accepts it for the second, and the checker accepts both.
 - Parameter and return forms depend on the type alone, never on bodies or analysis: str -> string_view, bytes -> BytesView,
   int -> const BigInt&, `-> str` owned, a user value type by value. [35]
 
-### THIR nodes (31)
+### What sema decided stands in the program [77]
+The lowering writes down what sema decided, and the checker looks it up and holds the program against it. The checker never
+works out such a fact itself.
+- A class: whether it is a value class, and whether it can be copied; for a container a condition on its type parameters
+  ("a list can be copied if `T` can"). The kind and the bound of each type parameter.
+- A call: the type of its result. For every argument whose parameter wants elements handed over (`Iterable[Own[T]]`), what
+  happens to them: nothing, because they are handed over or are values; copied; or it depends on `T`.
+- A loop: the type arguments of `iter` and `next`, the type of an element, and whether the target borrows, copies or takes it.
+- An operation: its result type, always.
+
+What is checked:
+- `Copy`, a plain read and a lent `T` with a type put in all use the one recorded answer about copying; a class with its own
+  `__copy__` is copied only by a call.
+- A call gives its declared result with the type arguments put in, or a readonly reference to the same: what stands inside
+  it is never more readonly. A reference that by the declaration comes from something readonly, or through a readonly field on
+  the way to it, is readonly. `new` gives the object being made; without `new` an `__init__` needs an object it may change.
+- `iter` takes the walked value and `next` what `iter` gives, by the rule for every argument; they are an `__iter__` and a
+  `__next__`. An element lent through a readonly source is readonly.
+- An argument says what happens to its elements exactly when its parameter wants them handed over: it is given the thing
+  itself, and a step of its protocol gives, for good, what may be an object.
+- A bound names only what is declared, with the right number of arguments, and does not lead back to itself. A protocol
+  extends protocols only. What it asks for has no body, and `self` there is of the type `Self`, which nothing else may use.
+- Only the code of its module stores to a final global, at one place that is in no loop. [84]
+- Nothing is written or moved through a readonly reference. A comparison gives a bool, arithmetic a number.
+
+Not noticed, on purpose: a type argument that does not satisfy its bound, and a wrong number type written by
+the lowering. Tests of the lowering compare both with sema. Nor that a function with a result ends
+without a `return`: that shows in the blocks of MIR.
+The rest is seen by the C++ compiler and the comparison with CPython.
+
+### THIR nodes (34, of them 25 in the code)
 
 | Place (6) | Meaning |
 |---|---|
-| `Local`, `Global(name)` | a variable of the function; a module name [31] |
+| `Local`, `Global(module, owner, name)` | a variable of the function; a module name, or with an owner a class variable [31] |
 | `Field(p, name)`, `Elem(p, i)`, `Payload(p, alt)` | a part of a place: a field, a tuple element, an Optional / Union member |
 | `Pointee(value)` | follows a known `Ref`, never calls; refused on a bare `T` [18] |
 
-| Value (12) | Meaning |
+| Value (15) | Meaning |
 |---|---|
-| `Literal` | a constant, or a function used as a value |
-| `Read(place, read / move)` | the value at that moment, or a move out of the place |
-| `Borrow(place)` | always a reference, a number included; its `borrowed` form on a `T` place gives `Borrowed(T)` [detail] |
-| `Copy(borrowed value)` | a second changeable object: reference types and Optional / Union / Tuple holding them [19] |
-| `Op(op, args, checks)` | built-in arithmetic and comparison, with its checks |
+| `Literal(value, type)` | a constant |
+| `FunctionValue(func)` | a function used as a value: `double` in `apply(double, 3)` |
+| `Read(place)` | the value at that moment; the place keeps it. Only for values, not for objects |
+| `Move(place)` | what the place holds, taken out of it; never through a readonly reference |
+| `Borrow(place)` | always a reference, a number included |
+| `Lend(place)` | lends a `T` in generic code and gives `Borrowed(T)`: with a value type put in it is a `Read`, with a class a `Borrow`. Only where the type depends on a type parameter |
+| `Copy(borrowed value)` | a second changeable object: reference types and Optional / Union / Tuple holding them; refused when something it owns cannot be copied [19] |
+| `Op(op, args, checks, type)` | built-in arithmetic and comparison, with its checks and its result type; what it gives refers to no operand |
 | `Logic(and / or)` | true / false only; `a or b` giving an object is `Block` + `Choose` |
-| `Call(target, type_args, args)` | see the targets below [30] |
+| `Call(target, type_args, args, type, elements)` | see the targets below; `elements`: what happens to the elements that a parameter wants handed over [30] |
 | `Construct` | a class from ready fields, a tuple, or a fixed `Array` |
-| `Convert` | wrap, inject alt, widen, as a @dynamic protocol, as a base, as Callable, downcast after `Is` |
+| `Convert(value, type, checked)` | the same value as another type. Now: between two numbers, widening included, and within str, char and the classes `like` a str, or bytes and the classes `like` it; the result may refer to `value`. A text literal is always a `str`, a bytes literal `bytes`: a `StrView` made of one is a `Convert`. Later: wrap, inject alt, as a @dynamic protocol, as a base, as Callable, downcast after `Is` |
 | `Is(value, alt / class)` | which member or class a value has |
 | `Choose(c, a, b)` | one of two values |
 | `Block(stmts, value)` | statements, then a value |
@@ -146,7 +219,7 @@ Callable; a @dynamic protocol. Ref composes inside Optional / Union / Tuple. [11
 |---|---|
 | `Store(place, value)`, `Clear(local)` | assign; end the binding (`del`) |
 | `ExprStmt(value)` | compute and discard |
-| `If`, `While`, `ForEach(local, iter, next, body)` | |
+| `If`, `While`, `ForEach(local, source, body)` | the source is `Walk(value, iter, next, their type arguments, element, use, direct)` or `Count(start, stop, step)` [72, 74] |
 | `Switch` | on a whole number, an enum or a union [23] |
 | `Break`, `Continue`, `Return`, `Yield` | |
 | `Raise(value / current)`, `Try(body, handlers, finally)` | thrown and returned errors alike [24] |
@@ -154,8 +227,45 @@ Callable; a @dynamic protocol. Ref composes inside Optional / Union / Tuple. [11
 A statement stands inside a value only within Block, never an await / yield: the lowering splits those expressions. [46]
 
 Rules
-- Call targets: Fixed(function), Proto(T, protocol, method), Dynamic(protocol or overridden method), Indirect(value). A
-  user's `__init__`, `__deref__`, `__copy__`, `__str__`, `__iter__` is always a visible Call. Arguments complete, positional.
+- Call targets: Fixed(function), Dynamic(protocol or overridden method), Indirect(value). Methods are functions whose first
+  argument is `self`. What a protocol asks for is called like any function, with the type that has the protocol put in for
+  `Self`: `call Shape.area[Self=T](x)`; which class's method runs follows from that type. The checker refuses such a call until generics come. A user's `__init__`, `__deref__`, `__copy__`, `__str__`, `__iter__` is always a visible Call. Arguments complete, positional.
+- One mark on a Call, `new`: the target is an `__init__`, which is given the new object and not shown it as an argument; the
+  value is that object, of the type the constructor belongs to, built-in ones (`int`, `str`) included, whether or not `self`
+  is declared readonly. Where sema showed that an index is in range, the lowering calls the function of the library that does
+  not check it (`element_access=`); the program then simply names that one. [93]
+- A class without an `__init__` has a declared one if sema lets it be made from nothing, so a new object is always a Call of a
+  constructor. Its body stores the fields' own defaults (`n: int32 = 3`); the constructor of a class whose fields have such
+  defaults is not supported yet. A class may have several constructors, or none that THIR can say. What belongs to a class or
+  a protocol is what names it as its owner; the class does not list it.
+- A function is named by its module, its owner, its name and a number among those of the same name. The number is good for
+  one compile only and is never stored longer. The text form shows it as `f#2`, or the types where they tell enough. [82]
+- What stands in place of a body says who provides the function: statements; `NativeFunction`, with what it does, the names the
+  outputs have for it; or nothing, for a constructor that only sets the defaults, a method that
+  a protocol asks for, and a body that is not lowered yet. A class has fields or is a `NativeClass`. Only a native function
+  declares effects, and only a native class says that its objects may refer to what they do not own: otherwise the body and
+  the fields say it. One query answers that for every type, from the fields, the mark and the type arguments. [79, 81]
+- A parameter that takes its argument over says so (`owned`): `Own[str]` and `str` have one type and are two overloads. An
+  object by value is always owned.
+- A parameter declared as a protocol (`xs: Iterable[P]`) is a type parameter of its own. Whether an argument satisfies the
+  protocol is sema's answer. The protocol is the bound of the type parameter, and its argument says who owns what it hands
+  out: `Iterable[T]` hands its elements over, `Iterable[borrowed T]` lends them. A loop over such a parameter is not
+  supported yet. [80]
+- An iterator over objects comes in two forms: `__iter__` of a borrowed container gives `Iterator[Borrowed(T)]`, of one that is
+  given away `Iterator[T]`. `__next__` gives the iterator's argument in both. In a call on a value whose class is hidden
+  behind a protocol, `Self` is the protocol.
+- Module code takes no parameters, returns nothing and belongs to its module. A program starts with the code of its entry
+  module; the order in which the modules are listed has no meaning. [85]
+- The order in which functions, classes, protocols and globals are listed has no meaning either: which has to be known before
+  which is the business of the C++ output. The lowering lists them in source order, the methods of a class (properties among
+  them) too, so that a dump reads as the source; what a macro adds comes last in its class or file. The numbers of overloads
+  follow the same order. Parameters, fields, statements and arguments do have an order that means something. [86]
+- A hidden local is stored exactly once, unless it is declared as a flag: a bool that remembers how the body went.
+- Two numbers of different types go into one `Op`: it is the exact operation on both values, its result in the result type,
+  with the checks it names. The result type is sema's: `int8 + int8` is an `int32`, `int32 / int32` a `float`, `&`, `|`, `^` and
+  the shifts give whole numbers; `int64 < uint64` compares the two values. An `Op` names only checks that its operation and
+  result can have at all: `overflow` for a fixed-size result of `+ - * // **`, `<<` and negation, `zero_division` for `/ // %`,
+  `range` for a shift and a power. A `Convert` to a whole number may be checked. Whether sema asked for one is sema's.
 - Copy of a class with its own `__copy__` is refused (write the Call). Nested copies, and == / hash / str of Optional / Union
   / Tuple, are one generated function per type, made by a shared step. On T it stays Copy; a read at a value type. [19, 46]
 - Order: left to right; a read takes the value at that moment. The lowering saves nothing, does no alias analysis. Where
@@ -167,7 +277,7 @@ Rules
 - A fresh value where a reference is taken: a hidden local, `block { _h = ...; => f(&_h) }`, at that place. [20]
 - One Raise / Try for thrown and returned errors; the class decides. A returned error is caught only by its own name, else
   declared by the function, else refused; `except Exception` / bare `except` catch thrown ones only; both kinds of handler may
-  stand in one Try; finally runs for both. Bare raise only inside a handler. Loop else = hidden flag. A ForEach ends when its
+  stand in one Try; finally runs for both. Bare raise only inside a handler. Loop else = a flag. A ForEach ends when its
   `__next__` raises StopIteration (that call only). [24, 42, 46]
 - `with` = Try, a catch-all handler, one hidden handler per error the body can return (`__exit__` always gets the error), and
   a finally guarded by an "exception seen" flag. [detail, 42]
@@ -192,10 +302,14 @@ Rules
 - A generic `-> T` that returns a new object is refused where `T` is a class (`-> Own[T]`), as its concrete twin. [detail]
 - Overloads are picked by sema; a generic body may not call an overlapping overload set with a T argument. [10]
 - A list literal makes a fixed `Array` of its elements; if its settled type is a list, the array is given to that class's
-  constructor: `call list.__init__(construct Array[A, 2](a, b))`. `[]` is the constructor without arguments. Sema picks and
-  checks the constructor from the settled type, never through the name `list`, and records it. `Construct` itself never runs
-  library code or allocates. Building the elements directly in the container's memory is a faster way the class may declare
-  later (rule 4). `set` and `dict` are open: CPython starts hashing a large display before all elements are evaluated. [73]
+  constructor, `call new list.__init__(I)[T=A, I=Array[A,2]](elements nothing construct
+  Array[A,2](move a, move b))`. `[]` is the constructor without arguments. Sema picks and checks the constructor from the
+  settled type, never through the name `list`, and records it. `Construct` itself never runs library code or allocates.
+  Building the elements directly in the container's memory is a faster way the class may declare later (rule 4). `set` and
+  `dict` literals work the same way; a dict's array holds tuples, `Array[tuple[K, V], N]`, so it waits for those. The C++
+  comes from the template on the constructor's stub, and the array prints typed as in any call:
+  `::tpy::construct<std::vector<T>>(std::array<T, 2>{a, b})`. CPython hashes elements of a large set or dict literal before
+  all of them are evaluated; that difference is to be filed. [73]
 - A partly moved tuple is taken apart first. Half-built object: finished fields destroyed,
   its `__del__` not run. `print` is expanded by a macro. [30, 46]
 - The compiler knows no swap: `a[i], a[j] = a[j], a[i]` on classes copies, warned. [38]
@@ -203,11 +317,14 @@ Rules
 ### Numbers and answers [26]
 Every statement and value has a number unique in its function, not part of equality, kept by rebuilding steps and concrete
 copies; MIR nodes name the THIR number they came from. Nodes are never modified. Answers = one table per kind, one owner,
-filled once; a missing answer is an error.
+filled once; a missing answer is an error. Built: slots, fills, means, holds, drops, saves, storage, counter (what a counting
+loop counts in), moves (whether a read of a text or big int hands its own over), fails, and `leading`, the stores that
+initialize the fields in a constructor.
 
 ### MIR [26-29, 34, 36]
-Shares THIR's types, places, Store and values (operands only a read or a literal). Own: blocks; goto, branch, switch (also on
-an exception's class), return, fail(_e); Invoke(into, Call | failing Op, ok -> bb, returned _e -> bb, thrown _e -> bb);
+Shares THIR's types, places, Store, Clear and values (operands only a read, a move or a literal). Own: blocks; goto, branch, switch (also on
+an exception's class), return, fail(_e); Invoke(into, Call | failing Op or Convert | Copy that runs a `__copy__`, ok -> bb,
+returned _e -> bb, thrown _e -> bb);
 suspend(value, resumed -> bb, abandoned -> bb), which counts as an unknown call; drop. `_e` is an ordinary object in a
 hidden local; `except E as e` borrows it.
 
@@ -232,7 +349,9 @@ allow: not warned at the call, and no life is lengthened for it; a native that k
 where a function that stores a plain borrowed parameter somewhere lasting becomes a Callable or a @dynamic object; `Ptr[T]`
 in both signatures says it. [20, 30, 40, 53]
 A call that replaces or destroys something it was given, or reached through it, and uses it after that is warned at the
-caller; two different known element numbers never clash (the element parameter is a declared fact). [40, detail]
+caller; two different known element numbers never clash (a declaration says which parameter is the number of the element). A
+change either replaces something or resizes it (adds or removes elements); declarations and summaries use the same two words,
+and both say whether a function writes something out. [40, detail]
 Generators: creating, advancing and dropping one have summaries from its body; what it keeps is secured at creation; its
 fields = what the resumed or the abandoned path needs, handled and pending errors included. The summary also says what the
 frame still refers to at a stop: whoever changes that and resumes it is warned; async across functions is not. [36, detail]
@@ -243,9 +362,10 @@ Which stores share a slot, the declaration order and the refill drops are answer
 (drops, set flags, one local per stored object, saved copies) goes to LLVM / Wasm.
 
 ### C++ printer
-Reads THIR plus the answers, decides nothing about lifetime, order or what follows a finally. Each named local in the block
-MIR chose, a temporary in its statement. Returned errors: std::expected + goto to the handler; thrown: throw / catch; one
-finally for both. Closures and frame classes stay inside their function's body unless the header needs them. [24, 32]
+Reads THIR plus the answers, decides nothing about lifetime, order or what follows a finally. Each named local in the
+block MIR chose, a temporary in its statement; a hidden local may be printed in place where it is used. Returned errors:
+std::expected + goto to the handler; thrown: throw / catch; one finally for both. Closures and frame classes stay inside
+their function's body unless the header needs them. [24, 32]
 Generics: ONE shared template with helpers choosing by type; MIR's combined answers say what can happen, the careful one holds
 for every type, LLVM's concrete copies use the same. Answers are stored per type. No specializations for now. [37]
 A `T` that is itself a union, or already a member, at `int32 | T`: THIR keeps the conversion into `T`; the helper and the
@@ -309,6 +429,49 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
   read before such a call only str / bytes / big int are saved, as in 40; never an object, a list or a dict.
 - **76** (2026-12-23) A changed container is warned about only where the change can be named. Warning wherever one is possible
   gave 81 of 207 measured loops a warning (11 with the library fully declared), 2 of them real.
+- **77** (2026-12-24) The checker rests on sema's facts: they are written into the program, and the checker looks them up and
+  never works one out ("What sema decided stands in the program"). What has no exact words in THIR is left out as not
+  supported. Tests of `tpy_lower` compare every recorded fact with sema's own answer.
+- **78** (2026-12-24) One type for `Optional` and unions, `Union` with None as a member; the C++ forms stay.
+- **79** (2026-12-24) Every declaration has the fields that mean something for it, and no others: parameters, locals and
+  fields are three classes, words from a fixed set are enums, and what an output provides stands in place of the body or the
+  fields (`NativeFunction`, `NativeClass`). A class no longer says that it owns its elements, can be walked directly or is an
+  iterator: the types say it, and for a loop the loop [100]. `Array` stays an ordinary class with one mark, `fixed_array`.
+- **80** (2026-12-24) A protocol is a declaration of its own, with what it asks for written over `Self` and the protocols it
+  extends. A parameter declared with one is a type parameter with the protocol as its bound. @dynamic protocols come later.
+- **81** (2026-12-24) "May refer to what it does not own" is said by a native class only, and asked in one place. Effects stand
+  on native functions only; their paths keep the step to an element, to be measured once MIR exists.
+- **82** (2026-12-24) Overloads are told apart by a number, not by how their parameters are spelled.
+- **83** (2026-12-24) A type parameter has a `bound`, any type, and beside it sema's answer `kind`: `ANY`, `VALUE`, `OBJECT` or
+  `NUMBER`.
+- **84** (2026-12-24) A global may be `final`: the name never gets another value. It says nothing about the object behind it.
+- **85** (2026-12-24) The order of the modules of a program means nothing: running starts with the code of the entry module, and
+  an import is a call of the other module's code at its place, which runs once.
+- **86** (2026-12-24) The declarations are listed in source order, which means nothing beyond the numbers of overloads: every
+  output finds the order it needs by itself.
+- **87** (2026-12-24) Taking an object out of its place is a node of its own, `Move`, beside `Read`, `Borrow` and `Copy`: a read
+  leaves the place as it was, a move empties it, and what the two may be used on differs.
+- **88** (2026-12-24) Generic code has no nodes of its own beyond what depends on a type parameter: lending a `T` (`Lend`, comes
+  with the generics of the user).
+- **89** (2026-12-24) A `Literal` is a constant and always has a type. A function used as a value is a node of its own.
+- **90** (2026-12-24) The constructor call of a list literal carries no mark: the array prints like any argument.
+- **91** (2026-12-24) There is no target `Proto`: the method of a protocol is a declared function without a body, called with a
+  type put in for `Self`. Whether `Dynamic` is needed is settled with `@dynamic` protocols; `super().area()` and
+  `shape.area()` name the same function there, and only the second is picked at run time.
+- **92** (2026-12-24) One node for every conversion, `Convert`. It is no `Op`: what it gives may refer to what it was given.
+- **93** (2026-12-24) An index proved to be in range is no mark on the call but a call of the unchecked function.
+- **94** (2026-12-24) `Clear` and `ForEach` hold a `Local`, as `Store` does, not its name.
+- **95** (2026-12-25) How something can fail is a `Failure`; `Fail` is the end of a MIR block that leaves with an error.
+- **96** (2026-12-25) What a call does has one form, `Effects`: declared for a library function, worked out by MIR for one with
+  a body, whose `Summary` adds the lines of the changes, the methods it runs, and what it changes while it walks something.
+- **97** (2026-12-25) A list of statements of THIR is named by a `BodyId`; a block is always one of MIR.
+- **98** (2026-12-25) The checker will run in every compile, from when the pipeline is connected. What it finds is a mistake of the compiler: the build stops and says so,
+  with the line of the user's source.
+- **99** (2026-12-25) The text form is only written, there is no reader of it. It leaves nothing out, and a test holds that:
+  a program or a result with another value anywhere has another text.
+- **100** (2026-12-25, corrects 79) Whether a loop can go over the elements without `__next__` is a mark on the loop. 79 said the
+  protocols of the class say it, but no declaration records them; a mark on the native `__iter__` would miss a parameter
+  declared `NativeIterable`, whose loop names only what the protocol asks for.
 - **47** The target of `d[k].n += f(d)` is looked up once, before `f` runs. If `f` moves or replaces it: a warning.
 
 **Nodes**
@@ -317,11 +480,11 @@ In short form; a later number amends an earlier one. Points 0-2a, 8 and 10-13 we
 - **20** Named and temporary objects follow one lifetime rule, decided by MIR.
 - **23** `Switch` takes a whole number, an enum or a union.
 - **24** One `Raise` and one `Try` for thrown and returned errors; the class decides which.
-- **30** One `Call` with four targets: Fixed, Proto, Dynamic, Indirect. `print` is expanded by a macro.
+- **30** (amended by 91) One `Call` with four targets: Fixed, Proto, Dynamic, Indirect. `print` is expanded by a macro.
 - **31** Module code is an ordinary function; `Global` is a place.
 - **32** Closures are small classes, printed inside the function they belong to, not in a header by themselves.
 - **33** `await` has no node: a loop of poll and `Yield`.
-- **46** (provisional) The small additions: `Clear` for `del`; `Construct` only from ready fields; functions as `Literal`;
+- **46** (provisional) The small additions: `Clear` for `del`; `Construct` only from ready fields; a function used as a value (`FunctionValue`);
   `Is` and `Convert` for subclasses; boolean-only `Logic`; `ForEach` kept for readable C++; floats; await / yield split out
   of expressions; one generated `==` / hash / str per Optional, union or tuple type; today's refusals kept.
 
@@ -374,6 +537,8 @@ Master keeps the old pipeline and its tests, so a merge brings back parts of it:
 
 ## Open
 
+- Slices with a bound left out (`xs[:2]`) need Optional, which has no type yet.
+- `s += "k"` copies the whole text each time; the library needs an `__iadd__` for it.
 - The import-cycle check judges by where the old printer placed a record's members, in the header or in the `.cpp`
   (`tpyc/header_members.py`). Who owns that rule must be settled before `tpy_cpp` places members.
 - `return` inside `async with`: the prototype stopped with a missing answer; slice 3 tests whether 36 holds.

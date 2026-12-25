@@ -1,0 +1,219 @@
+class P copyable
+  field n: i32
+class Only
+  field n: i32
+class Dies
+  field n: i32
+class DiesAndCopies copyable
+  field n: i32
+class HandsOver copyable
+  field left: i32
+class Lends copyable
+  field p: P
+class GivesAnother copyable
+class Cursor copyable
+class Over copyable native
+  bind cpp type "::Over"
+class Shelf copyable native
+  bind cpp type "::Shelf"
+class Counts value copyable
+  field n: i32
+class Repeats[T] copyable[T]
+  field item: T
+class WithParameter[T] copyable[T]
+  field item: T
+class Holder[T] copyable[T]
+  field x: T
+class OfObjects[T: object ReferenceType] copyable[T]
+  field x: T
+class OfValues[T: value ValueType] copyable[T]
+  field x: T
+class OfDefaults[T: Default] copyable[T]
+  field x: T
+class OfCopies[T: Copyable] copyable[T]
+  field x: T
+class OfWhole[T: AnyFixedInt] copyable[T]
+  field x: T
+class OfSubValue[T: AnyValue] copyable[T]
+  field x: T
+class HoldsList[T: Comparable] copyable[T]
+  field xs: list[T]
+class HoldsDies
+  field d: Dies
+class HoldsP[T] copyable[T]
+  field p: P
+  field x: T
+class HoldsArray[T] copyable[T]
+  field xs: Array[T,2]
+class HoldsNumbers[N: number] copyable
+  field xs: Array[i32,N]
+class Nested[T] copyable[T]
+  field x: Holder[T]
+class Phantom[T] copyable[T]
+  field n: i32
+class GenericDies[T]
+  field x: T
+class MadeFrom[T] copyable[T]
+  field n: i32
+class Views[T] value copyable
+  field s: Span[T]
+class ValuePair[T: value ValueType] value copyable
+  field a: T
+  field b: i32
+class Basic copyable
+  field a: bool
+  field b: bytes
+  field c: f64
+  field d: str
+class HoldsBasic copyable
+  field a: Basic
+class HoldsNone copyable
+  field xs: Array[P,0]
+class HoldsView
+  field s: Span[Only]
+class Tree copyable
+  field kids: list[Tree]
+class TreeOfOnly
+  field kids: list[TreeOfOnly]
+  field held: list[Only]
+class DiesByDefault
+  field n: i32
+class Cell[T: value ValueType] copyable[T]
+  field v: T
+protocol AnyValue extends ValueType
+protocol AnyObject extends ReferenceType
+protocol Supplier[T: value ValueType]
+protocol Feed
+protocol Sink[T]
+protocol Entire
+protocol Public
+protocol Gives[T]
+declare take[I: Iterable[P]](xs: I) -> unit
+declare take_own[I: Iterable[P]](owned xs: I) -> unit
+declare forward[I: Iterable[P]](xs: I) -> unit
+declare take_any[T, I: Iterable[T]](xs: I) -> unit
+declare run(c: &Cursor) -> unit
+declare run_over(c: &Over) -> unit
+declare run_feed[I: Feed](c: borrowed I) -> unit
+declare in_sequence[I: Sequence[P]](xs: borrowed I) -> unit
+declare use_sink[I: Sink[P]](s: borrowed I) -> unit
+native promises[I: Iterable[&P]](xs: borrowed readonly I, ys: &readonly list[P]) -> unit
+  effects known; reads xs; reads ys; fails any
+  bind cpp function "tests::promises"
+native takes_over[I: Iterable[&P]](owned xs: I) -> unit
+  effects known; reads xs; fails any
+  bind cpp function "tests::takes_over"
+declare gives_plain() -> Phantom[P]
+declare lends_holder(h: &Holder[P]) -> unit
+declare update(a: &dict[i32,P], b: &dict[i32,P]) -> unit
+declare see_own(owned x: SpanIter[i32]) -> unit
+declare two_views(s: Span[Only]) -> i32
+declare two_keys(d: &dict[i32,Only]) -> i32
+declare of_value[T: value ValueType](x: T) -> T
+declare of_sub_value[T: AnyValue](x: borrowed T, n: i32) -> i32
+declare smallest[T: AnyValue](xs: &list[T]) -> borrowed T
+declare lowest[T: AnyValue](x: borrowed T) -> borrowed T
+declare of_object[T: object ReferenceType](x: borrowed T) -> unit
+declare of_sub_object[T: object AnyObject](x: borrowed T) -> unit
+declare of_another[T: object ReferenceType, U: object T](x: borrowed T, y: borrowed U) -> unit
+declare of_another_value[T: value ValueType, U: T](x: T, y: borrowed U) -> T
+declare of_whole[T: AnyFixedInt](x: borrowed T) -> borrowed T
+declare of_class[T: object P](x: borrowed T) -> borrowed T
+declare of_number[T: i32](x: borrowed T) -> borrowed T
+declare of_text[T: str](x: borrowed T) -> borrowed T
+declare of_length[T, N: number](x: &Array[T,N]) -> i32
+declare of_list[T: object list[i32]](x: borrowed T) -> borrowed T
+declare of_hashable[T: Hashable](x: borrowed T) -> borrowed T
+declare first[T](xs: &list[T]) -> borrowed T
+declare first_readonly[T](xs: &readonly list[T]) -> borrowed readonly T
+declare texts(a: str, owned b: str, c: str) -> str
+declare first_of_view(xs: Span[P]) -> &P
+declare main() -> unit
+declare P.__init__(self: &P, n: i32) -> unit
+declare P.me(self: &P) -> &P
+declare P.me#1(self: &readonly P) -> &readonly P
+declare Only.__init__(self: &Only, n: i32) -> unit
+declare Dies.__init__(self: &Dies, n: i32) -> unit
+declare Dies.__del__(self: &Dies) -> unit
+declare DiesAndCopies.__init__(self: &DiesAndCopies, n: i32) -> unit
+declare DiesAndCopies.__del__(self: &DiesAndCopies) -> unit
+declare DiesAndCopies.__copy__(self: &readonly DiesAndCopies) -> DiesAndCopies
+declare HandsOver.__init__(self: &HandsOver, left: i32) -> unit
+declare HandsOver.__iter__(self: &HandsOver) -> &HandsOver
+declare Lends.__init__(self: &Lends, owned p: P) -> unit
+declare Lends.__iter__(self: &Lends) -> &Lends
+declare GivesAnother.__iter__(self: &GivesAnother) -> HandsOver
+declare Cursor.__iter__(self: &Cursor) -> &Cursor
+native Over.__iter__(self: &Over) -> Iterator[P]
+  effects unknown; reads self; resizes self; result_from self; fails any
+  bind cpp method "owned"
+native Over.__iter__#1(self: &Over, mode: i32) -> Iterator[&P]
+  effects unknown; reads mode; reads self; resizes self; result_from self; fails any
+  bind cpp method "lent"
+native Shelf.__getitem__(self: &readonly Shelf, index: i32) -> &P
+  effects known; reads index; reads self[index]; result_from self[index]; fails any
+  bind cpp method "at"
+native Shelf.__setitem__(self: &Shelf, index: i32, value: &P) -> unit
+  effects known; reads index; reads self[index]; reads value; replaces self[index]; resizes value; keeps self[index] <- value; fails any
+  bind cpp method "put"
+native Shelf.same(p: &P) -> &P
+  kind function
+  effects unknown; reads p; result_from p; fails any
+  bind cpp function "Shelf::same"
+declare Counts.__init__(self: &Counts, n: i32) -> unit
+declare Counts.__iter__(self: Counts) -> Counts
+declare Repeats.__init__[T](self: &Repeats[T], owned item: T) -> unit
+declare Repeats.__iter__[T](self: &Repeats[T]) -> &Repeats[T]
+declare WithParameter.__init__[T](self: &WithParameter[T], owned item: T) -> unit
+declare WithParameter.__iter__[T, U](self: &WithParameter[T]) -> Repeats[T]
+declare AnyValue.area(self: borrowed readonly Self) -> i32
+declare AnyObject.area(self: borrowed readonly Self) -> i32
+declare Supplier.get[T: value ValueType](self: &Self) -> T
+declare Feed.__iter__(self: &Self) -> Iterator[P]
+declare Sink.put[T](self: &Self, x: T) -> unit
+declare Entire.all(self: borrowed readonly Self, a: &readonly P) -> unit
+declare Public.take_all[I: Iterable[P]](self: &Self, a: I) -> unit
+declare Public.lend_all[I: Iterable[&P], I2: Iterable[&P]](self: &Self, a: borrowed I, b: borrowed readonly I2) -> Iterator[&P]
+declare Public.hand_over(self: &Self) -> Iterator[P]
+declare Gives.lent[T](self: &Self) -> T
+declare HoldsDies.__init__(self: &HoldsDies, owned d: Dies) -> unit
+declare Phantom.__init__[T](self: &Phantom[T], n: i32) -> unit
+declare GenericDies.__init__[T](self: &GenericDies[T], owned x: T) -> unit
+declare GenericDies.__del__[T](self: &GenericDies[T]) -> unit
+declare Views.__init__[T](self: &Views[T], s: Span[T]) -> unit
+declare ValuePair.__init__[T: value ValueType](self: &ValuePair[T], a: T, b: i32) -> unit
+declare HoldsView.__init__(self: &HoldsView, s: Span[Only]) -> unit
+declare Tree.__init__(self: &Tree) -> unit
+declare TreeOfOnly.__init__(self: &TreeOfOnly) -> unit
+declare DiesByDefault.__del__(self: &DiesByDefault) -> unit
+declare Cell.__init__[T: value ValueType](self: &Cell[T], v: T) -> unit
+declare Cell.put[T: value Equatable](self: &Cell[T], v: T) -> bool
+declare GivesAnother.__init__(self: &GivesAnother) -> unit
+declare Cursor.__init__(self: &Cursor) -> unit
+declare HoldsList.__init__[T: Comparable](self: &HoldsList[T]) -> unit
+declare HoldsNumbers.__init__[N: number](self: &HoldsNumbers[N]) -> unit
+left out readonly_elements: a readonly parameter that wants elements handed over is not supported yet
+left out steps_readonly: a readonly object behind a protocol as a result is not supported yet
+left out owns_holder: a class whose type argument is Own[P] is not supported yet
+left out gives_owned: a class whose type argument is Own[P] is not supported yet
+left out see: a parameter that is lent SpanIter[int32], a value that is never copied is not supported yet
+left out see_twice: a parameter that is lent SpanIter[int32], a value that is never copied is not supported yet
+left out first_of_readonly_view: a class whose type argument is readonly[P] is not supported yet
+left out HandsOver.__next__: a function that returns its error is not supported yet
+left out Lends.__next__: a function that returns its error is not supported yet
+left out Cursor.__next__: a function that returns its error is not supported yet
+left out Cursor.__next__#1: a function that returns its error is not supported yet
+left out Counts.__next__: a function that returns its error is not supported yet
+left out Repeats.__next__: a function that returns its error is not supported yet
+left out Public.take_readonly: a readonly parameter that wants elements handed over is not supported yet
+left out Gives.taken: a protocol whose method gives Own[T] is not supported yet
+left out MadeFrom.__init__: a readonly parameter that wants elements handed over is not supported yet
+left out Holder.__init__: a constructor that only some type arguments have is not supported yet
+left out OfObjects.__init__: a constructor that only some type arguments have is not supported yet
+left out OfValues.__init__: a constructor that only some type arguments have is not supported yet
+left out OfDefaults.__init__: a constructor that only some type arguments have is not supported yet
+left out OfCopies.__init__: a constructor that only some type arguments have is not supported yet
+left out OfWhole.__init__: a constructor that only some type arguments have is not supported yet
+left out OfSubValue.__init__: a constructor that only some type arguments have is not supported yet
+left out HoldsArray.__init__: a constructor that only some type arguments have is not supported yet
+left out Nested.__init__: a constructor that only some type arguments have is not supported yet

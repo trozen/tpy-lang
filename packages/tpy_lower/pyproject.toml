@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tpy-lower"
+version = "0.0.0"
+description = "From what the compiler decided about a program to THIR"
+requires-python = ">=3.12"
+dependencies = ["tpy-thir", "tpy-lang"]
+
+[tool.uv.sources]
+tpy-thir = { workspace = true }
+tpy-lang = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["tpy_lower"]
+
+# Makes this directory pytest's root when it runs alone, so the repository's
+# conftest.py, which needs tpyc, is not loaded.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

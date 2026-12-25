@@ -1,11 +1,14 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 
 [manifest]
 members = [
     "pytest-hosts",
     "tpy-lang",
+    "tpy-lower",
+    "tpy-mir",
+    "tpy-thir",
 ]
 
 [[package]]
@@ -244,6 +247,9 @@ dev = [
     { name = "pytest" },
     { name = "pytest-hosts" },
     { name = "pytest-xdist" },
+    { name = "tpy-lower" },
+    { name = "tpy-mir" },
+    { name = "tpy-thir" },
 ]
 
 [package.metadata]
@@ -256,7 +262,41 @@ dev = [
     { name = "pytest", specifier = ">=9.0.2" },
     { name = "pytest-hosts", editable = "tools/pytest-hosts" },
     { name = "pytest-xdist", specifier = ">=3.5" },
+    { name = "tpy-lower", editable = "packages/tpy_lower" },
+    { name = "tpy-mir", editable = "packages/tpy_mir" },
+    { name = "tpy-thir", editable = "packages/tpy_thir" },
 ]
+
+[[package]]
+name = "tpy-lower"
+version = "0.0.0"
+source = { editable = "packages/tpy_lower" }
+dependencies = [
+    { name = "tpy-lang" },
+    { name = "tpy-thir" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "tpy-lang", editable = "." },
+    { name = "tpy-thir", editable = "packages/tpy_thir" },
+]
+
+[[package]]
+name = "tpy-mir"
+version = "0.0.0"
+source = { editable = "packages/tpy_mir" }
+dependencies = [
+    { name = "tpy-thir" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "tpy-thir", editable = "packages/tpy_thir" }]
+
+[[package]]
+name = "tpy-thir"
+version = "0.0.0"
+source = { editable = "packages/tpy_thir" }
 
 [[package]]
 name = "typing-extensions"

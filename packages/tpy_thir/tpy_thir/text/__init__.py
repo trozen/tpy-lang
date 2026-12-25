@@ -1,0 +1,1 @@
+"""THIR as text."""

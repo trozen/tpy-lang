@@ -1,0 +1,124 @@
+class P copyable
+  field n: i32
+class Copies copyable
+  field n: i32
+class Only
+  field names: list[str]
+class HoldsOnly
+  field only: Only
+class Point value copyable
+  field x: i32
+class Pair[T] copyable[T]
+  field a: T
+  field b: list[T]
+class Copier[T] copyable
+  field a: list[T]
+class Cell[T: value ValueType] copyable[T]
+  field v: T
+class Box[T: object ReferenceType] copyable[T]
+  field v: list[T]
+class Grid[T, N: number] copyable[T]
+  field cells: list[Array[T,N]]
+class Plain copyable
+  field n: i32
+  field name: str
+class WithDefault copyable
+  field n: i32
+class HoldsDefault copyable
+  field w: WithDefault
+class NotFromNothing copyable
+  field p: P
+class OneOfTwo copyable
+  field n: i32
+class Data copyable
+  field a: i32
+  field xs: list[i32]
+protocol Shape
+protocol Shape2 extends Shape
+declare of_every_type(i: i32, u: u8, n: int, f: f64, f32: f32, b: bool, c: char, s: str, bs: bytes) -> f32
+declare lent(p: &P, xs: &list[P], a: &Array[P,3], v: Point) -> &P
+declare lent_readonly(p: &readonly P, xs: &readonly list[P]) -> &readonly P
+declare handed_over(owned p: P, owned s: str, owned xs: list[P]) -> P
+declare of_any[T](a: borrowed T, b: borrowed readonly T, owned c: T) -> borrowed T
+declare of_any_owned[T](owned c: T) -> T
+declare of_values[T: value ValueType](a: T) -> T
+declare of_objects[T: object ReferenceType](a: borrowed T) -> i32
+declare of_lengths[N: number](a: &Array[i32,N]) -> i32
+declare shaped[I: Shape, I2: Shape, I3: Shape](a: borrowed I, b: borrowed readonly I2, owned c: I3) -> i32
+declare taking[I: Iterable[&P], I2: Iterable[P]](xs: borrowed I, ys: I2) -> unit
+native unknown(xs: &list[P], ys: &readonly list[P]) -> i32
+  effects unknown; reads xs; reads ys; fails any
+  bind cpp function "shapes::unknown"
+native only_its_arguments[I: Iterable[&P], I2: Iterable[P]](xs: &list[P], ys: &readonly list[P], owned zs: list[P], us: borrowed I, ws: I2, n: i32) -> i32
+  effects known; reads n; reads us; reads ws; reads xs; reads ys; reads zs; resizes us; resizes ws; resizes xs; fails any
+  bind cpp function "shapes::only_its_arguments"
+declare never_allocates(n: i32) -> i32
+  noalloc
+declare main() -> unit
+declare P.__init__(self: &P, n: i32) -> unit
+declare P.twice(self: &readonly P) -> i32
+declare P.twice#1(self: &P, x: i32) -> unit
+declare P.zero() -> i32
+  kind function
+declare P.look(self: &readonly P, o: &readonly P) -> i32
+declare P.change(self: &P) -> unit
+declare Copies.__init__(self: &Copies, n: i32) -> unit
+declare Copies.__copy__(self: &readonly Copies) -> Copies
+declare Only.__init__(self: &Only) -> unit
+declare HoldsOnly.__init__(self: &HoldsOnly, owned only: Only) -> unit
+declare Point.__init__(self: &Point, x: i32) -> unit
+declare Point.left(self: &Point) -> i32
+declare Point.right(self: Point) -> i32
+declare Pair.__init__[T](self: &Pair[T], owned a: T, owned b: list[T]) -> unit
+declare Pair.count[T]() -> i32
+  kind function
+declare Pair.only[T: value ValueType](self: &Pair[T]) -> i32
+declare Copier.__init__[T](self: &Copier[T]) -> unit
+declare Copier.__copy__[T](self: &readonly Copier[T]) -> Copier[T]
+declare Cell.__init__[T: value ValueType](self: &Cell[T], v: T) -> unit
+declare Cell.same[T: value Equatable](self: &Cell[T], v: T) -> bool
+declare Box.__init__[T: object ReferenceType](self: &Box[T]) -> unit
+declare HoldsDefault.__init__(self: &HoldsDefault, owned w: WithDefault) -> unit
+declare OneOfTwo.get(self: &OneOfTwo) -> i32
+declare Shape.area(self: borrowed readonly Self) -> i32
+declare Shape.grow(self: &Self, by: &P) -> unit
+declare Shape2.more(self: &Self) -> i32
+declare Data.__init__(self: &Data, a: i32, owned xs: list[i32]) -> unit
+declare Data.__eq__(self: &readonly Data, other: &readonly Data) -> bool
+declare Data.__repr__(self: &readonly Data) -> str
+declare Grid.__init__[T, N: number](self: &Grid[T,N]) -> unit
+declare Plain.__init__(self: &Plain) -> unit
+left out handed_over_readonly: readonly over a value that is handed over is not supported yet
+left out lent_inside: a class whose type argument is readonly[P] is not supported yet
+left out with_fields: a protocol with fields is not supported yet
+left out taking_readonly: a readonly parameter that wants elements handed over is not supported yet
+left out many_of: a protocol that is dispatched at run time is not supported yet
+left out many: a parameter that takes any number of arguments is not supported yet
+left out named: a parameter that takes any number of arguments is not supported yet
+left out later: an async function is not supported yet
+left out counting: a generator is not supported yet
+left out color: an enum is not supported yet
+left out may_be: an Optional is not supported yet
+left out either: a union is not supported yet
+left out pairs: a tuple is not supported yet
+left out calls: a function as a value is not supported yet
+left out P.make: a classmethod is not supported yet
+left out P.total: a readonly parameter that wants elements handed over is not supported yet
+left out OneOfTwo.__init__: a tuple is not supported yet
+left out Child.one: a class with a base class is not supported yet
+left out Later.run: a protocol that is dispatched at run time is not supported yet
+left out __enum_Color.code: the methods of an enum is not supported yet
+left out WithDefault.__init__: a default of a field in a class without __init__ is not supported yet
+left out HoldsPair: a tuple is not supported yet
+left out Child: a class with a base class is not supported yet
+left out Fields: a TypedDict is not supported yet
+left out HasN: a protocol with fields is not supported yet
+left out Later: a protocol that is dispatched at run time is not supported yet
+left out __enum_Color: the methods of an enum is not supported yet
+left out Color: an enum is not supported yet
+left out HoldsChild.__init__: a use of __main__.Child is not supported yet
+left out HoldsChild: a use of __main__.Child is not supported yet
+left out of_holder: a use of __main__.HoldsChild is not supported yet
+left out HoldsChild.three: a use of __main__.HoldsChild is not supported yet
+left out HoldsPair.__init__: a use of __main__.HoldsPair is not supported yet
+left out HoldsPair.two: a use of __main__.HoldsPair is not supported yet

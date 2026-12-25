@@ -9,19 +9,26 @@ violation fails, and so does an entry that no longer occurs. Kinds: `top`
 `pkg` (the package `__init__` an import of a submodule also runs).
 Crossings legal by rank that go from emitted C++ back to sema (`soft`) are
 listed in the same file, and ratchet the same way.
+
+The packages under `packages/` have no ratchet: each imports the packages
+`layers.PACKAGES` allows it, by their public names, and nothing else outside
+the standard library.
 """
 
 from __future__ import annotations
 
 import ast
 import os
+import sys
+import tomllib
 from collections import defaultdict
 from pathlib import Path
 
-from .layers import RANK, SOFT, layer_of
+from .layers import COMPILER_READERS, FOLDERS, PACKAGE_USER, PACKAGES, RANK, SOFT, layer_of
 
 ROOT = Path(__file__).resolve().parent
 RATCHET = ROOT / "facts" / "ratchet" / "layering.txt"
+PACKAGE_ROOT = ROOT.parent / "packages"
 
 
 def _is_test(name: str) -> bool:
@@ -271,6 +278,141 @@ def test_star_import_detected() -> None:
                      "from tpyc.sema import analyzer\n")
     assert star_imports_in(tree, "typesys") == [
         "typesys:1: from tpyc import *", "typesys:2: from . import *"]
+
+
+def public_names(package: str) -> frozenset[str]:
+    """What a package under `packages/` offers to others: its `__all__`."""
+    path = PACKAGE_ROOT / package / package / "__init__.py"
+    if not path.exists():
+        return frozenset()
+    return frozenset(name for node in ast.parse(path.read_text(), str(path)).body
+                     if isinstance(node, ast.Assign) and ast.unparse(node.targets[0]) == "__all__"
+                     for name in ast.literal_eval(node.value))
+
+
+def outside_imports(tree: ast.AST, package: str) -> list[str]:
+    """What a module of `package` imports from elsewhere, the standard library
+    left out."""
+    names: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names += [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            # `from p import x` reaches an inner module as `import p.x` does.
+            public = public_names(node.module) if node.module in PACKAGES else None
+            names += [f"{node.module}.{a.name}" if public is not None and a.name not in public
+                      else node.module for a in node.names]
+    return sorted({n for n in names
+                   if n.split(".")[0] not in (*sys.stdlib_module_names, package)})
+
+
+def may_import(package: str, rel: str, name: str) -> bool:
+    """Whether module `rel` of `package` may import `name`. Of the compiler,
+    which has no public names, its one reading folder may import every part."""
+    if name.split(".")[0] == "tpyc":
+        return "tpyc" in PACKAGES[package] and COMPILER_READERS.get(package) == rel.split("/")[0]
+    return name in PACKAGES[package]
+
+
+def test_packages_import_what_they_may() -> None:
+    found = {p.parent.name for p in PACKAGE_ROOT.glob("*/pyproject.toml")}
+    assert found == set(PACKAGES)
+    assert set(COMPILER_READERS) == {p for p, allowed in PACKAGES.items() if "tpyc" in allowed}
+    bad = [f"{path.relative_to(PACKAGE_ROOT)}: {name}"
+           for package in PACKAGES
+           for path in sorted((PACKAGE_ROOT / package / package).rglob("*.py"))
+           for name in outside_imports(ast.parse(path.read_text(), str(path)), package)
+           if not may_import(package, str(path.relative_to(PACKAGE_ROOT / package / package)),
+                             name)]
+    assert not bad, ("imports a package may not have (layers.PACKAGES; a public name is "
+                     "imported from the package itself):\n  " + "\n  ".join(bad))
+
+
+def test_one_folder_of_a_package_imports_the_compiler() -> None:
+    assert may_import("tpy_lower", "sema/types.py", "tpyc.typesys")
+    assert not may_import("tpy_lower", "declarations.py", "tpyc.typesys")
+    assert not may_import("tpy_thir", "sema/types.py", "tpyc")
+    assert may_import("tpy_lower", "declarations.py", "tpy_thir")
+    assert not may_import("tpy_lower", "sema/types.py", "tpy_thir.model.nodes")
+
+
+def folders_imported(tree: ast.AST, package: str, folder: str) -> set[str]:
+    """The parts of `package` that a module in its folder `folder` imports; ""
+    is the package itself."""
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            found |= {(a.name.split(".") + [""])[1] for a in node.names
+                      if a.name.split(".")[0] == package}
+        elif isinstance(node, ast.ImportFrom):
+            inside = [package, folder][:3 - node.level] if node.level else []
+            path = inside + (node.module.split(".") if node.module else [])
+            if path[0] == package:
+                found |= {path[1]} if len(path) > 1 else {a.name for a in node.names}
+    return found
+
+
+def test_folders_of_a_package_import_those_before_them() -> None:
+    bad = []
+    for package, order in FOLDERS.items():
+        root = PACKAGE_ROOT / package / package
+        assert {p.name for p in root.iterdir() if p.name != "__pycache__"} == {
+            *order, "__init__.py"}
+        for k, folder in enumerate(order):
+            for path in sorted((root / folder).rglob("*.py")):
+                found = folders_imported(ast.parse(path.read_text(), str(path)), package, folder)
+                bad += [f"{path.relative_to(PACKAGE_ROOT)}: {name or package}"
+                        for name in sorted(found - set(order[:k + 1]))]
+    assert not bad, "imports against the order in layers.FOLDERS:\n  " + "\n  ".join(bad)
+
+
+def test_folders_imported() -> None:
+    tree = ast.parse("from .rules import a\nfrom ..model.types import b\nfrom .. import text\n"
+                     "from tpy_thir import Read\nimport tpy_thir.queries.index, os\n"
+                     "import tpy_thir\n")
+    assert folders_imported(tree, "tpy_thir", "check") == {
+        "check", "model", "text", "Read", "queries", ""}
+
+
+def test_packages_declare_what_they_may_import() -> None:
+    for package, allowed in PACKAGES.items():
+        text = (PACKAGE_ROOT / package / "pyproject.toml").read_text()
+        declared = tomllib.loads(text)["project"]["dependencies"]
+        names = ["tpyc" if d == "tpy-lang" else d.replace("-", "_") for d in declared]
+        assert sorted(names) == sorted(allowed), package
+
+
+def refused_package_imports(rel: str, tree: ast.AST) -> list[str]:
+    """The imports of the packages that module `rel` of `tpyc` may not have. By
+    their directory (`packages.x`) they are found in a checkout only."""
+    return [name for name in outside_imports(tree, "tpyc")
+            if name.split(".")[0] in (*PACKAGES, PACKAGE_ROOT.name)
+            and not (rel == PACKAGE_USER and name in PACKAGES)]
+
+
+def test_one_module_of_the_compiler_uses_the_packages() -> None:
+    bad = [f"{rel}: {name}" for rel, path in _modules().items()
+           for name in refused_package_imports(rel, ast.parse(path.read_text(), str(path)))]
+    assert not bad, (f"only {PACKAGE_USER}.py imports the packages, and only what is public:\n  "
+                     + "\n  ".join(bad))
+
+
+def test_refused_package_imports() -> None:
+    tree = ast.parse("import os, tpy_thir\nfrom tpy_mir import MirResult\n"
+                     "from tpy_thir.model.nodes import walk\n"
+                     "from packages.tpy_thir.tpy_thir import Read\nfrom packages import tpy_mir\n")
+    private = ["packages", "packages.tpy_thir.tpy_thir", "tpy_thir.model.nodes"]
+    assert refused_package_imports(PACKAGE_USER, tree) == private
+    assert refused_package_imports("compiler", tree) == sorted([*private, "tpy_mir", "tpy_thir"])
+
+
+def test_outside_imports() -> None:
+    tree = ast.parse("import os, tpyc.sema\nfrom . import x\n"
+                     "from tpy_thir import Read, check, text\n"
+                     "from tpy_thir.model.nodes import walk\nfrom tpy_mir.text import y\n"
+                     "def f():\n    import tomli\n")
+    assert outside_imports(tree, "tpy_mir") == [
+        "tomli", "tpy_thir", "tpy_thir.model.nodes", "tpy_thir.text", "tpyc.sema"]
 
 
 def write_ratchet() -> None:

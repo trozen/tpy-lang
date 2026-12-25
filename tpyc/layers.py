@@ -33,6 +33,22 @@ TOP = {
     "__main__": "driver", "__init__": "shared",
 }
 
+# The packages under `packages/` and which of them, or of `tpyc`, each may
+# import; `tpyc` any part of it, and through one folder of the package only.
+# `tpyc` itself reaches them through one module only.
+PACKAGES: dict[str, tuple[str, ...]] = {
+    "tpy_thir": (),
+    "tpy_mir": ("tpy_thir",),
+    "tpy_lower": ("tpy_thir", "tpyc"),
+}
+COMPILER_READERS = {"tpy_lower": "sema"}
+# The folders of a package, each of which may import itself and those before it.
+FOLDERS = {
+    "tpy_thir": ("model", "queries", "text", "check"),
+    "tpy_mir": ("model", "text"),
+}
+PACKAGE_USER = "backend"
+
 
 def layer_of(rel: str) -> str:
     parts = rel.split("/")

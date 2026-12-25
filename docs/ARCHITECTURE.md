@@ -1186,6 +1186,21 @@ is refused outright);
 programs with their classes permuted and compares the published traits and
 the diagnostics.
 
+**Imports of `packages/`.** `tpyc/test_layering.py` also checks the packages
+of the new pipeline (NEW_THIR_DESIGN.md "Structure"), without a ratchet: each
+imports the standard library, itself and what `PACKAGES` in `tpyc/layers.py`
+lists for it, which is also what its `pyproject.toml` declares (`tpyc` as
+`tpy-lang`). Inside a package a folder imports only those listed before it
+(`model`, `queries`, `text`, `check`). A package that may import `tpyc` does
+so in one folder only (`COMPILER_READERS`, the `sema/` of `tpy_lower`), any
+part of it. In `tpyc` only
+`backend.py` may import them; and everywhere only the package itself is
+imported, never a module inside it, nor through the directory
+(`packages.tpy_thir`), which exists in a checkout only. The tests of a
+package may import its inner modules.
+`tests/test_packages_isolated.py` runs the tests of each package where only
+its declared dependencies are installed.
+
 **Copying a def.** A def is a fact subject of its own, so a copy of one is
 a new subject: `fresh_copy` (`fresh_def` for a whole def,
 `tpyc/parse/nodes.py`) is the one way a def -- or a statement holding one --
