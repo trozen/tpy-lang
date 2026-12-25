@@ -8,7 +8,9 @@
  * (moved in element by element) and the one for a record, whose consuming
  * `__iter__` is its `&&`-qualified member; `ordered_set.hpp` and
  * `ordered_map.hpp` add `set` and `dict` through `own_iter_of`. Unconsumed
- * elements are destructed when the iterator is dropped.
+ * elements are destructed when the iterator is dropped. `given_elements(a)`
+ * gives an array's elements up where they stand, for a constructor that uses
+ * them all at once.
  *
  * Each iterator implements both C++ range (begin/end with move iterators) and
  * the TurboPython Iterator protocol (__next__/__iter__).
@@ -35,6 +37,7 @@
 #include <iterator>
 #include <memory>
 #include <ranges>
+#include <span>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -152,6 +155,26 @@ template<typename A, typename S>
 constexpr bool hands_over_v =
     !std::is_lvalue_reference_v<A>
     && requires { ::tpy::own_iter(std::declval<std::remove_reference_t<S>&&>()); };
+
+// The elements of an array handed over, as a range that gives each one up in
+// place: the array itself is not moved first, as `own_iter` moves it. Lent
+// instead where a copy is all there is to make: plain bytes, or a type
+// without a usable move.
+template<typename T, std::size_t N>
+auto given_elements(std::array<T, N>& items) {
+    if constexpr ((std::is_trivially_copyable_v<T> && std::is_trivially_copy_constructible_v<T>
+                   && std::is_trivially_move_constructible_v<T>)
+                  || !std::is_move_constructible_v<T>) {
+        return std::span<const T>(items);
+    } else {
+        return std::ranges::subrange(std::make_move_iterator(items.data()),
+                                     std::make_move_iterator(items.data() + N));
+    }
+}
+
+template<typename T, std::size_t N>
+using given_elements_iter_t = std::ranges::iterator_t<
+    decltype(::tpy::given_elements(std::declval<std::array<T, N>&>()))>;
 
 template<typename It>
 using iter_next_t = decltype(std::declval<It&>().__next__());

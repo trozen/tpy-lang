@@ -27,6 +27,8 @@ _SELFCHECKS = [
      "slot_write assigns an assignable payload, rebuilds one without assignment, and reads an aliasing source first"),
     ("test_handover_forms.cpp",
      "an owning element slot hands over exact containers only, copying no element"),
+    ("test_construct_elements.cpp",
+     "list / set / dict built from an array handed over: no copy, one move per element (two per dict key and value)"),
     ("test_frame_state_pin.cpp",
      "a resumable frame is never copied and moves only before its first entry"),
     ("test_bigint_small_ops.cpp", "BigInt small-operation values and allocations"),
@@ -114,7 +116,7 @@ _EXTRA_DEFINES = {
 # Self-checks whose contract includes compiling clean: built under the strict
 # warning set of generated code, with the unused-variable warning that set
 # turns off (a host may not) back on.
-_STRICT_WARNINGS = {"test_no_signals.cpp"}
+_STRICT_WARNINGS = {"test_no_signals.cpp", "test_construct_elements.cpp"}
 
 
 # Self-checks also built the way a release build sees the headers: their
@@ -124,13 +126,18 @@ _RELEASE_SHAPE = {"test_owning_combinator_move.cpp", "test_frame_state_pin.cpp",
                   "test_copy_iter_sources.cpp"}
 _RELEASE_FLAGS = ("-O2", "-DNDEBUG")
 
-_BUILDS = [(s, w, ()) for s, w in _SELFCHECKS] + [
-    (s, w, _RELEASE_FLAGS) for s, w in _SELFCHECKS if s in _RELEASE_SHAPE]
+# Self-checks also built at the CLI's default -O3: g++'s array-bounds warning
+# about a copied bool array appears only there.
+_O3_SHAPE = {"test_construct_elements.cpp"}
+
+_BUILDS = [(s, w, (), "") for s, w in _SELFCHECKS] + [
+    (s, w, _RELEASE_FLAGS, "-release") for s, w in _SELFCHECKS if s in _RELEASE_SHAPE] + [
+    (s, w, ("-O3",), "-O3") for s, w in _SELFCHECKS if s in _O3_SHAPE]
 
 
 @pytest.mark.parametrize(
-    "source, what, flags", _BUILDS,
-    ids=[s + ("-release" if f else "") for s, _, f in _BUILDS])
+    "source, what, flags", [b[:3] for b in _BUILDS],
+    ids=[s + suffix for s, _, _, suffix in _BUILDS])
 def test_runtime_selfcheck(source, what, flags, request, tmp_path):
     """Build and run a runtime self-check TU.
 

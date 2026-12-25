@@ -432,7 +432,8 @@ C++ implementation: `dict_construct` in `dict_ops.hpp` dispatches at compile
 time via `if constexpr (std::ranges::input_range)` -- uses `dict_from_pairs`
 (begin/end) for ranges, `dict_collect_pairs` (__next__) for iterators. Both
 use `std::get<0>`/`std::get<1>` to destructure tuples, then
-`insert_or_assign` into the target `ordered_map`.
+`insert_or_assign` into the target `ordered_map`. An overload takes a
+`std::array` of pairs handed over and moves each pair's key and value once.
 
 Sema changes: `match_type_with_inference` now handles compound protocol type_args
 (e.g., `NativeIterable[tuple[K, V]]`) by recursively matching through TupleType.
