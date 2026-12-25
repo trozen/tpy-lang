@@ -1,0 +1,57 @@
+{
+ "about": [
+  "How the programs of tests/new_thir_checkpoint.json end where no expected file says it: the exit status",
+  "when it is not 0, and the stderr of a program that does not panic. Made once from the compiler the new",
+  "pipeline replaces, by scripts/new_thir/run_frozen.py --write-today."
+ ],
+ "tests": {
+  "argparse/panic_invalid_choice": {
+   "status": 2
+  },
+  "argparse/panic_subparsers_missing": {
+   "status": 2
+  },
+  "builtins/panic_round_overflow": {
+   "status": 1
+  },
+  "bytes/panic_pop_empty": {
+   "status": 1
+  },
+  "calls/panic_one_binder_constant_generic_narrow": {
+   "status": 1
+  },
+  "int/panic_int_truediv_zero": {
+   "status": 1
+  },
+  "int/panic_shift_count_too_wide": {
+   "status": 1
+  },
+  "iterators/panic_range_overflow_positive": {
+   "status": 1
+  },
+  "iterators/panic_range_zero_step": {
+   "status": 1
+  },
+  "kwargs/kwargs_print_file_ternary": {
+   "stderr": "2\n"
+  },
+  "none_safety/panic_narrow_killed_through_alias": {
+   "status": 1
+  },
+  "none_safety/panic_optional_value_binop_unproven": {
+   "status": 1
+  },
+  "none_safety/panic_unproven_opt_container_elem_storage": {
+   "status": 1
+  },
+  "records/panic_record_getitem_int64_overflow": {
+   "status": 1
+  },
+  "str/panic_str_slice_zero_step": {
+   "status": 1
+  },
+  "str/panic_str_var_index_oob": {
+   "status": 1
+  }
+ }
+}

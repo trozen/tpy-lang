@@ -8,6 +8,7 @@ import fcntl
 import functools
 import hashlib
 import json
+import locale
 import os
 import atexit
 import re
@@ -718,29 +719,56 @@ def _scratch_cwd():
 RUN_TIMEOUT_S = 300
 
 
+def kill_group(pgid: int) -> None:
+    # EPERM: what macOS answers for a group of nothing but zombies.
+    with contextlib.suppress(ProcessLookupError, PermissionError):
+        os.killpg(pgid, signal.SIGKILL)
+
+
+def run_in_group(cmd: list[str], *, cwd: Path, env: dict[str, str] | None, stdin: bytes | None,
+                 timeout: float, on_start: Callable[[int], None] | None = None,
+                 ) -> subprocess.CompletedProcess[bytes]:
+    """Run `cmd` in a process group of its own and end the whole group with
+    it, however the run ends. `on_start` is told the group."""
+    with subprocess.Popen(
+            cmd, stdin=subprocess.PIPE if stdin is not None else None,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            env=env, cwd=str(cwd), start_new_session=True) as proc:
+        try:
+            if on_start is not None:
+                on_start(proc.pid)
+            stdout, stderr = proc.communicate(stdin, timeout=timeout)
+        finally:
+            kill_group(proc.pid)
+    return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+
+
+def program_text(data: bytes) -> str:
+    """Decode a program's output as a text-mode pipe does."""
+    return data.decode(locale.getencoding()).replace("\r\n", "\n").replace("\r", "\n")
+
+
+def case_stdin(src_dir: Path) -> str | None:
+    """The `input.txt` fixture piped to a case's program, if it has one."""
+    fixture = src_dir / "input.txt"
+    return fixture.read_text() if fixture.exists() else None
+
+
 def _run_program(cmd: list[str], stdin_input: str | None,
                  env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     """Run one case program in a scratch cwd; fail the test if it hangs."""
     with _scratch_cwd() as cwd:
-        # Its own process group, so a kill also reaches what it spawned.
-        with subprocess.Popen(
-                cmd, stdin=subprocess.PIPE if stdin_input is not None else None,
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                env=env, cwd=str(cwd), start_new_session=True) as proc:
-            try:
-                stdout, stderr = proc.communicate(stdin_input, timeout=RUN_TIMEOUT_S)
-            except BaseException as exc:
-                with contextlib.suppress(ProcessLookupError):
-                    os.killpg(proc.pid, signal.SIGKILL)
-                proc.wait()
-                if not isinstance(exc, subprocess.TimeoutExpired):
-                    raise
-                pytest.fail(
-                    f"{cmd[-1]} did not finish within {RUN_TIMEOUT_S}s and was killed.\n"
-                    f"--- stdout (tail) ---\n{_output_tail(exc.stdout)}\n"
-                    f"--- stderr (tail) ---\n{_output_tail(exc.stderr)}",
-                    pytrace=False)
-    return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+        try:
+            ran = run_in_group(
+                cmd, cwd=cwd, env=env, timeout=RUN_TIMEOUT_S,
+                stdin=stdin_input.encode(locale.getencoding()) if stdin_input is not None else None)
+        except subprocess.TimeoutExpired as exc:
+            pytest.fail(
+                f"{cmd[-1]} did not finish within {RUN_TIMEOUT_S}s and was killed.\n"
+                f"--- stdout (tail) ---\n{_output_tail(exc.stdout)}\n"
+                f"--- stderr (tail) ---\n{_output_tail(exc.stderr)}",
+                pytrace=False)
+    return subprocess.CompletedProcess(cmd, ran.returncode, program_text(ran.stdout), program_text(ran.stderr))
 
 
 def _output_tail(data: bytes | str | None) -> str:
@@ -765,14 +793,9 @@ def run_cpython(src_file: Path) -> str:
     # this, the cpy phase is non-deterministic across developer terminals.
     env["COLUMNS"] = "80"
 
-    # Same `src/input.txt` stdin fixture the exec phase pipes in, so a case
-    # that reads stdin can have a CPython phase at all.
-    stdin_input = None
-    case_input = src_dir / "input.txt"
-    if case_input.exists():
-        stdin_input = case_input.read_text()
-
-    result = _run_program([sys.executable, str(src_file)], stdin_input, env)
+    # The same stdin the exec phase pipes in, so a case that reads it can
+    # have a CPython phase at all.
+    result = _run_program([sys.executable, str(src_file)], case_stdin(src_dir), env)
 
     if result.returncode != 0:
         stderr_text = _filter_lib_traceback(result.stderr)
@@ -2369,11 +2392,7 @@ def build_and_run(build_dir: Path, module_name: str,
     # binary's stdin -- enables snapshot-testing programs that read
     # from stdin (M8 number guesser, etc.).
     exe_file = layout.binary_path()
-    stdin_input = None
-    case_input = build_dir.parent / "src" / "input.txt"
-    if case_input.exists():
-        stdin_input = case_input.read_text()
-    result = _run_program([str(exe_file)], stdin_input)
+    result = _run_program([str(exe_file)], case_stdin(build_dir.parent / "src"))
     return RunResult(
         success=(result.returncode == 0),
         stdout=result.stdout,

@@ -58,6 +58,23 @@ def test_hung_program_fails_the_case_with_its_output(tmp_path: Path,
     assert not _alive(spawned)
 
 
+def test_what_a_finished_program_left_running_dies_too(tmp_path: Path) -> None:
+    pid_file = tmp_path / "spawned.pid"
+    src = tmp_path / "main.py"
+    src.write_text(
+        "import subprocess, sys\n"
+        "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'],\n"
+        "                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n"
+        f"open({str(pid_file)!r}, 'w').write(str(p.pid))\n"
+        "print('one\\r\\ntwo')\n")
+    assert conftest.run_cpython(src) == "one\ntwo\n"
+    spawned = int(pid_file.read_text())
+    deadline = time.monotonic() + 5
+    while _alive(spawned) and time.monotonic() < deadline:
+        time.sleep(0.05)
+    assert not _alive(spawned)
+
+
 def _alive(pid: int) -> bool:
     try:
         os.kill(pid, 0)
